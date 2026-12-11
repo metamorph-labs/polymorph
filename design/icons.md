@@ -5,10 +5,22 @@
 `GlyphSvg`. `<Icon>` (`packages/react/src/icon/Icon.tsx`) takes a role name and renders it.
 
 Icons are two owned decisions (`docs/theming.md`). The **set** is lucide: one grid, one
-stroke discipline, and mixing sets is a violation. The **assignment** means application code
-and vocabulary components reference *meanings*, never glyph names. `<Icon name="delete" />`
-keeps working through a change of glyph, or of the whole set, with no call-site changes, and
-an invented icon name is a type error.
+stroke discipline, and importing another icon library is a violation. The **assignment** means
+application code and vocabulary components reference *meanings*, never glyph names.
+`<Icon name="delete" />` keeps working through a change of glyph, or of the whole set, with no
+call-site changes, and an invented icon name is a type error.
+
+**Two sets draw an icon.** The house set is the roles below, drawn from lucide. A product's
+brand set is its own: an icon declaration in the app names an SVG file for each house role the
+brand draws its own way (`roles`) and for each meaning of its own (`icons`). Every gateway, in
+every web framework and in the elements, looks a name up in the brand set first and in the house
+set otherwise. So `<Icon name="delete" />` draws the brand's trash can once the brand declares
+one, a role the brand leaves out keeps lucide's glyph, and `<Icon name="damson" />` draws a name
+the house set does not have. A brand's drawings follow the house's rules (rules 2 to 6), and the
+compiler refuses one that does not. A brand's own name is typed too: compiling the declaration
+writes the `BrandIcons` augmentation that adds it to `IconRole`. `design/examples/damson/` holds
+an example declaration, and `docs/consuming.md` (bringing your own icons) says how an app wires
+one.
 
 ## The vocabulary — the roles, in 5 groups
 
@@ -39,8 +51,8 @@ follow a Button's label (rule 7 below).
 **Every product's roles**: most of the list. `signout` ends the person's session, the last entry
 of an account menu; `signin` is not its opposite, because it is the agent runtime's saved sign-in
 (below). `location` is a place: an address, a store, an office, a location someone shared. A role
-that only one kind of product draws (a flight, a meal) is not in the list: such a product draws
-it in a `<Bespoke>` zone until more than one product needs it (rule 6).
+that only one kind of product draws (a flight, a meal) is not in the list: such a product
+declares it in its brand set until more than one product needs it (rule 6).
 
 The site's page for `Icon` draws every role with its name, so a role is chosen by its picture.
 
@@ -96,8 +108,11 @@ roles (`filter`, `help`) do not change, so no call site does.
 1. Only `packages/react/src/icon/map.tsx` (and its test) may import the icon set,
    `lucide` (the `polymorph/no-external-icons` red rule, `docs/rules.md`). The package
    provides glyph data, not components: the map draws each glyph's SVG elements itself, so
-   no icon library runs in the application. Everything else, vocabulary and app code alike,
-   uses `<Icon>`.
+   no icon library runs in the application. A brand's drawings arrive the same way, as data:
+   its declaration compiles to element lists that `defineIcons` (`@polymorph/engine`)
+   registers, and every gateway draws them with the house glyphs' `<svg>`. Everything else,
+   vocabulary and app code alike, uses `<Icon>`, and app code imports neither an icon library
+   nor an SVG file.
 2. Icons never set their own colour: always `currentColor`. A status icon gets its colour
    from text carrying that status role (e.g. Toast title row in `--pm-danger-text`).
 3. Sizes come only from `--pm-icon-size-sm|md|lg`, derived to match the text scale's line
@@ -114,8 +129,21 @@ roles (`filter`, `help`) do not change, so no call site does.
 5. Meaningful icons carry `label` (renders `role="img"` + `aria-label`). Decorative
    icons are `aria-hidden`. An icon-only Button takes its accessible name from the
    Button's `label` prop instead (see `components/button.md`).
-6. Custom or brand glyphs enter only through normalization (24×24 viewBox, stroke from
-   token, `currentColor`) and only by adding a **role**. App code never uses inline `<svg>`
+6. A brand's glyphs enter only through its icon declaration, which the compiler
+   (`@polymorph/engine/icons`, run by the Vite plugin's `icons` option and by
+   `polymorph icons`) normalises and checks. A drawing has a 24×24 `viewBox`; paints only
+   `currentColor` or `none`; sets no `transform`, `style`, `class`, event handler or stroke
+   width, and draws round caps and joins, because the stroke and size are the theme's (rules
+   3 and 4); and draws only `path`, `circle`, `ellipse`, `rect`, `line`, `polyline` and
+   `polygon`. A `<g>` with no transform is flattened into its shapes, and its paint passes down
+   to them. A shape is painted as its file paints it, by SVG's defaults: one whose file names no
+   `fill` is filled, and it takes a stroke only where the file gives one. An outline icon
+   therefore states `fill="none"` and `stroke="currentColor"`, on its root or on the shape.
+   `defs`, `use`, `image`, `text`, `script`, `style` and a nested `svg` are refused.
+   A name under `roles` is a house role, and a name under `icons` is lower kebab case and not a
+   house role. A declaration that breaks a rule fails the build, and each fault names the file,
+   the reason and the fix. A meaning one product draws is a name in its brand set; a meaning
+   every product needs becomes a house **role** (below). App code never uses inline `<svg>`
    (`polymorph/no-external-icons` reports it; only the chart tier draws SVG).
 
 7. An icon leads its text. The roles that may trail it point onward or show a disclosure, and

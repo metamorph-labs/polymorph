@@ -17,3 +17,10 @@ declare module 'virtual:polymorph/theme' {
   /** Loads a pairing's stylesheet if it is not in the main one. Await it before switching. */
   export function ensurePairing(system: string, palette: string): Promise<void>
 }
+
+/**
+ * The brand's icon drawings (`polymorphTheme`'s `icons`), registered with the engine as the
+ * module loads. `virtual:polymorph/theme` imports it, so an app imports it by hand only where it
+ * draws an icon without the theme module.
+ */
+declare module 'virtual:polymorph/icons' {}

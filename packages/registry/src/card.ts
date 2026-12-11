@@ -404,6 +404,21 @@ function platformLines(registry: Registry): string[] {
  * come from two families. A factoring with inaccurate terms is worse than the
  * long form.
  */
+/** Roles grouped by family, each family written once: `bg.{app, surface}, neutral.subtle`. */
+function byFamily(roles: readonly string[]): string {
+  const families = new Map<string, string[]>()
+  for (const role of roles) {
+    const dot = role.indexOf('.')
+    const family = role.slice(0, dot)
+    families.set(family, [...(families.get(family) ?? []), role.slice(dot + 1)])
+  }
+  return [...families]
+    .map(([family, names]) =>
+      names.length === 1 ? `${family}.${names[0]}` : `${family}.{${names.join(', ')}}`,
+    )
+    .join(', ')
+}
+
 export function factored(roles: string[]): string {
   const groups = new Map<string, string[]>()
   for (const role of roles) {
@@ -582,7 +597,20 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     )
   }
 
-  write('')
+  write(
+    '',
+    '**A brand’s own colours.** Given an existing palette, pin it; never approximate it with a hue.',
+    'A palette’s `pins.light` and `pins.dark` take an exact colour for',
+    `${byFamily(registry.theme.pinRoles)}.`,
+    'Derived roles follow a pin, and a pinned pair under its contrast floor is refused with its',
+    'measure and the pin named. Set `neutralHue` on purpose: unset, the greys take the accent’s',
+    'hue, and validation warns.',
+    '',
+    '**A brand’s own icons.** Declared, never imported: an icon declaration (`roles`, `icons`) gives',
+    'an SVG for a role or a name of the brand’s own, compiled by the Vite plugin’s `icons` option or',
+    '`polymorph icons`. `Icon` and every `icon` prop then take the role or that name.',
+    '',
+  )
 
   write('## Token families', '', '**Colour roles.** Every fill, text and edge.', '')
   for (const [family, roles] of Object.entries(registry.theme.colorRoles)) {

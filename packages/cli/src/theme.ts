@@ -175,6 +175,7 @@ function validate(cli: ThemeCli, paths: string[]): { code: number } {
     cli.out(`unlawful — ${admission.faults.length} fault(s):`)
     for (const fault of admission.faults) cli.out(`  [${fault.law}] ${fault.message}`)
     partnerHint(cli, admission)
+    for (const warning of admission.warnings) cli.out(`  warning    ${warning.message}`)
     return { code: 1 }
   }
 
@@ -208,6 +209,9 @@ function validate(cli: ThemeCli, paths: string[]): { code: number } {
         'other half',
     )
   }
+
+  // A warning never refuses the pairing: it names what a field left unset does.
+  for (const warning of admission.warnings) cli.out(`  warning    ${warning.message}`)
 
   for (const exemption of admission.exemptions) cli.out(`  exempt     ${exemption}`)
   return { code: 0 }

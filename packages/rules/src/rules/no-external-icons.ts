@@ -75,8 +75,10 @@ import {
  * **What it says.** The report names the role for each glyph it imports: the
  * one the map draws it for, both when two roles share it, or the role nearest
  * by name when none uses it (`FiTrash` reads as `delete`), with the one
- * sentence that says how to add a role. An inline `<svg>` with a label or a
- * title is matched the same way.
+ * sentence that says where a meaning with no role is drawn: the app's brand
+ * icon set, which `defineIcons` registers and every gateway reads first
+ * (`design/icons.md`). An inline `<svg>` with a label or a title is matched the
+ * same way.
  *
  * Every case that involves a choice is reported and left unchanged. A glyph no
  * role uses has no rewrite target, and needs a new role. A glyph two roles share
@@ -173,6 +175,12 @@ const ICON_MACHINERY =
 const ICON_NAME = /(^|[@/-])icons?([/-]|$)/i
 
 const DEFAULT_VOCABULARY = ['@polymorph/']
+
+/**
+ * The modules polymorph's Vite plugin serves. `virtual:polymorph/icons` registers the app's brand
+ * icon set, which is the lawful home of a drawing, so it is never an icon package.
+ */
+const PLUGIN_MODULES = 'virtual:polymorph/'
 
 /* -------------------------------------------------------------------------- */
 /* The fix: a glyph, back to the role that draws it                           */
@@ -293,15 +301,19 @@ export function nearestRoles(name: string): string[] {
 const icon = (role: string) => `\`<Icon name="${role}" />\``
 
 /**
- * The one sentence on adding a role, rung 5. It names no file: the role map
- * ships inside `@polymorph/react`, so a consumer reads this as a role to ask
- * polymorph for, and this repository adds it in `design/icons.json`.
+ * The one sentence on a meaning with no role. The app declares its drawing in its brand icon
+ * set, a document it owns as it owns its palette. Declaring it is not an exception, as editing a
+ * theme document is not, so the sentence names no rung. It names no file, because the app
+ * chooses where its declaration lives.
  */
-const PROMOTE = "A meaning with no role becomes a new role in polymorph's icon set (rung 5)."
+const OWN_ICON = "A meaning with no role is declared in the app's brand icon set."
 
-/** What a glyph with no role and no near name is: the promotion, in its own sentence. */
+/**
+ * What a glyph with no role and no near name is, in its own sentence: an icon of the app's own,
+ * or a role every product would want, which is a promotion (rung 5).
+ */
 const NO_ROLE =
-  "has no role and none is close by name, so it becomes a new role in polymorph's icon set (rung 5)."
+  "has no role and none is close by name: declare it in the app's brand icon set, or promote it (rung 5)."
 
 /**
  * The `Icon` component and the modules that export it. It ships in the React
@@ -528,7 +540,9 @@ export const noExternalIcons: Rule.RuleModule = {
                 : [imported]
             })
       if (named.length === 0) {
-        return fit(head, [`Name each icon by its role: \`<Icon name="…" />\` (rung 1). ${PROMOTE}`])
+        return fit(head, [
+          `Name each icon by its role: \`<Icon name="…" />\` (rung 1). ${OWN_ICON}`,
+        ])
       }
 
       let mapped = true
@@ -556,7 +570,7 @@ export const noExternalIcons: Rule.RuleModule = {
       if (fixed) sentences.push('The fix rewrites it.')
       else if (mapped)
         sentences.push("`Icon` takes `label` and a `size` step, so map the glyph's props by hand.")
-      else sentences.push(PROMOTE)
+      else sentences.push(OWN_ICON)
       return fit(head, sentences)
     }
 
@@ -602,7 +616,7 @@ export const noExternalIcons: Rule.RuleModule = {
         ])
       }
       return fit(head, [
-        `Draw a role with \`<Icon name="…" />\` (rung 1). ${PROMOTE}`,
+        `Draw a role with \`<Icon name="…" />\` (rung 1). ${OWN_ICON}`,
         `One-off art goes in a ${ZONE} zone.`,
       ])
     }
@@ -692,6 +706,7 @@ export const noExternalIcons: Rule.RuleModule = {
         // polymorph package ships glyphs, so the name heuristic never applies
         // to one.
         if (vocabulary.some((prefix) => source.startsWith(prefix))) return
+        if (source.startsWith(PLUGIN_MODULES)) return
         const banned =
           packages.some((name) => source === name || source.startsWith(`${name}/`)) ||
           ICON_NAME.test(source)

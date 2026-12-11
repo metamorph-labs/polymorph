@@ -35,15 +35,19 @@
  * on from where it is, now showing the newest value. A change after the copy has gone starts a
  * new copy from the face's opacity and offset on screen.
  *
+ * A copy is a new element, so a CSS animation in it, a spinner's turn, would start again from its
+ * first frame. Each call keeps the time its value was first shown, and the copy's own animations
+ * are started from that time, so a leaving spinner goes on turning from where it was.
+ *
  * It is written small, because every Button carries it.
  */
 
 /**
  * What a slot showed at the last call: the value, the cue, the face as drawn then (detached), the
- * copy's fade-out, whose target is the copy, and the face's fade-in. A tuple, because a minifier
- * shortens no property name.
+ * copy's fade-out, whose target is the copy, the face's fade-in, and the document's time when the
+ * value was first shown. A tuple, because a minifier shortens no property name.
  */
-type Swap = [unknown, unknown[], Element, Animation?, Animation?]
+type Swap = [unknown, unknown[], Element, Animation?, Animation?, (CSSNumberish | null)?]
 
 const swaps = new WeakMap<Element, Swap>()
 
@@ -56,7 +60,7 @@ export function swapContent(
 ): void {
   // A slot outside the document shows nothing, so it has no content to read and nothing to swap.
   if (!slot?.isConnected) return
-  const [last, lastCue, drawn, leave, arrive] = swaps.get(slot) ?? []
+  const [last, lastCue, drawn, leave, arrive, since] = swaps.get(slot) ?? []
   const copy = target(leave)
   let face = slot.firstElementChild
   // A face drawn again after the copy went in sits after it.
@@ -66,7 +70,14 @@ export function swapContent(
     if (face) (face as HTMLElement).style.gridArea = '1 / 1'
   }
   if (!face) return
-  const swap: Swap = [value, cue, face.cloneNode(true) as Element, leave, arrive]
+  const swap: Swap = [
+    value,
+    cue,
+    face.cloneNode(true) as Element,
+    leave,
+    arrive,
+    drawn && Object.is(last, value) ? since : document.timeline?.currentTime,
+  ]
   swaps.set(slot, swap)
   if (
     !drawn ||
@@ -110,6 +121,9 @@ export function swapContent(
   drawn.setAttribute('aria-hidden', 'true')
   drawn.setAttribute('inert', '')
   slot.append(drawn)
+  // Read before the fade-out exists, so these are the copy's CSS animations alone.
+  if (since != null)
+    drawn.getAnimations({ subtree: true }).forEach((each) => (each.startTime = since))
   swap[3] = drawn.animate([from, { opacity: 0, translate: `0 ${-rise}px` }], {
     duration: exit,
     easing: token('easing-exit'),

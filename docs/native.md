@@ -7,9 +7,9 @@ values come from the same theme engine, and it is built from the same members un
 names. It looks and behaves like an app of its platform, because each member is drawn from that
 platform's primitives.
 
-This page covers what native rendering means here, the contract a native screen is emitted to,
-how a screen spec is emitted to SwiftUI and to Compose, how a tenant's theme reaches a device, and
-what the repository holds.
+This page covers what native rendering means here, how an app draws a brand's own icons, the
+contract a native screen is emitted to, how a screen spec is emitted to SwiftUI and to Compose, how
+a tenant's theme reaches a device, and what the repository holds.
 
 ## One vocabulary, rendered idiomatically
 
@@ -314,6 +314,68 @@ Each starter is written against the members of the release that carries it. `ini
 release it is itself, so the published tools at version X write the starter of X against X. A
 starter therefore needs the release that carries it: an app written from a newer starter does not
 build against an older release.
+
+## A brand's own icons
+
+A product may draw its own icons in place of the house glyphs, for one role or for all of them,
+without changing Polymorph's source ([design/icons.md](../design/icons.md)). Roles stay the
+interface: `PMButton` with `icon: .delete` still asks for `delete`. Every member draws an icon
+through the icon gateway, `PMIconView` on both platforms, which draws the brand's drawing where the
+app's brand set names the role and the house glyph everywhere else. An app installs the set once,
+at its root, beside the theme. An app that installs none draws what it drew before.
+
+On iOS the set maps roles to images from the app's asset catalog:
+
+```swift
+AppRoot()
+  .pmTheme(theme)
+  .pmBrandIcons([.delete: Image("brand-trash"), .search: Image("brand-search")])
+```
+
+A drawing is drawn as a template, in the foreground style of where it sits, fitted to the frame the
+role's SF Symbol takes at the icon's size, and hidden from VoiceOver as the symbol is. A custom
+symbol, which the SF Symbols app makes from the brand's 24-unit drawing, is drawn as an SF Symbol
+is everywhere: in a member, as a tab bar item of AppShell, and in a run of text, such as the
+external-link mark after a link in Markdown, SourceList and RichTextContent, where it takes the
+text's size. A plain image set is fitted to the same frame in a member, so its bounds must be the
+drawing's own: crop the SVG's viewBox to its ink before adding it with Preserve Vector Data. In a
+run of text and in the tab bar an image set keeps the size its asset gives it. The set is the
+environment value `\.pmBrandIcons`, a `PMBrandIcons`.
+
+On Android the set maps roles to painters, provided around the app's content:
+
+```kotlin
+ProvidePMTheme(theme, dark = theme.preferredDark) {
+    ProvidePMBrandIcons(
+        mapOf(
+            PMIconRole.Delete to painterResource(R.drawable.brand_trash),
+            PMIconRole.Search to painterResource(R.drawable.brand_search),
+        ),
+    ) { App() }
+}
+```
+
+`painterResource` reads a vector drawable, which Android Studio's Vector Asset makes from the
+brand's SVG with its 24 by 24 viewport. A drawing is tinted with the content colour of where it
+sits, fills the icon's box as a Material glyph does, so it draws as large as the web's, and exposes
+nothing to TalkBack. `painterResource` is composable, so the map is built inside the root
+composable. The set is the composition local `LocalPMBrandIcons`, a `PMBrandIcons`.
+
+Rating draws its star twice, outlined and filled, and a filled mark must differ from an empty one in
+shape, not in colour alone. A native drawing is a picture with no filled form of its own, so a brand
+that replaces `rating` gives its filled drawing too:
+`.pmBrandIcons([.rating: star], filled: [.rating: starFill])` on iOS, and
+`ProvidePMBrandIcons(mapOf(PMIconRole.Rating to star), filled = mapOf(PMIconRole.Rating to starFill))`
+on Android. Without the filled drawing Rating keeps the house star.
+
+The red rules read the brand set as the app's own code. `Image("brand-trash")` and `painterResource`
+at the root are not refused, and `no-external-icons` still refuses an SF Symbol named by its string,
+Compose's icon library and another icon set. On Android the drawings belong in the app's resources
+(`R.drawable`), because an import from a package named for icons is refused as an icon set.
+
+A brand's own named icons, the names the web's brand set adds to the roles, are web-only in this
+release. `PMIconRole` is generated from `design/icons.json` (`pnpm native:contracts`), so a native
+member takes the house roles and no others.
 
 ## The screen contract
 

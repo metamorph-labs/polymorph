@@ -618,6 +618,8 @@ writes after the test projects have run. On each engine it checks:
 - the members render from markup: attributes, a slot's content, a table's parts, and an element
   added to a slot later whose code nothing had loaded; no chunk of a member the page does not use
   is fetched;
+- `polymorph.js` exports `defineIcons`, and a `<poly-icon>` added after the page registers a drawing
+  with it draws that drawing;
 - a `<form>` around an Input, a Checkbox and a Select posts what the reader entered;
 - a Dialog opens from its trigger, shows its content and footer, closes on Escape and returns focus,
   three times;
@@ -677,7 +679,7 @@ pnpm gate:next webpack --no-build    # on the builds already in each package's d
 
 `scripts/gate-next.mjs` assembles the application from the fixture in `scripts/next-app/`. It
 copies the fixture to a temporary directory, installs the theme there with
-`polymorph add theme:plain`, copies the result to `scripts/next-app/dist/app`, and assembles
+`polymorph add theme:plain`, writes the brand icon module with `polymorph icons`, copies the result to `scripts/next-app/dist/app`, and assembles
 `node_modules` the way the CLI's acceptance tests do (`packages/cli/consumer-app.ts`): each of our
 packages as npm would publish it, from its `dist`, and every other dependency linked from this
 repository's install. The gate therefore needs no network. `next` is a dev dependency of this
@@ -702,6 +704,11 @@ what that page weighs.
 In Chromium it opens each route and fails on any console error, console warning or uncaught
 error, which is where React reports a hydration mismatch. It also checks:
 
+- a brand's icons, registered by the module `polymorph icons` writes from
+  `design/examples/damson/icons.json` and imported in the root layout and in a client component:
+  with the page's scripts blocked, the server's markup draws the brand's own `damson` in an Icon
+  a server component renders and the brand's `search` in a Button, a client member, and both are
+  still drawn once the page has hydrated;
 - the pre-paint script, with the page's own scripts blocked: a stored dark mode is applied, and
   so is the system's setting when nothing is stored;
 - the theme after hydration: a stored mode survives, a ModeSwitch the server rendered with

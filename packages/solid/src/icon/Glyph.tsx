@@ -1,7 +1,14 @@
-import { createEffect, For, splitProps, type JSX } from 'solid-js'
+import { createEffect, createSignal, For, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 
-import { devWarning, sayUnknownGlyph, type IconRole } from '@polymorph/engine'
+import {
+  brandIcon,
+  devWarning,
+  sayUnknownGlyph,
+  subscribeIcons,
+  type HouseIconRole,
+  type IconRole,
+} from '@polymorph/engine'
 
 import { GLYPHS } from './glyphs'
 
@@ -20,6 +27,15 @@ declare const process: { env: { NODE_ENV?: string } }
 export const UNFOCUSABLE: Readonly<Record<string, string>> = { focusable: 'false' }
 
 /**
+ * How many brand sets have arrived (`defineIcons`). Every glyph reads it, so a
+ * glyph drawn before its page's brand set arrived draws again when it does: an
+ * element on a page with no build renders when its script loads, which may be
+ * before the page's own script registers the set.
+ */
+const [brandSets, setBrandSets] = createSignal(0)
+subscribeIcons(() => setBrandSets((count) => count + 1))
+
+/**
  * What `Glyph` takes: the role to draw, and any attribute for the `<svg>`
  * (`class`, `data-*`, `aria-*`, `role`), which the member drawing it decides.
  */
@@ -33,8 +49,9 @@ export interface GlyphProps extends JSX.SvgSVGAttributes<SVGSVGElement> {
  *
  * The Solid foundation's icon gateway, the counterpart of the React
  * foundation's `GlyphSvg`. A member names a role and this draws it. The
- * drawing comes from `glyphs.ts`, which `pnpm shells` writes from
- * `design/icons.json`'s roles through the engine's role data, so no icon
+ * drawing comes from the product's brand set where it holds one for the name
+ * (`defineIcons`), and otherwise from `glyphs.ts`, which `pnpm shells` writes
+ * from `design/icons.json`'s roles through the engine's role data, so no icon
  * library runs in the application and a remapped role changes no member. The
  * presentation attributes are the fallback; the Icon recipe's tokens override
  * width, height and stroke width.
@@ -47,6 +64,13 @@ export function Glyph(props: GlyphProps): JSX.Element {
   const [own, attributes] = splitProps(props, ['glyph'])
   if (process.env.NODE_ENV !== 'production')
     createEffect(() => sayUnknownGlyph(own.glyph, GLYPHS, devWarning))
+  const elements = () => {
+    brandSets()
+    return (
+      brandIcon(own.glyph) ??
+      (Object.hasOwn(GLYPHS, own.glyph) ? GLYPHS[own.glyph as HouseIconRole] : [])
+    )
+  }
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -61,9 +85,7 @@ export function Glyph(props: GlyphProps): JSX.Element {
       {...UNFOCUSABLE}
       {...attributes}
     >
-      <For each={Object.hasOwn(GLYPHS, own.glyph) ? GLYPHS[own.glyph] : []}>
-        {([tag, drawing]) => <Dynamic component={tag} {...drawing} />}
-      </For>
+      <For each={elements()}>{([tag, drawing]) => <Dynamic component={tag} {...drawing} />}</For>
     </svg>
   )
 }

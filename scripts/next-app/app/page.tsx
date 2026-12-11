@@ -3,6 +3,7 @@ import {
   Dialog,
   FormField,
   Heading,
+  Icon,
   Input,
   LineChart,
   ModeSwitch,
@@ -30,6 +31,8 @@ export default function Home() {
       <Nav />
       <ModeSwitch label="Appearance" />
       <Button label="Save" icon="add" />
+      <Icon name="damson" label="Damson" />
+      <Button label="Find" icon="search" />
       <Dialog
         title="Delete ticket"
         description="This cannot be undone."

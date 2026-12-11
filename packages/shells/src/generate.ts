@@ -100,7 +100,7 @@ export function renderGlyphs(): string {
     ` * ${GENERATED_MARKER} from the icon roles and the ${'`lucide`'} glyph data they name.`,
     ' * Never edit it by hand: remap a role in `design/icons.json` and run `pnpm shells`.',
     ' */',
-    "import type { IconRole } from '@polymorph/engine'",
+    "import type { HouseIconRole } from '@polymorph/engine'",
     '',
     '/** One glyph: the SVG elements that draw it. */',
     'export type GlyphDrawing = readonly (readonly [tag: string, attributes: Readonly<Record<string, string | number>>])[]',
@@ -110,7 +110,7 @@ export function renderGlyphs(): string {
     lines.push(`const ${constant(glyph)}: GlyphDrawing = ${data}`)
   }
   lines.push('')
-  lines.push('export const GLYPHS: Readonly<Record<IconRole, GlyphDrawing>> = {')
+  lines.push('export const GLYPHS: Readonly<Record<HouseIconRole, GlyphDrawing>> = {')
   for (const role of ICON_ROLES) {
     lines.push(`  '${role}': ${constant(ICON_ROLE_META[role].glyph)},`)
   }

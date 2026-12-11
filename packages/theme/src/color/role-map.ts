@@ -43,8 +43,11 @@ export type RoleSource =
    * the chroma its curve has there. Only the washes use it, because their
    * lightness is derived from the surfaces they are drawn on
    * (`washLightness`), not read from the ladder.
+   *
+   * `past` names those surfaces and `level` the wash's state, so a wash is
+   * placed again where the palette pins one of them (`seedRoles`).
    */
-  | { kind: 'at'; ramp: RampName; lightness: number }
+  | { kind: 'at'; ramp: RampName; lightness: number; past: readonly ColorRole[]; level: FillLevel }
   /** Picks the candidate most legible on `against`. A derived decision. */
   | { kind: 'bestOn'; against: ColorRole; candidates: readonly StepRef[] }
   /**
@@ -411,6 +414,9 @@ export const WASH_SURFACES = [
   'bg.overlay',
 ] as const satisfies readonly ColorRole[]
 
+/** The backgrounds a selected fill stands past: a wash's, and `bg.subtle`, which a rail is drawn in. */
+const SELECTION_WASH_SURFACES: readonly ColorRole[] = [...WASH_SURFACES, 'bg.subtle']
+
 /**
  * **A wash is a mark on its surface, so it stands past every surface it is
  * drawn on, towards the mode's text: darker in light mode, lighter in dark
@@ -581,6 +587,8 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     kind: 'at',
     ramp,
     lightness: washLightness(mode, washSurfaces, level),
+    past: WASH_SURFACES,
+    level,
   })
   /**
    * A selected fill: the accent wash, past `bg.subtle` as well. A navigation
@@ -594,6 +602,8 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     kind: 'at',
     ramp: 'accent',
     lightness: washLightness(mode, selectionSurfaces, level),
+    past: SELECTION_WASH_SURFACES,
+    level,
   })
   /**
    * Glow: the solid fill at low alpha, so a halo matches its element. Pinned to

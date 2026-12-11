@@ -66,6 +66,7 @@ export {
   pinnedColor,
   pinsSchema,
   seedsSchema,
+  VISIBLE_NEUTRAL_TINT,
 } from './seeds'
 export type {
   ChromaBudget,
@@ -278,6 +279,7 @@ export {
 
 export {
   ADMISSION_EXEMPTIONS,
+  admissionWarnings,
   admitTheme,
   auditResolvedTheme,
   paletteJsonSchema,
@@ -286,6 +288,7 @@ export {
 export type {
   AdmissionFault,
   AdmissionInput,
+  AdmissionWarning,
   Admission,
   AdmittedFont,
   LawfulAdmission,

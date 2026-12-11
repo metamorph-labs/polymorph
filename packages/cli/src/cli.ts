@@ -20,6 +20,7 @@ import {
 import { applyPlan } from './apply'
 import { check, CheckError, checkLines, type Verify } from './check'
 import { addElements, NoBuildFilesError, updateElements, type ElementsResult } from './elements'
+import { iconsCommand } from './icons'
 import {
   checkoutHolding,
   initCommand,
@@ -157,6 +158,12 @@ same engine, the same laws, no catalogue: \`validate\` is the report,
 \`emit\` the sheet (--out file.css), \`schema\` the editor contract. \`hue\`
 reads a colour such as "#1F4FD8" in OKLCH, for a palette's accentHue.
 
+\`polymorph icons\` checks a brand's icon declaration, the JSON document that
+names an SVG file for each house role it draws and each icon of its own, and
+with \`--out\` writes the module that registers them: TypeScript for an app
+the Vite plugin does not build, or JavaScript (\`--format js\`) for a page with
+no build, which imports \`defineIcons\` from its \`polymorph.js\`.
+
 \`polymorph check\` reads each .ts, .tsx, .vue, .svelte, .html and .css file it
 is named, and every one below each directory it is named (default: here), as
 application code, outside the vendored directory, and prints each violation
@@ -236,6 +243,8 @@ export function run(cli: Cli, argv: string[]): Outcome {
         return update(cli, flags)
       case 'theme':
         return themeCommand(cli, items, flags)
+      case 'icons':
+        return iconsCommand(cli, items, flags)
       case 'agents':
         return agents(cli, items, flags)
       case 'check':
@@ -292,6 +301,8 @@ interface Flags {
   package?: string
   dir?: string
   out?: string
+  format?: string
+  from?: string
   system?: string
   template?: string
   framework?: string
@@ -352,6 +363,12 @@ function parse(argv: string[]): { flags: Flags; rest: string[] } {
     } else if (argument === '--out') {
       index += 1
       flags.out = argv[index]
+    } else if (argument === '--format') {
+      index += 1
+      flags.format = argv[index]
+    } else if (argument === '--from') {
+      index += 1
+      flags.from = argv[index]
     } else rest.push(argument)
   }
 

@@ -449,6 +449,7 @@ private struct PMMarkdownBlockView: View {
 /// members, with the caret after it when it is the last.
 private struct PMMarkdownParagraph: View {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmBrandIcons) private var brandIcons
   private var scale = PMTextScale()
   let text: AttributedString
   let context: PMMarkdownContext
@@ -461,7 +462,8 @@ private struct PMMarkdownParagraph: View {
   }
 
   var body: some View {
-    let runs = PMMarkdownRuns(theme: theme, scale: scale.factor, step: context.step)
+    let runs = PMMarkdownRuns(
+      theme: theme, brandIcons: brandIcons, scale: scale.factor, step: context.step)
     let cited = runs.citations(text, sources: context.sources)
     PMCaretText(
       content: runs.text(text, sources: context.sources), step: context.step,
@@ -506,6 +508,8 @@ private struct PMCitedParagraph: ViewModifier {
 /// The inline members' recipes, as attributes of a paragraph's runs.
 private struct PMMarkdownRuns {
   let theme: PMTheme
+  /// The brand's drawings, one of which may draw the external link's glyph.
+  let brandIcons: PMBrandIcons
   let scale: CGFloat
   /// The step of the text around the runs, which a citation mark is set at the top of.
   let step: PMTextStyle
@@ -521,7 +525,8 @@ private struct PMMarkdownRuns {
     for part in parts.dropFirst() {
       joined =
         joined + Text(verbatim: Self.pad)
-        + Text.pmIcon(.openExternal).foregroundStyle(theme.colors.accentText.color) + Text(part)
+        + Text.pmIcon(.openExternal, brandIcons).foregroundStyle(theme.colors.accentText.color)
+        + Text(part)
     }
     return joined
   }
@@ -736,6 +741,7 @@ private struct PMMarkdownList: View {
 /// styled as a paragraph's, numeric where the column's delimiter ends in `:`.
 private struct PMMarkdownTable: View {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmBrandIcons) private var brandIcons
   private var scale = PMTextScale()
   let numeric: [Bool]
   let header: [AttributedString]
@@ -753,7 +759,8 @@ private struct PMMarkdownTable: View {
   }
 
   var body: some View {
-    let runs = PMMarkdownRuns(theme: theme, scale: scale.factor, step: theme.text.sm)
+    let runs = PMMarkdownRuns(
+      theme: theme, brandIcons: brandIcons, scale: scale.factor, step: theme.text.sm)
     let cell = { (text: AttributedString) in
       AnyView(runs.text(text, sources: context.sources).tint(theme.colors.accentText.color))
     }

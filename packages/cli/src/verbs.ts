@@ -477,13 +477,19 @@ export const VERBS: readonly Verb[] = [
     group: 'themes',
     summary: 'Turn plain words into a checked system and palette, and save them with `--save`.',
     usage:
-      'polymorph theme propose "<intent>" [--based-on <system>/<palette>] [--save] ' +
-      '[--dir <path>] [--overwrite] [--json]',
+      'polymorph theme propose "<intent>" [--based-on <system>/<palette>] [--pins <file>] ' +
+      '[--save] [--dir <path>] [--overwrite] [--json]',
     flags: [
       {
         name: 'based-on',
         value: 'system>/<palette',
         summary: 'the shipped system and palette to start from; either half may be left out',
+      },
+      {
+        name: 'pins',
+        value: 'file',
+        summary:
+          'a JSON file of a brand’s exact colours per mode, as a palette’s `pins`; they are kept as given',
       },
       { name: 'save', summary: 'write the two documents into the project' },
       {
@@ -540,6 +546,36 @@ export const VERBS: readonly Verb[] = [
       'Print a colour’s OKLCH lightness, chroma and hue, and the accentHue it gives a palette.',
     usage: 'polymorph theme hue <colour> [--json]',
     flags: [{ name: 'json', summary: 'print the reading as JSON' }],
+    tools: [],
+    needs: null,
+  },
+  {
+    name: 'icons',
+    group: 'themes',
+    summary:
+      'Check a brand’s icon declaration, and write the module that registers it with `--out`.',
+    usage: 'polymorph icons <declaration.json> [--out <file>] [--format <ts|js>] [--from <module>]',
+    flags: [
+      {
+        name: 'out',
+        value: 'file',
+        summary: 'write the module that registers the drawings, for an app without the Vite plugin',
+      },
+      {
+        name: 'format',
+        value: 'ts|js',
+        summary:
+          '`ts`, with the types that make each own name an icon role, or `js` for a page with no ' +
+          'build; omitted, the extension of `--out` decides',
+      },
+      {
+        name: 'from',
+        value: 'module',
+        summary:
+          'where the module imports `defineIcons` from: `@polymorph/engine` for `ts`, ' +
+          '`./polymorph.js` for `js`',
+      },
+    ],
     tools: [],
     needs: null,
   },

@@ -197,7 +197,7 @@ export function HomePage() {
 
       <Section
         title="Build fast. Make it yours."
-        lede="Start from parts that are already built and tested, then shape them as far as you need. Components carry no style of their own and adapt to your design system. You can build unique, distinctive UI quickly."
+        lede="Start from parts that are already built and tested, then shape them as far as you need. Components carry no style of their own and adapt to your design system. Bring your exact brand colours and your own icons, and Polymorph keeps them just as you give them. You can build unique, distinctive UI quickly."
       >
         <BuiltIn />
       </Section>

@@ -306,6 +306,14 @@ const THEME = obj({
   colorRoles: rec(arr(str()), {
     description: 'Role names by family — the whole colour catalogue.',
   }),
+  pinRoles: arr(
+    str({
+      description:
+        'A colour a palette’s `pins` may state exactly, per mode: a colour role, or a gradient ' +
+        'stop such as `accent.gradientTo`. A pin replaces the derived value and is held to the ' +
+        'contrast law.',
+    }),
+  ),
   scales: rec(arr(str()), {
     description: 'Every non-colour scale: space, type, radius, shadow, icon, motion.',
   }),

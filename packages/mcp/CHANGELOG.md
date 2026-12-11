@@ -1,5 +1,47 @@
 # @polymorph/mcp
 
+## 1.0.24
+
+### Patch Changes
+
+- 843a2c8: A palette can pin a brand's exact colours beyond the accent family. `pins.light` and `pins.dark`
+  now also take the page and the surfaces (`bg.app`, `bg.subtle`, `bg.surface`, `bg.raised`,
+  `bg.overlay`, `bg.inverse`), the neutral wash (`neutral.subtle`), the text roles (`text.primary`,
+  `text.secondary`, `text.muted`, `text.disabled`, `text.inverse`), the link colour (`accent.text`)
+  and the neutral borders (`border.subtle`, `border.default`, `border.strong`, `border.field`, each
+  opaque or `rgb(r g b / a)`). A pin replaces the derived value exactly, in the stylesheet, the token
+  document and the SwiftUI, Compose and Flutter sources. A role left derived follows it: a wash is
+  placed past a pinned surface, derived text and edges are kept legible on it, and the link's
+  underline is a pinned link colour. The contrast law holds a pin as it holds a derived value, and
+  admission refuses a failing pair with its measured value and the pin named.
+
+  `get_theme_axes` lists the roles as `pinRoles`, and the registry carries them. `propose_theme`
+  takes `pins`, writes them into the palette as given, and reads the accent hue from the pinned fill
+  and the neutral hue and tint from the pinned page; `polymorph theme propose` takes them as
+  `--pins <file>`. The system card and the `polymorph-theme` skill say that a brand's existing
+  palette is pinned, not approximated. `design/examples/damson/palette.json` is the worked example: a
+  cream page and a deep-plum dark mode.
+
+- 843a2c8: Admission warns about neutrals nobody chose. A palette that leaves `neutralHue` unset draws its
+  page, surfaces, borders and text at the accent's hue, so a plum accent gives lilac greys.
+  `admitTheme` now returns `warnings`, and gives one that names `neutralHue` and `neutralTint` where
+  a reader sees the hue: at a `neutralTint` of 0.005 or more, or under a system that tints its
+  surfaces. A warning never refuses a pairing. `polymorph theme validate` prints it, and
+  `propose_theme` and `save_theme` return it as `warnings`. Stating `neutralHue`, the accent's own
+  hue included, answers it.
+
+  The shipped palettes `amethyst`, `carmine`, `ember`, `orchid`, `petrol` and `umber` now state
+  `neutralHue` as their accent hue. Every colour they resolve is unchanged.
+
+- Updated dependencies [843a2c8]
+- Updated dependencies [843a2c8]
+- Updated dependencies [843a2c8]
+  - @polymorph/theme@1.0.24
+  - @polymorph/registry@1.0.24
+  - @polymorph/cli@1.0.24
+  - @polymorph/rules@1.0.24
+  - @polymorph/spec@1.0.24
+
 ## 1.0.23
 
 ### Patch Changes

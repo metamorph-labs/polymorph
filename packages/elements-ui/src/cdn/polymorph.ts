@@ -4,8 +4,8 @@
  * It defines every `poly-*` tag at once and loads each member's code, a chunk
  * of its own, the first time one of its elements renders, so a page loads the
  * members it uses. A page loads it as a module script, after it has linked
- * `polymorph-base.css` or `polymorph.css`, and a theme, and its own module script imports `restore`,
- * `toast`, `loadAgentBridge` and `loadScreen` from it.
+ * `polymorph-base.css` or `polymorph.css`, and a theme, and its own module script imports
+ * `restore`, `toast`, `defineIcons`, `loadAgentBridge` and `loadScreen` from it.
  *
  * `loadAgentBridge` resolves to `@polymorph/engine/agent`, the agent bridge,
  * which is a chunk of its own, so a page that never calls it does not fetch
@@ -52,6 +52,13 @@ defineAll(DEFINITIONS, LOADERS)
 definePolyScreen()
 
 export { restore, toast } from '@polymorph/elements/loader'
+
+/**
+ * Registers the page's brand icons: drawings for icon roles and names of the brand's own, which
+ * every element's icon draws in place of the house glyph (`polymorph icons --format js` writes
+ * the call). An element already drawn draws again with them.
+ */
+export { defineIcons } from '@polymorph/engine'
 
 /** Loads the agent bridge: `createAgentBridge`, `agentTools` and `registerWebMCP`. */
 export const loadAgentBridge = () => import('@polymorph/engine/agent')

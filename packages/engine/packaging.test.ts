@@ -151,6 +151,7 @@ describe('the published surface exists', () => {
       const agent = await import('./dist/agent.js')
       const webmcp = await import('./dist/webmcp.js')
       const syntax = await import('./dist/syntax.js')
+      const icons = await import('./dist/icons.js')
       const loaded = await syntax.loadCodeLanguage('ts')
       console.log(JSON.stringify({
         dataAttrs: typeof root.dataAttrs,
@@ -158,6 +159,8 @@ describe('the published surface exists', () => {
         resolveTheme: typeof root.resolveTheme,
         axes: Array.isArray(root.AXIS_NAMES),
         iconRoles: Array.isArray(root.ICON_ROLES),
+        defineIcons: typeof root.defineIcons,
+        compileIcons: typeof icons.compileIcons,
         motionAtRoot: root.resolveBinding !== undefined || root.animateTo !== undefined,
         resolveBinding: typeof motion.resolveBinding,
         animateTo: typeof motion.animateTo,
@@ -191,7 +194,7 @@ describe('the published surface exists', () => {
         bridgeInWebMCP: ['createAgentBridge', 'agentTools', 'registerWebMCP'].filter(
           (name) => name in webmcp,
         ),
-        subpathsAtRoot: ['qrSymbol', 'linePath', 'parseMarkdown', 'parseRichText', 'createRichTextEditor', 'createAgentBridge', 'agentTools', 'registerWebMCPOnCall', 'applyAgentSetting', 'codeTokens', 'loadCodeLanguage'].filter(
+        subpathsAtRoot: ['qrSymbol', 'linePath', 'parseMarkdown', 'parseRichText', 'createRichTextEditor', 'createAgentBridge', 'agentTools', 'registerWebMCPOnCall', 'applyAgentSetting', 'codeTokens', 'loadCodeLanguage', 'compileIcons'].filter(
           (name) => name in root,
         ),
       }))
@@ -210,6 +213,10 @@ describe('the published surface exists', () => {
       resolveTheme: 'function',
       axes: true,
       iconRoles: true,
+      // The brand icon set a page registers is in the root, which every gateway reads, and the
+      // declaration's compiler, which runs at build time, is a subpath.
+      defineIcons: 'function',
+      compileIcons: 'function',
       // The motion engine is not at the root. Its containment law holds in the
       // build: application code must not reach motion choreography.
       motionAtRoot: false,
@@ -257,12 +264,12 @@ describe('the published surface exists', () => {
       codeTokens: ['keyword', '', 'punctuation', '', 'number'],
       bridgeInWebMCP: [],
       // The QR encoder, the chart paths, the Markdown parser, the rich-text
-      // document and editor, the agent bridge and the syntax highlighter are subpaths, so an
-      // application that imports the root for its theme does not load them.
+      // document and editor, the agent bridge, the syntax highlighter and the icon compiler are
+      // subpaths, so an application that imports the root for its theme does not load them.
       subpathsAtRoot: [],
     })
     /*
-     * Spawning node and importing thirteen built entries takes over a second on an
+     * Spawning node and importing fourteen built entries takes over a second on an
      * idle machine and several on a busy one. Vitest's default per-test timeout
      * is five seconds. `pnpm proof` runs this suite four times while a browser
      * project and a build compete for the same cores, and the default times out

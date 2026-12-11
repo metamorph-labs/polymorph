@@ -93,6 +93,17 @@ export default tseslint.config(
     },
   },
   {
+    /**
+     * `BrandIcons` is empty on purpose: an app augments it with the names of its own icons, and
+     * `IconRole` reads its keys. An empty interface is the one form TypeScript merges an
+     * augmentation into, so the rule allows that name alone, in that file alone.
+     */
+    files: ['packages/engine/src/icon/brand.ts'],
+    rules: {
+      '@typescript-eslint/no-empty-object-type': ['error', { allowWithName: '^BrandIcons$' }],
+    },
+  },
+  {
     files: ['packages/{react-ui,react}/**/*.{ts,tsx}', 'apps/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
   },

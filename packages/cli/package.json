@@ -1,12 +1,13 @@
 {
   "name": "@polymorph/cli",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@polymorph/engine": "workspace:*",
     "@polymorph/registry": "workspace:*",
     "@polymorph/rules": "workspace:*",
     "@polymorph/theme": "workspace:*",

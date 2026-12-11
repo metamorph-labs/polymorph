@@ -2,6 +2,7 @@
   "name": "orchid",
   "accentHue": 335,
   "gradientHue": 295,
+  "neutralHue": 335,
   "neutralTint": 0.014,
   "chromaBudget": "high",
   "chartCaps": {

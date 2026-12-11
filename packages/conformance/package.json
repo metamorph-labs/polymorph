@@ -1,6 +1,6 @@
 {
   "name": "@polymorph/conformance",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "description": "The behaviour conformance runner: executes a spec's contract statements against any framework's shell in a real browser, through that shell's mount adapter.",
   "private": true,
   "type": "module",
@@ -103,6 +103,7 @@
     "./master-detail": "./src/master-detail.ts",
     "./conversation-page": "./src/conversation-page.ts",
     "./icon-unknown": "./src/icon-unknown.ts",
+    "./icon-brand": "./src/icon-brand.ts",
     "./file-upload-retry": "./src/file-upload-retry.ts",
     "./direction": "./src/direction.ts",
     "./engines": "./src/engines.ts",
