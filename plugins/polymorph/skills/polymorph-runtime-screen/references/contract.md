@@ -246,8 +246,9 @@ proportion to what it reads.
 
 - The host's data inside a bound value: a list of the host's objects is passed as the host gave it.
 - Where a link leads, and where a picture or a recording loads from.
-- What `Markdown` draws from its text: links and pictures at `http:`, `https:`, `mailto:`
-  or no scheme. No other member draws Markdown, and a host that refuses addresses draws none.
+- What `Markdown` draws from its text: links and pictures at `http:`, `https:`, `mailto:`,
+  `tel:` or a path inside the app. No other member draws Markdown, and a host that refuses
+  addresses draws none.
 - Ids and names, which can match the host's own. A control inside the host's `<form>` posts under
   the document's name.
 - Who called an action (the skill's step 8).
