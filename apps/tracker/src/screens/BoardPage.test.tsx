@@ -10,25 +10,15 @@ const count = (status: string) =>
   DATA.issues.filter((issue) => issue.projectId === 'mobile' && issue.status === status).length
 
 describe('Board', () => {
-  it('draws a column for each open status, and is accessible', async () => {
+  it('draws a column for each open status with all its cards, and is accessible', async () => {
     open('/board/mobile')
     expect(screen.getByRole('heading', { name: 'Mobile app: Board', level: 1 })).toBeTruthy()
     for (const status of ['Backlog', 'Todo', 'In progress', 'In review']) {
       expect(screen.getByRole('heading', { name: status, level: 2 })).toBeTruthy()
     }
     const column = screen.getByRole('heading', { name: 'In review' }).closest('section')
-    expect(column?.querySelectorAll('li').length).toBe(Math.min(count('in-review'), 10))
+    expect(column?.querySelectorAll('li').length).toBe(count('in-review'))
     await expectAccessible()
-  })
-
-  it('points at the cards a column does not draw', () => {
-    open('/board/mobile')
-    expect(count('in-progress')).toBeGreaterThan(10)
-    expect(
-      screen.getByRole('button', {
-        name: `${count('in-progress') - 10} more in In progress, in Issues`,
-      }),
-    ).toBeTruthy()
   })
 
   it('moves a card from its menu', async () => {

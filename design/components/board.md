@@ -214,15 +214,16 @@ lifted, dropped or put back, and the handle's name and the instructions have no 
 | count | `text.xs` · `--pm-font-numeric` · `--pm-text-muted` |
 | column trailing | `margin-inline-start: auto` |
 | list | a column of cards · gap `--pm-space-3` · `position: relative`, the offset parent the engine measures the cards in |
-| card | row layout, centred, wrapping · gap `--pm-space-3` · padding-block `--pm-space-3` · padding-inline `--pm-space-2` at the start and `--pm-space-4` at the end, so the handle's own inset stands its glyph off the edge · min block-size `--pm-control-height-lg` · bg `--pm-bg-surface` · 1px `--pm-border-subtle` · `--pm-radius-md` |
+| card | row layout, wrapping, aligned to the start: the handle, the leading mark and the end sit on the title's first line, because a card's text often runs to several lines · gap `--pm-space-3` · padding-block `--pm-space-3` · padding-inline `--pm-space-2` at the start and `--pm-space-4` at the end, so the handle's own inset stands its glyph off the edge · min block-size `--pm-control-height-lg` · bg `--pm-bg-surface` · 1px `--pm-border-subtle` · `--pm-radius-md` |
 | held card | `z-index: --pm-z-raise` · bg `--pm-bg-raised` · border `transparent` · `--pm-shadow-raised`; while a pointer drags it, `--pm-shadow-overlay` |
 | dropped card, settling | `z-index: --pm-z-raise` · bg `--pm-bg-raised`, until it lands |
-| handle | SortableList's handle: width `--pm-control-height-sm` · the card's height less `--pm-space-2` above and below · `--pm-radius-sm` · glyph `--pm-text-muted` · hover glyph `--pm-text-primary` on `--pm-bg-subtle` · `touch-action: none` · `cursor: grab`, `grabbing` while dragging · the shared focus ring |
+| handle | SortableList's handle, as a square of `--pm-control-height-sm` centred on the title's first line · `--pm-radius-sm` · glyph `--pm-text-muted` · hover glyph `--pm-text-primary` on `--pm-bg-subtle` · `touch-action: none` · `cursor: grab`, `grabbing` while dragging · the shared focus ring |
 | held handle | glyph `--pm-accent-text` on `--pm-accent-subtle` |
 | disabled handle | glyph `--pm-text-disabled` · `cursor: not-allowed` |
-| text, title, description, meta | as in SortableList: title `text.sm` `--pm-text-primary`; description and meta `text.xs` `--pm-text-secondary`; a description of two lines at most; the text grows from `--pm-space-10` × 2, so in a column of the least width the end takes a line of its own; a word longer than the card breaks |
-| end | never shrinks · gap `--pm-space-3` · `margin-inline-start: auto` · hidden on the held card |
-| moves | four ghost neutral `sm` icon-only Buttons · gap `--pm-space-1` · `margin-inline-start: auto` |
+| text, title, description, meta | as in SortableList: title `text.sm` `--pm-text-primary`; description and meta `text.xs` `--pm-text-secondary`; a description of two lines at most; the text grows from `--pm-space-10` × 2, or from what the card leaves beside the handle and a leading mark of up to the handle's width where that is less, so the text stays on the handle's line and in a column of the least width the end takes a line of its own; a word longer than the card breaks |
+| leading | as tall as the title's first line, a taller mark centred on it |
+| end | never shrinks · at least as tall as the title's first line, its parts centred on it · gap `--pm-space-3` · `margin-inline-start: auto` · hidden on the held card |
+| moves | four ghost neutral `sm` icon-only Buttons centred on a line of the title's height · gap `--pm-space-1` · `margin-inline-start: auto`; beside a title of the least width they take a line of their own, so the held card grows by that line |
 | empty | centred · min block-size `--pm-control-height-lg` · padding `--pm-space-3` · 1px dashed `--pm-border-default` · `--pm-radius-md` · `text.sm` `--pm-text-muted` · hidden while the column is receiving, where the slot stands in its place |
 | slot | 1px dashed `--pm-border-strong` · `--pm-radius-md` · the dragged card's height, inset as the list is, where it will land |
 | status | visually hidden |

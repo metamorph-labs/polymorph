@@ -34,9 +34,6 @@ import { useApp, useLoaded } from '../state/store'
 import { WORDS } from '../words'
 import { NotFound } from './NotFound'
 
-/** How many cards a column draws before it points at the list. */
-const COLUMN_LIMIT = 10
-
 export interface BoardPageProps {
   projectId: string | null
 }
@@ -155,13 +152,12 @@ export function BoardPage({ projectId }: BoardPageProps) {
     }
   }
 
-  // Each column's cards: the ones a person ordered first, in that order, then the rest by
-  // priority.
-  const shown = (status: Status) => inStatus(status).slice(0, COLUMN_LIMIT)
+  // Each column draws all its cards, so every card can be moved and the count beside the title
+  // is the column's: the ones a person ordered first, in that order, then the rest by priority.
   const columns: BoardColumn[] = OPEN_STATUSES.map((status) => ({
     id: status,
     title: STATUS_LABEL[status],
-    items: shown(status).map(boardItem),
+    items: inStatus(status).map(boardItem),
     trailing: (
       <Button
         variant="ghost"
@@ -176,7 +172,7 @@ export function BoardPage({ projectId }: BoardPageProps) {
   }))
   const value = Object.fromEntries(
     OPEN_STATUSES.map((status) => {
-      const ids = shown(status).map((issue) => issue.id)
+      const ids = inStatus(status).map((issue) => issue.id)
       const kept = (ranked[status] ?? []).filter((id) => ids.includes(id))
       return [status, [...kept, ...ids.filter((id) => !kept.includes(id))]]
     }),
@@ -187,8 +183,6 @@ export function BoardPage({ projectId }: BoardPageProps) {
     if (status === undefined || move.from.column === move.to.column) return
     app.edit([move.id], { status }, WORDS.said.status([move.id], STATUS_LABEL[status]))
   }
-  const overflowing = OPEN_STATUSES.filter((status) => inStatus(status).length > COLUMN_LIMIT)
-
   return (
     <ListPage
       title={`${project.name}: ${words.title}`}
@@ -221,29 +215,12 @@ export function BoardPage({ projectId }: BoardPageProps) {
     >
       {loaded ? (
         <Stack gap={7}>
-          <Stack gap={3}>
-            <Board
-              label={words.label(project.name)}
-              columns={columns}
-              value={value}
-              onChange={moved}
-            />
-            {overflowing.length === 0 ? null : (
-              <Inline gap={2} wrap>
-                {overflowing.map((status) => (
-                  <Button
-                    key={status}
-                    variant="ghost"
-                    tone="neutral"
-                    size="sm"
-                    trailingIcon="forward"
-                    label={words.more(STATUS_LABEL[status], inStatus(status).length - COLUMN_LIMIT)}
-                    onClick={() => showIssues(app, { projectId: project.id, status })}
-                  />
-                ))}
-              </Inline>
-            )}
-          </Stack>
+          <Board
+            label={words.label(project.name)}
+            columns={columns}
+            value={value}
+            onChange={moved}
+          />
           {showDone ? (
             <Stack gap={3} as="section">
               <Inline gap={2} align="center">

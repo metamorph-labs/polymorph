@@ -581,7 +581,6 @@ export const WORDS = {
     notFoundBody: 'Choose a project to see its board.',
     cardLabel: (id: string, title: string) => `${id}: ${title}`,
     addTo: (status: string) => `New issue in ${status}`,
-    more: (status: string, count: number) => `${count} more in ${status}, in Issues`,
     facts: (priority: string, due: string | null) =>
       due === null ? `Priority: ${priority}` : `Priority: ${priority} · Due: ${due}`,
     finished: 'Finished lately',

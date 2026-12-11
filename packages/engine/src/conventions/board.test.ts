@@ -37,14 +37,20 @@ interface Fixture {
 /**
  * A board of `columns`, each 200px wide, its cards 40px tall with an 8px gap. `closed` names the
  * columns that take no card, and `fixed` the cards that cannot move. With `redraw`, a commit
- * draws the board again in its new order.
+ * draws the board again in its new order. With `stacked`, the columns are one under another.
  */
 function mount(
-  options: { closed?: string[]; fixed?: string[]; redraw?: boolean; dir?: 'ltr' | 'rtl' } = {},
+  options: {
+    closed?: string[]
+    fixed?: string[]
+    redraw?: boolean
+    dir?: 'ltr' | 'rtl'
+    stacked?: boolean
+  } = {},
 ): Fixture {
   const board = document.createElement('div')
   board.dir = options.dir ?? 'ltr'
-  board.style.cssText = 'display: flex; gap: 16px; align-items: flex-start; width: 720px;'
+  board.style.cssText = `display: flex; gap: 16px; align-items: flex-start; width: 720px;${options.stacked === true ? ' flex-direction: column;' : ''}`
   document.body.append(board)
   const draw = (value: BoardValue) => {
     board.replaceChildren(
@@ -181,6 +187,30 @@ describe('the keys', () => {
     expect(doing.querySelector<HTMLElement>('ul')?.style.paddingBlockEnd).toBe('')
   })
 
+  it('keeps a board of stacked columns as tall while a card is in another column', () => {
+    const { board } = mount({ stacked: true })
+    const before = board.getBoundingClientRect().height
+    const todo = board.querySelector<HTMLElement>('[data-board-list="todo"]') as HTMLElement
+    handle('a').focus()
+    handle('a').click()
+    key('ArrowRight')
+    // To do gives back the card and its gap, which Doing is given.
+    expect(todo.style.marginBlockEnd).toBe('-48px')
+    expect(board.getBoundingClientRect().height).toBe(before)
+    key('Escape')
+    expect(todo.style.marginBlockEnd).toBe('')
+  })
+
+  it('keeps the end of the held card’s own column when the columns are side by side', () => {
+    const { board } = mount()
+    handle('a').focus()
+    handle('a').click()
+    key('ArrowRight')
+    const todo = board.querySelector<HTMLElement>('[data-board-list="todo"]') as HTMLElement
+    expect(todo.style.marginBlockEnd).toBe('')
+    key('Escape')
+  })
+
   it('draws the held card over its landing place in the other column', async () => {
     mount()
     handle('a').focus()
@@ -223,7 +253,12 @@ describe('the keys', () => {
     handle('c').click()
     key('ArrowRight')
     key('Escape')
-    expect(last(steps)).toMatchObject({ held: false, column: 'todo', position: 3, phase: 'cancelled' })
+    expect(last(steps)).toMatchObject({
+      held: false,
+      column: 'todo',
+      position: 3,
+      phase: 'cancelled',
+    })
     expect(commits).toEqual([])
   })
 

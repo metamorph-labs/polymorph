@@ -570,6 +570,21 @@ describe('the layout', () => {
     )
   })
 
+  it('keeps a stacked board as tall while its held card is in another column', async () => {
+    mount({}, 390)
+    const board = screen.getByRole('group', { name: 'Sprint 14' })
+    const before = board.getBoundingClientRect().height
+    handle('Fix the sign-in loop').focus()
+    await userEvent.keyboard('{Enter}{ArrowRight}')
+    await vi.waitFor(() => expect(column('doing').hasAttribute('data-receiving')).toBe(true))
+    // The held card's Buttons take a line of their own in a column this narrow, which the
+    // column the card is in grows by; nothing else changes the board's height.
+    const grown =
+      card('login').getBoundingClientRect().height - card('copy').getBoundingClientRect().height
+    expect(Math.abs(board.getBoundingClientRect().height - before - grown)).toBeLessThan(1)
+    await userEvent.keyboard('{Escape}')
+  })
+
   it('stacks the columns when it is vertical, at any width', () => {
     mount({ orientation: 'vertical' })
     expect(column('doing').getBoundingClientRect().top).toBeGreaterThan(

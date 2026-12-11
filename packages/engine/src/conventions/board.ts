@@ -207,6 +207,8 @@ interface Hold {
   aside: Map<HTMLElement, number>
   /** The lane given room at its end for a card from another lane, or `-1` for none. */
   room: number
+  /** Whether the columns are stacked, one under another, rather than side by side. */
+  stacked: boolean
   /** The drag, when a pointer holds the card. */
   pointer: {
     id: number
@@ -307,13 +309,33 @@ export function attachBoard(
   const roomIn = (held: Hold, lane: Lane) =>
     `${lane.cards.length > 0 ? held.height + lane.gap : held.height}px`
 
-  /** Takes the room back from the lane that has it. */
+  /**
+   * What the held card's own lane gives back while the card is in another lane of stacked
+   * columns: the room the card and its gap take, which the cards after it have closed. The lane's
+   * list ends that much sooner, so the columns below it move up as far as the lane with room
+   * moves them down, and the page under the board stays where it is. Side by side, the columns
+   * are as tall as the tallest, so the lane keeps its end and the board keeps its height.
+   */
+  const givenBack = (held: Hold, lane: Lane) =>
+    `${-(lane.cards.length > 1 ? held.height + lane.gap : held.height)}px`
+
+  /** Writes the room and what the card's own lane gives back, at the held card's height. */
+  const writeRoom = (held: Hold) => {
+    const lane = held.lanes[held.room]
+    const own = held.lanes[held.from.lane]
+    if (lane === undefined || own === undefined) return
+    lane.list.style.setProperty('padding-block-end', roomIn(held, lane))
+    if (held.stacked) own.list.style.setProperty('margin-block-end', givenBack(held, own))
+  }
+
+  /** Takes the room back from the lane that has it, and gives the card's own lane its end. */
   const clearRoom = (held: Hold) => {
     const lane = held.lanes[held.room]
     if (lane !== undefined) {
       lane.list.style.removeProperty('padding-block-end')
       lane.column.removeAttribute('data-receiving')
     }
+    held.lanes[held.from.lane]?.list.style.removeProperty('margin-block-end')
     held.room = -1
   }
 
@@ -325,7 +347,7 @@ export function attachBoard(
     const lane = held.lanes[want]
     if (lane === undefined) return
     held.room = want
-    lane.list.style.setProperty('padding-block-end', roomIn(held, lane))
+    writeRoom(held)
     lane.column.setAttribute('data-receiving', '')
   }
 
@@ -411,8 +433,7 @@ export function attachBoard(
     hold.lanes.forEach(measure)
     hold.height = hold.card.offsetHeight
     hold.aside.clear()
-    const room = hold.lanes[hold.room]
-    if (room !== undefined) room.list.style.setProperty('padding-block-end', roomIn(hold, room))
+    writeRoom(hold)
     place(true)
     drag()
   }
@@ -423,6 +444,7 @@ export function attachBoard(
     if (lane < 0) return
     lanes.forEach(measure)
     const index = (lanes[lane] as Lane).cards.indexOf(card)
+    const tops = lanes.map((entry) => entry.column.getBoundingClientRect().top)
     hold = {
       card,
       id: idOf(card),
@@ -432,6 +454,7 @@ export function attachBoard(
       height: card.offsetHeight,
       aside: new Map(),
       room: -1,
+      stacked: tops.some((top) => Math.abs(top - (tops[0] as number)) > 1),
       pointer,
     }
     sized?.observe(card)
