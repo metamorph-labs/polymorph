@@ -1,8 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path'
+import { basename, isAbsolute, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import type { Registry } from '@polymorph/registry'
+
+import { writeNamed } from './disk'
 
 /**
  * `polymorph prerender`: each `poly-*` element of a page with no build
