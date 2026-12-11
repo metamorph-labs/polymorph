@@ -1,3 +1,5 @@
+import { homedir } from 'node:os'
+
 import { main, type ServerStarter, type ToolCaller } from '@polymorph/cli'
 
 import { shippedContext, shippedPrograms, shippedRegistry, SOURCE } from './shipped'
@@ -48,6 +50,7 @@ const { code } = await main(
     origin: 'published',
     tools,
     serve,
+    home: homedir(),
   },
   process.argv.slice(2),
 )

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
 
 import {
@@ -17,7 +17,7 @@ import { digest, readManifest } from './manifest'
 import { ESLINT_FRAGMENT, LEGACY_FRAGMENTS } from './patch'
 import { escapes } from './plan'
 import { row } from './readings'
-import { SKILL_NAMES, SKILL_USES, skillFiles } from './skills'
+import { SKILL_NAMES, SKILL_USES, skillFiles, type SkillName } from './skills'
 
 /**
  * `polymorph agents`: the files a coding agent reads in a project, written
@@ -68,6 +68,13 @@ const HARNESS_NAMES: Readonly<Record<Harness, string>> = {
  * `.claude/skills/`. Codex reads `.agents/skills/` from the working directory
  * up to the repository root, Cursor reads `.agents/skills/` (and Claude's and
  * Codex's directories), and so do the other harnesses of the shared format.
+ *
+ * Each directory is written once, for every harness that reads it. Cursor is
+ * given `.agents/skills/` even beside Claude Code's directory, because that is
+ * the one the shared format names, so a project set up for Claude Code and
+ * Cursor holds each skill in two directories Cursor reads. Claude Code's
+ * directory is left out when Claude Code has the plugin (`claudePlugin`),
+ * whose skills are the same.
  */
 const SKILLS_DIR: Readonly<Record<Harness, string>> = {
   claude: '.claude/skills',
@@ -118,6 +125,18 @@ export interface AgentOptions {
    */
   checks?: ProjectChecks
   /**
+   * Whether the SwiftUI and Compose skill (`polymorph-native`) is written: `'asked'` when
+   * `--native` asked for it, now or on a run the record remembers, `'project'` when the project
+   * holds an iOS or Android app (`projectNative`). Absent, it is left out: a web project has no
+   * use for it, and it is the largest skill.
+   */
+  native?: 'asked' | 'project'
+  /**
+   * The Claude Code plugin, when Claude Code has it for the project (`claudePlugin`). Its skills
+   * are the ones Claude Code lists, so they are not written into `.claude/skills/` as well.
+   */
+  plugin?: ClaudePlugin | null
+  /**
    * The project moves to polymorph a screen at a time: its `polymorph.json` has a `moved` list
    * (`@polymorph/rules/moved`), and the red rules hold only the files in it. Absent or `false`,
    * every file is held, and the texts say nothing of a list. A page with no build is not read by
@@ -152,6 +171,8 @@ export interface ProjectLint {
 export interface AgentPlan {
   harnesses: Harness[]
   framework: Framework
+  /** Why the native skill is in the plan, as `AgentOptions.native` gave it, or absent when it is not. */
+  native?: 'asked' | 'project'
   steps: AgentStep[]
   /** What a harness needs beyond the files, said to the person who ran the command. */
   notes: string[]
@@ -163,6 +184,8 @@ export interface AgentRecord {
   version: string
   framework: Framework
   harnesses: Harness[]
+  /** `--native` asked for the native skill, so a rerun writes it without the flag. */
+  native?: true
   files: Record<string, { part: AgentPart; hash: string }>
 }
 
@@ -263,19 +286,33 @@ export function planAgents(registry: Registry, options: AgentOptions): AgentPlan
   const harnesses = orderHarnesses(options.harnesses)
   const has = (harness: Harness) => harnesses.includes(harness)
   const run = commandLine(options.tools)
-  const skillDirs = [...new Set(harnesses.map((harness) => SKILLS_DIR[harness]))]
+  const plugin = has('claude') ? (options.plugin ?? null) : null
+  const skillDirs = [
+    ...new Set(
+      harnesses
+        .filter((harness) => harness !== 'claude' || plugin === null)
+        .map((harness) => SKILLS_DIR[harness]),
+    ),
+  ]
+  const skills = SKILL_NAMES.filter(
+    (name) => name !== 'polymorph-native' || options.native !== undefined,
+  )
   const servers = serverFiles(harnesses)
   const steps: AgentStep[] = [
-    blockStep('AGENTS.md', agentsText(registry, options, { run, skillDirs, servers })),
+    blockStep(
+      'AGENTS.md',
+      agentsText(registry, options, { run, skillDirs, skills, plugin: plugin !== null, servers }),
+    ),
   ]
   if (has('claude')) {
     steps.push({ path: 'CLAUDE.md', part: 'include', piece: INCLUDE, contents: `${INCLUDE}\n` })
   }
   steps.push(fileStep(CARD_FILE, renderSystemCard(registry, { framework: options.framework })))
+  const files = skillFiles(registry, run).filter((file) =>
+    skills.some((name) => file.path.startsWith(`${name}/`)),
+  )
   for (const dir of skillDirs) {
-    for (const file of skillFiles(registry, run)) {
-      steps.push(fileStep(`${dir}/${file.path}`, file.contents))
-    }
+    for (const file of files) steps.push(fileStep(`${dir}/${file.path}`, file.contents))
   }
   const mcp = options.mcp
   if (has('claude')) {
@@ -308,7 +345,38 @@ export function planAgents(registry: Registry, options: AgentOptions): AgentPlan
       `  codex mcp add ${SERVER_NAME} -- ${commandLine(mcp)}`,
     )
   }
-  return { harnesses, framework: options.framework, steps, notes }
+  if (plugin !== null) notes.push(...pluginNotes(registry, plugin))
+  if (options.native === undefined) {
+    notes.push(
+      'The SwiftUI and Compose skill, polymorph-native, is left out: the project holds no iOS ' +
+        'or Android app. `--native` writes it.',
+    )
+  }
+  return {
+    harnesses,
+    framework: options.framework,
+    ...(options.native === undefined ? {} : { native: options.native }),
+    steps,
+    notes,
+  }
+}
+
+/** What the person is told when Claude Code has the plugin, so its skills are not written twice. */
+function pluginNotes(registry: Registry, plugin: ClaudePlugin): string[] {
+  const at = plugin.version === null ? '' : ` ${plugin.version}`
+  const notes = [
+    `Claude Code has the polymorph plugin (${plugin.key}${at}), whose skills it lists as ` +
+      '/polymorph:polymorph-screen and the others, so they are not written into .claude/skills/ ' +
+      `as well. Someone on this project without the plugin adds it with \`claude plugin install ` +
+      `${plugin.key}\`.`,
+  ]
+  if (plugin.version !== null && plugin.version !== registry.version) {
+    notes.push(
+      `The plugin's skills are ${plugin.version}'s and these files are ${registry.version}'s: ` +
+        `update the plugin from /plugin in Claude Code to have ${registry.version}'s.`,
+    )
+  }
+  return notes
 }
 
 /** The MCP configs the harnesses read, by path. */
@@ -453,7 +521,14 @@ const bullet = (text: string): string => `- ${wrap(text, '  ', 98)}`
 function agentsText(
   registry: Registry,
   options: AgentOptions,
-  where: { run: string; skillDirs: string[]; servers: string[] },
+  where: {
+    run: string
+    skillDirs: string[]
+    skills: readonly SkillName[]
+    /** Claude Code has the skills from the plugin rather than from a directory. */
+    plugin: boolean
+    servers: string[]
+  },
 ): string {
   const notes = FRAMEWORK_NOTES[options.framework]
   const framework = ` --framework ${options.framework}`
@@ -550,10 +625,17 @@ function agentsText(
     '```',
     '',
   )
+  const holders = [
+    ...(where.skillDirs.length === 0
+      ? []
+      : [`The skills in ${listed(where.skillDirs.map((dir) => `\`${dir}/\``))}`]),
+    ...(where.plugin ? ['the polymorph plugin’s skills in Claude Code'] : []),
+  ]
+  const holder = listed(holders)
   lines.push(
     bullet(
-      `The skills in ${listed(where.skillDirs.map((dir) => `\`${dir}/\``))} hold the ` +
-        `procedures: ${SKILL_NAMES.map((name) => `\`${name}\` (${SKILL_USES[name]})`).join('; ')}.`,
+      `${holder.charAt(0).toUpperCase()}${holder.slice(1)} hold the procedures: ` +
+        `${where.skills.map((name) => `\`${name}\` (${SKILL_USES[name]})`).join('; ')}.`,
     ),
   )
   if (where.servers.length > 0) lines.push(bullet(serverSentence(options, where.servers)))
@@ -599,6 +681,7 @@ export function freshRecord(registry: Registry, plan: AgentPlan): AgentRecord {
     version: registry.version,
     framework: plan.framework,
     harnesses: plan.harnesses,
+    ...(plan.native === 'asked' ? { native: true as const } : {}),
     files: Object.fromEntries(
       plan.steps.map((step) => [step.path, { part: step.part, hash: digest(step.piece) }]),
     ),
@@ -611,6 +694,7 @@ export function renderRecord(record: AgentRecord): string {
     version: record.version,
     framework: record.framework,
     harnesses: record.harnesses,
+    ...(record.native === true ? { native: true } : {}),
     files: Object.fromEntries(Object.entries(record.files).sort(([a], [b]) => a.localeCompare(b))),
   })
 }
@@ -659,6 +743,7 @@ export function readAgentRecord(root: string): AgentRecord | null {
         (harness): harness is Harness => (HARNESSES as readonly unknown[]).includes(harness),
       ),
     ),
+    ...(parsed.native === true ? { native: true as const } : {}),
     files: parsed.files,
   }
 }
@@ -1007,6 +1092,7 @@ export function applyAgents(
     version: registry.version,
     framework: plan.framework,
     harnesses: plan.harnesses,
+    ...(plan.native === 'asked' ? { native: true as const } : {}),
     files,
   }
   // The record is held to the project as every part is.
@@ -1035,6 +1121,117 @@ function prune(root: string, dir: string): void {
 /* -------------------------------------------------------------------------- */
 /* What the project is                                                        */
 /* -------------------------------------------------------------------------- */
+
+/**
+ * What marks a directory as holding an iOS or Android app at its top: the file
+ * or bundle the platform's tools write (a Swift package, an Xcode project, a
+ * Gradle build, a Flutter app), or an `ios/` or `android/` directory, as a
+ * React Native, Capacitor or Flutter project holds its apps.
+ */
+const NATIVE_FILES = [
+  'Package.swift',
+  'settings.gradle',
+  'settings.gradle.kts',
+  'build.gradle',
+  'build.gradle.kts',
+  'pubspec.yaml',
+]
+const NATIVE_BUNDLES = ['.xcodeproj', '.xcworkspace']
+const NATIVE_DIRS = ['ios', 'android']
+
+/** Whether the project holds an iOS or Android app, which the native skill is for. */
+export function projectNative(root: string): boolean {
+  let entries
+  try {
+    entries = readdirSync(root, { withFileTypes: true })
+  } catch {
+    return false
+  }
+  return entries.some(
+    (entry) =>
+      NATIVE_FILES.includes(entry.name) ||
+      NATIVE_BUNDLES.some((suffix) => entry.name.endsWith(suffix)) ||
+      (entry.isDirectory() && NATIVE_DIRS.includes(entry.name)),
+  )
+}
+
+/** The polymorph plugin as Claude Code has it. */
+export interface ClaudePlugin {
+  /** Its name in Claude Code's settings: `polymorph@` and the marketplace it came from. */
+  key: string
+  /** The release it was installed at, which its skills name, or `null` when the list gives none. */
+  version: string | null
+}
+
+/** What `~/.claude/plugins/installed_plugins.json` says of one install. */
+interface PluginInstall {
+  scope?: unknown
+  projectPath?: unknown
+  version?: unknown
+}
+
+/** A JSON file's object, or `null` when it is absent or not an object. */
+function jsonObject(path: string): Record<string, unknown> | null {
+  try {
+    const parsed = JSON.parse(readFileSync(path, 'utf8')) as unknown
+    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null
+  } catch {
+    return null
+  }
+}
+
+/** A path resolved for real, or as written when it cannot be. */
+function realOr(path: string): string {
+  try {
+    return realpathSync(path)
+  } catch {
+    return resolve(path)
+  }
+}
+
+/**
+ * The polymorph plugin, when Claude Code has it for the project: installed for
+ * every project or for this one (`~/.claude/plugins/installed_plugins.json`),
+ * and enabled where Claude Code reads it, the project's
+ * `.claude/settings.local.json` over its `.claude/settings.json` over
+ * `~/.claude/settings.json`. `null` otherwise, and when `home` is not given,
+ * because the install list is the user's.
+ */
+export function claudePlugin(root: string, home: string | undefined): ClaudePlugin | null {
+  if (home === undefined) return null
+  const installed = jsonObject(resolve(home, '.claude/plugins/installed_plugins.json'))?.['plugins']
+  if (installed === null || typeof installed !== 'object') return null
+  const project = realOr(root)
+  const settings = [
+    resolve(root, '.claude/settings.local.json'),
+    resolve(root, '.claude/settings.json'),
+    resolve(home, '.claude/settings.json'),
+  ].map((path) => jsonObject(path)?.['enabledPlugins'])
+  const enabled = (key: string): boolean => {
+    for (const plugins of settings) {
+      const value = (plugins as Record<string, unknown> | undefined)?.[key]
+      if (typeof value === 'boolean') return value
+    }
+    return false
+  }
+  for (const [key, value] of Object.entries(installed as Record<string, unknown>)) {
+    if (!key.startsWith('polymorph@') || !enabled(key)) continue
+    const installs = (Array.isArray(value) ? value : [value]) as PluginInstall[]
+    const here = installs.find(
+      (install) =>
+        install !== null &&
+        typeof install === 'object' &&
+        (install.scope === 'user' ||
+          (typeof install.projectPath === 'string' && realOr(install.projectPath) === project)),
+    )
+    if (here !== undefined) {
+      return { key, version: typeof here.version === 'string' ? here.version : null }
+    }
+  }
+  return null
+}
 
 /** The project's `package.json`, or `null`. */
 function packageManifest(root: string): Record<string, unknown> | null {
@@ -1184,7 +1381,7 @@ function projectScripts(root: string): Record<string, unknown> {
 /**
  * The package manager its lockfile or its `packageManager` field names, else `fallback`.
  */
-function projectManager(root: string, fallback: PackageManagerName): PackageManagerName {
+export function projectManager(root: string, fallback: PackageManagerName): PackageManagerName {
   const locked = LOCKFILES.find(([file]) => existsSync(resolve(root, file)))?.[1]
   const declared = String(packageManifest(root)?.['packageManager'] ?? '').split(
     '@',

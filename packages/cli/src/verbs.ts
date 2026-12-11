@@ -601,8 +601,8 @@ export const VERBS: readonly Verb[] = [
     summary:
       'Write the files a coding agent reads: AGENTS.md, the skills, the MCP entries, the card.',
     usage:
-      'polymorph agents [--harness <list>] [--remove <list>] [--framework <name>] [--force] ' +
-      '[--dry-run]',
+      'polymorph agents [--harness <list>] [--remove <list>] [--framework <name>] [--native] ' +
+      '[--force] [--dry-run]',
     flags: [
       {
         name: 'harness',
@@ -624,6 +624,12 @@ export const VERBS: readonly Verb[] = [
         summary:
           'the framework the texts and the card are for; omitted, the one written before, or the ' +
           'project’s',
+      },
+      {
+        name: 'native',
+        summary:
+          'write the SwiftUI and Compose skill too, which a project with no iOS or Android app ' +
+          'leaves out',
       },
       {
         name: 'force',

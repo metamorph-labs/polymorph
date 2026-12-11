@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { homedir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -82,6 +83,7 @@ const { code } = await main(
     origin: 'checkout',
     tools,
     serve,
+    home: homedir(),
   },
   process.argv.slice(2),
 )

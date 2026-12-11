@@ -26,7 +26,7 @@ npx -y @metamorph-labs/polymorph@latest agents --harness claude,codex --dry-run
 | --- | --- | --- |
 | `AGENTS.md` | Codex, Cursor and most other harnesses; Claude Code through `CLAUDE.md` | A block between `<!-- polymorph:start: … -->` and `<!-- polymorph:end -->`: what the app is built with, what application code may not contain, the ladder, the commands for the card, a member, `validate` and `render`, and where the skills are. The rest of the file is the project's |
 | `CLAUDE.md` | Claude Code | The line `@AGENTS.md`. A `CLAUDE.md` that exists keeps its text, and the line is added at its end |
-| `.claude/skills/<skill>/` | Claude Code | The skills |
+| `.claude/skills/<skill>/` | Claude Code | The skills, left out when Claude Code has the plugin, whose skills are the same |
 | `.agents/skills/<skill>/` | Codex, Cursor and the other harnesses of the shared format | The same skills |
 | `.mcp.json` | Claude Code | The `polymorph` server, run with `--project .`, beside the servers already there |
 | `.cursor/mcp.json` | Cursor | The `polymorph` server as a `stdio` entry, run with `--project ${workspaceFolder}` |
@@ -43,6 +43,11 @@ npx -y @metamorph-labs/polymorph@latest agents --harness claude,codex --dry-run
 | `polymorph-runtime-screen` | A screen a model writes while the product runs: the run-time card, the check, drawing while it streams, actions |
 | `polymorph-agent-bridge` | An agent on the page that reads and operates the members: the bridge, its policy, tools and WebMCP |
 | `polymorph-native` | A SwiftUI or Compose screen: installing the packages, emitting a screen from a spec, writing members, the theme on a device |
+
+`polymorph-native` is written only into a project that holds an iOS or Android app at its top (a
+Swift package, an Xcode project, a Gradle build, a Flutter app, or an `ios/` or `android/`
+directory), or with `--native`, which the record keeps for later runs. A web project has no use
+for it, and it is the largest skill.
 
 A skill's `SKILL.md` is the procedure, and its `references/` files hold what one branch of the
 procedure needs, so a harness loads a reference only when a step sends it there. Each skill
@@ -133,9 +138,14 @@ offers a plugin's server no project path at all.
 The plugin's manifest carries the fields Anthropic's directory lists it with (`displayName`, `icon`
 and the links) and `network`, which declares the host its server reaches. Claude Code reads the
 listing fields from v2.1.281 on and `network` from v2.1.328 on; an earlier release warns about or
-refuses fields it does not know, so the plugin needs a current Claude Code. A project set up with
-`agents` and the plugin installed has each skill twice, once by its own name and once under
-`polymorph:`.
+refuses fields it does not know, so the plugin needs a current Claude Code. When Claude Code has
+the plugin installed and enabled for the project, `agents` leaves `.claude/skills/` out, so each
+skill is listed once, under `polymorph:`, and says so, with the command that installs the plugin
+for someone on the project who does not have it. It reads the plugin's install from
+`~/.claude/plugins/installed_plugins.json` and whether it is enabled from the project's
+`.claude/settings.local.json`, then its `.claude/settings.json`, then `~/.claude/settings.json`.
+The plugin's skills name the plugin's release; when that differs from the release `agents` runs
+as, the output says so.
 
 ## Codex
 
@@ -163,7 +173,9 @@ read through its portable manifest, `plugins/polymorph/plugin.json`, with its se
 Cursor reads `AGENTS.md`, skills in `.agents/skills/` (and in `.claude/skills/` and
 `.codex/skills/`), and a project's `.cursor/mcp.json`. `polymorph agents --harness cursor` writes
 the block, the skills and `.cursor/mcp.json`. A project set up for Claude Code as well holds each
-skill in two directories Cursor reads, and Cursor lists both.
+skill in two directories Cursor reads, and Cursor lists both, unless Claude Code has the plugin and
+`.claude/skills/` is left out. `.agents/skills/` is written for Cursor even beside Claude Code's
+directory, because it is the directory the shared format names.
 
 ## Any other harness
 
