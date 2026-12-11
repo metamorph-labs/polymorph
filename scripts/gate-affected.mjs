@@ -378,7 +378,7 @@ const commands = {
             pnpm,
             [
               ...plan.builds.flatMap((name) => ['--filter', name]),
-              '--workspace-concurrency=1',
+              '--workspace-concurrency=3',
               'build',
             ],
           ],
@@ -386,10 +386,9 @@ const commands = {
   site: () => (plan.stages.site ? [[pnpm, ['site', '--no-build']]] : []),
   layout: () => (plan.stages.layout ? [[pnpm, ['layout']]] : []),
   buildPackages: () =>
-    plan.stages.buildPackages.map((name) => [
-      pnpm,
-      ['--filter', name, '--fail-if-no-match', 'build'],
-    ]),
+    plan.stages.buildPackages.length === 0
+      ? []
+      : [[pnpm, ['build:packages', ...plan.stages.buildPackages]]],
   size: () =>
     plan.stages.size.length === 0
       ? []

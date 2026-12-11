@@ -4,6 +4,7 @@ import { join, posix } from 'node:path'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { PACKAGE_BUILDS } from '../build-packages/steps.ts'
 import { SETUP_IMPORTS } from './always-in-project.ts'
 import { parseNameStatus } from './changes.ts'
 import { astroBuilds, gateSteps, packageBuilds, readFacts, ROOT } from './facts.ts'
@@ -789,12 +790,9 @@ describe('the readers', () => {
     ])
   })
 
-  it('reads the gate and the package builds from their scripts', () => {
+  it('reads the gate from its script, and the package builds from their list', () => {
     expect(gateSteps({ gate: 'pnpm a && pnpm b --x' })).toEqual(['pnpm a', 'pnpm b --x'])
-    expect(
-      packageBuilds({
-        'build:packages': 'pnpm --filter @x/a build && pnpm --filter @x/b --fail-if-no-match build',
-      }),
-    ).toEqual(['@x/a', '@x/b'])
+    expect(packageBuilds()).toEqual(PACKAGE_BUILDS.map((build) => build.name))
+    expect(packageBuilds()[0]).toBe('@polymorph/engine')
   })
 })

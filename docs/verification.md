@@ -36,7 +36,7 @@ Terms used on this page:
 | `pnpm build` | the workbench and docs apps build | yes |
 | `pnpm site` | every page of the built docs site renders in Chromium without an error and links only to pages the site has; the step writes each page as static HTML ([The site check](#the-site-check)) | yes, on the build `pnpm build` made |
 | `pnpm layout` | no page of the built workbench has a layout fault: every member's gallery, the Relay screens and the sample pages, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
-| `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship) | yes |
+| `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship), several at once, each after the builds it reads (`scripts/build-packages.mjs`, `scripts/build-packages/steps.ts`) | yes |
 | `pnpm size` | what a consumer ships stays under its budget | yes |
 | `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, with the same boxes before and after its script ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
 | `pnpm gate:next` | a Next.js App Router application built from the published builds, on Turbopack, on webpack and on the development server: the members' stylesheets reach each page, the pages hydrate, the theme installs, and the red rules run ([The Next.js gate](#the-nextjs-gate)) | yes, on the builds `pnpm build:packages` made |
@@ -121,7 +121,10 @@ only package that installs those libraries. `logic` leaves that directory alone.
 built from the members. The repository reads the apps from the folder, so an app is built,
 typechecked and tested from the commit that adds it:
 
-- `pnpm build` builds every package under `apps/`, one at a time.
+- `pnpm build` builds every package under `apps/`, three at a time. The workbench's and the docs
+  site's `prebuild` both run `pnpm registry`; the registry's cache lets one build it while the other
+  waits, and each file it writes is renamed into place, and written only when its text changed.
+  No app's build reads another's.
 - `pnpm typecheck` checks each `apps/<name>/tsconfig.json` (`scripts/typecheck.mjs`).
 - `vitest.config.ts` gives each product app its logic tests in `logic` and a browser project of
   its own for its render tests, with the project's Firefox and WebKit twins in the matrix, so
@@ -685,9 +688,9 @@ A step runs unless the plan can show that nothing it reads changed:
   elements vocabulary did, the Next.js gate when a package its application installs did, or the
   CLI's code that assembles it, and the Astro check when a package its site installs or it builds
   did, the CLI's code that assembles the site, or the check's own files (`scripts/gate-astro.mjs`,
-  `scripts/astro-app/`). `pnpm build:packages` builds each published package that changed,
-  what those steps measure, and everything each of those imports, so a fresh checkout has every
-  build the steps read.
+  `scripts/astro-app/`). `pnpm build:packages <package>…` builds each published package that
+  changed, what those steps measure, and everything each of those imports, so a fresh checkout has
+  every build the steps read.
 - **The native gates** are owed for a change under `platforms/`, to `Package.swift` or
   `jitpack.yml`, to their scripts and audits, to `packages/native` or to `packages/cli`, whose
   starters only a native gate builds. Every file the native generators write is committed and held

@@ -347,6 +347,16 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
     effect: { size: 'all' },
   },
   {
+    // The list is TypeScript the planner imports too, so the scripts' project checks it.
+    match: /^scripts\/(build-packages\.mjs$|build-packages\/)/,
+    rule: 'the package builds',
+    effect: {
+      own: 'scripts',
+      typecheck: ['scripts/tsconfig.json'],
+      stages: { buildPackages: true },
+    },
+  },
+  {
     match: /^scripts\/(ios-[\w-]+\.mjs)$/,
     rule: 'a step of the iOS gate',
     effect: { native: { ios: true } },

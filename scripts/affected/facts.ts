@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createJiti } from 'jiti'
 
 import { projects as typecheckProjects } from '../typecheck.mjs'
+import { PACKAGE_BUILDS } from '../build-packages/steps.ts'
 import { ALWAYS_IN_PROJECT, WHOLE_PROJECT } from './always-in-project.ts'
 import { HEAVY_LOGIC } from './heavy-logic.ts'
 import { projectOf } from './plan.ts'
@@ -185,11 +186,9 @@ export async function readVitestConfig(root: string): Promise<VitestProject[]> {
   }
 }
 
-/** The packages `build:packages` builds, in its order. */
-export function packageBuilds(scripts: Record<string, string>): string[] {
-  return [...(scripts['build:packages'] ?? '').matchAll(/--filter (\S+)/g)].map(
-    (match) => match[1] ?? '',
-  )
+/** The packages `build:packages` builds (`scripts/build-packages/steps.ts`), in its order. */
+export function packageBuilds(): string[] {
+  return PACKAGE_BUILDS.map((build) => build.name)
 }
 
 /**
@@ -337,7 +336,7 @@ export async function readFacts(root: string): Promise<Facts> {
     packages,
     vitest: projects,
     typecheck: [...(typecheckProjects as string[])],
-    packageBuilds: packageBuilds(scripts),
+    packageBuilds: packageBuilds(),
     sizeImports: readSizeImports(root),
     sizeFixtures: Object.keys(
       readJson<Record<string, unknown>>(join(root, 'scripts', 'size', 'budgets.json')),
