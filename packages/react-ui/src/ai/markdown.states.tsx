@@ -63,7 +63,7 @@ export const PICTURE_HOSTS = ['pictures.example.org']
  * A reply whose links and pictures name addresses content may not hold: a script, a page of data,
  * another host written as a path, and a bare name.
  */
-export const UNHELD = `A [script](javascript:alert(document.cookie)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.
+export const UNHELD = `A [script](javascript:alert(1)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.
 
 ![A picture from another host](//tracker.example.net/p.png) and ![a picture of data](data:image/png;base64,AAAA) are their text.`
 

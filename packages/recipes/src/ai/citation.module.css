@@ -32,8 +32,10 @@
 /* Hover moves the wash one step, as Button's soft cell does, because the mark
    is a control and responds to the pointer. A mark with no address is text,
    and takes none. */
-.mark[href]:hover {
-  background: var(--pm-accent-subtle-hover);
+@media (hover: hover) {
+  .mark[href]:hover {
+    background: var(--pm-accent-subtle-hover);
+  }
 }
 
 /* The preview's three lines. HoverCard owns the panel's inset, and this sheet

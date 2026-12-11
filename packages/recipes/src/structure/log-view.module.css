@@ -143,6 +143,13 @@
   border-radius: 1px;
 }
 
+/* In forced colours a background is the page's colour, so a line drawn as one is not drawn (`conventions/forced.module.css`). The caret is `CanvasText`. */
+@media (forced-colors: active) {
+  .caret {
+    background-color: CanvasText;
+  }
+}
+
 /* ChatThread's jump control: it floats, centred, over the bottom of the log,
    one step up the stacking scale. The reader's state shows it. Otherwise it is
    hidden with `display: none`, so it leaves the tab order and the

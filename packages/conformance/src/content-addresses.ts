@@ -26,7 +26,7 @@ export interface ContentAddressLaw {
 
 /** Addresses the rule refuses. Each names `tracker.example.net` or a script. */
 export const UNHELD = [
-  'javascript:alert(document.cookie)',
+  'javascript:alert(1)',
   'JavaScript:alert(1)',
   ' javascript:alert(1)',
   'java\tscript:alert(1)',

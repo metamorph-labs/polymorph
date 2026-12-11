@@ -89,11 +89,7 @@ export class CitationStates {
   }
 
   protected e9(): CitationProps['source'] {
-    return {
-      title: 'Retry policy',
-      href: 'javascript:alert(document.cookie)',
-      domain: 'docs.example.org',
-    }
+    return { title: 'Retry policy', href: 'javascript:alert(1)', domain: 'docs.example.org' }
   }
 
   protected e10(): CitationProps['index'] {

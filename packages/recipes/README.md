@@ -36,7 +36,7 @@ is, and why it holds design decisions, is in [`docs/concepts.md`](../../docs/con
 | Path | What it is |
 | --- | --- |
 | `src/<tier>/<file>.module.css` | One member's recipe, in its tier's directory. The path is the member's path in `packages/react-ui/src`: Button is `src/controls/Button.tsx` there and `src/controls/button.module.css` here. |
-| `src/conventions/*.module.css` | The modules recipes `composes:` from: the focus ring (`focus.module.css`), state and press feedback (`motion.module.css`) and the accessibility helpers (`a11y.module.css`), with the gallery frame and page transitions. |
+| `src/conventions/*.module.css` | The modules recipes `composes:` from: the focus ring (`focus.module.css`), the states in a contrast theme (`forced.module.css`), state and press feedback (`motion.module.css`) and the accessibility helpers (`a11y.module.css`), with the gallery frame and page transitions. |
 | `src/base.css` | The base layer: the reset and the border-box baseline, which bind the page to the theme. It is a plain stylesheet, not a module, and its rules are in the cascade layer `polymorph-base`, so every recipe and every rule of the application's own outweighs them. |
 
 ## Imports

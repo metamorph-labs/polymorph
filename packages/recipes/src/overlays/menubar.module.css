@@ -71,16 +71,20 @@
 }
 
 /* Under the pointer a title takes the ghost Button's wash. */
-.title:not(:disabled):hover {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .title:not(:disabled):hover {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* The system's unfilled hover choice, as Button reads it: a system may give a
    quiet control no wash under the pointer. The open rule below comes after
    it, so an open title keeps its wash. */
 @container style(--pm-hover-unfilled: none) {
-  .title:not(:disabled):hover {
-    background: transparent;
+  @media (hover: hover) {
+    .title:not(:disabled):hover {
+      background: transparent;
+    }
   }
 }
 

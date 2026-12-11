@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import a11yCss from '@polymorph/recipes/conventions/a11y.module.css?raw'
 import focusCss from '@polymorph/recipes/conventions/focus.module.css?raw'
+import forcedCss from '@polymorph/recipes/conventions/forced.module.css?raw'
 import { gallerySlug } from '@polymorph/react'
 import { GALLERIES } from './galleries'
 import iconCss from '@polymorph/react/icon.module.css?raw'
@@ -185,6 +186,7 @@ import planCss from '@polymorph/recipes/ai/plan.module.css?raw'
 const SOURCES: Record<string, string> = {
   'a11y.module.css': a11yCss,
   'focus.module.css': focusCss,
+  'forced.module.css': forcedCss,
   'motion.module.css': motionCss,
   'button.module.css': buttonCss,
   'input.module.css': inputCss,

@@ -156,7 +156,7 @@ and the week draws its days one under another as lists (Phone width, below).
 | event pressed | neutral bg `--pm-accent-subtle-active`; a tone keeps its hover fill |
 | event continuing | no margin, no rule and no radius on the side it continues from or to, so the days of one event join |
 | more | `text.xs` quartet · `--pm-text-secondary` · padding `--pm-space-1` `--pm-space-3` 0 |
-| hours | bg `--pm-bg-surface` · border `1px solid --pm-border-subtle` · radius `--pm-radius-md` · at most ten hours tall, then scrolls |
+| hours | bg `--pm-bg-surface` · border `1px solid --pm-border-subtle` · radius `--pm-radius-md` · at most ten hours tall, then scrolls · in print: every hour is drawn and nothing scrolls |
 | hour | `--pm-space-8` tall · the gutter `--pm-space-8` wide · label `text.xs` quartet · `--pm-text-muted` · end-aligned · centred on its line · midnight unlabelled |
 | head | sticks to the top of the hours · bg `--pm-bg-surface` · border-bottom `1px solid --pm-border-subtle` · padding-block `--pm-space-2` · every head as tall as the tallest |
 | heading | weekday `text.xs` `--pm-text-muted` over the number `text.lg` `--pm-text-primary`, a `--pm-control-height-sm` circle · padding `--pm-space-1` `--pm-space-3` · radius `--pm-radius-md` · hovered or pressed bg `--pm-bg-subtle` (the week's heading is a button) |

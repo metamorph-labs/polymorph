@@ -59,7 +59,7 @@ export const states: ComponentStates = {
             SOURCES[0] as CitationSource,
             {
               title: 'Retry policy',
-              href: 'javascript:alert(document.cookie)',
+              href: 'javascript:alert(1)',
               domain: 'docs.example.org',
             },
             {

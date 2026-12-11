@@ -87,8 +87,8 @@ loads every one.
 | `@angular/core` | `^22.0.0` |
 
 Dependencies: `@polymorph/engine` (`workspace:*` here, published as an `npm:` alias of
-`@metamorph-labs/polymorph-engine`), `@zag-js/core`, `@zag-js/dom-query`, `@zag-js/types` and
-`@zag-js/utils` (each `^1.46.0`), and `tslib` `^2.8.1`.
+`@metamorph-labs/polymorph-engine`), `@zag-js/core`, `@zag-js/types` and `@zag-js/utils`
+(each `^1.46.0`).
 
 The package is published as `@metamorph-labs/polymorph-angular` and installed as
 `@polymorph/angular` through an npm alias

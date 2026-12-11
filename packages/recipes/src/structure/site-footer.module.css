@@ -149,9 +149,11 @@
 
 /* Navigation, not prose: the underline comes with the pointer, as a standalone
    Link's does. */
-.link:hover {
-  color: var(--pm-text-primary);
-  text-decoration: underline;
+@media (hover: hover) {
+  .link:hover {
+    color: var(--pm-text-primary);
+    text-decoration: underline;
+  }
 }
 
 /* the closing row ---------------------------------------------------------- */

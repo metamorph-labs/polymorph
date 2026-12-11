@@ -32,6 +32,7 @@
 .link {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: current from '../conventions/forced.module.css';
   display: inline-flex;
   align-items: center;
   min-inline-size: 0;
@@ -68,9 +69,11 @@
 
 /* Selection takes precedence over hover: if hover restyled the current item,
    the current location would flicker with the pointer. */
-.link:hover:not([aria-current='page']) {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .link:hover:not([aria-current='page']) {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* The current item is the selection fill, so the focus mark lies inside the fill with a gap, in

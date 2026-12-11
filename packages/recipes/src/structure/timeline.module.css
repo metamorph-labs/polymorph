@@ -17,6 +17,7 @@
 }
 
 .event {
+  composes: current from '../conventions/forced.module.css';
   display: flex;
   gap: var(--pm-space-3);
 }
@@ -85,6 +86,16 @@
   block-size: var(--pm-space-3);
   margin-block-start: calc((var(--pm-space-6) - var(--pm-space-3)) / 2);
   background: var(--pm-border-strong);
+}
+
+/* In forced colours a background is the page's colour, so a line drawn as one is not drawn (`conventions/forced.module.css`). The dot and the rule between events
+   are `CanvasText`. */
+@media (forced-colors: active) {
+  .marker::after,
+  .marker::before,
+  .mark[data-mark='dot'] {
+    background-color: CanvasText;
+  }
 }
 
 /* The copy ---------------------------------------------------------------- */
@@ -195,8 +206,10 @@
   background: var(--pm-selection-surface);
 }
 
-.event[data-interactive][data-current]:hover {
-  background: var(--pm-selection-surface-hover);
+@media (hover: hover) {
+  .event[data-interactive][data-current]:hover {
+    background: var(--pm-selection-surface-hover);
+  }
 }
 
 .event[data-interactive][data-current]:active {
@@ -206,8 +219,10 @@
 /* After selection and excluding it, because the state the reader chose wins
    over the pointer position. A press shows the same fill, for a touch that
    has no hover. */
-.event[data-interactive]:hover:not([data-current]) {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .event[data-interactive]:hover:not([data-current]) {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 .event[data-interactive]:active:not([data-current]) {

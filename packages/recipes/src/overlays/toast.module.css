@@ -231,8 +231,10 @@
 
 /* The pause affordance: while the pointer is on the card the timer is paused,
    and the border changes by the same step as every other hovered surface. */
-.toast:hover {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .toast:hover {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 .toast[data-state='open'] {

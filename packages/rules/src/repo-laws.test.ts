@@ -325,6 +325,10 @@ describe('both stages of the CSS rules are switched on', () => {
       // is `token-references.test.ts`, which reads the whole corpus. This one
       // runs in the editor and in a consumer's repository, where that suite
       // does not exist.
+      // A state forced colours erase has an answer in its recipe.
+      'polymorph/forced-colors-states',
+      // A hover applies only on a device that hovers.
+      'polymorph/guarded-hover',
       'polymorph/no-ghost-tokens',
       // Member exceptions: only the emitter may select on the identity
       // attribute, never a recipe, so a component cannot branch on its own name.

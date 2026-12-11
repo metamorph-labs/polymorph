@@ -52,10 +52,6 @@ export interface ContinuousScale {
 
 export type XScale = BandScale | ContinuousScale
 
-export function isBand(scale: XScale): scale is BandScale {
-  return scale.kind === 'band'
-}
-
 /* -------------------------------------------------------------------------- */
 /* Domains                                                                     */
 /* -------------------------------------------------------------------------- */

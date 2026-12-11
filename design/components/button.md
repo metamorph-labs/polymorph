@@ -35,7 +35,7 @@ topbar does on a phone (Folded labels, below).
 | `disabled` | `boolean` | `false` | |
 | `type` | `'button' \| 'submit'` | `'button'` | |
 | `onClick` | `(e) => void` | — | detached while `loading`. A loading button that still fires on Enter causes a double submit, so the handler is removed instead of relying on it to check |
-| `current` | `boolean` | `false` | `aria-current="page"`, for a Button standing where a link would; promoted by Pagination |
+| `current` | `boolean` | `false` | `aria-current="page"`, for a Button standing where a link would; promoted by Pagination. It changes no styling, except in forced colours, where the Button is framed in `Highlight` as the current item of a set is (`conventions/forced.module.css`) |
 | `aria-labelledby` | `string` | — | external label association; promoted by SettingsRow's action slot. It names an icon-only Button. A Button that draws its label keeps the label as its name, and the ids describe it (`aria-describedby`), because a name that leaves out the words a person sees breaks WCAG 2.5.3 |
 | `aria-label` | `string` | — | contextual accessible-name override; visible `label` remains unchanged |
 | `aria-describedby` | `string` | — | associates supporting help, cooldown, or status copy with the action |

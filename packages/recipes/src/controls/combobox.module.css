@@ -91,9 +91,11 @@
   }
 }
 
-.clear:hover {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .clear:hover {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* Select's chevron: muted, and rotated while the panel is open. */
@@ -184,8 +186,10 @@
   border-color: var(--pm-border-strong);
 }
 
-.field:hover:not([data-disabled], [data-invalid]) {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .field:hover:not([data-disabled], [data-invalid]) {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 .field[data-state='open'] .chevron {
@@ -281,6 +285,7 @@
 
 .option {
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: highlighted from '../conventions/forced.module.css';
   display: flex;
   gap: var(--pm-space-2);
   align-items: center;

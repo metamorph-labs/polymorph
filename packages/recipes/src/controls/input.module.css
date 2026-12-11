@@ -115,9 +115,11 @@
   }
 }
 
-.clear:hover {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .clear:hover {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* sizes — the conventions' size system -------------------------------------- */
@@ -165,8 +167,10 @@
 
 /* Invalid is excluded rather than overridden, because an error border must stay visible when the
    pointer passes over it. */
-.field:hover:not([data-disabled], [data-readonly], [data-invalid]) {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .field:hover:not([data-disabled], [data-readonly], [data-invalid]) {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 .field[data-invalid] .leading {

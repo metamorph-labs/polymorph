@@ -92,10 +92,12 @@
   color: var(--pm-text-primary);
 }
 
-.title[href]:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 2px;
+@media (hover: hover) {
+  .title[href]:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+  }
 }
 
 /* The external glyph, inline with the last word. */

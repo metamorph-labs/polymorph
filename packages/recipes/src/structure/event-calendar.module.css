@@ -104,10 +104,12 @@ button.event {
 /* The neutral wash has no hover step, so a neutral event under the pointer takes the accent
    wash, which shows where the pointer is, as a Calendar day does. A toned event keeps its
    tone's colours and takes its tone's hover step, below. */
-a.event:not([data-tone]):hover,
-button.event:not([data-tone]):hover {
-  color: var(--pm-accent-text);
-  background: var(--pm-accent-subtle);
+@media (hover: hover) {
+  a.event:not([data-tone]):hover,
+  button.event:not([data-tone]):hover {
+    color: var(--pm-accent-text);
+    background: var(--pm-accent-subtle);
+  }
 }
 
 a.event:not([data-tone]):active,
@@ -177,39 +179,64 @@ button.event:not([data-tone]):active {
   color: inherit;
 }
 
-a.event[data-tone='accent']:hover,
-button.event[data-tone='accent']:hover,
 a.event[data-tone='accent']:active,
 button.event[data-tone='accent']:active {
   background: var(--pm-accent-subtle-hover);
 }
 
-a.event[data-tone='info']:hover,
-button.event[data-tone='info']:hover,
+@media (hover: hover) {
+  a.event[data-tone='accent']:hover,
+  button.event[data-tone='accent']:hover {
+    background: var(--pm-accent-subtle-hover);
+  }
+}
+
 a.event[data-tone='info']:active,
 button.event[data-tone='info']:active {
   background: var(--pm-info-subtle-hover);
 }
 
-a.event[data-tone='success']:hover,
-button.event[data-tone='success']:hover,
+@media (hover: hover) {
+  a.event[data-tone='info']:hover,
+  button.event[data-tone='info']:hover {
+    background: var(--pm-info-subtle-hover);
+  }
+}
+
 a.event[data-tone='success']:active,
 button.event[data-tone='success']:active {
   background: var(--pm-success-subtle-hover);
 }
 
-a.event[data-tone='warning']:hover,
-button.event[data-tone='warning']:hover,
+@media (hover: hover) {
+  a.event[data-tone='success']:hover,
+  button.event[data-tone='success']:hover {
+    background: var(--pm-success-subtle-hover);
+  }
+}
+
 a.event[data-tone='warning']:active,
 button.event[data-tone='warning']:active {
   background: var(--pm-warning-subtle-hover);
 }
 
-a.event[data-tone='danger']:hover,
-button.event[data-tone='danger']:hover,
+@media (hover: hover) {
+  a.event[data-tone='warning']:hover,
+  button.event[data-tone='warning']:hover {
+    background: var(--pm-warning-subtle-hover);
+  }
+}
+
 a.event[data-tone='danger']:active,
 button.event[data-tone='danger']:active {
   background: var(--pm-danger-subtle-hover);
+}
+
+@media (hover: hover) {
+  a.event[data-tone='danger']:hover,
+  button.event[data-tone='danger']:hover {
+    background: var(--pm-danger-subtle-hover);
+  }
 }
 
 /* Lanes: a day's events of the month, and the week's events of a whole day, one per row. An
@@ -309,9 +336,14 @@ button.event[data-tone='danger']:active {
   content: '';
 }
 
-.cell:has(> .day:hover),
 .cell:has(> .day:active) {
   background: var(--pm-bg-subtle);
+}
+
+@media (hover: hover) {
+  .cell:has(> .day:hover) {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* The shared mark's tokens on the cell's edge, drawn inside it, because the cells touch. */
@@ -416,9 +448,14 @@ button.heading {
   cursor: pointer;
 }
 
-button.heading:hover,
 button.heading:active {
   background: var(--pm-bg-subtle);
+}
+
+@media (hover: hover) {
+  button.heading:hover {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 .weekday {
@@ -451,6 +488,16 @@ button.heading:active {
 .column[data-today] .number {
   color: var(--pm-accent-text);
   border-color: var(--pm-accent-bg);
+}
+
+/* In forced colours the accent is the text's colour, so today's number takes
+   `Highlight` for its border and its text (`conventions/forced.module.css`). */
+@media (forced-colors: active) {
+  .cell[data-today] > .day,
+  .column[data-today] .number {
+    color: Highlight;
+    border-color: Highlight;
+  }
 }
 
 /* The hour labels, each centred on the line of its hour. */
@@ -567,6 +614,14 @@ button.heading:active {
   background: var(--pm-accent-bg);
 }
 
+/* In forced colours a background is the page's colour, so a line drawn as one is not drawn (`conventions/forced.module.css`). The line at the present time is
+   `Highlight`. */
+@media (forced-colors: active) {
+  .now {
+    background-color: Highlight;
+  }
+}
+
 /* An event that crosses days says its words once in a week: on its first day there. The days
    after it draw its band only, so the event reads as one bar and not as an event on each day.
    The words stay in each day's element, under the clip `conventions/a11y.module.css` uses, so
@@ -618,6 +673,18 @@ button.heading:active {
 
   .cell[data-today] > .mark {
     background: var(--pm-accent-bg);
+  }
+
+  /* In forced colours a background is the page's colour, so the dot that says
+     a day has events is drawn in `CanvasText`, and today's in `Highlight`. */
+  @media (forced-colors: active) {
+    .mark {
+      background-color: CanvasText;
+    }
+
+    .cell[data-today] > .mark {
+      background-color: Highlight;
+    }
   }
 
   /* The week: its days one under another, each a list of its events with their times. */
@@ -707,6 +774,15 @@ button.heading:active {
   }
 
   .root[data-view='week'] .slot > .event .time {
+    max-block-size: none;
+    overflow: visible;
+  }
+}
+
+/* Print: the hours are not a scroll box, so every hour of the week is on the
+   paper and none is cut at the box's height. */
+@media print {
+  .hours {
     max-block-size: none;
     overflow: visible;
   }

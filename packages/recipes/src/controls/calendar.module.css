@@ -61,6 +61,7 @@
 .day {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: current selected from '../conventions/forced.module.css';
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,9 +89,11 @@
   border-color: var(--pm-accent-bg);
 }
 
-.day:hover:not([data-selected], [data-unavailable], [data-disabled]) {
-  color: var(--pm-accent-text);
-  background: var(--pm-accent-subtle);
+@media (hover: hover) {
+  .day:hover:not([data-selected], [data-unavailable], [data-disabled]) {
+    color: var(--pm-accent-text);
+    background: var(--pm-accent-subtle);
+  }
 }
 
 /* The wash's third step. */
@@ -120,8 +123,10 @@
 }
 
 /* Selection has its own hover step, as Table's law requires. */
-.day[data-selected]:hover {
-  background: var(--pm-selection-bg-hover);
+@media (hover: hover) {
+  .day[data-selected]:hover {
+    background: var(--pm-selection-bg-hover);
+  }
 }
 
 /* A selected day is a solid fill, so the focus mark lies inside the fill with a gap, in its text

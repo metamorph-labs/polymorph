@@ -51,10 +51,12 @@
   white-space: nowrap;
 }
 
-.link:hover {
-  text-decoration-line: underline;
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--pm-accent-text);
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--pm-accent-text);
+  }
 }
 
 /* The button costume: Button's recipe cells by reference, never re-derived. Composing `.button`
