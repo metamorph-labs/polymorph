@@ -154,7 +154,7 @@ Every attempt carries the original \`Idempotency-Key\` header — see [the deliv
 const FENCE = `Add the header to every request:
 
 \`\`\`ts
-const response = await fetch(url, {
+const response = await send(url, {
   method: 'POST',
 
   headers: { 'Idempotency-Key': key },

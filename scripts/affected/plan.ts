@@ -396,8 +396,15 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
   {
     // Each is read or run by a law in the `logic` project, and by no other step.
     match:
-      /^scripts\/((emit-theme|spec-reference|agents|publish-packages|published-ranges|published-side-effects|trust-npmjs|sync)\.mjs$|sync\/)/,
+      /^scripts\/((emit-theme|spec-reference|agents|publish-packages|published-ranges|published-side-effects|trust-npmjs|sync|which|docs-index)\.mjs$|sync\/)/,
     rule: 'a script a law reads',
+    effect: {},
+  },
+  {
+    // A person runs each by hand: one writes the font metrics, which are committed and held by a
+    // law, and the other pushes a release that is already published.
+    match: /^scripts\/(font-metrics|release-push)\.mjs$/,
+    rule: 'a script a person runs, which no step runs',
     effect: {},
   },
   {
@@ -470,6 +477,10 @@ function classify(change: Change, facts: Facts): Effect {
   const { path } = change
   if (GOVERNING.has(path)) return { rule: 'it governs every step', full: true, logic: true }
   if (startsWithAny(path, INERT)) return { rule: 'nothing reads it', logic: false }
+  if (path.startsWith('cloudflare/') || path === 'wrangler.jsonc') {
+    // The host's worker and its configuration. No step builds or runs them; the linters read them.
+    return { rule: 'the site’s hosting, which only the linters read', logic: false, lintAll: true }
+  }
   if (LINT_CONFIG.has(path)) {
     return {
       rule: "the linters' configuration",

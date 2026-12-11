@@ -1,6 +1,5 @@
 import { resolve } from 'node:path'
 
-import type * as Engine from '@polymorph/engine'
 import type * as Solid from 'solid-js'
 import type * as SolidWeb from 'solid-js/web'
 import { createServer, type ViteDevServer } from 'vite'
@@ -61,7 +60,15 @@ const law = lawProcess()
 afterAll(law.undo)
 
 /** The drawing of the name `lateIcon` draws (`server-render.cases.tsx`). */
-const ORCHARD: Engine.IconDrawing = [
+// The engine's code is loaded through Vite (`ssrLoadModule`), and this file imports no measured
+// package, so the two parts of the engine it calls are typed here.
+type IconDrawing = readonly (readonly [string, Readonly<Record<string, string | number>>])[]
+interface Engine {
+  defineIcons(icons: Record<string, IconDrawing>): void
+  leftOutIcons(fetch: () => Promise<Record<string, IconDrawing>>): void
+}
+
+const ORCHARD: IconDrawing = [
   ['path', { d: 'M12 21V9' }],
   ['circle', { cx: '12', cy: '6', r: '3' }],
 ]
@@ -112,7 +119,7 @@ const server = await law.half(async () => {
   const { renderToString } = (await vite.ssrLoadModule('solid-js/web')) as typeof SolidWeb
   // Loaded before anything renders: a render leaves a timer that expects the document the
   // browser half installs, so nothing is awaited between the last render and that half.
-  const engine = (await vite.ssrLoadModule('@polymorph/engine')) as typeof Engine
+  const engine = (await vite.ssrLoadModule('@polymorph/engine')) as Engine
   const { resetIcons } = (await vite.ssrLoadModule('@polymorph/engine/testing')) as {
     resetIcons: () => void
   }
@@ -160,7 +167,7 @@ const browser = await law.half(async () => {
   const galleries = await load(vite)
   const { hydrate, render } = (await vite.ssrLoadModule('solid-js/web')) as typeof SolidWeb
   const { sharedConfig } = (await vite.ssrLoadModule('solid-js')) as typeof Solid
-  const engine = (await vite.ssrLoadModule('@polymorph/engine')) as typeof Engine
+  const engine = (await vite.ssrLoadModule('@polymorph/engine')) as Engine
   const { resetIcons } = (await vite.ssrLoadModule('@polymorph/engine/testing')) as {
     resetIcons: () => void
   }
@@ -312,7 +319,7 @@ describe('a browser hydrates the server markup into the document a mount draws',
  */
 describe('a browser hydrates an Icon whose drawing its build left out', () => {
   /** Hydrates the server's markup with `fetch` as the way to the left-out drawings. */
-  async function hydrated(fetch: () => Promise<Record<string, Engine.IconDrawing>>) {
+  async function hydrated(fetch: () => Promise<Record<string, IconDrawing>>) {
     browser.resetIcons()
     browser.engine.leftOutIcons(fetch)
     Object.assign(globalThis, { _$HY: { events: [], completed: new WeakSet(), r: {}, fe() {} } })
@@ -341,7 +348,7 @@ describe('a browser hydrates an Icon whose drawing its build left out', () => {
 
   it('keeps the server’s drawing while its own is fetched, and draws it once after', async () => {
     expect(server.late).toContain('d="M12 21V9"')
-    let arrive: (icons: Record<string, Engine.IconDrawing>) => void = () => {}
+    let arrive: (icons: Record<string, IconDrawing>) => void = () => {}
     const page = await hydrated(() => new Promise((resolve) => (arrive = resolve)))
     expect(page.faults).toEqual([])
     const before = Array.from(page.host.querySelector('svg')?.children ?? [])
