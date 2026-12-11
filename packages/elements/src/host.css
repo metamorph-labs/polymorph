@@ -5,8 +5,14 @@
  * The element is marked by the custom state `poly-host` rather than an
  * attribute, because a morphing swap removes the attributes the server did not
  * send. The rule is a stylesheet rule and not an inline style, so the user
- * agent's `[hidden] { display: none }` still hides a hidden element. */
+ * agent's `[hidden] { display: none }` still hides a hidden element.
+ *
+ * An element a server prerendered (`polymorph prerender`) holds its member's
+ * rendering before any script runs and draws no box either: the attribute the
+ * server wrote marks it until it renders its member itself. `:is()` drops a
+ * selector an engine cannot read, so an engine without `:state()` still reads
+ * the attribute. */
 
-:state(poly-host):not([hidden]) {
+:is(:state(poly-host), [data-poly-prerendered]):not([hidden]) {
   display: contents;
 }

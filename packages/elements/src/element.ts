@@ -17,10 +17,9 @@ import { insert } from 'solid-js/web'
 
 import { devWarning, hostMember } from '@polymorph/solid'
 
-import { coerce, decode, readsTemporal, Unreadable, type TemporalCodecs } from './attributes'
+import { coerce, readsTemporal, type TemporalCodecs } from './attributes'
 import {
   attributeOf,
-  camel,
   kebab,
   PREFIX,
   propertyOf,
@@ -31,6 +30,17 @@ import {
   type PropertyName,
 } from './definition'
 import { ERROR_EVENT, PolymorphEvent } from './events'
+import { authored as authoredOf, held, inside } from './prerendered'
+import {
+  complete,
+  KEPT,
+  layoutText as layoutWords,
+  listened,
+  moves,
+  readText,
+  slotProp,
+  strayPart,
+} from './reading'
 
 /**
  * The element base class: a page-written `poly-*` element that renders its
@@ -76,6 +86,15 @@ import { ERROR_EVENT, PolymorphEvent } from './events'
  *   element, and each outermost one inside a plain element, rendered inside
  *   the slot as the slot reads it (adoption), so the member's slot reads it
  *   as the member it holds.
+ * - **Prerendered.** An element a server rendered (`polymorph prerender`)
+ *   carries `data-poly-prerendered`; its children are its member's rendering,
+ *   and its `data-poly-authored` attribute holds the children the page wrote
+ *   (`reading.ts`). The foundation's stylesheet draws it as a rendering
+ *   element is drawn. Its member renders from the children the attribute
+ *   holds, and its rendering replaces the server's in the same task, so no
+ *   frame paints between them; `restore` puts the server's markup back. The
+ *   queue loads the code of the elements the attribute holds before it
+ *   renders the element.
  * - **Order.** A connected element only schedules its render. A microtask
  *   later the queue renders the scheduled elements in document order, so an
  *   element renders before the elements inside it and adopts them, whatever
@@ -124,23 +143,7 @@ import { ERROR_EVENT, PolymorphEvent } from './events'
 
 /** Text a JSX author's line breaks make between nodes, which JSX drops. */
 const layoutText = (node: Node): boolean =>
-  node.nodeType === Node.TEXT_NODE &&
-  /^\s*$/.test((node as Text).data) &&
-  /\n/.test((node as Text).data)
-
-/** Attributes that are a member's props and do harm on an element that draws no box. */
-const moves = (attribute: string): boolean =>
-  attribute === 'id' ||
-  attribute === 'title' ||
-  attribute === 'role' ||
-  attribute.startsWith('aria-')
-
-/** Attributes of a structural part that its root never takes. */
-const KEPT = new Set(['slot', 'class', 'style', 'listens'])
-
-/** The slot prop a `slot` attribute names: `secondary-action` is `secondaryAction`. */
-const slotProp = (name: string): string =>
-  name === '' ? 'children' : name.split('.').map(camel).join('.')
+  node.nodeType === Node.TEXT_NODE && layoutWords((node as Text).data)
 
 /** A listener as `addEventListener` was given it. */
 interface Listening {
@@ -217,6 +220,9 @@ function loadsWithin(root: Element | DocumentFragment, loads: Set<Promise<void>>
   const visit = (element: Element) => {
     const loading = loadOf(customElements.get(element.localName))
     if (loading !== null) loads.add(loading)
+    // The children the page wrote in an element a server prerendered.
+    const authored = authoredOf(element)
+    if (authored !== null) loadsWithin(authored, loads)
     if (!(element instanceof PolyElement)) return
     for (const nodes of placedIn(element)) {
       for (const node of nodes) if (node instanceof Element) loadsWithin(node, loads)
@@ -481,6 +487,8 @@ export class PolyElement extends Base {
   #given = new Map<Node, { slot: string; nodes: readonly Node[] }>()
   /** The nodes a script placed in each slot (`fillSlot`), by slot prop, kept across renders. */
   readonly #placed = new Map<string, readonly Node[]>()
+  /** The page replaced the element's children while its member rendered. */
+  #replaced = false
 
   static {
     placedIn = (element) => element.#placed.values()
@@ -686,13 +694,15 @@ export class PolyElement extends Base {
    * naming the attribute or property it came by, and reads as unset.
    */
   #readText(prop: string, text: string | null, source: string): unknown {
-    try {
-      return decode(this.#definition.props[prop] as Codec, text, TEMPORAL.get(this.constructor))
-    } catch (error) {
-      if (!(error instanceof Unreadable)) throw error
-      devWarning(true, `${source}: ${error.message}; the prop is unset`)
-      return undefined
-    }
+    const reading = readText(
+      this.#definition.props[prop] as Codec,
+      text,
+      source,
+      TEMPORAL.get(this.constructor),
+    )
+    if ('value' in reading) return reading.value
+    devWarning(true, reading.fault)
+    return undefined
   }
 
   /**
@@ -716,61 +726,20 @@ export class PolyElement extends Base {
   #set(prop: string, value: unknown): void {
     this.#writes += 1
     const callbacks = this.#definition.callbacks?.[prop]
-    const completed = callbacks === undefined ? value : this.#complete(callbacks, value, '', null)
+    const completed = callbacks === undefined ? value : this.#complete(callbacks, value)
     this.#cell(prop)[1](() => completed)
   }
 
   /**
-   * A JSON value with every callback its objects require and lack completed:
-   * each completed callback dispatches its event on the element, with the
-   * object and its index in its list. The page's own objects are copied, not
-   * changed, and a value that lacks none is the page's as it is.
+   * A JSON value with every callback its objects require and lack completed
+   * (`complete`): each completed callback dispatches its event on the element.
    */
-  #complete(
-    callbacks: readonly ElementCallback[],
-    value: unknown,
-    at: string,
-    index: number | null,
-  ): unknown {
-    if (Array.isArray(value)) {
-      let changed = false
-      const items = value.map((item: unknown, position) => {
-        const completed = this.#complete(callbacks, item, at, position)
-        if (completed !== item) changed = true
-        return completed
-      })
-      return changed ? items : value
-    }
-    if (value === null || typeof value !== 'object') return value
-    const prototype = Object.getPrototypeOf(value) as unknown
-    if (prototype !== Object.prototype && prototype !== null) return value
-    const object = value as Record<string, unknown>
-    let copy: Record<string, unknown> | null = null
-    for (const callback of callbacks) {
-      if (callback.at !== at || typeof object[callback.name] === 'function') continue
-      const kind = callback.where ?? []
-      if (
-        !kind.every(({ field, is }) => is.includes((object[field] as string | undefined) ?? null))
-      )
-        continue
-      copy ??= { ...object }
-      copy[callback.name] = (...args: unknown[]) =>
-        new PolymorphEvent(callback.type, {
-          detail: { item: object, index, ...(args.length > 0 ? { value: args[0] } : {}) },
-          bubbles: true,
-          composed: true,
-        }).dispatchOn(this.#root ?? this)
-    }
-    for (const [field, inner] of Object.entries(object)) {
-      const next = at === '' ? field : `${at}.${field}`
-      if (!callbacks.some((callback) => callback.at === next || callback.at.startsWith(`${next}.`)))
-        continue
-      const completed = this.#complete(callbacks, inner, next, null)
-      if (completed === inner) continue
-      copy ??= { ...object }
-      copy[field] = completed
-    }
-    return copy ?? object
+  #complete(callbacks: readonly ElementCallback[], value: unknown): unknown {
+    return complete(callbacks, value, (type, detail) =>
+      new PolymorphEvent(type, { detail, bubbles: true, composed: true }).dispatchOn(
+        this.#root ?? this,
+      ),
+    )
   }
 
   /**
@@ -796,14 +765,7 @@ export class PolyElement extends Base {
 
   attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
     if (name === 'listens') {
-      this.#listens[1](
-        new Set(
-          (value ?? '')
-            .split(/\s+/)
-            .filter((word) => word !== '')
-            .map((word) => (word.startsWith(PREFIX) ? word : `${PREFIX}${kebab(word)}`)),
-        ),
-      )
+      this.#listens[1](listened(value))
       return
     }
     const prop = this.#attributes.get(name)
@@ -964,7 +926,10 @@ export class PolyElement extends Base {
     const slots = new Map<string, Node[]>()
     this.#slotted = []
     this.#given = new Map()
-    for (const node of original) this.#take(node, slots, 'end')
+    // The children of an element a server prerendered are its member's rendering, and the
+    // children the page wrote are in an attribute. The rendering is replaced in this task, so no
+    // frame paints the element empty, and `restore` puts it back.
+    for (const node of this.#authored() ?? original) this.#take(node, slots, 'end')
     // What a script placed in a slot takes the place of what the page wrote there.
     for (const [key, nodes] of this.#placed) {
       if (nodes.length === 0) slots.delete(key)
@@ -973,6 +938,25 @@ export class PolyElement extends Base {
     this.replaceChildren()
     this.#original = original
     this.#captured[1](slots)
+  }
+
+  /**
+   * The children the page wrote in an element a server prerendered, which
+   * the server kept in an attribute (`prerendered.ts`). The attributes the
+   * server kept for the element, which the element takes off itself
+   * (`moves`), are read as props. `null` for an element no server rendered,
+   * and for one whose children the page has replaced since.
+   */
+  #authored(): Node[] | null {
+    const authored = this.#replaced ? null : authoredOf(this)
+    if (authored === null) return null
+    for (const [attribute, value] of held(this)) {
+      const prop = this.#attributes.get(attribute)
+      // An attribute the page wrote on the element is read already; the member may have taken it off.
+      if (prop === undefined || this.hasAttribute(attribute) || this.#moved.has(attribute)) continue
+      this.#write(prop, this.#readText(prop, value, `<${this.#definition.tag} ${attribute}>`))
+    }
+    return [...authored.childNodes]
   }
 
   /**
@@ -1082,14 +1066,13 @@ export class PolyElement extends Base {
 
   [RENDER](): void {
     if (!this.isConnected || this.#adopted || this.#dispose !== null) return
+    // A tag a server wrote inside another element's rendering, which that element renders again.
+    if (inside(this)) return
     // A member whose code failed to load renders nothing; the failure was reported.
     if ((this.constructor as typeof PolyElement).component === undefined) return
     if (this.#definition.structural === true) {
       // A row, a cell or an item renders where its member puts it, and nowhere else.
-      devWarning(
-        true,
-        `<${this.#definition.tag}> renders only inside <${this.#definition.within ?? 'its member'}>, which draws it; outside it the element renders nothing`,
-      )
+      devWarning(true, strayPart(this.#definition))
       return
     }
     this.#standalone = true
@@ -1255,6 +1238,7 @@ export class PolyElement extends Base {
     const [start, end] = markers
     if (start.parentNode !== this || end.parentNode !== this) {
       // The page replaced the element's children: the member renders again from the new ones.
+      this.#replaced = true
       const dispose = this.#dispose
       this.#dispose = null
       this.#childList?.disconnect()

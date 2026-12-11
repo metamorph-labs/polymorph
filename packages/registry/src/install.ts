@@ -280,10 +280,15 @@ export const FRAMEWORK_TREES: Readonly<Record<MappedFramework, FrameworkTree>> =
  * published to a restricted registry, so `polymorph init --framework elements`
  * copies them into the app. The directory is a build output and is absent from
  * a checkout that has not built it.
+ *
+ * The same build writes the prerenderer beside them (`prerender`): the module
+ * `polymorph prerender` runs on a server to write each element's rendering
+ * into such a page. The published tools ship it; an app never copies it.
  */
 export const NO_BUILD_FILES = {
   dir: 'packages/elements-ui/dist/cdn',
   build: 'pnpm build:packages',
+  prerender: 'packages/elements-ui/dist/prerender/prerender.js',
 } as const
 
 /** The prefix of the class each element's definition module exports: `PolyButton`. */

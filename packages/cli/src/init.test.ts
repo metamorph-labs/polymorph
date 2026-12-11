@@ -28,6 +28,7 @@ import {
 } from './init'
 import { TEMPLATE_MEMBERS, TEMPLATE_TOOLING } from './init-template'
 import { DEFAULT_DIR } from './plan'
+import { serverHost } from './server-host'
 
 /**
  * `polymorph init`, without building anything: the plan, the refusals and the
@@ -930,4 +931,77 @@ describe('the install', () => {
     expect(output).not.toContain('not published')
     expect(existsSync(resolve(scratch, 'refused-token/src/App.tsx'))).toBe(true)
   }, 120_000)
+})
+
+describe('a project a server renders', () => {
+  /** A project directory in the scratch directory, with the files given. */
+  function project(files: Record<string, string>): string {
+    const dir = mkdtempSync(resolve(scratch, 'host-'))
+    for (const [path, text] of Object.entries(files)) writeFileSync(resolve(dir, path), text)
+    return dir
+  }
+  const manifest = (dependencies: Record<string, string>) => JSON.stringify({ dependencies })
+
+  it('is found by its dependency or its config, from a directory inside it that is not there yet', () => {
+    const astro = project({
+      'package.json': manifest({ astro: '5', '@astrojs/vue': '5', '@astrojs/react': '4' }),
+    })
+    expect(serverHost(resolve(astro, 'site/pages'))).toEqual({
+      name: 'Astro',
+      root: astro,
+      frameworks: ['react', 'vue'],
+    })
+    expect(serverHost(project({ 'astro.config.mjs': 'export default {}\n' }))).toMatchObject({
+      name: 'Astro',
+      frameworks: [],
+    })
+    expect(serverHost(project({ 'next.config.ts': '' }))?.frameworks).toEqual(['react'])
+    expect(serverHost(project({ 'package.json': manifest({ nuxt: '4' }) }))?.name).toBe('Nuxt')
+    expect(
+      serverHost(project({ 'package.json': manifest({ '@solidjs/start': '1' }) }))?.frameworks,
+    ).toEqual(['solid'])
+    expect(serverHost(project({ 'package.json': manifest({ '@angular/ssr': '20' }) }))?.name).toBe(
+      'Angular SSR',
+    )
+    expect(serverHost(project({ 'package.json': manifest({ '@sveltejs/kit': '2' }) }))?.name).toBe(
+      'SvelteKit',
+    )
+  })
+
+  it('is not found in a project with no such host, nor past the repository it is in', () => {
+    expect(serverHost(project({ 'package.json': manifest({ vite: '7' }) }))).toBeNull()
+    const outer = project({ 'package.json': manifest({ astro: '5' }) })
+    mkdirSync(resolve(outer, 'repository/.git'), { recursive: true })
+    expect(serverHost(resolve(outer, 'repository/site'))).toBeNull()
+    expect(serverHost(resolve(outer, 'site'))?.name).toBe('Astro')
+  })
+
+  it('gives a new app the framework the host renders, when none is named', () => {
+    const astro = project({ 'package.json': manifest({ astro: '5', '@astrojs/vue': '5' }) })
+    const lines: string[] = []
+    const outcome = run(
+      { root: astro, source: ROOT, registry, out: (line) => lines.push(line), programs },
+      ['init', 'site', '--dry-run'],
+    )
+    expect(outcome.code, lines.join('\n')).toBe(0)
+    const output = lines.join('\n')
+    expect(output).toContain('(Vue')
+    expect(output).toContain('Astro, which renders vue on the server: vue members')
+    expect(output).toContain('    src/main.ts')
+  })
+
+  it('names the members that render there when the framework named is not one the host renders', () => {
+    const next = project({ 'package.json': manifest({ next: '16' }) })
+    const lines: string[] = []
+    run({ root: next, source: ROOT, registry, out: (line) => lines.push(line), programs }, [
+      'init',
+      'site',
+      '--framework',
+      'vue',
+      '--dry-run',
+    ])
+    expect(lines.join('\n')).toContain(
+      'Next.js, which renders react on the server: use the members it renders on the server, `@polymorph/react-ui`',
+    )
+  })
 })

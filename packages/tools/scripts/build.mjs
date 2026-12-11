@@ -20,13 +20,14 @@ import { build } from 'vite'
  *     where `pnpm registry` writes it in a checkout. The tools answer for this
  *     release, and an app `init` writes pins it.
  *  3. **The source tree**: every file the registry names (`namedFiles`), every
- *     file the elements' no-build directory holds, and what the native screen
- *     emitters read of each platform's member package (`NATIVE_FILES`: its
+ *     file the elements' no-build directory holds, the elements' prerenderer
+ *     (`polymorph prerender`, and the package's `./prerender`), what the native
+ *     screen emitters read of each platform's member package (`NATIVE_FILES`: its
  *     generated contract and the list of members it draws), each copied at
  *     its own path. The list is the registry's, so the build fails on a named
  *     file that is missing rather than copying a directory. The no-build
  *     files are a build output: `pnpm --filter @polymorph/elements-ui build`
- *     writes them, and this step fails without them.
+ *     writes them and the prerenderer, and this step fails without them.
  *  4. **The screen page** `render_screen` draws in, at `screen/`. The
  *     workbench's own builder (`apps/workbench/screen.build.mjs`) builds it, as
  *     it does for a checkout's server, and this step writes the files it sends.
@@ -90,9 +91,16 @@ if (!existsSync(resolve(ROOT, noBuild.dir))) {
       '`pnpm --filter @polymorph/elements-ui build`, then this build again.',
   )
 }
+if (!existsSync(resolve(ROOT, noBuild.prerender))) {
+  fail(
+    `${noBuild.prerender} is missing. It is the elements' prerenderer: run ` +
+      '`pnpm --filter @polymorph/elements-ui build`, then this build again.',
+  )
+}
 const shipped = [
   ...namedFiles(registry),
   ...filesBelow(ROOT, noBuild.dir),
+  noBuild.prerender,
   ...Object.values(NATIVE_FILES).flatMap(({ contract, drawn }) => [contract, drawn]),
 ]
 const missing = shipped.filter((path) => !existsSync(resolve(ROOT, path)))

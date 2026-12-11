@@ -216,6 +216,46 @@ describe('polymorph init --framework elements', () => {
   })
 })
 
+describe('init --framework elements in a project a server renders', () => {
+  /** A directory holding an Astro project with the React integration, as its manifest names it. */
+  function astro(): string {
+    const project = temporary('polymorph-elements-astro-')
+    write(
+      project,
+      'package.json',
+      JSON.stringify({ dependencies: { astro: '5.0.0', '@astrojs/react': '4.0.0' } }),
+    )
+    return project
+  }
+
+  it('tells a plain page how it reads before its script runs, and what a server host uses', () => {
+    const { output } = page()
+    expect(output).toContain('prerender site/public/index.html --write')
+    expect(output).toContain('use the members of the framework it renders instead')
+  })
+
+  it('refuses a page inside the project, naming the members that render on its server', () => {
+    const project = astro()
+    const outcome = cli(project, source(), ['init', 'site', '--framework', 'elements'])
+    expect(outcome.code).toBe(1)
+    expect(outcome.output).toContain(`site is inside the Astro project at ${project}`)
+    expect(outcome.output).toContain(
+      'use the members it renders on the server, `@polymorph/react-ui`',
+    )
+    expect(outcome.output).toContain('Add --force')
+    expect(existsSync(resolve(project, 'site'))).toBe(false)
+  })
+
+  it('writes the page with --force, with a warning that points at prerendering it', () => {
+    const project = astro()
+    const outcome = cli(project, source(), ['init', 'site', '--framework', 'elements', '--force'])
+    expect(outcome.code, outcome.output).toBe(0)
+    expect(outcome.output).toMatch(/^warning: site is inside the Astro project at /)
+    expect(outcome.output).toContain('`polymorph prerender <page.html> --write`')
+    expect(existsSync(resolve(project, 'site/public/index.html'))).toBe(true)
+  })
+})
+
 describe('what init refuses', () => {
   it('refuses a source tree that has not built the files, and names the command that does', () => {
     const parent = temporary('polymorph-elements-unbuilt-')

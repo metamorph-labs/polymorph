@@ -11,8 +11,10 @@ const BINS = new Set(['polymorph', 'polymorph-mcp'])
 
 /**
  * The modules of the published tools (`pnpm --filter @polymorph/tools build`,
- * which `scripts/build.mjs` runs first). Three entries, each written at the
- * top of `dist/`: the two bins and the screen emitter `polymorph init` runs.
+ * which `scripts/build.mjs` runs first). Four entries, each written at the
+ * top of `dist/`: the two bins, the screen emitter `polymorph init` runs, and
+ * `prerender`, which the package exports (`./prerender`) and which loads the
+ * elements' prerenderer the build copies.
  *
  * **Every polymorph package is bundled, and no other package is.** The bins
  * run the CLI (`@polymorph/cli`), the MCP server (`@polymorph/mcp`) and the
@@ -61,6 +63,7 @@ export default defineConfig({
         polymorph: path('./src/polymorph.ts'),
         'polymorph-mcp': path('./src/polymorph-mcp.ts'),
         emit: path('./src/emit.ts'),
+        prerender: path('./src/prerender.ts'),
       },
       // A bare specifier outside the workspace's scope is a package the consumer installs.
       external: (id) =>

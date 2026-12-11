@@ -221,10 +221,12 @@ describe('the tarball', () => {
 
   /** The source tree the tools ship, from the registry they ship. */
   const shippedSource = (): string[] => {
-    const noBuild = registry.vendor.frameworks.elements.noBuild?.dir ?? ''
+    const noBuild = registry.vendor.frameworks.elements.noBuild
+    const dir = noBuild?.dir ?? ''
     return [
       ...namedFiles(registry),
-      ...filesBelow(resolve(INSTALLED, 'dist', noBuild)).map((path) => `${noBuild}/${path}`),
+      ...filesBelow(resolve(INSTALLED, 'dist', dir)).map((path) => `${dir}/${path}`),
+      noBuild?.prerender ?? '',
       ...Object.values(NATIVE_FILES).flatMap(({ contract, drawn }) => [contract, drawn]),
     ]
   }
@@ -253,7 +255,15 @@ describe('the tarball', () => {
     const stray = listing()
       .map((entry) => entry.replace(/^package\//, ''))
       .filter((path) => {
-        if (['package.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE'].includes(path)) {
+        const top = [
+          'package.json',
+          'prerender.d.ts',
+          'README.md',
+          'CHANGELOG.md',
+          'LICENSE',
+          'NOTICE',
+        ]
+        if (top.includes(path)) {
           return false
         }
         if (!path.startsWith('dist/')) return true
@@ -263,6 +273,7 @@ describe('the tarball', () => {
             'polymorph.js',
             'polymorph-mcp.js',
             'emit.js',
+            'prerender.js',
             'registry/registry.json',
             STARTER_BUNDLE,
           ].includes(inside) ||
@@ -712,6 +723,30 @@ describe('the installed verbs', () => {
     expect(code, stdout).toBe(0)
     expect(stdout).toContain('<Button label="Save" />')
     expect(readFileSync(resolve(APP, 'src/Raw.tsx'), 'utf8')).toBe(RAW_BUTTON)
+  })
+
+  it('prerenders a page with no build, as the verb and as the package’s export', async () => {
+    const page = '<poly-card><poly-button label="Save"></poly-button></poly-card>\n'
+    writeFileSync(resolve(APP, 'page.html'), page)
+    const run = verb(['prerender', 'page.html'])
+    expect(run.code, run.stderr).toBe(0)
+    expect(run.stdout).toMatch(/^<poly-card data-poly-prerendered data-poly-authored="/)
+    expect(run.stdout).toMatch(/<button [^>]*data-member="button"/)
+    expect(run.stderr).toContain('page.html: 1 prerendered')
+
+    const module = (await import(pathToFileURL(resolve(INSTALLED, 'dist/prerender.js')).href)) as {
+      prerender: (html: string) => Promise<string>
+    }
+    // The verb prints the page as one line of output, which ends it with a newline of its own.
+    expect(`${await module.prerender(page)}\n`).toBe(run.stdout)
+    const manifest = JSON.parse(readFileSync(resolve(INSTALLED, 'package.json'), 'utf8')) as {
+      exports: Record<string, { types: string; import: string }>
+    }
+    expect(manifest.exports['./prerender']).toEqual({
+      types: './prerender.d.ts',
+      import: './dist/prerender.js',
+    })
+    expect(existsSync(resolve(INSTALLED, 'prerender.d.ts'))).toBe(true)
   })
 
   it('emits a spec into the app', () => {

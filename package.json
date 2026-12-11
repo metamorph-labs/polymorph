@@ -64,6 +64,7 @@
     "gate:affected": "node scripts/gate-affected.mjs",
     "flaky": "node scripts/flaky.mjs",
     "gate:next": "node scripts/gate-next.mjs",
+    "gate:astro": "node scripts/gate-astro.mjs",
     "gate:no-build": "node scripts/gate-no-build.mjs",
     "eval": "node eval/run.mjs",
     "eval:report": "node eval/report.mjs"

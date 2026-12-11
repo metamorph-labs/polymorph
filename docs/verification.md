@@ -36,8 +36,9 @@ Terms used on this page:
 | `pnpm layout` | no page of the built workbench has a layout fault: every member's gallery, the Relay screens and the sample pages, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
 | `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship) | yes |
 | `pnpm size` | what a consumer ships stays under its budget | yes |
-| `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, and in the mode its system opens in ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
+| `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, with the same boxes before and after its script ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
 | `pnpm gate:next` | a Next.js App Router application built from the published builds, on Turbopack, on webpack and on the development server: the members' stylesheets reach each page, the pages hydrate, the theme installs, and the red rules run ([The Next.js gate](#the-nextjs-gate)) | yes, last, on the builds `pnpm build:packages` made |
+| `pnpm gate:astro` | an Astro site with the React integration built from the published builds: the static members' stylesheets reach the page, the page reads with scripting off, the island hydrates with no error and no member moves ([The Astro gate](#the-astro-gate)) | no: its own check, which installs Astro from the npm registry; its place is after `pnpm gate:next` |
 | `pnpm gate:ios` | the SwiftUI members: contracts, example screens, native laws, `swift build`, the package added by URL, `swift test`, the red rules for app code, the simulator type check, the accessibility audit on an iPhone simulator, and the starter app built and tested there ([The iOS gate](#the-ios-gate)) | no: its own gate, which needs Xcode, and an iOS simulator runtime for the audit |
 | `pnpm gate:android` | the Compose members: contracts, example screens, Kotlin laws, the JVM build and harness, the red rules for app code, the Android library, and the accessibility audit under Robolectric ([The Android gate](#the-android-gate)) | no: its own gate, which needs a JDK, and an Android SDK for the Android library and the audit |
 | `pnpm gate:engines` | the browser projects again, on Firefox and on WebKit ([The engines gate](#the-engines-gate)) | no: its own gate, which needs Playwright's builds of Firefox and WebKit |
@@ -927,7 +928,22 @@ writes after the test projects have run. On each engine it checks:
   dark and its `<poly-mode-switch>` shows Dark, with either script; a page wearing `plain`, whose
   system follows the device, shows System and turns dark when the device does; a press stores the
   choice, and the next load shows it;
+- a prerendered copy of the static page and of `nested.html` (elements in other elements' slots:
+  a Hero with its actions, a Card holding a Badge and a Button, a Stack of FormFields with Inputs,
+  a List with its items, Tabs with their content, an Accordion with `keep-mounted`), which the
+  stage writes with the prerenderer `polymorph prerender` runs: every element the page wrote is
+  prerendered with no fault or warning, and prerendering it again writes the same page. With
+  scripting off, each element's rendering is in the page with a box and the theme's styles. With
+  scripting on and `polymorph.js` held back, each member draws as it does with scripting off;
+  once the script is released and the elements have rendered, each member has the same box,
+  colours, font and size it had before, no frame painted a prerendered element empty, no member
+  warned, and on Chromium the `layout-shift` entries sum to 0. Then a Button presses, an Input
+  takes typing, an Accordion opens an item and Tabs show the tab chosen, and on the static page the
+  Dialog opens from its trigger;
 - no page logs an error or fails a request.
+
+`pnpm gate:no-build prerendered` runs the prerendered stage alone. It reads the prerenderer from
+`packages/elements-ui/dist/prerender/`, which the elements' build writes beside `dist/cdn/`.
 
 ```sh
 pnpm gate:no-build                          # builds the two elements packages, then all three engines
@@ -998,6 +1014,46 @@ state of every member renders in plain Node.
 
 The gate holds the versions of Next.js and React this repository installs. A consumer on another
 major version of Next.js is not covered by it.
+
+## The Astro gate
+
+`pnpm gate:astro` builds an Astro site with the React integration from the published builds of
+`@polymorph/engine`, `@polymorph/rules`, `@polymorph/react` and `@polymorph/react-ui`, and checks
+a page where some members are the server's HTML alone and one is an island that hydrates. It is not
+part of `pnpm gate`; its place is after `pnpm gate:next`, on the same builds. Run it by itself when
+a change touches the React packages' builds, how a member imports its stylesheet, the theme
+runtime or the CLI's theme install:
+
+```sh
+pnpm gate:astro              # builds the four packages, then the site and the checks
+pnpm gate:astro --no-build   # on the builds already in each package's dist/
+```
+
+`scripts/gate-astro.mjs` assembles the site from the fixture in `scripts/astro-app/` as the
+Next.js gate assembles its application: the theme installed by `polymorph add theme:plain` on a
+copy, our packages from their `dist`, and React from this repository's install. Astro and
+`@astrojs/react` are not dependencies of this repository. They are pinned in the fixture's
+`package.json` and installed from the npm registry with npm into `scripts/astro-app/dist/deps/`,
+once for each set of pins, so the first run needs the network and fails, saying so, without it.
+
+It runs `astro build`, serves the files it wrote, and checks in Chromium:
+
+- with scripting off: the page holds each member, every member has a box, every class the markup
+  names has a rule in a stylesheet the page links (a member with no client directive included), a
+  closed Accordion answer is in the markup (`keepMounted`), the pre-paint script is first in
+  `<head>` before the stylesheets, and the theme's tokens, type and colours apply;
+- the pre-paint script applies a stored dark mode before the body is parsed;
+- with scripting on, the island's scripts held until the page has painted: the page draws as it
+  does with scripting off, every member keeps its box and styles once the island hydrates, Chromium
+  reports no layout shift after the island's script runs and a cumulative layout shift under 0.001
+  (the web fonts' swap, before any script), the page holds one island, the island's Button works,
+  and the console holds no error or warning.
+
+A run takes about ten seconds on the builds already made and the dependencies already installed,
+and about a minute with the four builds and the install.
+
+The gate holds the Astro and `@astrojs/react` versions the fixture pins. The Vue and Solid
+integrations are not built by it.
 
 ## `pnpm proof`
 

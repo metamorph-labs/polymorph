@@ -5,12 +5,13 @@ How an app in another repository uses polymorph, for each web framework and nati
 | You build | Read | What the app gets |
 | --- | --- | --- |
 | a React app | [One command](#one-command), then [Installing](#installing) to do it by hand | `@polymorph/react-ui` on `@polymorph/react` |
+| a site a server renders: Astro, Next.js, Nuxt, SolidStart, Angular SSR, SvelteKit | [A site a server renders](#a-site-a-server-renders) | the members of the framework the host renders, which render on the server |
 | a Next.js app | [A Next.js app](#a-nextjs-app), after [Installing](#installing) | the same React packages, in the App Router |
 | a Vue app | [A Vue app](#a-vue-app) | `@polymorph/vue-ui` on `@polymorph/vue` |
 | a Svelte app | [A Svelte app](#a-svelte-app) | `@polymorph/svelte-ui` on `@polymorph/svelte` |
 | a Solid app | [A Solid app](#a-solid-app) | `@polymorph/solid-ui` on `@polymorph/solid` |
 | an Angular app | [An Angular app](#an-angular-app) | `@polymorph/angular-ui` on `@polymorph/angular` |
-| a page written in HTML: no build, server-rendered, htmx or Turbo | [A page with no build](#a-page-with-no-build) | the `poly-*` elements of `@polymorph/elements-ui`, as files its static directory serves |
+| a page written in HTML with no build, or HTML another system writes (Rails, Django or Laravel templates, htmx, Turbo) | [A page with no build](#a-page-with-no-build) | the `poly-*` elements of `@polymorph/elements-ui`, as files its static directory serves, and `polymorph prerender` for a page that must read before its script runs |
 | a screen a model writes while your product runs | [run-time-screens.md](run-time-screens.md) | `@polymorph/screen`, drawn by `@polymorph/react/screen` in React or by `<poly-screen>` in any web framework and on a page with no build |
 | an iOS app | [An iOS app](#an-ios-app) | `PolymorphUI` on `PolymorphTokens`, added by this repository's URL |
 | an Android app | [An Android app](#an-android-app) | `dev.polymorph:ui` on `dev.polymorph:tokens`, from `platforms/android` |
@@ -776,6 +777,96 @@ Vue Router's `router.push`), `onNavigate` in Svelte (SvelteKit's `goto`) and in 
 (`@solidjs/router`'s `useNavigate()`), and `(navigate)` in Angular (`router.navigateByUrl`). The
 SwiftUI and Compose members take `onNavigate` too, and call it where they would open the link.
 
+## A site a server renders
+
+A host that renders pages on the server (Astro, Next.js, Nuxt, SolidStart, Angular SSR) uses the
+members of the framework it renders, not the elements. Those members render on the server, so the
+page's first paint holds them at their final layout, and the browser hydrates them. An element
+renders in the browser once `polymorph.js` has loaded, so on such a host the page shows each
+element's written content, or nothing, and then moves when the script arrives. The elements are for
+a page with no build and for HTML another system writes, and such a page that must read before its
+script runs is prerendered ([Prerendering](#prerendering)).
+
+| The host | The package | What the browser shows before script runs |
+| --- | --- | --- |
+| Next.js | `@polymorph/react-ui` | every member, rendered by the server and hydrated ([A Next.js app](#a-nextjs-app); `pnpm gate:next` builds one) |
+| Astro, with `@astrojs/react`, `@astrojs/vue` or `@astrojs/solid-js` | `@polymorph/react-ui`, `@polymorph/vue-ui` or `@polymorph/solid-ui` | every member an `.astro` page renders. One with no `client:*` directive stays the server's HTML and loads no script; an island with `client:load` hydrates (`pnpm gate:astro` builds one with React) |
+| Nuxt | `@polymorph/vue-ui` | every member, hydrated by Vue ([A Vue app](#a-vue-app)) |
+| SolidStart | `@polymorph/solid-ui` | every member, hydrated by Solid ([A Solid app](#a-solid-app)) |
+| Angular SSR | `@polymorph/angular-ui` | every member, hydrated with `provideClientHydration()` ([An Angular app](#an-angular-app)) |
+| SvelteKit | `@polymorph/svelte-ui` | nothing on a route that holds members: the Svelte members render on the server but do not hydrate, so such a route sets `export const ssr = false` and mounts in the browser ([A Svelte app](#a-svelte-app)) |
+| Rails, Django, Laravel, Express or any server that writes HTML itself, htmx, Turbo | the elements | the content each element's page wrote, as plain HTML; with `polymorph prerender`, each element's rendering |
+| A static page with no build | the elements | as above |
+
+A Svelte component on Astro with no directive is server HTML, as Svelte renders on the server
+under Vite. An interactive Svelte island cannot hydrate, so it is `client:only="svelte"` and
+renders nothing before script; no law builds either case. React, Vue and Solid hold every member's
+server markup to its first render in a browser in each package's server-render law.
+
+`polymorph init` reads the directory it writes into and the directories above it. Inside an Astro
+project, or a Next.js, Nuxt, SolidStart, Angular SSR or SvelteKit one, it writes the framework the
+project has when `--framework` is not given, and refuses `--framework elements` with the package to
+use instead; `--force` writes the page with no build all the same, with a warning that points at
+`polymorph prerender`.
+
+### An Astro site
+
+`pnpm gate:astro` builds an Astro site with the React integration (`scripts/astro-app/`) from the
+published builds and holds what this section says ([verification.md](verification.md#the-astro-gate)).
+It differs from a Vite application in three places.
+
+**The theme is compiled at install time**, as for Next.js: `polymorph add theme:plain` writes the
+compiled sheet, the base layer, the theme module and the pre-paint script under
+`src/polymorph/themes/` ([A Next.js app](#a-nextjs-app)). The layout imports the theme module, which
+Astro links in `<head>`, puts the pairing's attributes on `<html>`, and inlines the pre-paint script
+first in `<head>`, so a stored mode applies before the first paint:
+
+```astro
+---
+import '../polymorph/themes'
+import { PREPAINT_SCRIPT } from '../polymorph/themes/prepaint'
+---
+
+<html lang="en" data-system="plain" data-palette="neutral">
+  <head>
+    <script is:inline set:html={PREPAINT_SCRIPT} />
+    <meta charset="utf-8" />
+  </head>
+  <body><slot /></body>
+</html>
+```
+
+A page with no island loads no script, and needs none to be themed. An island that changes the
+mode or the pairing calls `installThemes()` from the theme module before it does.
+
+**The server build bundles the `@polymorph` packages.** A member with no client directive is
+rendered by the server build alone, and Astro links the stylesheets that build's modules import.
+Node resolves a published member by the `node` condition, which imports no stylesheet, so without
+this setting such a member renders with no styles:
+
+```js
+// astro.config.mjs
+const server = {
+  resolve: {
+    noExternal: [/^@polymorph\//],
+    conditions: ['module', 'development|production'],
+  },
+}
+
+export default defineConfig({
+  integrations: [react()],
+  vite: { environments: { ssr: server, prerender: server } },
+})
+```
+
+`prerender` is the environment Astro builds a static page in, and `ssr` the one for a page rendered
+on request. `pnpm gate:astro` fails when a class the server's markup names has no rule in the
+stylesheets the page links.
+
+**A static member and an island are written the same way.** A component a page renders with no
+directive is the server's HTML. One with `client:load` hydrates, and its members keep the boxes
+the server drew. The Vue and Solid integrations are not built by any check.
+
 ## A Next.js app
 
 The React packages run in Next.js's App Router, built by Turbopack or by webpack.
@@ -1236,8 +1327,10 @@ server build.
 ## A page with no build
 
 The members `design/frameworks/elements.json` marks native ship as custom elements in
-`@polymorph/elements-ui`, for a page written in HTML: a static page, a server-rendered template
-(Rails, Django, Laravel, Astro), or a page htmx or Turbo swaps. Each element (`<poly-button>`)
+`@polymorph/elements-ui`, for a page written in HTML: a static page, a template another system
+renders (Rails, Django, Laravel), or a page htmx or Turbo swaps. A host that renders a framework on
+the server, Astro among them, uses that framework's members instead
+([A site a server renders](#a-site-a-server-renders)). Each element (`<poly-button>`)
 renders the generated Solid member into itself, so the elements are a distribution of the Solid
 rendering, with the same recipes and the same behaviour, and not a second set of decisions. A prop
 is an attribute in kebab case, data a JSON attribute, a node-typed prop a child with `slot="foo"`,
@@ -1345,9 +1438,10 @@ linked), and its bundler keeps their chunks.
 ### Rendering in the client
 
 An element renders its member in the browser, once its tag is defined and its member's code has
-loaded. The page's markup is what the server sends, and nothing renders a member on the server.
-Until an element renders, the page shows the content it wrote between the tags as plain HTML, and
-an element with attributes only (`<poly-button label="Save">`) shows nothing. `polymorph.css` holds
+loaded. The page's markup is what the server sends. Until an element renders, the page shows the
+content it wrote between the tags as plain HTML, and an element with attributes only
+(`<poly-button label="Save">`) shows nothing. A page that must read at its final layout before
+then is prerendered ([Prerendering](#prerendering)). `polymorph.css` holds
 rules for an element that has not rendered, defined or not: the content of a closed overlay stays
 hidden, and a table's or a list's parts lay out as the elements they render. Nothing else is
 hidden, so the text stays readable if the script fails. An element and the elements inside it wait
@@ -1359,6 +1453,58 @@ the first block element and leaves the member empty. A table is written `<poly-t
 part elements (`<poly-table-row>`, `<poly-table-cell>`), never `<table>`, because the parser moves
 an unknown element inside `<table>` out of it; tabular data reads better as a `DataTable`'s
 `columns` and `rows`.
+
+### Prerendering
+
+`polymorph prerender` writes each element's rendering into the page, so the page reads at its final
+layout before `polymorph.js` runs, and each element renders its member in place once it has:
+
+```sh
+npx -y @metamorph-labs/polymorph@^<version> prerender public/index.html --write   # or --out dist
+```
+
+A server that writes each response calls the same function, from the tools package installed in
+the server's project:
+
+```js
+import { prerender } from '@metamorph-labs/polymorph/prerender'
+
+const html = await prerender(page, { report: (entry) => log(entry) })
+```
+
+It renders each element's Solid member on the server, reading the element's attributes, JSON and
+slotted children as the element reads them, with the members inside it rendered in its slots. The
+element keeps its attributes and gains `data-poly-prerendered`; its children become the member's
+rendering, and the children the page wrote move into its `data-poly-authored` attribute. An
+attribute the member takes off the element (`id`, `title`, an `aria-*` prop) is kept as
+`data-poly-held-<name>`. The rest of the page is written back as it was, and prerendering a
+prerendered page writes the same page.
+
+In the browser, `polymorph.css` draws a prerendered element as it draws one that has rendered. When
+the element renders, its member renders from the children the attribute holds and replaces the
+server's rendering in the same task, so no frame paints between the two. The static-page check
+measures every member's box and styles before `polymorph.js` runs and after, on each engine, and
+finds them the same ([verification.md](verification.md#the-static-page-check)).
+
+- **What is left as written.** A closed overlay (Dialog, Drawer, Popover, HoverCard) at the page's
+  top level, a structural part outside its container, and `<poly-screen>`, which draws a document a
+  model writes, render as they do on any page. Each is reported with the reason.
+- **What it reports.** One line for each element left as written, a fault for a tag no element
+  defines and for an attribute its prop cannot read, which exit 1 and leave the element as written,
+  and a warning for each member's own warning. It warns when the page's `<head>` lacks
+  `polymorph.css`, a theme sheet or a prepaint script that runs before the first paint. It inlines
+  no stylesheet.
+- **Elements inside another.** An element in another element's slot renders inside it with no tag
+  of its own, so the recipes' rules that relate a member to the one inside it apply before the
+  script runs. The tag returns when the element around it renders, so a script that looks one up by
+  its tag or its `id` runs after that, or listens on the document. An element inside another keeps
+  its tag, marked `data-poly-prerendered`, when its own `hidden`, `class`, `style`, `dir` or `lang`
+  decides how it draws.
+- **What a server cannot know.** A property set from script, a listener added by a script (as
+  against `listens`), a value a reader types before the script runs, and what a member measures in
+  the browser (the line under a selected tab, a chart's size) apply when the member renders.
+- **A snapshot.** `restore()` puts the server's markup back, so a Turbo or htmx snapshot of a
+  prerendered page is the prerendered page.
 
 ### Events and listeners
 
