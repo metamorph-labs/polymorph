@@ -5,6 +5,10 @@
 // button: it shows while the field is empty, unfocused and enabled. Like the
 // web member, it fills the width it is given.
 //
+// `autoFocus` focuses the field when it appears, so the keyboard opens, as
+// Input's does: for a search the person has just opened, never a page's
+// first search box (`search-input.md`, Taking focus as it mounts).
+//
 // The shortcut hint draws Kbd's recipe (`kbd.md`) here, because Kbd has no
 // SwiftUI rendering yet; it is decorative, as on the web, so it is not spoken.
 
@@ -33,6 +37,7 @@ public struct PMSearchInput: PMSearchInputRendering {
         type: .search,
         name: props.name,
         id: props.id,
+        autoFocus: props.autoFocus,
         ariaDescribedby: props.ariaDescribedby,
         ariaLabel: props.ariaLabel,
         ariaLabelledby: props.ariaLabelledby),
@@ -101,6 +106,9 @@ public struct SearchInputStates: PMStates {
       ) {
         PMSearchInput(
           props: PMSearchInputProps(disabled: true, shortcut: "⌘K", ariaLabel: Self.label))
+      },
+      PMStateEntry("ready to type — it takes focus as it appears", expect: ["size": "md"]) {
+        PMSearchInput(props: PMSearchInputProps(autoFocus: true, ariaLabel: Self.label))
       },
     ]
   }

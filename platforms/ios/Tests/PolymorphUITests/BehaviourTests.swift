@@ -979,6 +979,39 @@
       }
     }
 
+    /// `locale` writes and reads the number in that locale in place of the
+    /// environment's (`number-input.md`, `locale` on iOS and Android): a deal's
+    /// value reads as the same figure on a phone set to India, a German figure
+    /// is read the German way, and without the prop the environment's locale
+    /// applies.
+    func testLocaleWritesAndReadsTheNumberInPlaceOfTheEnvironments() throws {
+      let format = PMNumberFormat(currency: "USD", maximumFractionDigits: 0, style: .currency)
+      let cases: [(locale: String?, environment: String, shown: String, typed: String, read: Double)] = [
+        ("en-US", "en_IN", "$184,000", "1,234.50", 1234.5),
+        ("de-DE", "en_US", "184.000 $", "1.234,50", 1234.5),
+        (nil, "en_IN", "$1,84,000", "1,23,400", 123_400),
+      ]
+      for item in cases {
+        var reported: [Double?] = []
+        let scene = Scene(
+          VStack {
+            PMNumberInput(
+              props: PMNumberInputProps(
+                defaultValue: 184_000, onChange: { reported.append($0) }, format: format,
+                locale: item.locale, ariaLabel: "Deal value"))
+            PMButton(props: PMButtonProps(label: "Save"))
+          }
+          .environment(\.locale, Locale(identifier: item.environment)))
+        defer { scene.close() }
+        let field = try XCTUnwrap(scene.textField())
+        let name = item.locale ?? "no locale in \(item.environment)"
+        XCTAssertEqual(spaced(field.stringValue), item.shown, "\(name) writes the number")
+        scene.type(item.typed, into: field)
+        press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+        XCTAssertEqual(reported, [item.read], "\(name) reads \(item.typed)")
+      }
+    }
+
     /// A currency field writes its currency as `currencyDisplay` says, commits
     /// typed digits as the number, and reads a figure written with any of the
     /// currency's marks (`number-input.md`, The text). In American English the
@@ -1097,6 +1130,20 @@
       scene.type("336699", into: try XCTUnwrap(scene.textField()))
       press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
       XCTAssertEqual(reported, ["#336699"])
+    }
+
+    /// `autoFocus` focuses a SearchInput as it appears, as Input's does
+    /// (`search-input.md`, Taking focus as it mounts); without it the field
+    /// waits for a press.
+    func testASearchInputWithAutoFocusTakesFocusAsItAppears() throws {
+      for autoFocus in [true, false] {
+        let scene = Scene(
+          PMSearchInput(props: PMSearchInputProps(autoFocus: autoFocus, ariaLabel: "Search tickets")))
+        defer { scene.close() }
+        let field = try XCTUnwrap(scene.textField())
+        let editing = (scene.window.firstResponder as? NSTextView)?.delegate as? NSTextField === field
+        XCTAssertEqual(editing, autoFocus, "autoFocus \(autoFocus)")
+      }
     }
 
     func testTheRevealToggleRevealsWithoutFocusingTheField() throws {
