@@ -149,9 +149,9 @@ const current = computed(() => PAGES.find((page) => page.href === path.value) ??
 
 const TEST = layoutTest(
   `import { setMode, setPalette, setSystem } from '@polymorph/engine/runtime'
-import { measureLayout } from '@polymorph/engine/testing'
+import { accessibilityFaults, measureLayout, resetToasts } from '@polymorph/engine/testing'
 import { catalogue, defaultSystem } from 'virtual:polymorph/theme'
-import { beforeAll, expect, it } from 'vitest'
+import { afterEach, beforeAll, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { createApp, nextTick } from 'vue'
 
