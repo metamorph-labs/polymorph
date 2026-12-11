@@ -1115,6 +1115,46 @@ describe('nothing a spec carries can become code', () => {
     root: { component: 'Stack', props: { gap: 4 }, children: [{ $: binding }] },
   })
 
+  /** A lawful screen whose one Link goes to an address. */
+  const linked = (href: string): ScreenSpec => ({
+    ...base(),
+    root: {
+      component: 'Stack',
+      props: { gap: 4 },
+      children: [{ component: 'Link', props: { href }, children: ['Open'] }],
+    },
+  })
+
+  it('refuses an address whose scheme runs code or shows content the application did not write', () => {
+    for (const href of [
+      'javascript:void(0)',
+      'JavaScript:alert(1)',
+      ' javascript:alert(1)',
+      'java\tscript:alert(1)',
+      'vbscript:x',
+      'data:text/html,<script>alert(1)</script>',
+      'blob:https://example.org/1',
+    ]) {
+      const { ok, faults } = validateSpec(registry, linked(href))
+      expect(ok, href).toBe(false)
+      expect(faults[0]?.path, href).toBe('$.root.children[0].props.href')
+    }
+  })
+
+  it('leaves the application its own addresses: a path, a name, and the web, mail and telephone schemes', () => {
+    for (const href of [
+      '/orders/7',
+      'orders/7',
+      '#top',
+      '?page=2',
+      'https://example.org/a:b',
+      'mailto:a@example.org',
+      'tel:+15550100',
+    ]) {
+      expect(validateSpec(registry, linked(href)).faults, href).toEqual([])
+    }
+  })
+
   it('accepts a binding that is a name, or a dotted path of names', () => {
     for (const binding of ['items', 'draft.subject', 'draft.author.name', 'draft.$meta._id']) {
       expect(validateSpec(registry, bound(binding)).faults, binding).toEqual([])

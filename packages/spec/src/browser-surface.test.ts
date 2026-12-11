@@ -34,6 +34,8 @@ const SUBPATHS: Record<string, string> = {
   '@polymorph/registry/exceptions': 'packages/registry/src/exceptions.ts',
   '@polymorph/registry/platforms': 'packages/registry/src/platforms.ts',
   '@polymorph/registry/frameworks': 'packages/registry/src/frameworks.ts',
+  // The address props and the schemes an address may name, which the walk below reads through.
+  '@polymorph/registry/runtime-members': 'packages/registry/src/runtime-members.ts',
   '@polymorph/spec/schema': 'packages/spec/src/schema.ts',
   '@polymorph/spec/validate': 'packages/spec/src/validate.ts',
   '@polymorph/spec/action-type': 'packages/spec/src/action-type.ts',

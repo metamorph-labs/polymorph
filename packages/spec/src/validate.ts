@@ -13,6 +13,7 @@ import {
   type Platform,
   type PlatformStatus,
 } from '@polymorph/registry/platforms'
+import { ADDRESS_KEYS, ADDRESS_SCHEMES } from '@polymorph/registry/runtime-members'
 import { validate as validateShape } from '@polymorph/registry/shape'
 import {
   actionScope,
@@ -2388,6 +2389,39 @@ interface UsageScope {
   readonly repeated: Set<string>
 }
 
+/** A scheme, as a URL parser reads one at the start of an address. */
+const ADDRESS_SCHEME = /^ *([a-zA-Z][a-zA-Z0-9+.-]*):/
+
+/**
+ * Why a written address may not be emitted, or `null`. A spec is often written by a model, and
+ * an address it writes is followed by whoever opens the screen, so a scheme that runs code or
+ * shows content the application did not write (`javascript:`, `data:`, `blob:`) is refused when
+ * the spec is checked, as a screen drawn at run time refuses it (`@polymorph/screen`). A control
+ * character is refused too, because a browser removes one from inside an address, so
+ * `java\tscript:` is followed as `javascript:`. Paths and bare names are the application's own
+ * to write and are left alone here. A list of picture files (`srcSet`) is not read.
+ */
+function addressSchemeFault(key: string, written: unknown): string | null {
+  if (key === 'srcSet' || !ADDRESS_KEYS.has(key) || typeof written !== 'string') return null
+  const lawful = ADDRESS_SCHEMES.map((scheme) => `\`${scheme}\``).join(', ')
+  for (let at = 0; at < written.length; at += 1) {
+    const code = written.charCodeAt(at)
+    if (code <= 0x1f || code === 0x7f) {
+      return (
+        `\`${key}\` holds a control character, which hides what the address names — write the ` +
+        `address plainly: a path from \`/\`, or one of ${lawful}`
+      )
+    }
+  }
+  const scheme = ADDRESS_SCHEME.exec(written)?.[1]?.toLowerCase()
+  if (scheme === undefined || ADDRESS_SCHEMES.includes(`${scheme}:`)) return null
+  return (
+    `\`${key}\` names the scheme \`${scheme}:\`, which a screen may not link to or load — ` +
+    `write a path from \`/\`, or an address that names one of ${lawful}; an action that runs ` +
+    'code is an event the screen declares, not a link'
+  )
+}
+
 /**
  * The usage rules a screen is held to, as the red rules hold application code
  * to them (`one-main-button`, `danger-last`, `trailing-icon`), from the same
@@ -2452,8 +2486,11 @@ function checkUsage(
       row(written, path)
       written.forEach((item, index) => value(item, `${path}[${index}]`, scope, branches))
     } else if (isObjectValue(written)) {
-      for (const [key, field] of Object.entries(written.$object))
+      for (const [key, field] of Object.entries(written.$object)) {
+        const why = addressSchemeFault(key, field)
+        if (why !== null) faults.push({ path: `${path}.${key}`, message: why })
         value(field, `${path}.${key}`, scope, branches)
+      }
     } else if (isEach(written)) {
       // The element is drawn once for each item, so a main Button it holds outside a scope of
       // its own is drawn as many times in the scope around it.
@@ -2504,6 +2541,8 @@ function checkUsage(
     // A scope opened here holds its Buttons apart: the branches outside it decide nothing in it.
     const within = opened === null ? branches : []
     for (const [name, held] of Object.entries(props)) {
+      const why = addressSchemeFault(name, held)
+      if (why !== null) faults.push({ path: `${path}.props.${name}`, message: why })
       const outside = opened !== null && opened.scope.outside.includes(name)
       value(held, `${path}.props.${name}`, outside ? scope : inner, outside ? branches : within)
     }
