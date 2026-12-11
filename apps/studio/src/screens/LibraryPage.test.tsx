@@ -22,10 +22,10 @@ describe('The library', () => {
   it('searches by name and tag, and says so when nothing matches', async () => {
     open('/library')
     const search = screen.getByRole('searchbox', { name: 'Search the library' })
-    await userEvent.type(search, 'lighthouse gull')
+    await userEvent.fill(search, 'lighthouse gull')
     expect(await screen.findByText('1 picture')).toBeTruthy()
     expect(cards()).toHaveLength(1)
-    await userEvent.type(search, ' zebra')
+    await userEvent.fill(search, 'lighthouse gull zebra')
     expect(await screen.findByRole('heading', { name: 'No picture matches' })).toBeTruthy()
     await userEvent.click(
       screen.getAllByRole('button', { name: 'Clear filters' })[0] as HTMLElement,

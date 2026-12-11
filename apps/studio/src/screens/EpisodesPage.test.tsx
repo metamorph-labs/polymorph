@@ -25,9 +25,9 @@ describe('Episodes', () => {
     expect(await screen.findByText('3 episodes')).toBeTruthy()
     await userEvent.click(within(states).getByRole('radio', { name: 'All' }))
     const search = screen.getByRole('searchbox', { name: 'Search the episodes' })
-    await userEvent.type(search, 'fog')
+    await userEvent.fill(search, 'fog')
     expect(await screen.findByText('1 episode')).toBeTruthy()
-    await userEvent.type(search, ' zebra')
+    await userEvent.fill(search, 'fog zebra')
     expect(await screen.findByRole('heading', { name: 'No episode matches' })).toBeTruthy()
     await userEvent.click(
       screen.getAllByRole('button', { name: 'Clear filters' })[0] as HTMLElement,
@@ -48,7 +48,7 @@ describe('New episode', () => {
     expect(await faults(container)).toEqual([])
     await userEvent.click(screen.getByRole('button', { name: 'Start the episode' }))
     expect((await screen.findAllByText('Give the episode a title.')).length).toBeGreaterThan(0)
-    await userEvent.type(
+    await userEvent.fill(
       screen.getByRole('textbox', { name: /^Title/ }),
       'The last ferry of the evening',
     )
@@ -56,7 +56,10 @@ describe('New episode', () => {
     expect(
       (await screen.findAllByText('Another episode already has that title.')).length,
     ).toBeGreaterThan(0)
-    await userEvent.type(screen.getByRole('textbox', { name: /^Title/ }), ', again')
+    await userEvent.fill(
+      screen.getByRole('textbox', { name: /^Title/ }),
+      'The last ferry of the evening, again',
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Start the episode' }))
     expect(
       await screen.findByRole('heading', {
