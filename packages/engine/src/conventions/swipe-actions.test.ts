@@ -74,7 +74,10 @@ function draw(
   return drawn
 }
 
-function attach(row: HTMLElement, actions: Partial<Record<'leading' | 'trailing', SwipeAction[]>> = {}) {
+function attach(
+  row: HTMLElement,
+  actions: Partial<Record<'leading' | 'trailing', SwipeAction[]>> = {},
+) {
   detach.push(
     attachSwipeActions(row, {
       title: () => row.querySelector('a')?.textContent ?? '',
@@ -359,13 +362,9 @@ describe('swipeTrayActions', () => {
       ...(disabled ? { disabled } : {}),
     })
     expect(
-      swipeTrayActions([
-        action('a'),
-        action('b', true),
-        action('c'),
-        action('d'),
-        action('e'),
-      ]).map((entry) => entry.id),
+      swipeTrayActions([action('a'), action('b', true), action('c'), action('d'), action('e')]).map(
+        (entry) => entry.id,
+      ),
     ).toEqual(['a', 'c', 'd'])
     expect(swipeTrayActions(undefined)).toEqual([])
   })
@@ -412,7 +411,9 @@ describe('what an agent reads and runs', () => {
     const outer = rows(['Ada Okafor'])
     const inner = rows(['Bao Tran'])
     outer.firstElementChild?.append(inner)
-    attach(inner.firstElementChild as HTMLElement, { trailing: [{ id: 'archive', label: 'Archive' }] })
+    attach(inner.firstElementChild as HTMLElement, {
+      trailing: [{ id: 'archive', label: 'Archive' }],
+    })
     expect(listActions(outer)).toEqual([])
     expect(listActionMenus(outer)).toHaveLength(1)
     expect(listActionMenus(inner)).toHaveLength(1)

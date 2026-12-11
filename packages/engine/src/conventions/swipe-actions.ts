@@ -211,7 +211,8 @@ export function attachSwipeActions(
   function clean() {
     row.removeAttribute('data-swipe')
     for (const part of content()) part.style.removeProperty('translate')
-    for (const edge of ['leading', 'trailing'] as const) trayOf(edge)?.style.removeProperty('translate')
+    for (const edge of ['leading', 'trailing'] as const)
+      trayOf(edge)?.style.removeProperty('translate')
   }
 
   /** Springs the row to `target` and listens for what closes it while it rests open. */

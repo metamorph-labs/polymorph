@@ -4,7 +4,7 @@ import { type ComponentStates } from '@polymorph/react'
 import { Button } from '../controls/Button'
 import { Avatar } from './Avatar'
 import { Badge } from './Badge'
-import { List } from './List'
+import { List, type ListItemAction } from './List'
 
 /** States fixture, from `design/components/list.md`'s States table. */
 
@@ -13,6 +13,17 @@ const PEOPLE = [
   { name: 'Bao Tran', role: 'Member · signed in yesterday', seen: '1d', href: '#bao' },
   { name: 'Carmen Ruiz', role: 'Member · invited, not yet signed in', seen: '6d', href: '#carmen' },
 ]
+
+const noop = () => {}
+
+/** A row's actions: a pin at its start, and an archive and a delete at its end. */
+const ACTIONS: { leading: ListItemAction[]; trailing: ListItemAction[] } = {
+  leading: [{ id: 'pin', label: 'Pin', icon: 'pinned', onSelect: noop }],
+  trailing: [
+    { id: 'archive', label: 'Archive', icon: 'archive', onSelect: noop },
+    { id: 'delete', label: 'Delete', icon: 'delete', tone: 'danger', onSelect: noop },
+  ],
+}
 
 const LONG_TITLE =
   'ticket-export-2026-eu-west-1-production-customer-support-archive-part-0001-of-0042'
@@ -114,6 +125,51 @@ export const states: ComponentStates = {
             title={LONG_TITLE}
             description={`${LONG_TITLE}.zip, requested by an administrator and kept for thirty days`}
             meta="4.2 GB"
+          />
+        </List>
+      ),
+    },
+    {
+      name: 'actions — every row’s are in its menu, and a swipe shows an edge’s on a touch screen',
+      render: () => (
+        <List label="Members">
+          {PEOPLE.map((person, index) => (
+            <List.Item
+              key={person.name}
+              title={person.name}
+              description={person.role}
+              meta={person.seen}
+              href={person.href}
+              leading={<Avatar name={person.name} />}
+              leadingActions={ACTIONS.leading}
+              trailingActions={
+                index === 2
+                  ? [
+                      { id: 'resend', label: 'Resend invitation', disabled: true, onSelect: noop },
+                      ...ACTIONS.trailing,
+                    ]
+                  : ACTIONS.trailing
+              }
+            />
+          ))}
+        </List>
+      ),
+    },
+    {
+      name: 'items that are read, with actions — the menu is the row’s one control',
+      render: () => (
+        <List label="Notifications">
+          <List.Item
+            title="Deploy finished"
+            description="production · 4 services"
+            meta="2m"
+            trailingActions={ACTIONS.trailing}
+          />
+          <List.Item
+            title="Invoice paid"
+            description="Northwind Traders · €1,240.00"
+            meta="1h"
+            trailingActions={ACTIONS.trailing}
           />
         </List>
       ),
