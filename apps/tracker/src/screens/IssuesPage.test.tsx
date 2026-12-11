@@ -31,8 +31,10 @@ describe('Issues', () => {
   it('searches by what is typed', async () => {
     const issue = issueTitled('Intermittent 502')
     open('/issues')
-    await userEvent.click(screen.getByRole('searchbox', { name: 'Search issues' }))
-    await userEvent.keyboard('Intermittent 502')
+    await userEvent.fill(
+      screen.getByRole('searchbox', { name: 'Search issues' }),
+      'Intermittent 502',
+    )
     await vi.waitFor(() => expect(bodyRows()).toHaveLength(1))
     expect(within(grid()).getByRole('link', { name: issue.title })).toBeTruthy()
     expect(screen.getByText(`1 of ${DATA.issues.length} issues`)).toBeTruthy()
@@ -111,7 +113,10 @@ describe('Issues', () => {
     await userEvent.click(screen.getByRole('button', { name: 'View' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Save as a view…' }))
     const dialog = await screen.findByRole('dialog', { name: 'Save these filters as a view' })
-    await userEvent.keyboard('Everything urgent')
+    // The dialog puts the cursor in the view's name, so typing goes there.
+    const name = within(dialog).getByRole('textbox')
+    await vi.waitFor(() => expect(document.activeElement).toBe(name))
+    await userEvent.fill(name, 'Everything urgent')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save view' }))
     expect(await screen.findByRole('heading', { name: 'Everything urgent', level: 1 })).toBeTruthy()
     expect(

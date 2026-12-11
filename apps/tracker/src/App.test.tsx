@@ -107,8 +107,9 @@ describe('the keyboard', () => {
 
   it('goes to a destination on G then its letter', async () => {
     open('/my-work')
-    await userEvent.keyboard('g')
-    await userEvent.keyboard('t')
+    // G waits 1.2 seconds for its second key. One command sends both keys, so the time between
+    // them is the browser's and not a round trip through the test runner.
+    await userEvent.keyboard('gt')
     expect(await screen.findByRole('heading', { name: 'Team' })).toBeTruthy()
     expect(window.location.pathname).toBe('/team')
   })
@@ -127,7 +128,10 @@ describe('the keyboard', () => {
     open('/issues')
     await userEvent.keyboard('c')
     const form = await screen.findByRole('dialog', { name: 'New issue' })
-    await userEvent.keyboard('Charts flicker when the window is resized')
+    // The short form puts the cursor in its title, so typing goes there.
+    const title = within(form).getByRole('textbox', { name: /Title/ })
+    await vi.waitFor(() => expect(document.activeElement).toBe(title))
+    await userEvent.fill(title, 'Charts flicker when the window is resized')
     await userEvent.click(within(form).getByRole('button', { name: 'Create issue' }))
     await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'New issue' })).toBeNull())
     expect(await screen.findByText(/created$/)).toBeTruthy()
