@@ -48,6 +48,21 @@ export const states: ComponentStates = {
       subject: 'poly-number-input',
     },
     {
+      name: 'locale — en-US, the product’s own',
+      html: `<poly-number-input default-value="184000" format='{"style":"currency","currency":"USD","maximumFractionDigits":0}' locale="en-US" aria-label="Deal value"></poly-number-input>`,
+      subject: 'poly-number-input',
+    },
+    {
+      name: 'locale — de-DE',
+      html: `<poly-number-input default-value="184000" format='{"style":"currency","currency":"USD","maximumFractionDigits":0}' locale="de-DE" aria-label="Deal value"></poly-number-input>`,
+      subject: 'poly-number-input',
+    },
+    {
+      name: 'locale — en-IN',
+      html: `<poly-number-input default-value="184000" format='{"style":"currency","currency":"USD","maximumFractionDigits":0}' locale="en-IN" aria-label="Deal value"></poly-number-input>`,
+      subject: 'poly-number-input',
+    },
+    {
       name: 'affixed',
       html: `<poly-number-input suffix="hrs" default-value="4" aria-label="First response within"></poly-number-input>`,
       subject: 'poly-number-input',

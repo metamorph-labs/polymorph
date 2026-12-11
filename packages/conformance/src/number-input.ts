@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { harness } from './harness'
-import type { MountAdapter, Mounted } from './run'
+import type { MountAdapter, Mounted, Override } from './run'
 
 /**
  * The law for a figure inserted whole into NumberInput (`design/components/number-input.md`, The
@@ -143,6 +143,97 @@ export function numberPasteLaw(shell: string, adapter: MountAdapter): void {
       const shown = await insert(input, '1.234,50')
       await frames(3)
       expect(onChange.mock.calls, `the field showed "${shown}"`).toEqual([])
+    })
+  })
+}
+
+/** A deal's value in whole US dollars: the format of the fixture's locale entries. */
+const DEAL = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 } as const
+
+/** The fixture's entries that pass `locale`, each with its tag. */
+const LOCALE_ENTRIES = [
+  ['locale — en-US, the product’s own', 'en-US'],
+  ['locale — de-DE', 'de-DE'],
+  ['locale — en-IN', 'en-IN'],
+] as const
+
+/**
+ * The law for a NumberInput's `locale` (`design/components/number-input.md`, The text): the field
+ * writes its number in the locale it is given, and reads typed text in it, whatever the browser's
+ * language. The expected text is what `Intl` writes for the same tag, so the law names its locale
+ * in every test rather than reading the machine's. `conformanceLaw` calls it for every generated
+ * shell, and the React shell's law calls it beside its contract statements.
+ */
+export function numberLocaleLaw(shell: string, adapter: MountAdapter): void {
+  describe(`NumberInput writes and reads in its locale, in the ${shell} shell`, () => {
+    let mounted: Mounted | null = null
+
+    afterEach(() => {
+      mounted?.unmount()
+      mounted = null
+    })
+
+    /** The entry's field, with a spy in `onChange` and the overrides given. */
+    async function field(state: string, overrides: Record<string, Override> = {}) {
+      const onChange = vi.fn()
+      mounted = await adapter.mount('NumberInput', { state, overrides: { onChange, ...overrides } })
+      const input = mounted.root.querySelector('input:not([type="hidden"])') as HTMLInputElement
+      return { onChange, input }
+    }
+
+    /** Inserts `text` over the field's own and presses Enter, which commits. */
+    async function commit(input: HTMLInputElement, text: string) {
+      input.focus()
+      input.select()
+      document.execCommand('insertText', false, text)
+      await frames(2)
+      const shown = input.value
+      await harness.keyboard('{Enter}')
+      return shown
+    }
+
+    for (const [state, tag] of LOCALE_ENTRIES) {
+      it(`writes the figure as ${tag} writes it`, async () => {
+        const { input } = await field(state)
+        const expected = new Intl.NumberFormat(tag, DEAL).format(184000)
+        await vi.waitFor(() => expect(spaced(input.value)).toBe(spaced(expected)))
+      })
+    }
+
+    it('reads a figure typed the way its locale writes it', async () => {
+      const { onChange, input } = await field(REST, { locale: 'de-DE' })
+      const shown = await commit(input, '1.234,50')
+      await vi.waitFor(() =>
+        expect(onChange, `the field showed "${shown}"`).toHaveBeenLastCalledWith(1234.5),
+      )
+      await vi.waitFor(() => expect(input.value).toBe('1.234,5'))
+    })
+
+    it('refuses a figure written another locale’s way', async () => {
+      const { onChange, input } = await field(REST, { locale: 'de-DE' })
+      const shown = await commit(input, '1,234.50')
+      await frames(3)
+      expect(onChange.mock.calls, `the field showed "${shown}"`).toEqual([])
+    })
+
+    it('writes and reads in its locale, not the browser’s language', async () => {
+      const own = Object.getOwnPropertyDescriptor(Navigator.prototype, 'language')
+      if (own === undefined) throw new Error('the browser has no navigator.language')
+      Object.defineProperty(navigator, 'language', { configurable: true, get: () => 'en-IN' })
+      try {
+        const { onChange, input } = await field(LOCALE_ENTRIES[0][0])
+        window.dispatchEvent(new Event('languagechange'))
+        await frames(2)
+        await vi.waitFor(() => expect(input.value).toBe('$184,000'))
+        const shown = await commit(input, '$1,250,000')
+        await vi.waitFor(() =>
+          expect(onChange, `the field showed "${shown}"`).toHaveBeenLastCalledWith(1250000),
+        )
+        await vi.waitFor(() => expect(input.value).toBe('$1,250,000'))
+      } finally {
+        delete (navigator as { language?: string }).language
+        window.dispatchEvent(new Event('languagechange'))
+      }
     })
   })
 }

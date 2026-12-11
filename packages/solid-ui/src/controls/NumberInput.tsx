@@ -59,6 +59,11 @@ export interface NumberInputProps {
   format?: NumberFormat
   id?: string
   invalid?: boolean
+  /**
+   * A BCP 47 tag (`en-US`): the locale the field writes and reads its number in, its grouping,
+   * decimal mark and digits. Defaults to the app's, as on the charts and DatePicker.
+   */
+  locale?: string
   max?: number
   /**
    * The steppers' names in the host's words.
@@ -125,7 +130,7 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
       decrement: 'decrease value',
       ...props.messages,
     }))
-    const language = createDerived(() => browserLanguage.value ?? 'en-US')
+    const language = createDerived(() => props.locale ?? browserLanguage.value ?? 'en-US')
     const formatting = createDerived(() => props.format ?? {})
     const takeFigure = createDerived(() => (event: Event): void => {
       const field = event.target

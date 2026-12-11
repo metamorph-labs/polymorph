@@ -19,11 +19,14 @@ export const states: ComponentStates = {
     { name: 'currency', render: entry4 },
     { name: 'a currency written as its code', render: entry5 },
     { name: 'percent', render: entry6 },
-    { name: 'affixed', render: entry7 },
-    { name: 'sm', render: entry8, expect: { 'data-size': 'sm' } },
-    { name: 'invalid', render: entry9, expect: { 'data-invalid': '' } },
-    { name: 'disabled', render: entry10, expect: { 'data-disabled': '' } },
-    { name: 'readOnly', render: entry11, expect: { 'data-readonly': '' } },
+    { name: 'locale — en-US, the product’s own', render: entry7 },
+    { name: 'locale — de-DE', render: entry8 },
+    { name: 'locale — en-IN', render: entry9 },
+    { name: 'affixed', render: entry10 },
+    { name: 'sm', render: entry11, expect: { 'data-size': 'sm' } },
+    { name: 'invalid', render: entry12, expect: { 'data-invalid': '' } },
+    { name: 'disabled', render: entry13, expect: { 'data-disabled': '' } },
+    { name: 'readOnly', render: entry14, expect: { 'data-readonly': '' } },
   ],
 }
 </script>
@@ -34,8 +37,11 @@ export const states: ComponentStates = {
 {#snippet entry4(overrides: Overrides)}<NumberInput defaultValue={29} format={{ style: 'currency', currency: 'USD' }} aria-label="Price per seat" {...overrides} />{/snippet}
 {#snippet entry5(overrides: Overrides)}<NumberInput defaultValue={29} format={{ style: 'currency', currency: 'USD', currencyDisplay: 'code' }} aria-label="Price per seat" {...overrides} />{/snippet}
 {#snippet entry6(overrides: Overrides)}<NumberInput defaultValue={0.9} format={{ style: 'percent' }} aria-label="CSAT target" {...overrides} />{/snippet}
-{#snippet entry7(overrides: Overrides)}<NumberInput suffix="hrs" defaultValue={4} aria-label="First response within" {...overrides} />{/snippet}
-{#snippet entry8(overrides: Overrides)}<NumberInput size="sm" aria-label="Agents on this plan" {...overrides} />{/snippet}
-{#snippet entry9(overrides: Overrides)}<NumberInput invalid={true} aria-label="Agents on this plan" {...overrides} />{/snippet}
-{#snippet entry10(overrides: Overrides)}<NumberInput disabled={true} defaultValue={5} aria-label="Agents on this plan" {...overrides} />{/snippet}
-{#snippet entry11(overrides: Overrides)}<NumberInput readOnly={true} defaultValue={5} aria-label="Agents on this plan" {...overrides} />{/snippet}
+{#snippet entry7(overrides: Overrides)}<NumberInput defaultValue={184000} format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }} locale="en-US" aria-label="Deal value" {...overrides} />{/snippet}
+{#snippet entry8(overrides: Overrides)}<NumberInput defaultValue={184000} format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }} locale="de-DE" aria-label="Deal value" {...overrides} />{/snippet}
+{#snippet entry9(overrides: Overrides)}<NumberInput defaultValue={184000} format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }} locale="en-IN" aria-label="Deal value" {...overrides} />{/snippet}
+{#snippet entry10(overrides: Overrides)}<NumberInput suffix="hrs" defaultValue={4} aria-label="First response within" {...overrides} />{/snippet}
+{#snippet entry11(overrides: Overrides)}<NumberInput size="sm" aria-label="Agents on this plan" {...overrides} />{/snippet}
+{#snippet entry12(overrides: Overrides)}<NumberInput invalid={true} aria-label="Agents on this plan" {...overrides} />{/snippet}
+{#snippet entry13(overrides: Overrides)}<NumberInput disabled={true} defaultValue={5} aria-label="Agents on this plan" {...overrides} />{/snippet}
+{#snippet entry14(overrides: Overrides)}<NumberInput readOnly={true} defaultValue={5} aria-label="Agents on this plan" {...overrides} />{/snippet}
