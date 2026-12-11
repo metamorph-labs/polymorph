@@ -1,7 +1,6 @@
 import { resolve } from 'node:path'
 
 import type * as Engine from '@polymorph/engine'
-import type * as EngineTesting from '@polymorph/engine/testing'
 import type * as Solid from 'solid-js'
 import type * as SolidWeb from 'solid-js/web'
 import { createServer, type ViteDevServer } from 'vite'
@@ -114,9 +113,9 @@ const server = await law.half(async () => {
   // Loaded before anything renders: a render leaves a timer that expects the document the
   // browser half installs, so nothing is awaited between the last render and that half.
   const engine = (await vite.ssrLoadModule('@polymorph/engine')) as typeof Engine
-  const { resetIcons } = (await vite.ssrLoadModule(
-    '@polymorph/engine/testing',
-  )) as typeof EngineTesting
+  const { resetIcons } = (await vite.ssrLoadModule('@polymorph/engine/testing')) as {
+    resetIcons: () => void
+  }
   const { lateIcon } = (await vite.ssrLoadModule('/server-render.cases.tsx')) as LateIcon
   for (const states of galleries) {
     const found: string[] = []
@@ -162,9 +161,9 @@ const browser = await law.half(async () => {
   const { hydrate, render } = (await vite.ssrLoadModule('solid-js/web')) as typeof SolidWeb
   const { sharedConfig } = (await vite.ssrLoadModule('solid-js')) as typeof Solid
   const engine = (await vite.ssrLoadModule('@polymorph/engine')) as typeof Engine
-  const { resetIcons } = (await vite.ssrLoadModule(
-    '@polymorph/engine/testing',
-  )) as typeof EngineTesting
+  const { resetIcons } = (await vite.ssrLoadModule('@polymorph/engine/testing')) as {
+    resetIcons: () => void
+  }
   const { lateIcon } = (await vite.ssrLoadModule('/server-render.cases.tsx')) as LateIcon
   return { galleries, hydrate, render, sharedConfig, engine, resetIcons, lateIcon }
 })

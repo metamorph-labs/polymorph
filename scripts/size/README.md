@@ -310,8 +310,8 @@ The ceilings of every fixture built with a Polymorph member are their measuremen
 the next kilobyte, and those measurements are lower than the paragraphs above record, for three
 reasons. A recipe's rules reach a page once (the check above). A page's glyph table holds the
 roles its modules name, where it held every role's drawing, about 5 kB of each React, Vue, Svelte
-and Solid fixture: `button` measures 62.8 kB, `vue-button` 28.9 kB, `svelte-button` 24.0 kB and
-`solid-button` 15.6 kB. And an elements page links `polymorph-base.css` and fetches the
+and Solid fixture: `button` measures 63.0 kB, `vue-button` 29.1 kB, `svelte-button` 24.1 kB and
+`solid-button` 15.8 kB. And an elements page links `polymorph-base.css` and fetches the
 stylesheet of each chunk it loads, so `elements-button`'s CSS is 7.2 kB, theme included, where
 `polymorph.css` made it 61.0 kB; `elements-all` links `polymorph.css` and keeps that ceiling.
 `angular-button` is built without the engine's Vite plugin and holds every drawing. So

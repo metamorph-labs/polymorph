@@ -4,7 +4,7 @@
     "css": 1
   },
   "button": {
-    "js": 63,
+    "js": 64,
     "css": 7
   },
   "list-page": {
@@ -20,7 +20,7 @@
     "css": 1
   },
   "vue-button": {
-    "js": 29,
+    "js": 30,
     "css": 7
   },
   "svelte-button": {
