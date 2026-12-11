@@ -44,6 +44,11 @@ export const states: ComponentStates = {
       expect: { 'data-shortcut': null },
     },
     {
+      name: 'ready to type — it takes focus as it mounts',
+      html: `<poly-search-input auto-focus aria-label="Search everything"></poly-search-input>`,
+      subject: 'poly-search-input',
+    },
+    {
       name: 'in a column that stretches it — the field is as wide as it is given',
       html: `<poly-form-field label="Search accounts">
   <poly-search-input placeholder="Search accounts…"></poly-search-input>

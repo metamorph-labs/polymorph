@@ -30,9 +30,10 @@ export const states: ComponentStates = {
       render: entry5,
       expect: { 'data-shortcut': null },
     },
+    { name: 'ready to type — it takes focus as it mounts', render: entry6 },
     {
       name: 'in a column that stretches it — the field is as wide as it is given',
-      render: entry6,
+      render: entry7,
       expect: { 'data-kind': 'field' },
     },
   ],
@@ -44,4 +45,5 @@ export const states: ComponentStates = {
 {#snippet entry3(overrides: Overrides)}<SearchInput aria-label="Search tickets" {...overrides} />{/snippet}
 {#snippet entry4(overrides: Overrides)}<SearchInput size="sm" shortcut="⌘K" aria-label="Search tickets" {...overrides} />{/snippet}
 {#snippet entry5(overrides: Overrides)}<SearchInput disabled={true} shortcut="⌘K" aria-label="Search tickets" {...overrides} />{/snippet}
-{#snippet entry6(overrides: Overrides)}<FormField label="Search accounts"><SearchInput placeholder="Search accounts…" {...overrides} /></FormField>{/snippet}
+{#snippet entry6(overrides: Overrides)}<SearchInput autoFocus={true} aria-label="Search everything" {...overrides} />{/snippet}
+{#snippet entry7(overrides: Overrides)}<FormField label="Search accounts"><SearchInput placeholder="Search accounts…" {...overrides} /></FormField>{/snippet}

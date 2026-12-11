@@ -45,7 +45,12 @@ shortcut="⌘K"
 aria-label="Search tickets"
 [pmOverrides]="overrides()"
 ></pm-search-input>}
-@case (5) {<pm-form-field
+@case (5) {<pm-search-input
+[autoFocus]="e2()"
+aria-label="Search everything"
+[pmOverrides]="overrides()"
+></pm-search-input>}
+@case (6) {<pm-form-field
 label="Search accounts"
 ><pm-search-input
 placeholder="Search accounts…"
@@ -58,6 +63,10 @@ export class SearchInputStates {
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
 
   protected e1(): SearchInputProps['disabled'] {
+    return true
+  }
+
+  protected e2(): SearchInputProps['autoFocus'] {
     return true
   }
 }
@@ -77,6 +86,7 @@ export const states: ComponentStates = {
       name: 'disabled — nothing to reach, so nothing to hint at',
       expect: { 'data-shortcut': null },
     },
+    { name: 'ready to type — it takes focus as it mounts' },
     {
       name: 'in a column that stretches it — the field is as wide as it is given',
       expect: { 'data-kind': 'field' },
