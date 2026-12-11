@@ -25,7 +25,13 @@ import { copyLaw } from '@polymorph/conformance/copy'
 import { linkLaw } from '@polymorph/conformance/link'
 import { secretLaw } from '@polymorph/conformance/secret'
 import { dateFieldPressLaw } from '@polymorph/conformance/date-field-press'
-import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
+import {
+  agentConformanceLaw,
+  FALSE_IN_RIGHT_TO_LEFT,
+  FALSE_STATEMENTS,
+  isAgentText,
+  RIGHT_TO_LEFT,
+} from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { gallerySlug } from '@polymorph/react'
 import { readAgent } from '@polymorph/registry/agent'
@@ -317,6 +323,43 @@ describe('behaviour conformance — the React shell', () => {
           expect(outcome.pass ? 'holds' : `${subject.spec}: ${outcome.reason}`).toBe('holds')
         })
       }
+    })
+  }
+})
+
+/**
+ * Every key statement again, in a document that reads right to left, with each
+ * horizontal arrow pressed as the other one (`mirroredKey`): the arrow that
+ * points along the line means the same move there. The generated shells run
+ * the same pass through `conformanceLaw`.
+ */
+describe('behaviour conformance in a right-to-left document — the React shell', () => {
+  for (const subject of WITH_CONTRACTS) {
+    const target = runnerSubject(subject)
+    const keys = target.contract.filter((statement) => statement.kind === 'key')
+    if (keys.length === 0) continue
+    describe(subject.member, () => {
+      for (const statement of keys) {
+        const tabs = statement.key === 'Tab'
+        it.skipIf(TAB_PASSES_BUTTONS && tabs)(statement.text, { timeout: 30_000 }, async () => {
+          const outcome = await conform(target, statement, reactAdapter, harness, RIGHT_TO_LEFT)
+          expect(outcome.pass ? 'holds' : `${subject.spec}: ${outcome.reason}`).toBe('holds')
+        })
+      }
+    })
+  }
+
+  for (const [member, text, reason] of FALSE_IN_RIGHT_TO_LEFT) {
+    it(`fails ${member}: ${text}`, { timeout: 30_000 }, async () => {
+      const subject = SUBJECTS.find((candidate) => candidate.member === member) as Subject
+      const outcome = await conform(
+        runnerSubject(subject),
+        resolved(subject, parseStatement(text)),
+        reactAdapter,
+        harness,
+        RIGHT_TO_LEFT,
+      )
+      expect(outcome.pass ? 'holds' : outcome.reason).toMatch(reason)
     })
   }
 })

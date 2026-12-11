@@ -38,6 +38,7 @@ import {
 } from '@polymorph/react'
 import { SheetSurface, usePhoneViewport } from '../overlays/sheet'
 import { TriggerAnchor } from '../overlays/trigger-anchor'
+import { moveDayAlongLine } from './aria-direction'
 import { Button } from './Button'
 import {
   CALENDAR_MESSAGES,
@@ -579,7 +580,7 @@ function RangeCalendar({
   disabled: boolean
   messages: CalendarMessages
 }) {
-  const { locale: resolvedLocale } = useLocale()
+  const { locale: resolvedLocale, direction: localeDirection } = useLocale()
   const ref = useRef<HTMLDivElement>(null)
   const weekStartsOn = weekStartName(firstDayOfWeek)
 
@@ -654,6 +655,7 @@ function RangeCalendar({
           Calendar. */}
       <table
         {...gridProps}
+        onKeyDownCapture={(event) => moveDayAlongLine(event, state, localeDirection)}
         key={`${start.year}-${start.month}`}
         className={styles.grid}
         data-travel={travel}
