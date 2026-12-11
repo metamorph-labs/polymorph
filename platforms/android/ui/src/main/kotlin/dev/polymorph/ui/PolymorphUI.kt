@@ -83,6 +83,7 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsPropertyKey
@@ -986,6 +987,10 @@ fun ProvidePMBrandIcons(
  * library has one: Rating's star, filled up to the score over the outline. A
  * role without one draws its outline. A role the brand set names draws the
  * set's filled drawing, or its drawing where the set has none.
+ *
+ * In a right-to-left layout a role that points along the line of reading
+ * (`PMIconRole.mirrors`, `design/components/icon.md`) is drawn mirrored, the
+ * brand's drawing of it too, and every other role is drawn as it is.
  */
 @Composable
 fun PMIconView(
@@ -1001,11 +1006,17 @@ fun PMIconView(
         PMControlSize.Md -> icons.md.size
         PMControlSize.Lg -> icons.lg.size
     }.dp
+    val brand = LocalPMBrandIcons.current.drawing(role, filled)
+    val vector = (if (filled) role.filledVector else null) ?: role.vector
+    // The role decides the mirror (`PMIconRole.mirrors`), as on the web. Compose mirrors an
+    // auto-mirrored vector by itself in a right-to-left layout, so a drawing whose own mirroring
+    // differs from the role's is turned once more: back for `help`, over for `quote`.
+    val turned = LocalLayoutDirection.current == LayoutDirection.Rtl &&
+        role.mirrors != (brand == null && vector.autoMirror)
     Image(
-        painter = LocalPMBrandIcons.current.drawing(role, filled)
-            ?: rememberVectorPainter((if (filled) role.filledVector else null) ?: role.vector),
+        painter = brand ?: rememberVectorPainter(vector),
         contentDescription = null,
-        modifier = modifier.size(box),
+        modifier = modifier.size(box).then(if (turned) Modifier.graphicsLayer { scaleX = -1f } else Modifier),
         colorFilter = ColorFilter.tint(tint),
     )
 }

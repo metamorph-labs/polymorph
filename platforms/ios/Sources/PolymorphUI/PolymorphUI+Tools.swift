@@ -20,6 +20,7 @@ import SwiftUI
 struct PMTurningChevron: View {
   @Environment(\.pmTheme) private var theme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.layoutDirection) private var direction
   let role: PMIconRole
   let open: Bool
   let turn: Angle
@@ -28,9 +29,13 @@ struct PMTurningChevron: View {
 
   var body: some View {
     let motion = theme.defaultMotion
+    // A right-to-left layout mirrors a role that points along the line (`next`), so its turn is
+    // mirrored too: open, the chevron points where it points left to right, down for a quarter
+    // turn of `next`.
+    let mirrored = direction == .rightToLeft && role.mirrors
     PMIconView(role, size: size)
       .modifier(PMOptionalForeground(color: color.map { theme.colors[keyPath: $0] }))
-      .rotationEffect(open ? turn : .zero)
+      .rotationEffect(open ? (mirrored ? -turn : turn) : .zero)
       .animation(
         reduceMotion ? nil : motion.easing.standard.animation(duration: motion.duration.control),
         value: open)
