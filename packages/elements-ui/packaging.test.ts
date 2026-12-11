@@ -173,8 +173,9 @@ describe('what the shipped source imports, the manifest declares', () => {
     expect(manifest.dependencies['@polymorph/screen']).toBe('workspace:*')
   })
 
-  it('ships its build, its readme and its changelog', () => {
-    expect(manifest.files).toEqual(['dist', 'README.md', 'CHANGELOG.md'])
+  it('ships its build but the prerenderer, its readme and its changelog', () => {
+    // The prerenderer is a server's module, which the published tools ship (`polymorph prerender`).
+    expect(manifest.files).toEqual(['dist', '!dist/prerender', 'README.md', 'CHANGELOG.md'])
     for (const file of ['README.md', 'CHANGELOG.md']) {
       expect(existsSync(resolve(PACKAGE, file)), file).toBe(true)
     }
@@ -250,10 +251,10 @@ describe('the published build', () => {
     expect(importsOf(resolve(DIST, 'screen/draw.js'))).toContain('@polymorph/screen/walk')
   })
 
-  /** The modules a bundler reads: every `.js` file of `dist/` but the no-build files. */
+  /** The modules a bundler reads: every `.js` file of `dist/` but the no-build files and the prerenderer. */
   const bundled = () =>
     filesUnder(DIST).filter(
-      (path) => path.endsWith('.js') && !relative(DIST, path).startsWith('cdn/'),
+      (path) => path.endsWith('.js') && !/^(cdn|prerender)\//.test(relative(DIST, path)),
     )
 
   it('compiles in only the Solid members and their recipes, and imports what it declares', () => {

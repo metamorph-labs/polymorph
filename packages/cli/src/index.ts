@@ -130,6 +130,14 @@ export {
   UnshippedPageError,
 } from './elements'
 export type { ElementsInitPlan, ElementsInitStep, ElementsResult } from './elements'
+export {
+  loadPrerenderer,
+  PrerendererMissingError,
+  prerendererPath,
+  prerenderPages,
+  reportLine,
+} from './prerender'
+export type { Prerender, PrerenderEntry, PrerenderOptions, PrerenderRun } from './prerender'
 export type { CheckedFile, CheckOptions, CheckReport, CheckViolation, Verify } from './check'
 
 export {
