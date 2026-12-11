@@ -205,7 +205,21 @@ function declaredIn(root: unknown): Set<string> {
       for (const item of node) visit(item)
       return
     }
-    const written = node as { type?: unknown; id?: unknown; params?: unknown }
+    const written = node as {
+      type?: unknown
+      id?: unknown
+      params?: unknown
+      param?: unknown
+      context?: unknown
+    }
+    // A function's parameters, a `catch` clause's and a Svelte `{#each … as item}` block's: a
+    // component a function receives (`({ Icon }) => <Icon />`, `parts.map((Part) => <Part />)`)
+    // is the file's own.
+    if (Array.isArray(written.params)) {
+      for (const parameter of written.params) collectBound(parameter, names)
+    }
+    if (written.type === 'CatchClause') collectBound(written.param, names)
+    if (written.type === 'SvelteEachBlock') collectBound(written.context, names)
     if (
       written.type === 'FunctionDeclaration' ||
       written.type === 'ClassDeclaration' ||
@@ -412,9 +426,10 @@ function svelteAttribute(attribute: SvelteNode): {
   if (attribute.type === 'SvelteDirective') {
     const directive = attribute as SvelteDirective
     const name = directive.key.name.name ?? ''
-    // `bind:value` passes the prop both ways; the others set none a member declares.
+    // `bind:value` passes the prop both ways; the others set none a member declares, and
+    // `bind:this` takes the component's instance, which is no prop.
     return {
-      prop: directive.kind === 'Binding' ? name : null,
+      prop: directive.kind === 'Binding' && name !== 'this' ? name : null,
       value: COMPUTED,
       spread: false,
       written: `${directive.kind}:${name}`,

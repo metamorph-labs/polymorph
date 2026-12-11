@@ -518,7 +518,9 @@ export function readElements(source: string, options: VerifyOptions = {}): ReadR
   const messages = new Linter().verify(
     source,
     config.map((entry) => ({ ...entry, plugins: { ...entry.plugins, reader } })),
-    { filename, filterCodeBlock },
+    // The reader's reports carry where each element is, so a comment in the file that turns
+    // rules off must not remove them.
+    { filename, filterCodeBlock, allowInlineConfig: false },
   )
   const fatal = messages.find((message) => message.fatal)
   if (fatal) return { elements: [], fatal: `${fatal.message} (line ${fatal.line})` }

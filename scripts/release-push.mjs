@@ -181,7 +181,17 @@ export async function releasePush({ root, names, check = false, ask, git, out })
     out(`release:push: ${tag} is not on main — merge it into main first; pushing nothing`)
     return 1
   }
-  const pushed = git(['push', 'origin', 'main', tag])
+  // The release was read from the files checked out here, and `main` is what is pushed: a `main`
+  // that names another release in them would publish a plugin for a release no registry holds.
+  if (git(['diff', '--quiet', 'main', 'HEAD', '--', SERVER, ...PINS]).code !== 0) {
+    out(
+      `release:push: main names another release than this checkout's ${version} — ` +
+        'run this from main; pushing nothing',
+    )
+    return 1
+  }
+  // Both refs or neither, so a refused `main` leaves no tag behind.
+  const pushed = git(['push', '--atomic', 'origin', 'main', tag])
   if (pushed.code !== 0) {
     out(`release:push: git push failed:\n${pushed.stderr.trim()}`)
     return pushed.code
