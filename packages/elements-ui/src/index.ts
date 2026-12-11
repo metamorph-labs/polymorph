@@ -615,6 +615,7 @@ export type {
   LinkButtonGrid,
   LinkProps,
   LinkVariant,
+  ListItemAction,
   ListItemProps,
   ListPageBody,
   ListPageProps,

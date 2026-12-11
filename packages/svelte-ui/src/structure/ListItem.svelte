@@ -6,12 +6,27 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { type Snippet } from 'svelte'
+import { onDestroy, type Snippet } from 'svelte'
 
-import { appNavigation, joinSlot } from '@polymorph/svelte'
+import {
+  Icon,
+  appNavigation,
+  attachSwipeActions,
+  joinSlot,
+  swipeTrayActions,
+  watchEffect,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/list.module.css'
+import Button from '../controls/Button.svelte'
+import Menu from '../overlays/Menu.svelte'
+import type { ListItemAction } from './List.svelte'
 
 export interface ListItemProps {
+  /**
+   * The accessible name of the control that opens the row's menu of actions, from the row's
+   * title.
+   */
+  actionsLabel?: (title: string) => string
   /**
    * The item whose page or detail is open. At most one per list. It has no effect on an item
    * that is only read, which has no link or button to say it to a screen reader.
@@ -29,6 +44,11 @@ export interface ListItemProps {
    * One mark before the text: an Avatar, an Icon or an Image. Not a control.
    */
   leading?: Snippet
+  /**
+   * The actions at the row's start edge. A swipe toward the row's end shows them on a touch
+   * screen, and the row's menu lists them.
+   */
+  leadingActions?: ListItemAction[]
   /**
    * A short trailing fact the application has already formatted: a time, a count.
    */
@@ -53,20 +73,28 @@ export interface ListItemProps {
    * its own press. A press on anything else in it is a press on the row.
    */
   trailing?: Snippet
+  /**
+   * The actions at the row's end edge. A swipe toward the row's start shows them on a touch
+   * screen, and the row's menu lists them after the leading ones.
+   */
+  trailingActions?: ListItemAction[]
 }
 </script>
 
 <script lang="ts">
 let {
+  actionsLabel = (title: string) => `More actions for ${title}`,
   current = false,
   description,
   href,
   leading,
+  leadingActions,
   meta,
   onNavigate,
   onSelect,
   title,
   trailing,
+  trailingActions,
 }: ListItemProps = $props()
 const joined = joinSlot(undefined, () => ({}))
 const listening = {
@@ -85,6 +113,7 @@ const slots = {
     return trailing
   },
 }
+let row = $state<HTMLElement | null>(null)
 const navigatesHere = $derived(
   (event: MouseEvent): boolean =>
     !event.defaultPrevented &&
@@ -105,14 +134,34 @@ const route = $derived((event: MouseEvent): void => {
   event.preventDefault()
   appNavigation()?.(href)
 })
+const actions = $derived([...(leadingActions ?? []), ...(trailingActions ?? [])])
+const hasActions = $derived((leadingActions ?? []).length + (trailingActions ?? []).length > 0)
+const leadingTray = $derived(swipeTrayActions(leadingActions))
+const trailingTray = $derived(swipeTrayActions(trailingActions))
+let release1: (() => void) | undefined
+const effect1 = () => {
+  release1?.()
+  const ran = attachSwipeActions(hasActions ? row : null, {
+    title: () => title,
+    leading: () => leadingActions,
+    trailing: () => trailingActions,
+  })
+  release1 = () => {
+    ran()
+  }
+}
+watchEffect(effect1, { watch: () => hasActions })
+onDestroy(() => release1?.())
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
   }<li
+    bind:this={row}
     class={styles.item}
     data-interactive={(href !== undefined || listening.select) ? '' : undefined}
     data-current={(current && (href !== undefined || listening.select)) ? '' : undefined}
+    data-actions={(hasActions) ? '' : undefined}
     >{#if slots.leading}<span class={styles.leading}>{@render leading?.()}</span>{/if
     }<span class={styles.text}
       >{#if href !== undefined
@@ -136,10 +185,54 @@ const route = $derived((event: MouseEvent): void => {
       >{/if
       }{#if description !== undefined}<span class={styles.description}>{description}</span>{/if
     }</span
-    >{#if meta !== undefined || slots.trailing
+    >{#if meta !== undefined || slots.trailing || hasActions
       }<span class={styles.end}
         >{#if meta !== undefined}<span class={styles.meta}>{meta}</span>{/if
         }{#if slots.trailing}<span class={styles.trailing}>{@render trailing?.()}</span>{/if
+        }{#if hasActions
+          }<span class={styles.more} data-list-part="more"
+            >{#snippet triggerOfMenu1()
+              }<Button
+                variant="ghost"
+                tone="neutral"
+                size="sm"
+                iconOnly={true}
+                icon="overflow"
+                label={actionsLabel(title)}
+            />{/snippet
+            }<Menu align="end" items={actions} trigger={triggerOfMenu1}
+          /></span
+        >{/if
+      }</span
+    >{/if
+    }{#if leadingTray.length > 0
+      }<span class={styles.tray} data-swipe-tray="leading" aria-hidden="true"
+        >{#each leadingTray as action (action.id)
+          }<button
+            class={styles.action}
+            type="button"
+            tabindex="-1"
+            data-tone={action.tone ?? 'neutral'}
+            onclick={() => { action.onSelect() }}
+            >{#if action.icon !== undefined}<Icon name={action.icon} size="md" />{/if
+            }<span>{action.label}</span
+          ></button
+        >{/each
+      }</span
+    >{/if
+    }{#if trailingTray.length > 0
+      }<span class={styles.tray} data-swipe-tray="trailing" aria-hidden="true"
+        >{#each trailingTray as action (action.id)
+          }<button
+            class={styles.action}
+            type="button"
+            tabindex="-1"
+            data-tone={action.tone ?? 'neutral'}
+            onclick={() => { action.onSelect() }}
+            >{#if action.icon !== undefined}<Icon name={action.icon} size="md" />{/if
+            }<span>{action.label}</span
+          ></button
+        >{/each
       }</span
     >{/if
   }</li

@@ -14,14 +14,21 @@ const PEOPLE = [
   { name: 'Carmen Ruiz', role: 'Member · invited, not yet signed in', seen: '6d', href: '#carmen' },
 ]
 
-const noop = () => {}
+/**
+ * Reports a call of an action's `onSelect` on `document`, for the conformance
+ * runner's agent law: an action is an entry of an item the application
+ * composes, not a prop of the List the runner mounts, so the runner cannot pass
+ * it a spy.
+ */
+const reports = () =>
+  document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }))
 
 /** A row's actions: a pin at its start, and an archive and a delete at its end. */
 const ACTIONS: { leading: ListItemAction[]; trailing: ListItemAction[] } = {
-  leading: [{ id: 'pin', label: 'Pin', icon: 'pinned', onSelect: noop }],
+  leading: [{ id: 'pin', label: 'Pin', icon: 'pinned', onSelect: reports }],
   trailing: [
-    { id: 'archive', label: 'Archive', icon: 'archive', onSelect: noop },
-    { id: 'delete', label: 'Delete', icon: 'delete', tone: 'danger', onSelect: noop },
+    { id: 'archive', label: 'Archive', icon: 'archive', onSelect: reports },
+    { id: 'delete', label: 'Delete', icon: 'delete', tone: 'danger', onSelect: reports },
   ],
 }
 
@@ -145,7 +152,12 @@ export const states: ComponentStates = {
               trailingActions={
                 index === 2
                   ? [
-                      { id: 'resend', label: 'Resend invitation', disabled: true, onSelect: noop },
+                      {
+                        id: 'resend',
+                        label: 'Resend invitation',
+                        disabled: true,
+                        onSelect: reports,
+                      },
                       ...ACTIONS.trailing,
                     ]
                   : ACTIONS.trailing

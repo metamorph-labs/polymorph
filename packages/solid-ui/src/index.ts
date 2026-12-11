@@ -308,7 +308,7 @@ import ListRoot from './structure/List'
 import ListItem from './structure/ListItem'
 export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem'
-export type { ListProps } from './structure/List'
+export type { ListItemAction, ListProps } from './structure/List'
 export { default as Listbox } from './controls/Listbox'
 export type {
   ListboxMessages,

@@ -13,10 +13,23 @@ import {
   claimSlot,
   currentListItem,
   elementRef,
+  listActionMenus,
+  listActions,
   listItems,
+  runListAction,
   scope,
+  type IconRole,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/list.module.css'
+
+export interface ListItemAction {
+  id: string
+  label: string
+  icon?: IconRole
+  tone?: 'neutral' | 'danger'
+  disabled?: boolean
+  onSelect: () => void
+}
 
 export interface ListProps {
   /**
@@ -42,14 +55,22 @@ export default function List(given: ListProps): JSX.Element {
         element: () => list.value,
         state: () => ({
           items: listItems(list.value, styles.primary),
+          actions: listActions(list.value),
           current: currentListItem(list.value, styles.primary),
         }),
         actions: {
           choose: {
             argument: 'id',
+            among: 'items',
             run: (value) => chooseListItem(list.value, styles.primary, value),
           },
+          run: {
+            argument: 'id',
+            among: 'actions',
+            run: (value) => runListAction(list.value, value),
+          },
         },
+        withholds: () => listActionMenus(list.value),
       })
       release1 = () => {
         ran()

@@ -1966,17 +1966,38 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     tag: 'poly-list-item',
     member: 'ListItem',
     props: {
+      actionsLabel: 'property',
       current: 'boolean',
       description: 'string',
       href: 'string',
+      leadingActions: 'json',
       meta: 'string',
       title: 'string',
+      trailingActions: 'json',
     },
     events: {
       onNavigate: { type: 'poly-navigate', listened: true },
       onSelect: { type: 'poly-select', listened: true },
     },
     slots: ['leading', 'trailing'],
+    callbacks: {
+      leadingActions: [
+        {
+          at: '',
+          name: 'onSelect',
+          where: [{ field: 'tone', is: ['neutral', 'danger', null] }],
+          type: 'poly-leading-actions-select',
+        },
+      ],
+      trailingActions: [
+        {
+          at: '',
+          name: 'onSelect',
+          where: [{ field: 'tone', is: ['neutral', 'danger', null] }],
+          type: 'poly-trailing-actions-select',
+        },
+      ],
+    },
     structural: true,
     within: 'poly-list',
   },

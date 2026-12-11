@@ -336,7 +336,7 @@ import ListRoot from './structure/List.svelte'
 import ListItem from './structure/ListItem.svelte'
 export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem.svelte'
-export type { ListProps } from './structure/List.svelte'
+export type { ListItemAction, ListProps } from './structure/List.svelte'
 export { default as Listbox } from './controls/Listbox.svelte'
 export type {
   ListboxMessages,

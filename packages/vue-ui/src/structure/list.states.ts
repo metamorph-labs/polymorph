@@ -204,5 +204,216 @@ export const states: ComponentStates = {
           },
         ),
     },
+    {
+      name: 'actions — every row’s are in its menu, and a swipe shows an edge’s on a touch screen',
+      render: (overrides = {}) =>
+        h(
+          List,
+          { label: 'Members', ...overrides },
+          {
+            default: () => [
+              h(
+                ListItem,
+                {
+                  title: 'Ada Okafor',
+                  description: 'Owner · signed in 2 minutes ago',
+                  meta: '2m',
+                  href: '#ada',
+                  leadingActions: [
+                    {
+                      id: 'pin',
+                      label: 'Pin',
+                      icon: 'pinned',
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                        ),
+                    },
+                  ],
+                  trailingActions: [
+                    {
+                      id: 'archive',
+                      label: 'Archive',
+                      icon: 'archive',
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                        ),
+                    },
+                    {
+                      id: 'delete',
+                      label: 'Delete',
+                      icon: 'delete',
+                      tone: 'danger',
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                        ),
+                    },
+                  ],
+                },
+                { leading: () => [h(Avatar, { name: 'Ada Okafor' })] },
+              ),
+              h(
+                ListItem,
+                {
+                  title: 'Bao Tran',
+                  description: 'Member · signed in yesterday',
+                  meta: '1d',
+                  href: '#bao',
+                  leadingActions: [
+                    {
+                      id: 'pin',
+                      label: 'Pin',
+                      icon: 'pinned',
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                        ),
+                    },
+                  ],
+                  trailingActions: [
+                    {
+                      id: 'archive',
+                      label: 'Archive',
+                      icon: 'archive',
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                        ),
+                    },
+                    {
+                      id: 'delete',
+                      label: 'Delete',
+                      icon: 'delete',
+                      tone: 'danger',
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                        ),
+                    },
+                  ],
+                },
+                { leading: () => [h(Avatar, { name: 'Bao Tran' })] },
+              ),
+              h(
+                ListItem,
+                {
+                  title: 'Carmen Ruiz',
+                  description: 'Member · invited, not yet signed in',
+                  meta: '6d',
+                  href: '#carmen',
+                  leadingActions: [
+                    {
+                      id: 'pin',
+                      label: 'Pin',
+                      icon: 'pinned',
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                        ),
+                    },
+                  ],
+                  trailingActions: [
+                    {
+                      id: 'resend',
+                      label: 'Resend invitation',
+                      disabled: true,
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                        ),
+                    },
+                    {
+                      id: 'archive',
+                      label: 'Archive',
+                      icon: 'archive',
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                        ),
+                    },
+                    {
+                      id: 'delete',
+                      label: 'Delete',
+                      icon: 'delete',
+                      tone: 'danger',
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                        ),
+                    },
+                  ],
+                },
+                { leading: () => [h(Avatar, { name: 'Carmen Ruiz' })] },
+              ),
+            ],
+          },
+        ),
+    },
+    {
+      name: 'items that are read, with actions — the menu is the row’s one control',
+      render: (overrides = {}) =>
+        h(
+          List,
+          { label: 'Notifications', ...overrides },
+          {
+            default: () => [
+              h(ListItem, {
+                title: 'Deploy finished',
+                description: 'production · 4 services',
+                meta: '2m',
+                trailingActions: [
+                  {
+                    id: 'archive',
+                    label: 'Archive',
+                    icon: 'archive',
+                    onSelect: () =>
+                      document.dispatchEvent(
+                        new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                      ),
+                  },
+                  {
+                    id: 'delete',
+                    label: 'Delete',
+                    icon: 'delete',
+                    tone: 'danger',
+                    onSelect: () =>
+                      document.dispatchEvent(
+                        new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                      ),
+                  },
+                ],
+              }),
+              h(ListItem, {
+                title: 'Invoice paid',
+                description: 'Northwind Traders · €1,240.00',
+                meta: '1h',
+                trailingActions: [
+                  {
+                    id: 'archive',
+                    label: 'Archive',
+                    icon: 'archive',
+                    onSelect: () =>
+                      document.dispatchEvent(
+                        new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                      ),
+                  },
+                  {
+                    id: 'delete',
+                    label: 'Delete',
+                    icon: 'delete',
+                    tone: 'danger',
+                    onSelect: () =>
+                      document.dispatchEvent(
+                        new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+                      ),
+                  },
+                ],
+              }),
+            ],
+          },
+        ),
+    },
   ],
 }
