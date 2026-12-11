@@ -161,21 +161,31 @@ export function TabsRoot({
     if (!list) return
     const active = list.querySelector('[data-state="active"]')
     if (!(active instanceof HTMLElement)) return
+    // The tab's place inside the list's padding box, as if the list were not scrolled. It is
+    // read from the boxes, not from `offsetLeft` and `offsetWidth`, because those are rounded
+    // to whole pixels each on its own: a label a fraction of a pixel wide then puts the rule a
+    // pixel off its tab, and right to left, where the place is a sum of two rounded numbers, by
+    // up to two.
+    const tab = active.getBoundingClientRect()
+    const box = list.getBoundingClientRect()
     // The rule moves along the strip's axis, so one measurement shape serves
     // both orientations and the indicator needs no orientation of its own.
     if (orientation === 'vertical') {
-      setRule({ x: 0, y: active.offsetTop, width: 0, height: active.offsetHeight })
+      const top = tab.top - box.top - list.clientTop + list.scrollTop
+      setRule({ x: 0, y: top, width: 0, height: tab.height })
       return
     }
     // The indicator rests at the list's inline-start edge and is moved by a
     // transform, which is physical. Right to left that edge is the right one,
-    // so the offset is the distance back from it. Both are offsets inside the
-    // list, so they hold wherever the list is scrolled.
+    // so the offset is the distance back from it. A scroll position of 0 is the
+    // start in both directions, so adding it back gives a place that holds
+    // wherever the list is scrolled.
     const rtl = getComputedStyle(list).direction === 'rtl'
+    const left = tab.left - box.left - list.clientLeft + list.scrollLeft
     setRule({
-      x: rtl ? active.offsetLeft + active.offsetWidth - list.clientWidth : active.offsetLeft,
+      x: rtl ? left + tab.width - list.clientWidth : left,
       y: 0,
-      width: active.offsetWidth,
+      width: tab.width,
       height: 0,
     })
   }, [list, orientation])

@@ -351,7 +351,14 @@ describe('DetailPage', () => {
       const actions = screen.getByRole('button', { name: 'Reply' }).parentElement as HTMLElement
 
       expect(actions.getBoundingClientRect().top).toBe(identity.getBoundingClientRect().top)
-      expect(actions.getBoundingClientRect().right).toBe(row.getBoundingClientRect().right)
+      // The buttons' labels are a fraction of a pixel wide, so the actions start at a fractional
+      // place. Firefox lays out in sixtieths of a pixel and reports an edge as the sum of place
+      // and width in single precision, which can differ from the row's edge in the fifth decimal
+      // while the two are the same layout unit.
+      expect(actions.getBoundingClientRect().right).toBeCloseTo(
+        row.getBoundingClientRect().right,
+        2,
+      )
       host.remove()
     })
 
