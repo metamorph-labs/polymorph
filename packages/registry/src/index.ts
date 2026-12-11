@@ -12,6 +12,7 @@
  */
 
 export { buildRegistry, renderRegistry } from './build'
+export { CARD_CEILING_CHARS, CARD_STEP_CHARS, PLATFORM_CARD_CEILING_CHARS } from './card-budget'
 export type { Registry } from './build'
 
 export {
@@ -61,7 +62,7 @@ export type {
   AgentWithholdsContents,
 } from './agent'
 
-export { CHARS_PER_TOKEN, estimateTokens, renderSystemCard } from './card'
+export { agentSegment, CHARS_PER_TOKEN, estimateTokens, renderSystemCard } from './card'
 export type { CardOptions } from './card'
 
 export { firstDifference } from './diff'

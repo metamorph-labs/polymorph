@@ -1146,5 +1146,7 @@ The staleness law treats `destructive never` as no `destructive` in the code.
   unmounts first, so the step never waits for nothing (Alert's `dismiss`).
 - **A value React decides in an effect.** State set from an effect is one render behind the
   decision. A handle that reports such a value reads it from a ref (TableOfContents' `current`).
-- **The card grows.** The system card lists each member's `agent:` segment, so each fence adds to
-  the card's length, which `packages/registry/src/card.test.ts` holds under a ceiling.
+- **The skill lists it.** The agent-bridge skill lists each member's `agent:` segment in
+  `references/members.md`, which `pnpm agents` writes, so a new or changed fence needs
+  `pnpm agents`. The system card lists no segment; it says once that `polymorph component <Name>
+  --json` gives a member's contract.

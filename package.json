@@ -38,6 +38,8 @@
     "lint:format": "node scripts/lint.mjs prettier",
     "inventory": "node packages/rules/bin/inventory.js",
     "new:member": "node packages/react-ui/bin/new-member.mjs",
+    "which": "node scripts/which.mjs",
+    "docs:index": "node scripts/docs-index.mjs",
     "registry": "node packages/registry/bin/registry.js",
     "shells": "node packages/shells/bin/shells.js",
     "agents": "node scripts/agents.mjs",

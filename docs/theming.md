@@ -1,5 +1,18 @@
 # Theming
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- The three nouns
+- The system document: The eight axes; The font slots; Scale amendments (`overrides`)
+- The palette document: Pins
+- The colour engine: Ramps; Roles; Neutrals, status hues and the ink budget; The contrast law
+- Light and dark
+- Runtime: Emission; Installing; Switching; Offering the mode; Reading the theme as data; More contrast; Before first paint; Nested theme scopes; Contextual scopes, not overrides; Recipes never name a pairing
+- The token document: Platforms and floors; Swift; Kotlin; Dart; Where Swift and Kotlin/Dart differ
+- Bringing your own system and palette
+- The house catalogue: Systems; Palettes; The boot pairing
+- Adding a system or palette
+-->
+
 This page explains how polymorph themes work: what a theme is made of, how its colours and scales
 are derived and checked, how it reaches the page, and how to bring your own. Read
 [concepts.md](concepts.md) first for the wider decision system. Motion is one of the axes below and

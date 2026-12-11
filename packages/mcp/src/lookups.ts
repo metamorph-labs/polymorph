@@ -464,8 +464,8 @@ function runtimeTable(registry: Registry): ScreenTable {
 }
 
 /**
- * The whole vocabulary compressed for a context window: a few thousand tokens,
- * kept under the character budget in `packages/registry/src/card.test.ts`.
+ * The whole vocabulary compressed for a context window, kept under the ceiling in
+ * `packages/registry/src/card-budget.ts`.
  *
  * For a platform other than the web, the vocabulary section leaves out the
  * members absent there and says how each adapted one renders. The card is the

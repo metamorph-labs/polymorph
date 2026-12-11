@@ -5,7 +5,15 @@ import { describe, expect, it } from 'vitest'
 
 import { readAgent } from './agent'
 import { buildRegistry, type Registry } from './build'
-import { agentSegment, CHARS_PER_TOKEN, estimateTokens, factored, renderSystemCard } from './card'
+import {
+  agentSegment,
+  CHARS_PER_TOKEN,
+  estimateTokens,
+  factored,
+  renderSystemCard,
+  valueList,
+} from './card'
+import { CARD_CEILING_CHARS, PLATFORM_CARD_CEILING_CHARS } from './card-budget'
 import { firstDifference } from './diff'
 import { INSTALLED_PACKAGES } from './install'
 
@@ -24,273 +32,42 @@ const registry = buildRegistry(ROOT)
 const card = renderSystemCard(registry)
 
 /**
- * The budget, in characters, with the reason for the number.
+ * The budget, in characters. The number and the reason for its headroom are in
+ * `card-budget.ts`, where the tools that serve the card read it too.
  *
- * The card should cost low thousands of tokens. The theming section takes about
- * a page, because it is the one part of the system an agent cannot infer from a
- * component list. The vocabulary takes one line per member.
+ * Growth is justified when the new content is something an agent cannot infer and cannot work
+ * without. A model not told that `CheckboxGroup` exists stacks bare Checkboxes. One not told
+ * about `Histogram` uses a `BarChart` over a continuum. One not told about `border.field` writes
+ * `border.default` on a field. One not told about `messages` ships "Select all" to a French
+ * screen. Carrying names like these is the card's job.
  *
- * The ceiling is deliberately only a few hundred characters (a handful of
- * lines) above the measured card. Because the margin is small, the next growth
- * (a member, a colour role or a prop name) fails this test on its first run.
- * Whoever adds it then decides here whether the growth is worth its characters.
- *
- * Raising the ceiling is allowed, and the reason goes here. Raise it after the
- * growth that needs it, never in advance. A raise is justified when the new
- * content is something an agent cannot infer and cannot work without. A model
- * not told that `CheckboxGroup` exists stacks bare Checkboxes. One not told
- * about `Histogram` uses a `BarChart` over a continuum. One not told about
- * `border.field` writes `border.default` on a field. One not told about
- * `messages` ships "Select all" to a French screen. Carrying names like these
- * is the card's job.
- *
- * Compress before raising. A member's opening sentence should match the length
- * of its neighbours' ("Inline status callout" is the house register), because
- * every agent pays for each paragraph on the card. One shared type is cheaper
- * than many: the chart tier's single `ChartMessages` type costs the card one
- * prop name per member, where a type per member would add eight type names and
- * forty-odd keys. A longer package scope carries the same information under a
- * longer name, and nothing can be compressed out of it.
- *
- * The card does not have to fit on one page. It must not grow without anyone
- * noticing, because an oversized card no longer fits the window it was sized
- * for.
- *
- * The current ceiling includes the conversation tier: twelve members and an
- * archetype that an agent building an AI product cannot infer and cannot work
- * without. A model not told about `ChatThread` wraps a Stack in a ScrollArea
- * and loses scroll-follow. One not told about `Markdown` uses a renderer with a
- * second type scale. One not told about `ApprovalCard` draws the permission
- * step as a ConfirmDialog. Their opening sentences are already compressed to
- * the house register, and what remains is names.
- *
- * It also includes a paragraph near the top naming the web frameworks and the
- * native renderers and how an agent picks one, and the platform section: one
- * line per platform, with the members absent there and their substitutes. A model building for iOS that is not told Tooltip has no
- * rendering there writes one anyway, and one not told the vocabulary exists in
- * Vue writes React into a Vue app. The same budget holds for the card rendered
- * for each platform, which leaves absent members out and adds each adapted
- * member's rendering.
- *
- * It also includes every compound part each member's export carries, with its
- * props (`AppShell.NavItem`, `Dashboard.Panel`), and Toast's real API: `toast()`
- * and its shorthands, `ToastHost`, `ToastNotice` and `ToastViewportTarget`. A
- * model not told about `AppShell.NavItem` builds the sidebar from Links, and one
- * shown Toast as a component with props writes a `<Toast>` that React does not
- * have.
- *
- * It also includes two sentences of the opening: a value the theme does not
- * derive goes in the system or palette document, and inside AppShell each route
- * renders one page archetype. A model not told where such a value goes writes
- * `--pm-*` declarations in application CSS. The application rules on app CSS
- * (`no-token-declarations`, `no-app-theme-selectors`, `no-app-member-selectors`,
- * `no-root-font-size`) are listed for the same reason: an agent not told them
- * writes token overrides in a stylesheet. And it includes the props a consumer's
- * screens were missing:
- * `onNavigate` on Link, Breadcrumbs and `AppShell.NavItem`, Alert's
- * `secondaryAction`, Card's `title` and `headingLevel`, ConfirmDialog's
- * `confirmWith`, RelativeTime's and CursorPagination's `mode`. A model not told
- * about one hand-builds it on every screen that needs it.
- *
- * It also includes AvatarButton and Image. A model not told about AvatarButton
- * stacks an invisible Button over an Avatar to open an account menu, and one
- * not told about Image writes a bare `<img>` with its own sizing and no failed
- * state.
- *
- * It also includes how another library's component is hosted: the `ThirdParty`
- * boundary beside `Bespoke` on rung 4, and `useThemeValues`. A model not told
- * puts a map in a Bespoke zone, or outside any boundary, and writes its
- * colours as literals, which stop matching on the first change of mode.
- *
- * It also includes List, with `List.Item`. A model not told
- * about List builds each row from a Stack, an Inline and Text, and joins its
- * fields into one string.
- *
- * It also includes the two selected-surface roles. A model not told about them
- * fills a selected row in a Bespoke zone with `selection.bg`, which an
- * achromatic system draws as its ink, the colour of the row's text.
- *
- * It also includes Diff. A model not told about Diff writes a change as
- * `old → new` in a string, or shows only the new side of it.
- *
- * It also includes Tree. A model not told about Tree nests Disclosures, or
- * draws a hierarchy one level at a time, and neither has the tree roles or the
- * arrow keys.
- *
- * It also includes the members a form, a long page, a conversation and an
- * operations screen were missing, each one line of names: ModeSwitch,
- * Highlight, Plan, LogView, AudioPlayer, RecordButton, PhoneInput,
- * DurationInput, MonthInput, CommentThread, Countdown, Meter, Lightbox,
- * TreeSelect, Rating, InlineEdit, TableOfContents, Tour, Menubar, FunnelChart
- * and Treemap. It includes the props added beside them: Badge's and Button's
- * `count`, Text's `lines`, PromptInput's `triggers`, AppShell's `navigation`,
- * Progress's `shape` and BarChart's `lines`. A model not told about
- * DurationInput takes seconds in a number field. One not told about TreeSelect
- * flattens a hierarchy into a Select of joined paths. One not told about Meter
- * draws a measurement as Progress, which says a task is under way. One not told
- * about Countdown writes its own interval and announces every second. Their
- * opening sentences are in the house register, and what remains is prop names.
- * It also includes the props that let a page name its sections and rename its
- * subject: Heading's `id`, DetailPage's `stickyAside`, the `titleEdit` of
- * PageHeader, DetailPage and Dashboard, and InlineEdit's `valueHidden`. A model
- * not told about `titleEdit` renames a page's subject in a Dialog. It also
- * includes each member's `agent:` segment and the three lines that explain
- * it: the actions an agent on the page may run and the states it reads, from
- * the spec's `agent` fence, for every member that has one, the notices a
- * Toast viewport holds, a plain Table's sort, AppShell's drawer and
- * destinations, the items of a List, a linked Card's press, the errors of an
- * ErrorSummary, a JsonTree's branches, a SplitPane's divider, whether a Button
- * is pressed or expanded, the marks of each chart that takes `onSelect`, the
- * series a chart's legend hides and shows, and the range a LineChart's or an
- * AreaChart's brush holds among them. A model not told what a member gives an
- * agent writes a screen an agent cannot operate, or wraps a control in one of
- * its own to expose it.
- *
- * It also includes MasterDetailPage and SearchPage, one line each, and
- * AuthPage's line names a setup step and a status. A model not told about
- * MasterDetailPage draws the selected item's detail under its table, where it
- * is off screen when the row is picked. One not told about SearchPage puts a
- * query's grouped results in a ListPage's one table. One not told that a
- * status is an AuthPage builds a page for "not found" from a Stack and a
- * Heading.
- *
- * It also includes the props a public page needs for a reader that runs no
- * script: Accordion's and Collapsible's `keepMounted`, Pagination's
- * `getPageHref`, CursorPagination's `previousHref` and `nextHref`, and Image's
- * `srcSet` and `fetchPriority`. A model not told about `keepMounted`
- * leaves an FAQ's answers out of the server's markup, and one not told about
- * `getPageHref` writes a pager a crawler cannot follow past the first page.
- * It also includes RichTextContent, one line. A model not told about it draws
- * a stored comment's document with Markdown, which reads a string, or walks
- * the JSON into Text and Heading itself and drops the nodes it does not know.
- * The line names its annotation props, `selectionActions` and its agent
- * segment. A model not told that the reader draws comment threads and offers
- * a control at selected words draws highlights and a floating bar itself,
- * which application code may not position.
- * It also includes RichTextInput's line, with its agent segment, and the ten
- * rich-text icon roles its toolbar draws. A model not told about RichTextInput
- * keeps a comment as Markdown in a Textarea, whose text the app cannot hold to
- * a field's formats, count as a server counts or anchor a comment thread to.
- * It also includes the Button and icon usage section: ten lines that say, for
- * each rule a screen's buttons and icons follow, whether the system holds it,
- * a rule checks it or nothing does, with the three checked rules among the
- * rules above it, the trailing icon roles and FormPage's `leadingAction`. A
- * model not told draws two main Buttons in a Dialog, puts Delete before
- * Cancel, and writes a check mark after a label, and the screen validation
- * then refuses the screen for a rule the card never stated.
- * It also includes props given to members already on the card, one name each
- * on its member's line: AppShell's `compactNavigation`, ListPage's `body`,
- * SearchPage's `stickySearch`, Card's and DetailPage's `media`, Image's
- * `onClick`, Skeleton's `aspectRatio`, EmptyState's `headingLevel`,
- * Timeline's `onNavigate` with its agent segment, FilterBar's `fold`,
- * PromptInput's `suggestedPrompts`, ModeSwitch's `order`, Countdown's
- * `largestUnit`, AuthPage's `onSubmit` and ChoiceCard's `id` and `invalid`. It
- * also includes the `location` and `signout` icon roles and the iOS line's note
- * that only iOS draws ProviderButton's `apple`. A model not told of
- * `compactNavigation` puts a phone app's few destinations in a drawer, and one
- * not told of `stickySearch` lets a long result list scroll the search away. No
- * member's purpose on the card grew.
- *
- * It also includes the code colours' props: `language` on CodeBlock and Diff
- * and `inputLanguage` on ToolCall, 35 characters of prop names. A model not
- * told of them draws a reply's code in one colour.
- *
- * It also includes AppShell's `resizable` (11 characters with its separator).
- * A model not told of it cannot give a reader a rail they widen and fold from
- * its edge.
- *
- * `packages/mcp/src/tools.test.ts` and `packages/mcp/transcript.test.ts` check
- * the same number from the tool that serves the card, so the three move
- * together.
- *
- * It also includes the page's way back and its refresh: `backLabel` and
- * `onBack` on PageHeader and the archetypes that hold one (MasterDetailPage's
- * `pageBackLabel` and `onPageBack`), and `onRefresh`, `refreshing` and
- * `refreshLabel` on ListPage, DetailPage, Dashboard, SearchPage and
- * MasterDetailPage, about 345 characters of prop names. A model not told of
- * them puts a Back Button and a Refresh Button in `actions`, and on a phone
- * wraps the page in a pull to refresh of its own. No member's purpose grew.
- *
- * It also includes Command's `onQueryChange` (15 characters), without which
- * `filter={false}` cannot be used, and MasterDetailPage's `defaultRatio` and
- * `onCommit` (24), SplitPane's own names passed through, without which a
- * product cannot start or remember the split.
- *
- * It also includes ConversationPage's `defaultRatio` and `onCommit` (24
- * characters), the same two names, less a character where SplitPane's `end`
- * became optional and ten where two phrases of the card's prose were
- * shortened.
- *
- * It also includes FormPage's `stepFocus` (11 characters), the way out for a
- * product that moves focus itself when a flow's step changes, which FormPage
- * otherwise moves to the new step's heading.
- *
- * It also includes AudioPlayer's `onPositionChange` (18 characters), without
- * which an application cannot follow a recording as it plays.
- *
- * It also includes the `neutral` colour family's line (31 characters), the one
- * role a neutral mark fills with, and props given to members already on the
- * card. Card's `description`, `leading`, `trailing` and `size` (38) are the
- * record's header: without them an application builds a record's mark, name,
- * line and status from layout members in every card. Heading's `size` (6) draws
- * a heading at a step apart from its level, without which an application picks
- * a level for its look and breaks the outline. Table.Header's `end` (5) seats a
- * control in a header cell. DataTable's `overflow`, `columnWidths` and
- * `onColumnWidthsChange`, with the `hidden` an agent reads (54), say what a
- * table does with columns that do not fit, and let a person's widths be kept.
- * Each is the shortest name that says what it holds, and none of these members'
- * purposes had a word left to shorten in its place.
- *
- * It also includes seventeen members a product otherwise builds by hand from
- * layout members and raw elements: Toolbar, ToggleGroup, SortableList, Listbox,
- * TransferList, EmojiPicker, Reactions, SignaturePad, VirtualList,
- * EventCalendar, VideoPlayer, NotificationCenter, SiteHeader, SiteFooter,
- * PricingTable, FeatureGrid and Testimonial. With Avatar's `status` and
- * `messages` and the five icon roles a video's controls draw, they are 3,724
- * characters, about 210 a member. Each purpose is one clause, and each member
- * lists the props its spec could not do without.
- *
- * It also includes `name` on Slider, DateRangePicker, SegmentedControl,
- * ToggleGroup, ChoiceCard and SignaturePad (36 characters), without which a
- * `<form>` posts nothing for them.
- *
- * It also includes one sentence naming the values a date or time prop takes and the package an
- * app imports them from, 112 characters. A model not told that `@polymorph/react` exports
- * `CalendarDate` installs `@internationalized/date` itself, because the member's types name that
- * package's class, and a second copy of the package declares a second class, which a DatePicker's
- * types refuse.
- *
- * It also includes the line for `polymorph/bespoke-motion-tokens` (111
- * characters), the rule that holds motion written in a zone to the motion
- * tokens. A model that writes a zone's transition reads there that its
- * duration and easing are tokens; its summary is the shortest sentence that
- * says so.
- *
- * It also includes AutoHeight's line (99 characters). A model not told of it writes a height
- * transition, which the motion rules refuse, or leaves a form section to jump when an error or a
- * step changes its height.
- *
- * It also includes what it says of a brand (1,130 characters): one sentence in its opening, and
- * under Theme the roles a palette's pins take, the icon declaration, a one-line example of each,
- * and the override that draws pill controls. A model not told of them approximates a brand's
- * palette with a hue, or concludes that the page, the text, the shape and the icons cannot be the
- * brand's. The longer forms are the theme skill's and `docs/theming.md`'s.
+ * Compress before raising. A member's opening sentence should match the length of its
+ * neighbours' ("Inline status callout" is the house register), because every agent pays for each
+ * paragraph on the card. One shared type is cheaper than many: the chart tier's single
+ * `ChartMessages` type costs the card one prop name per member, where a type per member would
+ * add eight type names and forty-odd keys.
  */
-const BUDGET_CHARS = 46_721
+const BUDGET_CHARS = CARD_CEILING_CHARS
+const PLATFORM_BUDGET_CHARS = PLATFORM_CARD_CEILING_CHARS
+
 /**
- * A platform card says, for every adapted member, how it renders there, which
- * the web card never has to; those notes are the only thing that makes the
- * iOS card larger than the web one. The ceiling for a platform card is
- * therefore the web budget plus room for about fifteen one-line notes.
+ * What a failure of the budget says to trade, in the order to try them. A raise comes last, in a
+ * change of its own, because every agent in every application pays for the card's growth.
  */
-const PLATFORM_BUDGET_CHARS = BUDGET_CHARS + 800
+const TRADES =
+  'Trade before raising: shorten the purpose you added to its neighbours’ length; share one ' +
+  'type among members instead of one each; leave a long union or a data type to ' +
+  '`polymorph component`, which prints it; move text only some screens need to the skill ' +
+  'that needs it. If what was added cannot be traded, raise `CARD_CEILING_CHARS` by ' +
+  '`CARD_STEP_CHARS` in a change of its own, with the reason in the commit.'
 
 describe('the system card fits a context window', () => {
   it(`is under ${BUDGET_CHARS} characters (~${Math.round(BUDGET_CHARS / CHARS_PER_TOKEN)} tokens)`, () => {
     // Reported in both units so a failure says how far over, not just that.
     expect(
       card.length,
-      `system card is ${card.length} chars (~${estimateTokens(card)} tokens)`,
+      `system card is ${card.length} chars (~${estimateTokens(card)} tokens), ` +
+        `${card.length - BUDGET_CHARS} over ${BUDGET_CHARS}. ${TRADES}`,
     ).toBeLessThanOrEqual(BUDGET_CHARS)
   })
 
@@ -387,13 +164,23 @@ describe('it is the whole vocabulary, compressed', () => {
     expect(card).toContain('ghost(neutral|accent|danger)')
   })
 
-  it('leaves out prop types and file paths, which the registry holds', () => {
+  it('leaves out prop types and file paths, which `polymorph component` prints', () => {
     // Prop *types* and file paths would exceed the budget first, and the
     // registry has both for any reader that needs them.
     expect(card).not.toContain('packages/react-ui/src')
     expect(card).not.toContain('packages/recipes/src')
     expect(card).not.toContain('ReactElement')
     expect(card).not.toContain('| undefined')
+  })
+
+  it('says in its first lines where the types are, in each framework’s command', () => {
+    const opening = (text: string) => text.split('\n## ')[0]?.replace(/\s+/g, ' ') ?? ''
+    expect(opening(card)).toContain('`polymorph component <Name>` (MCP `get_component`)')
+    for (const framework of ['vue', 'svelte', 'solid', 'angular', 'elements'] as const) {
+      expect(opening(renderSystemCard(registry, { framework })), framework).toContain(
+        `\`polymorph component <Name> --framework ${framework}\``,
+      )
+    }
   })
 
   it('states the conventions once instead of per component', () => {
@@ -427,9 +214,15 @@ describe('it is the whole vocabulary, compressed', () => {
     }
   })
 
-  it('states both directions of the client directive rule, as the law checks both', () => {
-    expect(card).toContain("`'use client'` runs both directions")
-    expect(card).toContain('must not')
+  it('states both directions of the client directive rule, for member source, as the law checks both', () => {
+    // The law reads the members' modules, and a vendored copy is one; an app's own modules are
+    // not held to it.
+    const flat = card.replace(/\s+/g, ' ')
+    expect(flat).toContain(
+      "In a member's source, a vendored copy included, `'use client'` runs both directions",
+    )
+    expect(flat).toContain('a purely static one must not')
+    expect(flat).toContain('An app’s own modules follow React’s rule.')
   })
 
   it('says a `class` or `style` on an Angular member is refused, not that it does nothing', () => {
@@ -450,9 +243,56 @@ describe('it is the whole vocabulary, compressed', () => {
     expect(elements).not.toContain('does nothing')
   })
 
-  it('points a contributor to the scaffold command and CONTRIBUTING.md', () => {
-    expect(card).toContain('pnpm new:member <Name>')
-    expect(card).toContain('CONTRIBUTING.md')
+  it('says what an app does when no member fits, with what an app has', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ')
+    expect(flat(card)).toContain('A need no member meets climbs the exception ladder below.')
+    expect(flat(card)).toContain('a new member, is polymorph’s to add, asked for in an issue')
+    expect(flat(card)).toContain('`polymorph add <name>` vendors a member’s source into the app')
+    // A page with no build vendors nothing: its files come from `polymorph init`.
+    expect(flat(renderSystemCard(registry, { framework: 'elements' }))).not.toContain(
+      'polymorph add',
+    )
+  })
+
+  /**
+   * The card is written into every application by `polymorph agents` and served by
+   * `get_system_card`, so a command or a path only this repository has sends an agent after
+   * something it cannot find. Every root script is such a command, and these files and
+   * directories are such paths.
+   */
+  it('names no command or path that only this repository has, on any card', () => {
+    const scripts = Object.keys(
+      (
+        JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')) as {
+          scripts: Record<string, string>
+        }
+      ).scripts,
+    )
+    const repositoryOnly = [
+      ...scripts.map((script) => `pnpm ${script}`),
+      'CONTRIBUTING.md',
+      'AGENTS.md',
+      'docs/',
+      'design/',
+      'packages/',
+      'platforms/',
+      'registry/',
+      'scripts/',
+      'apps/',
+      'polymorph-registry/',
+      'the registry',
+    ]
+    expect(repositoryOnly).toContain('pnpm new:member')
+    const cards = [
+      ...(['react', 'vue', 'svelte', 'solid', 'angular', 'elements'] as const).map((framework) =>
+        renderSystemCard(registry, { framework }),
+      ),
+      ...(['ios', 'android'] as const).map((platform) => renderSystemCard(registry, { platform })),
+    ]
+    for (const text of cards) {
+      const flat = text.replace(/\s+/g, ' ')
+      expect(repositoryOnly.filter((name) => flat.includes(name))).toEqual([])
+    }
   })
 
   it('names the packages a consumer installs and the one the members come from', () => {
@@ -483,6 +323,39 @@ describe('it lists each member’s whole surface', () => {
     expect(line(card, 'Table')).toContain('Table.Row: interactive, onClick, selected')
     // A part's props are listed with the part, not again among the member's.
     expect(card).not.toContain('Row.selected')
+  })
+
+  it('gives a short union’s values beside its prop, and leaves a long one to `component`', () => {
+    expect(line(card, 'Heading')).toContain(' · id, level=2|3|4, size=md|lg|xl')
+    expect(line(card, 'Badge')).toContain('tone=info|warning|success|accent|danger|neutral')
+    expect(line(card, 'Stack')).toContain('gap=0–10, justify=start|center|end|between')
+    expect(line(card, 'Grid')).toContain('columns=1|2|3|4|6|12')
+    expect(line(card, 'Table')).toContain(
+      'Table.Header: end, numeric, onSort, sortable, sortDirection=asc|desc',
+    )
+    // An icon prop takes a role, which the card lists once under Icon roles.
+    expect(line(card, 'Badge')).toContain(' · count, dot, icon, max, ')
+    // A long union of an HTML attribute's keywords is a lookup.
+    expect(line(card, 'Image')).toMatch(/ referrerPolicy, /)
+    // A member's lawful cells name the variants and tones it takes, so the props do not repeat them.
+    expect(line(card, 'Button')).toMatch(/ tone, trailingIcon, type=button\|submit, variant · /)
+    expect(line(card, 'Button')).toContain('lawful cells: solid(accent|danger)')
+  })
+
+  it('writes a value list only for a short union of literals', () => {
+    const roles = new Set(registry.icons.roles.map((role) => role.name))
+    expect(valueList('"sm" | "md" | "lg"', roles)).toBe('sm|md|lg')
+    expect(valueList('"auto" | "popover" | undefined', roles)).toBe('auto|popover')
+    expect(valueList('2 | 3 | 4', roles)).toBe('2|3|4')
+    expect(valueList('0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10', roles)).toBe('0–10')
+    expect(valueList('1 | 2 | 3 | 4 | 6 | 12', roles)).toBe('1|2|3|4|6|12')
+    expect(valueList('false | true', roles)).toBeNull()
+    expect(valueList('string | undefined', roles)).toBeNull()
+    expect(valueList('"start" | undefined', roles)).toBeNull()
+    expect(valueList('"a" | (() => void)', roles)).toBeNull()
+    expect(valueList([...roles].map((role) => `"${role}"`).join(' | '), roles)).toBeNull()
+    const keywords = ['no-referrer', 'origin', 'same-origin', 'strict-origin', 'unsafe-url']
+    expect(valueList(keywords.map((word) => `"${word}-long"`).join(' | '), roles)).toBeNull()
   })
 
   it('publishes Toast as React ships it: toast() with its options, the host, the notice and the target', () => {
@@ -617,11 +490,11 @@ describe('the colour families are factored where they are a product', () => {
  * The agent segment, shown on copies of the registry: one in which no member
  * carries a fence, and one in which three do. The copies are made from the
  * tree's registry with every fence cleared first, so these hold whichever
- * specs carry a fence. A card with no visible member carries neither a segment
- * nor the sentence that explains them, so the segment costs nothing until a
- * member is visible to agents.
+ * specs carry a fence. The card lists no segment: it says once where a
+ * member's contract is read, and the agent-bridge skill lists every member's
+ * segment (`agentSegment`).
  */
-describe('it says what an agent may do with each member it can see', () => {
+describe('it says where an agent’s contract with each member is read', () => {
   const contract = (...lines: string[]) =>
     readAgent(['## Agent', '```agent', ...lines, '```'].join('\n'), 'sample.md').agent
   const hidden = JSON.parse(JSON.stringify(registry)) as Registry
@@ -641,67 +514,42 @@ describe('it says what an agent may do with each member it can see', () => {
   )
   member('PasswordInput').agent = contract('state value text secret', 'state disabled boolean')
   member('Button').agent = contract('action press calls onClick', 'destructive when tone=danger')
-  const line = (text: string, name: string) =>
-    text.split('\n').find((row) => row.startsWith(`- **${name}**`)) ?? ''
-  const LEGEND = 'An `agent:` segment names what an agent on the page may run'
+  const POINTER = 'What an agent on a running page may run and read on a member'
+  const flat = (text: string) => text.replace(/\s+/g, ' ')
 
-  it('lists no segment and no legend when no member has a fence', () => {
+  it('lists no segment and no pointer when no member has a fence', () => {
     expect(baseline).not.toContain(' · agent: ')
-    expect(baseline).not.toContain(LEGEND)
+    expect(flat(baseline)).not.toContain(POINTER)
   })
 
-  it('is the card the tree renders, with the segments of the members whose spec has a fence', () => {
-    const visible = registry.components.filter((component) => component.agent !== null)
-    expect(card.includes(LEGEND)).toBe(visible.length > 0)
-    for (const component of visible) {
-      expect(line(card, component.name), component.name).toContain(
-        ` · ${agentSegment(component, 'web') ?? ''}`,
-      )
-    }
+  it('lists no segment on the card the tree renders, and points to the contracts once', () => {
+    expect(card).not.toContain(' · agent: ')
+    const visible = registry.components.some((component) => component.agent !== null)
+    expect(flat(card).split(POINTER)).toHaveLength(visible ? 2 : 1)
+    expect(flat(card)).toContain('the `agent` field of `polymorph component <Name> --json`')
   })
 
-  it('lists the actions, then after `|` the states, marking a secret one', () => {
+  it('costs the card the pointer and nothing per member', () => {
     const text = renderSystemCard(sample)
-    expect(line(text, 'Checkbox')).toContain(' · agent: check, uncheck | checked, disabled')
-    expect(line(text, 'PasswordInput')).toContain(' · agent: | value (secret), disabled')
-    expect(line(text, 'Button')).toMatch(/ · agent: press( · |$)/)
-    expect(text.split(LEGEND)).toHaveLength(2)
+    expect(text.length - baseline.length).toBeLessThan(220)
+    expect(text).not.toContain(' · agent: ')
   })
 
-  it('adds only the segment to a member’s line', () => {
-    const before = line(baseline, 'Checkbox')
-    const after = line(renderSystemCard(sample), 'Checkbox')
-    const segment = ' · agent: check, uncheck | checked, disabled'
-    expect(after.replace(segment, '')).toBe(before)
-    expect(after.length - before.length).toBe(segment.length)
-  })
-
-  it('costs the card one sentence, said once, and each visible member its segment', () => {
-    const text = renderSystemCard(sample)
-    const lines = text.split('\n')
-    const start = lines.findIndex((row) => row.startsWith(LEGEND))
-    const end = lines.indexOf('', start)
-    const legend = lines.slice(start, end + 1).join('\n')
-    expect(legend.length).toBeLessThan(200)
-    const segments = ['Checkbox', 'PasswordInput', 'Button'].map(
-      (name) => line(text, name).length - line(baseline, name).length,
+  it('writes a segment as the actions, then after `|` the states, marking a secret one', () => {
+    expect(agentSegment(member('Checkbox'), 'web')).toBe(
+      'agent: check, uncheck | checked, disabled',
     )
-    expect(segments.every((added) => added > 0 && added <= 60)).toBe(true)
-    expect(text.length - baseline.length).toBe(
-      segments.reduce((sum, added) => sum + added, 0) + legend.length + 1,
-    )
+    expect(agentSegment(member('PasswordInput'), 'web')).toBe('agent: | value (secret), disabled')
+    expect(agentSegment(member('Button'), 'web')).toBe('agent: press')
+    expect(agentSegment(member('Select'), 'web')).toBeNull()
   })
 
-  it('lists it on every web framework’s card and on no native card', () => {
-    for (const framework of ['vue', 'svelte', 'solid', 'angular'] as const) {
-      expect(line(renderSystemCard(sample, { framework }), 'Checkbox'), framework).toContain(
-        ' · agent: check, uncheck',
-      )
+  it('points on every web framework’s card and on no native card', () => {
+    for (const framework of ['vue', 'svelte', 'solid', 'angular', 'elements'] as const) {
+      expect(flat(renderSystemCard(sample, { framework })), framework).toContain(POINTER)
     }
     for (const platform of ['ios', 'android'] as const) {
-      const text = renderSystemCard(sample, { platform })
-      expect(text, platform).not.toContain(' · agent: ')
-      expect(text, platform).not.toContain(LEGEND)
+      expect(flat(renderSystemCard(sample, { platform })), platform).not.toContain(POINTER)
       expect(agentSegment(member('Checkbox'), platform)).toBeNull()
     }
   })
