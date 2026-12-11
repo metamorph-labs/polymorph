@@ -177,6 +177,8 @@ describe('an element a server prerendered', () => {
 
   it('gives its member what a reader typed in the server’s rendering, with the focus and the selection', async () => {
     const changes: unknown[] = []
+    // The selection as the engine keeps it: one engine reports no direction where another does.
+    let kept: unknown[] = []
     const { host } = await mount({
       name: 'typed',
       html:
@@ -203,6 +205,7 @@ describe('an element a server prerendered', () => {
         ;(find('input', 1) as unknown as HTMLInputElement).value = 'ada@example.org'
         name.focus()
         name.setSelectionRange(2, 5, 'backward')
+        kept = [name.selectionStart, name.selectionEnd, name.selectionDirection]
       },
     })
     expect(host.querySelector('[data-server]')).toBeNull()
@@ -213,11 +216,8 @@ describe('an element a server prerendered', () => {
       '',
     ])
     expect(document.activeElement).toBe(name)
-    expect([name?.selectionStart, name?.selectionEnd, name?.selectionDirection]).toEqual([
-      2,
-      5,
-      'backward',
-    ])
+    expect(kept.slice(0, 2)).toEqual([2, 5])
+    expect([name?.selectionStart, name?.selectionEnd, name?.selectionDirection]).toEqual(kept)
     // The member took the text as a person's typing, so the element reports it.
     expect(changes).toEqual(['Ada Lovelace'])
     expect(host.querySelector('poly-input')?.value).toBe('Ada Lovelace')
