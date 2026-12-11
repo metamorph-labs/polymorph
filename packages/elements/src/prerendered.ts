@@ -35,13 +35,19 @@ export const HELD = 'data-poly-held-'
 export const inside = (element: Element): boolean =>
   element.hasAttribute(PRERENDERED) && !element.hasAttribute(AUTHORED)
 
-/** The children the page wrote in a prerendered element, parsed as a template's content; `null` for any other element. */
+/**
+ * The children the page wrote in a prerendered element; `null` for any other
+ * element. They are parsed inert, as a template's content, and imported into
+ * the element's document, which upgrades each `poly-*` element among them: a
+ * slot then reads one as the element it is, as it reads an element the page
+ * parsed, and renders it inside the member around it.
+ */
 export function authored(element: Element): DocumentFragment | null {
   const html = element.getAttribute(AUTHORED)
   if (html === null || !element.hasAttribute(PRERENDERED)) return null
-  const template = document.createElement('template')
+  const template = element.ownerDocument.createElement('template')
   template.innerHTML = html
-  return template.content
+  return element.ownerDocument.importNode(template.content, true)
 }
 
 /** The attributes a prerendered element keeps for its member (`HELD`), each by its own name. */

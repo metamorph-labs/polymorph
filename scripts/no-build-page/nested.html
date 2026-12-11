@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-system="plain" data-palette="neutral">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Elements inside elements</title>
+    <!--
+      The static-page check prerenders this page (`polymorph prerender`) and
+      serves the copy at /prerendered/nested.html: elements in other elements'
+      slots, side by side and nested, and controls to work once they render.
+    -->
+    <script src="/polymorph/prepaint.js"></script>
+    <link rel="stylesheet" href="/polymorph/polymorph.css" />
+    <link rel="stylesheet" href="/polymorph/themes/plain.css" />
+    <script type="module" src="/polymorph/polymorph.js"></script>
+    <script type="module">
+      globalThis.pressed = 0
+      document.addEventListener('poly-click', () => {
+        globalThis.pressed += 1
+      })
+    </script>
+  </head>
+  <body>
+    <poly-hero
+      title="Plan the week"
+      lede="Everything the team owes, in one place, with the next step beside it."
+    >
+      <poly-button slot="actions" variant="solid" tone="accent" label="Start"></poly-button>
+      <poly-button slot="actions" variant="ghost" tone="neutral" label="Read more"></poly-button>
+    </poly-hero>
+
+    <poly-stack gap="5" p="6">
+      <poly-card title="Summary">
+        <poly-stack gap="3">
+          <poly-text>Three orders wait for review.</poly-text>
+          <poly-inline gap="2">
+            <poly-badge tone="warning">Due today</poly-badge>
+            <poly-button label="Review"></poly-button>
+          </poly-inline>
+        </poly-stack>
+      </poly-card>
+
+      <poly-stack gap="4">
+        <poly-form-field label="Name">
+          <poly-input name="name" placeholder="Ada Lovelace"></poly-input>
+        </poly-form-field>
+        <poly-form-field label="Email" description="Where the receipts go.">
+          <poly-input name="email" type="email"></poly-input>
+        </poly-form-field>
+      </poly-stack>
+
+      <poly-list label="Recent">
+        <poly-list-item title="Invoices" description="Four this week" meta="4"></poly-list-item>
+        <poly-list-item title="Receipts" description="Filed on Monday" meta="2"></poly-list-item>
+        <poly-list-item title="Refunds" description="None waiting"></poly-list-item>
+      </poly-list>
+    </poly-stack>
+
+    <poly-tabs tabs='[{"value":"open","label":"Open"},{"value":"solved","label":"Solved"}]'>
+      <poly-tabs-content value="open">
+        <poly-text>Waiting on a reply.</poly-text>
+      </poly-tabs-content>
+      <poly-tabs-content value="solved">
+        <poly-text>Closed this month.</poly-text>
+      </poly-tabs-content>
+    </poly-tabs>
+
+    <poly-accordion
+      keep-mounted
+      items='[{"value":"delivery","label":"When will my order arrive?","content":"Two to four working days."},{"value":"returns","label":"How do returns work?","content":"Thirty days, no reason needed."}]'
+    ></poly-accordion>
+  </body>
+</html>

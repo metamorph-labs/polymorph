@@ -47,6 +47,14 @@
  *    system opens dark, shows Dark in its ModeSwitch with either script, and a
  *    page wearing `plain` shows System and follows the device when it turns
  *    dark; a press stores the choice, and the next load shows it;
+ *  - a page `polymorph prerender` wrote (the static page and
+ *    `nested.html`, prerendered as the stage starts): with scripting off,
+ *    every element's rendering is in the page, drawn themed at the box it
+ *    has once its member renders; with scripting on, no element paints
+ *    empty, no member warns, each rendering keeps its box from before
+ *    `polymorph.js` runs to after the member has taken it over (and Chromium
+ *    reports no layout shift), and the controls work; prerendering a
+ *    prerendered page writes the same page;
  *  - no page logs an error.
  *
  * `node scripts/gate-no-build.mjs [engine…] [stage…] [--no-build]`: an
@@ -63,7 +71,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { dirname, extname, join, normalize, resolve } from 'node:path'
-import { fileURLToPath, URL, URLSearchParams } from 'node:url'
+import { fileURLToPath, pathToFileURL, URL, URLSearchParams } from 'node:url'
 
 import { chromium, firefox, webkit } from 'playwright'
 
@@ -90,6 +98,7 @@ const STAGE_NAMES = [
   'all',
   'screen',
   'mode',
+  'prerendered',
 ]
 
 const args = process.argv.slice(2)
@@ -136,6 +145,35 @@ if (!existsSync(join(CDN, 'polymorph.js'))) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* The prerendered pages                                                      */
+/* -------------------------------------------------------------------------- */
+
+/** The prerenderer `polymorph prerender` runs, as the elements' build writes it. */
+const PRERENDERER = join(ROOT, 'packages/elements-ui/dist/prerender/prerender.js')
+
+/** The pages the `prerendered` stage serves at `/prerendered/`, prerendered once. */
+const PRERENDER_PAGES = ['index.html', 'nested.html']
+
+/** Each prerendered page by name: the page, the prerenderer's report, and whether a second run changed it. */
+const prerenderedPages = new Map()
+
+if (stagesNamed.length === 0 || stagesNamed.includes('prerendered')) {
+  if (!existsSync(PRERENDERER)) {
+    fail(
+      'packages/elements-ui/dist/prerender is not built: run `pnpm --filter @polymorph/elements-ui build`, or this without --no-build',
+    )
+  }
+  const { prerender } = await import(pathToFileURL(PRERENDERER).href)
+  for (const name of PRERENDER_PAGES) {
+    const report = []
+    const html = await prerender(readFileSync(join(PAGES, name), 'utf8'), {
+      report: (entry) => report.push(entry),
+    })
+    prerenderedPages.set(name, { html, report, again: await prerender(html) })
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /* The server                                                                 */
 /* -------------------------------------------------------------------------- */
 
@@ -170,6 +208,14 @@ const server = createServer((request, response) => {
       response.writeHead(200, { 'content-type': TYPES['.html'] })
       response.end(echo(body))
     })
+    return
+  }
+  const prerendered = url.pathname.startsWith('/prerendered/')
+    ? prerenderedPages.get(url.pathname.slice('/prerendered/'.length))
+    : undefined
+  if (prerendered !== undefined) {
+    response.writeHead(200, { 'content-type': TYPES['.html'] })
+    response.end(prerendered.html)
     return
   }
   const file = url.pathname.startsWith('/polymorph/')
@@ -1308,6 +1354,223 @@ async function mode(run, context) {
   }
 }
 
+/**
+ * What each member a prerendered element holds draws, in document order: its
+ * box, rounded to the pixel, and the styles the theme gives it. Run in the
+ * page. The elements the page wrote at its top level keep `data-poly-authored`
+ * once they render, so the same elements are measured before and after.
+ */
+function drawn() {
+  return [...document.querySelectorAll('[data-poly-authored]')].flatMap((host, index) =>
+    [...host.querySelectorAll('[data-member]')].map((element) => {
+      const box = element.getBoundingClientRect()
+      const style = getComputedStyle(element)
+      return {
+        at: `${host.localName} ${index} ${element.dataset.member}`,
+        box: [box.x, box.y, box.width, box.height].map(Math.round).join(' '),
+        style: [style.color, style.backgroundColor, style.fontFamily, style.fontSize].join(' / '),
+      }
+    }),
+  )
+}
+
+/** Where two lists of what members draw differ, at most `limit` of them, as text. */
+function differences(before, after, limit = 4) {
+  if (before.length !== after.length) {
+    return `${before.length} members before, ${after.length} after`
+  }
+  return before
+    .flatMap((one, index) => {
+      const other = after[index]
+      if (one.at !== other.at) return [`${one.at} became ${other.at}`]
+      if (one.box !== other.box) return [`${one.at}: box ${one.box} became ${other.box}`]
+      if (one.style !== other.style) return [`${one.at}: ${one.style} became ${other.style}`]
+      return []
+    })
+    .slice(0, limit)
+    .join('; ')
+}
+
+/** Records, from before the page's first script, each frame a prerendered element is empty and each layout shift. */
+function watchPaints() {
+  globalThis.emptyPaints = []
+  const look = () => {
+    for (const host of document.querySelectorAll('[data-poly-authored]')) {
+      if (host.childElementCount === 0) globalThis.emptyPaints.push(host.localName)
+    }
+    window.requestAnimationFrame(look)
+  }
+  window.requestAnimationFrame(look)
+  globalThis.layoutShifts = null
+  if (window.PerformanceObserver.supportedEntryTypes?.includes('layout-shift')) {
+    globalThis.layoutShifts = []
+    new window.PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) globalThis.layoutShifts.push(entry.value)
+    }).observe({ type: 'layout-shift', buffered: true })
+  }
+}
+
+/**
+ * Resolves once the page's stylesheets and fonts have loaded, and the page has
+ * had time to paint. It polls by time: a page with scripting off runs no
+ * animation frame for a check to wait on.
+ */
+async function painted(page, hosts) {
+  await page.waitForFunction(
+    (hosts) =>
+      document.querySelectorAll('[data-poly-authored]').length === hosts &&
+      [...document.styleSheets].filter((sheet) => sheet.href !== null).length === 2 &&
+      document.fonts.status === 'loaded',
+    hosts,
+    { polling: 50 },
+  )
+  await page.waitForTimeout(200)
+}
+
+/** The pages `polymorph prerender` wrote: read with scripting off, then taken over by the elements. */
+async function prerendered(run, context) {
+  const browser = context.browser()
+  for (const [name, { html, report, again }] of prerenderedPages) {
+    const stage = `prerendered ${name}`
+    const hosts = report.filter(({ kind }) => kind === 'prerendered').length
+    const notes = report.filter(({ kind }) => kind !== 'prerendered')
+    run.check(
+      `${stage}: every element the page wrote is prerendered, with no fault or warning`,
+      notes.length === 0 && hosts > 0,
+      notes
+        .map((entry) => `${entry.tag ?? ''} ${entry.kind}: ${entry.reason ?? entry.message}`)
+        .join('; '),
+    )
+    run.check(`${stage}: prerendering the page again writes the same page`, again === html)
+
+    // Scripting off: what the page shows is the prerendered markup and the stylesheets.
+    const off = await browser.newContext({ javaScriptEnabled: false })
+    let still
+    try {
+      const page = await run.page(off)
+      await page.goto(`${origin}/prerendered/${name}`, { waitUntil: 'load' })
+      await painted(page, hosts)
+      still = await page.evaluate(drawn)
+      const empty = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-poly-authored]')]
+          .filter((host) => {
+            const root = host.firstElementChild?.getBoundingClientRect()
+            return root === undefined || root.width === 0 || root.height === 0
+          })
+          .map((host) => host.localName),
+      )
+      run.check(
+        `${stage}: with scripting off, every element's rendering is in the page and drawn`,
+        empty.length === 0,
+        empty.join(', '),
+      )
+      const themed = await page.evaluate(
+        () =>
+          getComputedStyle(document.documentElement).getPropertyValue('--pm-accent-bg').trim() !==
+            '' &&
+          [...document.querySelectorAll('[data-member="button"][data-variant="solid"]')].every(
+            (button) => getComputedStyle(button).backgroundColor !== 'rgba(0, 0, 0, 0)',
+          ),
+      )
+      run.check(`${stage}: with scripting off, the rendering is themed`, themed)
+      await page.close()
+    } finally {
+      await off.close()
+    }
+
+    // Scripting on, with `polymorph.js` held back until the prerendered page has painted.
+    const page = await run.page(context)
+    const warnings = []
+    page.on('console', (message) => {
+      if (message.type() === 'warning') warnings.push(message.text())
+    })
+    await page.addInitScript(watchPaints)
+    let release = () => {}
+    const held = new Promise((done) => {
+      release = done
+    })
+    await page.route(/\/polymorph\/polymorph\.js$/, async (route) => {
+      await held
+      await route.continue()
+    })
+    // A module script defers `load`, so the page is read as soon as it is parsed and styled.
+    await page.goto(`${origin}/prerendered/${name}`, { waitUntil: 'commit' })
+    await painted(page, hosts)
+    const before = await page.evaluate(drawn)
+    run.check(
+      `${stage}: before polymorph.js runs, the page draws as it does with scripting off`,
+      differences(still, before) === '',
+      differences(still, before),
+    )
+    release()
+    await settled(page)
+    await page.evaluate(async () => {
+      const frame = () => new Promise((done) => window.requestAnimationFrame(() => done()))
+      for (let count = 0; count < 10; count++) await frame()
+    })
+    const after = await page.evaluate(drawn)
+    run.check(
+      `${stage}: each member keeps its box and its styles once its element renders`,
+      differences(before, after) === '',
+      differences(before, after),
+    )
+    const empty = await page.evaluate(() => globalThis.emptyPaints)
+    run.check(`${stage}: no frame paints an element empty`, empty.length === 0, empty.join(', '))
+    const shifts = await page.evaluate(() => globalThis.layoutShifts)
+    if (shifts !== null) {
+      const score = shifts.reduce((sum, value) => sum + value, 0)
+      run.check(`${stage}: the browser reports no layout shift`, score === 0, `score ${score}`)
+    }
+    run.check(`${stage}: no member warns`, warnings.length === 0, warnings.join('; '))
+
+    if (name === 'nested.html') {
+      await page.getByRole('button', { name: 'Review' }).click()
+      run.check(
+        `${stage}: a Button presses once it renders`,
+        (await page.evaluate(() => globalThis.pressed)) === 1,
+      )
+      const field = page.getByRole('textbox', { name: 'Name' })
+      await field.pressSequentially('Ada')
+      run.check(`${stage}: an Input takes typing`, (await field.inputValue()) === 'Ada')
+      const question = page.getByRole('button', { name: 'When will my order arrive?' })
+      await question.click()
+      const answered = await page
+        .getByText('Two to four working days.')
+        .waitFor({ state: 'visible', timeout: 5_000 })
+        .then(
+          () => true,
+          () => false,
+        )
+      run.check(
+        `${stage}: an Accordion opens an item`,
+        answered && (await question.getAttribute('aria-expanded')) === 'true',
+      )
+      await page.getByRole('tab', { name: 'Solved' }).click()
+      const solved = await page
+        .getByText('Closed this month.')
+        .waitFor({ state: 'visible', timeout: 5_000 })
+        .then(
+          () => true,
+          () => false,
+        )
+      run.check(`${stage}: a Tabs shows the tab it is given`, solved)
+    } else {
+      await page.getByRole('button', { name: 'Open the dialog' }).click()
+      const dialog = page.getByRole('dialog', { name: 'Confirm the order' })
+      const opened = await dialog.waitFor({ state: 'visible', timeout: 5_000 }).then(
+        () => true,
+        () => false,
+      )
+      run.check(`${stage}: a Dialog opens from its trigger`, opened)
+      const field = page.getByRole('textbox', { name: 'Name' })
+      if (opened) await page.keyboard.press('Escape')
+      await field.fill('Grace')
+      run.check(`${stage}: an Input takes text`, (await field.inputValue()) === 'Grace')
+    }
+    await page.close()
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* The run                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -1330,6 +1593,7 @@ for (const engine of selected) {
       all,
       screen,
       mode,
+      prerendered,
     ]
     for (const stage of stages.filter(
       ({ name }) => stagesNamed.length === 0 || stagesNamed.includes(name),

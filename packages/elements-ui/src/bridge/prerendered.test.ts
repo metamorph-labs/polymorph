@@ -6,6 +6,8 @@ import { installTestTheme } from '@polymorph/engine/testing'
 
 import '../controls/Button'
 import '../controls/Input'
+import '../overlays/Tabs'
+import '../overlays/TabsContent'
 import '../structure/Badge'
 import '../structure/Card'
 import { mount } from '../mount'
@@ -62,6 +64,7 @@ async function renders(act: () => Promise<unknown>): Promise<string[]> {
 
 describe('an element a server prerendered', () => {
   it('renders its member from the children the page wrote, in place of the server’s rendering', async () => {
+    const children = '<poly-badge>One</poly-badge><poly-button label="Go"></poly-button>'
     let host: HTMLElement | undefined
     const seen = await renders(async () => {
       ;({ host } = await mount({
@@ -69,7 +72,7 @@ describe('an element a server prerendered', () => {
         html: prerendered(
           'poly-card',
           '',
-          '<poly-badge>One</poly-badge><poly-button label="Go"></poly-button>',
+          children,
           '<div data-server>One <button>Go</button></div>',
         ),
       }))
@@ -80,7 +83,31 @@ describe('an element a server prerendered', () => {
     expect(root.getAttribute('data-member')).toBe('card')
     expect(root.querySelector('[data-member="badge"]')?.textContent).toBe('One')
     expect(root.querySelector('button[data-member="button"]')?.textContent).toBe('Go')
-    expect(seen).toEqual(['poly-card', 'poly-badge', 'poly-button'])
+    // The elements in its slots render inside its member, as the elements a page wrote do.
+    const written = await renders(() =>
+      mount({ name: 'written', html: `<poly-card>${children}</poly-card>` }),
+    )
+    expect(seen).toEqual(written)
+  })
+
+  it('renders an element the page wrote in it inside its member, which the element needs', async () => {
+    // A tab's content renders only inside its Tabs, which it reads as the member around it.
+    const { host } = await mount({
+      name: 'tabs',
+      html: prerendered(
+        'poly-tabs',
+        ` tabs='[{"value":"open","label":"Open"},{"value":"solved","label":"Solved"}]'`,
+        '<poly-tabs-content value="open"><p>Waiting.</p></poly-tabs-content>' +
+          '<poly-tabs-content value="solved"><p>Closed.</p></poly-tabs-content>',
+        '<div data-server>Open Solved Waiting.</div>',
+      ),
+    })
+    expect(host.querySelector('[data-server]')).toBeNull()
+    expect(host.querySelector('[role="tabpanel"]')?.textContent).toBe('Waiting.')
+    await userEvent.click(host.querySelector('[role="tab"][data-value="solved"]') as HTMLElement)
+    await vi.waitFor(() =>
+      expect(host.querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toBe('Closed.'),
+    )
   })
 
   it('reads the attributes the server kept beside it as props, unless the page set one since', async () => {
