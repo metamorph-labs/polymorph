@@ -279,14 +279,20 @@ describe('an agent uses the system', () => {
             props: { gap: 4, p: 4 },
             children: [
               { component: 'Text', children: [{ $: 'title' }] },
+              // In a row, so the page-wide column does not stretch it (`stretched-control`).
               {
-                component: 'Button',
-                props: {
-                  variant: 'solid',
-                  tone: 'accent',
-                  label: 'Save',
-                  onClick: { $: 'onSave' },
-                },
+                component: 'Inline',
+                children: [
+                  {
+                    component: 'Button',
+                    props: {
+                      variant: 'solid',
+                      tone: 'accent',
+                      label: 'Save',
+                      onClick: { $: 'onSave' },
+                    },
+                  },
+                ],
               },
             ],
           },
