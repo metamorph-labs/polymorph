@@ -65,10 +65,6 @@ export interface LayoutReading {
    * box, `0` when it is none, or `null` with no margin.
    */
   margin: string | null
-  /** Declarations no layout prop carries, as written. */
-  unmapped: string[]
-  /** What kind of decision the first unmapped declaration is. */
-  unmappedKind: NeedKind | null
   /** Each decision no layout prop carries, in the order the declarations make them. */
   needs: Need[]
 }
@@ -179,7 +175,6 @@ export function readLayout(
 ): LayoutReading {
   const props = new Map<string, string>()
   const carried: string[] = []
-  const unmapped: string[] = []
   const needs: Need[] = []
   let margin: string | null = null
   let flow: 'row' | 'column' | 'grid' | null = null
@@ -190,7 +185,6 @@ export function readLayout(
     if (prop !== undefined && value !== undefined && !props.has(prop)) props.set(prop, value)
   }
   const need = (declaration: Declaration, kind: NeedKind, answer?: string) => {
-    unmapped.push(declaration.written)
     const found = needs.find((entry) => entry.kind === kind)
     if (found === undefined) needs.push({ kind, written: [declaration.written], answer })
     else if (!found.written.includes(declaration.written)) found.written.push(declaration.written)
@@ -333,7 +327,7 @@ export function readLayout(
       : `\`<Card>\` around ${layout}`
     : layout
 
-  return { replacement, carried, margin, unmapped, unmappedKind: needs[0]?.kind ?? null, needs }
+  return { replacement, carried, margin, needs }
 }
 
 /** The number of equal tracks a `grid-template-columns` is, or `null`: `repeat(3, 1fr)`, `1fr 1fr`. */
@@ -535,11 +529,6 @@ export function needSentence(need: Need): string {
 /** The answers to what the declarations decide that no layout prop carries, one sentence each. */
 export function needAdvice(reading: LayoutReading): string[] {
   return reading.needs.map(needSentence)
-}
-
-/** The answer to the first decision no layout prop carries, or `''`. */
-export function unmappedAdvice(reading: LayoutReading): string {
-  return needAdvice(reading)[0] ?? ''
 }
 
 /* -------------------------------------------------------------------------- */

@@ -7,8 +7,6 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { buildRegistry } from '../../../registry/src/build'
 import { unionParts, vueBinding } from '../../../registry/src/frameworks'
 import { RULE_CLIMB } from '../ladder'
-import { ANGULAR_HOST_PARTS } from './angular'
-import { MEMBER_LOOKS } from './layout'
 import { verifyCode, verifyCss, type Diagnostic } from '../verify'
 import {
   alternativesIn,
@@ -17,6 +15,8 @@ import {
   type Answer,
   type AnswerProp,
 } from './alternatives'
+import { ANGULAR_HOST_PARTS } from './angular'
+import { MEMBER_LOOKS } from './layout'
 
 /**
  * Every answer a red rule gives names something that exists.
@@ -38,8 +38,13 @@ import {
  *  - a prop named alone is a prop of the members the sentence names, or of the
  *    member the report is about;
  *  - a `patch` is never offered for what the member takes as its own prop,
- *    because rung 1 then solves it, and a sentence that states a rung names an
- *    answer on that rung.
+ *    because rung 1 then solves it, and the rung a sentence states after an
+ *    answer is that answer's rung;
+ *  - a fix that writes code writes the report's first answer.
+ *
+ * Where a need has a member that makes it, a table below holds the answer to
+ * that member: an alignment is not a type size, and a centring margin is not
+ * a gap of 0.
  *
  * It reads the answers two ways. The reports a corpus of code makes, in every
  * framework the rules read, are checked whole. Every code span written in the
