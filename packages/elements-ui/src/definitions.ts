@@ -55,6 +55,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       as: 'string',
       columns: 'number',
       gap: 'number',
+      minColumns: 'number',
       p: 'number',
       patch: 'json',
       px: 'number',
@@ -443,6 +444,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       format: 'json',
       id: 'string',
       invalid: 'boolean',
+      locale: 'string',
       max: 'number',
       messages: 'json',
       min: 'number',
@@ -605,6 +607,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       'aria-describedby': 'string',
       'aria-label': 'string',
       'aria-labelledby': 'string',
+      autoFocus: 'boolean',
       clearLabel: 'string',
       defaultValue: 'string',
       disabled: 'boolean',
@@ -1809,6 +1812,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       label: 'string',
       locale: 'string',
       messages: 'property',
+      position: 'number',
       src: 'string',
     },
     events: {
@@ -1817,6 +1821,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       onPositionChange: { type: 'poly-position-change' },
     },
     slots: [],
+    controlled: { position: 'onPositionChange' },
   },
   'poly-video-player': {
     tag: 'poly-video-player',
@@ -2314,7 +2319,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     member: 'Hero',
     props: { align: 'string', lede: 'string', title: 'string' },
     events: {},
-    slots: ['actions'],
+    slots: ['actions', 'media'],
   },
   'poly-feature-grid': {
     tag: 'poly-feature-grid',
@@ -2326,7 +2331,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-pricing-table': {
     tag: 'poly-pricing-table',
     member: 'PricingTable',
-    props: { excludedLabel: 'string', headingLevel: 'number', label: 'string', plans: 'json' },
+    props: {
+      currentLabel: 'string',
+      excludedLabel: 'string',
+      headingLevel: 'number',
+      label: 'string',
+      plans: 'json',
+    },
     events: { onNavigate: { type: 'poly-navigate', listened: true } },
     slots: [],
   },

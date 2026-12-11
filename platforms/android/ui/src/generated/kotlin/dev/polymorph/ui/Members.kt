@@ -422,8 +422,9 @@ fun PMAudioPlayer(
     onPlay: (() -> Unit)? = null,
     onEnded: (() -> Unit)? = null,
     onPositionChange: ((Double) -> Unit)? = null,
+    position: Double? = null,
 ) {
-    PMAudioPlayer.Render(PMAudioPlayerProps(src = src, label = label, duration = duration, locale = locale, messages = messages, onPlay = onPlay, onEnded = onEnded, onPositionChange = onPositionChange))
+    PMAudioPlayer.Render(PMAudioPlayerProps(src = src, label = label, duration = duration, locale = locale, messages = messages, onPlay = onPlay, onEnded = onEnded, onPositionChange = onPositionChange, position = position))
 }
 
 /**
@@ -1774,6 +1775,7 @@ fun PMFunnelChart(
 @Composable
 fun PMGrid(
     columns: PMGridColumns? = null,
+    minColumns: PMGridMinColumns? = null,
     gap: PMSpaceStep? = null,
     p: PMSpaceStep? = null,
     px: PMSpaceStep? = null,
@@ -1783,7 +1785,7 @@ fun PMGrid(
     align: PMGridAlign? = null,
     children: PMContent? = null,
 ) {
-    PMGrid.Render(PMGridProps(columns = columns, gap = gap, p = p, px = px, py = py, patch = patch, `as` = `as`, align = align, children = children))
+    PMGrid.Render(PMGridProps(columns = columns, minColumns = minColumns, gap = gap, p = p, px = px, py = py, patch = patch, `as` = `as`, align = align, children = children))
 }
 
 /**
@@ -1828,8 +1830,9 @@ fun PMHero(
     lede: String? = null,
     actions: PMContent? = null,
     align: PMHeroAlign? = null,
+    media: PMContent? = null,
 ) {
-    PMHero.Render(PMHeroProps(title = title, lede = lede, actions = actions, align = align))
+    PMHero.Render(PMHeroProps(title = title, lede = lede, actions = actions, align = align, media = media))
 }
 
 /**
@@ -2453,12 +2456,13 @@ fun PMNumberInput(
     id: String? = null,
     name: String? = null,
     messages: PMNumberInputMessages? = null,
+    locale: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMNumberInput.Render(PMNumberInputProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, min = min, max = max, step = step, format = format, onBlur = onBlur, onFocus = onFocus, prefix = prefix, suffix = suffix, size = size, placeholder = placeholder, disabled = disabled, readOnly = readOnly, invalid = invalid, id = id, name = name, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMNumberInput.Render(PMNumberInputProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, min = min, max = max, step = step, format = format, onBlur = onBlur, onFocus = onFocus, prefix = prefix, suffix = suffix, size = size, placeholder = placeholder, disabled = disabled, readOnly = readOnly, invalid = invalid, id = id, name = name, messages = messages, locale = locale, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -2487,12 +2491,13 @@ fun PMNumberInput(
     id: String? = null,
     name: String? = null,
     messages: PMNumberInputMessages? = null,
+    locale: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMNumberInput.Render(PMNumberInputProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, min = min, max = max, step = step, format = format, onBlur = onBlur, onFocus = onFocus, prefix = prefix, suffix = suffix, size = size, placeholder = placeholder, disabled = disabled, readOnly = readOnly, invalid = invalid, id = id, name = name, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMNumberInput.Render(PMNumberInputProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, min = min, max = max, step = step, format = format, onBlur = onBlur, onFocus = onFocus, prefix = prefix, suffix = suffix, size = size, placeholder = placeholder, disabled = disabled, readOnly = readOnly, invalid = invalid, id = id, name = name, messages = messages, locale = locale, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -2644,9 +2649,10 @@ fun PMPricingTable(
     label: String,
     headingLevel: PMPricingTableHeadingLevel? = null,
     excludedLabel: String? = null,
+    currentLabel: String? = null,
     onNavigate: ((String) -> Unit)? = null,
 ) {
-    PMPricingTable.Render(PMPricingTableProps(plans = plans, label = label, headingLevel = headingLevel, excludedLabel = excludedLabel, onNavigate = onNavigate))
+    PMPricingTable.Render(PMPricingTableProps(plans = plans, label = label, headingLevel = headingLevel, excludedLabel = excludedLabel, currentLabel = currentLabel, onNavigate = onNavigate))
 }
 
 /**
@@ -2965,6 +2971,7 @@ fun PMSearchInput(
     disabled: Boolean? = null,
     shortcut: String? = null,
     clearLabel: String? = null,
+    autoFocus: Boolean? = null,
     ariaLabel: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
@@ -2972,7 +2979,7 @@ fun PMSearchInput(
     id: String? = null,
     name: String? = null,
 ) {
-    PMSearchInput.Render(PMSearchInputProps(value = value, onChange = onChange, placeholder = placeholder, size = size, disabled = disabled, shortcut = shortcut, clearLabel = clearLabel, ariaLabel = ariaLabel, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, defaultValue = defaultValue, id = id, name = name))
+    PMSearchInput.Render(PMSearchInputProps(value = value, onChange = onChange, placeholder = placeholder, size = size, disabled = disabled, shortcut = shortcut, clearLabel = clearLabel, autoFocus = autoFocus, ariaLabel = ariaLabel, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, defaultValue = defaultValue, id = id, name = name))
 }
 
 /**

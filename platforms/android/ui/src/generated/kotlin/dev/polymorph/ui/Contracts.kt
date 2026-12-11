@@ -619,9 +619,15 @@ data class PMAudioPlayerProps(
     val onEnded: (() -> Unit)? = null,
     /**
      * The position the player shows changed, in whole seconds: as the recording plays, as a person
-     * moves the scrubber, and at its end, where it is the length.
+     * moves the scrubber, when `position` moves it, and at its end, where it is the length.
      */
     val onPositionChange: ((Double) -> Unit)? = null,
+    /**
+     * Moves the recording to this many seconds when it changes to a second other than the one the
+     * player shows: a press on a transcript's line or a chapter. Held within the recording, and
+     * applied once the file's length is known. It neither starts nor pauses the recording.
+     */
+    val position: Double? = null,
 )
 
 /**
@@ -3367,12 +3373,25 @@ enum class PMGridColumns(val value: Int) {
     Columns12(12),
 }
 
+/** `Grid.minColumns`: one of 1, 2, 3, 4. */
+enum class PMGridMinColumns(val value: Int) {
+    MinColumns1(1),
+    MinColumns2(2),
+    MinColumns3(3),
+    MinColumns4(4),
+}
+
 /**
  * Grid's props (`design/components/grid.md`): Equal-track grid for card fields, stat rows and form
  * pairs.
  */
 data class PMGridProps(
     val columns: PMGridColumns? = null,
+    /**
+     * The fewest columns the grid draws, however narrow its container: thumbnails two or three
+     * across on a phone. Never more than `columns`. Default 1, the ladder alone.
+     */
+    val minColumns: PMGridMinColumns? = null,
     val gap: PMSpaceStep? = null,
     val p: PMSpaceStep? = null,
     val px: PMSpaceStep? = null,
@@ -3489,6 +3508,11 @@ data class PMHeroProps(
     /** Buttons; the page's primary action goes here when a Hero opens the page. */
     val actions: PMContent? = null,
     val align: PMHeroAlign? = null,
+    /**
+     * The page's picture: an Image, or a VideoPlayer. Beside the text in a Hero at least `48rem`
+     * wide that opens at the start, under the actions otherwise.
+     */
+    val media: PMContent? = null,
 )
 
 /** Draws Hero from its props. The member's file declares `PMHero`, an object that implements it. */
@@ -4917,6 +4941,11 @@ data class PMNumberInputProps(
     val name: String? = null,
     /** The steppers' names in the host's words. */
     val messages: PMNumberInputMessages? = null,
+    /**
+     * A BCP 47 tag (`en-US`): the locale the field writes and reads its number in, its grouping,
+     * decimal mark and digits. Defaults to the app's, as on the charts and DatePicker.
+     */
+    val locale: String? = null,
     val ariaDescribedby: String? = null,
     /** Wired by FormField; set directly only when there is no visible label. */
     val ariaLabel: String? = null,
@@ -5253,6 +5282,8 @@ data class PMPricingTableProps(
     val headingLevel: PMPricingTableHeadingLevel? = null,
     /** What a screen reader hears before a line a plan lacks; default "Not included". */
     val excludedLabel: String? = null,
+    /** The current plan's badge and its disabled action; default "Current plan". */
+    val currentLabel: String? = null,
     /**
      * The app's router, for every action with an `href`, as on Link (`link.md` §Routing): a click
      * that would navigate this tab calls it in place of the browser.
@@ -6012,6 +6043,12 @@ data class PMSearchInputProps(
     val shortcut: String? = null,
     /** The clear button's accessible name, passed to Input. Defaults to `Clear`. */
     val clearLabel: String? = null,
+    /**
+     * Input's passthrough: the field takes focus when it mounts. For a surface the user has just
+     * opened, such as a search page that stands in for a command palette. Never to take focus when
+     * a page loads.
+     */
+    val autoFocus: Boolean? = null,
     /** Required unless a FormField supplies a label. Search boxes rarely have visible labels. */
     val ariaLabel: String? = null,
     val ariaDescribedby: String? = null,
@@ -9456,6 +9493,8 @@ data class PMPricingPlan(
     /** The plan the product recommends, at most one. */
     val featured: Boolean? = null,
     val badge: String? = null,
+    /** The plan the customer is on, at most one: a `currentLabel` Badge and a disabled action. */
+    val current: Boolean? = null,
 )
 
 /** The web's `PromptAttachment`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
