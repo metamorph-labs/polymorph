@@ -174,6 +174,30 @@
       XCTAssertEqual(wide.height, 180, accuracy: 0.5, "a narrowed picture loses its ratio")
     }
 
+    /// `image.md`: a picture that covers its box is cut at the box's edges, and
+    /// the box is what assistive technology frames, so its focus is never
+    /// drawn over what the cut picture leaves out.
+    func testACoveringPictureIsFramedByItsBox() throws {
+      // 160 by 100 drawn to cover a box of 4:3 reaches 20% past each side.
+      let held = NSImage(size: NSSize(width: 160, height: 100), flipped: false) { rect in
+        NSColor.systemBlue.setFill()
+        rect.fill()
+        return true
+      }
+      let scene = Scene(
+        PMImage(
+          props: PMImageProps(src: "harbour", alt: "A harbour", aspectRatio: 4.0 / 3.0, fit: .cover)
+        )
+        .frame(width: 300)
+        .environment(\.pmImageLoader, PMImageLoader { _ in Image(nsImage: held) }),
+        size: CGSize(width: 360, height: 480))
+      defer { scene.close() }
+      let picture = (try XCTUnwrap(scene.element(named: "A harbour")) as AnyObject)
+        .accessibilityFrame()
+      XCTAssertEqual(picture.width, 300, accuracy: 0.5, "the frame is the uncut picture's width")
+      XCTAssertEqual(picture.height, 225, accuracy: 0.5, "the frame is not the box's height")
+    }
+
     /// Avatar asks the app's loader first, as Image does: a picture the app
     /// holds is drawn over the initials at once, and with no loader the same
     /// `src` is a URL that has not arrived, so the initials show.
