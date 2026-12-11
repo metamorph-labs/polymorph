@@ -1,7 +1,9 @@
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -362,6 +364,33 @@ describe('update and diff in an elements install', () => {
     expect(cli(site, from, ['update']).output).toContain('nothing changed upstream')
     expect(cli(site, from, ['update', '--force']).output).toContain('wrote      1 files')
     expect(read(site, `${ELEMENTS_DIR}/polymorph-all.js`)).toBe('export const all = 2\n')
+  })
+
+  it('copies nothing through a static directory linked out of the page, and names the path', () => {
+    const { site, from } = page()
+    write(from, `${NO_BUILD}/polymorph.js`, 'export const loader = 2\n')
+    rmSync(resolve(from, NO_BUILD, 'chunks/runtime-a1.js'))
+    // The static directory moved out of the page, with a link left in its place.
+    const outside = resolve(temporary('polymorph-elements-outside-'), 'polymorph')
+    cpSync(resolve(site, ELEMENTS_DIR), outside, { recursive: true })
+    rmSync(resolve(site, ELEMENTS_DIR), { recursive: true })
+    symlinkSync(outside, resolve(site, ELEMENTS_DIR), 'dir')
+    const files = (): Record<string, string> =>
+      Object.fromEntries(
+        readdirSync(outside, { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isFile())
+          .map((entry) => resolve(entry.parentPath, entry.name))
+          .sort()
+          .map((path) => [path, readFileSync(path, 'utf8')]),
+      )
+    const before = files()
+
+    for (const argv of [['update'], ['update', '--force']]) {
+      const outcome = cli(site, from, argv)
+      expect(outcome.code, outcome.output).toBe(1)
+      expect(outcome.output).toMatch(/"public\/polymorph\/[^"]+" resolves outside it/)
+      expect(files()).toEqual(before)
+    }
   })
 
   it('reads no page in check, and says so', async () => {
