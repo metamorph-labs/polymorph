@@ -11,6 +11,7 @@ import {
   Icon,
   agentMember,
   claimSlot,
+  clickNavigatesHere,
   createCell,
   createDerived,
   devWarning,
@@ -178,12 +179,7 @@ export default function CursorPagination(given: CursorPaginationProps): JSX.Elem
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
-          !event.defaultPrevented &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey,
+          clickNavigatesHere(event),
     )
     const followPrevious = createDerived(() => (event: MouseEvent): void => {
       if (!navigatesHere.value(event)) return

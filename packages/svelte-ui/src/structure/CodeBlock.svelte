@@ -11,6 +11,7 @@ import { onDestroy, type Snippet } from 'svelte'
 import {
   SlotText,
   codeTokens,
+  copyText,
   joinSlot,
   loadCodeLanguage,
   swapContent,
@@ -78,13 +79,12 @@ const runs = $derived(
 )
 const copy = $derived(
   () =>
-    void navigator.clipboard.writeText(childrenText.current).then(
-      () => {
+    void copyText(childrenText.current, 'CodeBlock').then((written) => {
+      if (written) {
         copied = true
         copies += 1
-      },
-      () => undefined,
-    ),
+      }
+    }),
 )
 let release1: (() => void) | undefined
 const effect1 = () => {

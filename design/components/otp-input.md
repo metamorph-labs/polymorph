@@ -75,6 +75,12 @@ Attributes: root `data-invalid?`, `data-disabled?`; cells `data-filled?`, and
 the caret cell `data-caret` (present only while the field holds focus; at full
 it sits on the last cell; see above).
 
+The code is never in an attribute. The input's `value` property holds it, drawn, typed,
+controlled or reset, as PasswordInput's password (`input.md`), because session-replay tools and
+error reports record the page's HTML. The cells draw one digit each, as the person needs to see
+them, so a tool that records the page's text can still read the code from the cells. The secret
+law (`@polymorph/conformance/secret`) holds the input on every web renderer.
+
 ## Recipe (exact tokens)
 
 One size, no `size` prop. The code is the only field on its page (the verify screen), never one

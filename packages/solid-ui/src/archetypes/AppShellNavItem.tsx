@@ -12,6 +12,7 @@ import {
   appNavigation,
   claimSlot,
   classes,
+  clickNavigatesHere,
   createDerived,
   initialsOf,
   ownerContext,
@@ -75,12 +76,7 @@ export default function AppShellNavItem(given: AppShellNavItemProps): JSX.Elemen
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
-          !event.defaultPrevented &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey,
+          clickNavigatesHere(event),
     )
     const route = createDerived(() => (event: MouseEvent): void => {
       if (props.href === undefined || !navigatesHere.value(event)) return

@@ -8,7 +8,14 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 
-import { Icon, agentMember, agentPress, appNavigation, useListening } from '@polymorph/vue'
+import {
+  Icon,
+  agentMember,
+  agentPress,
+  appNavigation,
+  clickNavigatesHere,
+  useListening,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/site-header.module.css'
 import Button from '../controls/Button.vue'
 import Drawer from '../overlays/Drawer.vue'
@@ -105,12 +112,7 @@ const groupId = computed(
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
-      !event.defaultPrevented &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey,
+      clickNavigatesHere(event),
 )
 const route = computed(() => (event: MouseEvent, href: string | undefined): void => {
   if (href === undefined || !navigatesHere.value(event)) return

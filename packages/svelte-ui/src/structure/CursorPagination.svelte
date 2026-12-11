@@ -8,7 +8,14 @@
  */
 import { onDestroy } from 'svelte'
 
-import { Icon, agentMember, devWarning, joinSlot, watchEffect } from '@polymorph/svelte'
+import {
+  Icon,
+  agentMember,
+  clickNavigatesHere,
+  devWarning,
+  joinSlot,
+  watchEffect,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/cursor-pagination.module.css'
 import Button from '../controls/Button.svelte'
 import Inline from '../layout/Inline.svelte'
@@ -169,15 +176,7 @@ const keepPlace = $derived(() => {
 })
 const previousLink = $derived(previousHref !== undefined && hasPrevious && !pending && !disabled)
 const nextLink = $derived(nextHref !== undefined && hasNext && !pending && !disabled)
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const followPrevious = $derived((event: MouseEvent): void => {
   if (!navigatesHere(event)) return
   event.preventDefault()

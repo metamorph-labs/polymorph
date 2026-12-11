@@ -8,7 +8,7 @@
  */
 import { type Snippet } from 'svelte'
 
-import { appNavigation, joinSlot } from '@polymorph/svelte'
+import { appNavigation, clickNavigatesHere, joinSlot } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/list.module.css'
 
 export interface ListItemProps {
@@ -85,15 +85,7 @@ const slots = {
     return trailing
   },
 }
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const route = $derived((event: MouseEvent): void => {
   if (href === undefined || !navigatesHere(event)) return
   if (listening.navigate) {

@@ -14,8 +14,10 @@ import {
   agentMember,
   followForm,
   joinSlot,
+  secretField,
   useControlRef,
   watchEffect,
+  writeSecret,
   type ControlRef,
   type IconRole,
 } from '@polymorph/svelte'
@@ -188,6 +190,8 @@ const slots = {
 }
 // svelte-ignore state_referenced_locally
 let draft = $state(defaultValue ?? '')
+// svelte-ignore state_referenced_locally
+let secret = $state(secretField(type, autoComplete))
 let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value ?? defaultValue ?? '')
@@ -203,9 +207,13 @@ const effect1 = () => {
   autoFocus && control?.focus()
 }
 watchEffect(effect1)
-let release2: (() => void) | undefined
 const effect2 = () => {
-  release2?.()
+  secret && writeSecret(control, current)
+}
+watchEffect(effect2, { watch: () => current })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'Input',
     element: () => control,
@@ -228,15 +236,15 @@ const effect2 = () => {
         })(),
     },
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect2)
-onDestroy(() => release2?.())
-let release3: (() => void) | undefined
-const effect3 = () => {
-  release3?.()
+watchEffect(effect3)
+onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = ((_first: unknown) =>
     followForm(() => control, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
@@ -244,12 +252,12 @@ const effect3 = () => {
         if (current !== first) agentFill(control, first)
       },
     }))(first)
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-watchEffect(effect3)
-onDestroy(() => release3?.())
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -264,36 +272,67 @@ onDestroy(() => release3?.())
     onmousedown={(event) => { if (!(event.composedPath().some((node) => 'nodeName' in node && ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(String(node.nodeName))))) (event.preventDefault(), control?.focus()) }}
     >{#if icon !== undefined}<span class={styles.leading}><Icon name={icon} {size} /></span>{/if
     }{#if prefix !== undefined}<span class={styles.affix} aria-hidden="true">{prefix}</span>{/if
-    }<input
-      bind:this={control}
-      class={styles.input}
-      {type}
-      value={current}
-      {placeholder}
-      disabled={isDisabled}
-      readonly={readOnly}
-      {min}
-      {max}
-      {step}
-      {name}
-      {id}
-      autocomplete={(autoComplete) as never}
-      autocorrect={(exact) ? 'off' : undefined}
-      autocapitalize={(exact) ? 'off' : undefined}
-      spellcheck={(exact) ? 'false' : undefined}
-      maxlength={maxLength}
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledby}
-      aria-describedby={ariaDescribedby}
-      aria-required={ariaRequired}
-      aria-invalid={(invalid) ? true : undefined}
-      oninput={(event) => { (draft = control?.value ?? '', onChange?.(draft, event)) }}
-      onblur={(event) => { onBlur?.(event) }}
-      onfocus={(event) => { onFocus?.(event) }}
-      onselect={(event) => { onSelect?.(event) }}
-      oncompositionstart={(event) => { onCompositionStart?.(event) }}
-      oncompositionend={(event) => { onCompositionEnd?.(event) }}
-    />{#if suffix !== undefined}<span class={styles.affix} aria-hidden="true">{suffix}</span>{/if
+    }{#if secret
+      }<input
+        bind:this={control}
+        class={styles.input}
+        {type}
+        {placeholder}
+        disabled={isDisabled}
+        readonly={readOnly}
+        {min}
+        {max}
+        {step}
+        {name}
+        {id}
+        autocomplete={(autoComplete) as never}
+        autocorrect={(exact) ? 'off' : undefined}
+        autocapitalize={(exact) ? 'off' : undefined}
+        spellcheck={(exact) ? 'false' : undefined}
+        maxlength={maxLength}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
+        aria-describedby={ariaDescribedby}
+        aria-required={ariaRequired}
+        aria-invalid={(invalid) ? true : undefined}
+        oninput={(event) => { (draft = control?.value ?? '', onChange?.(draft, event)) }}
+        onblur={(event) => { onBlur?.(event) }}
+        onfocus={(event) => { onFocus?.(event) }}
+        onselect={(event) => { onSelect?.(event) }}
+        oncompositionstart={(event) => { onCompositionStart?.(event) }}
+        oncompositionend={(event) => { onCompositionEnd?.(event) }}
+    />{:else
+      }<input
+        bind:this={control}
+        class={styles.input}
+        {type}
+        value={current}
+        {placeholder}
+        disabled={isDisabled}
+        readonly={readOnly}
+        {min}
+        {max}
+        {step}
+        {name}
+        {id}
+        autocomplete={(autoComplete) as never}
+        autocorrect={(exact) ? 'off' : undefined}
+        autocapitalize={(exact) ? 'off' : undefined}
+        spellcheck={(exact) ? 'false' : undefined}
+        maxlength={maxLength}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
+        aria-describedby={ariaDescribedby}
+        aria-required={ariaRequired}
+        aria-invalid={(invalid) ? true : undefined}
+        oninput={(event) => { (draft = control?.value ?? '', onChange?.(draft, event)) }}
+        onblur={(event) => { onBlur?.(event) }}
+        onfocus={(event) => { onFocus?.(event) }}
+        onselect={(event) => { onSelect?.(event) }}
+        oncompositionstart={(event) => { onCompositionStart?.(event) }}
+        oncompositionend={(event) => { onCompositionEnd?.(event) }}
+    />{/if
+    }{#if suffix !== undefined}<span class={styles.affix} aria-hidden="true">{suffix}</span>{/if
     }{#if showClear
       }<button
         class={styles.clear}

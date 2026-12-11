@@ -12,6 +12,7 @@ import {
   agentMember,
   agentPress,
   appNavigation,
+  clickNavigatesHere,
   useListening,
   useTrackedSlots,
 } from '@polymorph/vue'
@@ -90,12 +91,7 @@ const titleId = computed(
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
-      !event.defaultPrevented &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey,
+      clickNavigatesHere(event),
 )
 const route = computed(() => (event: MouseEvent, href: string): void => {
   if (!navigatesHere.value(event)) return

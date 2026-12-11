@@ -13,6 +13,7 @@ import {
   PAGINATION_ELLIPSIS,
   agentMember,
   claimSlot,
+  clickNavigatesHere,
   createCell,
   createDerived,
   elementRef,
@@ -145,12 +146,7 @@ export default function Pagination(given: PaginationProps): JSX.Element {
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
-          !event.defaultPrevented &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey,
+          clickNavigatesHere(event),
     )
     const follow = createDerived(() => (event: MouseEvent, to: number): void => {
       if (!navigatesHere.value(event)) return

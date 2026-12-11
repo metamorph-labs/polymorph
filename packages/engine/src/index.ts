@@ -61,7 +61,12 @@ export {
   menubarChoices,
 } from './conventions/menu-choices'
 export type { MenuChoice, MenuChoiceEntry, MenubarChoiceMenu } from './conventions/menu-choices'
-export { appNavigation, provideAppNavigation } from './conventions/app-navigation'
+export {
+  appNavigation,
+  clickNavigatesHere,
+  provideAppNavigation,
+} from './conventions/app-navigation'
+export type { LinkClick } from './conventions/app-navigation'
 export {
   APP_SHELL_BAR_MOST,
   currentRailDestination,
@@ -281,6 +286,15 @@ export type { FocusPlace } from './conventions/focus-after-removal'
    warning, for the foundations of frameworks that are not React. They read the
    document and no framework. */
 export { devWarning } from './conventions/dev'
+
+/* The one way a member writes the person's clipboard (CopyButton, CodeBlock), which ends a
+   missing clipboard and a refused write the same way, and the fields whose value is a secret,
+   which no renderer writes to an attribute. */
+export { copyText } from './conventions/clipboard'
+export { holdsSecret, SECRET_AUTOCOMPLETE, secretField, writeSecret } from './conventions/secret'
+// The SVG attributes whose DOM name is not their React name in lower case, which the Svelte and
+// Angular normalisers read for a machine's props.
+export { SVG_ATTRIBUTES, svgAttributeName } from './conventions/svg-attributes'
 
 export { followHighlight, returnFocus, roveRadio } from './conventions/roving'
 

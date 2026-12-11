@@ -305,6 +305,112 @@ describe('change', () => {
   })
 })
 
+/**
+ * A field that holds a secret keeps its value out of every attribute, where session-replay tools
+ * and error reports that record the markup would keep it (`design/components/input.md`, API).
+ * A plain field keeps React's behaviour.
+ */
+describe('a secret in the markup', () => {
+  it('never writes a password drawn uncontrolled, typed or reset to an attribute', async () => {
+    const { container } = render(
+      <form>
+        <Input type="password" name="password" defaultValue="drawn-secret" aria-label="Password" />
+      </form>,
+    )
+    const form = container.querySelector('form') as HTMLFormElement
+    const input = form.querySelector('input') as HTMLInputElement
+    expect(input.value).toBe('drawn-secret')
+    expect(input.getAttribute('value')).toBeNull()
+    await userEvent.click(input)
+    await userEvent.keyboard('X')
+    expect(input.value).toBe('drawn-secretX')
+    form.reset()
+    await vi.waitFor(() => expect(input.value).toBe('drawn-secret'))
+    expect(new FormData(form).get('password')).toBe('drawn-secret')
+    expect(input.getAttribute('value')).toBeNull()
+    expect(form.outerHTML).not.toContain('secret')
+  })
+
+  it('never writes a controlled password to an attribute, and shows each value the caller passes', async () => {
+    function Held() {
+      const [value, setValue] = useState('first-secret')
+      return (
+        <>
+          <Input type="password" value={value} onChange={setValue} aria-label="Password" />
+          <button type="button" onClick={() => setValue('')}>
+            Forget
+          </button>
+        </>
+      )
+    }
+    const { container } = render(<Held />)
+    const input = container.querySelector('input') as HTMLInputElement
+    expect(input.value).toBe('first-secret')
+    await userEvent.click(input)
+    await userEvent.keyboard('X')
+    expect(input.value).toBe('first-secretX')
+    expect(input.getAttribute('value')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Forget' }))
+    expect(input.value).toBe('')
+    expect(container.innerHTML).not.toContain('secret')
+  })
+
+  it('puts back a change the caller refuses, every time, as a controlled input does', async () => {
+    function Refusing() {
+      const [value, setValue] = useState('first')
+      return (
+        <Input
+          type="password"
+          value={value}
+          onChange={(next) => setValue(next.replace(/\s/g, ''))}
+          aria-label="Password"
+        />
+      )
+    }
+    const { container } = render(<Refusing />)
+    const input = container.querySelector('input') as HTMLInputElement
+    await userEvent.click(input)
+    await userEvent.keyboard(' ')
+    await vi.waitFor(() => expect(input.value).toBe('first'))
+    await userEvent.keyboard(' ')
+    await vi.waitFor(() => expect(input.value).toBe('first'))
+    await userEvent.keyboard('X')
+    expect(input.value).toBe('firstX')
+    expect(input.getAttribute('value')).toBeNull()
+  })
+
+  it('holds a one-time code or a card number named by its autocomplete as a secret', () => {
+    const { container } = render(
+      <>
+        <Input autoComplete="one-time-code" defaultValue="428051" aria-label="Code" />
+        <Input autoComplete="cc-number" defaultValue="4242424242424242" aria-label="Card" />
+      </>,
+    )
+    const [code, card] = [...container.querySelectorAll('input')]
+    expect(code?.value).toBe('428051')
+    expect(card?.value).toBe('4242424242424242')
+    expect(container.innerHTML).not.toContain('428051')
+    expect(container.innerHTML).not.toContain('4242424242424242')
+  })
+
+  it('keeps a password it drew out of the markup once revealed as text', () => {
+    const { container, rerender } = render(
+      <Input type="password" defaultValue="drawn-secret" aria-label="Password" />,
+    )
+    rerender(<Input type="text" defaultValue="drawn-secret" aria-label="Password" />)
+    const input = container.querySelector('input') as HTMLInputElement
+    expect(input.type).toBe('text')
+    expect(input.value).toBe('drawn-secret')
+    expect(container.innerHTML).not.toContain('drawn-secret')
+  })
+
+  it('leaves a plain field to React, which mirrors its value', () => {
+    const { input } = mount(<Input defaultValue="urgent: login loop" aria-label="Subject" />)
+    expect(input.value).toBe('urgent: login loop')
+    expect(input.getAttribute('value')).toBe('urgent: login loop')
+  })
+})
+
 describe('clearable', () => {
   it('shows the clear button only while there is something to clear', () => {
     expect(mount(<Input clearable aria-label="Subject" />).clear).toBeNull()

@@ -12,6 +12,7 @@ import {
   Icon,
   PAGINATION_ELLIPSIS,
   agentMember,
+  clickNavigatesHere,
   joinSlot,
   nameTip,
   paginationWindow,
@@ -136,15 +137,7 @@ const keepPlace = $derived(() => {
   pager.focus()
 })
 const linked = $derived(!disabled && getPageHref !== undefined)
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const follow = $derived((event: MouseEvent, to: number): void => {
   if (!navigatesHere(event)) return
   event.preventDefault()

@@ -2,7 +2,7 @@ import ts from 'typescript'
 
 import { gallerySlug } from '@polymorph/engine'
 import type { Registry } from '@polymorph/registry'
-import { unionParts } from '@polymorph/registry/frameworks'
+import { unionParts, vueBinding } from '@polymorph/registry/frameworks'
 
 import type {
   AgentArgument,
@@ -801,6 +801,76 @@ export function presenceExpressions(presence: Presence): Expr[] {
     ...(presence.appear === undefined ? [] : [presence.appear]),
     ...(presence.key === undefined ? [] : [presence.key]),
   ]
+}
+
+/**
+ * The expressions a member's script evaluates, beside its template's (`templateExpressions`):
+ * its derived and state values, its machine's context and events, its presences, its statics,
+ * its effects and what it provides. The agent and form blocks are effects once `withAgent` and
+ * `withForm` have expanded them.
+ */
+export function scriptExpressions(shell: MemberShell): Expr[] {
+  return [
+    ...Object.values(shell.derived ?? {}),
+    ...Object.values(shell.state ?? {}),
+    ...Object.values(shell.machine?.context ?? {}),
+    ...Object.values(shell.machine?.events ?? {}).map((event) =>
+      'emit' in event ? `emit('${event.emit}', ${event.payload})` : event.run,
+    ),
+    ...Object.values(shell.presence ?? {}).flatMap(presenceExpressions),
+    ...Object.values(shell.listPresence ?? {}).flatMap((list) => [list.of, list.key]),
+    ...Object.values(shell.statics ?? {}),
+    ...(shell.effects ?? []).flatMap((effect) => [
+      effect.run,
+      ...(effect.watch === undefined ? [] : [effect.watch]),
+      ...(effect.resize ?? []),
+      ...(effect.mutation ?? []),
+      ...(effect.delay === undefined ? [] : [effect.delay]),
+      ...(effect.release === undefined ? [] : [effect.release]),
+    ]),
+    ...Object.values(shell.provide ?? {}),
+  ]
+}
+
+/**
+ * The props a description declares and never reads, by the registry's names: a value prop no
+ * expression of its template or script names, an event it never emits, invokes or asks about
+ * (`listening.<event>`), and a slot it never draws or asks about (`slots.<name>`). A prop another
+ * prop's default reads is read, and so is the prop `controlRefs` hands an element to. A prop the
+ * description lists in `unread` is left out: it says why the member needs nothing from it.
+ *
+ * The Svelte renderer binds every prop to a local and its typecheck refuses a local nothing
+ * reads, but that holds only for the props it destructures; this reads the description itself.
+ */
+export function unreadProps(described: MemberShell, component: RegistryMemberLike): string[] {
+  const shell = withForm(withAgent(described))
+  const templates = Array.isArray(shell.template)
+    ? (shell.template as readonly Node[])
+    : [shell.template as Node]
+  const sources = [...templateExpressions(templates), ...scriptExpressions(shell)]
+  const names = new Set(sources.flatMap((expr) => [...freeNames(expr)]))
+  for (const [prop, expr] of Object.entries(shell.defaults ?? {})) {
+    for (const name of freeNames(expr)) if (name !== prop) names.add(name)
+  }
+  for (const prop of Object.values(shell.controlRefs ?? {})) names.add(camel(prop))
+  const text = sources.join('\n')
+  const matches = (pattern: RegExp) => [...text.matchAll(pattern)].map((match) => match[1])
+  const events = new Set([
+    ...matches(/\b(?:emit|invoke)\(\s*'(\w+)'/g),
+    ...matches(/\blistening\.(\w+)/g),
+  ])
+  const slots = new Set(matches(/\bslots\.(\w+)/g))
+  for (const node of allNodes(templates)) if (node.kind === 'slot') slots.add(node.name)
+  const listed = new Set(Object.keys(shell.unread ?? {}))
+  return component.props
+    .filter((prop) => !prop.name.includes('.') && !listed.has(prop.name))
+    .filter((prop) => {
+      const binding = vueBinding(prop)
+      if (binding.kind === 'event') return !events.has(binding.name)
+      if (binding.kind === 'slot' || binding.kind === 'scoped-slot') return !slots.has(binding.name)
+      return !names.has(camel(prop.name))
+    })
+    .map((prop) => prop.name)
 }
 
 /** Whether a presence's options read the member's scope: a side, an edge or `appear`. */

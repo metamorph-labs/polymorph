@@ -13,6 +13,7 @@ import {
   agentMember,
   agentPress,
   appNavigation,
+  clickNavigatesHere,
   joinSlot,
   watchEffect,
 } from '@polymorph/svelte'
@@ -129,15 +130,7 @@ const holdsCurrent = $derived((link: SiteHeaderLink): boolean =>
 )
 const panelId = $derived((index: number): string => `${uid}-panel-${index}`)
 const groupId = $derived((index: number): string => `${uid}-group-${index}`)
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const route = $derived((event: MouseEvent, href: string | undefined): void => {
   if (href === undefined || !navigatesHere(event)) return
   if (listening.navigate) {

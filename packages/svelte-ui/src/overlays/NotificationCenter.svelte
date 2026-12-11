@@ -13,6 +13,7 @@ import {
   agentMember,
   agentPress,
   appNavigation,
+  clickNavigatesHere,
   focusAfterListRemoval,
   joinSlot,
   watchEffect,
@@ -177,15 +178,7 @@ const choose = $derived((id: string) => {
   onSelect?.(id)
   setOpen(false)
 })
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const openLink = $derived((event: MouseEvent, item: NotificationItem): void => {
   choose(item.id)
   const href = item.href

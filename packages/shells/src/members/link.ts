@@ -8,14 +8,13 @@ const external = {
 }
 
 /**
- * Whether a click on a link would navigate this tab (`link.md` §Routing): the
- * primary button, no modifier key, and no other handler has taken it. Every
- * other click opens a tab or a window, or saves the link, and stays the
- * browser's. A link that opens elsewhere (Link's `external`) is the caller's to
- * leave out. AppShell's rows and Breadcrumbs' crumbs read the same test.
+ * Whether a click on a link would navigate this tab (`link.md` §Routing): the engine's
+ * `clickNavigatesHere`, which React's routing seam asks too. The primary button, no modifier
+ * key, a link that opens here (no `target`, or `_self`), and no other handler has taken it.
+ * Every other click opens a tab or a window, or saves the link, and stays the browser's.
+ * AppShell's rows and Breadcrumbs' crumbs read the same test.
  */
-export const NAVIGATES_HERE =
-  '(event: MouseEvent): boolean => !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey'
+export const NAVIGATES_HERE = '(event: MouseEvent): boolean => clickNavigatesHere(event)'
 
 /**
  * The routing seam's decision for a click `navigatesHere` passed (`link.md` §Routing), with
@@ -61,8 +60,9 @@ export default describeMember({
     // SettingsRow's, describes it.
     description: "[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined",
     navigatesHere: NAVIGATES_HERE,
-    // An external link opens a new tab, so it is never the router's.
-    route: `(event: MouseEvent): void => { if (external || !navigatesHere(event)) return; ${routeTo('href')} }`,
+    // An external link opens a new tab (`target="_blank"`), so the click test leaves it to the
+    // browser and it is never the router's.
+    route: `(event: MouseEvent): void => { if (!navigatesHere(event)) return; ${routeTo('href')} }`,
   },
   // The spec's `agent` fence. A press is the link's own click (`agentPress`), so the router gets
   // it through `navigate` as it gets a person's, and without a router the browser follows the

@@ -15,6 +15,7 @@ import {
   appNavigation,
   chooseListItem,
   classes,
+  clickNavigatesHere,
   currentListItem,
   derived,
   elementRef,
@@ -139,12 +140,7 @@ export class Timeline {
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
-        !event.defaultPrevented &&
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey,
+        clickNavigatesHere(event),
   )
   protected readonly route = derived(() => (click: MouseEvent, href: string | undefined): void => {
     if (href === undefined || !this.navigatesHere.value(click)) return

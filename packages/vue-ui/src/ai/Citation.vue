@@ -8,7 +8,7 @@
  */
 import { computed } from 'vue'
 
-import { contentAddress, sourceDomain, useListening } from '@polymorph/vue'
+import { clickNavigatesHere, contentAddress, sourceDomain, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/ai/citation.module.css'
 import HoverCard from '../overlays/HoverCard.vue'
 import type { CitationSource } from './SourceList.vue'
@@ -34,12 +34,7 @@ const domain = computed(() => sourceDomain(props.source.href, props.source.domai
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
-      !event.defaultPrevented &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey,
+      clickNavigatesHere(event),
 )
 const route = computed(() => (event: MouseEvent): void => {
   if (!listening.navigate || !navigatesHere.value(event)) return

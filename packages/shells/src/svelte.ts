@@ -58,7 +58,7 @@ import {
   locations,
   partShell,
   presenceEntries,
-  presenceExpressions,
+  scriptExpressions,
   registryMember,
   relativeFile,
   renderedChildren,
@@ -632,26 +632,7 @@ export function renderSvelteMember(
 
   /* what the template and the script read --------------------------------- */
   const templateSources = templateExpressions(template)
-  const scriptSources: Expr[] = [
-    ...Object.values(shell.derived ?? {}),
-    ...Object.values(shell.state ?? {}),
-    ...Object.values(shell.machine?.context ?? {}),
-    ...Object.values(shell.machine?.events ?? {}).map((event) =>
-      'emit' in event ? `emit('${event.emit}', ${event.payload})` : event.run,
-    ),
-    ...Object.values(shell.presence ?? {}).flatMap(presenceExpressions),
-    ...Object.values(shell.listPresence ?? {}).flatMap((list) => [list.of, list.key]),
-    ...Object.values(shell.statics ?? {}),
-    ...(shell.effects ?? []).flatMap((effect) => [
-      effect.run,
-      ...(effect.watch === undefined ? [] : [effect.watch]),
-      ...(effect.resize ?? []),
-      ...(effect.mutation ?? []),
-      ...(effect.delay === undefined ? [] : [effect.delay]),
-      ...(effect.release === undefined ? [] : [effect.release]),
-    ]),
-    ...Object.values(shell.provide ?? {}),
-  ]
+  const scriptSources: Expr[] = scriptExpressions(shell)
   const allSources = [...scriptSources, ...templateSources]
   // `slotted(slots.x)` and `slotText(slots.x)` read a scope, not the `slots` object.
   const withoutSlotReads = (expr: Expr) =>

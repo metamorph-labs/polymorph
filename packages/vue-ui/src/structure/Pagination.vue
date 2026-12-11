@@ -8,7 +8,14 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import { Icon, PAGINATION_ELLIPSIS, agentMember, nameTip, paginationWindow } from '@polymorph/vue'
+import {
+  Icon,
+  PAGINATION_ELLIPSIS,
+  agentMember,
+  clickNavigatesHere,
+  nameTip,
+  paginationWindow,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/pagination.module.css'
 import Button from '../controls/Button.vue'
 import Inline from '../layout/Inline.vue'
@@ -123,12 +130,7 @@ const linked = computed(() => !props.disabled && props.getPageHref !== undefined
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
-      !event.defaultPrevented &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey,
+      clickNavigatesHere(event),
 )
 const follow = computed(() => (event: MouseEvent, to: number): void => {
   if (!navigatesHere.value(event)) return

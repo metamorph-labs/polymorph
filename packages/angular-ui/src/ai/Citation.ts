@@ -9,6 +9,7 @@ import { Component, ViewEncapsulation, input, output } from '@angular/core'
 
 import {
   MEMBER_PROVIDERS,
+  clickNavigatesHere,
   contentAddress,
   derived,
   sourceDomain,
@@ -92,12 +93,7 @@ export class Citation {
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
-        !event.defaultPrevented &&
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey,
+        clickNavigatesHere(event),
   )
   protected readonly route = derived(() => (event: MouseEvent): void => {
     if (!this.$.listening(this.onNavigate, 'onNavigate') || !this.navigatesHere.value(event)) return

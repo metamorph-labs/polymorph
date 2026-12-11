@@ -46,6 +46,11 @@ this member decides.
 - **Revealed text is still a secret**: while `type="text"`, the input carries
   `spellCheck={false}`, `autoCapitalize="off"`, `autoCorrect="off"`, because a revealed password
   must never be sent to a spellcheck service or "corrected".
+- **The password is never in the markup.** The value is written through the input's `value`
+  property, drawn, controlled, revealed or reset, and never to an attribute, where
+  session-replay tools and error reports that record the page's HTML would keep it (`input.md`).
+  The secret law (`@polymorph/conformance/secret`) types into every fixture entry's field and
+  resets its form on every web renderer, and reads the document's markup each time.
 - The toggle is always rendered, including when the field is empty. `clear` hides when empty
   because clearing nothing does nothing. Revealing an empty field still makes sense, and a toggle
   that appeared at the first keystroke would make the frame jump.

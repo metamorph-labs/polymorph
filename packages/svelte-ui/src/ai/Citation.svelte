@@ -7,7 +7,7 @@
  * run `pnpm shells`.
  */
 
-import { contentAddress, joinSlot, sourceDomain } from '@polymorph/svelte'
+import { clickNavigatesHere, contentAddress, joinSlot, sourceDomain } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/ai/citation.module.css'
 import HoverCard from '../overlays/HoverCard.svelte'
 import type { CitationSource } from './SourceList.svelte'
@@ -40,15 +40,7 @@ const listening = {
 }
 const href = $derived(contentAddress(source.href))
 const domain = $derived(sourceDomain(source.href, source.domain))
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const route = $derived((event: MouseEvent): void => {
   if (!listening.navigate || !navigatesHere(event)) return
   event.preventDefault()
