@@ -1,5 +1,124 @@
 # @polymorph/recipes
 
+## 1.0.25
+
+### Patch Changes
+
+- f902a71: A new member, `Board`, in the controls tier: named columns of cards a person moves within a
+  column and between columns, such as the stages of a kanban board or a list and another list.
+  A card moves by a drag of its handle, by the keys on its handle (Space or Enter lifts, the
+  arrows move it in its column and to the columns beside it, Space or Enter drops, Escape puts it
+  back) or by a press on its handle and then on the four Buttons the held card draws. Each way ends
+  in one `onChange(value, move)` on the drop, with every column's card ids and the card's column
+  and index before and after. A column can be closed to every card, and a card can be fixed.
+
+  A card opens as a List item does: with an `href` its title is a link, and with an `onSelect`
+  alone a button, whose target covers the card but its handle and its trailing part. A drag starts
+  only on the handle, and a press on the title that moves does not open the card. The board's
+  `onNavigate` takes the cards' links, as Breadcrumbs' does. A card's `trailing` part can be an
+  `Inline` of a few members, such as its Badges and a Menu of its commands.
+
+  The columns share the board's width equally, each at least 224 pixels wide at the standard
+  density, so four fit beside each other in an AppShell at 1280 pixels; below that the board
+  scrolls sideways. `orientation="vertical"` stacks the columns, and a board narrower than `36rem`
+  stacks them whatever its orientation. An agent reads the columns and their cards, moves a card
+  to another card's place or to a column's end, and opens a card.
+
+  It renders in React, Vue, Svelte, Solid, Angular and as `<poly-board>`. Angular's `change`
+  output carries the value alone, as every Angular output carries a callback's first argument.
+
+  The engine exports `attachBoard`, `moveBoardCard`, `chooseBoardCard`, `boardPlacement` and
+  `BOARD_REST`, with the
+  types `BoardStep`, `BoardMove`, `BoardPhase` and `BoardValue`, which each foundation re-exports.
+  SortableList's convention now shares its drag measures with Board's, and behaves as before.
+
+  The native contracts declare `PMBoardProps`, in Swift with `PMBoardRendering` and in Kotlin.
+  On iOS, `PMBoard` draws each column as a `List` in edit mode, where a card reorders by the
+  system's reorder control and moves to another column by the system's drag, and its context menu
+  and VoiceOver offer Move up, Move down and Move to each column. The drag needs no type declared in
+  the app's `Info.plist`, no other app reads it, and a board takes only its own cards. `messages.moveTo`
+  words the move to a named column on both phones; the web draws no such move.
+
+  Compose draws Board on Android, as stacked sections of one list on a phone and as columns side by side from `PMGeometry.expandedWidth` (840dp), with a drag on a card's handle and a menu of moves that a tap on the handle or a long press on the card opens and TalkBack offers as the card's actions.
+
+- 39ffb81: AppShell's phone drawer follows the reading direction. In a page read right to left the closed
+  drawer lies past the right edge and slides in from there, the side it is pinned to; before, it
+  sat one width in from the right edge and slid across the page. A Skeleton's sweep runs from the
+  right in a page read right to left. The direction is read from `dir` on an ancestor, as
+  Calendar reads it.
+- 3832ed8: Every state a member draws reads in a contrast theme (forced colours). A highlighted option, a
+  selected item, a checked box, a switch that is on, a pressed toggle, the chosen segment, the
+  active tab, a progress or meter fill and a slider's range are drawn with the system's
+  `Highlight` colours, and the current page, today and a table's selected row are framed in
+  `Highlight`. Before, the browser drew each of them like the part at rest. Lines and dots drawn
+  as a background (SplitPane's seam, DataTable's and AppShell's resize handles, Timeline's marks,
+  EventCalendar's present time, the streaming caret) are drawn too. A focused resize handle or
+  divider, and the focused segment of a date or time field, show their focus. A chart's legend
+  swatch and tooltip key keep their series colour, as the chart's marks do.
+
+  The convention is `conventions/forced.module.css`. `@polymorph/rules/stylelint` adds the
+  vocabulary rule `polymorph/forced-colors-states`, which reports a state rule that changes only
+  colour, background or shadow and has no forced-colours answer. `polymorph/token-values-only` now
+  reports a system colour (`Highlight`, `CanvasText`) outside `@media (forced-colors: active)` and
+  accepts it inside, so a vendored recipe that wrote a system colour elsewhere is reported.
+
+- 82fc85c: `Grid` takes `minColumns`, `1 | 2 | 3 | 4`, a floor under the columns the container chooses: a
+  grid of thumbnails stays two or three across on a phone, and its cells grow narrower to fit. It is
+  never more than `columns`, and a floor of one, the default, is the ladder alone. A grid with a floor
+  keeps every cell in its track, so a last cell alone on its row no longer takes the whole row. The
+  grid carries `data-min-columns` when the floor is two or more.
+- 5519ee3: `Hero` takes `media`, one governed member, an Image or a VideoPlayer, drawn with the text. In a
+  Hero that opens at the start and is at least `48rem` wide, the media sits beside the text on the end
+  side, the two on equal halves; in a narrower Hero, and in a centred Hero at every width, it sits
+  under the actions. The Hero answers its own width, not the viewport's. A Hero without `media`
+  renders as before. The Hero carries `data-media` when it has media.
+- 3302ae7: A member's hover style shows only on a device whose pointer hovers. Every `:hover` rule in the
+  recipes sits inside `@media (hover: hover)`, in its place, so on a phone or tablet a tapped
+  Button, Switch, row or link no longer keeps its hover fill after the finger lifts. A press
+  (`:active`) and a pressed state are unchanged and still show on touch. A mouse or trackpad sees
+  no difference.
+
+  `@polymorph/rules/stylelint` adds the vocabulary rule `polymorph/guarded-hover`, which reports a
+  `:hover` selector outside the guard; its fix moves the rule into the guard where it stands.
+
+- 2694e60: `List.Item` takes a row's actions: `leadingActions` and `trailingActions`, each a list of
+  `ListItemAction` (`{ id, label, icon?, tone?, disabled?, onSelect }`), and `actionsLabel`, the
+  name of the control that lists them (`More actions for <title>` by default). A row with an action
+  draws a "More actions" menu in its end box, after `trailing`, that lists every action, leading
+  first. On a touch screen a sideways swipe on the row shows the first three enabled actions of the
+  edge it uncovers, and a press on one runs it. A full swipe runs nothing. A row without actions
+  renders as it did. The engine exports the swipe as `attachSwipeActions`, with `swipeTrayActions`,
+  `listActions` and `runListAction`. An agent reads every row's actions in the List's `actions`
+  state and runs one with `run`; a `danger` action asks a person first. On a page with no build,
+  `<poly-list-item>`'s actions without an `onSelect` dispatch `poly-leading-actions-select` and
+  `poly-trailing-actions-select`, because the row's own `onSelect` is `poly-select`. On iOS the
+  actions are the platform's swipe actions with a context menu and VoiceOver's actions, and on
+  Android a swipe shows them, with a long-press menu and TalkBack's actions; neither runs an action
+  on a full swipe.
+- 0d7f4a2: Each package's page on npmjs.com now opens with the name it is published under, the
+  `npm install` line with the `@polymorph/` alias the docs' imports use, a short example, the
+  framework version it needs, and links to https://polymorph.dev and `docs/consuming.md`. What is
+  about building and testing the package in the repository follows, under a heading that says so.
+  Every package names https://polymorph.dev as its homepage. `@polymorph/react-ui`'s description
+  says it ships compiled JavaScript, and `@polymorph/elements-ui`'s README says jsDelivr and unpkg
+  serve its no-build files at each release. Nothing in the packages' code changed.
+- 56b2096: A page printed from inside AppShell prints whole. In print the frame and its content region grow
+  to the page, and the rail, the topbar, the banner and the dock are left out; before, the print
+  held one screenful, because only the content region scrolled. A DetailPage's aside that stays in
+  view and an EventCalendar's hours also print whole instead of being cut at their height on
+  screen. Backgrounds follow the browser's print setting.
+- 2e1f556: Icon mirrors a role that points along the line of reading where the nearest `dir` around it says
+  `rtl`: `artifact`, `back`, `forward`, `list-bulleted`, `next`, `open-external`, `previous`,
+  `quote`, `redo`, `send`, `signout` and `undo`, the roles `design/icons.json` marks
+  `"mirrors": true`. Every other role is drawn as it is. The Icon writes `data-mirrors` on its
+  `<svg>` and the icon recipe draws it at `scale: -1 1`, so a brand's drawing of one of these roles
+  is mirrored too. A breadcrumb separator, a pagination arrow, a submenu's chevron, a carousel's
+  arrows and a Button's `back` icon now point the way the line reads. The engine exports
+  `iconMirrors(name)` and `MIRRORED_ICON_ROLES`, the registry publishes `icons.mirrored`, and the
+  system card states the rule. Calendar, DateRangePicker, EventCalendar, Lightbox, TransferList,
+  Tree and JsonTree no longer mirror their arrows in their own recipes; Tree's and JsonTree's open
+  chevron turns on its `<svg>`, so the turn composes with the mirror.
+
 ## 1.0.24
 
 ## 1.0.23

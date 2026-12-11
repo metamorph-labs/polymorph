@@ -1,5 +1,131 @@
 # @polymorph/mcp
 
+## 1.0.25
+
+### Patch Changes
+
+- 62186f8: The system card gives a short union's values beside its prop (`size=sm|md|lg`, `level=2|3|4`,
+  `gap=0–10`), where it gave the prop's name alone, and its opening names
+  `polymorph component <Name>` (MCP `get_component`) for the types. It no longer lists each
+  member's `agent:` segment: one sentence says the `agent` field of `polymorph component <Name>
+--json` holds a member's contract, and the agent-bridge skill lists every member's segment in
+  `references/members.md`. The card names no command or file of polymorph's own repository: when no
+  member fits, it sends an app to the exception ladder, an issue for a new member and
+  `polymorph add` for a copy of a member's source, where it named `pnpm new:member` and
+  `CONTRIBUTING.md`. It states the `'use client'` rule as one that binds a member's source and a
+  vendored copy. The React card is about 44,600 characters, about 11 thousand tokens, which the
+  description of `get_system_card` now says.
+- c422f14: The tools say when the project holds another release of polymorph than they are. Every verb but
+  `init`, `update`, `diff` and `mcp` prints one line on stderr naming both releases, where the
+  project's was read (its vendoring manifest, `node_modules`, or a range in `package.json` that does
+  not admit the tools' release), the command that moves the project, and the one that runs the tools
+  at the project's release. The answer on stdout does not change, nothing is refused, and a
+  directory with no polymorph in it gets no line. The MCP server started with `--project` adds the
+  same line to its instructions. `@polymorph/cli` exports `projectRelease`, `releaseNote`,
+  `releaseInstruction` and `newerRelease`.
+- fc4004c: `polymorph add`, `update`, `init` and `agents`, and an elements install's copy, check where
+  each path they write or delete resolves on disk before they write anything, as the MCP server's
+  write tools already did, with the same function. A vendored directory that is a link to a
+  directory outside the project, such as `src/polymorph`, is refused, and the refusal names the
+  path: `"src/polymorph/controls/Button.tsx" resolves outside it`. Nothing is written or deleted
+  there, or anywhere in the project, before the refusal. A file the project owns that is such a
+  link, `package.json` or a lint config, is left as it is, and the output says so. A path given
+  after `--out` (`theme emit`, `theme schema`, `icons`, `render`) is still written where it names,
+  and `theme emit` and `theme schema` now create its directories, as the other two did.
+- 76d7e00: `get_component` answers with the member as one framework reads it, and its default answer is about
+  half the size it was. `framework` names the framework; omitted, it is the project's (the one its
+  install manifest records, or whose vocabulary its `package.json` depends on), and React's in a
+  server with no project. The answer holds that framework's entry in `frameworks` and its members and
+  packages in `dependencies`, and leaves out what only this repository has: `files`, `spec`, the other
+  frameworks' entries with their sources and file closures, and the recipe's `tokens`,
+  `requiredSelectors` and `specOrder`. `full: true` answers with the registry's whole entry, as the
+  tool did before. `names` reads several members in one answer, `{ components, types, unknown? }`,
+  with each data type once; `name` works as before, and no field is renamed. `source: true` returns
+  the framework's own files. `polymorph component` takes several names, passes `--framework` to the
+  tool, and takes `--full`.
+- 76d7e00: The MCP server costs a client less before its first call and answers in less text. Its
+  instructions and tool list are about a third shorter: how each framework reads a prop, and how a
+  tool that reads code tells its framework, are said once in the instructions instead of in each
+  tool's description. Every answer is JSON with no indentation. The server answers `initialize` and
+  `tools/list` without loading the red rules, TypeScript, Prettier, Playwright or a member's source,
+  whether it is started read-only or for a project: each tool loads its modules the first time it is
+  called, and the registry's install module loads TypeScript on its first parse. Once the package is
+  on disk, the server answers `initialize` in about a tenth of a second, where it took about a third
+  of a second. `@polymorph/mcp/stdio` and `@polymorph/mcp/oneshot` start the server and the one-shot
+  caller without loading the tools. The plugin starts the server from the package's `polymorph-mcp`
+  bin (`npx -y --package @metamorph-labs/polymorph@<version> polymorph-mcp --read-only`), which loads
+  less than `polymorph mcp`, from the same copy of the package.
+- 76d7e00: `validate`, `fix` and `fix_file` describe each rung of the exception ladder once per answer. A
+  violation's `climb` lists its rungs as `{ rung, name }`, and the answer's new `ladder` holds each
+  rung its reports name, `{ rung, name, summary, declaredAs }`, in the ladder's order. A reader of
+  `climb[].rung` and `climb[].name` reads the answer as before; one that read `summary` or
+  `declaredAs` from a violation's `climb` reads it from `ladder`. `@polymorph/mcp` exports `NamedRung`
+  beside `Rung`.
+- 76d7e00: `search_components` and `polymorph search` find a member by what other systems call it, from the
+  alias table `design/aliases.json`, which now gives every member a few other names: `wizard` finds
+  `Stepper`, `profile picture` finds `Avatar`, `key value` finds `DescriptionList`, `sidebar
+navigation` finds `AppShell` and `SectionNav`, and `popup` finds `Dialog` and `Popover` before a
+  date field. A word in a purpose counts where it starts a word, above a match inside one. Such a hit
+  says what it matched (`` alias `wizard` ``). A query that matches nothing is answered with up to
+  three members whose names are nearest it, each marked `nearest name`, and `polymorph search` says
+  that nothing matched above them.
+- 364e9a2: A screen spec that writes an address whose scheme runs code or shows content the application did
+  not write is refused when it is checked: `validate`, `emit` and `render` no longer accept
+  `"href": "javascript:…"`, `data:`, `blob:`, `vbscript:` or any other scheme than `http:`,
+  `https:`, `mailto:` and `tel:` in a link's target, a picture's or a recording's `src`, a poster or
+  an avatar, nor an address that holds a control character. The fault names the prop and the lawful
+  forms. Paths and bare names are left to the application, as before; the check of a screen drawn
+  at run time (`@polymorph/screen`) keeps its stricter rule.
+- 7d48e9f: A spec `validate` accepts is one `emit_screen` writes. `validate` with `spec` and `render_screen`
+  now emit the screen for the framework, or for its native platform, and read it with the red rules,
+  so a rule that reads the file as a whole, such as one opener on a page, refuses the spec there and
+  not only at `emit`. Each report is given at the element of the spec it is about, or at its prop,
+  and `emit_screen` returns the same placed `faults` when it refuses. `pnpm emit` prints the spec path
+  beside the emitted file's line. `@polymorph/spec` exports the check as `checkSpec`.
+- 7d48e9f: `validate`, `fix` and `fix_file` check code against the registry beside the red rules. A member the
+  vocabulary does not have, a prop a member does not take, a literal value its type does not hold, a
+  variant × tone cell the grid lacks and a required prop left out come back as violations of
+  `registry/member`, `registry/prop`, `registry/value` and `registry/required`, each with its law,
+  its rungs and the nearest lawful answer in the message and in `alternatives`
+  (`` `Stack` has no prop `padding` — did you mean `p`? ``). They make `ok` false, and `fix` leaves
+  them for the author. React and Solid TSX, Vue and Svelte components and Angular templates are read.
+  A component the application owns or imports from another library, a spread, `aria-*`, `data-*`,
+  `patch`, a computed value and an icon name a brand's declaration could add are left alone.
+  `@polymorph/spec` exports the check as `checkCode`, and `@polymorph/rules/verify` exports
+  `readElements`, which reads the members a file writes in any of those frameworks.
+- Updated dependencies [f902a71]
+- Updated dependencies [62186f8]
+- Updated dependencies [041a332]
+- Updated dependencies [041a332]
+- Updated dependencies [041a332]
+- Updated dependencies [b7f519d]
+- Updated dependencies [c422f14]
+- Updated dependencies [fc4004c]
+- Updated dependencies [0b51c63]
+- Updated dependencies [a14f47f]
+- Updated dependencies [7b2edff]
+- Updated dependencies [3832ed8]
+- Updated dependencies [3302ae7]
+- Updated dependencies [76d7e00]
+- Updated dependencies [76d7e00]
+- Updated dependencies [0d7f4a2]
+- Updated dependencies [2a81c1a]
+- Updated dependencies [2703777]
+- Updated dependencies [ea9e1de]
+- Updated dependencies [2e1f556]
+- Updated dependencies [4b27431]
+- Updated dependencies [76d7e00]
+- Updated dependencies [ea9e1de]
+- Updated dependencies [364e9a2]
+- Updated dependencies [7d48e9f]
+- Updated dependencies [7d48e9f]
+- Updated dependencies [7d48e9f]
+  - @polymorph/registry@1.0.25
+  - @polymorph/cli@1.0.25
+  - @polymorph/theme@1.0.25
+  - @polymorph/rules@1.0.25
+  - @polymorph/spec@1.0.25
+
 ## 1.0.24
 
 ### Patch Changes

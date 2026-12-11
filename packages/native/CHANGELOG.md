@@ -1,5 +1,108 @@
 # @polymorph/native
 
+## 1.0.25
+
+### Patch Changes
+
+- 2c4d9c4: Android: `PMAudioPlayer` reads `position`, in seconds: a change to a second other than the one the player shows seeks the app's engine there, fraction and all, held within the recording, once the engine has reported the file's length. The move is reported through `onPositionChange` and neither plays nor pauses.
+- c058e25: Android: a `PMBoard` card dropped where it does not stay, such as a move a controlled board's application refuses, springs from the finger back to its place. Before, it stayed at the finger for about a second and then jumped.
+- 2c4d9c4: Android: `PMGrid` reads `minColumns`, a floor under its column ladder: below `44rem` the Grid draws at least that many columns, never more than `columns`, at every font scale. Without it the Grid draws as before.
+- 2c4d9c4: Android: `PMHero` draws `media` under its actions, `space.s7` below them, and, in a Hero that opens at the start and is offered at least `48rem`, beside its text on equal halves. TalkBack reads the picture after the actions. A Hero without `media` draws as before.
+- a184591: Android: `PMListItem` draws `leadingActions` and `trailingActions`. A swipe toward the row's end shows a tray of the first three enabled leading actions at its start, and a swipe toward its start the trailing ones at its end, mirrored right to left; a press on a tray's button runs its action and closes the row, and no swipe of any length runs one. A swipe toward an edge with no enabled action is not the row's, so a pager or a row that scrolls sideways still moves under it. A press elsewhere in the List, or a scroll that moves the row, closes it. TalkBack offers every enabled action as one of the row's custom actions. A long press, a secondary click and the keyboard's context menu key open a menu that lists every action, a disabled one disabled, and TalkBack names the long press with `actionsLabel`, "More actions for" the title by default. A row that is only read and has actions takes keyboard focus. A `PMListItem` without actions draws as before. Android draws no `more` control.
+- 2c4d9c4: Android: `PMNumberInput` reads `locale`, a BCP 47 tag. The field writes its number with the platform's number format for the tag, as the charts do, and reads typed text with the tag's decimal mark, grouping mark and minus sign, so `de-DE` writes 184000 dollars as "184.000 $" and reads that text back as 184000. Without `locale` the field writes and reads as before.
+- 2c4d9c4: Android: `PMPricingTable` marks the plan with `current`: its Badge says `currentLabel`, "Current plan" by default, in the success tone in place of its own badge, and its action is a disabled Button with the same words in the plan's look. The other plans keep their actions.
+- 2c4d9c4: Android: `PMSearchInput` reads `autoFocus`: the field takes focus when it is first composed, as `PMInput`'s does.
+- f902a71: A new member, `Board`, in the controls tier: named columns of cards a person moves within a
+  column and between columns, such as the stages of a kanban board or a list and another list.
+  A card moves by a drag of its handle, by the keys on its handle (Space or Enter lifts, the
+  arrows move it in its column and to the columns beside it, Space or Enter drops, Escape puts it
+  back) or by a press on its handle and then on the four Buttons the held card draws. Each way ends
+  in one `onChange(value, move)` on the drop, with every column's card ids and the card's column
+  and index before and after. A column can be closed to every card, and a card can be fixed.
+
+  A card opens as a List item does: with an `href` its title is a link, and with an `onSelect`
+  alone a button, whose target covers the card but its handle and its trailing part. A drag starts
+  only on the handle, and a press on the title that moves does not open the card. The board's
+  `onNavigate` takes the cards' links, as Breadcrumbs' does. A card's `trailing` part can be an
+  `Inline` of a few members, such as its Badges and a Menu of its commands.
+
+  The columns share the board's width equally, each at least 224 pixels wide at the standard
+  density, so four fit beside each other in an AppShell at 1280 pixels; below that the board
+  scrolls sideways. `orientation="vertical"` stacks the columns, and a board narrower than `36rem`
+  stacks them whatever its orientation. An agent reads the columns and their cards, moves a card
+  to another card's place or to a column's end, and opens a card.
+
+  It renders in React, Vue, Svelte, Solid, Angular and as `<poly-board>`. Angular's `change`
+  output carries the value alone, as every Angular output carries a callback's first argument.
+
+  The engine exports `attachBoard`, `moveBoardCard`, `chooseBoardCard`, `boardPlacement` and
+  `BOARD_REST`, with the
+  types `BoardStep`, `BoardMove`, `BoardPhase` and `BoardValue`, which each foundation re-exports.
+  SortableList's convention now shares its drag measures with Board's, and behaves as before.
+
+  The native contracts declare `PMBoardProps`, in Swift with `PMBoardRendering` and in Kotlin.
+  On iOS, `PMBoard` draws each column as a `List` in edit mode, where a card reorders by the
+  system's reorder control and moves to another column by the system's drag, and its context menu
+  and VoiceOver offer Move up, Move down and Move to each column. The drag needs no type declared in
+  the app's `Info.plist`, no other app reads it, and a board takes only its own cards. `messages.moveTo`
+  words the move to a named column on both phones; the web draws no such move.
+
+  Compose draws Board on Android, as stacked sections of one list on a phone and as columns side by side from `PMGeometry.expandedWidth` (840dp), with a drag on a card's handle and a menu of moves that a tap on the handle or a long press on the card opens and TalkBack offers as the card's actions.
+
+- 3054884: iOS: VoiceOver offers a `PMBoard` card's moves and a `PMSortableList` row's moves in the order their context menus list them: Move up, Move down, then Move to each column in the board's order. UIKit lists a SwiftUI view's accessibility actions last first, so VoiceOver used to offer the last move first.
+- ff455ea: iOS: `PMAudioPlayer` reads `position`, a second the app asks the recording to move to, as a transcript's line does. The first value moves the recording once its file is read, and a change moves it again, held between the start and the end; the second the clock already shows is no change. A move never starts or pauses playback, and `onPositionChange` reports where it landed.
+- 76a3310: iOS: a `PMBoard` given less height than its columns scrolls up and down inside that box, as a `List` does, so its first column's header stays at the top of the box. Before, the board was drawn over the box's top and bottom edges, and its first header could not be reached. In a page's scroll view the board is still as tall as its columns.
+- b290b8a: iOS: a `PMBoard` column no longer keeps its receiving outline after a card from another board is dropped on its cards and refused.
+- f57dac2: iOS: `PMGrid` reads `minColumns`, a floor under its column ladder: a phone's Grid draws at least that many columns, and the middle band the larger of half the ceiling and the floor. A floor above `columns` is `columns`. Without it the Grid draws as before.
+- 1188be5: iOS: `PMHero` draws `media`, an Image or a VideoPlayer. The picture is under the actions on a phone and in a centred Hero, and beside the text, in equal halves, in a Hero that opens at the start and is offered at least 48rem. VoiceOver reaches it after the actions. A Hero without `media` draws as before.
+- 137bbcd: iOS: a `PMImage` with a box (`aspectRatio`, or `width` and `height`) publishes its box as its accessibility frame. A picture that covers its box used to publish the uncut picture's frame, which reached past the box, and past the screen when the box was as wide as the screen, so VoiceOver drew its focus there.
+- 845ad1a: iOS: `PMList.Item` draws `leadingActions` and `trailingActions` as the platform's swipe actions. A swipe toward the row's end shows the first three enabled leading actions, and a swipe toward its start the trailing ones; no full swipe runs an action. A long press opens a context menu that lists every action, a disabled one disabled, and VoiceOver offers the swipe actions as the row's actions. A swiped action is filled with `danger.solid` when its tone is `danger`, otherwise with `bg.inverse` in light mode and `neutral.subtle` in dark mode. In the context menu a `danger` action takes the destructive role. The swipe gives it no role, because a destructive role in a swipe takes the row off the screen while the data still holds it. A `PMList` with an action draws its rows in a SwiftUI `List` that does not scroll and takes the room its rows take, so it stays in the screen's own scroll. From iOS 18 each item is drawn once; on iOS 17 each is also laid out, hidden, in the column that gives the `List` its size. A `PMList` without actions draws as before. iOS draws no `more` control and does not read `actionsLabel`.
+- 6d06cf0: iOS: `PMNumberInput` reads `locale`, a BCP 47 tag. With it the field writes and reads its number in that locale in place of the environment's, so a figure keeps one form whatever the device is set to. Without it the field follows the environment's locale as before.
+- ba4a0c7: iOS: the rows a member draws in a SwiftUI `List` keep their own insets, separators and backgrounds. This covers a `PMList` with actions, a scrolling `PMListbox` and `PMSortableList`, and a scrolling `PMBoard`'s columns. Each row reported its height with a modifier that hid those settings from UIKit's list, which then drew its own insets and separators. The rows were drawn taller than they reported, and the `List`, as tall as the reports, cut off its last rows. A row now reports its height from a clear background, which keeps the settings.
+- 1188be5: iOS: `PMPricingTable` reads a plan's `current` and the table's `currentLabel`. The current plan's badge says `currentLabel`, "Current plan" by default, in the success tone in place of its own badge, and its action is a disabled Button with the same words in the plan's own look, whatever `action` holds. `PMStrings.currentPlan` is the default's catalog entry.
+- 6d06cf0: iOS: `PMSearchInput` reads `autoFocus`. With it the field takes focus as it appears, as `PMInput`'s does; without it nothing changes.
+- 2694e60: `List.Item` takes a row's actions: `leadingActions` and `trailingActions`, each a list of
+  `ListItemAction` (`{ id, label, icon?, tone?, disabled?, onSelect }`), and `actionsLabel`, the
+  name of the control that lists them (`More actions for <title>` by default). A row with an action
+  draws a "More actions" menu in its end box, after `trailing`, that lists every action, leading
+  first. On a touch screen a sideways swipe on the row shows the first three enabled actions of the
+  edge it uncovers, and a press on one runs it. A full swipe runs nothing. A row without actions
+  renders as it did. The engine exports the swipe as `attachSwipeActions`, with `swipeTrayActions`,
+  `listActions` and `runListAction`. An agent reads every row's actions in the List's `actions`
+  state and runs one with `run`; a `danger` action asks a person first. On a page with no build,
+  `<poly-list-item>`'s actions without an `onSelect` dispatch `poly-leading-actions-select` and
+  `poly-trailing-actions-select`, because the row's own `onSelect` is `poly-select`. On iOS the
+  actions are the platform's swipe actions with a context menu and VoiceOver's actions, and on
+  Android a swipe shows them, with a long-press menu and TalkBack's actions; neither runs an action
+  on a full swipe.
+- 0b51c63: SwiftUI's and Compose's Markdown take `images` (`PMMarkdownImages`: `.allowed`, the default,
+  `.refused`, or `.hosts([...])`), and a picture it does not draw is its alt text and is never
+  requested. Markdown's links and pictures, a cited source's link and a stored document's links
+  follow the engine's rule for an address from content on both platforms: Markdown allows `tel:` and
+  refuses a bare name and `//host`, a link target that holds a control character is refused, and a
+  Citation or SourceList source with a refused address opens nothing. SourceList shows the link's
+  own host where a source's `domain` disagrees with it.
+- 09fb814: `PMIconView` on iOS and Android mirrors the same roles as the web's Icon in a right-to-left
+  layout, by `PMIconRole.mirrors`, which `pnpm native:contracts` generates from
+  `design/icons.json`. On iOS every role in the list now mirrors, where before only a symbol the
+  system turns by itself did (`arrow.uturn.backward`), so `chevron.left`, `chevron.right`,
+  `arrow.left` and `arrow.right` pointed the same way in both directions. The symbol is drawn left
+  to right first, so none is turned twice. Tree and Lightbox no longer flip their arrows themselves,
+  and JsonTree's closed chevron now points to the end of a right-to-left line. On Android a Material glyph Compose mirrors by itself is turned back where
+  its role does not mirror (`comment`, `diff`, `help`, `ledger`, `sort`, `volume`, `muted`), and
+  `quote` is now mirrored. `PMIconRole` on Android gains a `mirrors` constructor value.
+- Updated dependencies [f902a71]
+- Updated dependencies [62186f8]
+- Updated dependencies [0b51c63]
+- Updated dependencies [a14f47f]
+- Updated dependencies [7b2edff]
+- Updated dependencies [76d7e00]
+- Updated dependencies [2a81c1a]
+- Updated dependencies [ea9e1de]
+- Updated dependencies [2e1f556]
+  - @polymorph/registry@1.0.25
+  - @polymorph/theme@1.0.25
+
 ## 1.0.24
 
 ### Patch Changes

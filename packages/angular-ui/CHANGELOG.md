@@ -1,5 +1,202 @@
 # @polymorph/angular-ui
 
+## 1.0.25
+
+### Patch Changes
+
+- 8ec7a29: The Angular foundation no longer depends on `@zag-js/dom-query` or `tslib`, and the Angular
+  vocabulary no longer depends on `tslib`: neither package's build imports them. An Angular app
+  keeps its own `tslib`, which Angular's build needs.
+- a6bf38a: `AudioPlayer` takes `position`, in seconds, to move the recording from the application: a
+  press on a transcript's line or a chapter. A change to a second other than the one the player
+  shows moves the recording, as the scrubber does; passing back the second `onPositionChange`
+  reported changes nothing. The value is held within the recording, and a move asked for before the
+  file's metadata has loaded is made once it has, unless `src` changes first. A move neither
+  starts nor pauses playback, and `onPositionChange` reports it. A change while a person drags the
+  scrubber moves nothing, and the drag drops a move the file has not yet taken.
+- f902a71: A new member, `Board`, in the controls tier: named columns of cards a person moves within a
+  column and between columns, such as the stages of a kanban board or a list and another list.
+  A card moves by a drag of its handle, by the keys on its handle (Space or Enter lifts, the
+  arrows move it in its column and to the columns beside it, Space or Enter drops, Escape puts it
+  back) or by a press on its handle and then on the four Buttons the held card draws. Each way ends
+  in one `onChange(value, move)` on the drop, with every column's card ids and the card's column
+  and index before and after. A column can be closed to every card, and a card can be fixed.
+
+  A card opens as a List item does: with an `href` its title is a link, and with an `onSelect`
+  alone a button, whose target covers the card but its handle and its trailing part. A drag starts
+  only on the handle, and a press on the title that moves does not open the card. The board's
+  `onNavigate` takes the cards' links, as Breadcrumbs' does. A card's `trailing` part can be an
+  `Inline` of a few members, such as its Badges and a Menu of its commands.
+
+  The columns share the board's width equally, each at least 224 pixels wide at the standard
+  density, so four fit beside each other in an AppShell at 1280 pixels; below that the board
+  scrolls sideways. `orientation="vertical"` stacks the columns, and a board narrower than `36rem`
+  stacks them whatever its orientation. An agent reads the columns and their cards, moves a card
+  to another card's place or to a column's end, and opens a card.
+
+  It renders in React, Vue, Svelte, Solid, Angular and as `<poly-board>`. Angular's `change`
+  output carries the value alone, as every Angular output carries a callback's first argument.
+
+  The engine exports `attachBoard`, `moveBoardCard`, `chooseBoardCard`, `boardPlacement` and
+  `BOARD_REST`, with the
+  types `BoardStep`, `BoardMove`, `BoardPhase` and `BoardValue`, which each foundation re-exports.
+  SortableList's convention now shares its drag measures with Board's, and behaves as before.
+
+  The native contracts declare `PMBoardProps`, in Swift with `PMBoardRendering` and in Kotlin.
+  On iOS, `PMBoard` draws each column as a `List` in edit mode, where a card reorders by the
+  system's reorder control and moves to another column by the system's drag, and its context menu
+  and VoiceOver offer Move up, Move down and Move to each column. The drag needs no type declared in
+  the app's `Info.plist`, no other app reads it, and a board takes only its own cards. `messages.moveTo`
+  words the move to a named column on both phones; the web draws no such move.
+
+  Compose draws Board on Android, as stacked sections of one list on a phone and as columns side by side from `PMGeometry.expandedWidth` (840dp), with a drag on a card's handle and a menu of moves that a tap on the handle or a long press on the card opens and TalkBack offers as the card's actions.
+
+- 0b51c63: Citation and SourceList pass a source's `href` through `contentAddress`. A source whose address
+  content may not hold (`javascript:`, `data:`, `//host`) draws as a source with no address: the
+  mark and the title are text, nothing opens, and `onNavigate` is never called. SourceList shows a
+  source's `domain` only where it is the link's host or a parent of it, ignoring a leading `www.`;
+  where they disagree it shows the link's own host, so a row cannot name one site and open another.
+  The engine exports the comparison as `sourceDomain(href, domain)`.
+- c5145ef: CopyButton and CodeBlock's copy control no longer throw on a page that has no clipboard. A page
+  that is not a secure context, such as an app opened on a phone over plain `http://` on the local
+  network, has no `navigator.clipboard`; there, and when the browser refuses or throws on the
+  write, the press changes nothing, confirms nothing, leaves no unhandled rejection and writes one
+  development warning that names the member and the reason. The Vue, Svelte, Solid, Angular and
+  element members threw a `TypeError` there before, and CodeBlock's gave no warning for a refusal.
+
+  The engine exports `copyText(text, member)`, which resolves `true` once the clipboard has the
+  text and `false` otherwise, and never rejects.
+
+- a8950ae: `SortableList` and `Board` take Escape during a pointer drag wherever focus is, as in Safari,
+  where a mouse press does not focus the handle, and the pointer's next move no longer lifts the
+  item again. A row or card held by a press is put back by Escape when focus is on nothing, and
+  the list takes Escape before the page's own listeners, so a dialog around it stays open. A
+  finger's or a pen's press becomes a drag after eight pixels, not four, so a tap that drifts is
+  still a press, and a tap on a Board card's title that drifts still opens it. An agent's move
+  while a person holds an item puts that item back and says so. A Board side by side draws a
+  dragged card inside its box, which scrolls sideways and so cuts off what passes its edges.
+- 82fc85c: `Grid` takes `minColumns`, `1 | 2 | 3 | 4`, a floor under the columns the container chooses: a
+  grid of thumbnails stays two or three across on a phone, and its cells grow narrower to fit. It is
+  never more than `columns`, and a floor of one, the default, is the ladder alone. A grid with a floor
+  keeps every cell in its track, so a last cell alone on its row no longer takes the whole row. The
+  grid carries `data-min-columns` when the floor is two or more.
+- 5519ee3: `Hero` takes `media`, one governed member, an Image or a VideoPlayer, drawn with the text. In a
+  Hero that opens at the start and is at least `48rem` wide, the media sits beside the text on the end
+  side, the two on equal halves; in a narrower Hero, and in a centred Hero at every width, it sits
+  under the actions. The Hero answers its own width, not the viewport's. A Hero without `media`
+  renders as before. The Hero carries `data-media` when it has media.
+- c5145ef: Every member that routes its clicks through `onNavigate` (Link, `AppShell.NavItem`, Breadcrumbs,
+  SectionNav, a linked Card, Citation and the others) asks one test in every web renderer: a click
+  with the primary button and no modifier key, on a link that opens in this tab (no `target`, or
+  `_self`), that no other handler has taken. A click on a link with another `target`, such as
+  `_blank`, stays the browser's in the Vue, Svelte, Solid, Angular and element members too, as it
+  already did in React's. The engine exports the test as `clickNavigatesHere(event)`.
+- 2694e60: `List.Item` takes a row's actions: `leadingActions` and `trailingActions`, each a list of
+  `ListItemAction` (`{ id, label, icon?, tone?, disabled?, onSelect }`), and `actionsLabel`, the
+  name of the control that lists them (`More actions for <title>` by default). A row with an action
+  draws a "More actions" menu in its end box, after `trailing`, that lists every action, leading
+  first. On a touch screen a sideways swipe on the row shows the first three enabled actions of the
+  edge it uncovers, and a press on one runs it. A full swipe runs nothing. A row without actions
+  renders as it did. The engine exports the swipe as `attachSwipeActions`, with `swipeTrayActions`,
+  `listActions` and `runListAction`. An agent reads every row's actions in the List's `actions`
+  state and runs one with `run`; a `danger` action asks a person first. On a page with no build,
+  `<poly-list-item>`'s actions without an `onSelect` dispatch `poly-leading-actions-select` and
+  `poly-trailing-actions-select`, because the row's own `onSelect` is `poly-select`. On iOS the
+  actions are the platform's swipe actions with a context menu and VoiceOver's actions, and on
+  Android a swipe shows them, with a long-press menu and TalkBack's actions; neither runs an action
+  on a full swipe.
+- 0b51c63: Markdown takes an optional `images` prop that decides which pictures in the text are drawn:
+  `'allowed'` (every picture, the default and the behaviour until now), `'refused'` (none), or a
+  list of hosts such as `['images.example.org']`, compared exactly with each `http` or `https`
+  picture's host. A picture it does not draw is its alt text and no `img`, so the browser never
+  requests it. Every picture it draws carries `referrerpolicy="no-referrer"`. A model's reply is
+  shaped by what it read, so text a third party wrote can make it name a picture whose address
+  carries what the reader said: a chat product sets `images="refused"` or names its own hosts. The
+  engine exports `markdownImageShown(src, images)` and the `MarkdownImages` type.
+- 0b51c63: A streaming Markdown reply parses only its open tail. `parseMarkdown(text, { reuse: true })` keeps
+  the closed blocks of an earlier parse whose text the new text extends and parses from the last
+  block boundary on, and returns the same block objects for the blocks it kept, so a renderer draws
+  only the blocks that changed. The result equals a whole parse of the same text. Markdown on every
+  web renderer parses this way.
+- 62b6fbc: `NumberInput` takes `locale`, a BCP 47 tag (`de-DE`), the same prop the charts and DatePicker
+  take. The field writes its number in that locale, its grouping, decimal mark and digits, and reads
+  what a person types or pastes the same way, so `de-DE` shows `184.000 $` and reads `1.234,50` as
+  1234.5. Without it the field keeps the locale it uses today. On React the stepper Buttons' default
+  names follow the locale too; `messages` still overrides them.
+- 0d7f4a2: Each package's page on npmjs.com now opens with the name it is published under, the
+  `npm install` line with the `@polymorph/` alias the docs' imports use, a short example, the
+  framework version it needs, and links to https://polymorph.dev and `docs/consuming.md`. What is
+  about building and testing the package in the repository follows, under a heading that says so.
+  Every package names https://polymorph.dev as its homepage. `@polymorph/react-ui`'s description
+  says it ships compiled JavaScript, and `@polymorph/elements-ui`'s README says jsDelivr and unpkg
+  serve its no-build files at each release. Nothing in the packages' code changed.
+- 8c20f50: `PricingTable` marks the plan the customer is on. A plan with `current: true` shows a
+  `Current plan` Badge in place of its `badge`, and its action is a disabled Button with the same
+  words, whatever `action` holds, so the plan is never offered for purchase again. The words come
+  from the new `currentLabel` prop. A current plan that is also `featured` keeps its edge and draws
+  the current-plan Badge in place of the featured one, with no solid primary action. The plan's
+  item carries `data-current`. The agent bridge lists the current plan as a disabled choice, reads
+  its id as `current`, and refuses `choose` on it.
+- 3c83bb4: The arrow keys follow the `dir` around a member in every web framework. In a right-to-left
+  SegmentedControl, ModeSwitch, Radio group or ChoiceCard group, ArrowLeft moves to the next option
+  and ArrowRight to the previous one (`roveRadio` reads the group's direction). In React, Calendar,
+  DateRangePicker's month grid, the date and time segments of DatePicker, DateRangePicker and
+  TimeInput, and ColorInput's plane and rails follow the `dir` around them where it differs from
+  the direction of their locale, which React Aria went by alone. ColorInput's picker hands React
+  Aria the same language in a script read the member's way, so a number in its value text may lose
+  its region's grouping there. Safari reads that locale's direction from its language alone, so
+  there the picker takes the page's `lang` if it is read the member's way, and otherwise Arabic or
+  English, and React Aria's own words in the picker are in that language; the picker's `messages`
+  keep a host's words. The conformance law runs every key statement of every contract a
+  second time in a document that says `dir="rtl"`, with ArrowLeft and ArrowRight swapped.
+- d9d3cae: `SearchInput` takes `autoFocus`, Input's prop with Input's meaning: the field takes focus as it
+  mounts, for a surface the person has just opened, such as a search page that stands in for a
+  command palette. It is never for a field on a page that has just loaded. Without it nothing
+  changes. The element takes it as the `auto-focus` attribute or the `autoFocus` property.
+- c5145ef: A field that holds a secret no longer has its value in an attribute of the page's HTML, where
+  session-replay tools, error reports and saved copies of the page would keep it. A secret field
+  is a password field, or a field whose `autoComplete` names a password, a one-time code or a card
+  number (`current-password`, `new-password`, `one-time-code`, `cc-number`, `cc-csc`). OTPInput's
+  code and an `Input type="password"` (or with such an `autoComplete`) are written through the
+  input's `value` property, drawn, controlled, typed or reset, in every web renderer, as
+  PasswordInput's password already was. A form's reset no longer writes a secret field's value as
+  its default. Nothing changes in how the fields read, post or reset.
+
+  Two things a consumer may see. A server render draws a secret field empty, and the value appears
+  when the page hydrates. Input decides whether its field holds a secret at its first draw, so a
+  field that becomes a password field later keeps React's behaviour; PasswordInput's reveal keeps
+  its password out of the markup.
+
+  The engine exports the rule as `secretField(type, autocomplete)`, `holdsSecret(element)`,
+  `writeSecret(element, text)` and `SECRET_AUTOCOMPLETE`.
+
+- Updated dependencies [bfca0ca]
+- Updated dependencies [8ec7a29]
+- Updated dependencies [f902a71]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0b51c63]
+- Updated dependencies [a14f47f]
+- Updated dependencies [c5145ef]
+- Updated dependencies [a8950ae]
+- Updated dependencies [66f18ac]
+- Updated dependencies [7b2edff]
+- Updated dependencies [77ef67c]
+- Updated dependencies [c5145ef]
+- Updated dependencies [2694e60]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0d7f4a2]
+- Updated dependencies [ef51ccb]
+- Updated dependencies [2a81c1a]
+- Updated dependencies [3c83bb4]
+- Updated dependencies [2e1f556]
+- Updated dependencies [c5145ef]
+- Updated dependencies [dcbb3ae]
+- Updated dependencies [c5145ef]
+- Updated dependencies [4e00601]
+  - @polymorph/engine@1.0.25
+  - @polymorph/angular@1.0.25
+
 ## 1.0.24
 
 ### Patch Changes

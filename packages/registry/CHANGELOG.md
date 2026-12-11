@@ -1,5 +1,119 @@
 # @polymorph/registry
 
+## 1.0.25
+
+### Patch Changes
+
+- f902a71: A new member, `Board`, in the controls tier: named columns of cards a person moves within a
+  column and between columns, such as the stages of a kanban board or a list and another list.
+  A card moves by a drag of its handle, by the keys on its handle (Space or Enter lifts, the
+  arrows move it in its column and to the columns beside it, Space or Enter drops, Escape puts it
+  back) or by a press on its handle and then on the four Buttons the held card draws. Each way ends
+  in one `onChange(value, move)` on the drop, with every column's card ids and the card's column
+  and index before and after. A column can be closed to every card, and a card can be fixed.
+
+  A card opens as a List item does: with an `href` its title is a link, and with an `onSelect`
+  alone a button, whose target covers the card but its handle and its trailing part. A drag starts
+  only on the handle, and a press on the title that moves does not open the card. The board's
+  `onNavigate` takes the cards' links, as Breadcrumbs' does. A card's `trailing` part can be an
+  `Inline` of a few members, such as its Badges and a Menu of its commands.
+
+  The columns share the board's width equally, each at least 224 pixels wide at the standard
+  density, so four fit beside each other in an AppShell at 1280 pixels; below that the board
+  scrolls sideways. `orientation="vertical"` stacks the columns, and a board narrower than `36rem`
+  stacks them whatever its orientation. An agent reads the columns and their cards, moves a card
+  to another card's place or to a column's end, and opens a card.
+
+  It renders in React, Vue, Svelte, Solid, Angular and as `<poly-board>`. Angular's `change`
+  output carries the value alone, as every Angular output carries a callback's first argument.
+
+  The engine exports `attachBoard`, `moveBoardCard`, `chooseBoardCard`, `boardPlacement` and
+  `BOARD_REST`, with the
+  types `BoardStep`, `BoardMove`, `BoardPhase` and `BoardValue`, which each foundation re-exports.
+  SortableList's convention now shares its drag measures with Board's, and behaves as before.
+
+  The native contracts declare `PMBoardProps`, in Swift with `PMBoardRendering` and in Kotlin.
+  On iOS, `PMBoard` draws each column as a `List` in edit mode, where a card reorders by the
+  system's reorder control and moves to another column by the system's drag, and its context menu
+  and VoiceOver offer Move up, Move down and Move to each column. The drag needs no type declared in
+  the app's `Info.plist`, no other app reads it, and a board takes only its own cards. `messages.moveTo`
+  words the move to a named column on both phones; the web draws no such move.
+
+  Compose draws Board on Android, as stacked sections of one list on a phone and as columns side by side from `PMGeometry.expandedWidth` (840dp), with a drag on a card's handle and a menu of moves that a tap on the handle or a long press on the card opens and TalkBack offers as the card's actions.
+
+- 62186f8: The system card gives a short union's values beside its prop (`size=sm|md|lg`, `level=2|3|4`,
+  `gap=0–10`), where it gave the prop's name alone, and its opening names
+  `polymorph component <Name>` (MCP `get_component`) for the types. It no longer lists each
+  member's `agent:` segment: one sentence says the `agent` field of `polymorph component <Name>
+--json` holds a member's contract, and the agent-bridge skill lists every member's segment in
+  `references/members.md`. The card names no command or file of polymorph's own repository: when no
+  member fits, it sends an app to the exception ladder, an issue for a new member and
+  `polymorph add` for a copy of a member's source, where it named `pnpm new:member` and
+  `CONTRIBUTING.md`. It states the `'use client'` rule as one that binds a member's source and a
+  vendored copy. The React card is about 44,600 characters, about 11 thousand tokens, which the
+  description of `get_system_card` now says.
+- 0b51c63: One rule decides which addresses content may hold, and the engine exports it as
+  `contentAddress(raw)`, with `CONTENT_ADDRESS_SCHEMES`. An address is `http`, `https`, `mailto`
+  or `tel`, or a path inside the app (`/x`, `./x`, `../x`, `?x`, `#x`), read after the spaces at its
+  ends are stripped; anything else is refused. Markdown's links and pictures, a stored document's
+  links (`richTextHref`) and a run-time screen's addresses now follow it, so some inputs answer
+  differently:
+
+  - Markdown refuses a bare name (`page.html`) and `//host/x`, which a browser reads as another
+    host, and now allows `tel:`.
+  - A stored document's link that holds a control character anywhere (`java\tscript:`, a newline
+    at its end) is refused rather than cleaned.
+  - A run-time screen refuses an empty address, a bare name, `//host/x`, `/\host/x` and an address
+    that starts with a no-break space. The run-time card and the run-time skill say which paths
+    pass.
+
+- 76d7e00: The MCP server costs a client less before its first call and answers in less text. Its
+  instructions and tool list are about a third shorter: how each framework reads a prop, and how a
+  tool that reads code tells its framework, are said once in the instructions instead of in each
+  tool's description. Every answer is JSON with no indentation. The server answers `initialize` and
+  `tools/list` without loading the red rules, TypeScript, Prettier, Playwright or a member's source,
+  whether it is started read-only or for a project: each tool loads its modules the first time it is
+  called, and the registry's install module loads TypeScript on its first parse. Once the package is
+  on disk, the server answers `initialize` in about a tenth of a second, where it took about a third
+  of a second. `@polymorph/mcp/stdio` and `@polymorph/mcp/oneshot` start the server and the one-shot
+  caller without loading the tools. The plugin starts the server from the package's `polymorph-mcp`
+  bin (`npx -y --package @metamorph-labs/polymorph@<version> polymorph-mcp --read-only`), which loads
+  less than `polymorph mcp`, from the same copy of the package.
+- ea9e1de: `polymorph prerender <page.html...> [--out <dir> | --write] [--dry-run]` renders each `poly-*`
+  element of a page into the page, so it reads at its final layout before `polymorph.js` runs, and
+  `prerender(html, options)` from `@metamorph-labs/polymorph/prerender` does the same for a server
+  that writes each response; its `idPrefix` option starts the ids of a fragment the server places more
+  than once in a page. When the script arrives, each element renders from the children the page wrote
+  and replaces the server's markup in the same task, with no layout shift, keeping what a reader
+  typed, checked, chose and focused in it; a morph that brings the server's markup again has the
+  element render from what the page wrote. A prerendered page prerenders to itself. The verb reports
+  each element it leaves as written (a closed overlay at the page's top level, `<poly-screen>`) and
+  exits 1 only on a fault: a tag no element defines or an attribute its prop cannot read. `--dry-run`
+  reports and writes no page, and a flag the verb does not take, or two pages `--out` would write to
+  one file, is refused before anything is written. It warns when `<head>` links no `polymorph.css` or
+  no theme sheet, or runs no pre-paint script, and inlines no CSS.
+- 2e1f556: Icon mirrors a role that points along the line of reading where the nearest `dir` around it says
+  `rtl`: `artifact`, `back`, `forward`, `list-bulleted`, `next`, `open-external`, `previous`,
+  `quote`, `redo`, `send`, `signout` and `undo`, the roles `design/icons.json` marks
+  `"mirrors": true`. Every other role is drawn as it is. The Icon writes `data-mirrors` on its
+  `<svg>` and the icon recipe draws it at `scale: -1 1`, so a brand's drawing of one of these roles
+  is mirrored too. A breadcrumb separator, a pagination arrow, a submenu's chevron, a carousel's
+  arrows and a Button's `back` icon now point the way the line reads. The engine exports
+  `iconMirrors(name)` and `MIRRORED_ICON_ROLES`, the registry publishes `icons.mirrored`, and the
+  system card states the rule. Calendar, DateRangePicker, EventCalendar, Lightbox, TransferList,
+  Tree and JsonTree no longer mirror their arrows in their own recipes; Tree's and JsonTree's open
+  chevron turns on its `<svg>`, so the turn composes with the mirror.
+- Updated dependencies [a14f47f]
+- Updated dependencies [7b2edff]
+- Updated dependencies [3832ed8]
+- Updated dependencies [3302ae7]
+- Updated dependencies [0d7f4a2]
+- Updated dependencies [2a81c1a]
+- Updated dependencies [4b27431]
+- Updated dependencies [7d48e9f]
+  - @polymorph/theme@1.0.25
+  - @polymorph/rules@1.0.25
+
 ## 1.0.24
 
 ### Patch Changes

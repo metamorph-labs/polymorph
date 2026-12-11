@@ -1,5 +1,33 @@
 # @polymorph/theme
 
+## 1.0.25
+
+### Patch Changes
+
+- a14f47f: A page can run under a strict Content Security Policy, and `docs/content-security-policy.md` says
+  what each directive needs. `prepaintScriptHash(options)` returns the `'sha256-…'` source of the
+  script `prepaintScript(options)` builds, and `prepaintHash(options, root)` from
+  `@polymorph/engine/vite` that of the script the theme plugin inlines, for a host that sends one
+  policy for every request. `installThemeCSS` and `appendThemeCSS` take `{ nonce }` and write it on
+  the `<style>` they add; with none given, they take the nonce of `<meta property="csp-nonce">`,
+  which Vite writes when `html.cspNonce` is set. Nothing changes for a page without a policy.
+- 7b2edff: The theme's stylesheet writes a fallback face for each web font a pairing names: an `@font-face`
+  rule that draws Arial, Times New Roman or Courier New scaled to the web font's mean advance and set
+  to its ascent, descent and line gap. Each font stack names it right after its web font, so text
+  laid out before the web font arrives keeps its line breaks when it swaps in. A system document's
+  font slot takes optional `metrics` (`{ unitsPerEm, ascent, descent, lineGap, xWidthAvg }`, as
+  Capsize writes them) for a family the house catalogue does not measure; without them, the slot's
+  stack is as it was. The token document and the native sources do not change. A sheet compiled by
+  `polymorph add` or `polymorph init` gets the faces from `polymorph update`.
+- 2a81c1a: The pre-paint script applies the device's scheme, and the worn system's default mode, where the
+  browser blocks storage. It used to read storage and the device's scheme inside one `try`, so a
+  browser that throws on `localStorage` (all cookies blocked, some private modes, a sandboxed
+  frame) set no mode, and a reader with a dark device saw a light first paint. Each read of storage
+  now has its own `try` and reads as nothing stored. `PREPAINT_SCRIPT`, `prepaintScript` and the
+  elements' `prepaint.js` all change. An app that inlines a copy written by `polymorph add` or
+  `polymorph init` (`prepaint.ts`, or the script in `index.html`) gets the new one from
+  `polymorph update`.
+
 ## 1.0.24
 
 ### Patch Changes

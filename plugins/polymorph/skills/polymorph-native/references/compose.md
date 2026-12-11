@@ -18,8 +18,8 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.metamorph-labs.polymorph:tokens:v1.0.24")
-    implementation("com.github.metamorph-labs.polymorph:ui:v1.0.24")
+    implementation("com.github.metamorph-labs.polymorph:tokens:v1.0.25")
+    implementation("com.github.metamorph-labs.polymorph:ui:v1.0.25")
 }
 ```
 
@@ -64,7 +64,7 @@ A prop named `as` is written between backticks in Kotlin, because `as` is a keyw
 `PMControlSize` and `PMContent`, and the
 `PolymorphUI*.kt` files beside it the composition locals. An app on JitPack has the compiled
 modules only: an IDE opens a declaration, or the files are in the repository at the release tag,
-under `https://github.com/metamorph-labs/polymorph/tree/v1.0.24/platforms/android/ui/src`. With a checkout beside the app, print
+under `https://github.com/metamorph-labs/polymorph/tree/v1.0.25/platforms/android/ui/src`. With a checkout beside the app, print
 a declaration whole:
 
 ```sh

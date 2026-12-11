@@ -1,5 +1,287 @@
 # @polymorph/tools
 
+## 1.0.25
+
+### Patch Changes
+
+- 62186f8: The system card gives a short union's values beside its prop (`size=sm|md|lg`, `level=2|3|4`,
+  `gap=0–10`), where it gave the prop's name alone, and its opening names
+  `polymorph component <Name>` (MCP `get_component`) for the types. It no longer lists each
+  member's `agent:` segment: one sentence says the `agent` field of `polymorph component <Name>
+--json` holds a member's contract, and the agent-bridge skill lists every member's segment in
+  `references/members.md`. The card names no command or file of polymorph's own repository: when no
+  member fits, it sends an app to the exception ladder, an issue for a new member and
+  `polymorph add` for a copy of a member's source, where it named `pnpm new:member` and
+  `CONTRIBUTING.md`. It states the `'use client'` rule as one that binds a member's source and a
+  vendored copy. The React card is about 44,600 characters, about 11 thousand tokens, which the
+  description of `get_system_card` now says.
+- 041a332: `polymorph add` ends with the command that installs what it added: the packages it wrote into
+  `package.json`, by name, and `pnpm install`, `npm install`, `yarn install` or `bun install`, as
+  the project's lockfile or `packageManager` field names. With no `package.json` to add them to, it
+  gives each package with its range. When it added no package, it says nothing to run.
+- 041a332: `polymorph agents` writes the SwiftUI and Compose skill, `polymorph-native`, only into a project
+  that holds an iOS or Android app at its top, or with the new flag `--native`, which the record
+  keeps. A rerun in a web project removes the native skill an earlier release wrote, unless it was
+  edited. When Claude Code has the polymorph plugin installed and enabled for the project and no
+  earlier run wrote `.claude/skills/`, `agents` leaves that directory out, since the plugin gives
+  Claude Code the same skills, and says so. Skills an earlier run wrote there stay and are updated,
+  whoever runs it. The new flag `--no-claude-skills` removes them and is recorded in
+  `polymorph/agents.json`, so no later run writes them. A web project set up for Claude Code, Codex
+  and Cursor gets 54 files instead of 62, and 30 with the plugin or `--no-claude-skills`.
+- 041a332: Every verb reads its flags from the list its `--help` prints. A flag the verb does not take is
+  refused by name, with the nearest one it does (`polymorph init: it takes no flag "--frameowrk" —
+did you mean \`--framework\`?`) and the usage, and exits 2; before, `init`, `add`, `update`,
+`agents`, `check`, `theme`and`icons`read it as an argument.`--flag=value`is read as`--flag value`by every verb, and`--` ends the flags.
+- b7f519d: The pre-paint module `polymorph add`, `init` and `update` write (`themes/prepaint`) also exports
+  `PREPAINT_HASH`, the hash source (`'sha256-…'`) of `PREPAINT_SCRIPT`. A page whose Content
+  Security Policy allows no inline script lists it in `script-src`. `polymorph update` rewrites the
+  two together, so the hash follows a change of a system's default mode or of the release.
+- c422f14: The tools say when the project holds another release of polymorph than they are. Every verb but
+  `init`, `update`, `diff` and `mcp` prints one line on stderr naming both releases, where the
+  project's was read (its vendoring manifest, `node_modules`, or a range in `package.json` that does
+  not admit the tools' release), the command that moves the project, and the one that runs the tools
+  at the project's release. The answer on stdout does not change, nothing is refused, and a
+  directory with no polymorph in it gets no line. The MCP server started with `--project` adds the
+  same line to its instructions. `@polymorph/cli` exports `projectRelease`, `releaseNote`,
+  `releaseInstruction` and `newerRelease`.
+- fc4004c: `polymorph add`, `update`, `init` and `agents`, and an elements install's copy, check where
+  each path they write or delete resolves on disk before they write anything, as the MCP server's
+  write tools already did, with the same function. A vendored directory that is a link to a
+  directory outside the project, such as `src/polymorph`, is refused, and the refusal names the
+  path: `"src/polymorph/controls/Button.tsx" resolves outside it`. Nothing is written or deleted
+  there, or anywhere in the project, before the refusal. A file the project owns that is such a
+  link, `package.json` or a lint config, is left as it is, and the output says so. A path given
+  after `--out` (`theme emit`, `theme schema`, `icons`, `render`) is still written where it names,
+  and `theme emit` and `theme schema` now create its directories, as the other two did.
+- 1c0ba20: `polymorph component <Name>` prints a `Find it in a test` section: the Testing Library query that
+  finds each part of the member, from its behaviour contract, such as
+  `getByRole('dialog', { name: title })` for a Dialog's panel. The MCP tool `get_component` answers
+  the same as `find`, each part with its `role`, the prop its `name` comes from, the state it is
+  stated in and the `query`. Both read the rows the docs site's Testing page draws.
+- 0b51c63: One rule decides which addresses content may hold, and the engine exports it as
+  `contentAddress(raw)`, with `CONTENT_ADDRESS_SCHEMES`. An address is `http`, `https`, `mailto`
+  or `tel`, or a path inside the app (`/x`, `./x`, `../x`, `?x`, `#x`), read after the spaces at its
+  ends are stripped; anything else is refused. Markdown's links and pictures, a stored document's
+  links (`richTextHref`) and a run-time screen's addresses now follow it, so some inputs answer
+  differently:
+
+  - Markdown refuses a bare name (`page.html`) and `//host/x`, which a browser reads as another
+    host, and now allows `tel:`.
+  - A stored document's link that holds a control character anywhere (`java\tscript:`, a newline
+    at its end) is refused rather than cleaned.
+  - A run-time screen refuses an empty address, a bare name, `//host/x`, `/\host/x` and an address
+    that starts with a no-break space. The run-time card and the run-time skill say which paths
+    pass.
+
+- 7b2edff: The theme's stylesheet writes a fallback face for each web font a pairing names: an `@font-face`
+  rule that draws Arial, Times New Roman or Courier New scaled to the web font's mean advance and set
+  to its ascent, descent and line gap. Each font stack names it right after its web font, so text
+  laid out before the web font arrives keeps its line breaks when it swaps in. A system document's
+  font slot takes optional `metrics` (`{ unitsPerEm, ascent, descent, lineGap, xWidthAvg }`, as
+  Capsize writes them) for a family the house catalogue does not measure; without them, the slot's
+  stack is as it was. The token document and the native sources do not change. A sheet compiled by
+  `polymorph add` or `polymorph init` gets the faces from `polymorph update`.
+- 77ef67c: `measureLayout` from `@polymorph/engine/testing`, and the faults `render_screen` and
+  `polymorph render` return, report two more faults:
+
+  - `stretched-control`: a button or a link drawn as a button that a column stretches past 40rem
+    and to more than three times its label's width. A control in a column no wider than 40rem, a
+    phone form or a dialog's footer, fills it as before. A control another member draws, a row of
+    an Accordion for one, is not measured. Put the control in a column that does not stretch it
+    (a `Stack` with `align="start"`, an `Inline`), or in a `Grid` whose columns are its measure.
+  - `blank-region`: a picture that did not load, a frame whose page has loaded and draws nothing,
+    or a member, or an element named as a picture, at least 48px each way that draws no text,
+    picture, control or painted box. A frame not yet given its page, and a member that holds a
+    live region (an empty ChatThread), are not measured.
+
+  `measureBlankRegions()` returns the second fault alone, for a check that reads a page for it
+  without moving focus.
+
+  An outline cut by the page's edge is no longer reported for a control inside a region that pans
+  along that axis, a tab strip for one: the region scrolls to it, and its own edge is still
+  measured.
+
+- 76d7e00: `get_component` answers with the member as one framework reads it, and its default answer is about
+  half the size it was. `framework` names the framework; omitted, it is the project's (the one its
+  install manifest records, or whose vocabulary its `package.json` depends on), and React's in a
+  server with no project. The answer holds that framework's entry in `frameworks` and its members and
+  packages in `dependencies`, and leaves out what only this repository has: `files`, `spec`, the other
+  frameworks' entries with their sources and file closures, and the recipe's `tokens`,
+  `requiredSelectors` and `specOrder`. `full: true` answers with the registry's whole entry, as the
+  tool did before. `names` reads several members in one answer, `{ components, types, unknown? }`,
+  with each data type once; `name` works as before, and no field is renamed. `source: true` returns
+  the framework's own files. `polymorph component` takes several names, passes `--framework` to the
+  tool, and takes `--full`.
+- 76d7e00: The MCP server costs a client less before its first call and answers in less text. Its
+  instructions and tool list are about a third shorter: how each framework reads a prop, and how a
+  tool that reads code tells its framework, are said once in the instructions instead of in each
+  tool's description. Every answer is JSON with no indentation. The server answers `initialize` and
+  `tools/list` without loading the red rules, TypeScript, Prettier, Playwright or a member's source,
+  whether it is started read-only or for a project: each tool loads its modules the first time it is
+  called, and the registry's install module loads TypeScript on its first parse. Once the package is
+  on disk, the server answers `initialize` in about a tenth of a second, where it took about a third
+  of a second. `@polymorph/mcp/stdio` and `@polymorph/mcp/oneshot` start the server and the one-shot
+  caller without loading the tools. The plugin starts the server from the package's `polymorph-mcp`
+  bin (`npx -y --package @metamorph-labs/polymorph@<version> polymorph-mcp --read-only`), which loads
+  less than `polymorph mcp`, from the same copy of the package.
+- 76d7e00: `validate`, `fix` and `fix_file` describe each rung of the exception ladder once per answer. A
+  violation's `climb` lists its rungs as `{ rung, name }`, and the answer's new `ladder` holds each
+  rung its reports name, `{ rung, name, summary, declaredAs }`, in the ladder's order. A reader of
+  `climb[].rung` and `climb[].name` reads the answer as before; one that read `summary` or
+  `declaredAs` from a violation's `climb` reads it from `ladder`. `@polymorph/mcp` exports `NamedRung`
+  beside `Rung`.
+- 0d7f4a2: Each package's page on npmjs.com now opens with the name it is published under, the
+  `npm install` line with the `@polymorph/` alias the docs' imports use, a short example, the
+  framework version it needs, and links to https://polymorph.dev and `docs/consuming.md`. What is
+  about building and testing the package in the repository follows, under a heading that says so.
+  Every package names https://polymorph.dev as its homepage. `@polymorph/react-ui`'s description
+  says it ships compiled JavaScript, and `@polymorph/elements-ui`'s README says jsDelivr and unpkg
+  serve its no-build files at each release. Nothing in the packages' code changed.
+- ef51ccb: A page ships the icons and the recipes it uses, and nothing an application writes changes.
+
+  - **A build keeps the drawings of the icon roles its code names.** A foundation holds a drawing
+    for every house role, about 5 kB of every page that draws one icon. In an application built with
+    Vite and the React, Vue, Svelte or Solid packages, `polymorphTheme` now reads each module that
+    stays in the build for the roles it names as strings, keeps those drawings in the page's script
+    and writes the others into a chunk. A role no module names, one that arrives as data while the
+    page runs, fetches that chunk once and draws when it arrives; a fetch that fails is tried twice
+    more, further apart, and reports no error. A page rendered on a server holds every glyph in its
+    markup, and in React, Vue and Solid a hydration keeps the server's drawing of such a role, with
+    no mismatch, until its own arrives. `houseIcons: 'all'` keeps every drawing in the script, for
+    an application whose icons mostly arrive as data. A server's build, the dev server, a build
+    that bundles the custom elements or the run-time screen, an Angular application and a Next.js
+    application hold every drawing, as before. New from `@polymorph/engine`: `iconDrawing`,
+    `leftOutIcons`, `iconsLeftOut` and `iconsAwaited`. The Vue and Svelte
+    gateways now draw again when a brand set is registered after they drew, as Solid's does.
+  - **A page with no build fetches the recipes of the members it draws.** `dist/cdn/` gains
+    `polymorph-base.css` (the base layer, the host rule and the rules for an element that has not
+    rendered, half a kilobyte) and a stylesheet beside each chunk that holds recipes, which the chunk
+    loads and waits for before its elements render. A page that links `polymorph-base.css` in place
+    of `polymorph.css` loads about 7 kB of CSS for one Button, theme included, where it loaded 61 kB.
+    `polymorph.css` is unchanged apart from one custom property, and a page that links it fetches no
+    other stylesheet. `polymorph init --framework elements` writes a page that links
+    `polymorph-base.css`. A page that loads `polymorph-all.js`, or whose content policy refuses a
+    stylesheet a script adds, links `polymorph.css`.
+
+- 2a81c1a: The pre-paint script applies the device's scheme, and the worn system's default mode, where the
+  browser blocks storage. It used to read storage and the device's scheme inside one `try`, so a
+  browser that throws on `localStorage` (all cookies blocked, some private modes, a sandboxed
+  frame) set no mode, and a reader with a dark device saw a light first paint. Each read of storage
+  now has its own `try` and reads as nothing stored. `PREPAINT_SCRIPT`, `prepaintScript` and the
+  elements' `prepaint.js` all change. An app that inlines a copy written by `polymorph add` or
+  `polymorph init` (`prepaint.ts`, or the script in `index.html`) gets the new one from
+  `polymorph update`.
+- 2703777: A prerendered page that links `polymorph-base.css` paints its members styled before
+  `polymorph.js` runs. `polymorph prerender` and `prerender()` write, after the base link, a
+  `<link rel="stylesheet" data-polymorph="sheet">` for each stylesheet the page's prerendered members
+  need, at an address beside the base link's, and a second run replaces them. A page that links
+  `polymorph.css` gets none, and the warning is now for a page that links neither. A fragment gets no
+  link: its report holds a `sheets` entry naming the stylesheets the page that holds it links. The
+  no-build files gain `sheets.json`, each tag's stylesheets in the order they apply, and a chunk no
+  longer fetches a stylesheet the page already links.
+- ea9e1de: `polymorph prerender <page.html...> [--out <dir> | --write] [--dry-run]` renders each `poly-*`
+  element of a page into the page, so it reads at its final layout before `polymorph.js` runs, and
+  `prerender(html, options)` from `@metamorph-labs/polymorph/prerender` does the same for a server
+  that writes each response; its `idPrefix` option starts the ids of a fragment the server places more
+  than once in a page. When the script arrives, each element renders from the children the page wrote
+  and replaces the server's markup in the same task, with no layout shift, keeping what a reader
+  typed, checked, chose and focused in it; a morph that brings the server's markup again has the
+  element render from what the page wrote. A prerendered page prerenders to itself. The verb reports
+  each element it leaves as written (a closed overlay at the page's top level, `<poly-screen>`) and
+  exits 1 only on a fault: a tag no element defines or an attribute its prop cannot read. `--dry-run`
+  reports and writes no page, and a flag the verb does not take, or two pages `--out` would write to
+  one file, is refused before anything is written. It warns when `<head>` links no `polymorph.css` or
+  no theme sheet, or runs no pre-paint script, and inlines no CSS.
+- 8442b60: `polymorph render --url http://localhost:5173/<path>` draws a page the project's dev server
+  serves, at a phone and a desktop width, light and dark, and lists the layout faults measured in
+  each beside the pictures, which go to `polymorph-render/<host>-<port>-<path>/`. The MCP tool
+  `render_screen` takes the same address as `url`, in place of `spec`. Only an address on this
+  machine is drawn (`localhost`, `127.0.0.1`, `[::1]`, a name under `.localhost`); the command line
+  lets another host through with `--any-host`, and the MCP tool refuses one. A page that sends
+  the window to another host, by a redirect or a script, is stopped there and not drawn. The page is drawn once
+  its `load` event, the network falling quiet (up to 10 seconds), its fonts and two frames have
+  passed, with `data-mode` set on `<html>` for each mode where the page has it.
+
+  `render` and `render_screen` no longer need a system: left out, the screen is drawn in the
+  project's own pairing, the first system and its palette in the Vite config's `polymorphTheme`
+  call, or else the shipped pair `polymorph.json` records, and the answer's notes say which file
+  named it.
+
+- 4b27431: Every answer a red rule gives names a member, a prop and a value the vocabulary has, on the
+  lowest rung that solves the need, and a law holds each one to the registry in every framework's
+  spelling. Several reports answer differently:
+
+  - A class or a style on `Stack`, `Inline` or `Grid` is answered with the member's own props at
+    rung 1 (`<Stack p={5} align="center">`), not with its `patch` at rung 3. `Card` keeps its
+    `patch` for its inset and radius.
+  - A class or a style on another member names the props that set its look
+    (`<Text size="…" tone="…" lines={…}>`, `<Heading level={…} size="…">`), or says that its own
+    props do, where it used to name `variant` and `tone` on members that take neither.
+  - `text-align` has no member prop: `<Stack align="center">` moves the block, and aligned lines go
+    in a zone. A margin is the parent's gap, an `auto` margin the parent's `align="center"`, and a
+    margin of 0 can go. A grid track is `Grid`'s `columns` where the tracks are equal and a zone
+    where they are not; an offset is a zone; `line-height` and `letter-spacing` are the type step's.
+  - A cut line is `<Text lines={…}>`, a scroll `<ScrollArea label="…">`, `flex: 1`
+    `<Inline justify="between">`, a sticky box the member that stays in view, a readable width a
+    page archetype or `<AppShell contentLayout="page">`, and a font weight `<strong>` inside `Text`.
+    Each used to go to a zone or to a type size.
+  - `align-items: baseline` is `<Inline align="baseline">`, and a grid's `align-items` is `Grid`'s
+    `align`.
+  - A length in a media or container query also names `<FilterBar fold="narrow">`.
+  - In an Angular template a table part is written on its element, `<tr pmTableRow
+[interactive]="true">`, and the `<option>` and `<textarea>` answers are in template syntax in
+    Vue and Angular. Angular's `Textarea` `(change)` carries the value alone.
+  - A `--pm-space-*` declared in application CSS is answered with one layout's own props (rung 1)
+    before a density scope, and a control height with a control's `size`.
+
+  The rules skill says the same for a margin and a card's inset.
+
+- 76d7e00: `search_components` and `polymorph search` find a member by what other systems call it, from the
+  alias table `design/aliases.json`, which now gives every member a few other names: `wizard` finds
+  `Stepper`, `profile picture` finds `Avatar`, `key value` finds `DescriptionList`, `sidebar
+navigation` finds `AppShell` and `SectionNav`, and `popup` finds `Dialog` and `Popover` before a
+  date field. A word in a purpose counts where it starts a word, above a match inside one. Such a hit
+  says what it matched (`` alias `wizard` ``). A query that matches nothing is answered with up to
+  three members whose names are nearest it, each marked `nearest name`, and `polymorph search` says
+  that nothing matched above them.
+- ea9e1de: `polymorph init` reads the project it writes into. Inside an Astro, Next.js, Nuxt, SolidStart,
+  Angular SSR or SvelteKit project it writes that project's framework when `--framework` is not
+  given (on Astro, the first integration it finds), and refuses `--framework elements` with the
+  package to use instead: such a host renders that framework's members on the server, and an
+  element renders only once `polymorph.js` has loaded. `--force` writes the page with no build all
+  the same, with a warning that points at `polymorph prerender`. The setup skill and the AGENTS.md
+  block say which package each host uses and what shows before script runs, and the consumer guide
+  has an Astro section: the server build bundles the `@polymorph` packages, so a member with no
+  client directive brings its stylesheet.
+- 364e9a2: A screen spec that writes an address whose scheme runs code or shows content the application did
+  not write is refused when it is checked: `validate`, `emit` and `render` no longer accept
+  `"href": "javascript:…"`, `data:`, `blob:`, `vbscript:` or any other scheme than `http:`,
+  `https:`, `mailto:` and `tel:` in a link's target, a picture's or a recording's `src`, a poster or
+  an avatar, nor an address that holds a control character. The fault names the prop and the lawful
+  forms. Paths and bare names are left to the application, as before; the check of a screen drawn
+  at run time (`@polymorph/screen`) keeps its stricter rule.
+- 7d48e9f: A spec `validate` accepts is one `emit_screen` writes. `validate` with `spec` and `render_screen`
+  now emit the screen for the framework, or for its native platform, and read it with the red rules,
+  so a rule that reads the file as a whole, such as one opener on a page, refuses the spec there and
+  not only at `emit`. Each report is given at the element of the spec it is about, or at its prop,
+  and `emit_screen` returns the same placed `faults` when it refuses. `pnpm emit` prints the spec path
+  beside the emitted file's line. `@polymorph/spec` exports the check as `checkSpec`.
+- eed255b: The app `polymorph init --template app` writes, in every framework, tests each page with axe as
+  well as the layout measure: `accessibilityFaults()` from `@polymorph/engine/testing` must answer
+  with no fault, and `resetToasts` runs after each test. The app's dev dependencies gain
+  `axe-core`.
+- 7d48e9f: `validate`, `fix` and `fix_file` check code against the registry beside the red rules. A member the
+  vocabulary does not have, a prop a member does not take, a literal value its type does not hold, a
+  variant × tone cell the grid lacks and a required prop left out come back as violations of
+  `registry/member`, `registry/prop`, `registry/value` and `registry/required`, each with its law,
+  its rungs and the nearest lawful answer in the message and in `alternatives`
+  (`` `Stack` has no prop `padding` — did you mean `p`? ``). They make `ok` false, and `fix` leaves
+  them for the author. React and Solid TSX, Vue and Svelte components and Angular templates are read.
+  A component the application owns or imports from another library, a spread, `aria-*`, `data-*`,
+  `patch`, a computed value and an icon name a brand's declaration could add are left alone.
+  `@polymorph/spec` exports the check as `checkCode`, and `@polymorph/rules/verify` exports
+  `readElements`, which reads the members a file writes in any of those frameworks.
+
 ## 1.0.24
 
 ### Patch Changes

@@ -5,7 +5,7 @@ says what the names mean where a caller can go wrong. The JSON answer of `compon
 one's type:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.24 component LineChart --framework <framework> --json
+npx -y @metamorph-labs/polymorph@1.0.25 component LineChart --framework <framework> --json
 ```
 
 ## What holds for every member
@@ -25,7 +25,7 @@ npx -y @metamorph-labs/polymorph@1.0.24 component LineChart --framework <framewo
 ## What an id names
 
 A member drawn from a list the application passes names each choice by a field of the entry. The
-text answer of `npx -y @metamorph-labs/polymorph@1.0.24 component <Name> --framework <framework>` prints that entry's fields under
+text answer of `npx -y @metamorph-labs/polymorph@1.0.25 component <Name> --framework <framework>` prints that entry's fields under
 Types.
 
 | Member | `choose` takes | Each id is |

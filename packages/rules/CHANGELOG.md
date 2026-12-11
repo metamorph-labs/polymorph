@@ -1,5 +1,106 @@
 # @polymorph/rules
 
+## 1.0.25
+
+### Patch Changes
+
+- 3832ed8: Every state a member draws reads in a contrast theme (forced colours). A highlighted option, a
+  selected item, a checked box, a switch that is on, a pressed toggle, the chosen segment, the
+  active tab, a progress or meter fill and a slider's range are drawn with the system's
+  `Highlight` colours, and the current page, today and a table's selected row are framed in
+  `Highlight`. Before, the browser drew each of them like the part at rest. Lines and dots drawn
+  as a background (SplitPane's seam, DataTable's and AppShell's resize handles, Timeline's marks,
+  EventCalendar's present time, the streaming caret) are drawn too. A focused resize handle or
+  divider, and the focused segment of a date or time field, show their focus. A chart's legend
+  swatch and tooltip key keep their series colour, as the chart's marks do.
+
+  The convention is `conventions/forced.module.css`. `@polymorph/rules/stylelint` adds the
+  vocabulary rule `polymorph/forced-colors-states`, which reports a state rule that changes only
+  colour, background or shadow and has no forced-colours answer. `polymorph/token-values-only` now
+  reports a system colour (`Highlight`, `CanvasText`) outside `@media (forced-colors: active)` and
+  accepts it inside, so a vendored recipe that wrote a system colour elsewhere is reported.
+
+- 3302ae7: A member's hover style shows only on a device whose pointer hovers. Every `:hover` rule in the
+  recipes sits inside `@media (hover: hover)`, in its place, so on a phone or tablet a tapped
+  Button, Switch, row or link no longer keeps its hover fill after the finger lifts. A press
+  (`:active`) and a pressed state are unchanged and still show on touch. A mouse or trackpad sees
+  no difference.
+
+  `@polymorph/rules/stylelint` adds the vocabulary rule `polymorph/guarded-hover`, which reports a
+  `:hover` selector outside the guard; its fix moves the rule into the guard where it stands.
+
+- 0d7f4a2: Each package's page on npmjs.com now opens with the name it is published under, the
+  `npm install` line with the `@polymorph/` alias the docs' imports use, a short example, the
+  framework version it needs, and links to https://polymorph.dev and `docs/consuming.md`. What is
+  about building and testing the package in the repository follows, under a heading that says so.
+  Every package names https://polymorph.dev as its homepage. `@polymorph/react-ui`'s description
+  says it ships compiled JavaScript, and `@polymorph/elements-ui`'s README says jsDelivr and unpkg
+  serve its no-build files at each release. Nothing in the packages' code changed.
+- 4b27431: Every answer a red rule gives names a member, a prop and a value the vocabulary has, on the
+  lowest rung that solves the need, and a law holds each one to the registry in every framework's
+  spelling. Several reports answer differently:
+
+  - A class or a style on `Stack`, `Inline` or `Grid` is answered with the member's own props at
+    rung 1 (`<Stack p={5} align="center">`), not with its `patch` at rung 3. `Card` keeps its
+    `patch` for its inset and radius.
+  - A class or a style on another member names the props that set its look
+    (`<Text size="…" tone="…" lines={…}>`, `<Heading level={…} size="…">`), or says that its own
+    props do, where it used to name `variant` and `tone` on members that take neither.
+  - `text-align` has no member prop: `<Stack align="center">` moves the block, and aligned lines go
+    in a zone. A margin is the parent's gap, an `auto` margin the parent's `align="center"`, and a
+    margin of 0 can go. A grid track is `Grid`'s `columns` where the tracks are equal and a zone
+    where they are not; an offset is a zone; `line-height` and `letter-spacing` are the type step's.
+  - A cut line is `<Text lines={…}>`, a scroll `<ScrollArea label="…">`, `flex: 1`
+    `<Inline justify="between">`, a sticky box the member that stays in view, a readable width a
+    page archetype or `<AppShell contentLayout="page">`, and a font weight `<strong>` inside `Text`.
+    Each used to go to a zone or to a type size.
+  - `align-items: baseline` is `<Inline align="baseline">`, and a grid's `align-items` is `Grid`'s
+    `align`.
+  - A length in a media or container query also names `<FilterBar fold="narrow">`.
+  - In an Angular template a table part is written on its element, `<tr pmTableRow
+[interactive]="true">`, and the `<option>` and `<textarea>` answers are in template syntax in
+    Vue and Angular. Angular's `Textarea` `(change)` carries the value alone.
+  - A `--pm-space-*` declared in application CSS is answered with one layout's own props (rung 1)
+    before a density scope, and a control height with a control's `size`.
+
+  The rules skill says the same for a margin and a card's inset.
+
+- 7d48e9f: `validate`, `fix` and `fix_file` check code against the registry beside the red rules. A member the
+  vocabulary does not have, a prop a member does not take, a literal value its type does not hold, a
+  variant × tone cell the grid lacks and a required prop left out come back as violations of
+  `registry/member`, `registry/prop`, `registry/value` and `registry/required`, each with its law,
+  its rungs and the nearest lawful answer in the message and in `alternatives`
+  (`` `Stack` has no prop `padding` — did you mean `p`? ``). They make `ok` false, and `fix` leaves
+  them for the author. React and Solid TSX, Vue and Svelte components and Angular templates are read.
+  A component the application owns or imports from another library, a spread, `aria-*`, `data-*`,
+  `patch`, a computed value and an icon name a brand's declaration could add are left alone.
+  `@polymorph/spec` exports the check as `checkCode`, and `@polymorph/rules/verify` exports
+  `readElements`, which reads the members a file writes in any of those frameworks.
+- Updated dependencies [bfca0ca]
+- Updated dependencies [f902a71]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0b51c63]
+- Updated dependencies [a14f47f]
+- Updated dependencies [c5145ef]
+- Updated dependencies [a8950ae]
+- Updated dependencies [66f18ac]
+- Updated dependencies [7b2edff]
+- Updated dependencies [77ef67c]
+- Updated dependencies [c5145ef]
+- Updated dependencies [2694e60]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0d7f4a2]
+- Updated dependencies [ef51ccb]
+- Updated dependencies [2a81c1a]
+- Updated dependencies [3c83bb4]
+- Updated dependencies [2e1f556]
+- Updated dependencies [c5145ef]
+- Updated dependencies [dcbb3ae]
+- Updated dependencies [c5145ef]
+- Updated dependencies [4e00601]
+  - @polymorph/engine@1.0.25
+
 ## 1.0.24
 
 ### Patch Changes

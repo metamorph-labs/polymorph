@@ -32,8 +32,8 @@ the root. On the packages route there is no `polymorph.json`: create one that ho
   change to it needs no command. `check` reads it too, and says how many files it left out.
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.24 check src
-npx -y @metamorph-labs/polymorph@1.0.24 check src/views/Settings.vue src/settings
+npx -y @metamorph-labs/polymorph@1.0.25 check src
+npx -y @metamorph-labs/polymorph@1.0.25 check src/views/Settings.vue src/settings
 ```
 
 ## 2. The old screens stay as they are
@@ -151,6 +151,6 @@ When the last screen and the shell have moved:
 4. Run the lint and `check` over the whole app, and fix what they report.
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.24 agents
-npx -y @metamorph-labs/polymorph@1.0.24 check src
+npx -y @metamorph-labs/polymorph@1.0.25 agents
+npx -y @metamorph-labs/polymorph@1.0.25 check src
 ```

@@ -1,5 +1,98 @@
 # @polymorph/conformance
 
+## 1.0.25
+
+### Patch Changes
+
+- f902a71: A new member, `Board`, in the controls tier: named columns of cards a person moves within a
+  column and between columns, such as the stages of a kanban board or a list and another list.
+  A card moves by a drag of its handle, by the keys on its handle (Space or Enter lifts, the
+  arrows move it in its column and to the columns beside it, Space or Enter drops, Escape puts it
+  back) or by a press on its handle and then on the four Buttons the held card draws. Each way ends
+  in one `onChange(value, move)` on the drop, with every column's card ids and the card's column
+  and index before and after. A column can be closed to every card, and a card can be fixed.
+
+  A card opens as a List item does: with an `href` its title is a link, and with an `onSelect`
+  alone a button, whose target covers the card but its handle and its trailing part. A drag starts
+  only on the handle, and a press on the title that moves does not open the card. The board's
+  `onNavigate` takes the cards' links, as Breadcrumbs' does. A card's `trailing` part can be an
+  `Inline` of a few members, such as its Badges and a Menu of its commands.
+
+  The columns share the board's width equally, each at least 224 pixels wide at the standard
+  density, so four fit beside each other in an AppShell at 1280 pixels; below that the board
+  scrolls sideways. `orientation="vertical"` stacks the columns, and a board narrower than `36rem`
+  stacks them whatever its orientation. An agent reads the columns and their cards, moves a card
+  to another card's place or to a column's end, and opens a card.
+
+  It renders in React, Vue, Svelte, Solid, Angular and as `<poly-board>`. Angular's `change`
+  output carries the value alone, as every Angular output carries a callback's first argument.
+
+  The engine exports `attachBoard`, `moveBoardCard`, `chooseBoardCard`, `boardPlacement` and
+  `BOARD_REST`, with the
+  types `BoardStep`, `BoardMove`, `BoardPhase` and `BoardValue`, which each foundation re-exports.
+  SortableList's convention now shares its drag measures with Board's, and behaves as before.
+
+  The native contracts declare `PMBoardProps`, in Swift with `PMBoardRendering` and in Kotlin.
+  On iOS, `PMBoard` draws each column as a `List` in edit mode, where a card reorders by the
+  system's reorder control and moves to another column by the system's drag, and its context menu
+  and VoiceOver offer Move up, Move down and Move to each column. The drag needs no type declared in
+  the app's `Info.plist`, no other app reads it, and a board takes only its own cards. `messages.moveTo`
+  words the move to a named column on both phones; the web draws no such move.
+
+  Compose draws Board on Android, as stacked sections of one list on a phone and as columns side by side from `PMGeometry.expandedWidth` (840dp), with a drag on a card's handle and a menu of moves that a tap on the handle or a long press on the card opens and TalkBack offers as the card's actions.
+
+- 3c83bb4: The arrow keys follow the `dir` around a member in every web framework. In a right-to-left
+  SegmentedControl, ModeSwitch, Radio group or ChoiceCard group, ArrowLeft moves to the next option
+  and ArrowRight to the previous one (`roveRadio` reads the group's direction). In React, Calendar,
+  DateRangePicker's month grid, the date and time segments of DatePicker, DateRangePicker and
+  TimeInput, and ColorInput's plane and rails follow the `dir` around them where it differs from
+  the direction of their locale, which React Aria went by alone. ColorInput's picker hands React
+  Aria the same language in a script read the member's way, so a number in its value text may lose
+  its region's grouping there. Safari reads that locale's direction from its language alone, so
+  there the picker takes the page's `lang` if it is read the member's way, and otherwise Arabic or
+  English, and React Aria's own words in the picker are in that language; the picker's `messages`
+  keep a host's words. The conformance law runs every key statement of every contract a
+  second time in a document that says `dir="rtl"`, with ArrowLeft and ArrowRight swapped.
+- 2e1f556: Icon mirrors a role that points along the line of reading where the nearest `dir` around it says
+  `rtl`: `artifact`, `back`, `forward`, `list-bulleted`, `next`, `open-external`, `previous`,
+  `quote`, `redo`, `send`, `signout` and `undo`, the roles `design/icons.json` marks
+  `"mirrors": true`. Every other role is drawn as it is. The Icon writes `data-mirrors` on its
+  `<svg>` and the icon recipe draws it at `scale: -1 1`, so a brand's drawing of one of these roles
+  is mirrored too. A breadcrumb separator, a pagination arrow, a submenu's chevron, a carousel's
+  arrows and a Button's `back` icon now point the way the line reads. The engine exports
+  `iconMirrors(name)` and `MIRRORED_ICON_ROLES`, the registry publishes `icons.mirrored`, and the
+  system card states the rule. Calendar, DateRangePicker, EventCalendar, Lightbox, TransferList,
+  Tree and JsonTree no longer mirror their arrows in their own recipes; Tree's and JsonTree's open
+  chevron turns on its `<svg>`, so the turn composes with the mirror.
+- Updated dependencies [bfca0ca]
+- Updated dependencies [f902a71]
+- Updated dependencies [62186f8]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0b51c63]
+- Updated dependencies [a14f47f]
+- Updated dependencies [c5145ef]
+- Updated dependencies [a8950ae]
+- Updated dependencies [66f18ac]
+- Updated dependencies [7b2edff]
+- Updated dependencies [77ef67c]
+- Updated dependencies [c5145ef]
+- Updated dependencies [2694e60]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0b51c63]
+- Updated dependencies [76d7e00]
+- Updated dependencies [0d7f4a2]
+- Updated dependencies [ef51ccb]
+- Updated dependencies [2a81c1a]
+- Updated dependencies [ea9e1de]
+- Updated dependencies [3c83bb4]
+- Updated dependencies [2e1f556]
+- Updated dependencies [c5145ef]
+- Updated dependencies [dcbb3ae]
+- Updated dependencies [c5145ef]
+- Updated dependencies [4e00601]
+  - @polymorph/engine@1.0.25
+  - @polymorph/registry@1.0.25
+
 ## 1.0.24
 
 ### Patch Changes

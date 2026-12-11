@@ -24,12 +24,12 @@ text in `polymorph-screen`.
 
 ## What it runs
 
-The skills and the server run the published tools of release 1.0.24, the npm package
+The skills and the server run the published tools of release 1.0.25, the npm package
 `@metamorph-labs/polymorph`:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.24 card --framework react
-npx -y --package @metamorph-labs/polymorph@1.0.24 polymorph-mcp --read-only
+npx -y @metamorph-labs/polymorph@1.0.25 card --framework react
+npx -y --package @metamorph-labs/polymorph@1.0.25 polymorph-mcp --read-only
 ```
 
 The first run downloads the package and its dependencies from npmjs.com with `npx`, about
@@ -68,7 +68,7 @@ Any harness that reads Agent Skills:
 npx skills add metamorph-labs/polymorph
 ```
 
-In a project of your own, `npx -y @metamorph-labs/polymorph@1.0.24 agents` writes the same skills, an `AGENTS.md`
+In a project of your own, `npx -y @metamorph-labs/polymorph@1.0.25 agents` writes the same skills, an `AGENTS.md`
 block and the MCP entries for Claude Code, Codex and Cursor, with a server that writes into the
 project. [docs/harnesses.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/harnesses.md) says what each harness reads.
 

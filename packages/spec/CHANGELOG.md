@@ -1,5 +1,56 @@
 # @polymorph/spec
 
+## 1.0.25
+
+### Patch Changes
+
+- 364e9a2: A screen spec that writes an address whose scheme runs code or shows content the application did
+  not write is refused when it is checked: `validate`, `emit` and `render` no longer accept
+  `"href": "javascript:…"`, `data:`, `blob:`, `vbscript:` or any other scheme than `http:`,
+  `https:`, `mailto:` and `tel:` in a link's target, a picture's or a recording's `src`, a poster or
+  an avatar, nor an address that holds a control character. The fault names the prop and the lawful
+  forms. Paths and bare names are left to the application, as before; the check of a screen drawn
+  at run time (`@polymorph/screen`) keeps its stricter rule.
+- 7d48e9f: The spec check, and `checkScreen` and `checkAnswer` with it, refuse two more mistakes. A binding
+  whose input has a type the prop does not hold is a fault at the prop: a `number` bound to Text's
+  `tone`, data bound to an event, or a callback input bound to a prop that holds data. A Card inside a
+  Card, or inside a ListPage's body panel, is a fault at the inner Card, because cards do not nest;
+  group inside the Card with a Stack, or give the ListPage `"body": "bare"`. A fault about a name or a
+  value now offers the nearest lawful one, found by spelling and by what other systems call it
+  (`Modal` → `Dialog`, `padding` → `p`, `red` → `"danger"`, `trash` → `delete`), and a variant ×
+  tone fault names the tones each variant takes. An icon role in a structured object is reported at
+  its field (`$.root.props.emptyState.icon`), as the run-time check reports an address there.
+- 7d48e9f: A spec `validate` accepts is one `emit_screen` writes. `validate` with `spec` and `render_screen`
+  now emit the screen for the framework, or for its native platform, and read it with the red rules,
+  so a rule that reads the file as a whole, such as one opener on a page, refuses the spec there and
+  not only at `emit`. Each report is given at the element of the spec it is about, or at its prop,
+  and `emit_screen` returns the same placed `faults` when it refuses. `pnpm emit` prints the spec path
+  beside the emitted file's line. `@polymorph/spec` exports the check as `checkSpec`.
+- 7d48e9f: `validate`, `fix` and `fix_file` check code against the registry beside the red rules. A member the
+  vocabulary does not have, a prop a member does not take, a literal value its type does not hold, a
+  variant × tone cell the grid lacks and a required prop left out come back as violations of
+  `registry/member`, `registry/prop`, `registry/value` and `registry/required`, each with its law,
+  its rungs and the nearest lawful answer in the message and in `alternatives`
+  (`` `Stack` has no prop `padding` — did you mean `p`? ``). They make `ok` false, and `fix` leaves
+  them for the author. React and Solid TSX, Vue and Svelte components and Angular templates are read.
+  A component the application owns or imports from another library, a spread, `aria-*`, `data-*`,
+  `patch`, a computed value and an icon name a brand's declaration could add are left alone.
+  `@polymorph/spec` exports the check as `checkCode`, and `@polymorph/rules/verify` exports
+  `readElements`, which reads the members a file writes in any of those frameworks.
+- Updated dependencies [f902a71]
+- Updated dependencies [62186f8]
+- Updated dependencies [0b51c63]
+- Updated dependencies [3832ed8]
+- Updated dependencies [3302ae7]
+- Updated dependencies [76d7e00]
+- Updated dependencies [0d7f4a2]
+- Updated dependencies [ea9e1de]
+- Updated dependencies [2e1f556]
+- Updated dependencies [4b27431]
+- Updated dependencies [7d48e9f]
+  - @polymorph/registry@1.0.25
+  - @polymorph/rules@1.0.25
+
 ## 1.0.24
 
 ### Patch Changes

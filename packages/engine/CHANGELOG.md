@@ -1,5 +1,293 @@
 # @polymorph/engine
 
+## 1.0.25
+
+### Patch Changes
+
+- bfca0ca: The agent bridge withholds the value of every field that holds a secret, by the same rule that
+  keeps one out of the page's HTML (`holdsSecret`): a password field, and now also a text field
+  whose `autocomplete` names a password, a one-time code or a card's number or security code. Such
+  a value is replaced wherever a snapshot, a query or an action's answer would repeat it, and the
+  field gives no description. Before, only `type="password"` was read, so an `Input` with
+  `autoComplete="one-time-code"` or `"cc-number"` gave an agent what the person typed.
+- f902a71: A new member, `Board`, in the controls tier: named columns of cards a person moves within a
+  column and between columns, such as the stages of a kanban board or a list and another list.
+  A card moves by a drag of its handle, by the keys on its handle (Space or Enter lifts, the
+  arrows move it in its column and to the columns beside it, Space or Enter drops, Escape puts it
+  back) or by a press on its handle and then on the four Buttons the held card draws. Each way ends
+  in one `onChange(value, move)` on the drop, with every column's card ids and the card's column
+  and index before and after. A column can be closed to every card, and a card can be fixed.
+
+  A card opens as a List item does: with an `href` its title is a link, and with an `onSelect`
+  alone a button, whose target covers the card but its handle and its trailing part. A drag starts
+  only on the handle, and a press on the title that moves does not open the card. The board's
+  `onNavigate` takes the cards' links, as Breadcrumbs' does. A card's `trailing` part can be an
+  `Inline` of a few members, such as its Badges and a Menu of its commands.
+
+  The columns share the board's width equally, each at least 224 pixels wide at the standard
+  density, so four fit beside each other in an AppShell at 1280 pixels; below that the board
+  scrolls sideways. `orientation="vertical"` stacks the columns, and a board narrower than `36rem`
+  stacks them whatever its orientation. An agent reads the columns and their cards, moves a card
+  to another card's place or to a column's end, and opens a card.
+
+  It renders in React, Vue, Svelte, Solid, Angular and as `<poly-board>`. Angular's `change`
+  output carries the value alone, as every Angular output carries a callback's first argument.
+
+  The engine exports `attachBoard`, `moveBoardCard`, `chooseBoardCard`, `boardPlacement` and
+  `BOARD_REST`, with the
+  types `BoardStep`, `BoardMove`, `BoardPhase` and `BoardValue`, which each foundation re-exports.
+  SortableList's convention now shares its drag measures with Board's, and behaves as before.
+
+  The native contracts declare `PMBoardProps`, in Swift with `PMBoardRendering` and in Kotlin.
+  On iOS, `PMBoard` draws each column as a `List` in edit mode, where a card reorders by the
+  system's reorder control and moves to another column by the system's drag, and its context menu
+  and VoiceOver offer Move up, Move down and Move to each column. The drag needs no type declared in
+  the app's `Info.plist`, no other app reads it, and a board takes only its own cards. `messages.moveTo`
+  words the move to a named column on both phones; the web draws no such move.
+
+  Compose draws Board on Android, as stacked sections of one list on a phone and as columns side by side from `PMGeometry.expandedWidth` (840dp), with a drag on a card's handle and a menu of moves that a tap on the handle or a long press on the card opens and TalkBack offers as the card's actions.
+
+- 0b51c63: Citation and SourceList pass a source's `href` through `contentAddress`. A source whose address
+  content may not hold (`javascript:`, `data:`, `//host`) draws as a source with no address: the
+  mark and the title are text, nothing opens, and `onNavigate` is never called. SourceList shows a
+  source's `domain` only where it is the link's host or a parent of it, ignoring a leading `www.`;
+  where they disagree it shows the link's own host, so a row cannot name one site and open another.
+  The engine exports the comparison as `sourceDomain(href, domain)`.
+- 0b51c63: One rule decides which addresses content may hold, and the engine exports it as
+  `contentAddress(raw)`, with `CONTENT_ADDRESS_SCHEMES`. An address is `http`, `https`, `mailto`
+  or `tel`, or a path inside the app (`/x`, `./x`, `../x`, `?x`, `#x`), read after the spaces at its
+  ends are stripped; anything else is refused. Markdown's links and pictures, a stored document's
+  links (`richTextHref`) and a run-time screen's addresses now follow it, so some inputs answer
+  differently:
+
+  - Markdown refuses a bare name (`page.html`) and `//host/x`, which a browser reads as another
+    host, and now allows `tel:`.
+  - A stored document's link that holds a control character anywhere (`java\tscript:`, a newline
+    at its end) is refused rather than cleaned.
+  - A run-time screen refuses an empty address, a bare name, `//host/x`, `/\host/x` and an address
+    that starts with a no-break space. The run-time card and the run-time skill say which paths
+    pass.
+
+- a14f47f: A page can run under a strict Content Security Policy, and `docs/content-security-policy.md` says
+  what each directive needs. `prepaintScriptHash(options)` returns the `'sha256-…'` source of the
+  script `prepaintScript(options)` builds, and `prepaintHash(options, root)` from
+  `@polymorph/engine/vite` that of the script the theme plugin inlines, for a host that sends one
+  policy for every request. `installThemeCSS` and `appendThemeCSS` take `{ nonce }` and write it on
+  the `<style>` they add; with none given, they take the nonce of `<meta property="csp-nonce">`,
+  which Vite writes when `html.cspNonce` is set. Nothing changes for a page without a policy.
+- c5145ef: CopyButton and CodeBlock's copy control no longer throw on a page that has no clipboard. A page
+  that is not a secure context, such as an app opened on a phone over plain `http://` on the local
+  network, has no `navigator.clipboard`; there, and when the browser refuses or throws on the
+  write, the press changes nothing, confirms nothing, leaves no unhandled rejection and writes one
+  development warning that names the member and the reason. The Vue, Svelte, Solid, Angular and
+  element members threw a `TypeError` there before, and CodeBlock's gave no warning for a refusal.
+
+  The engine exports `copyText(text, member)`, which resolves `true` once the clipboard has the
+  text and `false` otherwise, and never rejects.
+
+- a8950ae: `SortableList` and `Board` take Escape during a pointer drag wherever focus is, as in Safari,
+  where a mouse press does not focus the handle, and the pointer's next move no longer lifts the
+  item again. A row or card held by a press is put back by Escape when focus is on nothing, and
+  the list takes Escape before the page's own listeners, so a dialog around it stays open. A
+  finger's or a pen's press becomes a drag after eight pixels, not four, so a tap that drifts is
+  still a press, and a tap on a Board card's title that drifts still opens it. An agent's move
+  while a person holds an item puts that item back and says so. A Board side by side draws a
+  dragged card inside its box, which scrolls sideways and so cuts off what passes its edges.
+- 66f18ac: `@polymorph/engine` re-exports the theme engine by name instead of whole, and every name it
+  exported before is still exported. The theme engine's own workings, such as `MAX_NUDGE`,
+  `SWIFT_GENERATOR`, `generateRamp` and the schemas of a document's parts, are now marked
+  `@deprecated`, so an editor strikes them through: they were public only because the whole theme
+  package was re-exported, and a later major release removes them. A name the theme engine adds is
+  no longer public by accident. Each foundation re-exports the engine whole, so the same names are
+  marked there. Code that uses one of the deprecated names keeps working; move to the documented
+  functions (`admitTheme`, `resolveTheme`, `emitThemeCSS`, `emitTokenDocument`) where you can.
+- 7b2edff: The theme's stylesheet writes a fallback face for each web font a pairing names: an `@font-face`
+  rule that draws Arial, Times New Roman or Courier New scaled to the web font's mean advance and set
+  to its ascent, descent and line gap. Each font stack names it right after its web font, so text
+  laid out before the web font arrives keeps its line breaks when it swaps in. A system document's
+  font slot takes optional `metrics` (`{ unitsPerEm, ascent, descent, lineGap, xWidthAvg }`, as
+  Capsize writes them) for a family the house catalogue does not measure; without them, the slot's
+  stack is as it was. The token document and the native sources do not change. A sheet compiled by
+  `polymorph add` or `polymorph init` gets the faces from `polymorph update`.
+- 77ef67c: `measureLayout` from `@polymorph/engine/testing`, and the faults `render_screen` and
+  `polymorph render` return, report two more faults:
+
+  - `stretched-control`: a button or a link drawn as a button that a column stretches past 40rem
+    and to more than three times its label's width. A control in a column no wider than 40rem, a
+    phone form or a dialog's footer, fills it as before. A control another member draws, a row of
+    an Accordion for one, is not measured. Put the control in a column that does not stretch it
+    (a `Stack` with `align="start"`, an `Inline`), or in a `Grid` whose columns are its measure.
+  - `blank-region`: a picture that did not load, a frame whose page has loaded and draws nothing,
+    or a member, or an element named as a picture, at least 48px each way that draws no text,
+    picture, control or painted box. A frame not yet given its page, and a member that holds a
+    live region (an empty ChatThread), are not measured.
+
+  `measureBlankRegions()` returns the second fault alone, for a check that reads a page for it
+  without moving focus.
+
+  An outline cut by the page's edge is no longer reported for a control inside a region that pans
+  along that axis, a tab strip for one: the region scrolls to it, and its own edge is still
+  measured.
+
+- c5145ef: Every member that routes its clicks through `onNavigate` (Link, `AppShell.NavItem`, Breadcrumbs,
+  SectionNav, a linked Card, Citation and the others) asks one test in every web renderer: a click
+  with the primary button and no modifier key, on a link that opens in this tab (no `target`, or
+  `_self`), that no other handler has taken. A click on a link with another `target`, such as
+  `_blank`, stays the browser's in the Vue, Svelte, Solid, Angular and element members too, as it
+  already did in React's. The engine exports the test as `clickNavigatesHere(event)`.
+- 2694e60: `List.Item` takes a row's actions: `leadingActions` and `trailingActions`, each a list of
+  `ListItemAction` (`{ id, label, icon?, tone?, disabled?, onSelect }`), and `actionsLabel`, the
+  name of the control that lists them (`More actions for <title>` by default). A row with an action
+  draws a "More actions" menu in its end box, after `trailing`, that lists every action, leading
+  first. On a touch screen a sideways swipe on the row shows the first three enabled actions of the
+  edge it uncovers, and a press on one runs it. A full swipe runs nothing. A row without actions
+  renders as it did. The engine exports the swipe as `attachSwipeActions`, with `swipeTrayActions`,
+  `listActions` and `runListAction`. An agent reads every row's actions in the List's `actions`
+  state and runs one with `run`; a `danger` action asks a person first. On a page with no build,
+  `<poly-list-item>`'s actions without an `onSelect` dispatch `poly-leading-actions-select` and
+  `poly-trailing-actions-select`, because the row's own `onSelect` is `poly-select`. On iOS the
+  actions are the platform's swipe actions with a context menu and VoiceOver's actions, and on
+  Android a swipe shows them, with a long-press menu and TalkBack's actions; neither runs an action
+  on a full swipe.
+- 0b51c63: Markdown takes an optional `images` prop that decides which pictures in the text are drawn:
+  `'allowed'` (every picture, the default and the behaviour until now), `'refused'` (none), or a
+  list of hosts such as `['images.example.org']`, compared exactly with each `http` or `https`
+  picture's host. A picture it does not draw is its alt text and no `img`, so the browser never
+  requests it. Every picture it draws carries `referrerpolicy="no-referrer"`. A model's reply is
+  shaped by what it read, so text a third party wrote can make it name a picture whose address
+  carries what the reader said: a chat product sets `images="refused"` or names its own hosts. The
+  engine exports `markdownImageShown(src, images)` and the `MarkdownImages` type.
+- 0b51c63: A streaming Markdown reply parses only its open tail. `parseMarkdown(text, { reuse: true })` keeps
+  the closed blocks of an earlier parse whose text the new text extends and parses from the last
+  block boundary on, and returns the same block objects for the blocks it kept, so a renderer draws
+  only the blocks that changed. The result equals a whole parse of the same text. Markdown on every
+  web renderer parses this way.
+- 0d7f4a2: Each package's page on npmjs.com now opens with the name it is published under, the
+  `npm install` line with the `@polymorph/` alias the docs' imports use, a short example, the
+  framework version it needs, and links to https://polymorph.dev and `docs/consuming.md`. What is
+  about building and testing the package in the repository follows, under a heading that says so.
+  Every package names https://polymorph.dev as its homepage. `@polymorph/react-ui`'s description
+  says it ships compiled JavaScript, and `@polymorph/elements-ui`'s README says jsDelivr and unpkg
+  serve its no-build files at each release. Nothing in the packages' code changed.
+- ef51ccb: A page ships the icons and the recipes it uses, and nothing an application writes changes.
+
+  - **A build keeps the drawings of the icon roles its code names.** A foundation holds a drawing
+    for every house role, about 5 kB of every page that draws one icon. In an application built with
+    Vite and the React, Vue, Svelte or Solid packages, `polymorphTheme` now reads each module that
+    stays in the build for the roles it names as strings, keeps those drawings in the page's script
+    and writes the others into a chunk. A role no module names, one that arrives as data while the
+    page runs, fetches that chunk once and draws when it arrives; a fetch that fails is tried twice
+    more, further apart, and reports no error. A page rendered on a server holds every glyph in its
+    markup, and in React, Vue and Solid a hydration keeps the server's drawing of such a role, with
+    no mismatch, until its own arrives. `houseIcons: 'all'` keeps every drawing in the script, for
+    an application whose icons mostly arrive as data. A server's build, the dev server, a build
+    that bundles the custom elements or the run-time screen, an Angular application and a Next.js
+    application hold every drawing, as before. New from `@polymorph/engine`: `iconDrawing`,
+    `leftOutIcons`, `iconsLeftOut` and `iconsAwaited`. The Vue and Svelte
+    gateways now draw again when a brand set is registered after they drew, as Solid's does.
+  - **A page with no build fetches the recipes of the members it draws.** `dist/cdn/` gains
+    `polymorph-base.css` (the base layer, the host rule and the rules for an element that has not
+    rendered, half a kilobyte) and a stylesheet beside each chunk that holds recipes, which the chunk
+    loads and waits for before its elements render. A page that links `polymorph-base.css` in place
+    of `polymorph.css` loads about 7 kB of CSS for one Button, theme included, where it loaded 61 kB.
+    `polymorph.css` is unchanged apart from one custom property, and a page that links it fetches no
+    other stylesheet. `polymorph init --framework elements` writes a page that links
+    `polymorph-base.css`. A page that loads `polymorph-all.js`, or whose content policy refuses a
+    stylesheet a script adds, links `polymorph.css`.
+
+- 2a81c1a: The pre-paint script applies the device's scheme, and the worn system's default mode, where the
+  browser blocks storage. It used to read storage and the device's scheme inside one `try`, so a
+  browser that throws on `localStorage` (all cookies blocked, some private modes, a sandboxed
+  frame) set no mode, and a reader with a dark device saw a light first paint. Each read of storage
+  now has its own `try` and reads as nothing stored. `PREPAINT_SCRIPT`, `prepaintScript` and the
+  elements' `prepaint.js` all change. An app that inlines a copy written by `polymorph add` or
+  `polymorph init` (`prepaint.ts`, or the script in `index.html`) gets the new one from
+  `polymorph update`.
+- 3c83bb4: The arrow keys follow the `dir` around a member in every web framework. In a right-to-left
+  SegmentedControl, ModeSwitch, Radio group or ChoiceCard group, ArrowLeft moves to the next option
+  and ArrowRight to the previous one (`roveRadio` reads the group's direction). In React, Calendar,
+  DateRangePicker's month grid, the date and time segments of DatePicker, DateRangePicker and
+  TimeInput, and ColorInput's plane and rails follow the `dir` around them where it differs from
+  the direction of their locale, which React Aria went by alone. ColorInput's picker hands React
+  Aria the same language in a script read the member's way, so a number in its value text may lose
+  its region's grouping there. Safari reads that locale's direction from its language alone, so
+  there the picker takes the page's `lang` if it is read the member's way, and otherwise Arabic or
+  English, and React Aria's own words in the picker are in that language; the picker's `messages`
+  keep a host's words. The conformance law runs every key statement of every contract a
+  second time in a document that says `dir="rtl"`, with ArrowLeft and ArrowRight swapped.
+- 2e1f556: Icon mirrors a role that points along the line of reading where the nearest `dir` around it says
+  `rtl`: `artifact`, `back`, `forward`, `list-bulleted`, `next`, `open-external`, `previous`,
+  `quote`, `redo`, `send`, `signout` and `undo`, the roles `design/icons.json` marks
+  `"mirrors": true`. Every other role is drawn as it is. The Icon writes `data-mirrors` on its
+  `<svg>` and the icon recipe draws it at `scale: -1 1`, so a brand's drawing of one of these roles
+  is mirrored too. A breadcrumb separator, a pagination arrow, a submenu's chevron, a carousel's
+  arrows and a Button's `back` icon now point the way the line reads. The engine exports
+  `iconMirrors(name)` and `MIRRORED_ICON_ROLES`, the registry publishes `icons.mirrored`, and the
+  system card states the rule. Calendar, DateRangePicker, EventCalendar, Lightbox, TransferList,
+  Tree and JsonTree no longer mirror their arrows in their own recipes; Tree's and JsonTree's open
+  chevron turns on its `<svg>`, so the turn composes with the mirror.
+- c5145ef: A field that holds a secret no longer has its value in an attribute of the page's HTML, where
+  session-replay tools, error reports and saved copies of the page would keep it. A secret field
+  is a password field, or a field whose `autoComplete` names a password, a one-time code or a card
+  number (`current-password`, `new-password`, `one-time-code`, `cc-number`, `cc-csc`). OTPInput's
+  code and an `Input type="password"` (or with such an `autoComplete`) are written through the
+  input's `value` property, drawn, controlled, typed or reset, in every web renderer, as
+  PasswordInput's password already was. A form's reset no longer writes a secret field's value as
+  its default. Nothing changes in how the fields read, post or reset.
+
+  Two things a consumer may see. A server render draws a secret field empty, and the value appears
+  when the page hydrates. Input decides whether its field holds a secret at its first draw, so a
+  field that becomes a password field later keeps React's behaviour; PasswordInput's reveal keeps
+  its password out of the markup.
+
+  The engine exports the rule as `secretField(type, autocomplete)`, `holdsSecret(element)`,
+  `writeSecret(element, text)` and `SECRET_AUTOCOMPLETE`.
+
+- dcbb3ae: An application ships less CSS and less JavaScript, and nothing it writes changes.
+
+  - **Each recipe's rules reach an application once.** A recipe that composes from another (the focus
+    convention, the motion conventions, Button's recipe under SplitButton's) was published with the
+    other's rules written into its own stylesheet, so an application carried one copy for each member
+    it imported: the React, Vue and Solid vocabularies' stylesheets held 990 kB of rules of which
+    431 kB were distinct. A recipe's stylesheet now holds its own rules, and its module imports the
+    stylesheet of each recipe it composes from before its own. The Svelte vocabulary ships its
+    recipes compiled (`dist/recipes/`) and the Solid vocabulary's source form (the `solid` condition)
+    names the recipes its browser build compiled, so an application that compiles those members no
+    longer compiles their recipes. A member's rules follow the rules it composes from, as before. A
+    page that also loaded a later member no longer has that member's copy of a shared rule after an
+    earlier member's own rules.
+  - **A page that animates ships the motion values without their prose.** `MOTION_VALUES.patterns`
+    from `@polymorph/engine/motion` holds the three numbers the engine reads from the patterns
+    (`collapse.modes.resize.snapBelowPx`, `swap.distance`, `swap.overlap`) and no longer the text
+    that describes each pattern. About 1.3 kB less on every page with an overlay or a presence.
+  - **A page with no build fetches the motion engine with the first member that uses it.** The chunk
+    every elements page fetches no longer holds it, which is about 5.6 kB less JavaScript for a page
+    such as one Button. `useDeparture` is exported from `@polymorph/solid` as before.
+
+- c5145ef: The Svelte and Angular foundations' `normalizeProps` give an SVG attribute a machine names as
+  React does its DOM name from one table: `viewBox`, `preserveAspectRatio`, `pathLength` and the
+  other names SVG keeps in camelCase stay as they are, and a presentation attribute is hyphenated
+  (`strokeWidth` is `stroke-width`). Svelte's lower-cased all but two of them and Angular's kept
+  React's spelling of the presentation attributes, so neither drew them. The engine exports the
+  table as `SVG_ATTRIBUTES` and the lookup as `svgAttributeName(name)`.
+- 4e00601: `@polymorph/engine/testing` gains three helpers for a consumer's tests in a browser:
+
+  - `overlayOpenedBy(action)` runs an action and returns the dialog, menu, listbox or tooltip it
+    opened once its entrance has ended and it holds focus; `overlayClosedBy(action)` returns the
+    element focus is given back to once every open overlay has gone. Each throws, with what it
+    found, when the overlay has not settled after two seconds (`{ timeout }`).
+  - `resetToasts()` takes every toast off the page, whatever framework raised it, and calls no
+    toast's `onDismiss`: `afterEach(resetToasts)`.
+  - `accessibilityFaults(target?, { skip? })` runs axe and returns one line per broken rule.
+    `axe-core` is a new optional peer of the engine, imported only when the check runs; install it
+    beside the tests to use the check. `color-contrast` and `aria-hidden-focus` are left out
+    (`ACCESSIBILITY_SKIPPED`), each for the reason in `docs/consuming.md`.
+
+- Updated dependencies [a14f47f]
+- Updated dependencies [7b2edff]
+- Updated dependencies [2a81c1a]
+  - @polymorph/theme@1.0.25
+
 ## 1.0.24
 
 ### Patch Changes

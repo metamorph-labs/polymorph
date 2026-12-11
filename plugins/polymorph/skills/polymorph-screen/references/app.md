@@ -77,7 +77,7 @@ is one more entry in the root component's list and a file in `src/pages/`.
 ## 2. Forms
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.24 component FormField --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.25 component FormField --framework <framework>
 ```
 
 ```tsx

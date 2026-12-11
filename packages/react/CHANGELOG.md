@@ -1,5 +1,146 @@
 # @polymorph/react
 
+## 1.0.25
+
+### Patch Changes
+
+- f902a71: A new member, `Board`, in the controls tier: named columns of cards a person moves within a
+  column and between columns, such as the stages of a kanban board or a list and another list.
+  A card moves by a drag of its handle, by the keys on its handle (Space or Enter lifts, the
+  arrows move it in its column and to the columns beside it, Space or Enter drops, Escape puts it
+  back) or by a press on its handle and then on the four Buttons the held card draws. Each way ends
+  in one `onChange(value, move)` on the drop, with every column's card ids and the card's column
+  and index before and after. A column can be closed to every card, and a card can be fixed.
+
+  A card opens as a List item does: with an `href` its title is a link, and with an `onSelect`
+  alone a button, whose target covers the card but its handle and its trailing part. A drag starts
+  only on the handle, and a press on the title that moves does not open the card. The board's
+  `onNavigate` takes the cards' links, as Breadcrumbs' does. A card's `trailing` part can be an
+  `Inline` of a few members, such as its Badges and a Menu of its commands.
+
+  The columns share the board's width equally, each at least 224 pixels wide at the standard
+  density, so four fit beside each other in an AppShell at 1280 pixels; below that the board
+  scrolls sideways. `orientation="vertical"` stacks the columns, and a board narrower than `36rem`
+  stacks them whatever its orientation. An agent reads the columns and their cards, moves a card
+  to another card's place or to a column's end, and opens a card.
+
+  It renders in React, Vue, Svelte, Solid, Angular and as `<poly-board>`. Angular's `change`
+  output carries the value alone, as every Angular output carries a callback's first argument.
+
+  The engine exports `attachBoard`, `moveBoardCard`, `chooseBoardCard`, `boardPlacement` and
+  `BOARD_REST`, with the
+  types `BoardStep`, `BoardMove`, `BoardPhase` and `BoardValue`, which each foundation re-exports.
+  SortableList's convention now shares its drag measures with Board's, and behaves as before.
+
+  The native contracts declare `PMBoardProps`, in Swift with `PMBoardRendering` and in Kotlin.
+  On iOS, `PMBoard` draws each column as a `List` in edit mode, where a card reorders by the
+  system's reorder control and moves to another column by the system's drag, and its context menu
+  and VoiceOver offer Move up, Move down and Move to each column. The drag needs no type declared in
+  the app's `Info.plist`, no other app reads it, and a board takes only its own cards. `messages.moveTo`
+  words the move to a named column on both phones; the web draws no such move.
+
+  Compose draws Board on Android, as stacked sections of one list on a phone and as columns side by side from `PMGeometry.expandedWidth` (840dp), with a drag on a card's handle and a menu of moves that a tap on the handle or a long press on the card opens and TalkBack offers as the card's actions.
+
+- a14f47f: A page can run under a strict Content Security Policy, and `docs/content-security-policy.md` says
+  what each directive needs. `prepaintScriptHash(options)` returns the `'sha256-…'` source of the
+  script `prepaintScript(options)` builds, and `prepaintHash(options, root)` from
+  `@polymorph/engine/vite` that of the script the theme plugin inlines, for a host that sends one
+  policy for every request. `installThemeCSS` and `appendThemeCSS` take `{ nonce }` and write it on
+  the `<style>` they add; with none given, they take the nonce of `<meta property="csp-nonce">`,
+  which Vite writes when `html.cspNonce` is set. Nothing changes for a page without a policy.
+- 66f18ac: `@polymorph/engine` re-exports the theme engine by name instead of whole, and every name it
+  exported before is still exported. The theme engine's own workings, such as `MAX_NUDGE`,
+  `SWIFT_GENERATOR`, `generateRamp` and the schemas of a document's parts, are now marked
+  `@deprecated`, so an editor strikes them through: they were public only because the whole theme
+  package was re-exported, and a later major release removes them. A name the theme engine adds is
+  no longer public by accident. Each foundation re-exports the engine whole, so the same names are
+  marked there. Code that uses one of the deprecated names keeps working; move to the documented
+  functions (`admitTheme`, `resolveTheme`, `emitThemeCSS`, `emitTokenDocument`) where you can.
+- 2694e60: `List.Item` takes a row's actions: `leadingActions` and `trailingActions`, each a list of
+  `ListItemAction` (`{ id, label, icon?, tone?, disabled?, onSelect }`), and `actionsLabel`, the
+  name of the control that lists them (`More actions for <title>` by default). A row with an action
+  draws a "More actions" menu in its end box, after `trailing`, that lists every action, leading
+  first. On a touch screen a sideways swipe on the row shows the first three enabled actions of the
+  edge it uncovers, and a press on one runs it. A full swipe runs nothing. A row without actions
+  renders as it did. The engine exports the swipe as `attachSwipeActions`, with `swipeTrayActions`,
+  `listActions` and `runListAction`. An agent reads every row's actions in the List's `actions`
+  state and runs one with `run`; a `danger` action asks a person first. On a page with no build,
+  `<poly-list-item>`'s actions without an `onSelect` dispatch `poly-leading-actions-select` and
+  `poly-trailing-actions-select`, because the row's own `onSelect` is `poly-select`. On iOS the
+  actions are the platform's swipe actions with a context menu and VoiceOver's actions, and on
+  Android a swipe shows them, with a long-press menu and TalkBack's actions; neither runs an action
+  on a full swipe.
+- 0d7f4a2: Each package's page on npmjs.com now opens with the name it is published under, the
+  `npm install` line with the `@polymorph/` alias the docs' imports use, a short example, the
+  framework version it needs, and links to https://polymorph.dev and `docs/consuming.md`. What is
+  about building and testing the package in the repository follows, under a heading that says so.
+  Every package names https://polymorph.dev as its homepage. `@polymorph/react-ui`'s description
+  says it ships compiled JavaScript, and `@polymorph/elements-ui`'s README says jsDelivr and unpkg
+  serve its no-build files at each release. Nothing in the packages' code changed.
+- ef51ccb: A page ships the icons and the recipes it uses, and nothing an application writes changes.
+
+  - **A build keeps the drawings of the icon roles its code names.** A foundation holds a drawing
+    for every house role, about 5 kB of every page that draws one icon. In an application built with
+    Vite and the React, Vue, Svelte or Solid packages, `polymorphTheme` now reads each module that
+    stays in the build for the roles it names as strings, keeps those drawings in the page's script
+    and writes the others into a chunk. A role no module names, one that arrives as data while the
+    page runs, fetches that chunk once and draws when it arrives; a fetch that fails is tried twice
+    more, further apart, and reports no error. A page rendered on a server holds every glyph in its
+    markup, and in React, Vue and Solid a hydration keeps the server's drawing of such a role, with
+    no mismatch, until its own arrives. `houseIcons: 'all'` keeps every drawing in the script, for
+    an application whose icons mostly arrive as data. A server's build, the dev server, a build
+    that bundles the custom elements or the run-time screen, an Angular application and a Next.js
+    application hold every drawing, as before. New from `@polymorph/engine`: `iconDrawing`,
+    `leftOutIcons`, `iconsLeftOut` and `iconsAwaited`. The Vue and Svelte
+    gateways now draw again when a brand set is registered after they drew, as Solid's does.
+  - **A page with no build fetches the recipes of the members it draws.** `dist/cdn/` gains
+    `polymorph-base.css` (the base layer, the host rule and the rules for an element that has not
+    rendered, half a kilobyte) and a stylesheet beside each chunk that holds recipes, which the chunk
+    loads and waits for before its elements render. A page that links `polymorph-base.css` in place
+    of `polymorph.css` loads about 7 kB of CSS for one Button, theme included, where it loaded 61 kB.
+    `polymorph.css` is unchanged apart from one custom property, and a page that links it fetches no
+    other stylesheet. `polymorph init --framework elements` writes a page that links
+    `polymorph-base.css`. A page that loads `polymorph-all.js`, or whose content policy refuses a
+    stylesheet a script adds, links `polymorph.css`.
+
+- 2e1f556: Icon mirrors a role that points along the line of reading where the nearest `dir` around it says
+  `rtl`: `artifact`, `back`, `forward`, `list-bulleted`, `next`, `open-external`, `previous`,
+  `quote`, `redo`, `send`, `signout` and `undo`, the roles `design/icons.json` marks
+  `"mirrors": true`. Every other role is drawn as it is. The Icon writes `data-mirrors` on its
+  `<svg>` and the icon recipe draws it at `scale: -1 1`, so a brand's drawing of one of these roles
+  is mirrored too. A breadcrumb separator, a pagination arrow, a submenu's chevron, a carousel's
+  arrows and a Button's `back` icon now point the way the line reads. The engine exports
+  `iconMirrors(name)` and `MIRRORED_ICON_ROLES`, the registry publishes `icons.mirrored`, and the
+  system card states the rule. Calendar, DateRangePicker, EventCalendar, Lightbox, TransferList,
+  Tree and JsonTree no longer mirror their arrows in their own recipes; Tree's and JsonTree's open
+  chevron turns on its `<svg>`, so the turn composes with the mirror.
+- Updated dependencies [bfca0ca]
+- Updated dependencies [f902a71]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0b51c63]
+- Updated dependencies [a14f47f]
+- Updated dependencies [c5145ef]
+- Updated dependencies [a8950ae]
+- Updated dependencies [66f18ac]
+- Updated dependencies [7b2edff]
+- Updated dependencies [77ef67c]
+- Updated dependencies [c5145ef]
+- Updated dependencies [2694e60]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0b51c63]
+- Updated dependencies [0d7f4a2]
+- Updated dependencies [ef51ccb]
+- Updated dependencies [2a81c1a]
+- Updated dependencies [3c83bb4]
+- Updated dependencies [2e1f556]
+- Updated dependencies [c5145ef]
+- Updated dependencies [dcbb3ae]
+- Updated dependencies [7d48e9f]
+- Updated dependencies [c5145ef]
+- Updated dependencies [4e00601]
+  - @polymorph/engine@1.0.25
+  - @polymorph/screen@1.0.25
+
 ## 1.0.24
 
 ### Patch Changes

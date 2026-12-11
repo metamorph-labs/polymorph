@@ -1,5 +1,41 @@
 # @polymorph/screen
 
+## 1.0.25
+
+### Patch Changes
+
+- 0b51c63: One rule decides which addresses content may hold, and the engine exports it as
+  `contentAddress(raw)`, with `CONTENT_ADDRESS_SCHEMES`. An address is `http`, `https`, `mailto`
+  or `tel`, or a path inside the app (`/x`, `./x`, `../x`, `?x`, `#x`), read after the spaces at its
+  ends are stripped; anything else is refused. Markdown's links and pictures, a stored document's
+  links (`richTextHref`) and a run-time screen's addresses now follow it, so some inputs answer
+  differently:
+
+  - Markdown refuses a bare name (`page.html`) and `//host/x`, which a browser reads as another
+    host, and now allows `tel:`.
+  - A stored document's link that holds a control character anywhere (`java\tscript:`, a newline
+    at its end) is refused rather than cleaned.
+  - A run-time screen refuses an empty address, a bare name, `//host/x`, `/\host/x` and an address
+    that starts with a no-break space. The run-time card and the run-time skill say which paths
+    pass.
+
+- 0d7f4a2: Each package's page on npmjs.com now opens with the name it is published under, the
+  `npm install` line with the `@polymorph/` alias the docs' imports use, a short example, the
+  framework version it needs, and links to https://polymorph.dev and `docs/consuming.md`. What is
+  about building and testing the package in the repository follows, under a heading that says so.
+  Every package names https://polymorph.dev as its homepage. `@polymorph/react-ui`'s description
+  says it ships compiled JavaScript, and `@polymorph/elements-ui`'s README says jsDelivr and unpkg
+  serve its no-build files at each release. Nothing in the packages' code changed.
+- 7d48e9f: The spec check, and `checkScreen` and `checkAnswer` with it, refuse two more mistakes. A binding
+  whose input has a type the prop does not hold is a fault at the prop: a `number` bound to Text's
+  `tone`, data bound to an event, or a callback input bound to a prop that holds data. A Card inside a
+  Card, or inside a ListPage's body panel, is a fault at the inner Card, because cards do not nest;
+  group inside the Card with a Stack, or give the ListPage `"body": "bare"`. A fault about a name or a
+  value now offers the nearest lawful one, found by spelling and by what other systems call it
+  (`Modal` → `Dialog`, `padding` → `p`, `red` → `"danger"`, `trash` → `delete`), and a variant ×
+  tone fault names the tones each variant takes. An icon role in a structured object is reported at
+  its field (`$.root.props.emptyState.icon`), as the run-time check reports an address there.
+
 ## 1.0.24
 
 ## 1.0.23

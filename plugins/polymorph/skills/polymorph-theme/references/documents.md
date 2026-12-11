@@ -5,8 +5,8 @@ Schema is the whole contract. Write it beside the documents, and an editor check
 document whose `$schema` names it. `theme validate` and the Vite plugin ignore that key:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.24 theme schema system --out src/theme/system.schema.json
-npx -y @metamorph-labs/polymorph@1.0.24 theme schema palette --out src/theme/palette.schema.json
+npx -y @metamorph-labs/polymorph@1.0.25 theme schema system --out src/theme/system.schema.json
+npx -y @metamorph-labs/polymorph@1.0.25 theme schema palette --out src/theme/palette.schema.json
 ```
 
 Check every edit with `theme validate` (the skill's step 5).
@@ -209,7 +209,7 @@ this palette:
   fill when it has its own. A mode with no pins draws the fill `accentHue` derives, not the
   brand's.
 - Set `accentHue` to the colour's OKLCH hue in whole degrees, which
-  `npx -y @metamorph-labs/polymorph@1.0.24 theme hue "#1F4FD8"` prints: `#1F4FD8` is `oklch(0.491 0.216 264.5)`, and its
+  `npx -y @metamorph-labs/polymorph@1.0.25 theme hue "#1F4FD8"` prints: `#1F4FD8` is `oklch(0.491 0.216 264.5)`, and its
   `accentHue` is 265. `accentHue` colours what surrounds the button: the washes, links,
   selection, focus ring and chart colours.
 - `neutralHue` is stated, here as the accent's hue: the greys lean blue on purpose. Unset, they
@@ -263,12 +263,12 @@ palette with any system:
 - Pin each colour the brand states, in each mode it states it for. Dark mode is not derived from
   the light pins: a mode with no pins is drawn from the seeds.
 - Set `accentHue` to the pinned fill's hue and `neutralHue` to the pinned page's, which
-  `npx -y @metamorph-labs/polymorph@1.0.24 theme hue "#f7f1e3"` prints (88 for this cream), and `neutralTint` near the page's chroma, at most
+  `npx -y @metamorph-labs/polymorph@1.0.25 theme hue "#f7f1e3"` prints (88 for this cream), and `neutralTint` near the page's chroma, at most
   0.03. The
   derived greys, washes and links then sit beside the brand's colours. Left unset, `neutralHue`
   is the accent's hue: a plum accent gives lilac greys, and `theme validate` prints a
   `warning` that names the field.
-- `npx -y @metamorph-labs/polymorph@1.0.24 theme propose "<words>" --pins pins.json` does both: it writes the pins into the
+- `npx -y @metamorph-labs/polymorph@1.0.25 theme propose "<words>" --pins pins.json` does both: it writes the pins into the
   palette as given and reads the two hues and the tint from them.
 - In dark mode a pale fill takes a dark label, and its hover and pressed fills go lighter, not
   darker, so the label stays over Lc 60 on all three.
