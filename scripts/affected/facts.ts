@@ -146,8 +146,17 @@ export async function readVitestConfig(root: string): Promise<VitestProject[]> {
   const before = process.env.PM_BROWSER_MATRIX
   process.env.PM_BROWSER_MATRIX = '1'
   try {
-    const jiti = createJiti(join(root, 'package.json'))
-    const loaded = await jiti.import<{ default?: unknown }>(join(root, 'vitest.config.ts'))
+    // The facts are of the whole `logic` project. Inside a half's own run (`PM_LOGIC_HALF`) the
+    // configuration would be that half's, so it is read with the variable unset.
+    const half = process.env.PM_LOGIC_HALF
+    delete process.env.PM_LOGIC_HALF
+    const jiti = createJiti(join(root, 'package.json'), { moduleCache: false })
+    let loaded: { default?: unknown }
+    try {
+      loaded = await jiti.import<{ default?: unknown }>(join(root, 'vitest.config.ts'))
+    } finally {
+      if (half !== undefined) process.env.PM_LOGIC_HALF = half
+    }
     let config = (loaded as { default?: unknown }).default ?? loaded
     if (typeof config === 'function') config = await config({ mode: 'test', command: 'serve' })
     const { projects: entries } = (config as { test: { projects: ConfigProject[] } }).test
