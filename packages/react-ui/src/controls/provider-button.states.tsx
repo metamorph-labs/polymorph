@@ -1,5 +1,5 @@
 import { type ComponentStates } from '@polymorph/react'
-import { Stack } from '../layout/Stack'
+import { Grid } from '../layout/Grid'
 import { ProviderButton } from './ProviderButton'
 
 /** States fixture, from `design/components/provider-button.md`'s States table. */
@@ -51,13 +51,13 @@ export const states: ComponentStates = {
       expect: { 'data-disabled': '' },
     },
     {
-      name: 'a chooser — the card is the measure, so the column stretches them',
+      name: 'a chooser — each stretches to its column',
       render: () => (
-        <Stack gap={3}>
+        <Grid columns={3} gap={3}>
           <ProviderButton provider="google" label="Continue with Google" />
           <ProviderButton provider="microsoft" label="Continue with Microsoft" />
           <ProviderButton provider="github" label="Continue with GitHub" />
-        </Stack>
+        </Grid>
       ),
     },
     {

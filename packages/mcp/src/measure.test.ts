@@ -844,6 +844,28 @@ describe('unseen-focus', () => {
     expect(measured.faults).toEqual([])
   })
 
+  it('does not report an outline past the page’s edge while the strip it is in can still pan to it', async () => {
+    // A strip of tabs as a member's smooth move leaves it part way: the focused tab's right edge
+    // is on the page's, and the strip has room to scroll on, so the move ends with it in view.
+    const measured = await measure(
+      `<style>button { flex: none; width: 120px; height: 32px; border: 0; background: transparent }` +
+        `button:focus-visible { outline: 2px solid ${BLUE}; outline-offset: 2px }</style>` +
+        '<div id="strip" role="tablist" style="display: flex; gap: 8px; padding: 8px; overflow-x: auto">' +
+        '<button>Inbox</button><button>Sent</button><button>Drafts</button>' +
+        '<button>Audit log</button><button>Archive</button></div>',
+      {},
+      async () => {
+        await page.evaluate(() => {
+          const strip = document.getElementById('strip') as HTMLElement
+          const drafts = strip.children[2] as HTMLElement
+          strip.scrollLeft = drafts.getBoundingClientRect().right - window.innerWidth
+        })
+      },
+    )
+
+    expect(measured.faults).toEqual([])
+  })
+
   it('measures a row of a roving list, and not a control kept out of the tab order', async () => {
     const measured = await measure(
       styled(
@@ -944,6 +966,204 @@ describe('unseen-focus', () => {
           .transitionDuration,
       })),
     ).toEqual({ focused: 'name', scrolled: 50, sheets: 2, transition: '1s' })
+  })
+})
+
+describe('stretched-control', () => {
+  const DESKTOP = { width: 1440, height: 900 }
+  const column = (width: number, inner: string) =>
+    `<div style="display: flex; flex-direction: column; width: ${width}px">${inner}</div>`
+
+  beforeAll(async () => {
+    await page.setViewportSize(DESKTOP)
+  })
+  afterAll(async () => {
+    await page.setViewportSize(PHONE)
+  })
+
+  it('reports a button a column stretches far past its label across a wide window', async () => {
+    const measured = await measure(
+      column(1400, '<button data-member="button">Create key</button>'),
+      { button: 'Button' },
+    )
+
+    expect(kinds(measured)).toEqual(['stretched-control'])
+    expect(measured.faults[0]?.element).toBe('Button "Create key"')
+    expect(measured.faults[0]?.message).toMatch(
+      /^It is 1400px wide around a label [\d.]+px wide: the column it is in stretches it to \d+ times its label\. Past 640px a control keeps its label's width\.$/,
+    )
+  })
+
+  it('reports a link drawn as a button the same way', async () => {
+    const measured = await measure(
+      column(1000, '<a data-member="link" href="/plans" style="display: flex">See the plans</a>'),
+    )
+
+    expect(kinds(measured)).toEqual(['stretched-control'])
+  })
+
+  it('does not report a control that fills a column no wider than the line: a phone form, a card', async () => {
+    const measured = await measure(
+      column(343, '<button data-member="button">Sign in</button>') +
+        column(600, '<button data-member="button">Start a trial</button>'),
+    )
+
+    expect(measured.faults).toEqual([])
+  })
+
+  it('does not report a control whose label fills it, or a row another member draws', async () => {
+    const long = 'Continue to the review of every change before it is sent '.repeat(3)
+    const measured = await measure(
+      column(900, `<button data-member="button">${long}</button>`) +
+        column(
+          1100,
+          '<div data-member="accordion"><button style="min-height: 44px">When will my order arrive?</button></div>',
+        ),
+    )
+
+    expect(measured.faults).toEqual([])
+  })
+
+  it('measures the label as it is drawn, not a name hidden for a screen reader', async () => {
+    const measured = await measure(
+      column(
+        900,
+        '<button data-member="button">Save' +
+          '<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap">' +
+          'the changes to the delivery address and the billing address</span></button>',
+      ),
+    )
+
+    expect(kinds(measured)).toEqual(['stretched-control'])
+  })
+})
+
+describe('blank-region', () => {
+  /** A picture of one pixel, which loads with no network. */
+  const PIXEL =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+
+  /**
+   * The landing page's demo frame (`apps/docs/src/harness/DemoFrame.tsx`) on a phone, for an app
+   * whose look on a dark device is not its picture's, with the frame's stylesheet: a box filled
+   * with the app's page colour, the app and its cover put away because the frame is too narrow
+   * for a working screen. `shipped` is the frame as it reached the site: it drew the page colour
+   * and nothing else. Otherwise it is the frame that keeps its picture in a narrow frame.
+   */
+  const demoFrame = (shipped: boolean) =>
+    '<style>' +
+    '.frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; container-type: inline-size; background: rgb(18, 18, 18) }' +
+    '.picture, .blank { position: absolute; inset: 0; inline-size: 100%; block-size: 100% }' +
+    (shipped
+      ? ''
+      : '.picture[data-narrow] { display: none }' +
+        '@container (width < 40rem) { .blank { display: none } .picture[data-narrow] { display: block } }') +
+    '</style>' +
+    '<main style="padding: 16px"><h2>A mail client</h2><div class="frame">' +
+    (shipped
+      ? ''
+      : `<img class="picture" data-narrow src="${PIXEL}" alt="The inbox of a mail client">`) +
+    '<span class="blank" role="img" aria-label="Mail, loading"></span>' +
+    '</div></main>'
+
+  it('reports the demo frame that drew only its page colour on a phone in a dark look', async () => {
+    const measured = await measure(demoFrame(true))
+
+    expect(measured.faults).toEqual([
+      {
+        kind: 'blank-region',
+        element: 'span "Mail, loading"',
+        message:
+          'It is named as a picture and draws nothing in its 343px by 214.4px box: the page ' +
+          'around it shows through.',
+      },
+    ])
+  })
+
+  it('does not report the frame that keeps its picture on a phone', async () => {
+    const measured = await measure(demoFrame(false), {}, async () => {
+      await page.waitForFunction(() => document.querySelector('img')?.complete === true)
+    })
+
+    expect(measured.faults).toEqual([])
+  })
+
+  it('reports an image whose picture did not load', async () => {
+    const measured = await measure(
+      '<img src="data:image/png;base64,AAAA" alt="Team photo" style="display: block; width: 200px; height: 120px">',
+      {},
+      async () => {
+        await page.waitForFunction(() => document.querySelector('img')?.complete === true)
+      },
+    )
+
+    expect(measured.faults).toEqual([
+      {
+        kind: 'blank-region',
+        element: 'img "Team photo"',
+        message:
+          'Its picture did not load (data:image/png;base64,AAAA), so its 200px by 120px box ' +
+          'shows none.',
+      },
+    ])
+  })
+
+  it('does not measure an image that has not started to load, a lazy one under the window', async () => {
+    const measured = await measure(
+      '<div style="height: 4000px"></div>' +
+        '<img loading="lazy" src="http://127.0.0.1:9/never.png" alt="Map" style="width: 200px; height: 120px">',
+    )
+
+    expect(measured.faults).toEqual([])
+  })
+
+  it('reports a frame whose page has loaded and draws nothing, and not one that draws', async () => {
+    const frames =
+      '<iframe title="Mail, running" srcdoc="<body style=&quot;background: black&quot;></body>" style="width: 320px; height: 200px; border: 0"></iframe>' +
+      '<iframe title="Notes, running" srcdoc="<body><p>Two notes</p></body>" style="width: 320px; height: 200px; border: 0"></iframe>'
+    const measured = await measure(frames, {}, async () => {
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('iframe')].every(
+          (frame) => frame.contentDocument?.readyState === 'complete',
+        ),
+      )
+    })
+
+    expect(measured.faults).toEqual([
+      {
+        kind: 'blank-region',
+        element: 'iframe "Mail, running"',
+        message: 'Its page has loaded and draws nothing in its 320px by 200px frame.',
+      },
+    ])
+  })
+
+  it('reports a member that paints nothing and holds nothing in a large box', async () => {
+    const measured = await measure(
+      '<div data-member="bar-chart" style="height: 240px"><div><span></span></div></div>',
+      { 'bar-chart': 'BarChart' },
+    )
+
+    expect(kinds(measured)).toEqual(['blank-region'])
+    expect(measured.faults[0]?.element).toBe('BarChart')
+    expect(measured.faults[0]?.message).toBe(
+      'It draws nothing in its 375px by 240px box: no text, picture, control or painted box.',
+    )
+  })
+
+  it('does not report a member that paints its box, holds a picture, or is small', async () => {
+    const measured = await measure(
+      '<div data-member="skeleton" style="height: 120px; background: rgb(230, 230, 230)"></div>' +
+        '<div data-member="sparkline" style="height: 120px"><svg width="100" height="40"><path d="M0 0L100 40" stroke="black"></path></svg></div>' +
+        '<div data-member="stack" style="height: 24px"></div>' +
+        `<div role="img" aria-label="Avatar" style="width: 64px; height: 64px"><img src="${PIXEL}" alt="" style="width: 64px; height: 64px"></div>`,
+      {},
+      async () => {
+        await page.waitForFunction(() => document.querySelector('img')?.complete === true)
+      },
+    )
+
+    expect(measured.faults).toEqual([])
   })
 })
 

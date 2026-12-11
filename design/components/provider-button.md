@@ -146,7 +146,7 @@ without being restated. Button itself correctly has no slot for a mark.
 | small / large | `size` | `data-size` |
 | loading | `loading` | `data-state="loading"`, `aria-busy` |
 | disabled | `disabled` | `data-disabled` |
-| a chooser | three, in a `Stack gap={3}` | each stretches to the column |
+| a chooser | three, in a `Grid columns={3} gap={3}` | each stretches to its column: three across a wide window, one under another on a phone |
 | localized | a German sentence | — |
 | apple (iOS only) | `provider="apple"` inside `pmAppleSignIn` | `data-provider`, Apple's own button |
 

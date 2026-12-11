@@ -4,7 +4,7 @@
  * The layout faults of the page, measured in the page.
  *
  * A screenshot shows a fault to a reader who looks for it. A measurement names it. This module
- * measures seven things the layout rules (`docs/layout.md`) and the focus convention
+ * measures nine things the layout rules (`docs/layout.md`) and the focus convention
  * (`packages/recipes/src/conventions/focus.module.css`) say a screen never does:
  *
  *  - `sideways-scroll`: the page scrolls sideways, or a layout region pans.
@@ -16,6 +16,11 @@
  *  - `cut-off`: text or a control that a box hides, where nothing scrolls to it.
  *  - `no-gap`: a member that touches another member where nothing decided that it should, or
  *    whose border lies against the inside of a border around it.
+ *  - `stretched-control`: a button, or a link drawn as one, that the column it is in stretches
+ *    far past its label across a wide window.
+ *  - `blank-region`: a picture, a frame or a member that holds nothing a reader can see: an
+ *    image that did not load, a frame whose page draws nothing, a named picture or a member that
+ *    paints no box and holds no content.
  *  - `unseen-focus`: a control that shows no mark when it has keyboard focus, or a mark that is
  *    faint or cut.
  *
@@ -45,6 +50,8 @@ export type LayoutFaultKind =
   | 'small-target'
   | 'cut-off'
   | 'no-gap'
+  | 'stretched-control'
+  | 'blank-region'
   | 'unseen-focus'
 
 export interface LayoutFault {
@@ -765,6 +772,189 @@ function touchingMembers(describe: (node: Element) => string): LayoutFault[] {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Controls stretched past their label                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The members whose width is their label's: a button, a link drawn as one, and anything else a
+ * member draws as a press. The member's root is the control, so a part another member draws
+ * across its own row (a nav item, an accordion's header, a menu row) is not one.
+ */
+const PRESSES = 'button[data-member], a[href][data-member], [role="button"][data-member]'
+
+/**
+ * The widest column a control fills by design, in rem: `40rem`, the line a page archetype draws
+ * its narrow register under (`docs/layout.md`). A phone's form, a dialog's footer on a phone,
+ * AuthPage's card and a plan in a PricingTable are narrower, so a control that fills one of
+ * them is not measured. A rem, so the line moves with the reader's text size as the page's do.
+ */
+const STRETCH_LINE_REM = 40
+
+/** How many times its label's width a control may be once it is wider than that line. */
+const STRETCH_RATIO = 3
+
+/**
+ * The box around what a control shows: its text and its pictures, or `null` when it shows
+ * neither. Text a box hides on purpose (a name for a screen reader) is not shown.
+ */
+function labelBox(control: Element): { left: number; right: number } | null {
+  const range = document.createRange()
+  let left = Infinity
+  let right = -Infinity
+  const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    let box: DOMRect | null = null
+    if (node.nodeType === Node.TEXT_NODE) {
+      const parent = node.parentElement
+      if ((node.textContent ?? '').trim() === '' || parent === null || hidesOnPurpose(parent)) {
+        continue
+      }
+      range.selectNodeContents(node)
+      box = range.getBoundingClientRect()
+    } else if (node instanceof SVGSVGElement || node instanceof HTMLImageElement) {
+      box = node.getBoundingClientRect()
+    }
+    if (box === null || box.width === 0) continue
+    left = Math.min(left, box.left)
+    right = Math.max(right, box.right)
+  }
+  return right > left ? { left, right } : null
+}
+
+/**
+ * The controls a column stretches far past their label across a wide window.
+ *
+ * A Button is as wide as its label, its padding and its icons, and a Stack whose `align` is
+ * `stretch` stretches it across the column (`design/components/button.md`, Width). In a column a
+ * phone is wide that is the form a phone draws. Across a desktop's content region it is a bar
+ * with a word in its middle, which reads as a banner and not as a control. So a control is
+ * measured once it is wider than the `40rem` line, and it is a fault when it is more than three
+ * times as wide as its label. A label that wraps fills its control, and is not measured as one
+ * stretched.
+ */
+function stretchedControls(describe: (node: Element) => string): LayoutFault[] {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+  const line = STRETCH_LINE_REM * rem
+  const faults: LayoutFault[] = []
+  for (const control of document.querySelectorAll(PRESSES)) {
+    if (!isVisible(control)) continue
+    const { width } = control.getBoundingClientRect()
+    if (width <= line + TOLERANCE) continue
+    const label = labelBox(control)
+    if (label === null) continue
+    const shown = label.right - label.left
+    if (width <= shown * STRETCH_RATIO) continue
+    faults.push({
+      kind: 'stretched-control',
+      element: describe(control),
+      message:
+        `It is ${px(width)} wide around a label ${px(shown)} wide: the column it is in stretches ` +
+        `it to ${Math.floor(width / shown)} times its label. Past ${px(line)} a control keeps ` +
+        "its label's width.",
+    })
+  }
+  return faults
+}
+
+/* -------------------------------------------------------------------------- */
+/* Regions that draw nothing                                                  */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The least size, each way, of a region a reader looks into for content. Under it a box that
+ * draws nothing is a gap and not a hole.
+ */
+const BLANK_FLOOR = 48
+
+/** The elements that draw something themselves: a picture, a frame, media and the controls. */
+const DRAWS = 'img, svg, canvas, video, iframe, object, embed, input, textarea, select, button'
+
+/** Whether anything inside a box draws: text, a picture, a control, or a box that paints. */
+function holdsContent(root: Element): boolean {
+  if (ownText(root) !== '') return true
+  for (const node of root.querySelectorAll('*')) {
+    if (!isVisible(node)) continue
+    const box = node.getBoundingClientRect()
+    if (box.width <= TOLERANCE || box.height <= TOLERANCE) continue
+    if (ownText(node) !== '' || node.matches(DRAWS) || paints(getComputedStyle(node))) return true
+  }
+  return false
+}
+
+/**
+ * The regions that should hold content and draw nothing.
+ *
+ * Three things say a region should hold content: an image, a frame, and a box named as a picture
+ * (`role="img"`). A member's root is a fourth, because a member draws what it is for. Each is a
+ * fault when it draws nothing a reader can see:
+ *
+ *  - an image whose picture failed to load. One that has not started, such as a lazy image
+ *    outside the window, is not measured;
+ *  - a frame on the page's own origin whose document has loaded and holds no text, picture,
+ *    control or painted box. A frame from another origin cannot be read and is not measured;
+ *  - a named picture or a member, at least `BLANK_FLOOR` each way, that paints no fill, border,
+ *    image or shadow and holds nothing that draws. The page around it shows through, so the
+ *    reader sees one colour where something was promised.
+ *
+ * Every element is measured wherever it is on the page, so a region under the first window is
+ * found too.
+ */
+function blankRegions(describe: (node: Element) => string): LayoutFault[] {
+  const faults: LayoutFault[] = []
+  const found: Element[] = []
+  for (const node of document.querySelectorAll('img, iframe, [role="img"], [data-member]')) {
+    if (!isVisible(node) || found.some((outer) => outer.contains(node))) continue
+    const box = node.getBoundingClientRect()
+    const size = `${px(box.width)} by ${px(box.height)}`
+
+    if (node instanceof HTMLImageElement) {
+      if (hidesOnPurpose(node) || !node.complete || node.naturalWidth > 0) continue
+      const src = node.currentSrc || node.getAttribute('src') || ''
+      if (src === '') continue
+      found.push(node)
+      faults.push({
+        kind: 'blank-region',
+        element: describe(node),
+        message: `Its picture did not load (${shorten(src)}), so its ${size} box shows none.`,
+      })
+      continue
+    }
+
+    if (box.width < BLANK_FLOOR || box.height < BLANK_FLOOR) continue
+
+    if (node instanceof HTMLIFrameElement) {
+      let inner: Document | null = null
+      try {
+        inner = node.contentDocument
+      } catch {
+        inner = null
+      }
+      if (inner?.readyState !== 'complete' || inner.body === null) continue
+      if (holdsContent(inner.body)) continue
+      found.push(node)
+      faults.push({
+        kind: 'blank-region',
+        element: describe(node),
+        message: `Its page has loaded and draws nothing in its ${size} frame.`,
+      })
+      continue
+    }
+
+    if (node.matches(DRAWS) || paints(getComputedStyle(node)) || holdsContent(node)) continue
+    found.push(node)
+    faults.push({
+      kind: 'blank-region',
+      element: describe(node),
+      message: node.matches('[role="img"]')
+        ? `It is named as a picture and draws nothing in its ${size} box: the page around it ` +
+          'shows through.'
+        : `It draws nothing in its ${size} box: no text, picture, control or painted box.`,
+    })
+  }
+  return faults
+}
+
+/* -------------------------------------------------------------------------- */
 /* The focus mark                                                             */
 /* -------------------------------------------------------------------------- */
 
@@ -991,6 +1181,11 @@ function cutOutline(
     return before > after ? { amount: before, side: low } : { amount: after, side: high }
   }
 
+  // A region that pans along an axis brings what it holds into view along that axis, as
+  // `hiddenBy` reads it, so the boxes around it and the page are not asked about that axis. Where
+  // the region stands in its scroll, while a member's smooth move to the focused control is
+  // still running, is not what a person sees once it ends.
+  const asked = { x: true, y: true }
   for (
     let parent = carrier.parentElement;
     parent !== null && parent !== document.body && parent !== document.documentElement;
@@ -999,9 +1194,11 @@ function cutOutline(
     const style = getComputedStyle(parent)
     if (style.display === 'contents') continue
     for (const axis of ['x', 'y'] as const) {
+      if (!asked[axis]) continue
       const range = shownRange(parent, style, axis)
       const found = range === null ? null : cut(range, axis)
       if (found !== null) return { by: parent, ...found }
+      if (PANS.has(axis === 'x' ? style.overflowX : style.overflowY)) asked[axis] = false
     }
   }
 
@@ -1011,7 +1208,7 @@ function cutOutline(
     y: [-scroller.scrollTop, scroller.scrollHeight - scroller.scrollTop] as [number, number],
   }
   for (const axis of ['x', 'y'] as const) {
-    const found = cut(page[axis], axis)
+    const found = asked[axis] ? cut(page[axis], axis) : null
     if (found !== null) return { by: null, ...found }
   }
   return null
@@ -1287,6 +1484,45 @@ async function motionEnded(): Promise<void> {
 }
 
 /**
+ * How a fault names a node, as a reader would: `Button "Create key"`, `span "Seats" in
+ * SettingsRow`, `img "Team photo"`. `memberNames` maps the slug a member writes into
+ * `data-member` to the member's name.
+ */
+function describer(memberNames: Readonly<Record<string, string>>): (node: Element) => string {
+  return (node) => {
+    const tag = node.tagName.toLowerCase()
+    const label =
+      node.getAttribute('aria-label') ??
+      (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement
+        ? node.labels?.[0]?.textContent || node.placeholder || node.name
+        : null) ??
+      (node instanceof HTMLImageElement ? node.alt : null) ??
+      (node instanceof HTMLIFrameElement ? node.title : null) ??
+      node.textContent ??
+      ''
+    const text = shorten(label.replace(/\s+/g, ' ').trim())
+    const quoted = text === '' ? '' : ` "${text}"`
+
+    const owner = node.closest('[data-member]')
+    const slug = owner?.getAttribute('data-member') ?? ''
+    const member = memberNames[slug] ?? slug
+    if (owner === node) return `${member}${quoted}`
+    return member === '' ? `${tag}${quoted}` : `${tag}${quoted} in ${member}`
+  }
+}
+
+/**
+ * The regions of the page that should hold content and draw nothing (`blankRegions`), alone.
+ * The site check (`scripts/site.mjs`) asks this of every page, where the whole measure would
+ * cost more than the pages' drawing does.
+ */
+export function measureBlankRegions(
+  memberNames: Readonly<Record<string, string>> = {},
+): LayoutFault[] {
+  return blankRegions(describer(memberNames))
+}
+
+/**
  * The page's layout faults and truncated text, at the window's current size.
  *
  * `memberNames` maps the slug a member writes into `data-member` to the member's name, so a
@@ -1304,26 +1540,7 @@ export async function measureLayout(
   const doc = document.documentElement
   const scroller = document.scrollingElement ?? doc
   const width = doc.clientWidth
-
-  /** A node as a reader would name it: `Button "Create key"`, `span "Seats" in SettingsRow`. */
-  const describe = (node: Element): string => {
-    const tag = node.tagName.toLowerCase()
-    const label =
-      node.getAttribute('aria-label') ??
-      (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement
-        ? node.labels?.[0]?.textContent || node.placeholder || node.name
-        : null) ??
-      node.textContent ??
-      ''
-    const text = shorten(label.replace(/\s+/g, ' ').trim())
-    const quoted = text === '' ? '' : ` "${text}"`
-
-    const owner = node.closest('[data-member]')
-    const slug = owner?.getAttribute('data-member') ?? ''
-    const member = memberNames[slug] ?? slug
-    if (owner === node) return `${member}${quoted}`
-    return member === '' ? `${tag}${quoted}` : `${tag}${quoted} in ${member}`
-  }
+  const describe = describer(memberNames)
 
   const sideways: LayoutFault[] = []
   const clipped: LayoutFault[] = []
@@ -1439,6 +1656,8 @@ export async function measureLayout(
   const figures = brokenFigures(describe)
   const targets = smallTargets(describe)
   const touching = touchingMembers(describe)
+  const stretched = stretchedControls(describe)
+  const blank = blankRegions(describe)
   const page = { width, height: doc.clientHeight, scrollHeight: scroller.scrollHeight }
   const focus = await unseenFocus(describe)
 
@@ -1450,6 +1669,8 @@ export async function measureLayout(
       ...capped(targets),
       ...capped(cutOff),
       ...capped(touching),
+      ...capped(stretched),
+      ...capped(blank),
       ...capped(focus),
     ],
     truncated: [...truncated].slice(0, PER_KIND * 2),

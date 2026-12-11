@@ -112,6 +112,8 @@ export interface LayoutFault {
     | 'small-target'
     | 'cut-off'
     | 'no-gap'
+    | 'stretched-control'
+    | 'blank-region'
     | 'unseen-focus'
   element: string
   message: string

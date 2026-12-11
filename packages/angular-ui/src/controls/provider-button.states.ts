@@ -8,14 +8,14 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
+import { Grid, type GridProps } from '../layout/Grid'
 import { ProviderButton, type ProviderButtonProps } from './ProviderButton'
-import { Stack, type StackProps } from '../layout/Stack'
 
 /** ProviderButton's entries, the one `entry` names. */
 @Component({
   selector: 'pm-provider-button-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [ProviderButton, Stack, Overrides],
+  imports: [Grid, ProviderButton, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-provider-button
@@ -57,8 +57,9 @@ label="Continue with Microsoft"
 [disabled]="e2()"
 [pmOverrides]="overrides()"
 ></pm-provider-button>}
-@case (7) {<pm-stack
-[gap]="e3()"
+@case (7) {<pm-grid
+[columns]="e3()"
+[gap]="e4()"
 ><pm-provider-button
 provider="google"
 label="Continue with Google"
@@ -71,7 +72,7 @@ label="Continue with Microsoft"
 <pm-provider-button
 provider="github"
 label="Continue with GitHub"
-></pm-provider-button></pm-stack>}
+></pm-provider-button></pm-grid>}
 @case (8) {<pm-provider-button
 provider="google"
 label="Mit Google fortfahren"
@@ -91,7 +92,11 @@ export class ProviderButtonStates {
     return true
   }
 
-  protected e3(): StackProps['gap'] {
+  protected e3(): GridProps['columns'] {
+    return 3
+  }
+
+  protected e4(): GridProps['gap'] {
     return 3
   }
 }
@@ -121,7 +126,7 @@ export const states: ComponentStates = {
       expect: { 'data-state': 'loading', 'aria-busy': 'true' },
     },
     { name: 'disabled', expect: { 'data-disabled': '' } },
-    { name: 'a chooser — the card is the measure, so the column stretches them' },
+    { name: 'a chooser — each stretches to its column' },
     { name: 'localized' },
   ],
 }

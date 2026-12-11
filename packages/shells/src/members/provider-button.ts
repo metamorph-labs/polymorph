@@ -104,9 +104,9 @@ export default describeMember({
       expect: { 'data-disabled': '' },
     },
     {
-      name: 'a chooser — the card is the measure, so the column stretches them',
+      name: 'a chooser — each stretches to its column',
       many: {
-        within: { member: 'Stack', props: { gap: 3 } },
+        within: { member: 'Grid', props: { columns: 3, gap: 3 } },
         each: [
           { props: GOOGLE },
           { props: { provider: 'microsoft', label: 'Continue with Microsoft' } },
