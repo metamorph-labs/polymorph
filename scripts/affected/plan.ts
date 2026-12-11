@@ -1037,3 +1037,40 @@ export function gateOrder(facts: Facts): StepKey[] {
     return key
   })
 }
+
+/** The jobs of the hosted workflow (`.github/workflows/ci.yml`), and which a plan needs. */
+export interface Jobs {
+  typecheck: boolean
+  lint: boolean
+  logic: boolean
+  browser: boolean
+  apps: boolean
+  packages: boolean
+  engines: boolean
+  ios: boolean
+  android: boolean
+}
+
+/** Which jobs of the hosted workflow have a step of the plan to run. */
+export function jobsOf(result: Plan): Jobs {
+  const some = (scope: Scope) => scope === 'all' || scope.length > 0
+  return {
+    typecheck: result.typecheck.length > 0,
+    lint:
+      some(result.lint.eslint) ||
+      some(result.lint.stylelint) ||
+      some(result.lint.prettier) ||
+      result.inventory,
+    logic: result.vitest.some((run) => run.project === 'logic'),
+    browser: result.vitest.some((run) => run.project !== 'logic'),
+    apps: result.builds.length > 0 || result.stages.site || result.stages.layout,
+    packages:
+      result.stages.buildPackages.length > 0 ||
+      result.stages.size.length > 0 ||
+      result.stages.noBuild ||
+      result.stages.next,
+    engines: result.enginesOwed,
+    ios: result.native.ios,
+    android: result.native.android,
+  }
+}

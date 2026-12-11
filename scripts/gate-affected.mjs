@@ -9,11 +9,20 @@
  * (`scripts/affected/plan.ts`) is pure: it reads the workspace's manifests, `vitest.config.ts`,
  * `scripts/typecheck.mjs` and `package.json`, and runs a step unless nothing it reads changed.
  *
- *   --plan      print the plan with its reasons, and run nothing
- *   --json      print the plan as JSON, and run nothing
- *   --native    run the iOS and Android gates the plan owes; without it they are printed as owed
- *   --engines   run the Firefox and WebKit twins of the browser projects the plan runs, after the
- *               web steps; without it the plan says whether `AGENTS.md` asks for `pnpm gate:engines`
+ *   --plan             print the plan with its reasons, and run nothing
+ *   --json             print the plan as JSON, and run nothing
+ *   --native           run the iOS and Android gates the plan owes; without it they are printed
+ *                      as owed
+ *   --engines [engine] run the Firefox and WebKit twins of the browser projects the plan runs,
+ *                      after the web steps, or one engine's; without it the plan says whether
+ *                      `AGENTS.md` asks for `pnpm gate:engines`
+ *   --only <step,…>    run only the named steps: typecheck, lint, inventory, logic, browser,
+ *                      coverage, builds, site, layout, buildPackages, size, noBuild, next,
+ *                      engines, ios, android (a hosted job runs its share of the plan so)
+ *   --shard <i/n>      run the i-th of n shares of the browser projects' files, and of the twins'
+ *   --full             plan the full gate, whatever changed
+ *   --jobs             print which jobs of `.github/workflows/ci.yml` the plan needs, as the line
+ *                      `jobs=<JSON>` a workflow step appends to `$GITHUB_OUTPUT`, and run nothing
  *
  * Vitest reads `VITEST_MAX_WORKERS` itself, so the variable bounds every test run here as it does
  * in `pnpm gate`. The run stops at the first step that fails, as the gate does, and ends with a
@@ -26,7 +35,7 @@ import { fileURLToPath } from 'node:url'
 
 import { changesOf, changesSince, resolveBase } from './affected/changes.ts'
 import { readFacts } from './affected/facts.ts'
-import { gateOrder, plan as planFor } from './affected/plan.ts'
+import { fullPlan, gateOrder, jobsOf, plan as planFor } from './affected/plan.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -34,13 +43,54 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 /* Arguments                                                                  */
 /* -------------------------------------------------------------------------- */
 
-const FLAGS = new Set(['--plan', '--json', '--native', '--engines', '--help'])
+const FLAGS = new Set(['--plan', '--json', '--native', '--engines', '--full', '--jobs', '--help'])
+const STEPS = [
+  'typecheck',
+  'lint',
+  'inventory',
+  'logic',
+  'browser',
+  'coverage',
+  'builds',
+  'site',
+  'layout',
+  'buildPackages',
+  'size',
+  'noBuild',
+  'next',
+  'engines',
+  'ios',
+  'android',
+]
 const args = process.argv.slice(2)
-const options = { flags: new Set(), base: undefined, files: undefined }
+const options = {
+  flags: new Set(),
+  base: undefined,
+  files: undefined,
+  only: undefined,
+  shard: undefined,
+  engine: undefined,
+}
 for (let index = 0; index < args.length; index += 1) {
   const arg = args[index]
   if (arg === '--base') {
     options.base = args[(index += 1)]
+  } else if (arg === '--only') {
+    options.only = new Set((args[(index += 1)] ?? '').split(',').filter(Boolean))
+    const unknown = [...options.only].filter((name) => !STEPS.includes(name))
+    if (unknown.length > 0) {
+      process.stderr.write(`gate:affected: no step ${unknown.join(', ')}: ${STEPS.join(', ')}\n`)
+      process.exit(1)
+    }
+  } else if (arg === '--shard') {
+    options.shard = args[(index += 1)]
+    if (!/^\d+\/\d+$/.test(options.shard ?? '')) {
+      process.stderr.write('gate:affected: --shard takes <index>/<count>, as 1/4\n')
+      process.exit(1)
+    }
+  } else if (arg === '--engines') {
+    options.flags.add(arg)
+    if (['firefox', 'webkit'].includes(args[index + 1])) options.engine = args[(index += 1)]
   } else if (arg === '--files') {
     options.files = []
     while (index + 1 < args.length && !args[index + 1].startsWith('--')) {
@@ -55,7 +105,9 @@ for (let index = 0; index < args.length; index += 1) {
 }
 if (options.flags.has('--help')) {
   process.stdout.write(
-    'pnpm gate:affected [--plan | --json] [--base <ref> | --files <path…>] [--native] [--engines]\n',
+    'pnpm gate:affected [--plan | --json | --jobs] [--base <ref> | --files <path…> | --full]\n' +
+      '                   [--native]\n' +
+      '                   [--engines [firefox | webkit]] [--only <step,…>] [--shard <i/n>]\n',
   )
   process.exit(0)
 }
@@ -64,11 +116,20 @@ if (options.flags.has('--help')) {
 /* The plan                                                                   */
 /* -------------------------------------------------------------------------- */
 
-const base = options.files === undefined ? resolveBase(root, options.base) : undefined
-const changes =
-  options.files === undefined ? changesSince(root, base) : changesOf(root, options.files)
+const full = options.flags.has('--full')
+const base = options.files === undefined && !full ? resolveBase(root, options.base) : undefined
+const changes = full
+  ? []
+  : options.files === undefined
+    ? changesSince(root, base)
+    : changesOf(root, options.files)
 const facts = await readFacts(root)
-const plan = planFor(changes, facts)
+const plan = full ? fullPlan(facts, 'asked for with --full') : planFor(changes, facts)
+
+if (options.flags.has('--jobs')) {
+  process.stdout.write(`jobs=${JSON.stringify(jobsOf(plan))}\n`)
+  process.exit(0)
+}
 
 if (options.flags.has('--json')) {
   process.stdout.write(`${JSON.stringify({ base, changes, plan }, null, 2)}\n`)
@@ -82,7 +143,7 @@ const list = (items) => (items.length === 0 ? 'none' : items.join(', '))
 function printPlan() {
   const out = []
   out.push(
-    `gate:affected: ${changes.length} changed path${changes.length === 1 ? '' : 's'}${base ? ` against ${base.slice(0, 12)}` : ' (named with --files)'}`,
+    `gate:affected: ${changes.length} changed path${changes.length === 1 ? '' : 's'}${base ? ` against ${base.slice(0, 12)}` : full ? ' (--full)' : ' (named with --files)'}`,
   )
   for (const change of changes.slice(0, 40)) out.push(`  ${change.status} ${change.path}`)
   if (changes.length > 40) out.push(`  … and ${changes.length - 40} more`)
@@ -127,6 +188,8 @@ if (options.flags.has('--plan')) process.exit(0)
 
 const results = []
 let failed = false
+/** Whether a step built the elements' no-build files in this run. */
+let builtElements = false
 
 const run = (command, commandArgs, env = {}) =>
   new Promise((done) => {
@@ -140,8 +203,14 @@ const run = (command, commandArgs, env = {}) =>
     child.on('close', (code) => done(code ?? 1))
   })
 
+const wanted = (name) => options.only === undefined || options.only.has(name)
+
 /** Runs one step's commands in order, and records it. */
 async function step(name, reason, commands) {
+  if (!wanted(name)) {
+    results.push({ name, outcome: 'left out', reason: 'not named with --only', seconds: 0 })
+    return
+  }
   if (failed) {
     results.push({ name, outcome: 'not reached', reason: 'an earlier step failed', seconds: 0 })
     return
@@ -164,6 +233,19 @@ async function step(name, reason, commands) {
 const node = process.execPath
 const vitest = resolve(root, 'node_modules/.bin/vitest')
 const pnpm = 'pnpm'
+const shard = options.shard === undefined ? [] : ['--shard', options.shard]
+/** The static-page check runs once, on the first share, when the runs are shared out. */
+const firstShare = options.shard === undefined || options.shard.startsWith('1/')
+
+/** The browser projects' runs: the whole projects in one run, each project's named files in its own. */
+function browserRuns(runs, command) {
+  const whole = runs.filter((entry) => entry.files === 'all')
+  const scoped = runs.filter((entry) => entry.files !== 'all')
+  return [
+    ...(whole.length > 0 ? [command(whole.flatMap((entry) => ['--project', entry.project]))] : []),
+    ...scoped.map((entry) => command(['--project', entry.project, ...entry.files])),
+  ]
+}
 
 /** Each step of the gate, as the commands that run its planned part. */
 const commands = {
@@ -196,19 +278,16 @@ const commands = {
       ])
   },
   inventory: () => (plan.inventory ? [[pnpm, ['inventory']]] : []),
-  vitest: () => {
-    const browser = plan.vitest.filter((entry) => entry.project !== 'logic')
-    const whole = browser.filter((entry) => entry.files === 'all')
-    const scoped = browser.filter((entry) => entry.files !== 'all')
-    const logic = plan.vitest.some((entry) => entry.project === 'logic') && !plan.coverage
-    return [
-      ...(logic ? [[vitest, ['run', '--project', 'logic']]] : []),
-      ...(whole.length > 0
-        ? [[vitest, ['run', ...whole.flatMap((entry) => ['--project', entry.project])]]]
-        : []),
-      ...scoped.map((entry) => [vitest, ['run', '--project', entry.project, ...entry.files]]),
-    ]
-  },
+  // With coverage the logic project runs once, measured, in the coverage step.
+  logic: () =>
+    plan.vitest.some((entry) => entry.project === 'logic') && !plan.coverage
+      ? [[vitest, ['run', '--project', 'logic']]]
+      : [],
+  browser: () =>
+    browserRuns(
+      plan.vitest.filter((entry) => entry.project !== 'logic'),
+      (projectArgs) => [vitest, ['run', ...projectArgs, ...shard]],
+    ),
   coverage: () => (plan.coverage ? [[vitest, ['run', '--project', 'logic', '--coverage']]] : []),
   builds: () =>
     plan.builds.length === 0
@@ -244,12 +323,39 @@ const commands = {
         ],
   noBuild: () => (plan.stages.noBuild ? [[pnpm, ['gate:no-build', '--no-build', 'chromium']]] : []),
   next: () => (plan.stages.next ? [[pnpm, ['gate:next', '--no-build']]] : []),
+  engines: () => {
+    const engines = options.engine === undefined ? ['firefox', 'webkit'] : [options.engine]
+    // Each engine lists the same projects, so the Firefox list names the Chromium projects.
+    const bases = (plan.engines.find((entry) => entry.engine === 'firefox')?.projects ?? []).map(
+      (entry) => ({ project: entry.project.replace(/-firefox$/, ''), files: entry.files }),
+    )
+    return [
+      ...browserRuns(bases, (projectArgs) => [
+        node,
+        ['scripts/gate-engines.mjs', ...engines, ...projectArgs, ...shard],
+      ]),
+      // The check builds the no-build files itself unless this run built them.
+      ...(plan.stages.noBuild && firstShare
+        ? [
+            [
+              node,
+              ['scripts/gate-no-build.mjs', ...(builtElements ? ['--no-build'] : []), ...engines],
+            ],
+          ]
+        : []),
+    ]
+  },
 }
 
 /** The reason recorded for a step, from the plan's reasons. */
 const reasonOf = (key) => {
+  const browser = plan.vitest.filter((entry) => entry.project !== 'logic')
   const named = {
-    vitest: plan.vitest.length === 0 ? plan.reasons['vitest:logic'] : 'the projects above',
+    logic: plan.coverage ? 'the coverage step runs it, measured' : plan.reasons['vitest:logic'],
+    browser:
+      browser.length === 0
+        ? 'no browser project reads a changed file'
+        : `${browser.length} project${browser.length === 1 ? '' : 's'}: ${browser.map((entry) => entry.project).join(', ')}`,
     builds: plan.reasons.builds,
     site: plan.reasons['stage:site'],
     layout: plan.reasons['stage:layout'],
@@ -257,6 +363,7 @@ const reasonOf = (key) => {
     size: plan.reasons['stage:size'],
     noBuild: plan.reasons['stage:noBuild'],
     next: plan.reasons['stage:next'],
+    engines: plan.reasons.engines,
   }
   return named[key] ?? plan.reasons[key] ?? (plan.full ? plan.reasons.full : '')
 }
@@ -264,56 +371,18 @@ const reasonOf = (key) => {
 process.stdout.write(
   `\ngate:affected: running the plan with VITEST_MAX_WORKERS=${process.env.VITEST_MAX_WORKERS ?? '(vitest default)'}\n`,
 )
-for (const key of gateOrder(facts)) await step(key, reasonOf(key), commands[key]())
-
-if (options.flags.has('--engines')) {
-  const twins = plan.engines.flatMap((entry) => entry.projects.map((run) => run.project))
-  // Each engine lists the same projects, so the Firefox list names the Chromium projects to mirror.
-  const bases = (plan.engines.find((entry) => entry.engine === 'firefox')?.projects ?? []).map(
-    (run) => ({ project: run.project.replace(/-firefox$/, ''), files: run.files }),
-  )
-  const whole = bases.filter((entry) => entry.files === 'all')
-  const scoped = bases.filter((entry) => entry.files !== 'all')
-  await step(
-    'engines',
-    twins.length === 0 ? 'no browser project runs' : `the twins: ${twins.join(', ')}`,
-    [
-      ...(whole.length > 0
-        ? [
-            [
-              node,
-              [
-                'scripts/gate-engines.mjs',
-                ...whole.flatMap((entry) => ['--project', entry.project]),
-              ],
-            ],
-          ]
-        : []),
-      ...scoped.map((entry) => [
-        node,
-        ['scripts/gate-engines.mjs', '--project', entry.project, ...entry.files],
-      ]),
-      ...(plan.stages.noBuild
-        ? [[node, ['scripts/gate-no-build.mjs', '--no-build', 'firefox', 'webkit']]]
-        : []),
-    ],
-  )
-}
-
-for (const [platform, command] of [
-  ['ios', 'gate:ios'],
-  ['android', 'gate:android'],
-]) {
-  const reason = plan.reasons[`native.${platform}`]
-  if (!plan.native[platform]) {
-    results.push({ name: platform, outcome: 'not owed', reason, seconds: 0 })
-  } else if (options.flags.has('--native')) {
-    await step(platform, reason, [[pnpm, [command]]])
-  } else {
-    results.push({ name: platform, outcome: `owed: pnpm ${command}`, reason, seconds: 0 })
+// The gate's `pnpm test` is the logic project and the browser projects, run here as two steps.
+const order = gateOrder(facts).flatMap((key) => (key === 'vitest' ? ['logic', 'browser'] : [key]))
+for (const key of order) {
+  await step(key, reasonOf(key), commands[key]())
+  if (key === 'buildPackages' && !failed && wanted(key)) {
+    builtElements = plan.stages.buildPackages.includes('@polymorph/elements-ui')
   }
 }
-if (!options.flags.has('--engines')) {
+
+if (options.flags.has('--engines')) {
+  await step('engines', reasonOf('engines'), commands.engines())
+} else if (wanted('engines')) {
   results.push({
     name: 'engines',
     outcome: plan.enginesOwed
@@ -324,14 +393,31 @@ if (!options.flags.has('--engines')) {
   })
 }
 
+for (const [platform, command] of [
+  ['ios', 'gate:ios'],
+  ['android', 'gate:android'],
+]) {
+  const reason = plan.reasons[`native.${platform}`]
+  if (!wanted(platform)) continue
+  if (!plan.native[platform]) {
+    results.push({ name: platform, outcome: 'not owed', reason, seconds: 0 })
+  } else if (options.flags.has('--native')) {
+    await step(platform, reason, [[pnpm, [command]]])
+  } else {
+    results.push({ name: platform, outcome: `owed: pnpm ${command}`, reason, seconds: 0 })
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* The table                                                                  */
 /* -------------------------------------------------------------------------- */
 
-const width = (key) => Math.max(...results.map((result) => String(result[key]).length), key.length)
+const shown =
+  options.only === undefined ? results : results.filter((result) => result.outcome !== 'left out')
+const width = (key) => Math.max(...shown.map((result) => String(result[key]).length), key.length)
 const nameWidth = width('name')
 const outcomeWidth = width('outcome')
-const lines = results.map(
+const lines = shown.map(
   ({ name, outcome, reason, seconds }) =>
     `${name.padEnd(nameWidth)}  ${outcome.padEnd(outcomeWidth)}  ${seconds > 0 ? `${seconds.toFixed(1)}s`.padStart(8) : ''.padStart(8)}  ${reason}`,
 )

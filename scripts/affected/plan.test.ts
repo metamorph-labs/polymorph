@@ -10,6 +10,7 @@ import {
   fullPlan,
   GATE_STEPS,
   gateOrder,
+  jobsOf,
   plan,
   projectPackages,
   ruleOf,
@@ -339,6 +340,23 @@ describe('the plan over the whole tree', { timeout: 60_000 }, () => {
     const names = new Set(facts.packages.map((entry) => entry.name))
     expect(facts.packageBuilds.filter((name) => !names.has(name))).toEqual([])
     expect(facts.nextPackages.length).toBeGreaterThan(0)
+  })
+})
+
+describe('the hosted jobs', () => {
+  it('starts only the jobs with a step to run', () => {
+    expect(jobsOf(plan(modified('docs/theming.md'), facts))).toEqual({
+      typecheck: true,
+      lint: true,
+      logic: true,
+      browser: false,
+      apps: true,
+      packages: false,
+      engines: false,
+      ios: false,
+      android: false,
+    })
+    expect(Object.values(jobsOf(fullPlan(facts))).every(Boolean)).toBe(true)
   })
 })
 
