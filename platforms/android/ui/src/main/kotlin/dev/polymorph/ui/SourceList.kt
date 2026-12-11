@@ -17,6 +17,13 @@
 // first baseline, so the titles' touch areas are their own however close the
 // rows are.
 //
+// A source comes from a retrieval step or a tool result, which text a third
+// party wrote can steer. Its `href` follows the engine's rule for an address
+// from content (`PMContentAddress`): a refused one draws the title as text, as
+// a source with no address does. The domain is the source's where it is the
+// link's host or a parent of it, and the link's own host otherwise
+// (`sourceDomain`), so a row cannot show one domain and open another.
+//
 // The list is named by `label`. Each title opens its source through the
 // composition's `LocalUriHandler`; the drawn index and the heading are hidden
 // from TalkBack, because the label names the list and the number would read
@@ -116,9 +123,10 @@ object PMSourceList : PMSourceListRendering {
                 Text(index.toString(), style = theme.text.xs.textStyle, color = accent, maxLines = 1)
             }
             Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(space.s1)) {
-                val href = source.href
+                val href = PMContentAddress.check(source.href)
                 if (href == null) {
-                    // A source with no address: its title as text, with no link and no glyph.
+                    // A source with no address, or one content may not hold: its title as text,
+                    // with no link and no glyph.
                     Text(source.title, style = theme.text.sm.textStyle, color = theme.colors.textPrimary.color)
                 } else {
                     Text(
@@ -137,7 +145,9 @@ object PMSourceList : PMSourceListRendering {
                             .pmFocusRing(focused, theme.radius.sm.dp, around = true),
                     )
                 }
-                source.domain?.let { Text(it, style = theme.text.xs.textStyle, color = theme.colors.textMuted.color) }
+                PMContentAddress.sourceDomain(source.href, source.domain)?.let {
+                    Text(it, style = theme.text.xs.textStyle, color = theme.colors.textMuted.color)
+                }
                 source.snippet?.let { Text(it, style = theme.text.sm.textStyle, color = theme.colors.textSecondary.color) }
             }
         }
@@ -175,5 +185,18 @@ object SourceListStates : PMStates {
                 PMSourceList(label = label, sources = sources.map { PMCitationSource(title = it.title, href = it.href) })
             },
             PMStateEntry("one source", expect = mapOf("sources" to "1")) { PMSourceList(label = label, sources = sources.take(1)) },
+            PMStateEntry(
+                "a refused address and a domain that disagrees — a title as text, the host the link opens",
+                expect = mapOf("sources" to "3"),
+            ) {
+                PMSourceList(
+                    label = label,
+                    sources = listOf(
+                        sources.first(),
+                        PMCitationSource(title = "Retry policy", href = "javascript:alert(document.cookie)", domain = "docs.example.com"),
+                        PMCitationSource(title = "Delivery guide", href = "https://elsewhere.example.net/guide", domain = "docs.example.com"),
+                    ),
+                )
+            },
         )
 }

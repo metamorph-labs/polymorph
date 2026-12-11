@@ -59,13 +59,14 @@ export const CONTENT_ADDRESS_CASES: readonly ContentAddressCase[] = [
   refused('/\\example.com'),
   refused('\\\\example.com'),
   refused('\\/example.com'),
-  // A bare name, which a reader takes for a host and a browser resolves against the page.
+  // A bare name, which a reader takes for a host and a browser resolves against the page. A
+  // no-break space is not a space a browser strips, so what follows it is a bare name.
   refused('orders/7'),
   refused('example.com'),
   refused('www.example.com/a'),
   refused('a.png'),
-  refused(' javascript:alert(1)'),
-  refused(' /orders/7'),
+  refused('\u00a0javascript:alert(1)'),
+  refused('\u00a0/orders/7'),
   // Nothing.
   refused(''),
   refused('   '),

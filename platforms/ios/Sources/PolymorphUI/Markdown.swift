@@ -37,11 +37,22 @@
 // with each mark as Citation's name, "{index}. {title}", and offers each of
 // its links as an action, the system's links rotor given up with its text.
 //
-// It is safe and tolerant by construction, as on the web: raw HTML is its own
-// text, a link whose target is not `http`, `https`, `mailto` or relative is its
-// text, an open fence is a code block of what has arrived, an unclosed `**` is
-// two asterisks, and an unfinished link is its characters. The source is parsed
-// again on every render. While `streaming`, the caret (`PMCaretText`) follows
+// It is tolerant by construction, as on the web: raw HTML is its own text, an
+// open fence is a code block of what has arrived, an unclosed `**` is two
+// asterisks, and an unfinished link is its characters. The source is parsed
+// again on every render.
+//
+// Every address the text writes follows the engine's rule for an address from
+// content (`PMContentAddress`): `http`, `https`, `mailto`, `tel`, or a path
+// inside the app (`/x`, `./x`, `../x`, `?x`, `#x`). A link to any other address
+// is its text. A reply is shaped by what the model read, so text a third party
+// wrote can make it name a picture whose address carries what the reader said,
+// and a picture is fetched as soon as it is drawn. `images` decides which
+// pictures are drawn: every one (the default), none, or those whose host is
+// listed. A picture it does not draw, or whose address the rule refuses, is its
+// alt text in its place, and is never requested. A drawn picture loads through
+// `AsyncImage`'s `URLSession`, which sends no `Referer` header, as the web's
+// `referrerpolicy="no-referrer"` sends none. While `streaming`, the caret (`PMCaretText`) follows
 // the last character of the last paragraph, or stands alone on a line after a
 // last block that holds no prose; before anything has arrived, Skeleton's bar
 // stands at the step's line box.
@@ -52,7 +63,7 @@
 // is a link to that address rather than a Citation; a bare `www.` address or an
 // email address is a link; `~one~` is struck through; every HTML entity is
 // decoded (the web decodes the common five and numeric ones). An external
-// link (an absolute or protocol-relative address) ends in Link's
+// link (an `http`, `https` or `mailto` address) ends in Link's
 // `open-external` glyph, a run of the paragraph's text (`Text.pmIcon`), so it
 // wraps with the label. What it cannot draw: an image inside a table cell or a
 // heading, which draws its alt text; and a mark's own spoken name, because a
@@ -82,7 +93,7 @@ public struct PMMarkdown: PMMarkdownRendering {
     let document = PMMarkdownDocument(source: props.children)
     let context = PMMarkdownContext(
       step: size == .sm ? theme.text.sm : theme.text.md, sources: props.sources ?? [],
-      shallowest: document.shallowest, listDepth: 0)
+      images: props.images ?? .allowed, shallowest: document.shallowest, listDepth: 0)
 
     VStack(alignment: .leading, spacing: theme.defaultDensity.space.s4) {
       if pending {
@@ -123,7 +134,8 @@ public struct PMMarkdown: PMMarkdownRendering {
 /// One block of the reply, as this file draws it.
 private indirect enum PMMarkdownBlock {
   case paragraph(AttributedString)
-  case image(url: URL?, alt: String)
+  /// A picture, by the address the text wrote, which the drawing checks.
+  case image(source: String, alt: String)
   case heading(depth: Int, text: String)
   case code(String, closed: Bool)
   case quote([PMMarkdownBlock])
@@ -249,7 +261,7 @@ private struct PMMarkdownDocument {
       if let source = run.imageURL {
         flush()
         found.append(
-          .image(url: PMMarkdownLink.safe(source), alt: plain(AttributedString(text[run.range]))))
+          .image(source: source.absoluteString, alt: plain(AttributedString(text[run.range]))))
       } else {
         current.append(text[run.range])
       }
@@ -360,18 +372,17 @@ private final class PMMarkdownNode {
   }
 }
 
-/// The link targets the web allows (`safeHref`): `http`, `https`, `mailto`, or
-/// no scheme at all (a relative or protocol-relative path).
+/// The link targets the web allows (`safeHref`): the engine's rule for an
+/// address from content (`PMContentAddress`).
 private enum PMMarkdownLink {
   static func safe(_ url: URL) -> URL? {
-    guard let scheme = url.scheme?.lowercased() else { return url }
-    return ["http", "https", "mailto"].contains(scheme) ? url : nil
+    PMContentAddress.check(url.absoluteString) == nil ? nil : url
   }
 
   /// Whether a safe link points to another origin, as the web's Markdown
-  /// marks it `external`: an absolute address, or a protocol-relative one.
+  /// marks it `external`: an `http`, `https` or `mailto` address.
   static func external(_ url: URL) -> Bool {
-    guard let scheme = url.scheme?.lowercased() else { return url.host != nil }
+    guard let scheme = url.scheme?.lowercased() else { return false }
     return ["http", "https", "mailto"].contains(scheme)
   }
 }
@@ -383,12 +394,22 @@ private enum PMMarkdownLink {
 private struct PMMarkdownContext {
   let step: PMTextStyle
   let sources: [PMCitationSource]
+  let images: PMMarkdownImages
   let shallowest: Int
   let listDepth: Int
 
   func nested() -> PMMarkdownContext {
     PMMarkdownContext(
-      step: step, sources: sources, shallowest: shallowest, listDepth: listDepth + 1)
+      step: step, sources: sources, images: images, shallowest: shallowest,
+      listDepth: listDepth + 1)
+  }
+
+  /// The picture at `source` when `images` draws it and content may hold its address.
+  func picture(_ source: String) -> URL? {
+    guard let address = PMContentAddress.check(source),
+      PMContentAddress.pictureShown(address, images: images)
+    else { return nil }
+    return URL(string: address)
   }
 }
 
@@ -417,8 +438,13 @@ private struct PMMarkdownBlockView: View {
     switch block {
     case .paragraph(let text):
       PMMarkdownParagraph(text: text, context: context, caret: caret)
-    case .image(let url, let alt):
-      PMMarkdownImage(url: url, alt: alt, step: context.step)
+    case .image(let source, let alt):
+      if let url = context.picture(source) {
+        PMMarkdownImage(url: url, alt: alt, step: context.step)
+      } else if !alt.isEmpty {
+        // A picture it does not draw is its alt text, read in place.
+        PMMarkdownParagraph(text: AttributedString(alt), context: context, caret: false)
+      }
     case .heading(let depth, let text):
       PMHeading(props: PMHeadingProps(level: level(depth), children: text))
     case .code(let code, let closed):
@@ -928,12 +954,26 @@ public struct MarkdownStates: PMStates {
 
   static let openFence = "Here is the **fix\n\n```ts\nconst key = request.headers.get('Idemp"
 
+  static let pictured = """
+    The schedule doubles the wait after each attempt:
+
+    ![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)
+    """
+
+  static let unheld = """
+    A [script](javascript:alert(document.cookie)), a [page](data:text/html,hi), a \
+    [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.
+
+    ![A picture from another host](//tracker.example.net/p.png)
+    """
+
   private static func markdown(
     _ source: String, size: PMMarkdownSize? = nil, sources: [PMCitationSource]? = nil,
-    streaming: Bool? = nil
+    streaming: Bool? = nil, images: PMMarkdownImages? = nil
   ) -> PMMarkdown {
     PMMarkdown(
-      props: PMMarkdownProps(streaming: streaming, size: size, sources: sources, children: source))
+      props: PMMarkdownProps(
+        streaming: streaming, size: size, sources: sources, images: images, children: source))
   }
 
   public var entries: [PMStateEntry] {
@@ -982,6 +1022,17 @@ public struct MarkdownStates: PMStates {
         expect: ["state": "streaming"]
       ) {
         Self.markdown(String(Self.prose.prefix(90)), streaming: true)
+      },
+      PMStateEntry(
+        "pictures refused — each picture is its alternative text", expect: ["size": "md"]
+      ) {
+        Self.markdown(Self.pictured, images: .refused)
+      },
+      PMStateEntry(
+        "addresses content may not hold — each link its label, each picture its text",
+        expect: ["size": "md"]
+      ) {
+        Self.markdown(Self.unheld)
       },
       // The pending bar is decorative, as StreamingText's is: the entry
       // exposes nothing to assistive technology. The root's identifier still

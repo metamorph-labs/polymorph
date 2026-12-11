@@ -197,7 +197,6 @@ final class RichTextReaderTests: XCTestCase {
       ("mailto:ada@example.org", "mailto:ada@example.org"), ("tel:+441234", "tel:+441234"),
       ("/people/ada", "/people/ada"), ("/", "/"), ("#notes", "#notes"), ("?page=2", "?page=2"),
       ("./a", "./a"), ("../a", "../a"), ("  https://example.org  ", "https://example.org"),
-      ("https://exa\tmple.org", "https://example.org"), ("\u{1} /x", "/x"),
     ]
     for (raw, kept) in passed { XCTAssertEqual(PMRichTextReader.href(raw), kept, raw) }
 
@@ -205,6 +204,8 @@ final class RichTextReaderTests: XCTestCase {
       "javascript:alert(1)", "JAVASCRIPT:alert(1)", "java\tscript:alert(1)", "\u{1} javascript:x",
       "data:text/html,x", "vbscript:x", "ftp://example.org", "//evil.example", "/\\evil.example",
       "example.com/x", "ada@example.org", "x", ".../a", ".a", "", "   ", "\u{7F}",
+      // A control character anywhere hides where the link goes: the engine's rule refuses it.
+      "https://exa\tmple.org", "\u{1} /x", "https://example.org\n",
     ] {
       XCTAssertNil(PMRichTextReader.href(raw), raw)
     }

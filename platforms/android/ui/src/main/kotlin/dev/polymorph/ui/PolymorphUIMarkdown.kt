@@ -290,7 +290,6 @@ object PMMarkdownSyntax {
     )
 
     private val BARE_URL = Regex("""^https?://[^\s<>()]+(?:\([^\s<>()]*\)[^\s<>()]*)*""")
-    private val SCHEME = Regex("""^([a-z][a-z0-9+.-]*):""", RegexOption.IGNORE_CASE)
     private val ESCAPABLE = Regex("""[\\`*_{}\[\]()#+\-.!~<>|]""")
     private val CITE = Regex("""^\[(\d{1,3})]""")
     private val AUTOLINK = Regex("""^<(https?://[^\s<>]+|mailto:[^\s<>]+)>""")
@@ -302,17 +301,12 @@ object PMMarkdownSyntax {
     private val SPACE = Regex("""\s""")
     private val WORD = Regex("""\w""")
 
-    /** The schemes a link may point at; a target with any other scheme is its text. */
-    private val SAFE_SCHEMES = setOf("http", "https", "mailto")
-
-    /** The target if a link may point at it, or null: a rejected link draws as its text. */
-    fun safeHref(raw: String): String? {
-        // Control characters go one at a time, because `java\tscript:` is still read as `javascript:`.
-        val href = raw.trim().filter { it.code > LAST_CONTROL && it.code != DELETE }
-        if (href.isEmpty()) return null
-        val scheme = SCHEME.find(href) ?: return href
-        return if (scheme.groupValues[1].lowercase() in SAFE_SCHEMES) href else null
-    }
+    /**
+     * The target if a link or a picture may point at it, or null: the engine's rule for an
+     * address from content (`PMContentAddress`). A refused link draws as its text, and a refused
+     * picture as its alternative text.
+     */
+    fun safeHref(raw: String): String? = PMContentAddress.check(raw)
 
     fun inlines(text: String, citations: Int = 0): List<PMMarkdownInline> {
         val nodes = mutableListOf<PMMarkdownInline>()
@@ -378,8 +372,12 @@ object PMMarkdownSyntax {
                 val image = bracketed(text, at + 1)
                 if (image != null) {
                     val src = safeHref(image.target)
-                    flush()
-                    if (src != null) nodes += PMMarkdownInline.Picture(image.label, src) else buffer.appendRange(text, at, image.end)
+                    if (src != null) {
+                        flush()
+                        nodes += PMMarkdownInline.Picture(image.label, src)
+                    } else {
+                        buffer.append(image.label)
+                    }
                     at = image.end
                     continue
                 }
@@ -647,10 +645,6 @@ object PMMarkdownSyntax {
     private const val NUMBER_ENTITY = "#"
     private const val HEX = 16
     private const val MAX_GAP = 4
-
-    /** The last control character below the space, and the delete character. */
-    private const val LAST_CONTROL = 31
-    private const val DELETE = 127
 
     /** The first code point above the basic plane, and the surrogates that write one. */
     private const val SUPPLEMENTARY = 65536

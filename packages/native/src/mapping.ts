@@ -2629,6 +2629,17 @@ export const UNIONS: Readonly<Record<string, Union>> = {
       },
     ],
   },
+  MarkdownImages: {
+    cases: [
+      { name: 'allowed', type: "'allowed'", doc: 'Every picture the text names.' },
+      { name: 'refused', type: "'refused'", doc: 'No picture: each is its alternative text.' },
+      {
+        name: 'hosts',
+        type: 'readonly string[]',
+        doc: 'The pictures whose host is one of these, as a URL parser writes a host.',
+      },
+    ],
+  },
   ListboxOptionEntry: {
     native:
       'The web types Listbox’s `options` as `(ListboxOption | ListboxOptionGroup)[]` and tells an ' +

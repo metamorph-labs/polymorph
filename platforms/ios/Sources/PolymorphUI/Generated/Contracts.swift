@@ -6285,6 +6285,10 @@ public struct PMMarkdownProps {
   /// The reply's sources in numbered order, which turn each `[n]` in the prose into a Citation to
   /// the nth source (without them, `[n]` stays text).
   public var sources: [PMCitationSource]?
+  /// Which pictures it draws: every one (`allowed`, the default), none (`refused`), or those whose
+  /// host is in the list, such as `['images.example.org']`. A picture it does not draw is its
+  /// alternative text, and is never requested.
+  public var images: PMMarkdownImages?
   /// The markdown source received so far.
   public var children: String
 
@@ -6292,11 +6296,13 @@ public struct PMMarkdownProps {
     streaming: Bool? = nil,
     size: PMMarkdownSize? = nil,
     sources: [PMCitationSource]? = nil,
+    images: PMMarkdownImages? = nil,
     children: String
   ) {
     self.streaming = streaming
     self.size = size
     self.sources = sources
+    self.images = images
     self.children = children
   }
 }
@@ -13347,6 +13353,17 @@ public struct PMLogViewMessages {
     self.warning = warning
     self.error = error
   }
+}
+
+/// The web's `MarkdownImages`: `'allowed'`, `'refused'`, `readonly string[]`, one case each
+/// (`UNIONS` in `packages/native/src/mapping.ts`).
+public enum PMMarkdownImages {
+  /// Every picture the text names.
+  case allowed
+  /// No picture: each is its alternative text.
+  case refused
+  /// The pictures whose host is one of these, as a URL parser writes a host.
+  case hosts([String])
 }
 
 /// The web's `MenuCheckboxEntry`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
