@@ -448,6 +448,7 @@ describe('the declarations typecheck as a strict consumer reads them', () => {
       '@polymorph/engine',
       '@polymorph/engine/agent',
       '@polymorph/engine/charts',
+      '@polymorph/engine/icons',
       '@polymorph/engine/markdown',
       '@polymorph/engine/motion',
       '@polymorph/engine/qr',

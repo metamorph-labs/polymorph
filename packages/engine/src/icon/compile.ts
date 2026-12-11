@@ -428,8 +428,8 @@ const ATTRIBUTE = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g
 
 /** The top-level elements of an SVG file, or the fault that says it is not well formed. */
 function parse(text: string): Element[] | string {
-  const document: Element = { name: '#document', attributes: [], children: [] }
-  const open: Element[] = [document]
+  const file: Element = { name: '#file', attributes: [], children: [] }
+  const open: Element[] = [file]
   let at = 0
   while (at < text.length) {
     MARKUP.lastIndex = at
@@ -441,8 +441,8 @@ function parse(text: string): Element[] | string {
     const [, closing, opening, attributes, selfClosing] = match
     const current = open[open.length - 1] as Element
     if (closing !== undefined) {
-      if (current === document || current.name !== closing) {
-        return `it closes <${closing}> where ${current === document ? 'nothing is open' : `<${current.name}> is open`}, so it is not well-formed SVG. Save it again from the editor as plain SVG.`
+      if (current === file || current.name !== closing) {
+        return `it closes <${closing}> where ${current === file ? 'nothing is open' : `<${current.name}> is open`}, so it is not well-formed SVG. Save it again from the editor as plain SVG.`
       }
       open.pop()
     } else if (opening !== undefined) {
@@ -461,7 +461,7 @@ function parse(text: string): Element[] | string {
   if (open.length > 1) {
     return `<${(open[open.length - 1] as Element).name}> is never closed, so it is not well-formed SVG. Save it again from the editor as plain SVG.`
   }
-  return document.children
+  return file.children
 }
 
 const ENTITIES: Readonly<Record<string, string>> = {
