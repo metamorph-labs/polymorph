@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -160,4 +163,49 @@ class BrandIconsTest {
         }
         assertFalse(house.bytes.contentEquals(paired.bytes), "a brand's star with its filled drawing was not drawn")
     }
+
+    /**
+     * A root that recomposes with the same drawings provides an equal set, so nothing under it
+     * recomposes: the set is a static composition local, and a changed value recomposes all of its
+     * content.
+     */
+    @Test
+    fun aRootThatRecomposesWithTheSameDrawingsLeavesItsContentAlone() {
+        var tick by mutableStateOf(0)
+        var sets = emptyList<PMBrandIcons>()
+        Recompositions.count = 0
+        val scene = ImageComposeScene(Harness.px(box), Harness.px(box), Density(Harness.SCALE)) {
+            CompositionLocalProvider(LocalPMTheme provides theme, LocalPMDark provides false) {
+                val drawings = mapOf(PMIconRole.Delete to painter(square), PMIconRole.Search to painter(half))
+                sets = sets + PMBrandIcons(drawings)
+                Box(Modifier.size(tick.dp)) {}
+                ProvidePMBrandIcons(drawings) { CountedContent() }
+            }
+        }
+        try {
+            Harness.settle(scene)
+            val before = Recompositions.count
+            assertEquals(1, before, "the content was not composed once")
+            tick = 1
+            scene.render(Harness.SETTLED * 3)
+            scene.render(Harness.SETTLED * 4)
+            assertTrue(sets.size > 1, "the root did not recompose")
+            assertEquals(sets.first(), sets.last(), "the same drawings made a different set")
+            assertEquals(before, Recompositions.count, "the content recomposed with the same drawings")
+        } finally {
+            scene.close()
+        }
+    }
+}
+
+/** How many times `CountedContent` has been composed. */
+private object Recompositions {
+    var count = 0
+}
+
+/** Content that reads the brand set and counts each time it is composed. */
+@Composable
+private fun CountedContent() {
+    LocalPMBrandIcons.current
+    Recompositions.count++
 }

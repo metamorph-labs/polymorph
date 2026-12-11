@@ -485,7 +485,7 @@ public struct PMFile: Hashable, Sendable {
 /// `drawings` does not name is not drawn. Rating draws its own symbol for a
 /// role the set names without a filled drawing, so a filled mark and an empty
 /// one always differ in shape (`rating.md`).
-public struct PMBrandIcons {
+public struct PMBrandIcons: Equatable {
   /// The drawing of each role the brand replaces.
   public let drawings: [PMIconRole: Image]
   /// The filled drawing of a role in `drawings` that a member draws filled.

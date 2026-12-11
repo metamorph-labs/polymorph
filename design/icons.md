@@ -136,7 +136,10 @@ roles (`filter`, `help`) do not change, so no call site does.
    width, and draws round caps and joins, because the stroke and size are the theme's (rules
    3 and 4); and draws only `path`, `circle`, `ellipse`, `rect`, `line`, `polyline` and
    `polygon`. A `<g>` with no transform is flattened into its shapes, and its paint passes down
-   to them. `defs`, `use`, `image`, `text`, `script`, `style` and a nested `svg` are refused.
+   to them. A shape is painted as its file paints it, by SVG's defaults: one whose file names no
+   `fill` is filled, and it takes a stroke only where the file gives one. An outline icon
+   therefore states `fill="none"` and `stroke="currentColor"`, on its root or on the shape.
+   `defs`, `use`, `image`, `text`, `script`, `style` and a nested `svg` are refused.
    A name under `roles` is a house role, and a name under `icons` is lower kebab case and not a
    house role. A declaration that breaks a rule fails the build, and each fault names the file,
    the reason and the fix. A meaning one product draws is a name in its brand set; a meaning

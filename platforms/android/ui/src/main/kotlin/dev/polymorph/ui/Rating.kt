@@ -254,7 +254,8 @@ object PMRating : PMRatingRendering {
     @Composable
     private fun Glyph(mark: PMRatingModel.Mark, iconSize: PMControlSize, outline: Color, fill: Color) {
         val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
-        val brandIcons = LocalPMBrandIcons.current.paired(PMIconRole.Rating)
+        val provided = LocalPMBrandIcons.current
+        val brandIcons = remember(provided) { provided.paired(PMIconRole.Rating) }
         CompositionLocalProvider(LocalPMBrandIcons provides brandIcons) {
             Box {
                 PMIconView(PMIconRole.Rating, iconSize, tint = outline)

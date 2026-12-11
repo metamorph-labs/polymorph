@@ -677,7 +677,9 @@ declares its drawings in an icon declaration beside its theme documents, `design
 - **Each path is an SVG file,** relative to the declaration. A drawing is on the 24 by 24 grid and
   paints only with `currentColor` or `none`, because its colour, stroke width and size are the
   theme's. It draws with `path`, `circle`, `ellipse`, `rect`, `line`, `polyline` and `polygon`, and
-  no `transform`, `style`, `class` or script. The compiler drops what an editor adds and the
+  no `transform`, `style`, `class` or script. A shape is painted as its file paints it: filled
+  where the file names no `fill`, and stroked only where it gives a `stroke`, so an outline icon
+  states `fill="none"` and `stroke="currentColor"` on its root. The compiler drops what an editor adds and the
   gateway already draws (the root's `width`, `fill="none"`, `stroke="currentColor"`, a `<title>`)
   and refuses the rest, and each fault names the file, the reason and the fix
   ([icons.md](../design/icons.md), rule 6). `design/examples/damson/` in this repository is a
@@ -725,9 +727,18 @@ The module calls `defineIcons` from `@polymorph/engine` and declares the brand's
 they type-check as with the plugin. Import it by a relative path: a bare specifier whose name
 holds `icons` reads as an icon library to `polymorph/no-external-icons`. Write the module again
 after the declaration or a drawing changes; without `--out`, `polymorph icons` checks the
-declaration and writes nothing. In a Next.js app, the server and the browser each load their own
-copy of the module, so import it in the root layout and in a client component the layout renders
-(`app/theme.tsx` in [A Next.js app](#a-nextjs-app)). A test registers drawings with `defineIcons`
+declaration and writes nothing. In a Next.js app, import it in the root layout and in a client component the layout renders
+(`app/theme.tsx` in [A Next.js app](#a-nextjs-app)). The server loads the server components'
+modules and the client components' modules apart, each with its own copy of the engine, and the
+browser loads a third. The layout's import registers the set for the server components, and the
+client component's import registers it for the client members, on the server and in the
+browser. With the layout's import alone, an `Icon` a server component renders draws the brand's
+drawing, and every client member, such as a Button, draws the house glyph for a role and nothing
+for one of the brand's own names. With the client component's import alone, it is the reverse:
+the client members draw the brand's drawings, and a server component's `Icon` does not. Neither
+half reports a hydration mismatch, because each member is drawn from the same set on the server
+and in the browser. `pnpm gate:next` holds the arrangement with both imports
+([verification.md](verification.md)). A test registers drawings with `defineIcons`
 and empties the set after each test with `resetIcons` from `@polymorph/engine/testing`.
 
 ### On a page with no build

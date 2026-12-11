@@ -246,6 +246,19 @@ const GATEWAY_PAINT: Readonly<Record<Paint, string>> = {
   'clip-rule': 'nonzero',
 }
 
+/**
+ * What SVG paints a shape with where its file states nothing: filled, with no stroke. The walk
+ * starts here and not at the gateway's paint, so a file is drawn as an SVG viewer draws it: a
+ * shape whose file never names a fill is filled, in the colour of the text, and it takes no
+ * stroke until the file gives it one.
+ */
+const SVG_PAINT: Readonly<Record<Paint, string>> = {
+  fill: 'currentColor',
+  stroke: 'none',
+  'fill-rule': 'nonzero',
+  'clip-rule': 'nonzero',
+}
+
 type Paint = 'fill' | 'stroke' | 'fill-rule' | 'clip-rule'
 const PAINT_NAMES: readonly Paint[] = ['fill', 'stroke', 'fill-rule', 'clip-rule']
 
@@ -329,7 +342,7 @@ export function normaliseSvg(text: string): { drawing: IconDrawing; faults: read
     faults.push(`it holds a <${element.name}>, ${reason}`)
   }
 
-  walk(root, GATEWAY_PAINT)
+  walk(root, SVG_PAINT)
   if (faults.length === 0 && drawing.length === 0) {
     faults.push(
       'it draws no shape. Draw the icon with path, circle, ellipse, rect, line, polyline and polygon.',
@@ -462,10 +475,11 @@ const ENTITIES: Readonly<Record<string, string>> = {
 /** An attribute's value with its character references written out. */
 function decode(value: string): string {
   return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (reference, name: string) => {
-    if (name.startsWith('#x') || name.startsWith('#X'))
-      return String.fromCodePoint(parseInt(name.slice(2), 16))
-    if (name.startsWith('#')) return String.fromCodePoint(parseInt(name.slice(1), 10))
-    return ENTITIES[name] ?? reference
+    if (!name.startsWith('#')) return ENTITIES[name] ?? reference
+    const hex = name[1] === 'x' || name[1] === 'X'
+    const point = parseInt(name.slice(hex ? 2 : 1), hex ? 16 : 10)
+    // A number past Unicode's last code point names no character, so the reference stays as written.
+    return point <= 0x10ffff ? String.fromCodePoint(point) : reference
   })
 }
 

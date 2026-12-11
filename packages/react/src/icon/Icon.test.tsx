@@ -1,9 +1,11 @@
 import { brandIconLaw } from '@polymorph/conformance/icon-brand'
 import { unknownIconLaw } from '@polymorph/conformance/icon-unknown'
-import type { IconRole } from '@polymorph/engine'
-import { installTestTheme } from '@polymorph/engine/testing'
+import { defineIcons, type IconDrawing, type IconRole } from '@polymorph/engine'
+import { installTestTheme, resetIcons } from '@polymorph/engine/testing'
 import { render } from '@testing-library/react'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '../conventions/props'
 import { Icon, type IconProps } from './Icon'
@@ -95,4 +97,67 @@ brandIconLaw({
     render(<Icon name={name as IconRole} />)
     return Promise.resolve()
   },
+})
+
+/**
+ * A server render. The gateway reads the brand set as it renders and takes no hook, so the
+ * server's markup holds the brand's drawing, and the browser's first render matches it where
+ * the browser registered the same set before it hydrates. `pnpm gate:next` proves the same in a
+ * Next.js application, for a server component and a client member.
+ */
+describe('a brand icon rendered on a server', () => {
+  const SET: Record<string, IconDrawing> = {
+    search: [['circle', { cx: '13.5', cy: '10.5', r: '6.5' }]],
+    damson: [['path', { d: 'M12 8V4.5' }]],
+  }
+  const app = (
+    <>
+      <Icon name="search" />
+      <Icon name={'damson' as IconRole} label="Damson" />
+    </>
+  )
+
+  /** Hydrates `html` with `app`, and returns what React reported and the markup it left. */
+  async function hydrate(html: string) {
+    const host = document.createElement('div')
+    host.innerHTML = html
+    document.body.append(host)
+    const reported: string[] = []
+    const error = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
+      reported.push(args.map(String).join(' '))
+    })
+    const root = hydrateRoot(host, app, {
+      onRecoverableError: (caught) => reported.push(String(caught)),
+    })
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    const markup = host.innerHTML
+    root.unmount()
+    host.remove()
+    error.mockRestore()
+    return { reported, markup }
+  }
+
+  afterEach(resetIcons)
+
+  it('is in the server’s markup, and hydrates with no mismatch', async () => {
+    defineIcons(SET)
+    const html = renderToString(app)
+    expect(html).toContain('<circle cx="13.5" cy="10.5" r="6.5"')
+    expect(html).toContain('<path d="M12 8V4.5"')
+    // lucide's search glyph is not drawn beside the brand's.
+    expect(html.match(/<circle/g)).toHaveLength(1)
+
+    const { reported, markup } = await hydrate(html)
+    expect(reported).toEqual([])
+    expect(markup).toBe(html)
+  })
+
+  it('reports a mismatch where the browser has not registered the set the server drew with', async () => {
+    defineIcons(SET)
+    const html = renderToString(app)
+    resetIcons()
+    // The unknown-name warning for `damson` is the development build's, and is not the mismatch.
+    const { reported } = await hydrate(html)
+    expect(reported.some((message) => /hydrat/i.test(message))).toBe(true)
+  })
 })

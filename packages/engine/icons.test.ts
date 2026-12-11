@@ -233,12 +233,49 @@ describe('a drawing', () => {
     ])
   })
 
+  it('draws a file as an SVG viewer does: filled where it states no fill, stroked only where it says', () => {
+    // A root that fills: the shape is filled and takes no stroke from the gateway.
+    expect(
+      normaliseSvg(svg('<path d="M4 4h16v16H4z"/>', 'viewBox="0 0 24 24" fill="currentColor"')),
+    ).toEqual({
+      drawing: [['path', { d: 'M4 4h16v16H4z', fill: 'currentColor', stroke: 'none' }]],
+      faults: [],
+    })
+    // A file that states no paint is filled by SVG's default, so it is drawn filled.
+    expect(normaliseSvg(svg('<path d="M4 4h16v16H4z"/>'))).toEqual({
+      drawing: [['path', { d: 'M4 4h16v16H4z', fill: 'currentColor', stroke: 'none' }]],
+      faults: [],
+    })
+    // A stroke alone, with the default fill left on: filled and stroked.
+    expect(
+      normaliseSvg(svg('<path d="M4 4h16v16H4z"/>', 'viewBox="0 0 24 24" stroke="currentColor"'))
+        .drawing,
+    ).toEqual([['path', { d: 'M4 4h16v16H4z', fill: 'currentColor' }]])
+    // The outline an icon editor exports is the gateway's own paint, so nothing is written.
+    expect(
+      normaliseSvg(
+        svg('<path d="M4 4h16"/>', 'viewBox="0 0 24 24" fill="none" stroke="currentColor"'),
+      ).drawing,
+    ).toEqual([['path', { d: 'M4 4h16' }]])
+  })
+
+  it('keeps a character reference past Unicode’s last code point as written, without throwing', () => {
+    const { drawing, faults } = normaliseSvg(
+      svg(
+        '<path id="&#x110000;&#1114112;" d="M4 4h16"/>',
+        'viewBox="0 0 24 24" fill="none" stroke="currentColor"',
+      ),
+    )
+    expect(faults).toEqual([])
+    expect(drawing).toEqual([['path', { d: 'M4 4h16' }]])
+  })
+
   it('leaves out what draws nothing: a title, an editor’s data, ids and the root’s size', () => {
     const { drawing, faults } = normaliseSvg(
       '<?xml version="1.0"?><!-- drawn by hand -->' +
         svg(
           '<title>Plum</title><metadata/><path id="p" data-name="body" d="M4 4h16 &amp;"/>',
-          'viewBox="0,0,24,24" width="48" height="48" inkscape:version="1" stroke-width="2"',
+          'viewBox="0,0,24,24" width="48" height="48" inkscape:version="1" fill="none" stroke="currentColor" stroke-width="2"',
         ),
     )
     expect(faults).toEqual([])

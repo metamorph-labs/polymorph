@@ -41,6 +41,16 @@ final class BrandIconsTests: XCTestCase {
     }
   }
 
+  /// Two sets with the same drawings are equal, so a root whose body runs again with the same
+  /// drawings writes an equal environment value, and no view that reads it is evaluated again.
+  func testSetsWithTheSameDrawingsAreEqual() {
+    XCTAssertEqual(
+      PMBrandIcons([.delete: Self.square], filled: [.delete: Self.half]),
+      PMBrandIcons([.delete: Self.square], filled: [.delete: Self.half]))
+    XCTAssertNotEqual(PMBrandIcons([.delete: Self.square]), PMBrandIcons([.delete: Self.half]))
+    XCTAssertNotEqual(PMBrandIcons([.delete: Self.square]), PMBrandIcons())
+  }
+
   /// A role the set does not name draws its symbol, exactly as with no set.
   func testARoleOutsideTheSetDrawsItsSymbol() throws {
     let drawn = try render(PMIconView(.search).pmBrandIcons([.delete: Self.square]))

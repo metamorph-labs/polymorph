@@ -936,6 +936,17 @@ class PMBrandIcons(
      */
     internal fun paired(role: PMIconRole): PMBrandIcons =
         if (role in drawings && role !in filled) PMBrandIcons(drawings - role, filled) else this
+
+    /**
+     * Two sets with the same drawings are equal. The set is provided through a
+     * static composition local, which recomposes everything under it when its
+     * value changes, so a set built again from the same painters must compare
+     * equal to the one before it.
+     */
+    override fun equals(other: Any?): Boolean =
+        this === other || (other is PMBrandIcons && drawings == other.drawings && filled == other.filled)
+
+    override fun hashCode(): Int = 31 * drawings.hashCode() + filled.hashCode()
 }
 
 /** The brand's drawings the icon gateway draws in place of the roles' glyphs; empty unprovided. */
@@ -952,7 +963,9 @@ fun ProvidePMBrandIcons(
     filled: Map<PMIconRole, Painter> = emptyMap(),
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalPMBrandIcons provides PMBrandIcons(drawings, filled), content = content)
+    // Remembered by its maps, so a root that recomposes with the same drawings provides the same set.
+    val icons = remember(drawings, filled) { PMBrandIcons(drawings, filled) }
+    CompositionLocalProvider(LocalPMBrandIcons provides icons, content = content)
 }
 
 /**
