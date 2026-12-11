@@ -1221,7 +1221,11 @@ server, under `errors`.
 
 Only an address on this machine is drawn: `localhost`, `127.0.0.1`, `[::1]` or a name under
 `.localhost`. Another host is refused before a browser starts, because a page on another host is
-not the project's to measure, and the tool has no argument that allows one. The command line
+not the project's to measure, and the tool has no argument that allows one. The window is held to
+this machine too: its navigations are fetched without following a redirect, and a redirect or a
+script that sends the window to another host is stopped before the request is made, and the
+answer says where it was sent. What the page loads into itself, a font or a frame from another
+host, is loaded as the page asks. The command line
 does, for the person who types it: `polymorph render --url <address> --any-host`. Where nothing
 answers at the address, the answer says to start the dev server.
 

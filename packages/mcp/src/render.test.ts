@@ -63,7 +63,13 @@ const TICKETS = {
     props: { gap: 4, p: 4 },
     children: [
       { component: 'Text', children: [{ $: 'title' }] },
-      { component: 'Button', props: { label: 'New ticket', onClick: { $: 'onNewTicket' } } },
+      // In a row, so the page-wide column does not stretch it (`stretched-control`).
+      {
+        component: 'Inline',
+        children: [
+          { component: 'Button', props: { label: 'New ticket', onClick: { $: 'onNewTicket' } } },
+        ],
+      },
       {
         component: 'DataTable',
         props: {
@@ -657,6 +663,11 @@ describe('a page the project’s server serves', () => {
   let origin: string
   beforeAll(async () => {
     server = createServer((request, response) => {
+      if (request.url === '/away') {
+        response.writeHead(302, { location: 'https://pages.polymorph.invalid/' })
+        response.end()
+        return
+      }
       const page = request.url === '/no-mode' ? PAGE.replace(' data-mode="light"', '') : PAGE
       response.writeHead(request.url === '/missing' ? 404 : 200, {
         'content-type': 'text/html; charset=utf-8',
@@ -686,6 +697,23 @@ describe('a page the project’s server serves', () => {
         "the project's own server: localhost, 127.0.0.1, [::1] or a name under .localhost.",
     )
   })
+
+  it(
+    'stops a page that sends the window off this machine, and draws nothing',
+    async () => {
+      const { answer, images } = await renderScreen(context, {
+        url: `${origin}/away`,
+        viewports: ['phone'],
+        mode: 'light',
+      })
+      expect(answer.fatal).toBe(
+        `${origin} sent the window to https://pages.polymorph.invalid, which is not on this ` +
+          'machine, so the page was not drawn.',
+      )
+      expect(images).toEqual([])
+    },
+    SLOW,
+  )
 
   it('refuses a request that mixes a page with a spec’s drawing', async () => {
     const both = await renderScreen(context, { url: origin, spec: JSON.stringify(WIDE) })

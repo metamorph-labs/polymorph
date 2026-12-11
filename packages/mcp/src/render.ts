@@ -899,6 +899,13 @@ type Measured = {
   }
 }
 
+/** A page that sent the window to a host off this machine, which is not drawn. */
+class LeftMachine extends Error {
+  constructor(readonly origin: string) {
+    super(`the page sent the window to ${origin}`)
+  }
+}
+
 interface PageDrawn {
   view: Omit<ScreenView, 'image'>
   png: Buffer
@@ -917,9 +924,15 @@ interface PageDrawn {
  * window prefers the mode's colour scheme from the start, so a page that follows the device
  * needs no change. The picture is taken with animations stopped at their end. The measure then
  * waits for any motion that is still running before it reads the page.
+ *
+ * Unless `anyHost` allows it, the window may not be taken off this machine: a redirect or a
+ * navigation of the window to another host is stopped before it is sent, and the page is not
+ * drawn (`LeftMachine`). What the page loads into itself, a font or a frame from another host, is
+ * the project's own page and is loaded.
  */
 async function drawPage(
   browser: Browser,
+  anyHost: boolean,
   address: URL,
   viewport: Viewport,
   mode: 'light' | 'dark',
@@ -935,10 +948,47 @@ async function drawPage(
     // The measure is added as a script of the page's own, which a strict policy would refuse.
     bypassCSP: true,
   })
+  let left: string | null = null
+  if (!anyHost) {
+    // The window's own navigations are fetched here, without following a redirect, because a
+    // route sees only the first request of a redirect: a step to another host is stopped before
+    // it is asked for, and a step on this machine is handed back to the browser to follow.
+    await context.route('**/*', async (route) => {
+      const request = route.request()
+      if (!request.isNavigationRequest() || request.frame().parentFrame() !== null) {
+        return route.continue()
+      }
+      const target = new URL(request.url())
+      let response: Awaited<ReturnType<typeof route.fetch>> | null = null
+      if (isLocalAddress(target)) {
+        try {
+          response = await route.fetch({ maxRedirects: 0 })
+        } catch (error) {
+          // The browser reports the failure as its own, so nothing listening still reads as that.
+          return route.abort(
+            String(error).includes('ECONNREFUSED') ? 'connectionrefused' : 'failed',
+          )
+        }
+      }
+      const location = response?.headers().location
+      const next = location === undefined ? target : new URL(location, target)
+      if (!isLocalAddress(next)) {
+        left = next.origin
+        return route.abort('blockedbyclient')
+      }
+      return route.fulfill({ response: response ?? undefined })
+    })
+  }
   try {
     const page = await context.newPage()
     page.on('pageerror', (error) => found.errors.add(error.message))
-    const response = await page.goto(address.href, { waitUntil: 'load', timeout: LOAD_MS })
+    const response = await page
+      .goto(address.href, { waitUntil: 'load', timeout: LOAD_MS })
+      .catch((error: unknown) => {
+        if (left !== null) throw new LeftMachine(left)
+        throw error
+      })
+    if (left !== null) throw new LeftMachine(left)
     if (response !== null && !response.ok()) {
       found.errors.add(`${address.href} answered ${String(response.status())}.`)
     }
@@ -976,6 +1026,7 @@ async function drawPage(
       caret: 'hide',
     })
 
+    if (left !== null) throw new LeftMachine(left)
     await page.addScriptTag({ content: script })
     const measured = await page.evaluate(
       (memberNames) =>
@@ -1067,12 +1118,27 @@ async function renderPage(context: ToolContext, args: RenderScreenArgs): Promise
       modes.map((mode) =>
         Promise.all(
           viewports.map((viewport) =>
-            drawPage(browser, address, viewport, mode, script, names, found),
+            drawPage(
+              browser,
+              context.anyHost === true,
+              address,
+              viewport,
+              mode,
+              script,
+              names,
+              found,
+            ),
           ),
         ),
       ),
     )
   } catch (error) {
+    if (error instanceof LeftMachine) {
+      return refused(
+        `${address.origin} sent the window to ${error.origin}, which ${NOT_LOCAL}, so the page ` +
+          'was not drawn.',
+      )
+    }
     if (
       error instanceof Error &&
       /net::ERR_(?:CONNECTION_REFUSED|NAME_NOT_RESOLVED|ADDRESS_UNREACHABLE)/.test(error.message)
