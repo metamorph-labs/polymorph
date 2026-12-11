@@ -73,8 +73,9 @@ const HARNESS_NAMES: Readonly<Record<Harness, string>> = {
  * given `.agents/skills/` even beside Claude Code's directory, because that is
  * the one the shared format names, so a project set up for Claude Code and
  * Cursor holds each skill in two directories Cursor reads. Claude Code's
- * directory is left out when Claude Code has the plugin (`claudePlugin`),
- * whose skills are the same.
+ * directory is the project's, shared by everyone who works in it, so one
+ * machine's plugin (`claudePlugin`) decides only its first write
+ * (`claudeSkillsOf`), and `--no-claude-skills` leaves it out on every machine.
  */
 const SKILLS_DIR: Readonly<Record<Harness, string>> = {
   claude: '.claude/skills',
@@ -133,9 +134,17 @@ export interface AgentOptions {
   native?: 'asked' | 'project'
   /**
    * The Claude Code plugin, when Claude Code has it for the project (`claudePlugin`). Its skills
-   * are the ones Claude Code lists, so they are not written into `.claude/skills/` as well.
+   * are the ones Claude Code lists, so a first write leaves `.claude/skills/` out. Skills an
+   * earlier run wrote there stay, because the plugin is one machine's and the files are everyone's.
    */
   plugin?: ClaudePlugin | null
+  /**
+   * What the project says of `.claude/skills/` (`claudeSkillsOf`): `'written'` when an earlier run
+   * wrote skills there, which are kept and updated with the plugin present; `'refused'` when
+   * `--no-claude-skills` asked for none, now or on a run the record remembers. Absent, the
+   * directory is written unless Claude Code has the plugin.
+   */
+  claudeSkills?: 'written' | 'refused'
   /**
    * The project moves to polymorph a screen at a time: its `polymorph.json` has a `moved` list
    * (`@polymorph/rules/moved`), and the red rules hold only the files in it. Absent or `false`,
@@ -173,6 +182,8 @@ export interface AgentPlan {
   framework: Framework
   /** Why the native skill is in the plan, as `AgentOptions.native` gave it, or absent when it is not. */
   native?: 'asked' | 'project'
+  /** `--no-claude-skills` asked for no `.claude/skills/`, now or on a run the record remembers. */
+  claudeSkills?: 'refused'
   steps: AgentStep[]
   /** What a harness needs beyond the files, said to the person who ran the command. */
   notes: string[]
@@ -186,6 +197,8 @@ export interface AgentRecord {
   harnesses: Harness[]
   /** `--native` asked for the native skill, so a rerun writes it without the flag. */
   native?: true
+  /** `--no-claude-skills` asked for no `.claude/skills/`, so no rerun writes them, on any machine. */
+  claudeSkills?: false
   files: Record<string, { part: AgentPart; hash: string }>
 }
 
@@ -287,10 +300,15 @@ export function planAgents(registry: Registry, options: AgentOptions): AgentPlan
   const has = (harness: Harness) => harnesses.includes(harness)
   const run = commandLine(options.tools)
   const plugin = has('claude') ? (options.plugin ?? null) : null
+  // The directory is the project's, so the plugin on this machine decides only its first write.
+  const claudeSkills =
+    has('claude') &&
+    options.claudeSkills !== 'refused' &&
+    (options.claudeSkills === 'written' || plugin === null)
   const skillDirs = [
     ...new Set(
       harnesses
-        .filter((harness) => harness !== 'claude' || plugin === null)
+        .filter((harness) => harness !== 'claude' || claudeSkills)
         .map((harness) => SKILLS_DIR[harness]),
     ),
   ]
@@ -301,7 +319,13 @@ export function planAgents(registry: Registry, options: AgentOptions): AgentPlan
   const steps: AgentStep[] = [
     blockStep(
       'AGENTS.md',
-      agentsText(registry, options, { run, skillDirs, skills, plugin: plugin !== null, servers }),
+      agentsText(registry, options, {
+        run,
+        skillDirs,
+        skills,
+        plugin: has('claude') && !claudeSkills,
+        servers,
+      }),
     ),
   ]
   if (has('claude')) {
@@ -345,7 +369,7 @@ export function planAgents(registry: Registry, options: AgentOptions): AgentPlan
       `  codex mcp add ${SERVER_NAME} -- ${commandLine(mcp)}`,
     )
   }
-  if (plugin !== null) notes.push(...pluginNotes(registry, plugin))
+  if (has('claude')) notes.push(...pluginNotes(registry, plugin, options.claudeSkills))
   if (options.native === undefined) {
     notes.push(
       'The SwiftUI and Compose skill, polymorph-native, is left out: the project holds no iOS ' +
@@ -356,21 +380,71 @@ export function planAgents(registry: Registry, options: AgentOptions): AgentPlan
     harnesses,
     framework: options.framework,
     ...(options.native === undefined ? {} : { native: options.native }),
+    ...(options.claudeSkills === 'refused' ? { claudeSkills: 'refused' as const } : {}),
     steps,
     notes,
   }
 }
 
-/** What the person is told when Claude Code has the plugin, so its skills are not written twice. */
-function pluginNotes(registry: Registry, plugin: ClaudePlugin): string[] {
-  const at = plugin.version === null ? '' : ` ${plugin.version}`
-  const notes = [
-    `Claude Code has the polymorph plugin (${plugin.key}${at}), whose skills it lists as ` +
-      '/polymorph:polymorph-screen and the others, so they are not written into .claude/skills/ ' +
-      `as well. Someone on this project without the plugin adds it with \`claude plugin install ` +
-      `${plugin.key}\`.`,
-  ]
-  if (plugin.version !== null && plugin.version !== registry.version) {
+/**
+ * The plugin's name in Claude Code, as `plugin.ts` makes it (`PLUGIN_NAME@MARKETPLACE`); `plugin.ts`
+ * imports this module, so the name is written here and a test holds the two together.
+ */
+export const PLUGIN_KEY = 'polymorph@metamorph-labs'
+
+/** The marker of a skill an earlier run wrote into Claude Code's directory. */
+const CLAUDE_SKILLS = `${SKILLS_DIR.claude}/`
+
+/**
+ * What the project says of `.claude/skills/`, which no one machine changes: `'refused'` when
+ * `--no-claude-skills` asks, now or on a run the record remembers; `'written'` when the record
+ * names skills an earlier run wrote there; absent when neither, a first write, which the plugin
+ * on this machine decides.
+ */
+export function claudeSkillsOf(
+  record: AgentRecord | null,
+  refuse: boolean,
+): 'written' | 'refused' | undefined {
+  if (refuse || record?.claudeSkills === false) return 'refused'
+  if (Object.keys(record?.files ?? {}).some((path) => path.startsWith(CLAUDE_SKILLS))) {
+    return 'written'
+  }
+  return undefined
+}
+
+/** What the person is told of Claude Code's skills when the plugin or the record decides them. */
+function pluginNotes(
+  registry: Registry,
+  plugin: ClaudePlugin | null,
+  said: 'written' | 'refused' | undefined,
+): string[] {
+  const key = plugin?.key ?? PLUGIN_KEY
+  const at = plugin?.version == null ? '' : ` ${plugin.version}`
+  const install = `\`claude plugin install ${key}\``
+  const notes: string[] = []
+  if (said === 'refused') {
+    notes.push(
+      `.claude/skills/ is left out on every machine, as \`--no-claude-skills\` asked and ` +
+        `${AGENT_RECORD} records: Claude Code lists the polymorph plugin's skills instead. ` +
+        `Someone on this project without the plugin adds it with ${install}. Deleting ` +
+        `"claudeSkills" from ${AGENT_RECORD} writes them again.`,
+    )
+  } else if (plugin !== null && said === 'written') {
+    notes.push(
+      `Claude Code has the polymorph plugin (${key}${at}), which lists these skills as well, as ` +
+        '/polymorph:polymorph-screen and the others. They stay in .claude/skills/ because an ' +
+        'earlier run wrote them there; `--no-claude-skills` removes them, and records that, so ' +
+        'a run without the plugin does not write them back.',
+    )
+  } else if (plugin !== null) {
+    notes.push(
+      `Claude Code has the polymorph plugin (${key}${at}), whose skills it lists as ` +
+        '/polymorph:polymorph-screen and the others, so they are not written into .claude/skills/ ' +
+        `as well. Someone on this project without the plugin adds it with ${install}; a run on a ` +
+        'machine without it writes them, and `--no-claude-skills` leaves them out on every machine.',
+    )
+  }
+  if (plugin?.version != null && plugin.version !== registry.version) {
     notes.push(
       `The plugin's skills are ${plugin.version}'s and these files are ${registry.version}'s: ` +
         `update the plugin from /plugin in Claude Code to have ${registry.version}'s.`,
@@ -682,6 +756,7 @@ export function freshRecord(registry: Registry, plan: AgentPlan): AgentRecord {
     framework: plan.framework,
     harnesses: plan.harnesses,
     ...(plan.native === 'asked' ? { native: true as const } : {}),
+    ...(plan.claudeSkills === 'refused' ? { claudeSkills: false as const } : {}),
     files: Object.fromEntries(
       plan.steps.map((step) => [step.path, { part: step.part, hash: digest(step.piece) }]),
     ),
@@ -695,6 +770,7 @@ export function renderRecord(record: AgentRecord): string {
     framework: record.framework,
     harnesses: record.harnesses,
     ...(record.native === true ? { native: true } : {}),
+    ...(record.claudeSkills === false ? { claudeSkills: false } : {}),
     files: Object.fromEntries(Object.entries(record.files).sort(([a], [b]) => a.localeCompare(b))),
   })
 }
@@ -744,6 +820,7 @@ export function readAgentRecord(root: string): AgentRecord | null {
       ),
     ),
     ...(parsed.native === true ? { native: true as const } : {}),
+    ...(parsed.claudeSkills === false ? { claudeSkills: false as const } : {}),
     files: parsed.files,
   }
 }
@@ -1093,6 +1170,7 @@ export function applyAgents(
     framework: plan.framework,
     harnesses: plan.harnesses,
     ...(plan.native === 'asked' ? { native: true as const } : {}),
+    ...(plan.claudeSkills === 'refused' ? { claudeSkills: false as const } : {}),
     files,
   }
   // The record is held to the project as every part is.

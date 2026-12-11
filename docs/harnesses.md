@@ -26,7 +26,7 @@ npx -y @metamorph-labs/polymorph@latest agents --harness claude,codex --dry-run
 | --- | --- | --- |
 | `AGENTS.md` | Codex, Cursor and most other harnesses; Claude Code through `CLAUDE.md` | A block between `<!-- polymorph:start: … -->` and `<!-- polymorph:end -->`: what the app is built with, what application code may not contain, the ladder, the commands for the card, a member, `validate` and `render`, and where the skills are. The rest of the file is the project's |
 | `CLAUDE.md` | Claude Code | The line `@AGENTS.md`. A `CLAUDE.md` that exists keeps its text, and the line is added at its end |
-| `.claude/skills/<skill>/` | Claude Code | The skills, left out when Claude Code has the plugin, whose skills are the same |
+| `.claude/skills/<skill>/` | Claude Code | The skills, left out on a first write when Claude Code has the plugin, whose skills are the same, and by `--no-claude-skills` |
 | `.agents/skills/<skill>/` | Codex, Cursor and the other harnesses of the shared format | The same skills |
 | `.mcp.json` | Claude Code | The `polymorph` server, run with `--project .`, beside the servers already there |
 | `.cursor/mcp.json` | Cursor | The `polymorph` server as a `stdio` entry, run with `--project ${workspaceFolder}` |
@@ -146,14 +146,19 @@ offers a plugin's server no project path at all.
 The plugin's manifest carries the fields Anthropic's directory lists it with (`displayName`, `icon`
 and the links) and `network`, which declares the host its server reaches. Claude Code reads the
 listing fields from v2.1.281 on and `network` from v2.1.328 on; an earlier release warns about or
-refuses fields it does not know, so the plugin needs a current Claude Code. When Claude Code has
-the plugin installed and enabled for the project, `agents` leaves `.claude/skills/` out, so each
-skill is listed once, under `polymorph:`, and says so, with the command that installs the plugin
-for someone on the project who does not have it. It reads the plugin's install from
-`~/.claude/plugins/installed_plugins.json` and whether it is enabled from the project's
-`.claude/settings.local.json`, then its `.claude/settings.json`, then `~/.claude/settings.json`.
-The plugin's skills name the plugin's release; when that differs from the release `agents` runs
-as, the output says so.
+refuses fields it does not know, so the plugin needs a current Claude Code.
+
+`.claude/skills/` is shared by everyone who works in the project, and the plugin is one person's,
+so the plugin decides only the first write. When Claude Code has the plugin installed and enabled
+for the project and the record names no skills in `.claude/skills/`, `agents` leaves the directory
+out, so each skill is listed once, under `polymorph:`, and says so, with the command that installs
+the plugin. Skills an earlier run wrote there stay and are updated like any other file, and the
+output says once that the plugin lists them too. `--no-claude-skills` removes them and records
+`"claudeSkills": false` in `polymorph/agents.json`, so no later run writes them, whoever runs it.
+`agents` reads the plugin's install from `~/.claude/plugins/installed_plugins.json` and whether it
+is enabled from the project's `.claude/settings.local.json`, then its `.claude/settings.json`,
+then `~/.claude/settings.json`. The plugin's skills name the plugin's release; when that differs
+from the release `agents` runs as, the output says so.
 
 ## Codex
 

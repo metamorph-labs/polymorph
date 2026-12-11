@@ -19,10 +19,12 @@ import { afterAll, describe, expect, it } from 'vitest'
 import {
   AGENT_RECORD,
   claudePlugin,
+  claudeSkillsOf,
   commandLine,
   DEFAULT_HARNESSES,
   HARNESSES,
   planAgents,
+  PLUGIN_KEY,
   projectChecks,
   projectFramework,
   projectLint,
@@ -35,7 +37,7 @@ import { freshEslintConfig } from './apply'
 import { newerRelease, run } from './cli'
 import { planInit, publishedTools, TOOLS_NAME } from './init'
 import type { Origin, Program } from './init-app'
-import { pinnedTools, pluginFiles } from './plugin'
+import { MARKETPLACE, pinnedTools, PLUGIN_NAME, pluginFiles } from './plugin'
 import { SKILL_NAMES, SkillFactError, skillFiles } from './skills'
 import { NAMED } from './skills/facts'
 import { VITE_FLOOR } from './skills/setup-packages'
@@ -1376,6 +1378,66 @@ describe('the skills a project gets', () => {
     const codex = planAgents(registry, { ...web, harnesses: ['codex'], plugin })
     expect(codex.notes.join('\n')).not.toContain('plugin')
   })
+
+  it('keeps and updates the skills an earlier run wrote into Claude Code’s directory, plugin or not', () => {
+    const plugin = { key: PLUGIN_KEY, version: registry.version }
+    const plan = planAgents(registry, {
+      ...web,
+      harnesses: DEFAULT_HARNESSES,
+      plugin,
+      claudeSkills: 'written',
+    })
+    expect(skillPaths(plan, '.claude/skills')).toEqual(
+      skillPaths(plan, '.agents/skills').map((path) => path.replace('.agents/', '.claude/')),
+    )
+    expect(plan.claudeSkills).toBeUndefined()
+    const notes = plan.notes.join('\n').replace(/\s+/g, ' ')
+    expect(notes).toContain('which lists these skills as well')
+    expect(notes).toContain('`--no-claude-skills` removes them, and records that')
+  })
+
+  it('leaves Claude Code’s directory out on every machine once `--no-claude-skills` asked', () => {
+    for (const plugin of [null, { key: PLUGIN_KEY, version: registry.version }]) {
+      const plan = planAgents(registry, {
+        ...web,
+        harnesses: DEFAULT_HARNESSES,
+        plugin,
+        claudeSkills: 'refused',
+      })
+      expect(skillPaths(plan, '.claude/skills'), String(plugin)).toEqual([])
+      expect(plan.claudeSkills).toBe('refused')
+      const block = plan.steps.find((step) => step.path === 'AGENTS.md')?.piece ?? ''
+      expect(block.replace(/\s+/g, ' ')).toContain('the polymorph plugin’s skills in Claude Code')
+      expect(plan.notes.join('\n')).toContain('.claude/skills/ is left out on every machine')
+      expect(plan.notes.join('\n')).toContain(`\`claude plugin install ${PLUGIN_KEY}\``)
+    }
+  })
+
+  it('names the plugin as plugin.ts makes it', () => {
+    expect(PLUGIN_KEY).toBe(`${PLUGIN_NAME}@${MARKETPLACE}`)
+  })
+
+  it('reads what the record says of Claude Code’s directory', () => {
+    const record = (files: string[], over: object = {}) => ({
+      version: registry.version,
+      framework: 'react' as const,
+      harnesses: [...DEFAULT_HARNESSES],
+      files: Object.fromEntries(files.map((path) => [path, { part: 'file' as const, hash: '' }])),
+      ...over,
+    })
+    expect(claudeSkillsOf(null, false)).toBeUndefined()
+    expect(claudeSkillsOf(record(['.agents/skills/polymorph-screen/SKILL.md']), false)).toBe(
+      undefined,
+    )
+    expect(claudeSkillsOf(record(['.claude/skills/polymorph-screen/SKILL.md']), false)).toBe(
+      'written',
+    )
+    expect(claudeSkillsOf(record(['.claude/skills/polymorph-screen/SKILL.md']), true)).toBe(
+      'refused',
+    )
+    expect(claudeSkillsOf(record([], { claudeSkills: false }), false)).toBe('refused')
+    expect(claudeSkillsOf(null, true)).toBe('refused')
+  })
 })
 
 describe('what the project and the user’s Claude Code hold', () => {
@@ -1472,7 +1534,7 @@ describe('polymorph agents and the skills', () => {
     expect(read(dir, edited)).toContain('Our note.')
   })
 
-  it('leaves Claude Code’s skills to the plugin when the user has it, and names it', () => {
+  it('leaves Claude Code’s skills to the plugin on a first write when the user has it, and names it', () => {
     const dir = project()
     const outcome = agents(dir, [], registry, homeWithPlugin())
     expect(outcome.code, outcome.output).toBe(0)
@@ -1481,12 +1543,50 @@ describe('polymorph agents and the skills', () => {
     expect(existsSync(resolve(dir, 'CLAUDE.md'))).toBe(true)
     expect(existsSync(resolve(dir, '.mcp.json'))).toBe(true)
     expect(outcome.output).toContain('Claude Code has the polymorph plugin')
+    expect(readAgentRecord(dir)?.claudeSkills).toBeUndefined()
+  })
 
-    // Without the plugin the next run writes them, and with it again removes them.
+  it('never takes Claude Code’s skills back out because one machine has the plugin', () => {
+    const dir = project()
+    const screen = '.claude/skills/polymorph-screen/SKILL.md'
     expect(agents(dir).code).toBe(0)
-    expect(existsSync(resolve(dir, '.claude/skills/polymorph-screen/SKILL.md'))).toBe(true)
+    expect(existsSync(resolve(dir, screen))).toBe(true)
+
+    // A teammate with the plugin leaves them in place, says so once, and updates them as any file.
+    const written = read(dir, screen)
+    writeFileSync(resolve(dir, screen), 'an older release’s text\n')
+    const record = JSON.parse(read(dir, AGENT_RECORD)) as {
+      files: Record<string, { part: string; hash: string }>
+    }
+    record.files[screen] = {
+      part: 'file',
+      hash: createHash('sha256').update('an older release’s text\n').digest('hex'),
+    }
+    writeFileSync(resolve(dir, AGENT_RECORD), JSON.stringify(record))
+    const plugin = agents(dir, [], registry, homeWithPlugin())
+    expect(plugin.code, plugin.output).toBe(0)
+    expect(plugin.output).toContain(`updated    ${screen}`)
+    expect(plugin.output).not.toContain('removed')
+    expect(read(dir, screen)).toBe(written)
+    expect(
+      plugin.output.split('\n').filter((line) => line.includes('--no-claude-skills')),
+    ).toHaveLength(1)
+    expect(plugin.output.replace(/\s+/g, ' ')).toContain('which lists these skills as well')
     const again = agents(dir, [], registry, homeWithPlugin())
-    expect(again.output).toContain('removed    .claude/skills/polymorph-screen/SKILL.md')
+    expect(again.output).toContain('are as polymorph wrote them')
+
+    // `--no-claude-skills` removes them and is recorded, so a run without the plugin writes none.
+    const refused = agents(dir, ['--no-claude-skills'], registry, homeWithPlugin())
+    expect(refused.code, refused.output).toBe(0)
+    expect(refused.output).toContain(`removed    ${screen}`)
     expect(existsSync(resolve(dir, '.claude/skills'))).toBe(false)
+    expect(readAgentRecord(dir)?.claudeSkills).toBe(false)
+    expect(read(dir, AGENT_RECORD)).toContain('"claudeSkills": false')
+
+    const without = agents(dir)
+    expect(without.code, without.output).toBe(0)
+    expect(existsSync(resolve(dir, '.claude/skills'))).toBe(false)
+    expect(without.output).toContain('.claude/skills/ is left out on every machine')
+    expect(existsSync(resolve(dir, '.agents/skills/polymorph-screen/SKILL.md'))).toBe(true)
   })
 })

@@ -602,7 +602,7 @@ export const VERBS: readonly Verb[] = [
       'Write the files a coding agent reads: AGENTS.md, the skills, the MCP entries, the card.',
     usage:
       'polymorph agents [--harness <list>] [--remove <list>] [--framework <name>] [--native] ' +
-      '[--force] [--dry-run]',
+      '[--no-claude-skills] [--force] [--dry-run]',
     flags: [
       {
         name: 'harness',
@@ -630,6 +630,12 @@ export const VERBS: readonly Verb[] = [
         summary:
           'write the SwiftUI and Compose skill too, which a project with no iOS or Android app ' +
           'leaves out',
+      },
+      {
+        name: 'no-claude-skills',
+        summary:
+          'write no `.claude/skills/`, for a project whose people have the Claude Code plugin, ' +
+          'and remember that for every later run',
       },
       {
         name: 'force',

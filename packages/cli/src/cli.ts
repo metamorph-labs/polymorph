@@ -14,6 +14,7 @@ import {
   HarnessError,
   orderHarnesses,
   claudePlugin,
+  claudeSkillsOf,
   planAgents,
   projectFramework,
   projectChecks,
@@ -354,6 +355,7 @@ interface Flags {
   json: boolean
   lint: boolean
   native: boolean
+  noClaudeSkills: boolean
 }
 
 /** The flags `Flags` holds a value for, by the name a command line gives them. */
@@ -381,6 +383,7 @@ const SWITCH_FLAGS = {
   'dry-run': (flags) => (flags.dryRun = true),
   lint: (flags) => (flags.lint = true),
   native: (flags) => (flags.native = true),
+  'no-claude-skills': (flags) => (flags.noClaudeSkills = true),
   'no-install': (flags) => (flags.install = false),
 } as const satisfies Record<string, (flags: Flags) => void>
 
@@ -412,6 +415,7 @@ function parse(argv: string[]): { flags: Flags; rest: string[] } | Unreadable {
     json: false,
     lint: false,
     native: false,
+    noClaudeSkills: false,
   }
   const verb = verbIn(argv)
   if (verb === undefined) return { flags, rest: [...argv] }
@@ -733,6 +737,7 @@ function agents(cli: Cli, items: string[], flags: Flags): Outcome {
       : projectNative(cli.root)
         ? ('project' as const)
         : undefined
+  const claudeSkills = claudeSkillsOf(previous, flags.noClaudeSkills)
   const plan = planAgents(cli.registry, {
     harnesses,
     framework,
@@ -741,6 +746,7 @@ function agents(cli: Cli, items: string[], flags: Flags): Outcome {
     mcp: cli.programs.mcp,
     ...(native === undefined ? {} : { native }),
     plugin: claudePlugin(cli.root, cli.home),
+    ...(claudeSkills === undefined ? {} : { claudeSkills }),
     lint: projectLint(cli.root, packageManagerOf(process.env, origin)),
     checks: projectChecks(cli.root, packageManagerOf(process.env, origin)),
     moving: movesScreenByScreen(cli.root),
