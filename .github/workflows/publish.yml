@@ -1,8 +1,14 @@
-# Uploads a release to npmjs.com when its tag is pushed. It runs no check: the
-# gate runs on the owner's machine, and the release tag's message records the
-# commit it passed on (`scripts/publish-packages.mjs`, `--tagged`). This workflow
-# exists because npmjs.com's trusted publishing accepts an upload only from a
-# GitHub-hosted runner, and the packages trust this file by name.
+# GitHub Actions is off for this repository, so this workflow does not run, and
+# pushing a tag uploads nothing. The owner uploads to npmjs.com by hand from a
+# clean worktree at the tag, with the command the last step runs, and pushes
+# main and the tag afterwards with `pnpm release:push` (CONTRIBUTING.md).
+#
+# Where Actions runs it, it uploads a release to npmjs.com when its tag is
+# pushed. It runs no check: the gate runs on the owner's machine, and the release
+# tag's message records the commit it passed on (`scripts/publish-packages.mjs`,
+# `--tagged`). It is kept for npmjs.com's trusted publishing, which accepts an
+# upload only from a GitHub-hosted runner, and the packages name this file as
+# their trusted publisher (`scripts/trust-npmjs.mjs`).
 #
 # Run by hand, it is a dry run of the branch or tag it is given: it builds and
 # packs every package and uploads nothing.
