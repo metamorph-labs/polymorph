@@ -71,7 +71,7 @@ describe('The overview', () => {
     await userEvent.clear(field)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save goals' }))
     expect(await within(dialog).findByText('Enter a goal of at least one sign-up.')).toBeTruthy()
-    await userEvent.type(field, '900')
+    await userEvent.fill(field, '900')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save goals' }))
     expect(await screen.findByText(/of 900/)).toBeTruthy()
   })
