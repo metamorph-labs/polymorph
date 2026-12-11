@@ -38,8 +38,9 @@
  * `scripts/astro-app/dist/app` after a run, for reading a failure.
  *
  * `node scripts/gate-astro.mjs [--no-build]`: `--no-build` skips building the
- * four packages, for a tree whose `pnpm build:packages` has just run.
- * `docs/verification.md` has the check's place among the gates.
+ * four packages, for a tree whose `pnpm build:packages` has just run, which is
+ * how `pnpm gate` runs this as its last step. `docs/verification.md` has the
+ * check's place among the gates.
  */
 
 import { spawnSync } from 'node:child_process'

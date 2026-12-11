@@ -195,13 +195,14 @@ jobs:
           key: playwright-chromium-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm exec playwright install --with-deps chromium
       - if: github.event_name == 'pull_request'
-        run: pnpm gate:affected --base "$BASE" --only buildPackages,size,noBuild,next
+        run: pnpm gate:affected --base "$BASE" --only buildPackages,size,noBuild,next,astro
       - if: github.event_name != 'pull_request'
         run: |
           pnpm build:packages
           pnpm size
           pnpm gate:no-build --no-build chromium
           pnpm gate:next --no-build
+          pnpm gate:astro --no-build
 
   engines:
     needs: plan

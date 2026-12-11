@@ -37,8 +37,8 @@ Terms used on this page:
 | `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship) | yes |
 | `pnpm size` | what a consumer ships stays under its budget | yes |
 | `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, with the same boxes before and after its script ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
-| `pnpm gate:next` | a Next.js App Router application built from the published builds, on Turbopack, on webpack and on the development server: the members' stylesheets reach each page, the pages hydrate, the theme installs, and the red rules run ([The Next.js gate](#the-nextjs-gate)) | yes, last, on the builds `pnpm build:packages` made |
-| `pnpm gate:astro` | an Astro site with the React integration built from the published builds: the static members' stylesheets reach the page, the page reads with scripting off, the island hydrates with no error and no member moves ([The Astro gate](#the-astro-gate)) | no: its own check, which installs Astro from the npm registry; its place is after `pnpm gate:next` |
+| `pnpm gate:next` | a Next.js App Router application built from the published builds, on Turbopack, on webpack and on the development server: the members' stylesheets reach each page, the pages hydrate, the theme installs, and the red rules run ([The Next.js gate](#the-nextjs-gate)) | yes, on the builds `pnpm build:packages` made |
+| `pnpm gate:astro` | an Astro site with the React integration built from the published builds: the static members' stylesheets reach the page, the page reads with scripting off, the island hydrates with no error and no member moves ([The Astro gate](#the-astro-gate)) | yes, last, on the builds `pnpm build:packages` made; it installs Astro from the npm registry |
 | `pnpm gate:ios` | the SwiftUI members: contracts, example screens, native laws, `swift build`, the package added by URL, `swift test`, the red rules for app code, the simulator type check, the accessibility audit on an iPhone simulator, and the starter app built and tested there ([The iOS gate](#the-ios-gate)) | no: its own gate, which needs Xcode, and an iOS simulator runtime for the audit |
 | `pnpm gate:android` | the Compose members: contracts, example screens, Kotlin laws, the JVM build and harness, the red rules for app code, the Android library, and the accessibility audit under Robolectric ([The Android gate](#the-android-gate)) | no: its own gate, which needs a JDK, and an Android SDK for the Android library and the audit |
 | `pnpm gate:engines` | the browser projects again, on Firefox and on WebKit ([The engines gate](#the-engines-gate)) | no: its own gate, which needs Playwright's builds of Firefox and WebKit |
@@ -532,7 +532,7 @@ Each platform has its own gate, and a change runs the gate for what it touches. 
 web gate. It runs every step in order and stops at the first failure:
 
 ```sh
-pnpm gate   # typecheck, lint, inventory, test --project '!logic', test:coverage, build, site, layout, build:packages, size, gate:no-build (Chromium), gate:next
+pnpm gate   # typecheck, lint, inventory, test --project '!logic', test:coverage, build, site, layout, build:packages, size, gate:no-build (Chromium), gate:next, gate:astro
 ```
 
 The `logic` project runs once, measured with coverage, after the browser projects:
@@ -550,11 +550,13 @@ browser projects on Chromium, and that gate repeats them on Firefox and WebKit.
 budgets, on Chromium, against the files `pnpm build:packages` has just written; `pnpm gate:engines`
 runs it on Firefox and WebKit.
 
-`pnpm gate:next` ([The Next.js gate](#the-nextjs-gate)) is the gate's last step. It is a script of
-its own, not a test in a vitest project, because it runs two production builds and a development
-server, which use every core. A vitest project runs beside the browser projects, whose tests
-wait on timers. As the last step it runs alone, on the builds `pnpm build:packages` has just
-made.
+`pnpm gate:next` ([The Next.js gate](#the-nextjs-gate)) and `pnpm gate:astro`
+([The Astro gate](#the-astro-gate)) are the gate's last two steps. Each is a script of its own, not
+a test in a vitest project, because each runs production builds, which use every core. A vitest
+project runs beside the browser projects, whose tests wait on timers. As the last steps they run
+alone, one after the other, on the builds `pnpm build:packages` has just made. The Astro check
+installs Astro and `@astrojs/react` from the npm registry the first time its pins are new, so a
+gate with new pins needs the network.
 
 The gates run on the Node version in `.node-version` (24), which is also the `engines` floor in
 `package.json`.
@@ -562,7 +564,7 @@ The gates run on the Node version in `.node-version` (24), which is also the `en
 ### Browser installs
 
 ```sh
-pnpm exec playwright install chromium          # every browser project, pnpm gate:no-build, pnpm gate:next and pnpm proof
+pnpm exec playwright install chromium          # every browser project, pnpm gate:no-build, pnpm gate:next, pnpm gate:astro and pnpm proof
 pnpm exec playwright install firefox webkit    # pnpm gate:engines, and pnpm gate:no-build on those engines
 ```
 
@@ -602,7 +604,8 @@ packages and their edges from each `package.json`, the test projects and their s
 `vitest.config.ts`, the `logic` project's test files from git, the typecheck projects from
 `scripts/typecheck.mjs`, the gate's steps and the packages' build order from the root
 `package.json`, the size fixtures from `scripts/size/`, what the Next.js gate installs from
-`scripts/next-app/package.json`, and which stylesheet composes from which from the recipes. No list
+`scripts/next-app/package.json`, what the Astro check installs from `scripts/astro-app/package.json`
+and builds (`PACKAGES` in `scripts/gate-astro.mjs`), and which stylesheet composes from which from the recipes. No list
 is copied, so a project, a package or a gate step added to its file is in the next plan. Two tables
 say what tests read that the graph does not: `scripts/affected/heavy-logic.ts` and
 `scripts/affected/always-in-project.ts`.
@@ -660,8 +663,10 @@ A step runs unless the plan can show that nothing it reads changed:
   when the workbench does (its sources, or a member, a recipe or another package it imports: its
   galleries draw every member). A size fixture is
   measured when a package it imports changed or imports what did, the static-page check when the
-  elements vocabulary did, and the Next.js gate when a package its application installs did, or the
-  CLI's code that assembles it. `pnpm build:packages` builds each published package that changed,
+  elements vocabulary did, the Next.js gate when a package its application installs did, or the
+  CLI's code that assembles it, and the Astro check when a package its site installs or it builds
+  did, the CLI's code that assembles the site, or the check's own files (`scripts/gate-astro.mjs`,
+  `scripts/astro-app/`). `pnpm build:packages` builds each published package that changed,
   what those steps measure, and everything each of those imports, so a fresh checkout has every
   build the steps read.
 - **The native gates** are owed for a change under `platforms/`, to `Package.swift` or
@@ -825,7 +830,7 @@ every job runs only when the repository variable `POLYMORPH_CI` is `on`.
 | `logic` | Ubuntu | `pnpm test:coverage` | the `logic` project without the slow files that read nothing the change touches, unmeasured |
 | `browser`, one job per share | Ubuntu, Chromium | `pnpm test --project '!logic' --shard <i>/<n>` | the planned browser projects, one share each |
 | `apps` | Ubuntu, Chromium | `pnpm build`, `pnpm site --no-build`, `pnpm layout` | the planned builds and stages |
-| `packages` | Ubuntu, Chromium | `pnpm build:packages`, `pnpm size`, `pnpm gate:no-build --no-build chromium`, `pnpm gate:next --no-build` | the planned builds and stages |
+| `packages` | Ubuntu, Chromium | `pnpm build:packages`, `pnpm size`, `pnpm gate:no-build --no-build chromium`, `pnpm gate:next --no-build`, `pnpm gate:astro --no-build` | the planned builds and stages |
 | `engines`, one job per engine and share | Ubuntu, Firefox or WebKit | `pnpm gate:engines <engine> --shard <i>/<n>`, and `pnpm gate:no-build <engine>` on the first share | the twins of the planned browser projects, when the plan owes the engines gate |
 | `ios` | macOS, Xcode 26 | `pnpm gate:ios` | the same, when the plan owes it |
 | `android` | Ubuntu, JDK 17, Android SDK | `pnpm gate:android` | the same, when the plan owes it |
@@ -1019,9 +1024,10 @@ major version of Next.js is not covered by it.
 
 `pnpm gate:astro` builds an Astro site with the React integration from the published builds of
 `@polymorph/engine`, `@polymorph/rules`, `@polymorph/react` and `@polymorph/react-ui`, and checks
-a page where some members are the server's HTML alone and one is an island that hydrates. It is not
-part of `pnpm gate`; its place is after `pnpm gate:next`, on the same builds. Run it by itself when
-a change touches the React packages' builds, how a member imports its stylesheet, the theme
+a page where some members are the server's HTML alone and one is an island that hydrates. It is the
+last step of `pnpm gate`, after `pnpm gate:next`, on the same builds, and `pnpm gate:affected` runs it
+when a package the site installs, the CLI's code or the check's own files changed. Run it by itself
+when a change touches the React packages' builds, how a member imports its stylesheet, the theme
 runtime or the CLI's theme install:
 
 ```sh

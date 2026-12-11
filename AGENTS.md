@@ -45,12 +45,12 @@ pnpm lint                    # eslint (incl. red rules) + stylelint + prettier
 pnpm test                    # vitest: logic (node) + the browser projects (real chromium)
 pnpm exec vitest run <path>  # a subset — a file, a directory, or --project <name>
 pnpm test:coverage           # the logic project, held to coverage thresholds; they only ever go up
-pnpm gate                    # the web gate: typecheck, lint, inventory, the browser projects, the logic project with coverage, builds, the site, size, the static-page check, the Next.js gate
+pnpm gate                    # the web gate: typecheck, lint, inventory, the browser projects, the logic project with coverage, builds, the site, size, the static-page check, the Next.js gate, the Astro check
 pnpm gate:ios                # the iOS gate: contracts, examples, native laws, swift build/test, the package by URL, audit, the starter and the app init writes from it (Xcode)
 pnpm gate:android            # the Android gate: contracts, examples, Kotlin laws, Gradle build and harness, the starter and the app init writes from it (JDK)
 pnpm gate:engines            # the Firefox and WebKit gate: the browser projects and the static-page check again, on both engines
 pnpm gate:next               # the Next.js gate by itself: an App Router app built from the published builds (--no-build, or a stage)
-pnpm gate:astro              # the Astro check: a site with the React integration built from the published builds; installs Astro from npm (--no-build)
+pnpm gate:astro              # the Astro check by itself: a site with the React integration built from the published builds; installs Astro from npm (--no-build)
 pnpm gate:no-build           # the static-page check: the elements' no-build files on a plain page, three engines (--no-build, or an engine)
 pnpm gate:affected           # the steps of the gate a change reaches, each with why; no coverage (--plan; --engines, --native for the gates it owes; --base <ref>; --time-logic <report.json>)
 node scripts/gate-turn.mjs <who> <dir> <log> <command…>   # run a gate when its turn comes: two web or engines gates at once, one per worktree, iOS and Android one each beside them
@@ -88,8 +88,10 @@ gate runs it (`--engines`, `--native`). Before a release the four full gates run
 `pnpm gate:engines`, `pnpm gate:ios` and `pnpm gate:android`. `pnpm gate` is the web gate:
 typecheck, lint, inventory, the browser projects, the `logic` project once with coverage, the apps' builds, the docs site written as
 static pages, which fails on a page error or a dead link, the layout scan of the workbench's pages, the packages' builds, the size budgets, the static-page check, which loads the
-elements' no-build files into a page served as plain files on Chromium, and the Next.js gate,
-which builds an App Router application from the published React builds. A change to `platforms/ios` or to what
+elements' no-build files into a page served as plain files on Chromium, the Next.js gate,
+which builds an App Router application from the published React builds, and the Astro check,
+which builds an Astro site with the React integration from the same builds and installs Astro
+from the npm registry. A change to `platforms/ios` or to what
 the iOS contracts are generated from also needs `pnpm gate:ios`, and one to `platforms/android`
 or the Kotlin contracts `pnpm gate:android`. A change to a member, a recipe, a foundation or a
 browser test also needs `pnpm gate:engines`, which repeats the browser projects, and the

@@ -192,6 +192,15 @@ export function packageBuilds(scripts: Record<string, string>): string[] {
   )
 }
 
+/**
+ * The packages the Astro gate builds before it assembles the site (`PACKAGES` in
+ * `scripts/gate-astro.mjs`), which `--no-build` reads from their `dist`.
+ */
+export function astroBuilds(script: string): string[] {
+  const list = /^const PACKAGES = \[([^\]]*)\]/m.exec(script)?.[1] ?? ''
+  return [...list.matchAll(/'([\w-]+)'/g)].map((match) => `@polymorph/${match[1] ?? ''}`)
+}
+
 /** The commands of the `gate` script, in order. */
 export function gateSteps(scripts: Record<string, string>): string[] {
   return (scripts.gate ?? '').split('&&').map((step) => step.trim())
@@ -314,6 +323,16 @@ export async function readFacts(root: string): Promise<Facts> {
     ...Object.keys(next.dependencies ?? {}),
     ...Object.keys(next.devDependencies ?? {}),
   ].filter((name) => packages.some((entry) => entry.name === name))
+  const astro = readJson<Manifest>(join(root, 'scripts', 'astro-app', 'package.json'))
+  const astroPackages = [
+    ...new Set([
+      ...Object.keys(astro.dependencies ?? {}),
+      ...Object.keys(astro.devDependencies ?? {}),
+      ...astroBuilds(readFileSync(join(root, 'scripts', 'gate-astro.mjs'), 'utf8')),
+    ]),
+  ]
+    .filter((name) => packages.some((entry) => entry.name === name))
+    .sort()
   return {
     packages,
     vitest: projects,
@@ -325,6 +344,7 @@ export async function readFacts(root: string): Promise<Facts> {
     ),
     gateSteps: gateSteps(scripts),
     nextPackages,
+    astroPackages,
     loose: readLoose(root, packages),
     fixtureReaders: readFixtureReaders(root),
     logicFiles: readLogicFiles(root, projects),
