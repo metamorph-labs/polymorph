@@ -21,8 +21,11 @@ import {
   followForm,
   mountEffect,
   presence,
+  secretField,
   useControlRef,
   useMember,
+  watchEffect,
+  writeSecret,
   type ControlRef,
   type IconProps,
   type IconRole,
@@ -131,11 +134,10 @@ data-member="input"
 [attr.class]="e11()"
 aria-hidden="true"
 >{{ e12() }}</span>}
-<!-- input -->
+@if (e13()) {<!-- input -->
 <input
-[attr.class]="e13()"
-[attr.type]="e14()"
-[value]="e15()"
+[attr.class]="e14()"
+[attr.type]="e15()"
 [attr.placeholder]="e16()"
 [attr.disabled]="e17()"
 [attr.readonly]="e18()"
@@ -161,25 +163,55 @@ aria-hidden="true"
 (compositionstart)="h6($event)"
 (compositionend)="h7($event)"
 [pmRef]="control"
-/>
-@if (e33()) {<!-- affix -->
+/>} @else {<!-- input -->
+<input
+[attr.class]="e33()"
+[attr.type]="e34()"
+[value]="e35()"
+[attr.placeholder]="e36()"
+[attr.disabled]="e37()"
+[attr.readonly]="e38()"
+[attr.min]="e39()"
+[attr.max]="e40()"
+[attr.step]="e41()"
+[attr.name]="e42()"
+[attr.id]="e43()"
+[attr.autocomplete]="e44()"
+[attr.autocorrect]="e45()"
+[attr.autocapitalize]="e45()"
+[attr.spellcheck]="e46()"
+[attr.maxlength]="e47()"
+[attr.aria-label]="e48()"
+[attr.aria-labelledby]="e49()"
+[attr.aria-describedby]="e50()"
+[attr.aria-required]="e51()"
+[attr.aria-invalid]="e52()"
+(input)="h8($event)"
+(blur)="h9($event)"
+(focus)="h10($event)"
+(select)="h11($event)"
+(compositionstart)="h12($event)"
+(compositionend)="h13($event)"
+[pmRef]="control"
+/>}
+@if (e53()) {<!-- affix -->
 <span
-[attr.class]="e34()"
+[attr.class]="e54()"
 aria-hidden="true"
->{{ e35() }}</span>}
-@if (e36()) {<!-- clear -->
+>{{ e55() }}</span>}
+@if (e56()) {<!-- clear -->
 <button
-[attr.class]="e37()"
+[attr.class]="e57()"
 type="button"
-[attr.aria-label]="e38()"
-(click)="h8($event)"
+[attr.aria-label]="e58()"
+(click)="h14($event)"
 ><pm-icon
 name="clear"
-[size]="e39()"
+[size]="e59()"
 ></pm-icon></button>}
-@if (e40()) {<!-- trailing -->
+@if (e60()) {<!-- trailing -->
 <span
-[attr.class]="e41()"
+[attr.class]="e61()"
 ><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></span>}</div>`,
 })
 export class Input {
@@ -336,6 +368,7 @@ export class Input {
   })
   protected readonly $p = this.$.props
   protected readonly draft = cell(() => this.$p.defaultValue ?? '')
+  protected readonly secret = cell(() => secretField(this.$p.type, this.$p.autoComplete))
   protected readonly fieldsetDisabled = cell(() => false)
   protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? '')
   protected readonly control = useControlRef(() => this.$p.controlRef)
@@ -347,15 +380,20 @@ export class Input {
     () =>
       this.$p.clearable && this.current.value !== '' && !this.isDisabled.value && !this.$p.readOnly,
   )
-  private release2: (() => void) | undefined
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
-    inject(DestroyRef).onDestroy(() => this.release2?.())
-    mountEffect(() => this.effect2())
+    watchEffect(
+      () => this.current.value,
+      () => this.effect2(),
+      true,
+    )
     inject(DestroyRef).onDestroy(() => this.release3?.())
     mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -425,155 +463,311 @@ export class Input {
   }
 
   protected e13() {
-    return styles.input
+    return this.secret.value
   }
 
   protected e14() {
-    return this.$p.type
+    if (!this.secret.value) return undefined as never
+    return styles.input
   }
 
   protected e15() {
-    return fieldValue(this.current.value)
+    if (!this.secret.value) return undefined as never
+    return this.$p.type
   }
 
   protected e16() {
+    if (!this.secret.value) return undefined as never
     return this.$p.placeholder
   }
 
   protected e17() {
+    if (!this.secret.value) return undefined as never
     return presence(this.isDisabled.value)
   }
 
   protected e18() {
+    if (!this.secret.value) return undefined as never
     return presence(this.$p.readOnly)
   }
 
   protected e19() {
+    if (!this.secret.value) return undefined as never
     return this.$p.min
   }
 
   protected e20() {
+    if (!this.secret.value) return undefined as never
     return this.$p.max
   }
 
   protected e21() {
+    if (!this.secret.value) return undefined as never
     return this.$p.step
   }
 
   protected e22() {
+    if (!this.secret.value) return undefined as never
     return this.$p.name
   }
 
   protected e23() {
+    if (!this.secret.value) return undefined as never
     return this.$p.id
   }
 
   protected e24() {
+    if (!this.secret.value) return undefined as never
     return this.$p.autoComplete
   }
 
   protected e25() {
+    if (!this.secret.value) return undefined as never
     return this.$p.exact ? 'off' : undefined
   }
 
   protected e26() {
+    if (!this.secret.value) return undefined as never
     return this.$p.exact ? 'false' : undefined
   }
 
   protected e27() {
+    if (!this.secret.value) return undefined as never
     return this.$p.maxLength
   }
 
   protected e28() {
+    if (!this.secret.value) return undefined as never
     return this.$p['aria-label']
   }
 
   protected e29() {
+    if (!this.secret.value) return undefined as never
     return this.$p['aria-labelledby']
   }
 
   protected e30() {
+    if (!this.secret.value) return undefined as never
     return this.$p['aria-describedby']
   }
 
   protected e31() {
+    if (!this.secret.value) return undefined as never
     return this.$p['aria-required']
   }
 
   protected e32() {
+    if (!this.secret.value) return undefined as never
     return this.$p.invalid ? true : undefined
   }
 
   protected h2($event: Event): void {
+    if (!this.secret.value) return
     void ((this.draft.value = this.control.value?.value ?? ''),
     this.$.emit(this.onChange, 'onChange', this.draft.value, $event))
   }
 
   protected h3($event: FocusEvent): void {
+    if (!this.secret.value) return
     this.$.emit(this.onBlur, 'onBlur', $event)
   }
 
   protected h4($event: FocusEvent): void {
+    if (!this.secret.value) return
     this.$.emit(this.onFocus, 'onFocus', $event)
   }
 
   protected h5($event: Event): void {
+    if (!this.secret.value) return
     this.$.emit(this.onSelect, 'onSelect', $event)
   }
 
   protected h6($event: CompositionEvent): void {
+    if (!this.secret.value) return
     this.$.emit(this.onCompositionStart, 'onCompositionStart', $event)
   }
 
   protected h7($event: CompositionEvent): void {
+    if (!this.secret.value) return
     this.$.emit(this.onCompositionEnd, 'onCompositionEnd', $event)
   }
 
   protected e33() {
-    return this.$p.suffix !== undefined
+    if (this.secret.value) return undefined as never
+    return styles.input
   }
 
   protected e34() {
+    if (this.secret.value) return undefined as never
+    return this.$p.type
+  }
+
+  protected e35() {
+    if (this.secret.value) return undefined as never
+    return fieldValue(this.current.value)
+  }
+
+  protected e36() {
+    if (this.secret.value) return undefined as never
+    return this.$p.placeholder
+  }
+
+  protected e37() {
+    if (this.secret.value) return undefined as never
+    return presence(this.isDisabled.value)
+  }
+
+  protected e38() {
+    if (this.secret.value) return undefined as never
+    return presence(this.$p.readOnly)
+  }
+
+  protected e39() {
+    if (this.secret.value) return undefined as never
+    return this.$p.min
+  }
+
+  protected e40() {
+    if (this.secret.value) return undefined as never
+    return this.$p.max
+  }
+
+  protected e41() {
+    if (this.secret.value) return undefined as never
+    return this.$p.step
+  }
+
+  protected e42() {
+    if (this.secret.value) return undefined as never
+    return this.$p.name
+  }
+
+  protected e43() {
+    if (this.secret.value) return undefined as never
+    return this.$p.id
+  }
+
+  protected e44() {
+    if (this.secret.value) return undefined as never
+    return this.$p.autoComplete
+  }
+
+  protected e45() {
+    if (this.secret.value) return undefined as never
+    return this.$p.exact ? 'off' : undefined
+  }
+
+  protected e46() {
+    if (this.secret.value) return undefined as never
+    return this.$p.exact ? 'false' : undefined
+  }
+
+  protected e47() {
+    if (this.secret.value) return undefined as never
+    return this.$p.maxLength
+  }
+
+  protected e48() {
+    if (this.secret.value) return undefined as never
+    return this.$p['aria-label']
+  }
+
+  protected e49() {
+    if (this.secret.value) return undefined as never
+    return this.$p['aria-labelledby']
+  }
+
+  protected e50() {
+    if (this.secret.value) return undefined as never
+    return this.$p['aria-describedby']
+  }
+
+  protected e51() {
+    if (this.secret.value) return undefined as never
+    return this.$p['aria-required']
+  }
+
+  protected e52() {
+    if (this.secret.value) return undefined as never
+    return this.$p.invalid ? true : undefined
+  }
+
+  protected h8($event: Event): void {
+    if (this.secret.value) return
+    void ((this.draft.value = this.control.value?.value ?? ''),
+    this.$.emit(this.onChange, 'onChange', this.draft.value, $event))
+  }
+
+  protected h9($event: FocusEvent): void {
+    if (this.secret.value) return
+    this.$.emit(this.onBlur, 'onBlur', $event)
+  }
+
+  protected h10($event: FocusEvent): void {
+    if (this.secret.value) return
+    this.$.emit(this.onFocus, 'onFocus', $event)
+  }
+
+  protected h11($event: Event): void {
+    if (this.secret.value) return
+    this.$.emit(this.onSelect, 'onSelect', $event)
+  }
+
+  protected h12($event: CompositionEvent): void {
+    if (this.secret.value) return
+    this.$.emit(this.onCompositionStart, 'onCompositionStart', $event)
+  }
+
+  protected h13($event: CompositionEvent): void {
+    if (this.secret.value) return
+    this.$.emit(this.onCompositionEnd, 'onCompositionEnd', $event)
+  }
+
+  protected e53() {
+    return this.$p.suffix !== undefined
+  }
+
+  protected e54() {
     if (!(this.$p.suffix !== undefined)) return undefined as never
     return styles.affix
   }
 
-  protected e35() {
+  protected e55() {
     if (!(this.$p.suffix !== undefined)) return undefined as never
     return this.$p.suffix
   }
 
-  protected e36() {
+  protected e56() {
     return this.showClear.value
   }
 
-  protected e37() {
+  protected e57() {
     if (!this.showClear.value) return undefined as never
     return styles.clear
   }
 
-  protected e38() {
+  protected e58() {
     if (!this.showClear.value) return undefined as never
     return this.$p.clearLabel
   }
 
-  protected h8($event: MouseEvent): void {
+  protected h14($event: MouseEvent): void {
     if (!this.showClear.value) return
     void ((this.draft.value = ''),
     this.$.emit(this.onChange, 'onChange', '', $event),
     this.control.value?.focus())
   }
 
-  protected e39(): IconProps['size'] {
+  protected e59(): IconProps['size'] {
     if (!this.showClear.value) return undefined as never
     return this.$p.size
   }
 
-  protected e40() {
+  protected e60() {
     return this.$.filled('trailing')
   }
 
-  protected e41() {
+  protected e61() {
     if (!this.$.filled('trailing')) return undefined as never
     return styles.trailing
   }
@@ -583,7 +777,11 @@ export class Input {
   }
 
   private effect2(): void {
-    this.release2?.()
+    void (this.secret.value && writeSecret(this.control.value, this.current.value))
+  }
+
+  private effect3(): void {
+    this.release3?.()
     const ran = agentMember({
       member: 'Input',
       element: () => this.control.value,
@@ -611,13 +809,13 @@ export class Input {
           })(),
       },
     })
-    this.release2 = () => {
+    this.release3 = () => {
       ran()
     }
   }
 
-  private effect3(): void {
-    this.release3?.()
+  private effect4(): void {
+    this.release4?.()
     const ran = ((_first: unknown) =>
       followForm(() => this.control.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
@@ -626,7 +824,7 @@ export class Input {
             agentFill(this.control.value, this.first.value)
         },
       }))(this.first.value)
-    this.release3 = () => {
+    this.release4 = () => {
       ran()
     }
   }

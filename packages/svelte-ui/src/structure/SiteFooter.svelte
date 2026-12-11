@@ -8,7 +8,14 @@
  */
 import { onDestroy, type Snippet } from 'svelte'
 
-import { agentMember, agentPress, appNavigation, joinSlot, watchEffect } from '@polymorph/svelte'
+import {
+  agentMember,
+  agentPress,
+  appNavigation,
+  clickNavigatesHere,
+  joinSlot,
+  watchEffect,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/site-footer.module.css'
 
 export interface SiteFooterLink {
@@ -105,15 +112,7 @@ const links = $derived([...shownColumns.flatMap((column) => column.links), ...cl
 const top = $derived(name !== undefined || shownColumns.length > 0)
 const bottom = $derived(note !== undefined || closing.length > 0 || slots.end)
 const titleId = $derived((index: number): string => `${uid}-column-${index}`)
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const route = $derived((event: MouseEvent, href: string): void => {
   if (!navigatesHere(event)) return
   if (listening.navigate) {

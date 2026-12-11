@@ -8,7 +8,7 @@
  */
 import { onDestroy } from 'svelte'
 
-import { agentMember, followForm, joinSlot, watchEffect } from '@polymorph/svelte'
+import { agentMember, followForm, joinSlot, watchEffect, writeSecret } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/otp-input.module.css'
 
 export type OTPLength = NonNullable<OTPInputProps['length']>
@@ -134,9 +134,13 @@ const pinCaret = $derived((event: Event) =>
     (node.selectionStart !== code.length || node.selectionEnd !== code.length) &&
     node.setSelectionRange(code.length, code.length))(event.currentTarget as HTMLInputElement),
 )
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  writeSecret(field, code)
+}
+watchEffect(effect1, { watch: () => code })
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'OTPInput',
     element: () => field,
@@ -144,15 +148,15 @@ const effect1 = () => {
     actions: {},
     secret: ['value'],
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-watchEffect(effect1)
-onDestroy(() => release1?.())
-let release2: (() => void) | undefined
-const effect2 = () => {
-  release2?.()
+watchEffect(effect2)
+onDestroy(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = ((_first: unknown) =>
     followForm(() => field, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
@@ -163,12 +167,12 @@ const effect2 = () => {
         }
       },
     }))(first)
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect2)
-onDestroy(() => release2?.())
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -182,7 +186,6 @@ onDestroy(() => release2?.())
       bind:this={field}
       class={styles.input}
       type="text"
-      value={code}
       disabled={isDisabled}
       {name}
       {id}

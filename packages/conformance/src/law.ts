@@ -16,6 +16,8 @@ import {
 } from '@polymorph/registry/behaviour'
 
 import { authPageLaw } from './auth-page'
+import { copyLaw } from './copy'
+import { secretLaw } from './secret'
 import { dataTableColumnsLaw } from './data-table-columns'
 import { dateFieldPressLaw } from './date-field-press'
 import { errorSummaryLaw } from './error-summary'
@@ -354,6 +356,8 @@ export function conformanceLaw({ shell, adapter, galleries, ledger, specs }: She
   dataTableColumnsLaw(shell, adapter)
   authPageLaw(shell, adapter)
   dateFieldPressLaw(shell, adapter)
+  copyLaw(shell, adapter)
+  secretLaw({ shell, adapter, galleries, specs })
 }
 
 /** The statements of `FALSE_STATEMENTS` a contract fence writes. */

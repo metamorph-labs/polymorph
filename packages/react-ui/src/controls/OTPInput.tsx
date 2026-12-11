@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -16,6 +17,7 @@ import {
   memberAttr,
   useAgentMember,
   useFormControl,
+  writeSecret,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/otp-input.module.css'
 
@@ -113,9 +115,17 @@ export function OTPInput({
   const [first] = useState(() => sanitize(value ?? defaultValue ?? '', length))
   const disabled =
     useFormControl(inputRef, () => {
+      writeSecret(inputRef.current, first)
       setUncontrolled(first)
       if (first !== code) onChange?.(first)
     }) || disabledProp
+
+  // The code is written to the field's `value` property after each draw, never handed to React
+  // as the input's `value`: React copies a controlled value into the `value` attribute, where the
+  // code would be in the document's markup, which session-replay tools record (a text field's is
+  // not masked). The input is therefore uncontrolled to React, and every handler writes the code
+  // it kept back to the field, so a filtered keystroke never stays on screen.
+  useLayoutEffect(() => writeSecret(inputRef.current, code))
 
   /**
    * The caret cell is at index `value.length`. When full it is the LAST cell, because a
@@ -142,7 +152,9 @@ export function OTPInput({
   }
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    commit(entered(code, event.target.value, length))
+    const next = entered(code, event.target.value, length)
+    commit(next)
+    writeSecret(event.target, next)
   }
 
   /**
@@ -152,7 +164,9 @@ export function OTPInput({
    */
   function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault()
-    commit(sanitize(event.clipboardData.getData('text'), length))
+    const next = sanitize(event.clipboardData.getData('text'), length)
+    commit(next)
+    writeSecret(event.currentTarget, next)
   }
 
   /** Arrows and Home/End do nothing, because the caret stays at the end. */
@@ -187,7 +201,6 @@ export function OTPInput({
         ref={inputRef}
         className={styles.input}
         type="text"
-        value={code}
         onChange={handleChange}
         onPaste={handlePaste}
         onKeyDown={handleKeyDown}

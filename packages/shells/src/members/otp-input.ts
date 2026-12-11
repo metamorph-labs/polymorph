@@ -21,6 +21,11 @@ const CARET_KEYS = "['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 
  * The handlers live in script, where the input's own type is known: each
  * reads the event's input and writes the sanitized code back to it, so a
  * filtered keystroke never stays on screen, as React's controlled input has it.
+ *
+ * The code is a secret, so the template binds no `value`: Vue writes a bound
+ * value into the `value` attribute too, where the code would be in the page's
+ * markup. An effect writes it through the property (`writeSecret`) on mount
+ * and on each change the caller makes.
  */
 export default describeMember({
   member: 'OTPInput',
@@ -60,6 +65,7 @@ export default describeMember({
     pinCaret:
       '(event: Event) => ((node: HTMLInputElement) => (node.selectionStart !== code.length || node.selectionEnd !== code.length) && node.setSelectionRange(code.length, code.length))(event.currentTarget as HTMLInputElement)',
   },
+  effects: [{ watch: 'code', run: 'writeSecret(field, code)' }],
   // The spec's `agent` fence. The code is read only so the bridge keeps it out of every
   // output: it is secret, and no action writes it, because a person types the code they were sent.
   agent: {
@@ -85,7 +91,6 @@ export default describeMember({
         class: ['input'],
         attrs: {
           type: lit('text'),
-          value: 'code',
           disabled: 'isDisabled',
           name: 'name',
           id: 'id',

@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import { Icon, devWarning, nameTip } from '@polymorph/vue'
+import { Icon, copyText, nameTip } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/copy-button.module.css'
 
 export interface CopyButtonProps {
@@ -53,14 +53,12 @@ const copies = ref(0)
 const control = useTemplateRef<HTMLElement>('control')
 const copy = computed(
   () => () =>
-    void navigator.clipboard.writeText(props.value).then(
-      () => {
+    void copyText(props.value, 'CopyButton').then((written) => {
+      if (written) {
         copied.value = true
         copies.value += 1
-      },
-      (refusal: unknown) =>
-        devWarning(true, `CopyButton could not write to the clipboard: ${String(refusal)}`),
-    ),
+      }
+    }),
 )
 let release1: (() => void) | undefined
 const effect1 = () => {

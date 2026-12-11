@@ -14,11 +14,12 @@ import {
   cell,
   derived,
   elementRef,
-  fieldValue,
   followForm,
   mountEffect,
   presence,
   useMember,
+  watchEffect,
+  writeSecret,
   type Each,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/controls/otp-input.module.css'
@@ -72,20 +73,19 @@ data-member="otp-input"
 <input
 [attr.class]="e4()"
 type="text"
-[value]="e5()"
-[attr.disabled]="e6()"
-[attr.name]="e7()"
-[attr.id]="e8()"
+[attr.disabled]="e5()"
+[attr.name]="e6()"
+[attr.id]="e7()"
 inputmode="numeric"
 autocomplete="one-time-code"
 spellcheck="false"
 autocapitalize="off"
 autocorrect="off"
-[attr.aria-label]="e9()"
-[attr.aria-labelledby]="e10()"
-[attr.aria-describedby]="e11()"
-[attr.aria-required]="e12()"
-[attr.aria-invalid]="e13()"
+[attr.aria-label]="e8()"
+[attr.aria-labelledby]="e9()"
+[attr.aria-describedby]="e10()"
+[attr.aria-required]="e11()"
+[attr.aria-invalid]="e12()"
 (input)="h1($event)"
 (paste)="h2($event)"
 (keydown)="h3($event)"
@@ -96,15 +96,15 @@ autocorrect="off"
 (blur)="h8()"
 [pmRef]="field"
 />
-@for (index of e14(); track e15(index)) {<!-- cell -->
+@for (index of e13(); track e14(index)) {<!-- cell -->
 <span
-[attr.class]="e16()"
+[attr.class]="e15()"
 aria-hidden="true"
-[attr.data-filled]="e17(index)"
-[attr.data-caret]="e18(index)"
->@if (e19(index)) {@for (digit of e20(index); track $index) {<span
-[attr.class]="e21(index)"
->{{ e22(index, digit) }}</span>}}</span>}</div>`,
+[attr.data-filled]="e16(index)"
+[attr.data-caret]="e17(index)"
+>@if (e18(index)) {@for (digit of e19(index); track $index) {<span
+[attr.class]="e20(index)"
+>{{ e21(index, digit) }}</span>}}</span>}</div>`,
 })
 export class OTPInput {
   static readonly controlKind = 'field'
@@ -242,14 +242,19 @@ export class OTPInput {
         event.currentTarget as HTMLInputElement,
       ),
   )
-  private release1: (() => void) | undefined
   private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.release1?.())
-    mountEffect(() => this.effect1())
+    watchEffect(
+      () => this.code.value,
+      () => this.effect1(),
+      true,
+    )
     inject(DestroyRef).onDestroy(() => this.release2?.())
     mountEffect(() => this.effect2())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -269,38 +274,34 @@ export class OTPInput {
   }
 
   protected e5() {
-    return fieldValue(this.code.value)
-  }
-
-  protected e6() {
     return presence(this.isDisabled.value)
   }
 
-  protected e7() {
+  protected e6() {
     return this.$p.name
   }
 
-  protected e8() {
+  protected e7() {
     return this.$p.id
   }
 
-  protected e9() {
+  protected e8() {
     return this.$p['aria-label']
   }
 
-  protected e10() {
+  protected e9() {
     return this.$p['aria-labelledby']
   }
 
-  protected e11() {
+  protected e10() {
     return this.$p['aria-describedby']
   }
 
-  protected e12() {
+  protected e11() {
     return this.$p['aria-required']
   }
 
-  protected e13() {
+  protected e12() {
     return this.$p.invalid ? true : undefined
   }
 
@@ -338,50 +339,54 @@ export class OTPInput {
     this.focused.value = false
   }
 
-  e14() {
+  e13() {
     return this.cells.value
   }
 
-  protected e15(index: Each<ReturnType<OTPInput['e14']>>) {
+  protected e14(index: Each<ReturnType<OTPInput['e13']>>) {
     return index
   }
 
-  protected e16() {
+  protected e15() {
     return styles.cell
   }
 
-  protected e17(index: Each<ReturnType<OTPInput['e14']>>) {
+  protected e16(index: Each<ReturnType<OTPInput['e13']>>) {
     return this.code.value[index] !== undefined ? '' : undefined
   }
 
-  protected e18(index: Each<ReturnType<OTPInput['e14']>>) {
+  protected e17(index: Each<ReturnType<OTPInput['e13']>>) {
     return this.focused.value && index === this.caretIndex.value ? '' : undefined
   }
 
-  protected e19(index: Each<ReturnType<OTPInput['e14']>>) {
+  protected e18(index: Each<ReturnType<OTPInput['e13']>>) {
     return this.code.value[index] !== undefined
   }
 
-  e20(index: Each<ReturnType<OTPInput['e14']>>) {
+  e19(index: Each<ReturnType<OTPInput['e13']>>) {
     if (!(this.code.value[index] !== undefined)) return undefined as never
     return [this.code.value[index]]
   }
 
-  protected e21(index: Each<ReturnType<OTPInput['e14']>>) {
+  protected e20(index: Each<ReturnType<OTPInput['e13']>>) {
     if (!(this.code.value[index] !== undefined)) return undefined as never
     return styles.digit
   }
 
-  protected e22(
-    index: Each<ReturnType<OTPInput['e14']>>,
-    digit: Each<ReturnType<OTPInput['e20']>>,
+  protected e21(
+    index: Each<ReturnType<OTPInput['e13']>>,
+    digit: Each<ReturnType<OTPInput['e19']>>,
   ) {
     if (!(this.code.value[index] !== undefined)) return undefined as never
     return digit
   }
 
   private effect1(): void {
-    this.release1?.()
+    writeSecret(this.field.value, this.code.value)
+  }
+
+  private effect2(): void {
+    this.release2?.()
     const ran = agentMember({
       member: 'OTPInput',
       element: () => this.field.value,
@@ -393,13 +398,13 @@ export class OTPInput {
       actions: {},
       secret: ['value'],
     })
-    this.release1 = () => {
+    this.release2 = () => {
       ran()
     }
   }
 
-  private effect2(): void {
-    this.release2?.()
+  private effect3(): void {
+    this.release3?.()
     const ran = ((_first: unknown) =>
       followForm(() => this.field.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
@@ -410,7 +415,7 @@ export class OTPInput {
           }
         },
       }))(this.first.value)
-    this.release2 = () => {
+    this.release3 = () => {
       ran()
     }
   }

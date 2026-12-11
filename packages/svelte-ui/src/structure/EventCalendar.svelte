@@ -12,6 +12,7 @@ import {
   agentCalendarView,
   agentMember,
   appNavigation,
+  clickNavigatesHere,
   eventCalendarChoices,
   eventCalendarDate,
   eventCalendarEvents,
@@ -236,15 +237,7 @@ const keyDown = $derived((event: KeyboardEvent): void => {
 const chooses = $derived(
   (event: EventCalendarEvent): boolean => event.href !== undefined || listening.select === true,
 )
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const route = $derived((event: MouseEvent, href: string | undefined): void => {
   if (href === undefined || !navigatesHere(event)) return
   if (listening.navigate) {

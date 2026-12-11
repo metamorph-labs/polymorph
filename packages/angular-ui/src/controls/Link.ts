@@ -16,6 +16,7 @@ import {
   agentMember,
   agentPress,
   appNavigation,
+  clickNavigatesHere,
   derived,
   elementRef,
   mountEffect,
@@ -184,15 +185,10 @@ export class Link {
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
-        !event.defaultPrevented &&
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey,
+        clickNavigatesHere(event),
   )
   protected readonly route = derived(() => (event: MouseEvent): void => {
-    if (this.$p.external || !this.navigatesHere.value(event)) return
+    if (!this.navigatesHere.value(event)) return
     if (this.$.listening(this.onNavigate, 'onNavigate')) {
       event.preventDefault()
       this.$.emit(this.onNavigate, 'onNavigate', this.$p.href)

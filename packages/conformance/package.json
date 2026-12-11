@@ -30,6 +30,8 @@
     "./focus-after-removal": "./src/focus-after-removal.ts",
     "./error-summary": "./src/error-summary.ts",
     "./otp-input": "./src/otp-input.ts",
+    "./copy": "./src/copy.ts",
+    "./secret": "./src/secret.ts",
     "./number-input": "./src/number-input.ts",
     "./settings-row": "./src/settings-row.ts",
     "./form-page-submit": "./src/form-page-submit.ts",

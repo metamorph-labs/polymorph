@@ -14,6 +14,7 @@ import {
   SlotTemplate,
   appNavigation,
   classes,
+  clickNavigatesHere,
   derived,
   initialsOf,
   ownerOf,
@@ -210,12 +211,7 @@ export class AppShellNavItem {
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
-        !event.defaultPrevented &&
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey,
+        clickNavigatesHere(event),
   )
   protected readonly route = derived(() => (event: MouseEvent): void => {
     if (this.$p.href === undefined || !this.navigatesHere.value(event)) return

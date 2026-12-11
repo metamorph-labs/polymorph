@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  useLayoutEffect,
   useState,
   type ChangeEvent,
   type CompositionEventHandler,
@@ -19,9 +20,11 @@ import {
   Icon,
   type IconRole,
   memberAttr,
+  secretField,
   useAgentMember,
   useControlRef,
   useFormControl,
+  writeSecret,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/input.module.css'
 
@@ -183,6 +186,22 @@ export function Input({
     }) || disabledProp
   const showClear = clearable && current !== '' && !disabled && !readOnly
 
+  // A field that holds a secret (`type="password"`, or an `autoComplete` that names a password, a
+  // one-time code or a card number: `secretField`) never hands its value to React. React copies a
+  // controlled `value` and a `defaultValue` into the `value` attribute, where the secret would be
+  // in the document's markup, which session-replay tools and copies of the page record. The value
+  // is written through the field's `value` property instead, as PasswordInput's is: the first one
+  // on mount, and a controlled one after each draw. Whether the field holds a secret is read on
+  // the first draw and kept, so a password the caller reveals by switching `type` to `text` stays
+  // out of the markup too.
+  const [secret] = useState(() => secretField(type, autoComplete))
+  useLayoutEffect(() => {
+    if (secret) writeSecret(inputRef.current, first)
+  }, [secret, first, inputRef])
+  useLayoutEffect(() => {
+    if (secret && value !== undefined) writeSecret(inputRef.current, value)
+  })
+
   // An agent writes through the field as typing does (`agentFill`), so `handleChange` runs and
   // `onChange` is called in either form. A read-only field takes no typing, so it refuses both
   // actions, and a password field refuses `fill`: a person types a password.
@@ -262,8 +281,8 @@ export function Input({
         ref={attach}
         className={styles.input}
         type={type}
-        value={value}
-        defaultValue={defaultValue}
+        value={secret ? undefined : value}
+        defaultValue={secret ? undefined : defaultValue}
         onChange={handleChange}
         onBlur={onBlur}
         onFocus={onFocus}

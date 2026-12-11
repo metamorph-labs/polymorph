@@ -21,6 +21,8 @@ import { formPageSubmitLaw } from '@polymorph/conformance/form-page-submit'
 import { sliderWidthLaw } from '@polymorph/conformance/slider-width'
 import { dataTableColumnsLaw } from '@polymorph/conformance/data-table-columns'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
+import { copyLaw } from '@polymorph/conformance/copy'
+import { secretLaw } from '@polymorph/conformance/secret'
 import { dateFieldPressLaw } from '@polymorph/conformance/date-field-press'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -467,6 +469,19 @@ authPageLaw('React', reactAdapter)
  * The generated shells run the same law through `conformanceLaw`.
  */
 dateFieldPressLaw('React', reactAdapter)
+
+/**
+ * A copy control where the clipboard is missing or refuses (`@polymorph/conformance/copy`). The
+ * generated shells run the same law through `conformanceLaw`.
+ */
+copyLaw('React', reactAdapter)
+
+/**
+ * No secret in the markup, over every entry of every states fixture
+ * (`@polymorph/conformance/secret`). The generated shells run the same law through
+ * `conformanceLaw`.
+ */
+secretLaw({ shell: 'React', adapter: reactAdapter, galleries: GALLERIES, specs: SPECS })
 
 describe('the runner’s statements are the registry’s', () => {
   it('takes every statement the grammar can write', () => {

@@ -7,7 +7,7 @@
  */
 import { type JSX } from 'solid-js'
 
-import { claimSlot, createDerived, scope } from '@polymorph/solid'
+import { claimSlot, clickNavigatesHere, createDerived, scope } from '@polymorph/solid'
 import styles from '@polymorph/recipes/ai/citation.module.css'
 import HoverCard from '../overlays/HoverCard'
 import type { CitationSource } from './SourceList'
@@ -36,12 +36,7 @@ export default function Citation(given: CitationProps): JSX.Element {
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
-          !event.defaultPrevented &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey,
+          clickNavigatesHere(event),
     )
     const route = createDerived(() => (event: MouseEvent): void => {
       if (!(props.onNavigate !== undefined) || !navigatesHere.value(event)) return

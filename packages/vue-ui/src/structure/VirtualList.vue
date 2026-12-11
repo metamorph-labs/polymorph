@@ -12,6 +12,7 @@ import {
   agentMember,
   appNavigation,
   chooseVirtualRow,
+  clickNavigatesHere,
   firstVirtualRange,
   readVirtualList,
   slotNode,
@@ -103,12 +104,7 @@ const leadingNode = computed(() => (item: VirtualListItem) => slotNode(slots.lea
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
-      !event.defaultPrevented &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey,
+      clickNavigatesHere(event),
 )
 const follow = computed(() => (event: MouseEvent, id: string, href: string | undefined): void => {
   emit('select', id)

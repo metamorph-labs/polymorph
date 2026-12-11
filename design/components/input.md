@@ -38,6 +38,17 @@ icons and slots take the same colours.
 Attributes: `data-size`, `data-invalid?`, `data-disabled?`, `data-readonly?`. No
 `className`/`style`.
 
+A field that holds a secret never has its value in an attribute: `type="password"`, or an
+`autoComplete` that names a password, a one-time code or a card number (`current-password`,
+`new-password`, `one-time-code`, `cc-number`, `cc-csc`; `secretField` in `@polymorph/engine`).
+React copies a controlled `value` and a `defaultValue` into the `value` attribute, where the
+secret would be in the document's markup, which session-replay tools, error reports and saved
+copies of the page record; they mask a password field's value but not an attribute's. Such a
+field writes its value through the inner input's `value` property instead, on mount and after
+each change the caller makes, and keeps doing so if the caller later switches `type` to `text` to
+reveal it. A form's reset puts the first value back the same way. A server render draws the field
+empty until it hydrates.
+
 ## Sizes
 
 Height, padding-x, text step and icon size follow conventions §2. The leading icon sits
@@ -100,6 +111,7 @@ row above stays the same.
 | invalid | `invalid` | `data-invalid`, inner input `aria-invalid` |
 | disabled | `disabled` | `data-disabled` |
 | readOnly | `readOnly` | `data-readonly` |
+| password | `type="password" defaultValue` | the inner input shows the value, and no attribute holds it |
 
 `requiredSelectors`: `:hover`, `:focus-visible`, `[data-invalid]`, `[data-disabled]`,
 `::placeholder`.

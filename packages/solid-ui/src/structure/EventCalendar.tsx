@@ -13,6 +13,7 @@ import {
   agentMember,
   appNavigation,
   claimSlot,
+  clickNavigatesHere,
   createCell,
   createDerived,
   elementRef,
@@ -233,12 +234,7 @@ export default function EventCalendar(given: EventCalendarProps): JSX.Element {
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
-          !event.defaultPrevented &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey,
+          clickNavigatesHere(event),
     )
     const route = createDerived(() => (event: MouseEvent, href: string | undefined): void => {
       if (href === undefined || !navigatesHere.value(event)) return

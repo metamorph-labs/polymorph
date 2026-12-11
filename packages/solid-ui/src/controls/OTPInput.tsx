@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 
 import {
   Each,
@@ -15,6 +15,8 @@ import {
   createDerived,
   elementRef,
   followForm,
+  watchEffect,
+  writeSecret,
   type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/controls/otp-input.module.css'
@@ -126,9 +128,17 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
         event.currentTarget as HTMLInputElement,
       ),
   )
-  let release1: (() => void) | undefined
   const effect1 = () => {
-    release1?.()
+    writeSecret(field.value, code.value)
+  }
+  watchEffect(
+    createMemo(() => code.value),
+    effect1,
+    true,
+  )
+  let release2: (() => void) | undefined
+  const effect2 = () => {
+    release2?.()
     const ran = agentMember({
       member: 'OTPInput',
       element: () => field.value,
@@ -136,15 +146,15 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
       actions: {},
       secret: ['value'],
     })
-    release1 = () => {
+    release2 = () => {
       ran()
     }
   }
-  onMount(effect1)
-  onCleanup(() => release1?.())
-  let release2: (() => void) | undefined
-  const effect2 = () => {
-    release2?.()
+  onMount(effect2)
+  onCleanup(() => release2?.())
+  let release3: (() => void) | undefined
+  const effect3 = () => {
+    release3?.()
     const ran = ((_first: unknown) =>
       followForm(() => field.value, {
         disabled: (held: boolean) => (fieldsetDisabled.value = held),
@@ -155,12 +165,12 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
           }
         },
       }))(first.value)
-    release2 = () => {
+    release3 = () => {
       ran()
     }
   }
-  onMount(effect2)
-  onCleanup(() => release2?.())
+  onMount(effect3)
+  onCleanup(() => release3?.())
   return (
     <div
       class={styles.root}
@@ -172,7 +182,6 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
       <input
         class={styles.input}
         type="text"
-        value={code.value}
         disabled={isDisabled.value}
         name={props.name}
         id={props.id}

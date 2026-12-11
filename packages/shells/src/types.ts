@@ -206,8 +206,10 @@ export const ENGINE_HELPERS: readonly string[] = [
   'railDragWidth',
   'railPress',
   'railWidthForKey',
-  // The application's navigation, which the application provider gives every member that routes.
+  // The application's navigation, which the application provider gives every member that routes,
+  // and whether a click on a link would navigate this tab.
   'appNavigation',
+  'clickNavigatesHere',
   // What an agent picks in a List, read from the list in the document, and how.
   'listItems',
   'currentListItem',
@@ -247,6 +249,12 @@ export const ENGINE_HELPERS: readonly string[] = [
   // What an agent reads of a chart's brush, and how it builds a range with the brush's own keys.
   'chartRange',
   'brushChartRange',
+  // The one way a member writes the clipboard (CopyButton, CodeBlock), which never throws or rejects.
+  'copyText',
+  // A field that holds a secret, and the write of its value through the property, which no
+  // attribute mirrors (Input, OTPInput).
+  'secretField',
+  'writeSecret',
   // The rest of the engine's conventions.
   'devWarning',
   'spacingAttrs',

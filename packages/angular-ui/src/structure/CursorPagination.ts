@@ -13,6 +13,7 @@ import {
   Ref,
   agentMember,
   cell,
+  clickNavigatesHere,
   derived,
   devWarning,
   elementRef,
@@ -374,12 +375,7 @@ export class CursorPagination {
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
-        !event.defaultPrevented &&
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey,
+        clickNavigatesHere(event),
   )
   protected readonly followPrevious = derived(() => (event: MouseEvent): void => {
     if (!this.navigatesHere.value(event)) return

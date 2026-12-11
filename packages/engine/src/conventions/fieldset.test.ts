@@ -301,6 +301,29 @@ describe('followForm', () => {
     stop()
   })
 
+  it('writes no secret to an attribute, and puts each back through the property', async () => {
+    const field = page(
+      '<form><div id="field"><input id="password" type="password" />' +
+        '<input id="code" autocomplete="one-time-code" />' +
+        '<input id="card" autocomplete="billing cc-number" /></div></form>',
+    )
+    const form = field.parentElement as HTMLFormElement
+    const ids = ['password', 'code', 'card']
+    const input = (id: string) => document.getElementById(id) as HTMLInputElement
+    const firsts = ['first-secret', '428051', '4242424242424242']
+    // The member writes its first values as the event is heard, as Solid does.
+    const stop = followForm(field, {
+      reset: () => ids.forEach((id, at) => (input(id).value = firsts[at] as string)),
+    })
+    for (const id of ids) input(id).value = 'typed'
+    form.reset()
+    await new Promise<void>((settle) => setTimeout(settle, 0))
+    expect(ids.map((id) => input(id).value)).toEqual(firsts)
+    expect(ids.map((id) => input(id).getAttribute('value'))).toEqual([null, null, null])
+    expect(form.outerHTML).not.toMatch(/first-secret|428051|4242424242424242/)
+    stop()
+  })
+
   it('keeps what a member draws in a microtask, for a reset a person presses', async () => {
     const field = page(
       '<form><div id="field"><input id="text" /></div><button type="reset">Reset</button></form>',
