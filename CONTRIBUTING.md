@@ -260,7 +260,12 @@ A release has one version. Changesets moves every package to it together (`fixed
 `.changeset/config.json`), and the tag is `v` and that version, so a consumer pins the npm
 packages and the native checkout at one number.
 
-Releases are cut from a clean `main`, locally:
+Releases are cut from a clean `main`, locally. GitHub Actions is off for this repository, so
+nothing uploads on its own: both registries are uploaded to by hand, and pushing a tag uploads
+nothing. The order is the guard. The plugin in `plugins/polymorph/`, its two marketplaces and
+`packages/tools/server.json` name the release's exact version, and their public copies are the
+ones on `main` on GitHub, so `main` and the tag are pushed last, once npmjs.com holds every
+package:
 
 ```sh
 pnpm eval                                 # the owner's step, with ANTHROPIC_API_KEY set or with --runner cli and Claude Code signed in; commit eval/results and eval/README.md
@@ -270,15 +275,35 @@ pnpm agents                               # the plugin and server.json name the 
 git commit -am "Release <version>"        # the version bump is a commit like any other
 pnpm gate:ios && pnpm gate:android        # the gates for the native packages, which ship at the tag
 pnpm gate:engines                         # the browser tests on Firefox and WebKit, which pnpm gate runs on Chromium only
-pnpm publish:packages                     # pnpm gate, then build, pack, rewrite, check, upload, tag
-git push origin main v<version>           # the tag by name; the publish workflow uploads it to npmjs.com
+pnpm publish:packages                     # pnpm gate, then build, pack, rewrite, check, upload to GitHub Packages, tag v<version> here
+
+git worktree add ../polymorph-release v<version>     # a clean worktree at the tag, which is not pushed yet
+cd ../polymorph-release && pnpm install
+node scripts/publish-packages.mjs --to npmjs --tagged   # the tag's commit to npmjs.com, with the gate's result read from the tag
+cd - && pnpm release:push                 # asks npmjs.com for every package at <version>, then pushes main and the tag by name
 ```
 
-The plugin in `plugins/polymorph/` and the MCP Registry's `packages/tools/server.json` name the
-release, so `pnpm agents` writes them again after the version bump, and its freshness law fails in
-the gate until it has. Once the release is on npmjs.com, the owner publishes `server.json` to the
-MCP Registry with `mcp-publisher publish` from `packages/tools`, and the plugin listings follow
-`main` ([docs/listing.md](docs/listing.md)).
+`pnpm publish:packages` ends by printing the steps after it. `pnpm release:push`
+(`scripts/release-push.mjs`) reads the version and the registry from `server.json`, checks that
+the plugin's two server entries and every published package name the same version, and asks the
+registry for each package in `PUBLISHED_NAMES`, the tools included (`npm view <name>@<version>
+version`). It pushes `git push origin main v<version>` only when every one is there and the tag is
+on `main`. A missing package, or a registry that does not answer, refuses the push and says which
+and why. `pnpm release:push --check` asks and pushes nothing. Between the upload and the push the
+public plugin still names the previous release, which npmjs.com holds, so no public file names a
+version it lacks.
+
+After the push, in this order, because each names the release and reads it from npmjs.com:
+
+- the site, whose install page names the release, is built with `pnpm site` from the tag and
+  deployed on its own ([apps/docs/README.md](apps/docs/README.md) says what a host must serve);
+- the owner publishes `server.json` to the MCP Registry with `mcp-publisher publish` from
+  `packages/tools`, and the plugin listings follow `main` ([docs/listing.md](docs/listing.md)).
+
+`pnpm agents` writes the plugin and `server.json` again after the version bump, and its freshness
+law fails in the gate until it has. That law reads files only: it cannot tell whether npmjs.com
+holds the version, because the gate runs before the upload, and the gate makes no network call.
+The push step is where that is checked.
 
 Each gate runs before what it covers ships. `pnpm publish:packages` runs `pnpm gate`, the gate for
 everything it uploads, first, and stops if it is red, so an upload cannot skip the laws; there is
@@ -305,20 +330,21 @@ version cannot be replaced: a mistake is fixed by the next patch release.
 
 `--to npmjs` publishes the same packages to npmjs.com under the same names, as public packages.
 Once the release is tagged, it publishes only from a commit that differs from the tag in the
-publish script alone, so both registries hold what the tag holds.
+publish script alone, so both registries hold what the tag holds. It authenticates with
+`NPM_TOKEN`, else with the login in your own `~/.npmrc`; a login that has expired needs `npm login`
+first. `--tagged` publishes the tag's own commit without running the gate again: it reads the
+gate's result from the tag's message and refuses a lightweight tag, a tag that records no gate, or
+a checkout that is not the tag's commit. Both read the tag in this clone, so neither needs it on
+GitHub. A version that is already on the registry is skipped from the tag, so a run that stopped
+part-way is finished by running it again.
 
-Pushing the tag starts the publish workflow (`.github/workflows/publish.yml`), the repository's
-only workflow. It checks out the tag, installs, and runs
-`node scripts/publish-packages.mjs --to npmjs --tagged`, which builds, packs and uploads the
-tag's commit without running the gate again. It reads the gate's result from the tag instead, and
-refuses a tag that does not record a gate that passed on its commit. The workflow exists because
-npmjs.com's trusted publishing accepts an upload only from a GitHub-hosted runner, and it needs no
-token: npm trades the job's identity token for a short-lived one. Each package names the
+`.github/workflows/publish.yml` runs `node scripts/publish-packages.mjs --to npmjs --tagged` on a
+GitHub-hosted runner when a tag is pushed. It does not run while GitHub Actions is off, and it is
+kept for npmjs.com's trusted publishing, which accepts an upload only from such a runner and needs
+no token: npm trades the job's identity token for a short-lived one. Each package names the
 workflow as its trusted publisher once, with `node scripts/trust-npmjs.mjs`, run logged in to
-npmjs.com as an owner. A package must exist before it can trust a publisher, so a new package's
-first release goes up from your machine with `--to npmjs`, which authenticates with `NPM_TOKEN`,
-else with the login in your own `~/.npmrc`. A version that is already on npmjs.com is skipped from
-the tag, so a run that stopped part-way is finished by running it again. Run by hand from the
-Actions tab, the workflow is a dry run of the branch or tag it is given: it builds and packs, and
-uploads nothing. It refuses a commit whose publish script has no `--tagged`, which every tag before
-the workflow is.
+npmjs.com as an owner, and a package must exist on npmjs.com before it can. The workflow uploads
+only a tag whose commit is already on `main` on GitHub, so turning Actions on would put the push
+before the upload, the order `pnpm release:push` exists to prevent. Run by hand from the Actions
+tab, the workflow is a dry run of the branch or tag it is given: it builds and packs, and uploads
+nothing. It refuses a commit whose publish script has no `--tagged`.

@@ -520,6 +520,55 @@ describe('polymorph help', () => {
   })
 })
 
+describe('what `add` says to run next', () => {
+  const add = (root: string, items: string[]) => {
+    const lines: string[] = []
+    const outcome = run({ root, source, registry, out: (line) => lines.push(line) }, [
+      'add',
+      ...items,
+    ])
+    expect(outcome.code, lines.join('\n')).toBe(0)
+    return lines.at(-1) ?? ''
+  }
+
+  it('names the packages it added and the install command of the project’s package manager', () => {
+    for (const [lockfile, command] of [
+      ['pnpm-lock.yaml', 'pnpm install'],
+      ['package-lock.json', 'npm install'],
+      ['yarn.lock', 'yarn install'],
+      ['bun.lock', 'bun install'],
+    ] as const) {
+      const root = consumer()
+      write(root, lockfile, '')
+      const added = Object.keys(planInstall(registry, ['button']).packages)
+      expect(added.length).toBeGreaterThan(0)
+      const next = add(root, ['button'])
+      expect(next, lockfile).toMatch(/^Next: install /)
+      expect(next, lockfile).toContain(`\`${command}\``)
+      for (const name of added) expect(next, `${lockfile} ${name}`).toContain(name)
+    }
+  })
+
+  it('says nothing to run when the packages are already there', () => {
+    write(app, 'pnpm-lock.yaml', '')
+    add(app, ['button'])
+    expect(add(app, ['badge'])).not.toMatch(/^Next: install/)
+  })
+
+  it('gives each package with its range when there is no package.json to add them to', () => {
+    rmSync(resolve(app, 'package.json'))
+    const plan = planInstall(registry, ['button'])
+    const next = add(app, ['button'])
+    expect(next).toMatch(/^Next: there is no package\.json here/)
+    for (const [name, range] of Object.entries(plan.packages)) {
+      expect(next).toContain(`${name}@${range}`)
+    }
+    for (const [name, range] of Object.entries(plan.devPackages)) {
+      expect(next).toContain(`${name}@${range}`)
+    }
+  })
+})
+
 describe('the install stays inside the repository', () => {
   const lines: string[] = []
   const polymorph = (argv: string[]) => {

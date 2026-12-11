@@ -58,10 +58,18 @@
  * second registry receives what the tagged commit holds: with the tag present,
  * the script publishes only from a commit that differs from the tag in this
  * script alone. With `--tagged` it publishes the tag's own commit and reads the
- * gate's result from the tag instead of running the gate again. The publish
- * workflow (`.github/workflows/publish.yml`) does that on a GitHub-hosted runner
- * when the tag is pushed, because npmjs.com's trusted publishing accepts an
- * upload only from there.
+ * gate's result from the tag instead of running the gate again. Both read the
+ * tag in this clone, so the tag need not be pushed: the owner runs
+ * `--to npmjs --tagged` from a clean worktree at the local tag. GitHub Actions
+ * is off for this repository, so pushing a tag uploads nothing. The workflow
+ * file (`.github/workflows/publish.yml`) runs the same command on a
+ * GitHub-hosted runner, for npmjs.com's trusted publishing, if Actions is
+ * turned on.
+ *
+ * `main` and the tag are pushed last, with `pnpm release:push`
+ * (`scripts/release-push.mjs`), which pushes only once npmjs.com holds every
+ * package: the plugin and `server.json` on `main` name the release, and must
+ * not name one npmjs.com lacks. The script ends by printing those steps.
  *
  * The registry names and the registry URL come from `@polymorph/registry`
  * (`PUBLISHED_NAMES`, `PUBLISHED_REGISTRY` in `packages/registry/src/install.ts`),
@@ -431,10 +439,27 @@ for (const entry of PACKAGES) {
 rmSync(work, { recursive: true, force: true })
 if (auth?.config) rmSync(auth.config, { force: true })
 
-if (!dryRun && tagged) console.log(`publish: ${release} is published to ${TARGET.registry}`)
-else if (!dryRun) {
+/** The registries by the name a person knows them by. */
+const NAMED = { github: 'GitHub Packages', npmjs: 'npmjs.com' }
+/** The step that pushes `main` and the tag, once npmjs.com holds the release. */
+const PUSH =
+  '  pnpm release:push      # asks npmjs.com for every package, then pushes main and the tag'
+
+if (!dryRun && tagged) {
+  console.log(`publish: ${release} is published to ${NAMED[targetName]}. Next:`)
+  console.log(PUSH)
+} else if (!dryRun) {
   run('git', ['tag', '-a', `v${release}`, '-m', `Release ${release}`, '-m', GATE_RECORD])
-  console.log(`publish: ${release} is published and tagged v${release}. Push the tag by name;`)
-  console.log('the publish workflow then uploads the tagged commit to npmjs.com:')
-  console.log(`  git push origin main v${release}`)
+  const other = targetName === 'github' ? 'npmjs' : 'github'
+  // The tag stays in this clone until both registries hold the release. Pushing it uploads
+  // nothing, and pushing main first would publish a plugin that names a version npmjs.com lacks.
+  console.log(`publish: ${release} is published to ${NAMED[targetName]} and tagged v${release}.`)
+  console.log('Push nothing yet. Next, in this order:')
+  console.log(`  1. upload it to ${NAMED[other]} from a clean worktree at the tag:`)
+  console.log(`       git worktree add ../polymorph-release v${release}`)
+  console.log(
+    `       cd ../polymorph-release && pnpm install && node scripts/publish-packages.mjs --to ${other} --tagged`,
+  )
+  console.log('  2. back here, push main and the tag:')
+  console.log(`  ${PUSH}`)
 }

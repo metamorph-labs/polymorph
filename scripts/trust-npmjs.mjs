@@ -3,8 +3,9 @@
  * `node scripts/trust-npmjs.mjs` makes the publish workflow
  * (`.github/workflows/publish.yml` in metamorph-labs/polymorph) the trusted
  * publisher of every package `PUBLISHED_NAMES` lists, on npmjs.com. After that
- * the workflow uploads with no token, and each package can refuse tokens
- * altogether.
+ * the workflow, where GitHub Actions runs it, uploads with no token, and each
+ * package can refuse tokens altogether. Actions is off for this repository, so
+ * uploads are made by hand until it is turned on.
  *
  * It runs from the owner's machine, in a terminal: logged in to npmjs.com as an
  * owner of the packages (`npm login`), with npm 11.15 or later. A package must

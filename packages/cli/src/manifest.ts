@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { MAPPED_FRAMEWORKS, type MappedFramework } from '@polymorph/registry'
 import { MOVED_FIELD } from '@polymorph/rules/moved'
 
+import { land } from './disk'
 import { DEFAULT_DIR, escapes, EscapingDirError } from './plan'
 
 /**
@@ -115,7 +116,10 @@ export function manifestPath(root: string): string {
  * with one bad line.
  *
  * It applies the same check and throws the same error as `--dir` on purpose.
- * `escapes` is the only containment check in this package.
+ * This is the check as written. Every write and delete also passes the check
+ * on disk (`placed` in `disk.ts`), which a directory that is a link to one
+ * outside the project fails, so a path that passes here can still be refused
+ * there.
  */
 export function readManifest(root: string): Manifest | null {
   const path = manifestPath(root)
@@ -174,7 +178,7 @@ export function writeManifest(root: string, manifest: Manifest): void {
     ...(manifest.framework === undefined ? {} : { framework: manifest.framework }),
     ...(manifest.appInstallsThemes === true ? { appInstallsThemes: true } : {}),
   }
-  writeFileSync(manifestPath(root), `${JSON.stringify(ordered, null, 2)}\n`)
+  land(root, MANIFEST_FILE, `${JSON.stringify(ordered, null, 2)}\n`)
 }
 
 /**

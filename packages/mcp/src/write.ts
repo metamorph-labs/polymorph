@@ -1,13 +1,12 @@
 import {
   existsSync,
-  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, resolve, sep } from 'node:path'
+import { dirname, resolve } from 'node:path'
 
 import {
   addElements,
@@ -18,6 +17,7 @@ import {
   installFramework,
   MANIFEST_FILE,
   PatchError,
+  placed,
   planInstall,
   readManifest,
   type ApplyResult,
@@ -261,46 +261,14 @@ function holdsVocabulary(context: WriteContext, project: string): boolean {
   return checkoutHolding(project, context.root, context.registry) !== null
 }
 
-/** `existsSync` follows a link and so cannot see a broken one; this can. */
-function present(path: string): boolean {
-  try {
-    lstatSync(path)
-    return true
-  } catch {
-    return false
-  }
-}
-
-/**
- * Where a project-relative path actually resolves, or a refusal when that is
- * outside the project.
- *
- * Two checks, because "inside" has two meanings. `escapes` is the installer's
- * own containment check and reads the path as written: no `..`, nothing
- * absolute. That is not enough for a path that has not been resolved yet,
+/*
+ * Where a project path actually resolves is `placed`, from `@polymorph/cli`:
+ * the path as written must not leave the project (`escapes`), and the deepest
+ * existing part of it, resolved for real, must be under the project too,
  * because a directory along the way can be a link (a workspace's
- * `node_modules` is made of them). So the deepest existing part of the path is
- * resolved for real, and it must also be under the project.
+ * `node_modules` is made of them). The CLI writes and deletes through the
+ * same check, so the two fronts hold a write to one rule.
  */
-function placed(project: string, path: string, what: string): string {
-  if (escapes(path)) throw new EscapingDirError(path, what)
-  const full = resolve(project, path)
-
-  let anchor = full
-  while (!present(anchor)) anchor = dirname(anchor)
-
-  const base = realpathSync(project)
-  let real: string
-  try {
-    real = realpathSync(anchor)
-  } catch {
-    // A link that points at nothing: writing through it would create its target.
-    throw new EscapingDirError(path, what)
-  }
-  if (real !== base && !real.startsWith(`${base}${sep}`)) throw new EscapingDirError(path, what)
-
-  return full
-}
 
 /**
  * The one function that every byte this package writes itself goes through.

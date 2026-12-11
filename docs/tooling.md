@@ -660,7 +660,9 @@ details. `--framework elements` vendors nothing: `add <member>` writes nothing a
 page loads every element, and `add theme:<system>` writes the theme sheet again with the system
 added ([frameworks.md](frameworks.md#add-update-and-diff-in-an-elements-install)).
 
-Afterwards, install the new dependencies. A file you had already edited is kept and reported as
+Afterwards, install the new dependencies: `add` ends by naming the packages it added to
+`package.json` and the install command of the package manager the project's lockfile names. A file
+you had already edited is kept and reported as
 `kept yours` unless you pass `--force`. The same applies to a file that was already at an install
 path and that the manifest has no record of, such as your own `Button.tsx` under a `--dir` you
 already use, unless it already matches what would be written. Running `add` again is additive and
@@ -997,16 +999,19 @@ It exits 1 when the proposal is not lawful or the save wrote nothing.
 
 ### Agents: `mcp` and `agents`
 
-`polymorph agents [--harness <list>] [--remove <list>] [--framework <name>] [--force] [--dry-run]`
+`polymorph agents [--harness <list>] [--remove <list>] [--framework <name>] [--native] [--no-claude-skills] [--force] [--dry-run]`
 writes the files a
 coding agent reads into the project it runs in: a marked block in `AGENTS.md`, a `CLAUDE.md` that
-includes it, the skills in `.claude/skills/` and `.agents/skills/`, the MCP server's entry for
+includes it, the skills in `.claude/skills/` and `.agents/skills/`, each written once for the
+harnesses that read it, the native skill only in a project with an iOS or Android app or with
+`--native`, the MCP server's entry for
 Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`) and Codex (`.codex/config.toml`), and the
 system card. `planAgents` (`packages/cli/src/agents.ts`) returns them as data, from the registry and
 the verb list, and `init` writes the same plan into a new app. `polymorph/agents.json` records the
 hash of each part written, so a rerun brings an unedited part up to date, keeps an edited one and
 names it, and removes one a release no longer writes; `--remove` stops writing for a harness,
-`--force` overwrites, and `--dry-run` reports and writes nothing. It refuses to write an older
+`--no-claude-skills` stops writing `.claude/skills/` for a project whose people have the Claude Code
+plugin and records that, `--force` overwrites, and `--dry-run` reports and writes nothing. It refuses to write an older
 release's files over a newer one's. Like `add`, it refuses a checkout of polymorph and writes nothing outside the
 project. [harnesses.md](harnesses.md) lists every file, who reads it, and how a rerun treats it.
 

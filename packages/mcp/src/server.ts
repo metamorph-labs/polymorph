@@ -1,4 +1,4 @@
-import type { ToolAnswer } from '@polymorph/cli'
+import { releaseInstruction, type ToolAnswer } from '@polymorph/cli'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { ShapeOutput, ZodRawShapeCompat } from '@modelcontextprotocol/sdk/server/zod-compat.js'
 import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
@@ -831,7 +831,11 @@ export function createServer(context: ToolContext): McpServer {
 
   const server = new McpServer(
     { name: 'polymorph', version: context.registry.version },
-    { instructions: writes ? READ_INSTRUCTIONS + WRITE_INSTRUCTIONS : READ_INSTRUCTIONS },
+    {
+      instructions:
+        (writes ? READ_INSTRUCTIONS + WRITE_INSTRUCTIONS : READ_INSTRUCTIONS) +
+        releaseInstruction(context.project, context.registry.version),
+    },
   )
 
   // A server with no project registers no write tool, so it is exactly the
