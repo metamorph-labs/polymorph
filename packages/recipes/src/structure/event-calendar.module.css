@@ -61,12 +61,6 @@
   align-items: center;
 }
 
-/* RTL mirrors navigation, as Calendar's header does: the roles still mean previous and next,
-   and their glyphs point the way the period moves. */
-[dir='rtl'] .nav svg {
-  transform: scaleX(-1);
-}
-
 /* events, in every layout ---------------------------------------------------- */
 
 /* One event: a link, a button, or text. A box of the tone's subtle fill with a rule of its

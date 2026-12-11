@@ -37,3 +37,21 @@
   height: var(--pm-icon-size-lg);
   stroke-width: var(--pm-icon-stroke-lg, var(--pm-icon-stroke));
 }
+
+/* A role that points along the line of reading (`data-mirrors`, from `iconMirrors` in the engine)
+   is drawn mirrored where the line runs right to left. The direction is the one the nearest `dir`
+   around the icon says: each element that says one sets `--pm-icon-mirror`, and the icon inherits
+   it from the nearest, so a left-to-right section of a right-to-left page draws it unmirrored.
+   `:dir()` is not used, as in Tabs. `scale` is its own property, so a member's recipe that turns
+   the icon with `transform` (an open branch's chevron) composes with the mirror. */
+[dir='rtl'] {
+  --pm-icon-mirror: -1;
+}
+
+[dir='ltr'] {
+  --pm-icon-mirror: 1;
+}
+
+.icon[data-mirrors] {
+  scale: var(--pm-icon-mirror, 1) 1;
+}

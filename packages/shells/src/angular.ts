@@ -2064,16 +2064,24 @@ export function renderAngularMember(
         throw new Error(`shells: ${shell.member} is in the foundation and reads ${name}`)
       modules.set(module, [...(modules.get(module) ?? []), name])
     }
-    for (const name of [...foundationValues].sort()) add(name, FOUNDATION_MODULES[name])
+    const engine: string[] = []
+    for (const name of [...foundationValues].sort()) {
+      if (FOUNDATION_MODULES[name] === undefined && ENGINE_HELPERS.includes(name)) engine.push(name)
+      else add(name, FOUNDATION_MODULES[name])
+    }
     for (const name of [...foundationTypes].sort()) {
       if (FOUNDATION_TYPES.has(name)) continue
       add(`type ${name}`, FOUNDATION_MODULES[name] ?? '../conventions/types')
     }
     for (const [module, imported] of [...modules].sort(([a], [b]) => a.localeCompare(b)))
       lines.push(`import { ${imported.join(', ')} } from '${module}'`)
-    const engineTypes = [...foundationTypes].filter((name) => FOUNDATION_TYPES.has(name))
-    if (engineTypes.length > 0)
-      lines.push(`import type { ${engineTypes.sort().join(', ')} } from '@polymorph/engine'`)
+    engine.push(
+      ...[...foundationTypes]
+        .filter((name) => FOUNDATION_TYPES.has(name))
+        .sort()
+        .map((name) => `type ${name}`),
+    )
+    if (engine.length > 0) lines.push(`import { ${engine.join(', ')} } from '@polymorph/engine'`)
   } else if (foundationValues.size > 0 || foundationTypes.size > 0) {
     const imported = [
       ...[...foundationValues].sort(),

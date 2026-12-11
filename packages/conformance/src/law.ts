@@ -49,7 +49,13 @@ import { TAB_PASSES_BUTTONS } from './engines'
 import { harness } from './harness'
 import type { ConformanceDivergence } from './ledger'
 import { CHOICE_PROBES, HANDLERS, PARTS, VALUE_PROBES, WINDOW_SIZES } from './parts'
-import { conform, type BehaviourStatement, type ConformanceSubject, type MountAdapter } from './run'
+import {
+  conform,
+  type BehaviourStatement,
+  type ConformanceSubject,
+  type ConformOptions,
+  type MountAdapter,
+} from './run'
 
 /**
  * The behaviour conformance law for a generated shell (`docs/conformance.md`),
@@ -163,6 +169,29 @@ export const FALSE_STATEMENTS: readonly (readonly [
     'withholds contents',
     /the snapshot lists Button .*inside the region Dialog withholds/,
   ],
+]
+
+/**
+ * How the second run of every key statement is made: in a right-to-left
+ * document, with the statement's horizontal arrows pressed as the other one
+ * (`mirroredKey` in `run.ts`).
+ */
+export const RIGHT_TO_LEFT: ConformOptions = { direction: 'rtl' }
+
+/**
+ * Key statements that are false in a right-to-left document, each with the
+ * words of the runner's reason. In a right-to-left Tabs strip the arrow that
+ * points right moves to the previous tab, so a statement that says it does,
+ * run with its arrow mirrored, fails. It would hold if the runner forgot to
+ * mirror the arrow, or forgot to turn the document. The strip has three tabs,
+ * because with two either arrow reaches the other one.
+ */
+export const FALSE_IN_RIGHT_TO_LEFT: readonly (readonly [
+  member: string,
+  statement: string,
+  reason: RegExp,
+])[] = [
+  ['Tabs', 'key ArrowRight moves-focus-previous on tab when icons and counts', /focus went from/],
 ]
 
 /** Whether a statement of `FALSE_STATEMENTS` is an agent fence's (`state`, `action`, `destructive`). */
@@ -285,6 +314,74 @@ export function conformanceLaw({ shell, adapter, galleries, ledger, specs }: She
             expect(outcome.pass ? 'holds' : `${subject.spec}: ${outcome.reason}`).toBe('holds')
           })
         }
+      })
+    }
+  })
+
+  describe(`behaviour conformance in a right-to-left document — the ${shell} shell`, () => {
+    for (const subject of withContracts) {
+      const target = runnerSubject(subject)
+      const keys = target.contract.filter((statement) => statement.kind === 'key')
+      if (keys.length === 0) continue
+      describe(subject.member, () => {
+        for (const statement of keys) {
+          const divergence = ledger.find(
+            (entry) => entry.member === subject.member && entry.statement === statement.text,
+          )
+          const tabs = statement.key === 'Tab'
+          it.skipIf(TAB_PASSES_BUTTONS && tabs)(statement.text, { timeout: 30_000 }, async () => {
+            const outcome = await conform(target, statement, adapter, harness, RIGHT_TO_LEFT)
+            if (divergence) {
+              expect(
+                outcome.pass,
+                `a ledger entry that now holds is stale: ${divergence.reason}`,
+              ).toBe(false)
+              expect(outcome.pass ? '' : outcome.reason).toContain(divergence.fails)
+              return
+            }
+            expect(outcome.pass ? 'holds' : `${subject.spec}: ${outcome.reason}`).toBe('holds')
+          })
+        }
+      })
+    }
+
+    it('presses the other horizontal arrow, in a document whose root says dir="rtl"', async () => {
+      const subject = subjects.find((candidate) => candidate.member === 'Tabs') as Subject
+      expect(subject, `Tabs has a ${shell} fixture`).toBeDefined()
+      const pressed: string[] = []
+      const recording = {
+        ...harness,
+        keyboard: async (keys: string) => {
+          pressed.push(`${keys} ${document.documentElement.getAttribute('dir') ?? 'unsaid'}`)
+          await harness.keyboard(keys)
+        },
+      }
+      const before = document.documentElement.getAttribute('dir')
+      const outcome = await conform(
+        runnerSubject(subject),
+        resolved(subject, parseStatement('key ArrowRight moves-focus-next on tab')),
+        adapter,
+        recording,
+        RIGHT_TO_LEFT,
+      )
+      expect(outcome).toEqual({ pass: true })
+      expect(pressed).toEqual(['{ArrowLeft} rtl'])
+      expect(document.documentElement.getAttribute('dir')).toBe(before)
+    })
+
+    for (const [member, text, reason] of FALSE_IN_RIGHT_TO_LEFT) {
+      it(`fails ${member}: ${text}`, { timeout: 30_000 }, async () => {
+        const subject = subjects.find((candidate) => candidate.member === member) as Subject
+        expect(subject, `${member} has a ${shell} fixture`).toBeDefined()
+        const statement = parseStatement(text)
+        const outcome = await conform(
+          runnerSubject(subject),
+          resolved(subject, statement),
+          adapter,
+          harness,
+          RIGHT_TO_LEFT,
+        )
+        expect(outcome.pass ? 'holds' : outcome.reason).toMatch(reason)
       })
     }
   })

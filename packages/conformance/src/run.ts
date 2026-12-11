@@ -189,6 +189,30 @@ export interface ConformanceSubject {
 
 export type Outcome = { pass: true } | { pass: false; reason: string }
 
+/**
+ * How a statement is run. `direction: 'rtl'` runs it in a document whose root
+ * says `dir="rtl"`, with each arrow that points along the line pressed as the
+ * other one (`mirroredKey`), so a statement says what its key means and not
+ * which side it is on. The document's own `dir` comes back when the run ends.
+ */
+export interface ConformOptions {
+  readonly direction?: 'ltr' | 'rtl'
+}
+
+/**
+ * The key a statement's key is in a right-to-left document. A horizontal arrow
+ * in a statement points along the line: ArrowRight towards its end, ArrowLeft
+ * towards its start, as they do in a left-to-right document. A right-to-left
+ * line ends on the left, so there each is pressed as the other. The vertical
+ * arrows and every other key are kept, and so are the modifiers held with it.
+ */
+export function mirroredKey(key: string): string {
+  const pieces = key.split('+')
+  const name = pieces.pop() as string
+  const mirrored = name === 'ArrowRight' ? 'ArrowLeft' : name === 'ArrowLeft' ? 'ArrowRight' : name
+  return [...pieces, mirrored].join('+')
+}
+
 /* -------------------------------------------------------------------------- */
 /* The run                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -268,9 +292,13 @@ export async function conform(
   statement: ConformanceStatement,
   adapter: MountAdapter,
   harness: Harness,
+  options: ConformOptions = {},
 ): Promise<Outcome> {
   if (isAgentStatement(statement)) return conformAgent(subject, statement, adapter, harness)
-  const run = new Run(subject, adapter, harness)
+  const run = new Run(subject, adapter, harness, options.direction === 'rtl')
+  const root = document.documentElement
+  const said = root.getAttribute('dir')
+  if (options.direction !== undefined) root.setAttribute('dir', options.direction)
   try {
     await run.statement(statement)
     return { pass: true }
@@ -279,6 +307,10 @@ export async function conform(
     throw error
   } finally {
     run.dispose()
+    if (options.direction !== undefined) {
+      if (said === null) root.removeAttribute('dir')
+      else root.setAttribute('dir', said)
+    }
   }
 }
 
@@ -404,7 +436,14 @@ class Run {
     private readonly subject: ConformanceSubject,
     private readonly adapter: MountAdapter,
     private readonly harness: Harness,
+    /** Whether the document reads right to left, where a statement's horizontal arrows swap. */
+    private readonly rightToLeft = false,
   ) {}
+
+  /** A statement's key as the runner presses it in this run's direction (`mirroredKey`). */
+  private keystrokes(key: string): string {
+    return keystrokes(this.rightToLeft ? mirroredKey(key) : key)
+  }
 
   dispose(): void {
     for (const cleanup of this.cleanups.splice(0)) cleanup()
@@ -557,7 +596,7 @@ class Run {
     target.focus()
     this.landed(part, name)
     const before = document.activeElement
-    if (opener !== null) await this.harness.keyboard(keystrokes(opener.key))
+    if (opener !== null) await this.harness.keyboard(this.keystrokes(opener.key))
     // A member that opens on focus (a tooltip, a hover card) is open already.
     else if (!(await this.holds(() => this.open(), FOCUS_OPENS))) await this.harness.click(target)
     await this.wait(() => this.open() || 'the panel did not open', CLOSE_BUDGET)
@@ -760,7 +799,7 @@ class Run {
     await this.closedEntry(statement)
     if (target === 'nearest') return this.focusOnCloseNearest()
     const before = await this.openFromTrigger()
-    await this.harness.keyboard(keystrokes(this.closingKey()))
+    await this.harness.keyboard(this.keystrokes(this.closingKey()))
     await this.wait(() => (this.open() ? 'the panel did not close' : true), CLOSE_BUDGET)
     // Radix restores focus when its focus scope unmounts, after the exit.
     await this.wait(() => {
@@ -795,7 +834,7 @@ class Run {
     try {
       await this.openFromTrigger()
       trigger.remove()
-      await this.harness.keyboard(keystrokes(this.closingKey()))
+      await this.harness.keyboard(this.keystrokes(this.closingKey()))
       await this.wait(() => (this.open() ? 'the panel did not close' : true), CLOSE_BUDGET)
       await this.wait(() => {
         const active = document.activeElement
@@ -951,7 +990,7 @@ class Run {
     }
     if (backwards) await this.stepIn(statement)
 
-    const press = () => this.harness.keyboard(keystrokes(statement.key))
+    const press = () => this.harness.keyboard(this.keystrokes(statement.key))
     switch (effect) {
       case 'opens':
       case 'closes':
@@ -997,7 +1036,7 @@ class Run {
           `focus cannot rest on the page: it is on ${describe(document.activeElement)}`,
         )
       }
-      await this.harness.keyboard(keystrokes(statement.key))
+      await this.harness.keyboard(this.keystrokes(statement.key))
       await this.wait(() => {
         const active = document.activeElement
         return this.all(into).some((element) => element.contains(active))
@@ -1179,7 +1218,7 @@ class Run {
         candidate.on === statement.on,
     )
     if (next === undefined || next.kind !== 'key') return
-    await this.harness.keyboard(keystrokes(next.key))
+    await this.harness.keyboard(this.keystrokes(next.key))
     await settle(20)
   }
 

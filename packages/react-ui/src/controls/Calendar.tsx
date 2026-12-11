@@ -20,6 +20,7 @@ import {
 } from 'react-aria'
 import { useCalendarState, type CalendarState } from 'react-stately'
 
+import { moveDayAlongLine } from './aria-direction'
 import { Button } from './Button'
 import styles from '@polymorph/recipes/controls/calendar.module.css'
 import { agentDate, memberAttr, useAgentMember } from '@polymorph/react'
@@ -129,7 +130,7 @@ function CalendarGrid({
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
 }: CalendarProps) {
-  const { locale: resolvedLocale } = useLocale()
+  const { locale: resolvedLocale, direction: localeDirection } = useLocale()
   const weekStartsOn = weekStartName(firstDayOfWeek)
 
   const shared = {
@@ -256,6 +257,7 @@ function CalendarGrid({
           element, so each month needs a new element. */}
       <table
         {...gridProps}
+        onKeyDownCapture={(event) => moveDayAlongLine(event, state, localeDirection)}
         key={`${start.year}-${start.month}`}
         className={styles.grid}
         data-travel={travel}

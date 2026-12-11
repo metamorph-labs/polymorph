@@ -108,6 +108,7 @@
     "./conversation-page": "./src/conversation-page.ts",
     "./icon-unknown": "./src/icon-unknown.ts",
     "./icon-brand": "./src/icon-brand.ts",
+    "./icon-mirror": "./src/icon-mirror.ts",
     "./file-upload-retry": "./src/file-upload-retry.ts",
     "./direction": "./src/direction.ts",
     "./engines": "./src/engines.ts",

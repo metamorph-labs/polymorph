@@ -563,6 +563,10 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     '',
     registry.icons.roles.map((role) => role.name).join(', ') + '.',
     '',
+    'Under the nearest `dir="rtl"` Icon mirrors only ' +
+      `${registry.icons.mirrored.join(', ')}: name a role for its meaning, never for the way it ` +
+      'points.',
+    '',
     '## Theme — systems, palettes, pairings',
     '',
     'A **system** is the structural personality: the eight axes below, four font',

@@ -114,7 +114,12 @@ export interface Registry {
    * Another framework's packages are ranged in `vendor.frameworks`.
    */
   packages: Record<string, string>
-  icons: { sizes: string[]; roles: { name: string; group: string }[]; trailing: string[] }
+  icons: {
+    sizes: string[]
+    roles: { name: string; group: string }[]
+    trailing: string[]
+    mirrored: string[]
+  }
   theme: ThemeCatalogue
   exceptions: { ladder: LadderRung[]; primitives: ExceptionPrimitive[] }
   laws: RegistryLaw[]
@@ -292,6 +297,11 @@ export function buildRegistry(root: string): Registry {
       // `trailing-icon` and the spec validator read this one list.
       trailing: Object.entries(iconSet.roles)
         .filter(([, meta]) => (meta as { trailing?: boolean }).trailing === true)
+        .map(([name]) => name)
+        .sort(),
+      // The roles a right-to-left layout draws mirrored (`design/components/icon.md`, Direction).
+      mirrored: Object.entries(iconSet.roles)
+        .filter(([, meta]) => (meta as { mirrors?: boolean }).mirrors === true)
         .map(([name]) => name)
         .sort(),
     },

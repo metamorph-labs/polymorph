@@ -301,7 +301,7 @@ struct PMLightboxPanel: View {
   }
 
   /// Previous or next, disabled where there is no picture to move to. The
-  /// icon set has no directional pairs, so the arrow is mirrored right to left.
+  /// arrow is mirrored right to left by `PMIconView`, as the role says.
   private func travelButton(_ icon: PMIconRole, _ label: String, to: Int) -> some View {
     PMButton(
       props: PMButtonProps(
@@ -309,7 +309,6 @@ struct PMLightboxPanel: View {
         disabled: !props.images.indices.contains(to), onClick: { travel(to) })
     )
     .modifier(PMLightboxBacking())
-    .flipsForRightToLeftLayoutDirection(true)
   }
 
   private var pinch: some Gesture {

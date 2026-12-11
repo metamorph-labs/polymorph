@@ -122,8 +122,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
  * The glyph that draws the role: its Material Symbols name in the outlined set of Compose’s
- * Material icons, under `AutoMirrored` where a right-to-left layout mirrors it (`MIRRORED_SYMBOLS`
- * in `packages/native/src/kotlin.ts`).
+ * Material icons, under `AutoMirrored` where the library keeps it there (`MIRRORED_SYMBOLS` in
+ * `packages/native/src/kotlin.ts`). Whether the role is drawn mirrored is `PMIconRole.mirrors`, not
+ * the set.
  */
 internal val PMIconRole.vector: ImageVector
     get() = when (this) {

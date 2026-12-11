@@ -167,8 +167,9 @@ describe('TransferList', () => {
       .getAllByRole('listbox')
       .map((each) => each.getBoundingClientRect())
     expect(available!.left).toBeGreaterThan(chosen!.right)
+    // The arrow is the `next` role, which Icon mirrors itself.
     const arrow = screen.getByRole('button', { name: 'Add' }).querySelector('svg') as SVGElement
-    expect(getComputedStyle(arrow).transform).toBe('matrix(-1, 0, 0, 1, 0, 0)')
+    expect(getComputedStyle(arrow).scale).toBe('-1 1')
   })
 
   it('lets an agent add and remove options, and lists its lists and commands as its own parts', async () => {

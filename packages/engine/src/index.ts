@@ -1221,6 +1221,8 @@ export type { BrandIconName, BrandIcons, IconDrawing } from './icon/brand'
 /* What each foundation's glyph gateway says of a name its glyph table lacks. It reads no role
    data, so a page that draws an icon does not ship `design/icons.json`. */
 export { sayUnknownGlyph } from './icon/unknown'
+/* The roles a right-to-left layout mirrors, which each foundation's Icon marks for its recipe. */
+export { iconMirrors, MIRRORED_ICON_ROLES } from './icon/mirror'
 
 export {
   createToastStore,

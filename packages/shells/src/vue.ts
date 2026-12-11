@@ -762,13 +762,17 @@ export function renderVueMember(
   lines.push('')
   if (home === 'foundation') {
     // Inside the foundation, its own index would import this file back: the
-    // gateway is a sibling module, and the types are the engine's.
+    // gateway is a sibling module, and the helpers and the types are the engine's.
     if (foundationValues.has('Glyph')) lines.push(`import { Glyph } from './Glyph'`)
-    if (foundationTypes.size > 0) {
-      lines.push(
-        `import type { ${[...foundationTypes].sort().join(', ')} } from '@polymorph/engine'`,
-      )
+    const engine = [
+      ...[...foundationValues].filter((name) => ENGINE_HELPERS.includes(name)).sort(),
+      ...[...foundationTypes].sort().map((name) => `type ${name}`),
+    ]
+    for (const name of foundationValues) {
+      if (name !== 'Glyph' && !ENGINE_HELPERS.includes(name))
+        throw new Error(`shells: the foundation's ${shell.member} cannot import ${name}`)
     }
+    if (engine.length > 0) lines.push(`import { ${engine.join(', ')} } from '@polymorph/engine'`)
   } else if (foundationValues.size > 0 || foundationTypes.size > 0) {
     const names = [
       ...[...foundationValues].sort(),
