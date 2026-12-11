@@ -19,7 +19,7 @@
 - Dart tokens
 - Developing polymorph and a product together
 - Vendoring
-- Testing your screens: In Vitest's browser mode; Layout faults; Lost focus; Under jsdom
+- Testing your screens: In Vitest's browser mode; Layout faults; Lost focus; Overlays; Toasts between tests; Accessibility; Under jsdom
 -->
 
 How an app in another repository uses polymorph, for each web framework and native platform.
