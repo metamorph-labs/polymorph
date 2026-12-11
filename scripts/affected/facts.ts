@@ -1,12 +1,14 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { dirname, join, posix, relative } from 'node:path'
+import { dirname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { createJiti } from 'jiti'
 
 import { projects as typecheckProjects } from '../typecheck.mjs'
-import { expandBraces } from './plan.ts'
+import { ALWAYS_IN_PROJECT, WHOLE_PROJECT } from './always-in-project.ts'
+import { HEAVY_LOGIC } from './heavy-logic.ts'
+import { projectOf } from './plan.ts'
 import type { Engine, Facts, Loose, VitestProject, WorkspacePackage } from './plan.ts'
 
 /**
@@ -14,7 +16,8 @@ import type { Engine, Facts, Loose, VitestProject, WorkspacePackage } from './pl
  * edges from the manifests, the test projects from `vitest.config.ts`, the typecheck projects from
  * `scripts/typecheck.mjs`, the gate's steps and the packages' build order from `package.json`, the
  * size fixtures from `scripts/size/budgets.json` and what the Next.js gate installs from
- * `scripts/next-app/package.json`. Nothing here is a copy of a list another file holds.
+ * `scripts/next-app/package.json`. Nothing here is a copy of a list another file holds. The two
+ * tables of what tests read (`heavy-logic.ts`, `always-in-project.ts`) are read as they are.
  */
 
 interface Manifest {
@@ -127,6 +130,7 @@ interface ConfigProject {
     include?: string[]
     exclude?: string[]
     browser?: { enabled?: boolean; instances?: { browser?: string }[] }
+    setupFiles?: string | string[]
   }
 }
 
@@ -134,13 +138,10 @@ interface ConfigProject {
 const DEFAULT_EXCLUDE = ['**/node_modules/**', '**/.git/**']
 
 /**
- * Every test project, the Firefox and WebKit twins included, as `vitest.config.ts` declares them,
- * and the packages coverage measures. The config is loaded with `PM_BROWSER_MATRIX=1`, which adds
- * the twins.
+ * Every test project, the Firefox and WebKit twins included, as `vitest.config.ts` declares them.
+ * The config is loaded with `PM_BROWSER_MATRIX=1`, which adds the twins.
  */
-export async function readVitestConfig(
-  root: string,
-): Promise<{ projects: VitestProject[]; covered: string[] }> {
+export async function readVitestConfig(root: string): Promise<VitestProject[]> {
   const before = process.env.PM_BROWSER_MATRIX
   process.env.PM_BROWSER_MATRIX = '1'
   try {
@@ -148,14 +149,8 @@ export async function readVitestConfig(
     const loaded = await jiti.import<{ default?: unknown }>(join(root, 'vitest.config.ts'))
     let config = (loaded as { default?: unknown }).default ?? loaded
     if (typeof config === 'function') config = await config({ mode: 'test', command: 'serve' })
-    const { projects: entries, coverage } = (
-      config as { test: { projects: ConfigProject[]; coverage?: { include?: string[] } } }
-    ).test
-    const covered = (coverage?.include ?? [])
-      .flatMap(expandBraces)
-      .map((pattern) => /^((?:packages|apps)\/[^/*]+)\//.exec(pattern)?.[1])
-      .filter((dir): dir is string => dir !== undefined)
-    const projects = entries.map((entry) => {
+    const { projects: entries } = (config as { test: { projects: ConfigProject[] } }).test
+    return entries.map((entry) => {
       const test = entry.test ?? {}
       const name = test.name ?? ''
       const browser = test.browser?.enabled === true
@@ -165,6 +160,10 @@ export async function readVitestConfig(
       const projectRoot =
         entry.root === undefined ? '.' : toPosix(relative(root, entry.root)) || '.'
       const dir = test.dir === undefined ? projectRoot : toPosix(relative(root, test.dir)) || '.'
+      const setupFiles = test.setupFiles ?? []
+      const setup = (Array.isArray(setupFiles) ? setupFiles : [setupFiles]).map((file) =>
+        toPosix(relative(root, resolve(root, projectRoot, file))),
+      )
       const suffix = `-${engine}`
       return {
         name,
@@ -177,9 +176,9 @@ export async function readVitestConfig(
         dir,
         include: test.include ?? [],
         exclude: test.exclude ?? DEFAULT_EXCLUDE,
+        setup,
       }
     })
-    return { projects, covered: [...new Set(covered)].sort() }
   } finally {
     if (before === undefined) delete process.env.PM_BROWSER_MATRIX
     else process.env.PM_BROWSER_MATRIX = before
@@ -254,6 +253,47 @@ function readFixtureReaders(root: string): Record<string, string[]> {
   return readers
 }
 
+/**
+ * The test files of the `logic` project: every file git tracks or would track that its patterns
+ * take, and that is on disk.
+ */
+function readLogicFiles(root: string, projects: VitestProject[]): string[] {
+  const logic = projects.filter((project) => project.name === 'logic')
+  return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  })
+    .split('\n')
+    .filter((path) => path.endsWith('.test.ts') || path.endsWith('.test.tsx'))
+    .filter((path) => projectOf(path, logic) !== undefined && existsSync(join(root, path)))
+    .sort()
+}
+
+/**
+ * Each stylesheet another one composes from (`composes: x from './y.module.css'`) or imports, onto
+ * the stylesheets that do.
+ */
+export function readComposedBy(root: string): Record<string, string[]> {
+  const composedBy: Record<string, string[]> = {}
+  const lines = grep(root, [
+    '-o',
+    '-E',
+    '(composes:[^;]* from|@import) +[\'"][.][^\'"]+[\'"]',
+    '--',
+    '*.css',
+  ])
+  for (const line of lines) {
+    const separator = line.indexOf(':')
+    const file = line.slice(0, separator)
+    const target = /['"]([^'"]+)['"]/.exec(line.slice(separator + 1))?.[1]
+    if (target === undefined) continue
+    const path = posix.normalize(posix.join(posix.dirname(file), target))
+    composedBy[path] = [...new Set([...(composedBy[path] ?? []), file])].sort()
+  }
+  return composedBy
+}
+
 /** The workspace packages each size fixture imports, by the fixture's file name. */
 function readSizeImports(root: string): Record<string, string[]> {
   const imports: Record<string, string[]> = {}
@@ -268,7 +308,7 @@ export async function readFacts(root: string): Promise<Facts> {
   const manifest = readJson<Manifest>(join(root, 'package.json'))
   const scripts = manifest.scripts ?? {}
   const packages = readPackages(root)
-  const config = await readVitestConfig(root)
+  const projects = await readVitestConfig(root)
   const next = readJson<Manifest>(join(root, 'scripts', 'next-app', 'package.json'))
   const nextPackages = [
     ...Object.keys(next.dependencies ?? {}),
@@ -276,8 +316,7 @@ export async function readFacts(root: string): Promise<Facts> {
   ].filter((name) => packages.some((entry) => entry.name === name))
   return {
     packages,
-    vitest: config.projects,
-    covered: config.covered,
+    vitest: projects,
     typecheck: [...(typecheckProjects as string[])],
     packageBuilds: packageBuilds(scripts),
     sizeImports: readSizeImports(root),
@@ -288,6 +327,11 @@ export async function readFacts(root: string): Promise<Facts> {
     nextPackages,
     loose: readLoose(root, packages),
     fixtureReaders: readFixtureReaders(root),
+    logicFiles: readLogicFiles(root, projects),
+    heavyLogic: HEAVY_LOGIC,
+    alwaysInProject: ALWAYS_IN_PROJECT,
+    wholeProject: WHOLE_PROJECT,
+    composedBy: readComposedBy(root),
   }
 }
 

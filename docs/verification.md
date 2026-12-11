@@ -29,8 +29,8 @@ Terms used on this page:
 | `pnpm typecheck` | every workspace TypeScript project, `tsc --noEmit` (`vue-tsc` for the Vue packages, `svelte-check` for the Svelte packages, `ngc` for the Angular packages, templates included, with the TypeScript 6.0 they install; the Solid packages are TSX that `tsc` reads with Solid's JSX types) | yes |
 | `pnpm lint` | ESLint (including the red rules), Stylelint, Prettier | yes |
 | `pnpm inventory` | no red rule turned off outside a declared `<Bespoke>` zone | yes |
-| `pnpm test` | the `logic`, `core`, `ui`, `vue`, `solid`, `svelte`, `angular`, `elements` and `hosted` test projects | yes |
-| `pnpm test:coverage` | the `logic` project again, held to coverage thresholds | yes |
+| `pnpm test` | the `logic`, `core`, `ui`, `vue`, `solid`, `svelte`, `angular`, `elements` and `hosted` test projects, and each product app's | yes, in two steps: `pnpm test --project '!logic'`, every project but `logic`, and `pnpm test:coverage` |
+| `pnpm test:coverage` | the `logic` project, held to coverage thresholds | yes: the gate's one run of the `logic` project |
 | `pnpm build` | the workbench and docs apps build | yes |
 | `pnpm site` | every page of the built docs site renders in Chromium without an error and links only to pages the site has; the step writes each page as static HTML ([The site check](#the-site-check)) | yes, on the build `pnpm build` made |
 | `pnpm layout` | no page of the built workbench has a layout fault: every member's gallery, the Relay screens and the sample pages, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
@@ -41,7 +41,7 @@ Terms used on this page:
 | `pnpm gate:ios` | the SwiftUI members: contracts, example screens, native laws, `swift build`, the package added by URL, `swift test`, the red rules for app code, the simulator type check, the accessibility audit on an iPhone simulator, and the starter app built and tested there ([The iOS gate](#the-ios-gate)) | no: its own gate, which needs Xcode, and an iOS simulator runtime for the audit |
 | `pnpm gate:android` | the Compose members: contracts, example screens, Kotlin laws, the JVM build and harness, the red rules for app code, the Android library, and the accessibility audit under Robolectric ([The Android gate](#the-android-gate)) | no: its own gate, which needs a JDK, and an Android SDK for the Android library and the audit |
 | `pnpm gate:engines` | the browser projects again, on Firefox and on WebKit ([The engines gate](#the-engines-gate)) | no: its own gate, which needs Playwright's builds of Firefox and WebKit |
-| `pnpm gate:affected` | the steps of `pnpm gate` a change can reach, in the gate's order, each with the reason it runs or is left out, and the engines, iOS and Android gates it owes ([The affected gate](#the-affected-gate)) | no: the day-to-day check, which runs a share of it |
+| `pnpm gate:affected` | the steps of `pnpm gate` a change can reach, in the gate's order, each with the reason it runs or is left out, and the engines, iOS and Android gates it owes; it does not measure coverage ([The affected gate](#the-affected-gate)) | no: the day-to-day check, which runs a share of it |
 | `pnpm flaky` | which tests a gate log names fail by themselves and which fail only under load, kept in `scripts/flaky/known.json` ([Failures under load](#failures-under-load)) | no, run by hand on a log; no gate reads its list |
 | `pnpm proof` | the ten guarantees, run and captured as screenshots | no, run by hand |
 | `pnpm eval` | how often a model given a brief and the system's tools produces a lawful screen, how often a coding harness in an app the tools set up leaves a lawful project that builds and meets the brief, and at what cost | no, run by hand before a release |
@@ -333,6 +333,11 @@ Chrome DevTools Protocol, which Firefox and WebKit do not support. A threshold o
 projects would therefore mean something different on each engine. The browser projects are gated by
 the law suite instead.
 
+Coverage is measured by the full gate only, where `pnpm test:coverage` is the `logic` project's one
+run. `pnpm gate:affected` runs part of the project, so its coverage would be a different number;
+the run's table records coverage as owed at the full gate. The thresholds are held at a release,
+when `pnpm publish:packages` runs the full gate.
+
 ## Lint, types and the inventory
 
 **`pnpm lint`** (`scripts/lint.mjs`) runs three tools concurrently and reports all three even when
@@ -526,12 +531,15 @@ Each platform has its own gate, and a change runs the gate for what it touches. 
 web gate. It runs every step in order and stops at the first failure:
 
 ```sh
-pnpm gate   # typecheck, lint, inventory, test, test:coverage, build, site, layout, build:packages, size, gate:no-build (Chromium), gate:next
+pnpm gate   # typecheck, lint, inventory, test --project '!logic', test:coverage, build, site, layout, build:packages, size, gate:no-build (Chromium), gate:next
 ```
+
+The `logic` project runs once, measured with coverage, after the browser projects:
+`pnpm test --project '!logic'` runs every other project, and `pnpm test:coverage` runs `logic`.
 
 `pnpm gate:ios` ([The iOS gate](#the-ios-gate)) and `pnpm gate:android`
 ([The Android gate](#the-android-gate)) are separate, because each needs a native toolchain the
-web loop does not. `pnpm test` already runs their file-reading laws in the `logic` project, so a
+web loop does not. `pnpm test:coverage` runs their file-reading laws in the `logic` project, so a
 web change that would break a native contract fails `pnpm gate` too.
 
 `pnpm gate:engines` ([The engines gate](#the-engines-gate)) is separate too. `pnpm gate` runs the
@@ -569,6 +577,7 @@ pnpm gate:affected --base <ref>     # the change against another commit
 pnpm gate:affected --plan --files design/components/button.md docs/theming.md   # a plan for named paths
 pnpm gate:affected --engines        # also the Firefox and WebKit twins of the browser projects it runs
 pnpm gate:affected --native         # also the iOS and Android gates it owes
+pnpm gate:affected --time-logic report.json [--threshold 10]   # slow logic files the table does not list
 ```
 
 `pnpm gate:affected` is the day-to-day check. It runs the steps of `pnpm gate` that a change can
@@ -578,19 +587,24 @@ between the working tree and its base, committed or not, and every untracked fil
 ignore. Vitest reads `VITEST_MAX_WORKERS`, so the variable bounds its test runs as it bounds the
 gate's.
 
-Before a merge, a change whose plan is the full gate runs `pnpm gate`, and one whose plan owes the
-engines gate, the iOS gate or the Android gate runs that gate. The full gates are the release check:
-`pnpm publish:packages` runs them before it uploads.
+Day to day, `pnpm gate:affected` is the check. Before a merge, a change whose plan is the full gate
+runs `pnpm gate`, and one whose plan owes the engines gate, the iOS gate or the Android gate runs
+that gate. Before a release, the four full gates run: `pnpm gate`, `pnpm gate:engines`,
+`pnpm gate:ios` and `pnpm gate:android`. `pnpm publish:packages` runs the web gate before it
+uploads.
 
 ### How the plan is made
 
 The planner (`scripts/affected/plan.ts`) is a pure function of the changed paths and the facts of
 the tree, which `scripts/affected/facts.ts` reads from the files that own them: the workspace's
-packages and their edges from each `package.json`, the test projects and the measured packages from
-`vitest.config.ts`, the typecheck projects from `scripts/typecheck.mjs`, the gate's steps and the
-packages' build order from the root `package.json`, the size fixtures from `scripts/size/` and what
-the Next.js gate installs from `scripts/next-app/package.json`. No list is copied, so a project, a
-package or a gate step added to its file is in the next plan.
+packages and their edges from each `package.json`, the test projects and their setup files from
+`vitest.config.ts`, the `logic` project's test files from git, the typecheck projects from
+`scripts/typecheck.mjs`, the gate's steps and the packages' build order from the root
+`package.json`, the size fixtures from `scripts/size/`, what the Next.js gate installs from
+`scripts/next-app/package.json`, and which stylesheet composes from which from the recipes. No list
+is copied, so a project, a package or a gate step added to its file is in the next plan. Two tables
+say what tests read that the graph does not: `scripts/affected/heavy-logic.ts` and
+`scripts/affected/always-in-project.ts`.
 
 A step runs unless the plan can show that nothing it reads changed:
 
@@ -607,21 +621,43 @@ A step runs unless the plan can show that nothing it reads changed:
 - **Tests and fixtures.** A changed test file runs by itself in its project, with the package's
   typecheck. A changed file in a package's `fixtures/` runs the browser tests that import it, and
   the `logic` project, whose tests read fixtures by path.
-- **The `logic` project** runs whole for almost every change: its laws read the whole tree, the
-  plan-reference law every text file, so it never runs in part. It is left out only when every
-  changed path is one nothing reads: the logo files and an agent's local settings in `.claude/`.
-- **Coverage** runs, as the `logic` project's one run, when a measured package changed, or a package
-  one imports, or something one reads as data: `design/`, `docs/rules.md`, the React members and
-  their recipes, the elements' definitions, the member descriptions, the native sources and the eval.
-  A change only to a product app's screens or to a guide leaves it out; the measured packages read
-  those only through laws that walk the whole tree, and the full gate measures them before a
-  release.
+- **The `logic` project** runs for almost every change, without the slow files that read nothing
+  the change touches. It is left out only when every changed path is one nothing reads: the logo
+  files and an agent's local settings in `.claude/`. Most of its files are quick, and those run
+  every time, the laws that walk the whole tree among them. The slow ones (building a package,
+  running a bin that builds the registry, compiling emitted screens, `swift build`, the eval's
+  scripted runs) are listed in `scripts/affected/heavy-logic.ts`, each with the workspace packages
+  it imports, runs or builds, the paths beyond them it reads, and why. A listed file runs when it
+  changed, when a path it reads changed, when a file of a package it reads changed (a test of
+  another file aside, and a package's `README.md` or `CHANGELOG.md` read only by that package's own
+  laws), or when a package it reads imports or bundles one that changed. The runner names the files
+  to vitest one by one. A file the table does not list runs whenever the project runs, so the table
+  only ever leaves out what someone has read and listed.
+- **The browser projects.** A project runs whole when a change reaches it that vitest cannot follow
+  from a test: a foundation (`packages/react`, the other frameworks' foundations), the theme, the
+  engine outside its conventions, what a setup file imports (the base layer, a mount helper, the
+  toast store the apps' setups empty), the project's own setup file, a build configuration, data a
+  package reads (`design/`, `docs/`), a deleted file, or a file that is not a module (a JSON
+  document, a picture, a text page). Otherwise it runs `vitest related` on the changed files: the
+  test files that import one of them, through any number of modules, with each stylesheet that
+  composes from a changed one added, since vitest does not follow `composes`. The projects in part
+  share one `vitest related … --project <name>… --run`. The tests that read a module outside the
+  import graph (`./Member.tsx?raw`, a recipe read as text) run whenever their project runs in part;
+  `scripts/affected/always-in-project.ts` lists them, and a law holds the list to exactly the tests
+  that do. A test that reads only files that are not modules (the specs, the systems, a picture)
+  needs no entry, since a change to one of those runs its project whole. A test the law files name
+  per member is not narrowed with `-t`: a member's change can change every member that composes
+  it, and the law files import every member, so the import graph already runs them.
+- **Coverage** is measured by the full gate only. A partial run of the `logic` project would
+  measure a different number, so the plan records coverage as owed at the full gate.
 - **Lint** runs each tool over the whole tree when a linter's configuration, the lint runner or
   `@polymorph/rules` (by its own change or through the engine and theme whose token values its rules
   read) changed. Otherwise it reads the changed files, and the whole package of a changed stylesheet
   or template, which a rule reads beside the file it lints.
 - **Builds and stages.** An application builds when it changed or imports what did; the site check
-  runs when the docs site does and the layout scan when the workbench does. A size fixture is
+  runs when the docs site does (its sources, `docs/`, or a package it imports) and the layout scan
+  when the workbench does (its sources, or a member, a recipe or another package it imports: its
+  galleries draw every member). A size fixture is
   measured when a package it imports changed or imports what did, the static-page check when the
   elements vocabulary did, and the Next.js gate when a package its application installs did, or the
   CLI's code that assembles it. `pnpm build:packages` builds each published package that changed,
@@ -640,10 +676,45 @@ A step runs unless the plan can show that nothing it reads changed:
   plan the full gate. So does a path no rule names, and a script in `scripts/` no rule names.
 
 The laws in `scripts/affected/plan.test.ts` hold the planner to a table of changes (a guide, one
-app screen, a recipe, a React member, a description, the engine, a SwiftUI member, a spec,
-`vitest.config.ts`, a folder no rule names), to the full gate for the union of every tracked file
-and for the union of every file but the governing ones, and to a named rule for every tracked file.
-A file added where no rule reaches fails the last law until a rule names it.
+app screen, a recipe, a React member, a description, the engine, a convention of the engine, a
+SwiftUI member, a spec, `vitest.config.ts`, a folder no rule names), to the full gate for the union
+of every tracked file, to every step of it but coverage for the union of every file but the
+governing ones, and to a named rule for every tracked file. A file added where no rule reaches
+fails that law until a rule names it. They also hold the two tables: every file the slow-file table
+lists is a test file of the `logic` project with a reason, and every workspace package it imports
+and every file it imports from outside them is one its entry reads; a guide and an app screen run
+none of the slow files, the screen spec's reference only its freshness law, and the spec emitter
+every law over what it emits; the always-table lists exactly the tests that read a module outside
+the import graph; and every setup file imports only a foundation, the engine, or what the
+whole-project table names.
+
+The slow-file table is kept current from a timed run:
+
+```sh
+VITEST_MAX_WORKERS=2 pnpm exec vitest run --project logic --reporter=json --outputFile=logic.json
+pnpm gate:affected --time-logic logic.json            # the files at 10 s or over the table does not list
+pnpm gate:affected --time-logic logic.json --threshold 5
+```
+
+It prints each such file with its time and exits non-zero when there is one. A file's time is the
+JSON reporter's, from the start of its first test to the end of its last, so time a file spends
+being imported is not counted. A slow file joins the table only after someone has read what it
+reads; until then it runs every time.
+
+### What the affected gate does not measure
+
+- **Coverage.** Only the full gate measures it.
+- **What its tables cannot see.** A slow law that reads a file its entry does not name is left out
+  when only that file changes. A browser test that reads a module outside the import graph and is
+  not in the always-table is left out when only that module changes. The laws above bound both: an
+  entry names every package and outside file its test imports, and the always-table is checked
+  against every query import and every read from disk in the browser projects. A read that names its
+  path at run time (a path built from a variable, a file a bin reads) is the one the laws cannot
+  check, which is why an entry lists every package a test runs as well as the ones it imports.
+- **What vitest cannot relate.** Every change of that kind runs the browser project whole, so the
+  limit costs time, not coverage of a change.
+
+The full gates measure all of it before a release.
 
 `--only <step,…>` runs only the named steps and `--shard <i/n>` one share of the browser projects'
 files, which is how the hosted workflow splits a plan across its jobs.
@@ -710,6 +781,35 @@ What still cannot run at once:
   Every gate on one machine shares its cores and memory, and a test's timeout that holds alone can
   fail under that load (see [Failures under load](#failures-under-load)).
 
+### Taking turns
+
+```sh
+node scripts/gate-turn.mjs <who> <dir> <log> <command…>
+node scripts/gate-turn.mjs --kind ios relay ../polymorph-relay ios.log pnpm gate:ios
+```
+
+`scripts/gate-turn.mjs` runs a gate when its turn comes, so the sessions on one machine share it.
+It waits for its locks, runs the command in `<dir>` with its output in `<log>`, and gives the locks
+back when the command ends, fails or is stopped. The log starts with who ran it, the kind of gate,
+the worktree's HEAD and the date, and ends with the exit code and HEAD again. On macOS the command
+runs under `caffeinate -i`, and the iOS gate under `caffeinate -u -dis`, which keeps the display on
+for the simulator's tests.
+
+| Gates | Side by side |
+| --- | --- |
+| Web and engines gates in different worktrees | up to `GATE_TURN_SLOTS` (2 unless set) at once; one more waits for a slot |
+| Two web or engines gates in one worktree | one after the other: each takes its worktree's lock, since they would write the same `dist/` |
+| The iOS gate | one at a time, beside the web and engines gates; it writes no web build |
+| The Android gate | one at a time, beside the web, engines and iOS gates |
+
+The kind is read from the command (`gate:ios`, `gate:android`, `gate:engines` or `--engines`;
+anything else is a web gate) unless `--kind` names it. A lock is a directory made with `mkdir`, with
+its holder's pid in `owner.json`; a lock whose holder has exited is taken over. The locks live in
+`GATE_TURN_DIR`, or in a directory per user under the system's temp dir. `GATE_TURN_POLL_MS` sets
+how often a waiting gate looks again (5 seconds). The laws in `scripts/gate-turn/lock.test.ts`
+fill two slots and hold a third gate back, take over a lock whose holder has exited, and run two
+gates in one worktree one after the other.
+
 ## Hosted CI
 
 `.github/workflows/ci.yml` runs the gates on GitHub-hosted runners. It is written and switched off:
@@ -720,7 +820,7 @@ every job runs only when the repository variable `POLYMORPH_CI` is `on`.
 | `plan` | Ubuntu | `pnpm gate:affected --jobs --full` | `pnpm gate:affected --jobs` against the base branch, which decides the jobs below |
 | `typecheck` | Ubuntu | `pnpm typecheck` | the planned projects |
 | `lint` | Ubuntu | `pnpm lint`, `pnpm inventory` | the planned files |
-| `logic` | Ubuntu | `pnpm test:coverage` | the `logic` project, measured when the plan asks for coverage |
+| `logic` | Ubuntu | `pnpm test:coverage` | the `logic` project without the slow files that read nothing the change touches, unmeasured |
 | `browser`, one job per share | Ubuntu, Chromium | `pnpm test --project '!logic' --shard <i>/<n>` | the planned browser projects, one share each |
 | `apps` | Ubuntu, Chromium | `pnpm build`, `pnpm site --no-build`, `pnpm layout` | the planned builds and stages |
 | `packages` | Ubuntu, Chromium | `pnpm build:packages`, `pnpm size`, `pnpm gate:no-build --no-build chromium`, `pnpm gate:next --no-build` | the planned builds and stages |

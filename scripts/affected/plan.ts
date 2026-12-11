@@ -1,5 +1,8 @@
 import { matchesGlob, posix } from 'node:path'
 
+import type { AlwaysEntry, WholeEntry } from './always-in-project.ts'
+import type { HeavyLogicTest } from './heavy-logic.ts'
+
 /**
  * The plan of `pnpm gate:affected`: which steps of the full gate a change can reach.
  *
@@ -23,6 +26,12 @@ import { matchesGlob, posix } from 'node:path'
  * modules another package bundles from it, so it does not cross a bundling edge. The root
  * manifests, the lockfile and the shared compiler and test configuration govern everything, and so
  * does a path no rule names.
+ *
+ * The `logic` project runs every file but the slow ones `heavy-logic.ts` lists, each of which runs
+ * only when something it reads changed. A browser project a change reaches through modules its
+ * tests import runs the test files vitest relates to the changed files, and the ones
+ * `always-in-project.ts` lists; a change vitest cannot follow runs it whole. Coverage is measured
+ * by the full gate only.
  */
 
 export type Status = 'A' | 'M' | 'D'
@@ -59,6 +68,8 @@ export interface VitestProject {
   dir: string
   include: string[]
   exclude: string[]
+  /** Its setup files, repository-relative. */
+  setup: string[]
 }
 
 /** A directory a typecheck project checks that is not a workspace package. */
@@ -73,8 +84,6 @@ export interface Facts {
   packages: WorkspacePackage[]
   /** Every project, the Firefox and WebKit twins included. */
   vitest: VitestProject[]
-  /** The packages coverage measures, by directory (`coverage.include` in `vitest.config.ts`). */
-  covered: string[]
   /** The typecheck projects by tsconfig path, in `scripts/typecheck.mjs`'s order. */
   typecheck: string[]
   /** The packages `pnpm build:packages` builds, by name, in its order. */
@@ -90,13 +99,29 @@ export interface Facts {
   loose: Loose[]
   /** Each `fixtures/` directory, onto the test files that import a file in it. */
   fixtureReaders: Record<string, string[]>
+  /** The test files of the `logic` project in the tree, repository-relative and sorted. */
+  logicFiles: string[]
+  /** The slow files of the `logic` project, with what each reads (`heavy-logic.ts`). */
+  heavyLogic: readonly HeavyLogicTest[]
+  /** By Chromium project, the tests that read files outside the import graph. */
+  alwaysInProject: Readonly<Record<string, readonly AlwaysEntry[]>>
+  /** The paths whose change runs a browser project whole (`always-in-project.ts`). */
+  wholeProject: readonly WholeEntry[]
+  /** Each stylesheet another one composes from, onto the stylesheets that do. */
+  composedBy: Record<string, string[]>
 }
 
 export type Scope = 'all' | string[]
 
 export interface ProjectRun {
   project: string
+  /**
+   * The whole project, or the named test files. With `related`, the named files run beside the
+   * test files vitest relates to the changed ones.
+   */
   files: Scope
+  /** The changed files whose related test files run: `vitest related <files…>`. */
+  related?: string[]
 }
 
 export interface Plan {
@@ -105,9 +130,12 @@ export interface Plan {
   typecheck: string[]
   lint: { eslint: Scope; stylelint: Scope; prettier: Scope }
   inventory: boolean
-  /** The `logic` project runs whole or not at all. The browser projects run on Chromium. */
+  /**
+   * The `logic` project runs whole, or without the slow files nothing they read changed. The
+   * browser projects run on Chromium, whole or in part.
+   */
   vitest: ProjectRun[]
-  /** The `logic` project runs with coverage, in place of its plain run. */
+  /** The `logic` project runs with coverage. Only the full gate measures it. */
   coverage: boolean
   /** The applications `pnpm build` would build, by name. */
   builds: string[]
@@ -136,8 +164,8 @@ export const GATE_STEPS: Record<string, StepKey> = {
   'pnpm typecheck': 'typecheck',
   'pnpm lint': 'lint',
   'pnpm inventory': 'inventory',
-  'pnpm test': 'vitest',
-  'pnpm test:coverage': 'coverage',
+  "pnpm test --project '!logic'": 'browser',
+  'pnpm test:coverage': 'logic',
   'pnpm build': 'builds',
   'pnpm site --no-build': 'site',
   'pnpm layout': 'layout',
@@ -151,8 +179,8 @@ export type StepKey =
   | 'typecheck'
   | 'lint'
   | 'inventory'
-  | 'vitest'
-  | 'coverage'
+  | 'browser'
+  | 'logic'
   | 'builds'
   | 'site'
   | 'layout'
@@ -180,7 +208,6 @@ interface Effect {
   inputOf?: string[]
   /** The `logic` project reads it. Every rule but a few says so. */
   logic: boolean
-  coverage?: boolean
   lintAll?: boolean
   typecheck?: string[]
   typecheckAll?: boolean
@@ -242,25 +269,6 @@ const LOGIC_ONLY = ['.changeset/', '.github/', '.claude-plugin/', '.agents/', 'p
 const INERT = ['.claude/', 'logos/']
 
 /**
- * What the measured packages read as data, beyond the packages they import: the decisions, the
- * ladder, the React members and their recipes, the elements' definitions, the native sources and
- * the member descriptions. A change there can move which of their lines run, so coverage is
- * measured again.
- */
-const COVERAGE_DATA = [
-  'design/',
-  'docs/rules.md',
-  'packages/react-ui/src/',
-  'packages/react/src/',
-  'packages/elements-ui/src/',
-  'packages/recipes/',
-  'packages/native/',
-  'packages/shells/src/members/',
-  'platforms/',
-  'eval/',
-]
-
-/**
  * What the native gates read beyond `platforms/` and their scripts. Every file they generate (the
  * contracts, the icon tables, the token sources, the examples' screens) is committed, and a law in
  * the `logic` project fails when one is stale, so a change to what they are generated from arrives
@@ -280,6 +288,9 @@ const ENGINE_OWED = [
   /^packages\/(recipes|engine|theme|conformance)\//,
   /^packages\/shells\/src\/members\//,
 ]
+
+/** A package's page: its `README.md` or its `CHANGELOG.md`. */
+const PACKAGE_PAGE = /^[^/]+\/[^/]+\/(README|CHANGELOG)\.md$/
 
 /** The files ESLint reads. */
 const ESLINT_FILE = /\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte)$/
@@ -343,12 +354,13 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
   {
     // Each is read or run by a law in the `logic` project, and by no other step.
     match:
-      /^scripts\/(emit-theme|spec-reference|agents|publish-packages|published-ranges|published-side-effects|trust-npmjs)\.mjs$/,
+      /^scripts\/((emit-theme|spec-reference|agents|publish-packages|published-ranges|published-side-effects|trust-npmjs|sync)\.mjs$|sync\/)/,
     rule: 'a script a law reads',
     effect: {},
   },
   {
-    match: /^scripts\/(affected\/|flaky\/|ci\/|gate-affected\.mjs$|flaky\.mjs$|tsconfig\.json$)/,
+    match:
+      /^scripts\/(affected\/|flaky\/|ci\/|gate-turn\/|gate-affected\.mjs$|flaky\.mjs$|gate-turn\.mjs$|tsconfig\.json$)/,
     rule: 'the gate tooling',
     effect: { own: 'scripts', typecheck: ['scripts/tsconfig.json'] },
   },
@@ -356,7 +368,7 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
 
 /** `design/`, by what reads each part. */
 function designEffect(path: string): Effect {
-  const base = { logic: true, coverage: true }
+  const base = { logic: true }
   if (/^design\/(systems|palettes|motion)\/|^design\/(defaults|charts-wheel)\.json$/.test(path)) {
     return {
       ...base,
@@ -438,7 +450,6 @@ function classify(change: Change, facts: Facts): Effect {
     return {
       rule: 'the ladder the registry reads',
       logic: true,
-      coverage: true,
       inputOf: ['packages/registry', 'apps/docs'],
     }
   }
@@ -460,7 +471,6 @@ function classify(change: Change, facts: Facts): Effect {
             ? 'the Dart tokens'
             : 'a native platform',
       logic: true,
-      coverage: true,
       native: dart ? {} : { ios: ios || !android, android: android || !ios },
     }
   }
@@ -468,7 +478,6 @@ function classify(change: Change, facts: Facts): Effect {
     return {
       rule: 'the agent eval',
       logic: true,
-      coverage: true,
       own: 'eval',
       typecheck: ['eval/tsconfig.json'],
     }
@@ -488,7 +497,7 @@ function classify(change: Change, facts: Facts): Effect {
   }
 
   const owner = facts.packages.find((entry) => path.startsWith(`${entry.dir}/`))
-  if (owner && /^[^/]+\/[^/]+\/(README|CHANGELOG)\.md$/.test(path)) {
+  if (owner && PACKAGE_PAGE.test(path)) {
     // Its laws and its packaging tests read it, and the published package carries it.
     return { rule: `the page of ${owner.name}`, logic: true }
   }
@@ -502,7 +511,6 @@ function classify(change: Change, facts: Facts): Effect {
       own: owner.dir,
       test: true,
       readBy: facts.fixtureReaders[fixtures] ?? [],
-      coverage: facts.covered.includes(owner.dir),
     }
   }
   if (owner) {
@@ -513,11 +521,6 @@ function classify(change: Change, facts: Facts): Effect {
       logic: true,
       own: owner.dir,
       test,
-      coverage:
-        facts.covered.includes(owner.dir) ||
-        startsWithAny(path, COVERAGE_DATA) ||
-        path.endsWith('/package.json') ||
-        project?.name === 'logic',
       native:
         !test && startsWithAny(path, NATIVE_INPUTS) ? { ios: true, android: true } : undefined,
       engines:
@@ -655,6 +658,53 @@ export function expandBraces(pattern: string): string[] {
   )
 }
 
+/**
+ * A glob as a regular expression: `**` any run of path steps, dotted ones included, `*` and `?`
+ * within one step, and `{a,b}` either word.
+ */
+export function globExpression(glob: string): RegExp {
+  const known = expressions.get(glob)
+  if (known !== undefined) return known
+  const alternatives = expandBraces(glob).map((pattern) => {
+    let out = ''
+    for (let index = 0; index < pattern.length; index += 1) {
+      const char = pattern[index] as string
+      if (char === '*' && pattern[index + 1] === '*') {
+        const slash = pattern[index + 2] === '/'
+        out += slash ? '(?:.*/)?' : '.*'
+        index += slash ? 2 : 1
+      } else if (char === '*') {
+        out += '[^/]*'
+      } else if (char === '?') {
+        out += '[^/]'
+      } else {
+        out += char.replace(/[.+^${}()|[\]\\]/g, '\\$&')
+      }
+    }
+    return out
+  })
+  const expression = new RegExp(`^(?:${alternatives.join('|')})$`)
+  expressions.set(glob, expression)
+  return expression
+}
+
+const expressions = new Map<string, RegExp>()
+
+/**
+ * Whether a path matches a list of globs, read in order: a glob takes the path in, and one that
+ * starts with `!` takes it back out.
+ */
+export function matchesGlobs(path: string, globs: readonly string[]): boolean {
+  let matched = false
+  for (const glob of globs) {
+    const negated = glob.startsWith('!')
+    if (negated === matched && globExpression(negated ? glob.slice(1) : glob).test(path)) {
+      matched = !negated
+    }
+  }
+  return matched
+}
+
 /** The workspace package or loose directory a typecheck project checks. */
 export function typecheckOwner(project: string): string {
   const dir = posix.dirname(project)
@@ -671,6 +721,116 @@ function fixturePackages(fixture: string, facts: Facts): string[] {
 }
 
 /* -------------------------------------------------------------------------- */
+/* The slow logic files and the browser projects in part                      */
+/* -------------------------------------------------------------------------- */
+
+type Effects = { change: Change; effect: Effect }[]
+
+/**
+ * Why a slow logic file runs, or nothing when it reads nothing that changed: the file changed, a
+ * path it reads changed, a file of a package it reads changed, or a package it reads imports or
+ * bundles one that changed.
+ */
+function heavyReason(
+  entry: HeavyLogicTest,
+  effects: Effects,
+  runtime: Reach['runtime'],
+  facts: Facts,
+): string | undefined {
+  const dirs = entry.packages
+    .map((name) => facts.packages.find((candidate) => candidate.name === name))
+    .filter((found): found is WorkspacePackage => found !== undefined)
+  for (const { change } of effects) {
+    if (change.path === entry.file) return 'it changed'
+  }
+  for (const { dir, name } of dirs) {
+    if (runtime.has(dir)) return `reads ${name}, which ${runtime.get(dir)}`
+  }
+  for (const { change } of effects) {
+    const owner = dirs.find(({ dir }) => change.path.startsWith(`${dir}/`))
+    // A package's page is read by its own laws and packed with it, and runs nothing elsewhere.
+    const page =
+      owner !== undefined &&
+      PACKAGE_PAGE.test(change.path) &&
+      !entry.file.startsWith(`${owner.dir}/`)
+    if (owner !== undefined && !page && projectOf(change.path, facts.vitest) === undefined) {
+      return `reads ${owner.name}, which has ${describeChange(change)}`
+    }
+    if (matchesGlobs(change.path, entry.paths)) return `reads ${describeChange(change)}`
+  }
+  return undefined
+}
+
+/**
+ * The packages a browser project's tests can read, by directory: the packages it tests, what they
+ * import or their tests read, and what those import or bundle.
+ */
+function projectReads(owners: string[], facts: Facts): Set<string> {
+  const byName = new Map(facts.packages.map((entry) => [entry.name, entry]))
+  const dirs = new Set<string>(owners)
+  const queue = owners.flatMap((dir) => {
+    const entry = facts.packages.find((candidate) => candidate.dir === dir)
+    return entry === undefined ? [] : [...entry.runtime, ...entry.development, ...entry.bundled]
+  })
+  while (queue.length > 0) {
+    const entry = byName.get(queue.shift() as string)
+    if (entry === undefined || dirs.has(entry.dir)) continue
+    dirs.add(entry.dir)
+    queue.push(...entry.runtime, ...entry.bundled)
+  }
+  return dirs
+}
+
+/** Why a change a browser project reads needs the whole project, or nothing when vitest can relate every one. */
+function wholeReason(
+  project: VitestProject,
+  reads: Set<string>,
+  effects: Effects,
+  facts: Facts,
+): string | undefined {
+  for (const { change, effect } of effects) {
+    const data = (effect.inputOf ?? []).find((dir) => reads.has(dir))
+    if (data !== undefined) {
+      return `${describeChange(change)} is what ${data} reads as data, which vitest cannot follow`
+    }
+    if (effect.own === undefined || effect.test || !reads.has(effect.own)) continue
+    if (change.status === 'D') {
+      return `${change.path} was deleted, so vitest cannot relate a test to it`
+    }
+    if (project.setup.includes(change.path)) {
+      return `${change.path} is the project's setup file, which vitest loads outside the import graph`
+    }
+    const rule = facts.wholeProject.find((entry) => matchesGlobs(change.path, entry.match))
+    if (rule !== undefined) return `${change.path} changed: ${rule.reason}`
+    if (!RELATABLE.test(change.path)) {
+      return `${change.path} is not a module vitest follows from a test`
+    }
+  }
+  return undefined
+}
+
+/** The extensions of the modules vitest transforms and follows from a test. */
+const RELATABLE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|vue|svelte|css)$/
+
+/**
+ * The changed modules a browser project's tests can import, with every stylesheet that composes
+ * from a changed one, which vitest does not follow.
+ */
+function relatedFiles(reads: Set<string>, effects: Effects, facts: Facts): string[] {
+  const found = new Set<string>()
+  const queue = effects
+    .filter(({ effect }) => effect.own !== undefined && !effect.test && reads.has(effect.own))
+    .map(({ change }) => change.path)
+  while (queue.length > 0) {
+    const path = queue.shift() as string
+    if (found.has(path)) continue
+    found.add(path)
+    queue.push(...(facts.composedBy[path] ?? []))
+  }
+  return [...found].sort()
+}
+
+/* -------------------------------------------------------------------------- */
 /* The plan                                                                   */
 /* -------------------------------------------------------------------------- */
 
@@ -683,7 +843,7 @@ function twins(runs: ProjectRun[], facts: Facts): Plan['engines'] {
       const twin = facts.vitest.find(
         (project) => project.base === run.project && project.engine === engine,
       )
-      return twin ? [{ project: twin.name, files: run.files }] : []
+      return twin ? [{ ...run, project: twin.name }] : []
     }),
   }))
 }
@@ -835,52 +995,71 @@ export function plan(changes: Change[], facts: Facts): Plan {
     ? 'runs: a changed source file can hold a comment it counts'
     : 'skipped: no changed source file can hold a comment it counts'
 
-  /* The test projects. */
+  /* The logic project. */
   const vitest: ProjectRun[] = []
   const logic = first((effect) => effect.logic)
   if (logic) {
-    vitest.push({ project: 'logic', files: 'all' })
-    reasons['vitest:logic'] =
-      `runs whole: ${because(logic)}; its laws read the whole tree, so it never runs in part`
+    const heavy = facts.heavyLogic.map((entry) => ({
+      file: entry.file,
+      why: heavyReason(entry, effects, runtime, facts),
+    }))
+    const left = new Set(heavy.filter(({ why }) => why === undefined).map(({ file }) => file))
+    const running = heavy.filter(({ why }) => why !== undefined)
+    const slow =
+      running.length === 0
+        ? 'no slow file reads a changed file'
+        : `${running.length} slow file${running.length === 1 ? '' : 's'} read a changed file: ${running.map(({ file, why }) => `${file} (${why})`).join('; ')}`
+    if (left.size === 0) {
+      vitest.push({ project: 'logic', files: 'all' })
+      reasons['vitest:logic'] = `runs whole: ${because(logic)}; ${slow}`
+    } else {
+      const files = facts.logicFiles.filter((file) => !left.has(file))
+      vitest.push({ project: 'logic', files })
+      reasons['vitest:logic'] =
+        `runs ${files.length} of ${facts.logicFiles.length} files: ${because(logic)}; ${slow}; the other ${left.size} slow files in scripts/affected/heavy-logic.ts read nothing that changed`
+    }
   } else {
     reasons['vitest:logic'] = 'skipped: no law reads a changed file'
   }
+
+  /* The browser projects. */
   for (const project of browserProjects(facts)) {
     const owners = projectPackages(project, facts)
-    const reached = owners.find((dir) => tested.has(dir))
-    if (reached !== undefined) {
-      vitest.push({ project: project.name, files: 'all' })
-      reasons[`vitest:${project.name}`] = `runs: ${nameOf(reached)} ${tested.get(reached)}`
-      continue
-    }
-    const files = owners
+    const changedTests = owners
       .flatMap((dir) => testFiles.get(dir) ?? [])
       .filter((file) => projectOf(file, [project]) !== undefined)
-    if (files.length > 0) {
-      vitest.push({ project: project.name, files })
-      reasons[`vitest:${project.name}`] = `runs the changed tests only: ${files.join(', ')}`
+    const reached = owners.find((dir) => tested.has(dir))
+    if (reached === undefined) {
+      if (changedTests.length > 0) {
+        vitest.push({ project: project.name, files: changedTests })
+        reasons[`vitest:${project.name}`] =
+          `runs the changed tests only: ${changedTests.join(', ')}`
+      } else {
+        reasons[`vitest:${project.name}`] =
+          `skipped: nothing ${owners.map(nameOf).join(' or ')} reads changed`
+      }
       continue
     }
+    const reaches = `${nameOf(reached)} ${tested.get(reached)}`
+    const reads = projectReads(owners, facts)
+    const whole = wholeReason(project, reads, effects, facts)
+    const related = relatedFiles(reads, effects, facts)
+    if (whole !== undefined || related.length === 0) {
+      vitest.push({ project: project.name, files: 'all' })
+      reasons[`vitest:${project.name}`] =
+        `runs whole: ${reaches}; ${whole ?? 'no changed module it imports names what reached it'}`
+      continue
+    }
+    const always = (facts.alwaysInProject[project.base] ?? []).map((entry) => entry.file)
+    const files = [...new Set([...always, ...changedTests])]
+    vitest.push({ project: project.name, files, related })
     reasons[`vitest:${project.name}`] =
-      `skipped: nothing ${owners.map(nameOf).join(' or ')} reads changed`
+      `runs the tests vitest relates to ${related.length} changed file${related.length === 1 ? '' : 's'}, ${always.length} that read files outside the import graph${changedTests.length > 0 ? `, and ${changedTests.length} changed` : ''}: ${reaches}`
   }
 
   /* Coverage. */
-  const coverageClosure = new Set(
-    facts.covered
-      .flatMap((dir) => [...closure(nameOf(dir), facts)])
-      .map((name) => facts.packages.find((entry) => entry.name === name)?.dir),
-  )
-  const coveredReached = [...changed.keys()].find((dir) => coverageClosure.has(dir))
-  const coverageBy = first((effect) => effect.coverage)
-  const coverage = logic !== undefined && (coverageBy !== undefined || coveredReached !== undefined)
-  reasons.coverage = !logic
-    ? 'skipped: the logic project does not run'
-    : coverageBy
-      ? `runs, with the logic project: ${because(coverageBy)}, which the measured packages are or read`
-      : coveredReached !== undefined
-        ? `runs, with the logic project: the measured packages import ${nameOf(coveredReached)}, which changed`
-        : 'skipped: nothing the measured packages are or read changed; the full gate measures it'
+  reasons.coverage =
+    'owed at the full gate: coverage measures the logic project whole, and its thresholds are held at a release'
 
   /* The applications' builds, the site and the layout scan. */
   const stageBy = (stage: keyof NonNullable<Effect['stages']>) =>
@@ -1014,7 +1193,7 @@ export function plan(changes: Change[], facts: Facts): Plan {
     lint,
     inventory,
     vitest,
-    coverage,
+    coverage: false,
     builds,
     stages: { site, layout, buildPackages, size, noBuild, next },
     native: { ios: ios !== undefined, android: android !== undefined },

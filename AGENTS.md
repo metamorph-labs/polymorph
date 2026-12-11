@@ -44,14 +44,15 @@ pnpm typecheck               # all packages and apps
 pnpm lint                    # eslint (incl. red rules) + stylelint + prettier
 pnpm test                    # vitest: logic (node) + the browser projects (real chromium)
 pnpm exec vitest run <path>  # a subset — a file, a directory, or --project <name>
-pnpm test:coverage           # coverage thresholds; they only ever go up
-pnpm gate                    # the web gate: typecheck, lint, inventory, test, coverage, builds, the site, size, the static-page check, the Next.js gate
+pnpm test:coverage           # the logic project, held to coverage thresholds; they only ever go up
+pnpm gate                    # the web gate: typecheck, lint, inventory, the browser projects, the logic project with coverage, builds, the site, size, the static-page check, the Next.js gate
 pnpm gate:ios                # the iOS gate: contracts, examples, native laws, swift build/test, the package by URL, audit, the starter and the app init writes from it (Xcode)
 pnpm gate:android            # the Android gate: contracts, examples, Kotlin laws, Gradle build and harness, the starter and the app init writes from it (JDK)
 pnpm gate:engines            # the Firefox and WebKit gate: the browser projects and the static-page check again, on both engines
 pnpm gate:next               # the Next.js gate by itself: an App Router app built from the published builds (--no-build, or a stage)
 pnpm gate:no-build           # the static-page check: the elements' no-build files on a plain page, three engines (--no-build, or an engine)
-pnpm gate:affected           # the steps of the gate a change reaches, each with why (--plan; --engines, --native for the gates it owes; --base <ref>)
+pnpm gate:affected           # the steps of the gate a change reaches, each with why; no coverage (--plan; --engines, --native for the gates it owes; --base <ref>; --time-logic <report.json>)
+node scripts/gate-turn.mjs <who> <dir> <log> <command…>   # run a gate when its turn comes: two web or engines gates at once, one per worktree, iOS and Android one each beside them
 pnpm flaky <log>             # rerun a gate log's failed tests alone; record those that fail only under load (--report)
 pnpm inventory               # declared exceptions; non-zero on an undeclared one
 pnpm registry                # regenerate registry/ and the system card
@@ -76,10 +77,15 @@ pnpm site                    # the docs site as static HTML for a static host; f
 
 A change is done when the gate for what it touches passes. Day to day that check is
 `pnpm gate:affected`: it runs the steps of `pnpm gate` the change can reach from its merge base
-with `main`, and names each step it leaves out and why. Before a merge, a change whose plan is
-the full gate runs `pnpm gate`, and one whose plan owes the engines, iOS or Android gate runs it
-(`--engines`, `--native`). The full gates are the release check. `pnpm gate` is the web gate:
-typecheck, lint, inventory, the suite, coverage, the apps' builds, the docs site written as
+with `main`, and names each step it leaves out and why. It runs the `logic` project without the
+slow laws whose reads nothing in the change touches (`scripts/affected/heavy-logic.ts`), and a
+browser project the change reaches through its tests' imports as `vitest related`, with the tests
+that read modules outside the import graph (`scripts/affected/always-in-project.ts`). It does not
+measure coverage, and a path its tables cannot place runs the step whole. Before a merge, a change
+whose plan is the full gate runs `pnpm gate`, and one whose plan owes the engines, iOS or Android
+gate runs it (`--engines`, `--native`). Before a release the four full gates run: `pnpm gate`,
+`pnpm gate:engines`, `pnpm gate:ios` and `pnpm gate:android`. `pnpm gate` is the web gate:
+typecheck, lint, inventory, the browser projects, the `logic` project once with coverage, the apps' builds, the docs site written as
 static pages, which fails on a page error or a dead link, the layout scan of the workbench's pages, the packages' builds, the size budgets, the static-page check, which loads the
 elements' no-build files into a page served as plain files on Chromium, and the Next.js gate,
 which builds an App Router application from the published React builds. A change to `platforms/ios` or to what

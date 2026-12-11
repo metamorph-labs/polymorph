@@ -16,13 +16,23 @@
  *   --engines [engine] run the Firefox and WebKit twins of the browser projects the plan runs,
  *                      after the web steps, or one engine's; without it the plan says whether
  *                      `AGENTS.md` asks for `pnpm gate:engines`
- *   --only <step,…>    run only the named steps: typecheck, lint, inventory, logic, browser,
- *                      coverage, builds, site, layout, buildPackages, size, noBuild, next,
- *                      engines, ios, android (a hosted job runs its share of the plan so)
+ *   --only <step,…>    run only the named steps: typecheck, lint, inventory, browser, logic,
+ *                      builds, site, layout, buildPackages, size, noBuild, next, engines, ios,
+ *                      android (a hosted job runs its share of the plan so)
  *   --shard <i/n>      run the i-th of n shares of the browser projects' files, and of the twins'
  *   --full             plan the full gate, whatever changed
  *   --jobs             print which jobs of `.github/workflows/ci.yml` the plan needs, as the line
  *                      `jobs=<JSON>` a workflow step appends to `$GITHUB_OUTPUT`, and run nothing
+ *   --time-logic <report.json> [--threshold <seconds>]
+ *                      list the `logic` files a vitest JSON report timed at the threshold or over
+ *                      (10 seconds unless named) that `scripts/affected/heavy-logic.ts` does not
+ *                      list, and run nothing; non-zero when there is one
+ *
+ * The `logic` project runs every file but the slow ones nothing they read changed, by name. The
+ * browser projects a change reaches through the modules their tests import run in one
+ * `vitest related <changed files…> --project <name>… --run`, with the files
+ * `scripts/affected/always-in-project.ts` lists for them. Coverage is measured only when the plan is
+ * the full gate; otherwise the table records it as owed there.
  *
  * Vitest reads `VITEST_MAX_WORKERS` itself, so the variable bounds every test run here as it does
  * in `pnpm gate`. The run stops at the first step that fails, as the gate does, and ends with a
@@ -30,12 +40,14 @@
  */
 
 import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { changesOf, changesSince, resolveBase } from './affected/changes.ts'
 import { readFacts } from './affected/facts.ts'
 import { fullPlan, gateOrder, jobsOf, plan as planFor } from './affected/plan.ts'
+import { unlistedSlowFiles } from './affected/timing.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -48,9 +60,8 @@ const STEPS = [
   'typecheck',
   'lint',
   'inventory',
-  'logic',
   'browser',
-  'coverage',
+  'logic',
   'builds',
   'site',
   'layout',
@@ -70,6 +81,8 @@ const options = {
   only: undefined,
   shard: undefined,
   engine: undefined,
+  timeLogic: undefined,
+  threshold: 10,
 }
 for (let index = 0; index < args.length; index += 1) {
   const arg = args[index]
@@ -91,6 +104,18 @@ for (let index = 0; index < args.length; index += 1) {
   } else if (arg === '--engines') {
     options.flags.add(arg)
     if (['firefox', 'webkit'].includes(args[index + 1])) options.engine = args[(index += 1)]
+  } else if (arg === '--time-logic') {
+    options.timeLogic = args[(index += 1)]
+    if (options.timeLogic === undefined) {
+      process.stderr.write('gate:affected: --time-logic takes the path of a vitest JSON report\n')
+      process.exit(1)
+    }
+  } else if (arg === '--threshold') {
+    options.threshold = Number(args[(index += 1)])
+    if (!(options.threshold > 0)) {
+      process.stderr.write('gate:affected: --threshold takes a number of seconds above 0\n')
+      process.exit(1)
+    }
   } else if (arg === '--files') {
     options.files = []
     while (index + 1 < args.length && !args[index + 1].startsWith('--')) {
@@ -107,9 +132,28 @@ if (options.flags.has('--help')) {
   process.stdout.write(
     'pnpm gate:affected [--plan | --json | --jobs] [--base <ref> | --files <path…> | --full]\n' +
       '                   [--native]\n' +
-      '                   [--engines [firefox | webkit]] [--only <step,…>] [--shard <i/n>]\n',
+      '                   [--engines [firefox | webkit]] [--only <step,…>] [--shard <i/n>]\n' +
+      'pnpm gate:affected --time-logic <report.json> [--threshold <seconds>]\n',
   )
   process.exit(0)
+}
+
+if (options.timeLogic !== undefined) {
+  const report = JSON.parse(readFileSync(resolve(process.cwd(), options.timeLogic), 'utf8'))
+  const unlisted = unlistedSlowFiles(report, root, await readFacts(root), options.threshold)
+  if (unlisted.length === 0) {
+    process.stdout.write(
+      `gate:affected: every logic file the report timed at ${options.threshold}s or over is in scripts/affected/heavy-logic.ts\n`,
+    )
+  } else {
+    process.stdout.write(
+      `gate:affected: ${unlisted.length} logic file${unlisted.length === 1 ? '' : 's'} timed at ${options.threshold}s or over and not in scripts/affected/heavy-logic.ts:\n` +
+        unlisted
+          .map(({ file, seconds }) => `  ${seconds.toFixed(1).padStart(7)}s  ${file}\n`)
+          .join(''),
+    )
+  }
+  process.exit(unlisted.length === 0 ? 0 : 1)
 }
 
 /* -------------------------------------------------------------------------- */
@@ -139,6 +183,12 @@ if (options.flags.has('--json')) {
 const scope = (files) =>
   files === 'all' ? 'all' : `${files.length} file${files.length === 1 ? '' : 's'}`
 const list = (items) => (items.length === 0 ? 'none' : items.join(', '))
+const describeRun = (run) =>
+  run.files === 'all'
+    ? run.project
+    : run.related === undefined
+      ? `${run.project} (${scope(run.files)})`
+      : `${run.project} (related to ${scope(run.related)}${run.files.length > 0 ? `, and ${scope(run.files)} named` : ''})`
 
 function printPlan() {
   const out = []
@@ -156,10 +206,10 @@ function printPlan() {
     `lint        eslint ${scope(plan.lint.eslint)}, stylelint ${scope(plan.lint.stylelint)}, prettier ${scope(plan.lint.prettier)}`,
   )
   out.push(`inventory   ${plan.inventory ? 'runs' : 'skipped'}`)
+  out.push(`vitest      ${list(plan.vitest.map(describeRun))}`)
   out.push(
-    `vitest      ${list(plan.vitest.map((run) => (run.files === 'all' ? run.project : `${run.project} (${scope(run.files)})`)))}`,
+    `coverage    ${plan.coverage ? 'runs, with the logic project' : 'owed at the full gate'}`,
   )
-  out.push(`coverage    ${plan.coverage ? 'runs, with the logic project' : 'skipped'}`)
   out.push(`builds      ${list(plan.builds)}`)
   out.push(`site        ${plan.stages.site ? 'runs' : 'skipped'}`)
   out.push(`layout      ${plan.stages.layout ? 'runs' : 'skipped'}`)
@@ -237,13 +287,33 @@ const shard = options.shard === undefined ? [] : ['--shard', options.shard]
 /** The static-page check runs once, on the first share, when the runs are shared out. */
 const firstShare = options.shard === undefined || options.shard.startsWith('1/')
 
-/** The browser projects' runs: the whole projects in one run, each project's named files in its own. */
-function browserRuns(runs, command) {
+/**
+ * The browser projects' runs, as few vitest runs as keep each project's scope: the whole projects
+ * in one run, the projects that run named test files in one, and the projects in part in one
+ * `vitest related` run. That run names every changed file and every file a project always runs;
+ * each project takes the test files of its own that import one of them, or are one. `run` makes a
+ * `vitest run` command from its arguments, `related` a `vitest related` one from the files and the
+ * projects.
+ */
+function browserRuns(runs, { run, related }) {
+  const projects = (entries) => entries.flatMap((entry) => ['--project', entry.project])
+  const unique = (paths) => [...new Set(paths)]
   const whole = runs.filter((entry) => entry.files === 'all')
-  const scoped = runs.filter((entry) => entry.files !== 'all')
+  const named = runs.filter((entry) => entry.files !== 'all' && entry.related === undefined)
+  const relating = runs.filter((entry) => entry.files !== 'all' && entry.related !== undefined)
   return [
-    ...(whole.length > 0 ? [command(whole.flatMap((entry) => ['--project', entry.project]))] : []),
-    ...scoped.map((entry) => command(['--project', entry.project, ...entry.files])),
+    ...(whole.length > 0 ? [run(projects(whole))] : []),
+    ...(named.length > 0
+      ? [run([...projects(named), ...unique(named.flatMap((entry) => entry.files))])]
+      : []),
+    ...(relating.length > 0
+      ? [
+          related(
+            unique(relating.flatMap((entry) => [...entry.related, ...entry.files])),
+            projects(relating),
+          ),
+        ]
+      : []),
   ]
 }
 
@@ -278,17 +348,25 @@ const commands = {
       ])
   },
   inventory: () => (plan.inventory ? [[pnpm, ['inventory']]] : []),
-  // With coverage the logic project runs once, measured, in the coverage step.
-  logic: () =>
-    plan.vitest.some((entry) => entry.project === 'logic') && !plan.coverage
-      ? [[vitest, ['run', '--project', 'logic']]]
-      : [],
+  // The logic project runs once: measured with coverage in the full gate, in part or whole and
+  // plain otherwise. Its files are named one by one, which vitest reads as path filters.
+  logic: () => {
+    const entry = plan.vitest.find((candidate) => candidate.project === 'logic')
+    if (entry === undefined) return []
+    if (plan.coverage) return [[vitest, ['run', '--project', 'logic', '--coverage']]]
+    return [[vitest, ['run', '--project', 'logic', ...(entry.files === 'all' ? [] : entry.files)]]]
+  },
   browser: () =>
     browserRuns(
       plan.vitest.filter((entry) => entry.project !== 'logic'),
-      (projectArgs) => [vitest, ['run', ...projectArgs, ...shard]],
+      {
+        run: (projectArgs) => [vitest, ['run', ...projectArgs, ...shard]],
+        related: (paths, projectArgs) => [
+          vitest,
+          ['related', ...paths, ...projectArgs, '--run', ...shard],
+        ],
+      },
     ),
-  coverage: () => (plan.coverage ? [[vitest, ['run', '--project', 'logic', '--coverage']]] : []),
   builds: () =>
     plan.builds.length === 0
       ? []
@@ -327,13 +405,19 @@ const commands = {
     const engines = options.engine === undefined ? ['firefox', 'webkit'] : [options.engine]
     // Each engine lists the same projects, so the Firefox list names the Chromium projects.
     const bases = (plan.engines.find((entry) => entry.engine === 'firefox')?.projects ?? []).map(
-      (entry) => ({ project: entry.project.replace(/-firefox$/, ''), files: entry.files }),
+      (entry) => ({ ...entry, project: entry.project.replace(/-firefox$/, '') }),
     )
     return [
-      ...browserRuns(bases, (projectArgs) => [
-        node,
-        ['scripts/gate-engines.mjs', ...engines, ...projectArgs, ...shard],
-      ]),
+      ...browserRuns(bases, {
+        run: (projectArgs) => [
+          node,
+          ['scripts/gate-engines.mjs', ...engines, ...projectArgs, ...shard],
+        ],
+        related: (paths, projectArgs) => [
+          node,
+          ['scripts/gate-engines.mjs', ...engines, 'related', ...paths, ...projectArgs, ...shard],
+        ],
+      }),
       // The check builds the no-build files itself unless this run built them.
       ...(plan.stages.noBuild && firstShare
         ? [
@@ -351,7 +435,9 @@ const commands = {
 const reasonOf = (key) => {
   const browser = plan.vitest.filter((entry) => entry.project !== 'logic')
   const named = {
-    logic: plan.coverage ? 'the coverage step runs it, measured' : plan.reasons['vitest:logic'],
+    logic: plan.coverage
+      ? `measured with coverage: ${plan.reasons['vitest:logic']}`
+      : plan.reasons['vitest:logic'],
     browser:
       browser.length === 0
         ? 'no browser project reads a changed file'
@@ -371,10 +457,16 @@ const reasonOf = (key) => {
 process.stdout.write(
   `\ngate:affected: running the plan with VITEST_MAX_WORKERS=${process.env.VITEST_MAX_WORKERS ?? '(vitest default)'}\n`,
 )
-// The gate's `pnpm test` is the logic project and the browser projects, run here as two steps.
-const order = gateOrder(facts).flatMap((key) => (key === 'vitest' ? ['logic', 'browser'] : [key]))
-for (const key of order) {
+for (const key of gateOrder(facts)) {
   await step(key, reasonOf(key), commands[key]())
+  if (key === 'logic' && !plan.coverage && wanted(key)) {
+    results.push({
+      name: 'coverage',
+      outcome: 'owed at the full gate',
+      reason: plan.reasons.coverage,
+      seconds: 0,
+    })
+  }
   if (key === 'buildPackages' && !failed && wanted(key)) {
     builtElements = plan.stages.buildPackages.includes('@polymorph/elements-ui')
   }
