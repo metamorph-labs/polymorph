@@ -22,6 +22,7 @@ extension PMFixtures {
       BannerStates(),
       BarChartStates(),
       BespokeStates(),
+      BoardStates(),
       BreadcrumbsStates(),
       ButtonStates(),
       CalendarStates(),

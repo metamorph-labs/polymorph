@@ -221,6 +221,16 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     comment: 'The button that shows and hides what the named table row holds under itself.',
   },
   {
+    name: 'moreActionsFor',
+    spec: 'design/components/list.md',
+    doc: "List.Item's `actionsLabel`: what a long press on the named row opens, its menu of actions.",
+    english: 'More actions for {title}',
+    parameters: [{ name: 'title', type: 'string' }],
+    comment: "The menu of a list row's actions, named after the row's title.",
+    // SwiftUI names the row's context menu itself, so iOS does not read `actionsLabel`.
+    platforms: ['android'],
+  },
+  {
     name: 'ascending',
     spec: 'design/components/table.md',
     doc: "A column sorted ascending, its header's state: the web's `aria-sort`.",
@@ -298,6 +308,14 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     doc: "PricingTable's `excludedLabel`: what is said before a line a plan lacks.",
     english: 'Not included',
     comment: 'Said before a line of a pricing plan that the plan does not include.',
+  },
+  {
+    name: 'currentPlan',
+    spec: 'design/components/pricing-table.md',
+    doc: "PricingTable's `currentLabel`: the current plan's badge and its disabled action.",
+    english: 'Current plan',
+    comment:
+      'Marks the pricing plan the customer is on, and labels its action, which cannot be pressed.',
   },
   {
     name: 'codeBlock',
@@ -626,11 +644,63 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
       'Said when a row of a list moves: its title, its new place and how many rows there are.',
   },
   {
+    name: 'boardMoveUp',
+    spec: 'design/components/board.md',
+    doc: "Board's `messages.moveUp`: the action that moves a card one place up in its column.",
+    english: 'Move up',
+    comment: 'Moves a card of a board one place up in its column.',
+  },
+  {
+    name: 'boardMoveDown',
+    spec: 'design/components/board.md',
+    doc: "Board's `messages.moveDown`: the action that moves a card one place down in its column.",
+    english: 'Move down',
+    comment: 'Moves a card of a board one place down in its column.',
+  },
+  {
+    name: 'boardMoveTo',
+    spec: 'design/components/board.md',
+    doc: "The action that moves a Board's card to another column, named by the column's title.",
+    english: 'Move to {column}',
+    parameters: [{ name: 'column', type: 'string' }],
+    comment: 'Moves a card of a board to the column it names.',
+  },
+  {
+    name: 'boardMoved',
+    spec: 'design/components/board.md',
+    doc: "Board's `messages.moved`: said each time a card moves.",
+    english: '{title} moved to {column}, position {position} of {count}.',
+    parameters: [
+      { name: 'title', type: 'string' },
+      { name: 'column', type: 'string' },
+      { name: 'position', type: 'number' },
+      { name: 'count', type: 'number' },
+    ],
+    comment:
+      'Said when a card of a board moves: its title, its column, its new place there and how many cards the column holds.',
+  },
+  {
+    name: 'boardEmpty',
+    spec: 'design/components/board.md',
+    doc: "Board's `messages.empty`: what a column with no card shows.",
+    english: 'No cards',
+    comment: 'Shown in a column of a board that holds no card.',
+  },
+  {
     name: 'clearFilters',
     spec: 'design/components/filter-bar.md',
     doc: "FilterBar's `messages.clear`: the clear button's label.",
     english: 'Clear filters',
     comment: 'Removes every filter from a list.',
+  },
+  {
+    name: 'boardHandle',
+    spec: 'design/components/board.md',
+    doc: "Board's `messages.handle`: the name of the long press that opens a card's moves.",
+    english: 'Move {title}',
+    parameters: [{ name: 'title', type: 'string' }],
+    comment: 'Opens the ways to move the card of a board it names.',
+    platforms: ['android'],
   },
   {
     name: 'results',

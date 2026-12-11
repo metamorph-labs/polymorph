@@ -1,6 +1,9 @@
+import { tick } from 'svelte'
+
 import { audioPlayerLaw } from '@polymorph/conformance/audio-player'
 
 import { render } from '../mount'
+import { live } from '../testing/live.svelte'
 import AudioPlayer from './AudioPlayer.svelte'
 
 /**
@@ -10,5 +13,14 @@ import AudioPlayer from './AudioPlayer.svelte'
  */
 audioPlayerLaw({
   shell: 'Svelte',
-  mount: (props) => render(AudioPlayer, props),
+  async mount(props) {
+    const held = live({ ...props, position: props.position })
+    await render(AudioPlayer, held)
+    return {
+      set(next) {
+        Object.assign(held, next)
+        return tick()
+      },
+    }
+  },
 })

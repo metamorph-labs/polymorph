@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { FRAMEWORKS, type Framework, type Registry } from '@polymorph/registry'
 import { movedFiles } from '@polymorph/rules/moved'
 
@@ -35,6 +38,15 @@ import { readManifest } from './manifest'
 import { OwnThemeError, ownThemes } from './own-themes'
 import { planInstall, EscapingDirError, UnknownItemError } from './plan'
 import { PatchError } from './patch'
+import {
+  loadPrerenderer,
+  planPages,
+  PrerenderCollisionError,
+  PrerendererMissingError,
+  prerenderPages,
+  type Prerender,
+  type PrerenderTarget,
+} from './prerender'
 import {
   FrameworkMismatchError,
   installFramework,
@@ -173,6 +185,15 @@ with the rungs that answer it. Where polymorph.json has a \`moved\` list, the
 files of an app that moves to polymorph a screen at a time, it reads only
 those. It exits 1 on any violation and writes nothing.
 
+\`polymorph prerender\` writes the rendering of each poly-* element a page
+holds into the page, so it reads at its final layout before polymorph.js
+runs; each element renders in place once it does. One page is printed, with
+the report on stderr; \`--write\` writes each page over itself and \`--out\`
+into a directory, and \`--dry-run\` reports each page and writes none. It
+refuses two pages \`--out\` would write to one file. It reports each element
+it leaves as written, and exits 1 on a tag no element defines or an attribute
+its prop cannot read.
+
 \`polymorph init\` writes a new app into an empty directory: the packages as
 npm aliases, the Vite theme plugin with a catalogue system, the red rules, an
 MCP config, a system card and a first screen (\`--template app\`: a starter with
@@ -185,7 +206,11 @@ files the page loads the elements from, copied into its static directory, a
 theme sheet, an example page, an MCP config and a system card. \`add\`
 installs no element by name, because the page loads every one;
 \`add theme:<system>\` writes the theme sheet again, and \`update\` copies
-the files again.
+the files again. Inside a project a server renders (Astro, Next.js, Nuxt,
+SolidStart, Angular SSR, SvelteKit) it is refused, because the elements
+render only in the browser: such a project uses the members of the framework
+its host renders, which \`init\` picks when no \`--framework\` is named.
+\`--force\` writes the page all the same.
 With \`--platform ios\` or \`--platform android\` it writes a native app from
 the platform's starter, with the app's name (\`--name\`), identifier (\`--id\`)
 and, on Android, Kotlin package (\`--package\`), and Polymorph named at this
@@ -212,6 +237,7 @@ export async function main(cli: Cli, argv: string[], verify?: Verify): Promise<O
     return { code: 0 }
   }
   if (verb !== undefined && verb.needs !== null) return runToolVerb(cli, verb, argv)
+  if (command === 'prerender') return prerenderCommand(cli, items, flags, argv)
   if (command !== 'check') return run(cli, argv)
 
   try {
@@ -252,6 +278,9 @@ export function run(cli: Cli, argv: string[]): Outcome {
       case 'check':
         // Linting is asynchronous and this function is not; `main` runs it.
         cli.out('polymorph check runs through `main`, which waits for the linters')
+        return { code: 1 }
+      case 'prerender':
+        cli.out('polymorph prerender runs through `main`, which waits for the prerenderer')
         return { code: 1 }
       case 'card':
       case 'search':
@@ -316,10 +345,18 @@ interface Flags {
   dryRun: boolean
   json: boolean
   lint: boolean
+  write: boolean
 }
 
 function parse(argv: string[]): { flags: Flags; rest: string[] } {
-  const flags: Flags = { install: true, force: false, dryRun: false, json: false, lint: false }
+  const flags: Flags = {
+    install: true,
+    force: false,
+    dryRun: false,
+    json: false,
+    lint: false,
+    write: false,
+  }
   const rest: string[] = []
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -328,6 +365,7 @@ function parse(argv: string[]): { flags: Flags; rest: string[] } {
     else if (argument === '--json') flags.json = true
     else if (argument === '--dry-run') flags.dryRun = true
     else if (argument === '--lint') flags.lint = true
+    else if (argument === '--write') flags.write = true
     else if (argument === '--no-install') flags.install = false
     else if (argument === '--framework') {
       index += 1
@@ -543,6 +581,118 @@ async function checkCommand(
   if (flags.json) cli.out(JSON.stringify(report, null, 2))
   else for (const line of checkLines(cli.registry, report)) cli.out(line)
   return { code: report.ok ? 0 : 1 }
+}
+
+/* -------------------------------------------------------------------------- */
+/* prerender                                                                  */
+/* -------------------------------------------------------------------------- */
+
+/** The flags `prerender` takes, and whether each takes a value. */
+const PRERENDER_FLAGS = new Map([
+  ['--out', true],
+  ['--write', false],
+  ['--dry-run', false],
+])
+
+/**
+ * The first flag of a `prerender` command line the verb does not take, as
+ * written, or the reason its `--out` cannot be read; `null` when there is
+ * none. A flag the verb does not take is refused, so `--force` or a mistyped
+ * flag changes nothing unseen.
+ */
+function prerenderFlagFault(argv: string[]): string | null {
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index] as string
+    if (!argument.startsWith('-')) continue
+    const value = PRERENDER_FLAGS.get(argument)
+    if (value === undefined) {
+      return argument.startsWith('--out=')
+        ? '--out takes its directory as the next word: --out <dir>'
+        : `it takes no flag "${argument}"`
+    }
+    if (value) {
+      index += 1
+      const next = argv[index]
+      if (next === undefined || next === '' || next.startsWith('-')) {
+        return `${argument} needs a directory: ${argument} <dir>`
+      }
+    }
+  }
+  return null
+}
+
+/**
+ * `polymorph prerender`: each page named, with its elements' renderings
+ * written into it (`prerender.ts`). One page with neither `--out` nor
+ * `--write` is printed, with the report on `err`; `--dry-run` reports each
+ * page and writes and prints none. It exits 1 on a fault: an element the page
+ * wrote that no element reads.
+ */
+async function prerenderCommand(
+  cli: Cli,
+  items: string[],
+  flags: Flags,
+  argv: string[],
+): Promise<Outcome> {
+  const usage = 'usage: polymorph prerender <page.html...> [--out <dir> | --write] [--dry-run]'
+  const fault = prerenderFlagFault(argv)
+  if (fault !== null) {
+    cli.out(`polymorph prerender: ${fault}
+${usage}`)
+    return { code: 2 }
+  }
+  if (items.length === 0) {
+    cli.out(`polymorph prerender: name at least one page
+${usage}`)
+    return { code: 2 }
+  }
+  if (flags.write && flags.out !== undefined) {
+    cli.out(`polymorph prerender: --out and --write each say where the pages go; name one
+${usage}`)
+    return { code: 2 }
+  }
+  if (!flags.write && flags.out === undefined && items.length > 1) {
+    cli.out(`polymorph prerender: name --out <dir> or --write for more than one page
+${usage}`)
+    return { code: 2 }
+  }
+  const missing = items.filter((page) => !existsSync(resolve(cli.root, page)))
+  if (missing.length > 0) {
+    cli.out(`polymorph prerender: no such page: ${missing.join(', ')}`)
+    return { code: 2 }
+  }
+  const target: PrerenderTarget = flags.write
+    ? { kind: 'write' }
+    : flags.out !== undefined
+      ? { kind: 'out', dir: flags.out }
+      : { kind: 'stdout' }
+  try {
+    planPages(cli.root, items, target)
+  } catch (error) {
+    if (!(error instanceof PrerenderCollisionError)) throw error
+    cli.out(error.message)
+    return { code: 2 }
+  }
+  let prerender: Prerender
+  try {
+    prerender = await loadPrerenderer(cli.registry, cli.source)
+  } catch (error) {
+    if (!(error instanceof PrerendererMissingError)) throw error
+    cli.out(error.message)
+    return { code: 1 }
+  }
+  // A printed page is the only text on stdout; a dry run prints no page, and reports there.
+  const printed = target.kind === 'stdout' && !flags.dryRun
+  const faults = await prerenderPages({
+    root: cli.root,
+    pages: items,
+    target,
+    prerender,
+    out: cli.out,
+    report: printed ? (cli.err ?? cli.out) : cli.out,
+    dryRun: flags.dryRun,
+  })
+  return { code: faults > 0 ? 1 : 0 }
 }
 
 /* -------------------------------------------------------------------------- */

@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, relative, resolve } from 'node:path'
 
 import {
@@ -21,6 +20,7 @@ import {
   type MemberFrameworks,
 } from './frameworks'
 import { fileClosure, recipeFile } from './install'
+import { derived, exists, readText } from './reading'
 import {
   PLATFORMS,
   platformFaults,
@@ -466,7 +466,7 @@ export function readPlatformDocuments(root: string): Partial<Record<Platform, un
   const documents: Partial<Record<Platform, unknown>> = {}
   for (const platform of PLATFORMS) {
     const path = resolve(root, platformFile(platform))
-    if (existsSync(path)) documents[platform] = JSON.parse(readFileSync(path, 'utf8')) as unknown
+    if (exists(path)) documents[platform] = JSON.parse(readText(path)) as unknown
   }
   return documents
 }
@@ -498,7 +498,7 @@ export function readFrameworkDocuments(root: string): Partial<Record<MappedFrame
   const documents: Partial<Record<MappedFramework, unknown>> = {}
   for (const framework of MAPPED_FRAMEWORKS) {
     const path = resolve(root, frameworkFile(framework))
-    if (existsSync(path)) documents[framework] = JSON.parse(readFileSync(path, 'utf8')) as unknown
+    if (exists(path)) documents[framework] = JSON.parse(readText(path)) as unknown
   }
   return documents
 }
@@ -1045,8 +1045,8 @@ const CSS_ATTRIBUTE = /\[\s*(data-[a-zA-Z0-9-]+)\s*(?:=\s*("[^"]*"|'[^']*'|[^\]\
 function tokensIn(root: string, stylesPath: string | null): string[] {
   if (stylesPath === null) return []
   const path = resolve(root, stylesPath)
-  if (!existsSync(path)) return []
-  const css = readFileSync(path, 'utf8')
+  if (!exists(path)) return []
+  const css = readText(path)
   return [
     ...new Set([...css.matchAll(/var\((--pm-[a-z0-9-]+)/g)].map((m) => m[1] as string)),
   ].sort()
@@ -1177,8 +1177,8 @@ export function attributeContract(
     seen.add(key)
 
     const path = resolve(root, file)
-    if (!existsSync(path)) continue
-    const css = readFileSync(path, 'utf8').replace(CSS_COMMENT, ' ')
+    if (!exists(path)) continue
+    const css = readText(path).replace(CSS_COMMENT, ' ')
 
     for (const { selector, body } of cssRules(css)) {
       const local = selector.replace(CSS_GLOBAL, ' ')
@@ -1225,9 +1225,9 @@ function resolveRelative(from: string, specifier: string): string | null {
   const base = resolve(dirname(from), specifier)
   if (/\.(css|json)$/.test(specifier)) return null
   for (const extension of EXTENSIONS) {
-    if (existsSync(base + extension)) return base + extension
+    if (exists(base + extension)) return base + extension
   }
-  return existsSync(base) ? base : null
+  return exists(base) ? base : null
 }
 
 /** `@radix-ui/react-dialog/x` -> `@radix-ui/react-dialog`; `motion/react` -> `motion`. */
@@ -1265,7 +1265,7 @@ function stylesheetOf(root: string, source: ts.SourceFile): string | null {
         (specifier) =>
           recipeFile(specifier) ?? relative(root, resolve(dirname(source.fileName), specifier)),
       )
-      .find((path) => existsSync(resolve(root, path))) ?? null
+      .find((path) => exists(resolve(root, path))) ?? null
   )
 }
 
@@ -1355,12 +1355,11 @@ function packagesIn(root: string, files: string[]): string[] {
   const packages = new Set<string>()
   for (const file of files) {
     if (!/\.tsx?$/.test(file)) continue
-    const source = ts.createSourceFile(
-      file,
-      readFileSync(resolve(root, file), 'utf8'),
-      ts.ScriptTarget.Latest,
+    const text = readText(resolve(root, file))
+    const specifiers = derived('imports', file, text, () =>
+      importsOf(ts.createSourceFile(file, text, ts.ScriptTarget.Latest)),
     )
-    for (const specifier of importsOf(source)) {
+    for (const specifier of specifiers) {
       if (specifier.startsWith('.') || recipeFile(specifier) !== null) continue
       const name = packageOf(specifier)
       if (!AMBIENT.has(name)) packages.add(name)
@@ -1389,12 +1388,12 @@ export function specFor(root: string, component: string): string | null {
   const wanted = base.replace(/[^a-z0-9]/gi, '').toLowerCase()
   for (const dir of SPEC_DIRS) {
     for (const candidate of [`${dir}/${slug(base)}.md`]) {
-      if (existsSync(resolve(root, candidate))) return candidate
+      if (exists(resolve(root, candidate))) return candidate
     }
     // A spec whose filename is not the slug. It is matched the way the staleness
     // law matches, on the name with separators and case removed.
     const full = resolve(root, dir)
-    if (!existsSync(full)) continue
+    if (!exists(full)) continue
     for (const file of ts.sys.readDirectory(full, ['.md']).sort()) {
       const name = file.split('/').pop() as string
       if (
@@ -1413,7 +1412,7 @@ export function specFor(root: string, component: string): string | null {
 /** The spec's contract, checked against the states the fixture renders. */
 function behaviourIn(root: string, spec: string | null, states: readonly string[]): Contract[] {
   if (spec === null) return []
-  return readBehaviour(readFileSync(resolve(root, spec), 'utf8'), spec, states)
+  return readBehaviour(readText(resolve(root, spec)), spec, states)
 }
 
 /**
@@ -1427,7 +1426,7 @@ function agentIn(
   props: readonly RegistryProp[],
 ): AgentContract | null {
   if (spec === null) return null
-  return readAgentContract(readFileSync(resolve(root, spec), 'utf8'), spec, states, props)
+  return readAgentContract(readText(resolve(root, spec)), spec, states, props)
 }
 
 /** The props the spec names, in its order (`specPropOrder`); none without a spec. */
@@ -1438,13 +1437,13 @@ function specOrderIn(
   parts: readonly string[],
 ): string[] {
   if (spec === null) return []
-  return specPropOrder(readFileSync(resolve(root, spec), 'utf8'), name, parts)
+  return specPropOrder(readText(resolve(root, spec)), name, parts)
 }
 
 /** The spec's `## Anatomy` fence: the element tree as the spec draws it. */
 function anatomyIn(root: string, spec: string | null): string | null {
   if (spec === null) return null
-  const lines = readFileSync(resolve(root, spec), 'utf8').split('\n')
+  const lines = readText(resolve(root, spec)).split('\n')
   const start = lines.findIndex((line) => /^##\s.*\bAnatomy\b/.test(line))
   if (start === -1) return null
 

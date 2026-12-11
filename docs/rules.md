@@ -828,11 +828,12 @@ What a zone does not turn off:
 ### Rung 4: another library's component
 
 Some components are not worth drawing twice: a map, a rich-text editor, a data grid, a
-drag-and-drop board. `ThirdParty` (`packages/react-ui/src/exceptions/ThirdParty.tsx`) declares the
+diagram editor. `ThirdParty` (`packages/react-ui/src/exceptions/ThirdParty.tsx`) declares the
 boundary around one. `library` names the package as it is imported, and `reason` says why the
-vocabulary was not enough. Both are required, because the inventory prints both. A list a
-person puts in order needs no library, because `SortableList` moves its rows; a board that moves
-cards between columns does.
+vocabulary was not enough. Both are required, because the inventory prints both. Drag and drop
+needs no library: `SortableList` moves the rows of one list, and `Board` moves cards within and
+between named columns, a kanban board's stages or a list and another list, each by a drag, the
+keys or a press, with one `onChange` on the drop. A Board with one column is a SortableList.
 
 ```tsx
 import { latLng } from 'leaflet'

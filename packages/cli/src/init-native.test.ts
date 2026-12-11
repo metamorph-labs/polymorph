@@ -13,7 +13,7 @@ import {
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { run } from './cli'
@@ -59,7 +59,7 @@ import {
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 const version = registry.version
 
 const scratch = mkdtempSync(resolve(tmpdir(), 'polymorph-init-native-'))

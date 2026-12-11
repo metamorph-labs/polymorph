@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import * as eslintEntry from '@polymorph/rules/eslint'
 import * as movedEntry from '@polymorph/rules/moved'
 import * as stylelintEntry from '@polymorph/rules/stylelint'
@@ -27,7 +27,7 @@ import { diffInstall } from './status'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const scratch = mkdtempSync(resolve(tmpdir(), 'polymorph-moved-'))
 afterAll(() => rmSync(scratch, { recursive: true, force: true }))

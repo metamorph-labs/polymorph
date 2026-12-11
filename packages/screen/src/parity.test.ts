@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { FRAMEWORKS } from '@polymorph/registry/frameworks'
 import { renderRuntimeCard } from '@polymorph/registry/runtime-card'
 import { ADDRESSES_FROM_TEXT } from '@polymorph/registry/runtime-members'
@@ -29,7 +29,7 @@ import { VOCABULARY } from './vocabulary'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 const table = expandTable(compactTable(registry))
 
 /** Every JSON document under `design/screens/`, the agent loop's attempts included. */

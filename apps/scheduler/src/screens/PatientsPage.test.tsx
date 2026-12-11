@@ -30,20 +30,16 @@ describe('Patients', () => {
   it('finds a patient by part of a name and by a phone number', async () => {
     open('/patients')
     const search = screen.getByRole('searchbox')
-    await userEvent.click(search)
-    await userEvent.keyboard('beatrix ok')
+    await userEvent.fill(search, 'beatrix ok')
     await vi.waitFor(() => expect(rows()).toHaveLength(1))
     expect(screen.getByRole('link', { name: 'Beatrix Okafor' })).toBeTruthy()
-    await userEvent.clear(search)
-    await userEvent.click(search)
-    await userEvent.keyboard('900554')
+    await userEvent.fill(search, '900554')
     await vi.waitFor(() => expect(screen.getByRole('link', { name: 'Sofia Colby' })).toBeTruthy())
   })
 
   it('says so when nobody matches, and clears the search', async () => {
     open('/patients')
-    await userEvent.click(screen.getByRole('searchbox'))
-    await userEvent.keyboard('zzzz')
+    await userEvent.fill(screen.getByRole('searchbox'), 'zzzz')
     expect(await screen.findByRole('heading', { name: 'Nobody matches' })).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Clear the search' }))
     await vi.waitFor(() => expect(rows()).toHaveLength(20))

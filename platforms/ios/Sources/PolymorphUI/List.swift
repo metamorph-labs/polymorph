@@ -54,13 +54,61 @@
 // by one. iOS has no list role or item count for a view that is not a
 // scrolling `List`, so the name is what tells one list from another. Each
 // item's link, button or text carries the List's identity with `part=item`,
-// and `interactive` and `current` where they hold.
+// and `interactive`, `current` and `actions` where they hold.
+//
+// A row's actions (`list.md`, Actions on a row) are the platform's own swipe
+// actions, which SwiftUI draws only on a row of its `List`. When an item has
+// an action, the List draws its items in a SwiftUI `List` in the plain style:
+// no row insets, no separator of the list's own, no vertical content margin
+// and no least row height, so each row, one with actions or not, is the item
+// as the column draws it; a swipe moves the row's rule with its content, as it
+// moves the platform's own separator with its row. A SwiftUI `List` does not
+// size to its rows, so each row reports its height and the `List` takes their
+// sum, as Board's columns do. From iOS 18 each item marks whether it has an
+// action with a container value, which the List reads from its subviews
+// before it draws them (`Group(subviews:)`), so each item is drawn once, in
+// the column or in the `List`. Before iOS 18 the items report it through a
+// preference (`PMListActionsKey`) once laid out in the column, and the column
+// stays laid out under the `List`, hidden from sight, from touches and from
+// VoiceOver (`hidden()`), to give it its size, so there each item is drawn
+// twice. The `List` does not scroll, so a List with actions sits in the
+// screen's scroll view as one without does, and a vertical drag on it scrolls
+// the screen. The rendering harness draws no scroll view's content, so where
+// scroll views are off (`pmPageScrolls`) the column is drawn.
+//
+// Each edge's swipe holds its first three enabled actions, the first at the
+// row's edge, each a button with its label and its icon as the platform lays
+// them out. iOS draws a swipe action's label white whatever its style says,
+// so each fill holds white text in both modes. `danger` has the `danger.solid`
+// fill, which the theme pairs with white (`danger.contrast`), and no role: a
+// destructive role in a swipe removes the row from the list at once, whatever
+// the app's data says, and the row is to stay until the app's data drops it.
+// `neutral` takes the fill the theme holds white text on in each mode:
+// `bg.inverse`, the web's neutral fill, whose `text.inverse` is white, in
+// light mode; in dark mode, where `bg.inverse` is near white, `neutral.subtle`,
+// on which Badge's soft neutral holds `text.secondary`, and so the brighter
+// near-white text of dark mode. The platform's own action fill is a pale grey
+// in light mode, under white. No full swipe runs an action. The edges follow
+// the layout direction, so right to left they mirror. VoiceOver offers each
+// swipe action among the row's actions. A long press, a secondary click and the
+// keyboard's menu key open the row's context menu, which lists every action,
+// leading then trailing, a disabled one disabled and a `danger` one with the
+// destructive role, which draws it red: it is the path without a gesture. iOS
+// draws no `more` control, as the platform's own rows have none, so
+// `actionsLabel` is not drawn. A press on an action commits the field being
+// edited first (`PMEditing`).
 
 import PolymorphTokens
 import SwiftUI
 
 public struct PMList: PMListRendering {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmPageScrolls) private var scrolls
+  /// Whether an item has an action, as the items report it after they are
+  /// laid out, before iOS 18.
+  @State private var actions = false
+  /// Each row's height in the platform's list, by its subview's identity.
+  @State private var heights: [AnyHashable: CGFloat] = [:]
   private let props: PMListProps
 
   public init(props: PMListProps) {
@@ -68,8 +116,22 @@ public struct PMList: PMListRendering {
   }
 
   public var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      props.children
+    Group {
+      if #available(iOS 18, macOS 15, *) {
+        // The items say whether they have an action before they are drawn, so
+        // each is drawn once, in the column or in the platform's list.
+        Group(subviews: props.children) { items in
+          if scrolls && items.contains(where: { $0.containerValues.pmListActions }) {
+            platformList(items)
+          } else {
+            VStack(alignment: .leading, spacing: 0) {
+              items
+            }
+          }
+        }
+      } else {
+        measuredByColumn
+      }
     }
     .environment(\.pmListRuled, true)
     // One rule's thickness up, under the clip, so the first item's rule is hidden.
@@ -79,6 +141,101 @@ public struct PMList: PMListRendering {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(props.label))
     .pmMember("List")
+  }
+
+  /// The platform's list of `items`, as tall as its rows: each row reports its
+  /// height, and a row not yet laid out counts as an interactive item's least
+  /// height, as Board's columns count their cards.
+  @available(iOS 18, macOS 15, *)
+  private func platformList(_ items: SubviewsCollection) -> some View {
+    let density = theme.defaultDensity
+    let least = max(density.controlHeight.lg, density.hitTarget)
+    let total = items.reduce(0) { $0 + (heights[AnyHashable($1.id)] ?? least) }
+    return List {
+      ForEach(items) { item in
+        item.onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+          heights[AnyHashable(item.id)] = $0
+        }
+      }
+    }
+    .listStyle(.plain)
+    .scrollContentBackground(.hidden)
+    .scrollDisabled(true)
+    .environment(\.defaultMinListRowHeight, 0)
+    .contentMargins(.vertical, 0, for: .scrollContent)
+    .frame(height: total)
+  }
+
+  /// Before iOS 18, which reads no container value, the items report whether
+  /// they have an action once laid out in the column, and the column stays
+  /// laid out under the platform's list to give it its size, so each item is
+  /// drawn twice.
+  private var measuredByColumn: some View {
+    let column = VStack(alignment: .leading, spacing: 0) {
+      props.children
+    }
+    return Group {
+      if actions && scrolls {
+        // Under the platform's list the column only gives it its size: hidden,
+        // it draws nothing, takes no touch and is out of the accessibility
+        // tree, which a hidden state set after the first layout does not
+        // reliably take out on iOS.
+        column
+          .hidden()
+          .overlay {
+            List {
+              props.children
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .scrollDisabled(true)
+            .environment(\.defaultMinListRowHeight, 0)
+            .contentMargins(.vertical, 0, for: .scrollContent)
+          }
+      } else {
+        column
+      }
+    }
+    .onPreferenceChange(PMListActionsKey.self) { actions = $0 }
+  }
+}
+
+@available(iOS 18, macOS 15, *)
+private struct PMListActionsValue: ContainerValueKey {
+  static let defaultValue = false
+}
+
+@available(iOS 18, macOS 15, *)
+extension ContainerValues {
+  /// Whether a List item has an action, read by the List before the item is drawn.
+  fileprivate var pmListActions: Bool {
+    get { self[PMListActionsValue.self] }
+    set { self[PMListActionsValue.self] = newValue }
+  }
+}
+
+/// A List item's mark that it has an action: a container value the List reads
+/// from iOS 18, and a preference the List reads once the item is laid out
+/// before it.
+private struct PMListActionsMark: ViewModifier {
+  let actions: Bool
+
+  func body(content: Content) -> some View {
+    if #available(iOS 18, macOS 15, *) {
+      content.containerValue(\.pmListActions, actions)
+    } else {
+      content.preference(key: PMListActionsKey.self, value: actions)
+    }
+  }
+}
+
+/// Whether an item of a List has an action, so the List draws the platform's
+/// list, whose rows take swipe actions.
+struct PMListActionsKey: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
   }
 }
 
@@ -139,6 +296,20 @@ extension PMList {
         }
       }
       .onHover { hovering = $0 }
+      .modifier(
+        PMListItemActions(
+          leading: props.leadingActions ?? [], trailing: props.trailingActions ?? []))
+      // A row of the platform's list, one with actions or not, is the item as
+      // the column draws it: no insets, separator or fill of the list's own.
+      .listRowInsets(EdgeInsets())
+      .listRowSeparator(.hidden)
+      .listRowBackground(Color.clear)
+      .modifier(PMListActionsMark(actions: hasActions))
+    }
+
+    /// Whether the row has an action at either edge, disabled or not.
+    private var hasActions: Bool {
+      !(props.leadingActions ?? []).isEmpty || !(props.trailingActions ?? []).isEmpty
     }
 
     /// The element that takes the row's press: a link for an `href`, a button
@@ -226,7 +397,102 @@ extension PMList {
       var found = ["part": "item"]
       if interactive { found["interactive"] = "true" }
       if current { found["current"] = "true" }
+      if hasActions { found["actions"] = "true" }
       return found
+    }
+  }
+}
+
+/// A row's actions (`list.md`, Actions on a row): the platform's swipe actions
+/// at each edge, which take effect in a SwiftUI `List`'s row, and the row's
+/// context menu of every action. A row without actions is left as it is.
+struct PMListItemActions: ViewModifier {
+  @Environment(\.pmTheme) private var theme
+  @Environment(\.colorScheme) private var scheme
+  let leading: [PMListItemAction]
+  let trailing: [PMListItemAction]
+
+  /// The most actions an edge's swipe holds: what a phone's row holds beside a finger.
+  static let most = 3
+
+  /// The actions an edge's swipe holds: its first enabled ones, the first at the
+  /// row's edge. A disabled action is in the context menu only.
+  static func swiped(_ actions: [PMListItemAction]) -> [PMListItemAction] {
+    Array(actions.filter { $0.disabled != true }.prefix(most))
+  }
+
+  /// The context menu's actions: every one, leading then trailing.
+  static func listed(leading: [PMListItemAction], trailing: [PMListItemAction])
+    -> [PMListItemAction]
+  {
+    leading + trailing
+  }
+
+  func body(content: Content) -> some View {
+    let listed = Self.listed(leading: leading, trailing: trailing)
+    if listed.isEmpty {
+      content
+    } else {
+      content
+        .modifier(PMListSwipe(edge: .leading, actions: Self.swiped(leading), button: swiped))
+        .modifier(PMListSwipe(edge: .trailing, actions: Self.swiped(trailing), button: swiped))
+        .contextMenu {
+          ForEach(Array(listed.enumerated()), id: \.offset) { _, action in
+            button(action, role: action.tone == .danger ? .destructive : nil)
+              .disabled(action.disabled == true)
+          }
+        }
+    }
+  }
+
+  /// A swipe's button, with the fill the swipe draws it on, which holds the
+  /// white label iOS draws: `danger.solid` for `danger`; for `neutral`,
+  /// `bg.inverse` in light mode and `neutral.subtle` in dark mode. It takes no
+  /// role: a destructive role in a swipe removes the row from the list at
+  /// once, whatever the app's data says, and the row stays until the data
+  /// drops it.
+  private func swiped(_ action: PMListItemAction) -> some View {
+    let colors = theme.colors
+    let neutral = scheme == .dark ? colors.neutralSubtle : colors.bgInverse
+    return button(action, role: nil)
+      .tint((action.tone == .danger ? colors.dangerSolid : neutral).color)
+  }
+
+  /// An action's button: its label and its icon.
+  private func button(_ action: PMListItemAction, role: ButtonRole?) -> some View {
+    Button(role: role) {
+      // The field being edited commits first, as Button's press does (`PMEditing`).
+      PMEditing.commit()
+      action.onSelect()
+    } label: {
+      if let icon = action.icon {
+        Label {
+          Text(action.label)
+        } icon: {
+          Image.pmIcon(icon)
+        }
+      } else {
+        Text(action.label)
+      }
+    }
+  }
+}
+
+/// One edge's swipe actions, where it has any. No full swipe runs an action.
+private struct PMListSwipe<Action: View>: ViewModifier {
+  let edge: HorizontalEdge
+  let actions: [PMListItemAction]
+  let button: (PMListItemAction) -> Action
+
+  func body(content: Content) -> some View {
+    if actions.isEmpty {
+      content
+    } else {
+      content.swipeActions(edge: edge, allowsFullSwipe: false) {
+        ForEach(actions, id: \.id) { action in
+          button(action)
+        }
+      }
     }
   }
 }
@@ -489,6 +755,52 @@ public struct ListStates: PMStates {
             props: PMListItemProps(
               title: Self.longTitle, description: Self.longDescription, meta: "4.2 GB")))
       },
+      PMStateEntry(
+        "actions — a swipe shows an edge's, and the context menu lists every row's",
+        expect: ["contains": "List[part=item interactive=true actions=true]"]
+      ) {
+        list(
+          Self.members,
+          ForEach(Array(Self.people.enumerated()), id: \.offset) { index, person in
+            PMList.Item(
+              props: PMListItemProps(
+                title: person.0, description: person.1, meta: person.2, href: person.3,
+                leading: avatar(person.0), leadingActions: Self.leadingActions,
+                trailingActions: index == 2
+                  ? [Self.resendAction] + Self.trailingActions : Self.trailingActions))
+          })
+      },
+      PMStateEntry(
+        "items that are read, with actions — the row's actions are its only control",
+        expect: ["contains": "List[part=item actions=true interactive=]"]
+      ) {
+        list(
+          Self.notifications,
+          Group {
+            PMList.Item(
+              props: PMListItemProps(
+                title: "Deploy finished", description: "production · 4 services", meta: "2m",
+                trailingActions: Self.trailingActions))
+            PMList.Item(
+              props: PMListItemProps(
+                title: "Invoice paid", description: "Northwind Traders · €1,240.00", meta: "1h",
+                trailingActions: Self.trailingActions))
+          })
+      },
     ]
   }
+
+  private static let notifications = "Notifications"
+
+  /// A row's actions: a pin at its start, and an archive and a delete at its end.
+  private static let leadingActions = [
+    PMListItemAction(id: "pin", label: "Pin", icon: .pinned, onSelect: {})
+  ]
+  private static let trailingActions = [
+    PMListItemAction(id: "archive", label: "Archive", icon: .archive, onSelect: {}),
+    PMListItemAction(id: "delete", label: "Delete", icon: .delete, tone: .danger, onSelect: {}),
+  ]
+  /// An action the row cannot take now: in the context menu, disabled, and not swiped.
+  private static let resendAction = PMListItemAction(
+    id: "resend", label: "Resend invitation", disabled: true, onSelect: {})
 }

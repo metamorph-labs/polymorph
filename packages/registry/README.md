@@ -38,7 +38,7 @@ app's `predev` and `prebuild`, and by hand after you change a member, a theme or
 
 | Import | What it is |
 | --- | --- |
-| `@polymorph/registry` | `buildRegistry(root)`, `renderRegistry`, `renderSystemCard`, the schema (`REGISTRY_SHAPE`, `SCHEMA_ID`), the install helpers (`fileClosure`, `fontsFor`, `fontPackage`), search and the types (`Registry`, `RegistryComponent`, `RegistryLaw`, …) |
+| `@polymorph/registry` | `buildRegistry(root)`, `loadRegistry(root)` (the same registry, from the cache of the last build when nothing it read has changed: [docs/tooling.md](../../docs/tooling.md)), `renderRegistry`, `renderSystemCard`, the schema (`REGISTRY_SHAPE`, `SCHEMA_ID`), the install helpers (`fileClosure`, `fontsFor`, `fontPackage`), search and the types (`Registry`, `RegistryComponent`, `RegistryLaw`, …) |
 | `@polymorph/registry/search` | `searchRegistry`, the ranking shared by the MCP server's `search_components` and the workbench's Components page. Browser-safe. |
 | `@polymorph/registry/shape` | The small schema language the registry and the screen spec are written in: build a shape, `validate` a value against it, print it as JSON Schema. Browser-safe. |
 | `@polymorph/registry/platforms` | The platform map's names (`PLATFORMS`), the shape of a `design/platforms/*.json` file and its law (`platformFaults`). Browser-safe. |
@@ -47,8 +47,8 @@ app's `predev` and `prebuild`, and by hand after you change a member, a theme or
 | `@polymorph/registry/agent` | The agent contract: the grammar of a spec's `agent` fence in its `## Agent` section (`parseAgentStatement`, `readAgent`), the closed lists it is written in, and the faults the registry build reports (`readAgentContract`). Browser-safe, so a browser test can read a spec's fence. |
 | `@polymorph/registry/exceptions` | `auditExceptions`, which checks that each per-member exception in a system names a member that reads the token it re-points |
 
-`buildRegistry` reads the repository it is given. The subpaths marked browser-safe import none of
-its `node:fs` or TypeScript-compiler dependencies.
+`buildRegistry` and `loadRegistry` read the repository they are given. The subpaths marked
+browser-safe import none of their `node:fs` or TypeScript-compiler dependencies.
 
 Every red rule in `laws` carries a `stage`. Stage 1 rules apply from the first line of
 application code; stage 2 rules need the vocabulary and the exception ladder in place. Rules that

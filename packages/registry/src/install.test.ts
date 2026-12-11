@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { buildRegistry } from './build'
+import { loadRegistry } from './cache'
 import { FRAMEWORK_FOUNDATION, FRAMEWORK_VOCABULARY, MAPPED_FRAMEWORKS } from './frameworks'
 import {
   ANGULAR_PACKAGES,
@@ -44,7 +44,7 @@ import {
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 
 interface Manifest {
   name: string

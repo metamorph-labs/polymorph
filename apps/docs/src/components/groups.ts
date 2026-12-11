@@ -71,6 +71,7 @@ export const GROUPS: Record<Tier, readonly MemberGroup[]> = {
         'EmojiPicker',
         'Reactions',
         'SortableList',
+        'Board',
       ],
     },
     {

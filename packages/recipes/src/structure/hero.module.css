@@ -33,6 +33,57 @@
   }
 }
 
+/* With media the Hero is two parts, the text and the picture, on two equal tracks. Each part
+   spans both tracks, so they stack: the picture under the actions, as on a phone. The parts
+   answer the query below from the Hero, which is their container, because no element can size
+   itself from its own width (Grid's mechanism, `layout.module.css`). */
+.hero[data-media] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--pm-space-7) var(--pm-space-8);
+}
+
+/* One step smaller between the text and the picture in a container narrower than 30rem, as the
+   Hero's own padding is (`docs/layout.md`, "Narrow spacing"). */
+@container (width < 30rem) {
+  .hero[data-media] {
+    gap: var(--pm-space-6) var(--pm-space-8);
+  }
+}
+
+/* The text keeps the gap the Hero without media has between its rows. It is the box its title
+   measures, so a title in a column half the Hero's width takes the step that column has room
+   for. */
+.text {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-5);
+}
+
+/* No padding, border, radius or fill of its own: an Image and a VideoPlayer draw their own
+   (DetailPage's media rule, `detail-page.md`). */
+.text,
+.media {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+/* From a 48rem Hero that opens at the start, the picture sits beside the text, at the end side.
+   A rem literal, as every container threshold is (`docs/layout.md`): a breakpoint is geometry,
+   not theme. A centred Hero keeps the picture under its text at every width, because centred
+   text beside a picture has no edge to line up with. */
+@container (width >= 48rem) {
+  .hero[data-align='start'] > .text {
+    grid-column: 1;
+  }
+
+  .hero[data-align='start'] > .media {
+    grid-column: 2;
+  }
+}
+
 /* `display.lg` in the display family (a serif system's serif, an instrument's
    grotesk) with the slot's own style, italic included. Hero is the display
    scale's only consumer. */

@@ -11,8 +11,9 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * one part's role, name or attribute, or a key's effect on it
  * (`docs/conformance.md`). This law reads what the grammar cannot state: the
  * media element's own state after a press, a recording played to its end, a
- * second player paused by the first, a seek, the position reported to the
- * application, and a file that fails.
+ * second player paused by the first, a seek, a move the application asks for
+ * through `position`, the position reported to the application, and a file
+ * that fails.
  *
  * Every recording is silence the law makes as a WAV file, so no sound file is
  * kept in the repository. Each test presses the Button, because a browser may
@@ -28,6 +29,16 @@ export interface AudioPlayerLawProps {
   onPlay?: () => void
   onEnded?: () => void
   onPositionChange?: (seconds: number) => void
+  position?: number
+}
+
+/** A player the law mounted. */
+export interface MountedAudioPlayer {
+  /**
+   * Sets props again in one update, as the application's state would: a prop the law leaves
+   * out keeps its value.
+   */
+  set(next: Partial<AudioPlayerLawProps>): void | Promise<void>
 }
 
 export interface AudioPlayerLaw {
@@ -37,7 +48,7 @@ export interface AudioPlayerLaw {
    * Mounts one AudioPlayer with these props. A test that mounts twice has two
    * players on the page. A prop the law leaves out is not passed.
    */
-  mount(props: AudioPlayerLawProps): Promise<unknown>
+  mount(props: AudioPlayerLawProps): Promise<MountedAudioPlayer>
 }
 
 /**
@@ -97,6 +108,49 @@ const failureOf = (player: HTMLElement) =>
 
 /** Presses a player's Button, as a reader does, so the browser lets it play. */
 const press = (player: HTMLElement) => userEvent.click(buttonOf(player))
+
+/**
+ * Presses the scrubber's track at `share` of its length with a mouse and does not let go, which
+ * starts a drag there. The press is dispatched, because a real pointer cannot be held down while
+ * the test changes a prop. A dispatched pointer is not down, so Gecko throws when a substrate
+ * captures it, as Radix's Slider does on a press; the capture fails quietly here, as it does in
+ * the other engines, because the test reads the drag and not the capture.
+ */
+function pressTrack(player: HTMLElement, share: number) {
+  const thumb = scrubberOf(player)
+  const slider = thumb.closest('[data-member="slider"]') ?? thumb.parentElement
+  const box = (slider as HTMLElement).getBoundingClientRect()
+  const handle = thumb.getBoundingClientRect()
+  const x = box.left + box.width * share
+  const y = handle.top + handle.height / 2
+  const target = document.elementFromPoint(x, y) ?? thumb
+  const capture = Element.prototype.setPointerCapture
+  Element.prototype.setPointerCapture = function quietly(this: Element, pointerId: number) {
+    try {
+      capture.call(this, pointerId)
+    } catch {
+      /* a dispatched pointer, which is not down */
+    }
+  }
+  try {
+    target.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        pointerId: 1,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: 0,
+        buttons: 1,
+        clientX: x,
+        clientY: y,
+      }),
+    )
+  } finally {
+    Element.prototype.setPointerCapture = capture
+  }
+}
 
 const PLAYS = { timeout: 5000 }
 
@@ -244,6 +298,98 @@ export function audioPlayerLaw({ shell, mount }: AudioPlayerLaw): void {
       await userEvent.keyboard('{ArrowRight}')
       await vi.waitFor(() => expect(moved.mock.calls).toEqual([[1], [2]]), PLAYS)
       expect(scrubber.getAttribute('aria-valuenow')).toBe('2')
+    })
+
+    it('moves to the second the application asks for once the file has loaded, and reports it', async () => {
+      const moved = vi.fn<(seconds: number) => void>()
+      await mount({
+        src: silentRecording(5),
+        duration: 5,
+        label: 'Recorded call, ticket 4182',
+        position: 3,
+        onPositionChange: moved,
+      })
+      const player = only()
+
+      await vi.waitFor(() => expect(audioOf(player).currentTime).toBeCloseTo(3, 1), PLAYS)
+      await vi.waitFor(() => expect(clockOf(player)).toBe('0:03/0:05'), PLAYS)
+      expect(scrubberOf(player).getAttribute('aria-valuenow')).toBe('3')
+      expect(moved.mock.calls).toEqual([[3]])
+      // A move neither starts nor pauses the recording.
+      expect(audioOf(player).paused).toBe(true)
+      expect(player.hasAttribute('data-state')).toBe(false)
+    })
+
+    it('moves when the position changes, held within the recording', async () => {
+      const shown = await mount({ src: silentRecording(5), duration: 5, label: 'Recorded call' })
+      const player = only()
+      await vi.waitFor(() => expect(audioOf(player).readyState).toBeGreaterThanOrEqual(1), PLAYS)
+
+      await shown.set({ position: 2.5 })
+      await vi.waitFor(() => expect(audioOf(player).currentTime).toBeCloseTo(2.5, 1), PLAYS)
+      await vi.waitFor(() => expect(clockOf(player)).toBe('0:02/0:05'), PLAYS)
+
+      await shown.set({ position: 99 })
+      await vi.waitFor(() => expect(clockOf(player)).toBe('0:05/0:05'), PLAYS)
+      expect(audioOf(player).currentTime).toBeCloseTo(5, 1)
+
+      await shown.set({ position: -4 })
+      await vi.waitFor(() => expect(clockOf(player)).toBe('0:00/0:05'), PLAYS)
+      expect(audioOf(player).currentTime).toBeCloseTo(0, 1)
+      expect(audioOf(player).paused).toBe(true)
+    })
+
+    it('drops a move asked for on the last recording when the recording changes', async () => {
+      const first = silentRecording(5)
+      const shown = await mount({ src: first, label: 'Recorded call', position: 3 })
+      // Before the first file's metadata has loaded, the application passes another recording,
+      // and then the first again, with the same position: no move is asked for on it.
+      await shown.set({ src: silentRecording(4) })
+      await shown.set({ src: first })
+      const player = only()
+
+      // The file's length and a move it takes arrive together, from its metadata.
+      await vi.waitFor(() => expect(clockOf(player)).toBe('0:00/0:05'), PLAYS)
+      expect(audioOf(player).currentTime).toBe(0)
+    })
+
+    it('passes over a position the application sets while the scrubber is dragged', async () => {
+      const shown = await mount({ src: silentRecording(5), duration: 5, label: 'Recorded call' })
+      const player = only()
+      await vi.waitFor(() => expect(audioOf(player).readyState).toBeGreaterThanOrEqual(1), PLAYS)
+
+      pressTrack(player, 0.8)
+      await vi.waitFor(() => expect(clockOf(player)).not.toBe('0:00/0:05'), PLAYS)
+      const dragged = clockOf(player)
+      // The clock follows the thumb, and the recording moves when the drag ends.
+      expect(audioOf(player).currentTime).toBe(0)
+
+      // An application that passes back what the player reports, a step behind the thumb.
+      await shown.set({ position: 1 })
+      expect(audioOf(player).currentTime).toBe(0)
+      expect(clockOf(player)).toBe(dragged)
+    })
+
+    it('plays on when the application passes back the second it shows', async () => {
+      const moved = vi.fn<(seconds: number) => void>()
+      let shown: MountedAudioPlayer | null = null
+      shown = await mount({
+        src: silentRecording(2),
+        duration: 2,
+        label: 'Recorded call',
+        position: 0,
+        // The application holds the second it is told and passes it back on its next update.
+        onPositionChange: (seconds) => {
+          moved(seconds)
+          queueMicrotask(() => void shown?.set({ position: seconds }))
+        },
+      })
+      const player = only()
+
+      await press(player)
+      await vi.waitFor(() => expect(player.getAttribute('data-state')).toBe('ended'), PLAYS)
+      // A second passed back is the one the clock shows, so nothing sent the recording back.
+      expect(moved.mock.calls).toEqual([[1], [2]])
     })
 
     it('says when the file cannot be loaded, and keeps the Button to ask for it again', async () => {

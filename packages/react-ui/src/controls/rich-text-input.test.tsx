@@ -496,15 +496,15 @@ describe('the link form', () => {
     await userEvent.keyboard(mod('k'))
     const address = await screen.findByRole('textbox', { name: 'Address' })
     await vi.waitFor(() => expect(document.activeElement).toBe(address))
-    await userEvent.keyboard('javascript:alert(1){Enter}')
+    await userEvent.fill(address, 'javascript:alert(1)')
+    await userEvent.keyboard('{Enter}')
     await vi.waitFor(() =>
       expect(
         screen.getByText('Enter a web address, an email address or a phone number.'),
       ).toBeTruthy(),
     )
     expect(onChange).not.toHaveBeenCalled()
-    await userEvent.clear(address)
-    await userEvent.type(address, 'example.com/guide')
+    await userEvent.fill(address, 'example.com/guide')
     await userEvent.click(screen.getByRole('button', { name: 'Apply' }))
     await vi.waitFor(() =>
       expect(onChange.mock.lastCall?.[0]).toEqual(
@@ -1516,7 +1516,8 @@ describe('the selection bar, at the edges', () => {
     await userEvent.keyboard(mod('k'))
     const address = await screen.findByRole('textbox', { name: 'Address' })
     await vi.waitFor(() => expect(document.activeElement).toBe(address))
-    await userEvent.keyboard('example.com{Enter}')
+    await userEvent.fill(address, 'example.com')
+    await userEvent.keyboard('{Enter}')
     await said('Link added')
     await vi.waitFor(() => expect(document.activeElement).toBe(surface()))
     await screen.findByRole('toolbar', { name: 'Selection' })

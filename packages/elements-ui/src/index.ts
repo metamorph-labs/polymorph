@@ -111,6 +111,8 @@ export { PolyBarChart } from './charts/BarChart'
 export type { PolyBarChartElement } from './charts/BarChart'
 export { PolyBespoke } from './exceptions/Bespoke'
 export type { PolyBespokeElement } from './exceptions/Bespoke'
+export { PolyBoard } from './controls/Board'
+export type { PolyBoardElement } from './controls/Board'
 export { PolyBreadcrumbs } from './structure/Breadcrumbs'
 export type { PolyBreadcrumbsElement } from './structure/Breadcrumbs'
 export { PolyButton } from './controls/Button'
@@ -470,6 +472,12 @@ export type {
   BannerTone,
   BarChartProps,
   BespokeProps,
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
   BreadcrumbItem,
   BreadcrumbsProps,
   ButtonAppearance,
@@ -584,6 +592,7 @@ export type {
   GridAlign,
   GridColumns,
   GridElement,
+  GridMinColumns,
   GridProps,
   HeaderProps,
   HeadingLevel,
@@ -615,6 +624,7 @@ export type {
   LinkButtonGrid,
   LinkProps,
   LinkVariant,
+  ListItemAction,
   ListItemProps,
   ListPageBody,
   ListPageProps,

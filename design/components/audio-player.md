@@ -41,13 +41,13 @@ playlist: the application lays out several players, and the players keep to one 
 | `messages` | `AudioPlayerMessages` | English | the localization seam: every word the member writes itself |
 | `onPlay` | `() => void` | — | the recording started playing. A conversation marks a voice message heard with it, as a messaging app's receipt does |
 | `onEnded` | `() => void` | — | the recording played to its end. An app that counts a message as heard only when it was heard through uses this one |
-| `onPositionChange` | `(seconds: number) => void` | — | the position the player shows changed, in whole seconds: as the recording plays, as the reader moves the scrubber, and at the end, where it is the length ([Behaviour](#behaviour)). It is not called for the position the player is first drawn at. An app that follows a transcript along the recording, or keeps how far a call was heard, reads it |
+| `onPositionChange` | `(seconds: number) => void` | — | the position the player shows changed, in whole seconds: as the recording plays, as the reader moves the scrubber, when `position` moves it, and at the end, where it is the length ([Behaviour](#behaviour)). It is not called for the position the player is first drawn at. An app that follows a transcript along the recording, or keeps how far a call was heard, reads it |
+| `position` | `number` | — | seconds: moves the recording there when it changes to a second other than the one the player shows. A press on a transcript's line or a chapter moves the player to its start. Held within the recording, applied once the file's length is known, and it neither starts nor pauses the recording; a change while the reader drags the scrubber moves nothing ([Moving the player from the application](#moving-the-player-from-the-application)) |
 
 There is no `onPause`, because a pause changes nothing the application holds: the position
-stops changing, so `onPositionChange` is not called. There is no `position` prop and no way to
-move a player from code. There is no `playing` prop and no way to start a player from code: a
-recording plays when the reader presses its Button, and a browser may refuse to play without a
-press in any case.
+stops changing, so `onPositionChange` is not called. There is no `playing` prop and no way to
+start a player from code: a recording plays when the reader presses its Button, and a browser
+may refuse to play without a press in any case.
 
 ```ts
 interface AudioPlayerMessages {
@@ -69,6 +69,45 @@ whether its file has loaded or not, is the rest state and carries none. `failed`
 a failed player is neither playing nor ended. The time carries
 `data-audio-player-part="time"` and the failure words `data-audio-player-part="failure"`, so a
 test finds them in every renderer.
+
+### Moving the player from the application
+
+`position` and `onPositionChange` are a pair, as `index` and `onIndexChange` are on Carousel, with
+one difference: a recording moves on its own while it plays, so the player does not wait for the
+application to pass each second back.
+
+- **A change moves it.** When `position` changes to a second other than the one the player
+  shows, the recording moves there, as a seek with the scrubber does: the clock and the scrubber
+  show the new second, and a player that played to its end leaves the ended state. The value may
+  hold a fraction (a transcript's line at 92.4 seconds), and the recording moves to it exactly;
+  the clock shows its whole second.
+- **A drag is the reader's.** A change while the reader drags the scrubber moves nothing, and a
+  drag drops a move asked for that the file has not yet taken, so the recording goes where the
+  reader lets go. An application that passes back each second the drag reports can pass one late,
+  after the thumb has moved on: React draws the application's state after the thumb's. A late
+  second taken as a move would send the recording back under the reader's hand.
+- **The second it shows is no change.** An application that follows the recording passes each
+  `onPositionChange` back as `position`, and that second is the one the player shows, so the
+  recording plays on and is not sent back to the start of its second. Between changes the
+  recording plays on whatever `position` holds, so an application that only sets a position, a
+  place to resume a call from, need not pass back each second.
+- **The same number twice is one change.** A framework passes the same value again as no change
+  at all. An application that moves the player from a list of lines or chapters therefore holds
+  the position it is told, passing each `onPositionChange` back, so a second press on the same
+  line, after the recording has moved on, is a change.
+- **Held within the recording.** A value below zero moves to the start, and one past the end to
+  the end, where the player shows the length. A value that is not a finite number asks for
+  nothing.
+- **Before the file is known.** A move asked for before the file's metadata has loaded, the
+  first value at mount included, waits for it and is applied once the element has its metadata
+  and the player knows a length (the file's, else `duration`). A player whose length stays
+  unknown holds the move, because there is no end to hold it within. A new `src` drops a move
+  asked for on the last one, and starts at zero unless `position` changes with it.
+- **Reported as any move.** The move changes the position the clock shows, so
+  `onPositionChange` reports it, as it reports a seek with the scrubber. An application that
+  passes the report back passes the second it asked for, which is no change.
+- **It neither starts nor pauses.** A paused player stays paused at the new second, and a playing
+  one plays on from it. A recording still plays only from a press on its Button.
 
 ## Behaviour
 
@@ -109,10 +148,22 @@ test finds them in every renderer.
   it is in Image. With an empty `src` there is nothing to ask for, so the Button is disabled and
   the words are there from the first render.
 - **A new `src`** starts from nothing: not playing, at zero, with the new file's length to come.
+- **A new `position`** moves the recording as a seek with the scrubber does
+  ([Moving the player from the application](#moving-the-player-from-the-application)).
 - **Leaving the page.** A player that unmounts while it plays stops, because a media element
   removed from the document pauses.
 
 ## On iOS and Android
+
+`position` is the same number of seconds with the same rules on both platforms: a change to a
+second other than the one the player shows moves the recording, the second it shows is no change,
+the value is held within the recording, a move asked for before the length is known waits for
+it, and the move is reported through `onPositionChange` as a seek with the scrubber is. SwiftUI
+seeks the `AVPlayer` (`seek(to:toleranceBefore: .zero, toleranceAfter: .zero)`), and Compose
+seeks the app's engine (`LocalPMAudioEngine`), as each platform's scrubber already does. Neither
+starts or pauses playback. One rule differs: a change while the reader drags the scrubber lets
+the drag go on both, where the web passes it over
+([Moving the player from the application](#moving-the-player-from-the-application)).
 
 SwiftUI plays the recording with AVFoundation's `AVPlayer`, made when the player appears, so the
 length is known before a press. The failure's words are the Button's hint, where the web
@@ -149,12 +200,14 @@ member's recipe lays out the row and draws the time and the failure.
 | the file's own length | the same recording, no `duration` | no `data-state` · the scrubber enabled once the file gives its length |
 | localized | `locale="de-DE"` and German `messages` | the spoken position in German |
 | two players | two players in a Stack | — |
+| moved by the application | the 18-second recording with `duration={18}` and `position={12}` — a transcript's line at 0:12 | no `data-state` · the clock and the scrubber at 0:12 once the file's metadata has loaded |
 | failed | `src=""` | `data-state="failed"` · the Button disabled · the failure words |
 
 `requiredSelectors`: none. Playing and ended follow a press and the file's own events, which no
 prop reaches, and the recipe draws neither: the Button's glyph and name and the scrubber's thumb
 show them. The Button and the Slider style their own hover, focus and press. The member's tests
-hold playing, pausing, the end, one at a time, the seek and a failure with real recordings.
+hold playing, pausing, the end, one at a time, the seek, a move the application asks for and a
+failure with real recordings.
 
 ## Motion
 
@@ -204,7 +257,9 @@ An agent reads whether the recording is playing, whether it failed to load, the 
 the recording's length, both in whole seconds as the clock shows them (the length is 0 while
 neither the file nor `duration` gives one). It does not play, pause or move through the
 recording: a recording plays when a person presses its Button, as the API says, and a browser
-may refuse a start that no press asked for. The Button and the scrubber are the player's own
+may refuse a start that no press asked for. `position` is the application's, not an agent's: an
+agent reads the position the player shows, which a move the application asks for changes as a
+seek with the scrubber does. The Button and the scrubber are the player's own
 parts, so the player withholds them, and an agent sees one AudioPlayer, named by its `label`,
 where a person sees one player.
 

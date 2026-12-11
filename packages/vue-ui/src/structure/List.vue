@@ -8,8 +8,26 @@
  */
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 
-import { agentMember, chooseListItem, currentListItem, listItems } from '@polymorph/vue'
+import {
+  agentMember,
+  chooseListItem,
+  currentListItem,
+  listActionMenus,
+  listActions,
+  listItems,
+  runListAction,
+  type IconRole,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/list.module.css'
+
+export interface ListItemAction {
+  id: string
+  label: string
+  icon?: IconRole
+  tone?: 'neutral' | 'danger'
+  disabled?: boolean
+  onSelect: () => void
+}
 
 export interface ListProps {
   /**
@@ -31,11 +49,18 @@ const effect1 = () => {
     element: () => list.value,
     state: () => ({
       items: listItems(list.value, styles.primary),
+      actions: listActions(list.value),
       current: currentListItem(list.value, styles.primary),
     }),
     actions: {
-      choose: { argument: 'id', run: (value) => chooseListItem(list.value, styles.primary, value) },
+      choose: {
+        argument: 'id',
+        among: 'items',
+        run: (value) => chooseListItem(list.value, styles.primary, value),
+      },
+      run: { argument: 'id', among: 'actions', run: (value) => runListAction(list.value, value) },
     },
+    withholds: () => listActionMenus(list.value),
   })
   release1 = () => {
     ran()

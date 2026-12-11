@@ -1,12 +1,14 @@
 import {
   cond,
   describeMember,
+  each,
   el,
   flag,
   fx,
   identity,
   js,
   lit,
+  member,
   run,
   slot,
   text,
@@ -29,6 +31,60 @@ const LONG_TITLE =
 const avatar = (name: string): FixtureChild => fx('Avatar', { name })
 
 /**
+ * Reports a call of an action's `onSelect` on `document`, for the conformance runner's agent
+ * law, as the React fixture's actions do: an action is an entry of an item the caller composes,
+ * not a prop of the List the runner mounts, so the runner cannot pass it a spy.
+ */
+const reports = js(
+  `() => document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }))`,
+)
+
+/** A row's actions: a pin at its start, and an archive and a delete at its end. */
+const LEADING = [{ id: 'pin', label: 'Pin', icon: 'pinned', onSelect: reports }]
+const TRAILING = [
+  { id: 'archive', label: 'Archive', icon: 'archive', onSelect: reports },
+  { id: 'delete', label: 'Delete', icon: 'delete', tone: 'danger', onSelect: reports },
+]
+
+/** One edge's tray: the buttons a swipe shows there, hidden from the accessibility tree. */
+const tray = (edge: 'leading' | 'trailing', of: string) =>
+  cond(`${of}.length > 0`, [
+    el(
+      'span',
+      {
+        part: 'tray',
+        class: ['tray'],
+        // Hidden from assistive technology and never a tab stop: the row's menu offers every
+        // action by name.
+        attrs: { 'data-swipe-tray': lit(edge), 'aria-hidden': lit('true') },
+      },
+      [
+        each(of, 'action', 'action.id', [
+          el(
+            'button',
+            {
+              part: 'action',
+              class: ['action'],
+              attrs: {
+                type: lit('button'),
+                tabindex: lit('-1'),
+                'data-tone': "action.tone ?? 'neutral'",
+              },
+              on: { click: run('action.onSelect()') },
+            },
+            [
+              cond('action.icon !== undefined', [
+                member('Icon', { name: 'action.icon', size: lit('md') }),
+              ]),
+              el('span', {}, [text('action.label')]),
+            ],
+          ),
+        ]),
+      ],
+    ),
+  ])
+
+/**
  * List (`design/components/list.md`): a column of items of one kind, each
  * read, followed or picked, with `List.Item` as its part.
  *
@@ -40,24 +96,42 @@ const avatar = (name: string): FixtureChild => fx('Avatar', { name })
  * without one the application's navigation does, as for Link (`link.md`
  * §Routing). An item without one whose caller
  * listens for `select` is a button.
+ *
+ * An item with actions draws its menu of them in its end box, and a tray of
+ * buttons at each edge that has an enabled one. The engine's
+ * `attachSwipeActions` takes the touch swipe that shows a tray and records the
+ * row's actions, which the list's `agent` block reads.
  */
 export default describeMember({
   member: 'List',
   dir: 'structure',
   recipe: 'structure/list',
+  types: {
+    ListItemAction:
+      "{ id: string; label: string; icon?: IconRole; tone?: 'neutral' | 'danger'; disabled?: boolean; onSelect: () => void }",
+  },
   // The spec's `agent` fence. The items are the caller's children, so the list reads them from
   // its own `<ul>` in the document, by the class of the link or button that takes an item's
   // press, and `choose` presses that element, so `select`, `navigate` or the browser takes it as
-  // a person's press.
+  // a person's press. Each item's actions are the ones it handed the engine's swipe, and `run`
+  // calls one's own `onSelect`. The menu each row draws for its actions offers the same
+  // actions, so the list withholds it.
   agent: {
     on: 'list',
     state: {
       items: 'listItems(list, styles.primary)',
+      actions: 'listActions(list)',
       current: 'currentListItem(list, styles.primary)',
     },
     actions: {
-      choose: { argument: 'id', run: 'chooseListItem(list, styles.primary, value)' },
+      choose: {
+        argument: 'id',
+        among: 'items',
+        run: 'chooseListItem(list, styles.primary, value)',
+      },
+      run: { argument: 'id', among: 'actions', run: 'runListAction(list, value)' },
     },
+    withholds: 'listActionMenus(list)',
   },
   template: el(
     'ul',
@@ -75,20 +149,39 @@ export default describeMember({
       public: true,
       purpose:
         'one item: a title, with a leading mark, a description, a meta and a trailing control',
-      defaults: { current: 'false' },
+      defaults: {
+        current: 'false',
+        actionsLabel: '(title: string) => `More actions for ${title}`',
+      },
       derived: {
         navigatesHere: NAVIGATES_HERE,
         route: `(event: MouseEvent): void => { if (href === undefined || !navigatesHere(event)) return; ${routeTo('href')} }`,
+        // Every action, leading first, as the row's menu lists them.
+        actions: '[...(leadingActions ?? []), ...(trailingActions ?? [])]',
+        hasActions: '(leadingActions ?? []).length + (trailingActions ?? []).length > 0',
+        leadingTray: 'swipeTrayActions(leadingActions)',
+        trailingTray: 'swipeTrayActions(trailingActions)',
       },
+      // The engine's swipe, on a row with actions. It reads the row's actions when it needs
+      // them, so a row that draws new ones is read as it is.
+      effects: [
+        {
+          watch: 'hasActions',
+          run: 'attachSwipeActions(hasActions ? row : null, { title: () => title, leading: () => leadingActions, trailing: () => trailingActions })',
+          release: 'ran()',
+        },
+      ],
       template: el(
         'li',
         {
+          ref: 'row',
           class: ['item'],
           attrs: {
             // The same attribute name Table.Row and Card use.
             'data-interactive': flag('href !== undefined || listening.select'),
             // Only on an item with the link or the button that carries `aria-current`.
             'data-current': flag('current && (href !== undefined || listening.select)'),
+            'data-actions': flag('hasActions'),
           },
         },
         [
@@ -127,14 +220,44 @@ export default describeMember({
               el('span', { class: ['description'] }, [text('description')]),
             ]),
           ]),
-          // One box for the meta and the trailing part, so they wrap to the next line together.
-          cond('meta !== undefined || slots.trailing', [
+          // One box for the meta, the trailing part and the menu of actions, so they wrap to the
+          // next line together.
+          cond('meta !== undefined || slots.trailing || hasActions', [
             el('span', { class: ['end'] }, [
               cond('meta !== undefined', [el('span', { class: ['meta'] }, [text('meta')])]),
               // After the title in the document, so it is drawn above the title's stretched target.
               cond('slots.trailing', [el('span', { class: ['trailing'] }, [slot('trailing')])]),
+              cond('hasActions', [
+                el(
+                  'span',
+                  { part: 'more', class: ['more'], attrs: { 'data-list-part': lit('more') } },
+                  [
+                    member(
+                      'Menu',
+                      { align: lit('end'), items: 'actions' },
+                      {
+                        slots: {
+                          trigger: [
+                            member('Button', {
+                              variant: lit('ghost'),
+                              tone: lit('neutral'),
+                              size: lit('sm'),
+                              iconOnly: 'true',
+                              icon: lit('overflow'),
+                              label: 'actionsLabel(title)',
+                            }),
+                          ],
+                        },
+                      },
+                    ),
+                  ],
+                ),
+              ]),
             ]),
           ]),
+          // After the content, so an open tray is drawn above the title's stretched target.
+          tray('leading', 'leadingTray'),
+          tray('trailing', 'trailingTray'),
         ],
       ),
     },
@@ -231,6 +354,57 @@ export default describeMember({
             title: LONG_TITLE,
             description: `${LONG_TITLE}.zip, requested by an administrator and kept for thirty days`,
             meta: '4.2 GB',
+          }),
+        ],
+      },
+    },
+    {
+      name: 'actions — every row’s are in its menu, and a swipe shows an edge’s on a touch screen',
+      props: { label: 'Members' },
+      slots: {
+        default: PEOPLE.map((person, index) =>
+          fx(
+            'ListItem',
+            {
+              title: person.name,
+              description: person.role,
+              meta: person.seen,
+              href: person.href,
+              leadingActions: LEADING,
+              trailingActions:
+                index === 2
+                  ? [
+                      {
+                        id: 'resend',
+                        label: 'Resend invitation',
+                        disabled: true,
+                        onSelect: reports,
+                      },
+                      ...TRAILING,
+                    ]
+                  : TRAILING,
+            },
+            { leading: [avatar(person.name)] },
+          ),
+        ),
+      },
+    },
+    {
+      name: 'items that are read, with actions — the menu is the row’s one control',
+      props: { label: 'Notifications' },
+      slots: {
+        default: [
+          fx('ListItem', {
+            title: 'Deploy finished',
+            description: 'production · 4 services',
+            meta: '2m',
+            trailingActions: TRAILING,
+          }),
+          fx('ListItem', {
+            title: 'Invoice paid',
+            description: 'Northwind Traders · €1,240.00',
+            meta: '1h',
+            trailingActions: TRAILING,
           }),
         ],
       },

@@ -98,11 +98,11 @@ describe('Filter settings', () => {
     openFilters()
     await userEvent.click(screen.getByRole('button', { name: 'New filter' }))
     const drawer = await screen.findByRole('dialog', { name: 'New filter' })
-    await userEvent.type(within(drawer).getByRole('textbox', { name: 'Name' }), 'Receipts')
+    await userEvent.fill(within(drawer).getByRole('textbox', { name: 'Name' }), 'Receipts')
     await userEvent.click(within(drawer).getByRole('combobox', { name: 'Look in' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Subject' }))
     // A Select's list hides the rest of the page from roles until it has closed.
-    await userEvent.type(
+    await userEvent.fill(
       await within(drawer).findByRole('textbox', { name: 'Contains' }),
       'receipt',
     )
@@ -121,7 +121,7 @@ describe('Filter settings', () => {
     await userEvent.click(screen.getByRole('button', { name: 'New filter' }))
     const drawer = await screen.findByRole('dialog', { name: 'New filter' })
     await userEvent.click(within(drawer).getByRole('button', { name: 'Create filter' }))
-    expect(within(drawer).getByText('Give the filter a name.')).toBeTruthy()
+    expect(await within(drawer).findByText('Give the filter a name.')).toBeTruthy()
     expect(within(drawer).getByText('Say what the message should contain.')).toBeTruthy()
     expect(within(drawer).getByText('Choose the label to apply.')).toBeTruthy()
     await vi.waitFor(() =>
@@ -147,8 +147,7 @@ describe('Filter settings', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Edit Payroll' }))
     const drawer = await screen.findByRole('dialog', { name: 'Edit Payroll' })
     const contains = within(drawer).getByRole('textbox', { name: 'Contains' })
-    await userEvent.clear(contains)
-    await userEvent.type(contains, 'salary')
+    await userEvent.fill(contains, 'salary')
     await userEvent.click(within(drawer).getByRole('button', { name: 'Save filter' }))
     expect(await screen.findByText('Filter Payroll saved')).toBeTruthy()
     // The page behind the drawer is hidden from roles until the drawer has closed.
@@ -210,8 +209,7 @@ describe('Filter settings', () => {
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }))
     const dialog = await screen.findByRole('dialog', { name: 'Rename Finance' })
     const field = within(dialog).getByRole('textbox', { name: 'Name' })
-    await userEvent.clear(field)
-    await userEvent.type(field, 'Money')
+    await userEvent.fill(field, 'Money')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save name' }))
     await screen.findByText('Renamed to Money')
     navigate(paths.settings('filters'))

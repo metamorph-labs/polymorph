@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { FRAMEWORKS, shippedParts, type Framework } from '@polymorph/registry/frameworks'
 import { PLATFORMS, type Platform } from '@polymorph/registry/platforms'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -25,7 +25,7 @@ import { validateSpec } from './src/validate'
  */
 
 const ROOT = resolve(import.meta.dirname, '../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 /** A screen whose root is the one component, validated where it is to be drawn. */
 const faultsOf = (component: string, platform: Platform, framework: Framework): string[] =>

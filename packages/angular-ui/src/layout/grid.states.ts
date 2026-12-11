@@ -76,8 +76,29 @@ import { Grid, type GridProps } from './Grid'
 <pm-badge>cell 12</pm-badge></pm-grid>}
 @case (5) {<pm-grid
 [columns]="e11()"
-[gap]="e12()"
-[patch]="e13()"
+[minColumns]="e12()"
+[gap]="e13()"
+[pmOverrides]="overrides()"
+><pm-badge>cell 1</pm-badge>
+<pm-badge>cell 2</pm-badge>
+<pm-badge>cell 3</pm-badge>
+<pm-badge>cell 4</pm-badge>
+<pm-badge>cell 5</pm-badge></pm-grid>}
+@case (6) {<pm-grid
+[columns]="e14()"
+[minColumns]="e15()"
+[gap]="e16()"
+[pmOverrides]="overrides()"
+><pm-badge>cell 1</pm-badge>
+<pm-badge>cell 2</pm-badge>
+<pm-badge>cell 3</pm-badge>
+<pm-badge>cell 4</pm-badge>
+<pm-badge>cell 5</pm-badge>
+<pm-badge>cell 6</pm-badge></pm-grid>}
+@case (7) {<pm-grid
+[columns]="e17()"
+[gap]="e18()"
+[patch]="e19()"
 [pmOverrides]="overrides()"
 ><pm-badge>cell 1</pm-badge>
 <pm-badge>cell 2</pm-badge>
@@ -132,14 +153,38 @@ export class GridStates {
   }
 
   protected e11(): GridProps['columns'] {
+    return 4
+  }
+
+  protected e12(): GridProps['minColumns'] {
+    return 2
+  }
+
+  protected e13(): GridProps['gap'] {
     return 3
   }
 
-  protected e12(): GridProps['gap'] {
+  protected e14(): GridProps['columns'] {
+    return 6
+  }
+
+  protected e15(): GridProps['minColumns'] {
+    return 3
+  }
+
+  protected e16(): GridProps['gap'] {
+    return 2
+  }
+
+  protected e17(): GridProps['columns'] {
+    return 3
+  }
+
+  protected e18(): GridProps['gap'] {
     return 5
   }
 
-  protected e13(): GridProps['patch'] {
+  protected e19(): GridProps['patch'] {
     return { gap: 2 }
   }
 }
@@ -153,6 +198,14 @@ export const states: ComponentStates = {
     { name: '4 columns', expect: { 'data-columns': '4' } },
     { name: 'gapped — both axes', expect: { 'data-gap': '5' } },
     { name: 'twelve columns', expect: { 'data-columns': '12' } },
+    {
+      name: 'a floor of two — five thumbnails stay two across in a phone’s width',
+      expect: { 'data-columns': '4', 'data-min-columns': '2' },
+    },
+    {
+      name: 'a floor of three — three across in a phone’s width',
+      expect: { 'data-columns': '6', 'data-min-columns': '3' },
+    },
     { name: 'patched — rung 3', expect: { 'data-gap': '2' } },
   ],
 }

@@ -112,10 +112,13 @@ public struct PMImage: PMImageRendering {
     let box = Group {
       if let ratio {
         // The clear box holds the size; what the state draws fills it, and a
-        // picture that covers is cut at its edges.
+        // picture that covers is cut at its edges. The box is also the shape
+        // accessibility frames: without it, the frame is the uncut picture's,
+        // which reaches past the box and can reach past the screen.
         PMImageBox(ratio: ratio, width: natural?.width) { Color.clear }
           .overlay { filling(outcome, picture) }
           .clipped()
+          .contentShape(.accessibility, Rectangle())
       } else {
         unsized(outcome, picture)
       }

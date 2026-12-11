@@ -113,6 +113,16 @@ const LONG: PricingPlan[] = [
   },
 ]
 
+/** The customer is on Free, and the product recommends Team. */
+const ON_FREE: PricingPlan[] = PLANS.map((plan) =>
+  plan.id === 'free' ? { ...plan, current: true } : plan,
+)
+
+/** The customer is on Team, the plan the product recommends. */
+const ON_TEAM: PricingPlan[] = PLANS.map((plan) =>
+  plan.id === 'team' ? { ...plan, current: true } : plan,
+)
+
 export const states: ComponentStates = {
   component: 'PricingTable',
 
@@ -153,12 +163,23 @@ export const states: ComponentStates = {
       expect: { 'data-columns': '3' },
     },
     {
+      name: 'the current plan, beside the featured one',
+      render: () => <PricingTable plans={ON_FREE} label="Plans" />,
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'the current plan is the featured one',
+      render: () => <PricingTable plans={ON_TEAM} label="Plans" />,
+      expect: { 'data-columns': '3' },
+    },
+    {
       name: 'empty — the page leaves the section out',
       render: () => <PricingTable plans={[]} label="Plans" />,
       rendersNothing: true,
     },
   ],
 
-  // Every state is a prop's: the featured plan and a line it lacks are attributes a plan sets.
+  // Every state is a prop's: the featured plan, the current plan and a line a plan lacks are
+  // attributes a plan sets.
   requiredSelectors: [],
 }

@@ -44,15 +44,22 @@ pnpm typecheck               # all packages and apps
 pnpm lint                    # eslint (incl. red rules) + stylelint + prettier
 pnpm test                    # vitest: logic (node) + the browser projects (real chromium)
 pnpm exec vitest run <path>  # a subset — a file, a directory, or --project <name>
-pnpm test:coverage           # coverage thresholds; they only ever go up
-pnpm gate                    # the web gate: typecheck, lint, inventory, test, coverage, builds, the site, size, the static-page check, the Next.js gate
+pnpm test:logic              # the logic project in two halves: test:coverage, then test:unmeasured
+pnpm test:coverage           # the logic project's measured half, held to coverage thresholds; they only ever go up
+pnpm test:unmeasured         # the logic files whose work runs in child processes, without coverage (scripts/logic-halves/unmeasured.ts)
+pnpm gate                    # the web gate: typecheck, lint, inventory, the browser projects, the logic project in two halves, builds, the site, size, the static-page check, the Next.js gate, the Astro check
 pnpm gate:ios                # the iOS gate: contracts, examples, native laws, swift build/test, the package by URL, audit, the starter and the app init writes from it (Xcode)
 pnpm gate:android            # the Android gate: contracts, examples, Kotlin laws, Gradle build and harness, the starter and the app init writes from it (JDK)
 pnpm gate:engines            # the Firefox and WebKit gate: the browser projects and the static-page check again, on both engines
 pnpm gate:next               # the Next.js gate by itself: an App Router app built from the published builds (--no-build, or a stage)
+pnpm gate:astro              # the Astro check by itself: a site with the React integration built from the published builds; installs Astro from npm (--no-build)
 pnpm gate:no-build           # the static-page check: the elements' no-build files on a plain page, three engines (--no-build, or an engine)
+pnpm gate:affected           # the steps of the gate a change reaches, each with why; no coverage (--plan; --engines, --native for the gates it owes; --base <ref>; --time-logic <report.json>)
+node scripts/gate-turn.mjs <who> <dir> <log> <command…>   # run a gate when its turn comes: two web or engines gates at once, one per worktree, iOS and Android one each beside them
+pnpm flaky <log>             # rerun a gate log's failed tests alone; record those that fail only under load (--report)
 pnpm inventory               # declared exceptions; non-zero on an undeclared one
 pnpm registry                # regenerate registry/ and the system card
+pnpm sync                    # run every generator below in order, then say what is still yours to write (--list; --from <script>)
 pnpm shells                  # regenerate the Vue, Svelte, Solid and Angular members and the elements from their descriptions
 pnpm agents                  # regenerate the plugin for coding agents, its marketplaces and server.json (--check; --icons)
 pnpm native:contracts        # regenerate the Swift and Kotlin contracts (--check: fail if stale)
@@ -71,16 +78,29 @@ pnpm dev / pnpm dev:docs     # the workbench / the docs site
 pnpm site                    # the docs site as static HTML for a static host; fails on a page error or a dead link (--no-build)
 ```
 
-A change is done when the gate for what it touches passes. `pnpm gate` is the web gate:
-typecheck, lint, inventory, the suite, coverage, the apps' builds, the docs site written as
+A change is done when the gate for what it touches passes. Day to day that check is
+`pnpm gate:affected`: it runs the steps of `pnpm gate` the change can reach from its merge base
+with `main`, and names each step it leaves out and why. It runs the `logic` project without the
+slow laws whose reads nothing in the change touches (`scripts/affected/heavy-logic.ts`), and a
+browser project the change reaches through its tests' imports as `vitest related`, with the tests
+that read modules outside the import graph (`scripts/affected/always-in-project.ts`). It does not
+measure coverage, and a path its tables cannot place runs the step whole. Before a merge, a change
+whose plan is the full gate runs `pnpm gate`, and one whose plan owes the engines, iOS or Android
+gate runs it (`--engines`, `--native`). Before a release the four full gates run: `pnpm gate`,
+`pnpm gate:engines`, `pnpm gate:ios` and `pnpm gate:android`. `pnpm gate` is the web gate:
+typecheck, lint, inventory, the browser projects, the `logic` project once in two halves (the files
+that run a measured package's code in process with coverage, and the rest without), the apps' builds, the docs site written as
 static pages, which fails on a page error or a dead link, the layout scan of the workbench's pages, the packages' builds, the size budgets, the static-page check, which loads the
-elements' no-build files into a page served as plain files on Chromium, and the Next.js gate,
-which builds an App Router application from the published React builds. A change to `platforms/ios` or to what
+elements' no-build files into a page served as plain files on Chromium, the Next.js gate,
+which builds an App Router application from the published React builds, and the Astro check,
+which builds an Astro site with the React integration from the same builds and installs Astro
+from the npm registry. A change to `platforms/ios` or to what
 the iOS contracts are generated from also needs `pnpm gate:ios`, and one to `platforms/android`
 or the Kotlin contracts `pnpm gate:android`. A change to a member, a recipe, a foundation or a
 browser test also needs `pnpm gate:engines`, which repeats the browser projects, and the
-static-page check, on Firefox and WebKit. There is no hosted CI that checks a change, so these are the check; the one workflow
-uploads a tagged release to npmjs.com. Browser tests need
+static-page check, on Firefox and WebKit. The hosted workflow that runs these gates
+(`.github/workflows/ci.yml`) is switched off, so they run on a machine; the other workflow uploads
+a tagged release to npmjs.com. Browser tests need
 `pnpm exec playwright install chromium` once, and the engines gate
 `pnpm exec playwright install firefox webkit`.
 
@@ -158,7 +178,11 @@ uploads a tagged release to npmjs.com. Browser tests need
   an agent bridge installed ([docs/agents.md](docs/agents.md)).
 - **The ladder is parsed** from [docs/rules.md](docs/rules.md) by
   `packages/registry/src/rulings.ts`. Keep that section's shape.
-- **Generated files are never hand-edited.** Each says what writes it in its header:
+- **Generated files are never hand-edited.** Each says what writes it in its header. `pnpm sync`
+  runs every generator here in the order one's output is another's input, so a change that
+  reaches several needs one command; it ends by naming what no generator writes: a changeset, a
+  decision a `DECIDE` placeholder asks for, a native rendering, a ceiling. It checks nothing, and
+  the freshness laws still fail on a file that differs from what its generator writes.
   - `registry/`, `apps/*/src/fonts.gen.ts` and `packages/screen/src/vocabulary.gen.ts`:
     `pnpm registry`, after adding a member or changing which tokens a member reads.
   - The Vue, Svelte, Solid and Angular members, their states fixtures, indexes and galleries,
@@ -197,10 +221,15 @@ uploads a tagged release to npmjs.com. Browser tests need
   `prepaint.js`), which `polymorph init --framework elements` copies and `pnpm gate:no-build`
   loads; it compiles the Solid members with their recipes through the reach-through transform,
   for a bundler as for the page.
-- **Size budgets are ceilings, not targets.** `pnpm size` measures the published builds in
-  fixture apps (`scripts/size/`), and a page with no build from `dist/cdn/`, file by file. Over budget means something heavy reached a consumer's bundle:
-  find it with `pnpm size --why` before raising a ceiling, and raise one only with its reason in
-  the same commit.
+- **Size budgets are ceilings, with headroom.** `pnpm size` measures the published builds in
+  fixture apps (`scripts/size/`), and a page with no build from `dist/cdn/`, file by file. A
+  ceiling sits 3% above what its fixture measured, and at least half a kilobyte, rounded up to a
+  whole kilobyte (`scripts/size/headroom.mjs`), so an ordinary change passes and a heavy
+  dependency does not. Over budget means something heavy may have reached a consumer's bundle:
+  find it with `pnpm size --why`. When the growth is what the change is for,
+  `pnpm size --rebase --reason "<why>"` writes the ceilings from the measurement and keeps the
+  reason on the fixture. It refuses a rise with no reason, and a rise of more than a tenth unless
+  the fixture is named.
 - **Wiring lists.** A new member must appear in four hand-written lists, in the three platform
   files (`design/platforms/{web,ios,android}.json`), in every framework map
   (`design/frameworks/{vue,svelte,solid,angular,elements}.json`) and, while it has no SwiftUI or Compose

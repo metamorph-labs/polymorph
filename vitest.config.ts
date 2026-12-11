@@ -10,6 +10,7 @@ import { configDefaults, defineConfig } from 'vitest/config'
 
 import { angularPlugins } from './packages/angular-ui/vitest.plugins'
 import { ANGULAR_HOST, reachThroughPlugin } from './packages/elements-ui/reach-through'
+import { logicHalf, logicPatterns } from './scripts/logic-halves/unmeasured'
 
 const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 
@@ -573,7 +574,7 @@ export default defineConfig({
     maxWorkers: '50%',
     /**
      * Coverage is scoped to the `logic` project (`pnpm test:coverage` runs
-     * `--project logic --coverage`) on purpose. The v8 provider collects from a
+     * `--project logic --coverage` on its measured half) on purpose. The v8 provider collects from a
      * browser only over CDP, a chromium-only protocol. The firefox and webkit
      * lanes of the browser matrix can never report, so a threshold over the
      * browser projects would mean different things depending on which engine
@@ -639,35 +640,47 @@ export default defineConfig({
            * per-file state.
            */
           isolate: false,
-          // Relay's own logic is included too. The screens are vocabulary and
-          // are covered by the law tests, but which tickets a filter keeps is
-          // application logic, and it can be wrong like any other.
-          include: [
-            'packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts',
-            // The packaging laws and the scratch-app acceptance test: node tests
-            // about files on disk. Kept out of each package's `src/` so a browser
-            // project does not claim them. The `pnpm new:member` generator test
-            // is here for the same reason: it writes files and edits four lists,
-            // which needs no browser.
-            'packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts',
-            // The member descriptions and the generators that write the shells from them.
-            'packages/shells/src/**/*.test.ts',
-            // `.tsx` for the composer's renderer law. A test of React output is
-            // written in JSX, and asks for jsdom by docblock like every
-            // DOM-touching file in this project.
-            'apps/workbench/src/**/*.test.{ts,tsx}',
-            'apps/docs/src/**/*.test.{ts,tsx}',
-            // Each product app's logic. Its screens' render tests are its own
-            // project's (`appProject`).
-            ...PRODUCT_APPS.map((name) => `apps/${name}/src/**/*.test.ts`),
-            // The agent eval's harness, run against its scripted model.
-            'eval/*.test.ts',
-            // The native contracts and the laws over the SwiftUI members. They
-            // read the registry and Swift sources as text; `swift test` renders.
-            'packages/native/src/**/*.test.ts',
-          ],
-          // The hosted components' tests need a browser, and the `hosted` project runs them.
-          exclude: [...configDefaults.exclude, `apps/workbench/${HOSTED_TESTS}`],
+          /*
+           * `PM_LOGIC_HALF` selects a half (`scripts/logic-halves/unmeasured.ts`): `measured`, every
+           * file but the listed ones, which `pnpm test:coverage` measures, or `unmeasured`, the
+           * listed files, which `pnpm test:unmeasured` runs without coverage. Unset, the project
+           * is whole.
+           */
+          ...logicPatterns(
+            logicHalf(process.env.PM_LOGIC_HALF),
+            // Relay's own logic is included too. The screens are vocabulary and
+            // are covered by the law tests, but which tickets a filter keeps is
+            // application logic, and it can be wrong like any other.
+            [
+              'packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts',
+              // The packaging laws and the scratch-app acceptance test: node tests
+              // about files on disk. Kept out of each package's `src/` so a browser
+              // project does not claim them. The `pnpm new:member` generator test
+              // is here for the same reason: it writes files and edits four lists,
+              // which needs no browser.
+              'packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts',
+              // The member descriptions and the generators that write the shells from them.
+              'packages/shells/src/**/*.test.ts',
+              // `.tsx` for the composer's renderer law. A test of React output is
+              // written in JSX, and asks for jsdom by docblock like every
+              // DOM-touching file in this project.
+              'apps/workbench/src/**/*.test.{ts,tsx}',
+              'apps/docs/src/**/*.test.{ts,tsx}',
+              // Each product app's logic. Its screens' render tests are its own
+              // project's (`appProject`).
+              ...PRODUCT_APPS.map((name) => `apps/${name}/src/**/*.test.ts`),
+              // The agent eval's harness, run against its scripted model.
+              'eval/*.test.ts',
+              // The gate's own tooling: the plan of `pnpm gate:affected`, the load-failure
+              // finder and the hosted workflow.
+              'scripts/**/*.test.ts',
+              // The native contracts and the laws over the SwiftUI members. They
+              // read the registry and Swift sources as text; `swift test` renders.
+              'packages/native/src/**/*.test.ts',
+            ],
+            // The hosted components' tests need a browser, and the `hosted` project runs them.
+            [...configDefaults.exclude, `apps/workbench/${HOSTED_TESTS}`],
+          ),
         },
       },
       coreProject('chromium'),

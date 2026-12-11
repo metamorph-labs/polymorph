@@ -21,26 +21,61 @@ export interface HeroProps {
 defineOptions({ name: 'Hero', inheritAttrs: false })
 
 withDefaults(defineProps<HeroProps>(), { align: 'start' })
-defineSlots<{ actions?: (props: Record<string, never>) => unknown }>()
+defineSlots<{
+  actions?: (props: Record<string, never>) => unknown
+  media?: (props: Record<string, never>) => unknown
+}>()
 </script>
 
 <template>
-  <section :class="styles.hero" :data-align="align" data-member="hero">
-    <!-- title -->
-    <h1 :class="styles.title">
-      {{ title }}
-    </h1>
-    <!-- lede -->
-    <p v-if="lede !== undefined" :class="styles.lede">
-      {{ lede }}
-    </p>
-    <Inline
-      v-if="$slots.actions"
-      :gap="3"
-      :wrap="true"
-      :justify="align === 'center' ? 'center' : 'start'"
-    >
-      <slot name="actions" />
-    </Inline>
+  <section
+    :class="styles.hero"
+    :data-align="align"
+    :data-media="$slots.media ? '' : undefined"
+    data-member="hero"
+  >
+    <template v-if="$slots.media">
+      <!-- text -->
+      <div :class="styles.text">
+        <!-- title -->
+        <h1 :class="styles.title">
+          {{ title }}
+        </h1>
+        <!-- lede -->
+        <p v-if="lede !== undefined" :class="styles.lede">
+          {{ lede }}
+        </p>
+        <Inline
+          v-if="$slots.actions"
+          :gap="3"
+          :wrap="true"
+          :justify="align === 'center' ? 'center' : 'start'"
+        >
+          <slot name="actions" />
+        </Inline>
+      </div>
+      <!-- media -->
+      <div :class="styles.media">
+        <slot name="media" />
+      </div>
+    </template>
+    <template v-else>
+      <!-- title -->
+      <h1 :class="styles.title">
+        {{ title }}
+      </h1>
+      <!-- lede -->
+      <p v-if="lede !== undefined" :class="styles.lede">
+        {{ lede }}
+      </p>
+      <Inline
+        v-if="$slots.actions"
+        :gap="3"
+        :wrap="true"
+        :justify="align === 'center' ? 'center' : 'start'"
+      >
+        <slot name="actions" />
+      </Inline>
+    </template>
   </section>
 </template>

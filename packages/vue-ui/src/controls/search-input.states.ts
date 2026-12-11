@@ -58,6 +58,11 @@ export const states: ComponentStates = {
       expect: { 'data-shortcut': null },
     },
     {
+      name: 'ready to type — it takes focus as it mounts',
+      render: (overrides = {}) =>
+        h(SearchInput, { autoFocus: true, 'aria-label': 'Search everything', ...overrides }),
+    },
+    {
       name: 'in a column that stretches it — the field is as wide as it is given',
       render: (overrides = {}) =>
         h(

@@ -157,6 +157,59 @@ pmListItem
 [description]="'ticket-export-2026-eu-west-1-production-customer-support-archive-part-0001-of-0042.zip, requested by an administrator and kept for thirty days'"
 [meta]="'4.2 GB'"
 ></li></pm-list>}
+@case (6) {<pm-list
+label="Members"
+[pmOverrides]="overrides()"
+><li
+pmListItem
+[title]="'Ada Okafor'"
+[description]="'Owner · signed in 2 minutes ago'"
+[meta]="'2m'"
+[href]="'#ada'"
+[leadingActions]="e10()"
+[trailingActions]="e11()"
+><ng-container ngProjectAs="[slot=leading]"><pm-avatar
+name="Ada Okafor"
+></pm-avatar></ng-container></li>
+<li
+pmListItem
+[title]="'Bao Tran'"
+[description]="'Member · signed in yesterday'"
+[meta]="'1d'"
+[href]="'#bao'"
+[leadingActions]="e12()"
+[trailingActions]="e13()"
+><ng-container ngProjectAs="[slot=leading]"><pm-avatar
+name="Bao Tran"
+></pm-avatar></ng-container></li>
+<li
+pmListItem
+[title]="'Carmen Ruiz'"
+[description]="'Member · invited, not yet signed in'"
+[meta]="'6d'"
+[href]="'#carmen'"
+[leadingActions]="e14()"
+[trailingActions]="e15()"
+><ng-container ngProjectAs="[slot=leading]"><pm-avatar
+name="Carmen Ruiz"
+></pm-avatar></ng-container></li></pm-list>}
+@case (7) {<pm-list
+label="Notifications"
+[pmOverrides]="overrides()"
+><li
+pmListItem
+[title]="'Deploy finished'"
+[description]="'production · 4 services'"
+[meta]="'2m'"
+[trailingActions]="e16()"
+></li>
+<li
+pmListItem
+[title]="'Invoice paid'"
+[description]="'Northwind Traders · €1,240.00'"
+[meta]="'1h'"
+[trailingActions]="e17()"
+></li></pm-list>}
 }`,
 })
 export class ListStates {
@@ -198,6 +251,149 @@ export class ListStates {
   protected e9(): ListItemProps['current'] {
     return false
   }
+
+  protected e10(): ListItemProps['leadingActions'] {
+    return [
+      {
+        id: 'pin',
+        label: 'Pin',
+        icon: 'pinned',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+    ]
+  }
+
+  protected e11(): ListItemProps['trailingActions'] {
+    return [
+      {
+        id: 'archive',
+        label: 'Archive',
+        icon: 'archive',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+      {
+        id: 'delete',
+        label: 'Delete',
+        icon: 'delete',
+        tone: 'danger',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+    ]
+  }
+
+  protected e12(): ListItemProps['leadingActions'] {
+    return [
+      {
+        id: 'pin',
+        label: 'Pin',
+        icon: 'pinned',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+    ]
+  }
+
+  protected e13(): ListItemProps['trailingActions'] {
+    return [
+      {
+        id: 'archive',
+        label: 'Archive',
+        icon: 'archive',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+      {
+        id: 'delete',
+        label: 'Delete',
+        icon: 'delete',
+        tone: 'danger',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+    ]
+  }
+
+  protected e14(): ListItemProps['leadingActions'] {
+    return [
+      {
+        id: 'pin',
+        label: 'Pin',
+        icon: 'pinned',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+    ]
+  }
+
+  protected e15(): ListItemProps['trailingActions'] {
+    return [
+      {
+        id: 'resend',
+        label: 'Resend invitation',
+        disabled: true,
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+      {
+        id: 'archive',
+        label: 'Archive',
+        icon: 'archive',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+      {
+        id: 'delete',
+        label: 'Delete',
+        icon: 'delete',
+        tone: 'danger',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+    ]
+  }
+
+  protected e16(): ListItemProps['trailingActions'] {
+    return [
+      {
+        id: 'archive',
+        label: 'Archive',
+        icon: 'archive',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+      {
+        id: 'delete',
+        label: 'Delete',
+        icon: 'delete',
+        tone: 'danger',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+    ]
+  }
+
+  protected e17(): ListItemProps['trailingActions'] {
+    return [
+      {
+        id: 'archive',
+        label: 'Archive',
+        icon: 'archive',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+      {
+        id: 'delete',
+        label: 'Delete',
+        icon: 'delete',
+        tone: 'danger',
+        onSelect: () =>
+          document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' })),
+      },
+    ]
+  }
 }
 
 export const states: ComponentStates = {
@@ -210,5 +406,9 @@ export const states: ComponentStates = {
     { name: 'items that are picked' },
     { name: 'a trailing control — it takes its own press' },
     { name: 'a long title and description — they wrap, so the list does not widen the page' },
+    {
+      name: 'actions — every row’s are in its menu, and a swipe shows an edge’s on a touch screen',
+    },
+    { name: 'items that are read, with actions — the menu is the row’s one control' },
   ],
 }

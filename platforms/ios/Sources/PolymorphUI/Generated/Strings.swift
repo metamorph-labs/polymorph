@@ -154,6 +154,14 @@ enum PMStrings {
       comment: "Said before a line of a pricing plan that the plan does not include.")
   }
 
+  /// PricingTable's `currentLabel`: the current plan's badge and its disabled action
+  /// (`design/components/pricing-table.md`).
+  static var currentPlan: String {
+    String(
+      localized: "Current plan",
+      comment: "Marks the pricing plan the customer is on, and labels its action, which cannot be pressed.")
+  }
+
   /// CodeBlock's `label`: the name of a block whose code scrolls sideways
   /// (`design/components/code-block.md`).
   static var codeBlock: String {
@@ -354,6 +362,38 @@ enum PMStrings {
     String(
       localized: "\(title) moved to position \(Int(position)) of \(Int(count)).",
       comment: "Said when a row of a list moves: its title, its new place and how many rows there are.")
+  }
+
+  /// Board's `messages.moveUp`: the action that moves a card one place up in its column
+  /// (`design/components/board.md`).
+  static var boardMoveUp: String {
+    String(localized: "Move up", comment: "Moves a card of a board one place up in its column.")
+  }
+
+  /// Board's `messages.moveDown`: the action that moves a card one place down in its column
+  /// (`design/components/board.md`).
+  static var boardMoveDown: String {
+    String(localized: "Move down", comment: "Moves a card of a board one place down in its column.")
+  }
+
+  /// The action that moves a Board's card to another column, named by the column's title
+  /// (`design/components/board.md`).
+  static func boardMoveTo(column: String) -> String {
+    String(
+      localized: "Move to \(column)",
+      comment: "Moves a card of a board to the column it names.")
+  }
+
+  /// Board's `messages.moved`: said each time a card moves (`design/components/board.md`).
+  static func boardMoved(title: String, column: String, position: Double, count: Double) -> String {
+    String(
+      localized: "\(title) moved to \(column), position \(Int(position)) of \(Int(count)).",
+      comment: "Said when a card of a board moves: its title, its column, its new place there and how many cards the column holds.")
+  }
+
+  /// Board's `messages.empty`: what a column with no card shows (`design/components/board.md`).
+  static var boardEmpty: String {
+    String(localized: "No cards", comment: "Shown in a column of a board that holds no card.")
   }
 
   /// FilterBar's `messages.clear`: the clear button's label (`design/components/filter-bar.md`).

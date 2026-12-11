@@ -465,9 +465,14 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     link: ':scope [data-member="list"] a',
     button: ':scope [data-member="list"] button',
     // The link or the button that takes an item's press. A trailing control is a member of its
-    // own, which carries `data-member`.
+    // own, which carries `data-member`, and a tray's button is an action's.
     title:
-      ':scope [data-member="list"] li a:not([data-member]), :scope [data-member="list"] li button:not([data-member])',
+      ':scope [data-member="list"] li a:not([data-member]), :scope [data-member="list"] li button:not([data-member]):not([data-swipe-tray] button)',
+    // The Button that opens a row's menu of actions, in the row's `more` box.
+    more: ':scope [data-member="list"] [data-list-part="more"] button',
+    // A tray of the buttons a swipe shows, and one of its buttons.
+    tray: ':scope [data-member="list"] [data-swipe-tray]',
+    action: ':scope [data-member="list"] [data-swipe-tray] button',
   },
   VirtualList: {
     list: ':scope [data-member="virtual-list"] ul',
@@ -535,6 +540,16 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     // The handle of the held row, located by the row's flag and not by the `aria-pressed` the
     // contract checks on it.
     held: ':scope [data-member="sortable-list"] [data-lifted] [data-sortable-list-part="handle"]',
+  },
+  Board: {
+    // The first column's list; every column's is a list named by its title.
+    list: ':scope [data-member="board"] ul',
+    handle: ':scope [data-member="board"] [data-board-part="handle"]',
+    // The handle of the held card, located by the card's flag and not by the `aria-pressed` the
+    // contract checks on it.
+    held: ':scope [data-member="board"] [data-lifted] [data-board-part="handle"]',
+    // The link or the button that opens a card; a card that only reads has none.
+    title: ':scope [data-member="board"] [data-board-part="title"]',
   },
   AppShell: {
     // A NavItem: a link or a button in the shell's navigation that is no member's. The shell's
@@ -865,6 +880,9 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   SplitPane: ['onRatioChange', 'onCommit'],
   // An arrow key on a handle at rest moves nothing, and a lift reports nothing until the drop.
   SortableList: ['onChange'],
+  // An arrow key on a handle at rest moves nothing, a lift reports nothing until the drop, and
+  // Enter on a card's link goes to the router.
+  Board: ['onChange', 'onNavigate'],
   // A press on the Button starts the recording, which the media element reports as `play`.
   AudioPlayer: ['onPlay'],
   // A press or a key on the toggle starts the video, which the media element reports as `play`.

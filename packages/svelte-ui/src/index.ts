@@ -131,6 +131,15 @@ export { default as BarChart } from './charts/BarChart.svelte'
 export type { BarChartProps } from './charts/BarChart.svelte'
 export { default as Bespoke } from './exceptions/Bespoke.svelte'
 export type { BespokeProps } from './exceptions/Bespoke.svelte'
+export { default as Board } from './controls/Board.svelte'
+export type {
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
+} from './controls/Board.svelte'
 export { default as Breadcrumbs } from './structure/Breadcrumbs.svelte'
 export type { BreadcrumbItem, BreadcrumbsProps } from './structure/Breadcrumbs.svelte'
 export { default as Button } from './controls/Button.svelte'
@@ -299,7 +308,13 @@ export type { FormPageProps } from './archetypes/FormPage.svelte'
 export { default as FunnelChart } from './charts/FunnelChart.svelte'
 export type { FunnelChartProps } from './charts/FunnelChart.svelte'
 export { default as Grid } from './layout/Grid.svelte'
-export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid.svelte'
+export type {
+  GridAlign,
+  GridColumns,
+  GridElement,
+  GridMinColumns,
+  GridProps,
+} from './layout/Grid.svelte'
 export { default as Heading } from './structure/Heading.svelte'
 export type { HeadingLevel, HeadingProps, HeadingSize } from './structure/Heading.svelte'
 export { default as Heatmap } from './charts/Heatmap.svelte'
@@ -336,7 +351,7 @@ import ListRoot from './structure/List.svelte'
 import ListItem from './structure/ListItem.svelte'
 export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem.svelte'
-export type { ListProps } from './structure/List.svelte'
+export type { ListItemAction, ListProps } from './structure/List.svelte'
 export { default as Listbox } from './controls/Listbox.svelte'
 export type {
   ListboxMessages,

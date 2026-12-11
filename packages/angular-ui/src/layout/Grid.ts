@@ -13,6 +13,7 @@ import {
   SlotTemplate,
   Spread,
   classes,
+  derived,
   mergeParts,
   spacingAttrs,
   useMember,
@@ -27,12 +28,19 @@ export type GridColumns = NonNullable<GridProps['columns']>
 
 export type GridElement = NonNullable<GridProps['as']>
 
+export type GridMinColumns = NonNullable<GridProps['minColumns']>
+
 /** Equal-track grid for card fields, stat rows and form pairs: the inputs it takes, by the React member's prop names. */
 export interface GridProps {
   align?: 'stretch' | 'start' | 'center' | 'end'
   as?: 'div' | 'section' | 'ul'
   columns?: 1 | 2 | 3 | 4 | 6 | 12
   gap?: SpaceStep
+  /**
+   * The fewest columns the grid draws, however narrow its container: thumbnails two or three
+   * across on a phone. Never more than `columns`. Default 1, the ladder alone.
+   */
+  minColumns?: 1 | 2 | 3 | 4
   p?: SpaceStep
   patch?: LayoutPatch
   px?: SpaceStep
@@ -71,6 +79,14 @@ export class Grid {
     transform: (value: GridProps['columns']) => (value === undefined ? 2 : value),
   })
   readonly gap = input<GridProps['gap']>(undefined)
+  /**
+   * The fewest columns the grid draws, however narrow its container: thumbnails two or three
+   * across on a phone. Never more than `columns`. Default 1, the ladder alone.
+   */
+  readonly minColumns = input<Exclude<GridProps['minColumns'], undefined>, GridProps['minColumns']>(
+    1,
+    { transform: (value: GridProps['minColumns']) => (value === undefined ? 1 : value) },
+  )
   readonly p = input<GridProps['p']>(undefined)
   readonly patch = input<GridProps['patch']>(undefined)
   readonly px = input<GridProps['px']>(undefined)
@@ -82,6 +98,7 @@ export class Grid {
       as: () => this.as(),
       columns: () => this.columns(),
       gap: () => this.gap(),
+      minColumns: () => this.minColumns(),
       p: () => this.p(),
       patch: () => this.patch(),
       px: () => this.px(),
@@ -89,6 +106,7 @@ export class Grid {
     },
   })
   protected readonly $p = this.$.props
+  protected readonly floor = derived(() => Math.min(this.$p.minColumns, this.$p.columns))
 
   protected e1() {
     return mergeParts(
@@ -102,6 +120,7 @@ export class Grid {
       {
         class: classes(styles.layout, styles.grid),
         'data-columns': String(this.$p.columns),
+        'data-min-columns': this.floor.value > 1 ? String(this.floor.value) : undefined,
         'data-align': this.$p.align,
         'data-member': 'grid',
       },

@@ -76,6 +76,39 @@ export const states: ComponentStates = {
         }),
     },
     {
+      name: 'locale — en-US, the product’s own',
+      render: (overrides = {}) =>
+        h(NumberInput, {
+          defaultValue: 184000,
+          format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 },
+          locale: 'en-US',
+          'aria-label': 'Deal value',
+          ...overrides,
+        }),
+    },
+    {
+      name: 'locale — de-DE',
+      render: (overrides = {}) =>
+        h(NumberInput, {
+          defaultValue: 184000,
+          format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 },
+          locale: 'de-DE',
+          'aria-label': 'Deal value',
+          ...overrides,
+        }),
+    },
+    {
+      name: 'locale — en-IN',
+      render: (overrides = {}) =>
+        h(NumberInput, {
+          defaultValue: 184000,
+          format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 },
+          locale: 'en-IN',
+          'aria-label': 'Deal value',
+          ...overrides,
+        }),
+    },
+    {
       name: 'affixed',
       render: (overrides = {}) =>
         h(NumberInput, {

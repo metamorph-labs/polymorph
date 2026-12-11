@@ -33,6 +33,15 @@
 // the foot of its row. A custom `Layout` reads the offered width, as Grid's
 // does, `space.5` between the plans and between their rows.
 //
+// The current plan (`current`, at most one) says so in words: its Badge is
+// `currentLabel`, "Current plan" by default, soft success, in place of the
+// plan's own `badge`, the featured one included; its action is a disabled
+// Button that says `currentLabel`, in the plan's look and at the action's
+// size, whatever `action` holds, so the plan cannot be started again and the
+// action rows still line up. A featured current plan keeps its edge. VoiceOver
+// reads the Badge after the plan's name and the Button as dimmed. The root
+// carries `current`, the current plan's id.
+//
 // The table is a group named by `label`. Each part is its own element, read
 // plan by plan in the order given, whatever the columns. A line the plan lacks
 // is one element that says `excludedLabel`, "Not included" by default, before
@@ -79,7 +88,11 @@ public struct PMPricingTable: PMPricingTableRendering {
             lines(features)
               .part(index, row: 3, order: order(3))
           }
-          if let action = plan.action {
+          if plan.current == true {
+            currentAction(featured: plan.featured ?? false)
+              .padding(.top, space.s6)
+              .part(index, row: 4, order: order(4))
+          } else if let action = plan.action {
             self.action(action, featured: plan.featured ?? false)
               .padding(.top, space.s6)
               .part(index, row: 4, order: order(4))
@@ -88,8 +101,22 @@ public struct PMPricingTable: PMPricingTableRendering {
       }
       .accessibilityElement(children: .contain)
       .accessibilityLabel(Text(props.label))
-      .pmMember("PricingTable", ["columns": String(min(plans.count, PMPricingLayout.widest))])
+      .pmMember("PricingTable", attributes(plans))
     }
+  }
+
+  /// `columns`, the number of plans up to four, and `current`, the current plan's id.
+  private func attributes(_ plans: [PMPricingPlan]) -> [String: String] {
+    var attributes = ["columns": String(min(plans.count, PMPricingLayout.widest))]
+    if let current = plans.first(where: { $0.current == true }) {
+      attributes["current"] = current.id
+    }
+    return attributes
+  }
+
+  /// The words that mark the current plan: its Badge and its disabled action.
+  private var currentLabel: String {
+    props.currentLabel ?? PMStrings.currentPlan
   }
 
   /// Card's surface, with the featured plan's edge of two accent hairlines.
@@ -120,12 +147,16 @@ public struct PMPricingTable: PMPricingTableRendering {
       .fixedSize(horizontal: false, vertical: true)
       .accessibilityAddTraits(.isHeader)
       .accessibilityHeading(heading)
-    let badge = plan.badge.map { words in
-      PMBadge(
-        props: PMBadgeProps(
-          variant: plan.featured == true ? .solid : .soft,
-          tone: plan.featured == true ? .accent : .neutral, children: words))
-    }
+    // The current plan's Badge says so, in place of the plan's own.
+    let badge =
+      plan.current == true
+      ? PMBadge(props: PMBadgeProps(variant: .soft, tone: .success, children: currentLabel))
+      : plan.badge.map { words in
+        PMBadge(
+          props: PMBadgeProps(
+            variant: plan.featured == true ? .solid : .soft,
+            tone: plan.featured == true ? .accent : .neutral, children: words))
+      }
     return ViewThatFits(in: .horizontal) {
       HStack(alignment: .center, spacing: space.s3) {
         name
@@ -212,6 +243,18 @@ public struct PMPricingTable: PMPricingTableRendering {
             onClick: action.onSelect))
       }
     }
+    .environment(\.pmStretched, true)
+    .frame(maxWidth: .infinity)
+  }
+
+  /// The current plan's action: a disabled Button that says `currentLabel`,
+  /// in the plan's look, across its width.
+  private func currentAction(featured: Bool) -> some View {
+    PMButton(
+      props: PMButtonProps(
+        label: currentLabel, appearance: featured ? .solidAccent : .outlineNeutral, size: .lg,
+        disabled: true)
+    )
     .environment(\.pmStretched, true)
     .frame(maxWidth: .infinity)
   }
@@ -401,6 +444,15 @@ public struct PricingTableStates: PMStates {
     ]
   }
 
+  /// The first three plans with the one `id` names current.
+  private static func current(in plans: [PMPricingPlan], _ id: String) -> [PMPricingPlan] {
+    plans.prefix(3).map { plan in
+      var plan = plan
+      plan.current = plan.id == id
+      return plan
+    }
+  }
+
   public var entries: [PMStateEntry] {
     let plans = Self.plans()
     return [
@@ -467,6 +519,26 @@ public struct PricingTableStates: PMStates {
         PMPricingTable(
           props: PMPricingTableProps(
             plans: Array(plans.prefix(3)), label: "Plans", headingLevel: .headingLevel3))
+      },
+      PMStateEntry(
+        "the current plan, beside the featured one",
+        expect: [
+          "columns": "3", "current": "starter",
+          "contains": "Badge[tone=success variant=soft],Button[disabled=true variant=outline]",
+        ]
+      ) {
+        PMPricingTable(
+          props: PMPricingTableProps(plans: Self.current(in: plans, "starter"), label: "Plans"))
+      },
+      PMStateEntry(
+        "the current plan is the featured one",
+        expect: [
+          "columns": "3", "current": "team",
+          "contains": "Badge[tone=success variant=soft],Button[disabled=true variant=solid]",
+        ]
+      ) {
+        PMPricingTable(
+          props: PMPricingTableProps(plans: Self.current(in: plans, "team"), label: "Plans"))
       },
       PMStateEntry(
         "excluded lines in German", expect: ["label": "Tarife", "columns": "2"]

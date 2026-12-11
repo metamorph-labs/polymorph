@@ -30,8 +30,10 @@ describe('New issue', () => {
 
   it('creates the issue and opens it', async () => {
     open('/issues/new', { initial: { issueDraft: emptyDraft('web') } })
-    await userEvent.click(screen.getByRole('textbox', { name: /Title/ }))
-    await userEvent.keyboard('Legend overlaps the chart on a narrow window')
+    await userEvent.fill(
+      screen.getByRole('textbox', { name: /Title/ }),
+      'Legend overlaps the chart on a narrow window',
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Create issue' }))
     expect(
       await screen.findByRole('heading', {

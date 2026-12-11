@@ -13,8 +13,9 @@
 // strategy, else as a plain number in the locale: the committed number is
 // clamped to `min` and `max`, an empty field commits `nil`, and text that does
 // not read as a number restores the last committed value, so `onChange` only
-// ever reports a number or `nil`. `format` formats the shown text with the
-// person's locale: `decimal` (the default), `percent`, which shows a ratio
+// ever reports a number or `nil`. `format` formats the shown text in the
+// field's locale, `locale` when it is given and the environment's otherwise,
+// which reads typed text too: `decimal` (the default), `percent`, which shows a ratio
 // multiplied by 100 and steps by 0.01 unless `step` is set, or `currency` in
 // its ISO 4217 code, written as `currencyDisplay` says (the locale's symbol,
 // the narrow symbol, the code or the name, as a chart writes it);
@@ -40,7 +41,7 @@ import SwiftUI
 public struct PMNumberInput: PMNumberInputRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmField) private var field
-  @Environment(\.locale) private var locale
+  @Environment(\.locale) private var environmentLocale
   @FocusState private var focused: Bool
   /// The committed number while the app does not hold it.
   @State private var kept: Double?
@@ -235,6 +236,12 @@ public struct PMNumberInput: PMNumberInputRendering {
         disabled ? ["disabled": "true"] : [:], uniquingKeysWith: { a, _ in a }))
   }
 
+  /// The locale the field writes and reads its number in: `locale`, else the
+  /// environment's.
+  private var locale: Locale {
+    props.locale.map(Locale.init(identifier:)) ?? environmentLocale
+  }
+
   /// The name the field is spoken by: its own `ariaLabel`, else its FormField's label.
   private var name: String? {
     props.ariaLabel ?? field?.label ?? props.placeholder
@@ -379,13 +386,23 @@ private struct PMNumberField: View {
 
 /// NumberInput's states, from the spec's States table. The formatted entries
 /// are laid out in American English, so the text they promise is the same on
-/// every machine.
+/// every machine; the `locale` entries are laid out in another locale than the
+/// one they pass, so the prop is what writes their text.
 public struct NumberInputStates: PMStates {
   public let member = "NumberInput"
 
   public init() {}
 
   private static let american = Locale(identifier: "en_US")
+  private static let indian = Locale(identifier: "en_IN")
+
+  /// A deal's value in dollars, written and read in `locale`.
+  private static func dealValue(_ locale: String) -> PMNumberInputProps {
+    PMNumberInputProps(
+      defaultValue: 184_000,
+      format: PMNumberFormat(currency: "USD", maximumFractionDigits: 0, style: .currency),
+      locale: locale, ariaLabel: "Deal value")
+  }
 
   public var entries: [PMStateEntry] {
     [
@@ -433,6 +450,25 @@ public struct NumberInputStates: PMStates {
             format: PMNumberFormat(currency: "USD", currencyDisplay: .code, style: .currency),
             ariaLabel: "Price per seat"))
         .environment(\.locale, Self.american)
+      },
+      PMStateEntry(
+        "locale — en-US, the product's own, on a phone set to India",
+        expect: ["valuenow": "184000", "valuetext": "$184,000"]
+      ) {
+        PMNumberInput(props: Self.dealValue("en-US"))
+          .environment(\.locale, Self.indian)
+      },
+      PMStateEntry(
+        "locale — de-DE", expect: ["valuenow": "184000", "valuetext": "184.000\u{00A0}$"]
+      ) {
+        PMNumberInput(props: Self.dealValue("de-DE"))
+          .environment(\.locale, Self.american)
+      },
+      PMStateEntry(
+        "locale — en-IN", expect: ["valuenow": "184000", "valuetext": "$1,84,000"]
+      ) {
+        PMNumberInput(props: Self.dealValue("en-IN"))
+          .environment(\.locale, Self.american)
       },
       PMStateEntry(
         "percent — the CSAT target, stepping by 0.01",

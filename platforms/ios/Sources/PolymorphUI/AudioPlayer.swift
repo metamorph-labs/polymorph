@@ -25,6 +25,19 @@
 // clock shows each time it changes, and not for the one first drawn. A player
 // that leaves the screen pauses.
 //
+// `position` moves the recording from the app, in seconds (`audio-player.md`,
+// Moving the player from the application). A change to a second other than
+// the one the clock shows moves it there exactly (`seek(to:toleranceBefore:
+// toleranceAfter:)` with no tolerance), as a seek with the scrubber does: the
+// clock and the scrubber show the new second, an ended player leaves the
+// ended state, a drag is let go, and `onPositionChange` reports it. The second
+// the clock shows is no change, so an app that passes each report back lets
+// the recording play on. The move is held within zero and the length, the
+// file's else `duration`, and waits until the file is ready and a length is
+// known; a new `src` drops a move asked on the last one, and the first value,
+// or the value when the player appears again and reads its file again, is
+// asked from zero. A move neither plays nor pauses.
+//
 // When the file cannot be loaded, the scrubber and the time give way to the
 // `error` glyph in `danger.text` and `messages.failed`, which is also the
 // Button's hint; the Button stays enabled, and a press asks for the file
@@ -117,15 +130,32 @@ public struct PMAudioPlayer: PMAudioPlayerRendering {
     .accessibilityLabel(Text(props.label))
     .pmMember("AudioPlayer", attributes(failing: failing))
     .onChange(of: position) { _, second in props.onPositionChange?(second) }
+    // A new `src` in the same update shows zero once its file is read.
+    .onChange(of: props.position) { _, next in
+      move(to: next, from: playback.loaded == props.src ? Int(position) : 0)
+    }
+    .onChange(of: props.duration) { _, next in playback.give(Self.length(next)) }
     .task(id: props.src) {
       scrub = nil
+      // The first file, or the same file read again when the player appears
+      // again, starts from `position`; a new file starts from zero.
+      let again = playback.loaded.map { $0 == props.src } ?? true
       playback.load(props.src)
+      if again { move(to: props.position, from: 0) }
     }
     .onDisappear { playback.pause() }
   }
 
   private var locale: Locale {
     props.locale.map(Locale.init(identifier:)) ?? environmentLocale
+  }
+
+  /// Asks the recording to move to `seconds`, unless it is not a number or
+  /// its whole second is `shown`, the one the clock shows.
+  private func move(to seconds: Double?, from shown: Int) {
+    guard let seconds, seconds.isFinite, seconds.rounded(.down) != Double(shown) else { return }
+    scrub = nil
+    playback.ask(seconds, on: props.src, given: Self.length(props.duration))
   }
 
   /// `state`: failed first, because a failed player is neither playing nor
@@ -186,6 +216,16 @@ final class PMAudioPlayback {
   @ObservationIgnored private var clock: Any?
   @ObservationIgnored private var reports: [NSObjectProtocol] = []
   @ObservationIgnored private var source = ""
+  /// The `src` last read, or `nil` before the first.
+  @ObservationIgnored private(set) var loaded: String?
+  /// Whether the file is ready to move through.
+  @ObservationIgnored private var ready = false
+  /// A move the app asked for, with the `src` it was asked on, until the file can take it.
+  @ObservationIgnored private var pending: (source: String, seconds: Double)?
+  /// The length the app gave, which a move is held within when the file gives none.
+  @ObservationIgnored private var given: Double?
+  /// Whether a move is under way, so the clock does not draw the second it left.
+  @ObservationIgnored private var moving = false
 
   /// Every player in the app, so starting one pauses the others.
   private static let all = NSHashTable<PMAudioPlayback>.weakObjects()
@@ -208,7 +248,12 @@ final class PMAudioPlayback {
     elapsed = 0
     length = nil
     failed = false
+    ready = false
+    moving = false
     source = src
+    loaded = src
+    // A move asked on another file is dropped.
+    if pending?.source != src { pending = nil }
     guard !src.isEmpty else { return }
     guard let url = URL(string: src) else {
       failed = true
@@ -221,7 +266,11 @@ final class PMAudioPlayback {
     watching = [
       item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
         let failed = item.status == .failed
-        Task { @MainActor in if failed { self?.fail() } }
+        let ready = item.status == .readyToPlay
+        Task { @MainActor in
+          if failed { self?.fail() }
+          if ready { self?.becameReady() }
+        }
       },
       item.observe(\.duration, options: [.initial, .new]) { [weak self] item, _ in
         let seconds = item.duration.seconds
@@ -239,7 +288,7 @@ final class PMAudioPlayback {
     ) { [weak self] time in
       let seconds = time.seconds
       MainActor.assumeIsolated {
-        guard let self, !self.ended else { return }
+        guard let self, !self.ended, !self.moving else { return }
         self.elapsed = PMClock.whole(seconds)
       }
     }
@@ -291,6 +340,47 @@ final class PMAudioPlayback {
     player?.pause()
   }
 
+  /// Asks the recording to move to `seconds`, on `src`: at once if the file
+  /// can take it, else once it can. `given` is the app's length.
+  func ask(_ seconds: Double, on src: String, given: Double?) {
+    pending = (src, seconds)
+    self.given = given
+    take()
+  }
+
+  /// The app's length, which a held move may be waiting for.
+  func give(_ length: Double?) {
+    given = length
+    take()
+  }
+
+  /// Makes the move asked for once the file is ready and a length is known,
+  /// held within zero and that length. It neither plays nor pauses.
+  private func take() {
+    guard let move = pending, move.source == source, ready, let player,
+      let end = length ?? given
+    else { return }
+    pending = nil
+    let target = Swift.min(Swift.max(move.seconds, 0), end)
+    elapsed = PMClock.whole(target)
+    ended = false
+    moving = true
+    player.seek(
+      to: CMTime(seconds: target, preferredTimescale: Self.timescale), toleranceBefore: .zero,
+      toleranceAfter: .zero
+    ) { [weak self] _ in
+      Task { @MainActor in self?.moving = false }
+    }
+  }
+
+  /// The timescale a move is written in: a thousandth of a second.
+  private static let timescale: CMTimeScale = 1000
+
+  private func becameReady() {
+    ready = true
+    take()
+  }
+
   private func moved(_ now: Bool) {
     guard now != playing else { return }
     playing = now
@@ -315,6 +405,7 @@ final class PMAudioPlayback {
 
   private func learn(_ seconds: Double) {
     length = PMAudioPlayer.length(seconds)
+    take()
   }
 
   private func stop() {
@@ -335,7 +426,7 @@ final class PMAudioPlayback {
 /// fixture's, so no sound file is kept in the repository and nothing is heard;
 /// no entry is pressed, so none plays. `ImageRenderer` runs no task, so the
 /// renders show each player before its file is read: the entry without a
-/// `duration` has no total yet.
+/// `duration` has no total yet, and the moved entry is at zero.
 public struct AudioPlayerStates: PMStates {
   public let member = "AudioPlayer"
 
@@ -405,6 +496,15 @@ public struct AudioPlayerStates: PMStates {
       },
       PMStateEntry("two players — starting one pauses the other") {
         AudioPlayerPair()
+      },
+      PMStateEntry(
+        "moved by the application — a transcript's line at 0:12",
+        expect: ["state": "", "label": "Recorded call, ticket 4182"]
+      ) {
+        PMAudioPlayer(
+          props: PMAudioPlayerProps(
+            src: Self.recording(18), label: "Recorded call, ticket 4182", duration: 18,
+            position: 12))
       },
       PMStateEntry(
         "failed — no file to load", expect: ["state": "failed", "label": "Voice message from Ada"]

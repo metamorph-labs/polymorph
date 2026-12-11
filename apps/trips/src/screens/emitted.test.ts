@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { buildRegistry } from '../../../../packages/registry/src/build'
+import { loadRegistry } from '../../../../packages/registry/src/cache'
 import { emitCommand } from '../../../../packages/spec/src/command'
 
 /**
@@ -18,7 +18,7 @@ const APP = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const ROOT = resolve(APP, '../..')
 const EMITTED = join(APP, 'src/screens/emitted')
 const SPECS = readdirSync(join(APP, 'screens')).filter((file) => file.endsWith('.json'))
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 
 describe('the emitted screens', () => {
   it('has a spec for every emitted screen', () => {

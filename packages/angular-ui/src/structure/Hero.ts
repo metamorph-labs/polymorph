@@ -29,23 +29,44 @@ export interface HeroProps {
   imports: [SlotOutlet, SlotTemplate, Inline],
   // prettier-ignore
   template: `<ng-template pmSlot="actions" [pmSlotOf]="$"><ng-content select="[slot=actions]" /></ng-template>
+<ng-template pmSlot="media" [pmSlotOf]="$"><ng-content select="[slot=media]" /></ng-template>
 <section
 [attr.class]="e1()"
 [attr.data-align]="e2()"
+[attr.data-media]="e3()"
 data-member="hero"
+>@if (e4()) {<!-- text -->
+<div
+[attr.class]="e5()"
 ><!-- title -->
 <h1
-[attr.class]="e3()"
->{{ e4() }}</h1>
-@if (e5()) {<!-- lede -->
-<p
 [attr.class]="e6()"
->{{ e7() }}</p>}
-@if (e8()) {<pm-inline
-[gap]="e9()"
-[wrap]="e10()"
-[justify]="e11()"
-><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}</section>`,
+>{{ e7() }}</h1>
+@if (e8()) {<!-- lede -->
+<p
+[attr.class]="e9()"
+>{{ e10() }}</p>}
+@if (e11()) {<pm-inline
+[gap]="e12()"
+[wrap]="e13()"
+[justify]="e14()"
+><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}</div>
+<!-- media -->
+<div
+[attr.class]="e15()"
+><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>} @else {<!-- title -->
+<h1
+[attr.class]="e16()"
+>{{ e17() }}</h1>
+@if (e18()) {<!-- lede -->
+<p
+[attr.class]="e19()"
+>{{ e20() }}</p>}
+@if (e21()) {<pm-inline
+[gap]="e22()"
+[wrap]="e23()"
+[justify]="e24()"
+><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}}</section>`,
 })
 export class Hero {
   readonly align = input<Exclude<HeroProps['align'], undefined>, HeroProps['align']>('start', {
@@ -68,42 +89,119 @@ export class Hero {
   }
 
   protected e3() {
-    return styles.title
+    return this.$.filled('media') ? '' : undefined
   }
 
   protected e4() {
-    return this.$p.title
+    return this.$.filled('media')
   }
 
   protected e5() {
-    return this.$p.lede !== undefined
+    if (!this.$.filled('media')) return undefined as never
+    return styles.text
   }
 
   protected e6() {
+    if (!this.$.filled('media')) return undefined as never
+    return styles.title
+  }
+
+  protected e7() {
+    if (!this.$.filled('media')) return undefined as never
+    return this.$p.title
+  }
+
+  protected e8() {
+    if (!this.$.filled('media')) return undefined as never
+    return this.$p.lede !== undefined
+  }
+
+  protected e9() {
+    if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.lede !== undefined)) return undefined as never
     return styles.lede
   }
 
-  protected e7() {
+  protected e10() {
+    if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.lede !== undefined)) return undefined as never
     return this.$p.lede
   }
 
-  protected e8() {
+  protected e11() {
+    if (!this.$.filled('media')) return undefined as never
     return this.$.filled('actions')
   }
 
-  protected e9(): InlineProps['gap'] {
+  protected e12(): InlineProps['gap'] {
+    if (!this.$.filled('media')) return undefined as never
     if (!this.$.filled('actions')) return undefined as never
     return 3
   }
 
-  protected e10(): InlineProps['wrap'] {
+  protected e13(): InlineProps['wrap'] {
+    if (!this.$.filled('media')) return undefined as never
     if (!this.$.filled('actions')) return undefined as never
     return true
   }
 
-  protected e11(): InlineProps['justify'] {
+  protected e14(): InlineProps['justify'] {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.$.filled('actions')) return undefined as never
+    return this.$p.align === 'center' ? 'center' : 'start'
+  }
+
+  protected e15() {
+    if (!this.$.filled('media')) return undefined as never
+    return styles.media
+  }
+
+  protected e16() {
+    if (this.$.filled('media')) return undefined as never
+    return styles.title
+  }
+
+  protected e17() {
+    if (this.$.filled('media')) return undefined as never
+    return this.$p.title
+  }
+
+  protected e18() {
+    if (this.$.filled('media')) return undefined as never
+    return this.$p.lede !== undefined
+  }
+
+  protected e19() {
+    if (this.$.filled('media')) return undefined as never
+    if (!(this.$p.lede !== undefined)) return undefined as never
+    return styles.lede
+  }
+
+  protected e20() {
+    if (this.$.filled('media')) return undefined as never
+    if (!(this.$p.lede !== undefined)) return undefined as never
+    return this.$p.lede
+  }
+
+  protected e21() {
+    if (this.$.filled('media')) return undefined as never
+    return this.$.filled('actions')
+  }
+
+  protected e22(): InlineProps['gap'] {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.$.filled('actions')) return undefined as never
+    return 3
+  }
+
+  protected e23(): InlineProps['wrap'] {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.$.filled('actions')) return undefined as never
+    return true
+  }
+
+  protected e24(): InlineProps['justify'] {
+    if (this.$.filled('media')) return undefined as never
     if (!this.$.filled('actions')) return undefined as never
     return this.$p.align === 'center' ? 'center' : 'start'
   }

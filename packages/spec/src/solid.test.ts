@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import ts from 'typescript'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -24,7 +24,7 @@ import { SPEC_ID, type ScreenSpec } from './schema'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const SCREENS = ['inbox', 'new-ticket', 'settings', 'ticket']
 
@@ -314,5 +314,7 @@ describe('pnpm emit, for Solid', () => {
     expect(result.status).toBe(1)
     expect(result.stderr).toContain('--framework solid writes a .tsx file')
     expect(() => readFileSync(resolve(scratch, 'Inbox.vue'))).toThrow()
-  })
+    // The run loads the emitter's modules, which takes about a second alone and
+    // several while the browser suite runs beside it.
+  }, 60_000)
 })

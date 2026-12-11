@@ -128,6 +128,8 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 | `36rem` | container | `FilterBar`, `DataTable` bulk bar | control clusters stop sharing a line and each take a full row |
 | `36rem` | container (measured) | `FilterBar` with `fold="narrow"` | the filters leave the row for a panel opened from one control that carries the count of filters in use; above the line they share the row as compact fields of one width |
 | `36rem` | container | `TransferList` | the chosen list moves under the available one, the commands sit two by two between them, and their arrows point down and up |
+| `36rem` | container | `Board` | the columns stack, each as wide as the board, and the held card's Buttons that move it to the column before and after point up and down |
+| `30rem` | container | `Board` (`vertical`) | a card's meta, its trailing part and the held card's Buttons stand beside its text where they fit, as in a SortableList row; below the line, and in every column of a side-by-side board, a card's trailing part and the held card's Buttons take a line of their own under the text |
 | text column basis | container | `SettingsRow` | a control that leaves the label less than twice `--pm-space-9` moves under the label, at the start of its own line |
 | `30rem` | container | `PageHeader`, `DetailPage`, `AuthPage` (`layout="card"`) | the page's title steps down one type step, `text.2xl` to `text.xl` |
 | `30rem` | container | `SiteHeader` | a `Button` with an icon among the actions draws the icon alone, and a brand with a mark draws the mark alone; each name stays its control's name |
@@ -478,7 +480,7 @@ adapts should be added to the lane in the same change.
 | The pre-paint script that sets the theme before first paint (inline, blocks parsing) | ≤ 500 characters | [`packages/theme/src/runtime.test.ts`](../packages/theme/src/runtime.test.ts) |
 | `'use client'` exactly where a module needs the browser — and nowhere else | both directions | [`packages/rules/src/client-directive.test.ts`](../packages/rules/src/client-directive.test.ts) |
 | Chart scale physics stays inside the chart engine | import boundary | `polymorph/no-external-dataviz` ([charts.md](charts.md#why-charts-are-part-of-the-vocabulary)) |
-| The system card — the summary of the system that agents load as context | a character budget | [`packages/registry/src/card.test.ts`](../packages/registry/src/card.test.ts) ([tooling.md](tooling.md)) |
+| The system card — the summary of the system that agents load as context | a character ceiling with headroom, stated once in [`packages/registry/src/card-budget.ts`](../packages/registry/src/card-budget.ts) | [`packages/registry/src/card.test.ts`](../packages/registry/src/card.test.ts) ([tooling.md](tooling.md)) |
 
 Reasons:
 
@@ -528,8 +530,9 @@ The repository's own commands are tuned for repeat runs. The details are in
   for the Svelte packages and `ngc` for the Angular packages.
 - `pnpm lint` ([`scripts/lint.mjs`](../scripts/lint.mjs)) runs ESLint, Stylelint and
   Prettier concurrently. ESLint and Prettier use their caches under `node_modules/.cache/`.
-  ESLint's cache does not notice edits to a rule's implementation. After changing a rule
-  in `packages/rules/src`, delete `node_modules/.cache/eslint`.
+  ESLint's cache directory is named for a hash of the rules' sources, the design files they
+  read and the configuration, so an edit to a rule starts a cache of its own
+  ([verification.md](verification.md)).
 - `pnpm test` caps Vitest at half the machine's cores (`maxWorkers: '50%'` in
   [`vitest.config.ts`](../vitest.config.ts)), because more workers than that make the suite
   slower, not faster.

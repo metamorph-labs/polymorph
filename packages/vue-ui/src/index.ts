@@ -127,6 +127,15 @@ export { default as BarChart } from './charts/BarChart.vue'
 export type { BarChartProps } from './charts/BarChart.vue'
 export { default as Bespoke } from './exceptions/Bespoke.vue'
 export type { BespokeProps } from './exceptions/Bespoke.vue'
+export { default as Board } from './controls/Board.vue'
+export type {
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
+} from './controls/Board.vue'
 export { default as Breadcrumbs } from './structure/Breadcrumbs.vue'
 export type { BreadcrumbItem, BreadcrumbsProps } from './structure/Breadcrumbs.vue'
 export { default as Button } from './controls/Button.vue'
@@ -286,7 +295,13 @@ export type { FormPageProps } from './archetypes/FormPage.vue'
 export { default as FunnelChart } from './charts/FunnelChart.vue'
 export type { FunnelChartProps } from './charts/FunnelChart.vue'
 export { default as Grid } from './layout/Grid.vue'
-export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid.vue'
+export type {
+  GridAlign,
+  GridColumns,
+  GridElement,
+  GridMinColumns,
+  GridProps,
+} from './layout/Grid.vue'
 export { default as Heading } from './structure/Heading.vue'
 export type { HeadingLevel, HeadingProps, HeadingSize } from './structure/Heading.vue'
 export { default as Heatmap } from './charts/Heatmap.vue'
@@ -323,7 +338,7 @@ import ListRoot from './structure/List.vue'
 import ListItem from './structure/ListItem.vue'
 export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem.vue'
-export type { ListProps } from './structure/List.vue'
+export type { ListItemAction, ListProps } from './structure/List.vue'
 export { default as Listbox } from './controls/Listbox.vue'
 export type {
   ListboxMessages,

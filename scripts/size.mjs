@@ -26,7 +26,12 @@
  *
  * `scripts/size/budgets.json` holds a ceiling per fixture, and a fixture over
  * its ceiling fails the run. The ceilings catch a heavy dependency reaching
- * production code. Raise one only with the reason in the same commit.
+ * production code. Each carries headroom above what its fixture measures
+ * (`scripts/size/headroom.mjs`), so an ordinary change does not fail it. With
+ * `--rebase` the run writes every measured fixture's ceilings from its size by
+ * that rule. A ceiling that rises needs `--reason "<why>"`, which the file keeps
+ * on the fixture, and a rise of more than a tenth needs the fixture named; a
+ * rise without them fails the run and writes nothing.
  *
  * A fixture also fails when it ships the agent bridge (`@polymorph/engine/agent`)
  * without importing it, and when it imports it and the bridge's marker is not
@@ -61,6 +66,7 @@ import solid from 'vite-plugin-solid'
 import { polymorphTheme } from '../packages/engine/dist/vite.js'
 import { statements } from '../packages/recipes/build/composed-once.mjs'
 import { angularLinker, resolveFromVocabulary } from '../packages/angular-ui/scripts/linker.mjs'
+import { rebased } from './size/headroom.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const FIXTURES = resolve(ROOT, 'scripts/size')
@@ -76,7 +82,11 @@ const modules = process.argv.includes('--modules')
  * opens the icon fixtures that way (`scripts/gate-no-build.mjs`).
  */
 const emit = process.argv.find((arg) => arg.startsWith('--emit='))?.slice('--emit='.length)
-const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'))
+const rebase = process.argv.includes('--rebase')
+const reasonAt = process.argv.indexOf('--reason')
+const only = process.argv
+  .slice(2)
+  .filter((arg, index) => !arg.startsWith('--') && index + 2 !== reasonAt + 1)
 const budgets = JSON.parse(readFileSync(resolve(FIXTURES, 'budgets.json'), 'utf8'))
 
 const dist = (path) => resolve(ROOT, 'packages', path)
@@ -606,6 +616,7 @@ function attribute(js) {
 
 const fixtures = Object.keys(budgets).filter((name) => only.length === 0 || only.includes(name))
 let over = 0
+const measuredSizes = {}
 
 for (const fixture of fixtures) {
   const measured = isElements(fixture) ? measureElements(fixture) : null
@@ -626,9 +637,10 @@ for (const fixture of fixtures) {
   const prose = js.includes(MOTION_PROSE)
   const moves = STILL.has(fixture) && js.includes(MOTION_MARKER)
   const undrawn = !holdsEveryGlyph(fixture) && js.includes(UNDRAWN_GLYPH)
+  measuredSizes[fixture] = size
+  const heavy = size.js > budget.js * 1024 || size.css > budget.css * 1024
   const fails =
-    size.js > budget.js * 1024 ||
-    size.css > budget.css * 1024 ||
+    (heavy && !rebase) ||
     marked !== bridged ||
     twice.length > 0 ||
     prose ||
@@ -713,6 +725,20 @@ for (const fixture of fixtures) {
       }
     }
   }
+}
+
+if (rebase) {
+  const reason = reasonAt === -1 ? '' : (process.argv[reasonAt + 1] ?? '')
+  const result = rebased(budgets, measuredSizes, { reason, named: only })
+  for (const rise of result.rises) {
+    console.log(`size: ${rise.fixture} ${rise.kind} ceiling ${rise.from} → ${rise.to} kB`)
+  }
+  if (result.faults.length > 0) {
+    for (const fault of result.faults) console.error(`size: ${fault}`)
+    console.error('size: budgets.json is unchanged')
+    process.exit(1)
+  }
+  writeFileSync(resolve(FIXTURES, 'budgets.json'), `${JSON.stringify(result.budgets, null, 2)}\n`)
 }
 
 if (over > 0) {

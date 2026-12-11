@@ -25,6 +25,12 @@ export interface SearchInputProps {
    */
   ariaLabelledby?: string
   /**
+   * Input's passthrough: the field takes focus when it mounts. For a surface the user has just
+   * opened, such as a search page that stands in for a command palette. Never to take focus when
+   * a page loads.
+   */
+  autoFocus?: boolean
+  /**
    * The clear button's accessible name, passed to Input. Defaults to `Clear`.
    */
   clearLabel?: string
@@ -45,6 +51,7 @@ export interface SearchInputProps {
 defineOptions({ name: 'SearchInput', inheritAttrs: false })
 
 const props = withDefaults(defineProps<SearchInputProps>(), {
+  autoFocus: false,
   disabled: false,
   placeholder: 'Search…',
   size: 'md',
@@ -112,6 +119,7 @@ onBeforeUnmount(() => release2?.())
       icon="search"
       :clearable="true"
       :clearLabel="clearLabel"
+      :autoFocus="autoFocus"
       :size="size"
       :disabled="isDisabled"
       :value="value"

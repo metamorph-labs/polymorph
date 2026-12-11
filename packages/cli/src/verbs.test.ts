@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { main, run, type Cli } from './cli'
@@ -25,7 +25,7 @@ let registry: Registry
 const PROJECT = mkdtempSync(resolve(tmpdir(), 'polymorph-verbs-'))
 
 beforeAll(() => {
-  registry = buildRegistry(ROOT)
+  registry = loadRegistry(ROOT)
 }, 120_000)
 
 afterAll(() => rmSync(PROJECT, { recursive: true, force: true }))

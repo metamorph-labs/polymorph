@@ -41,9 +41,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
@@ -75,7 +73,7 @@ object PMContextMenu : PMContextMenuRendering {
                         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                         val point = IntOffset(down.position.x.toInt(), down.position.y.toInt())
                         val secondary = currentEvent.buttons.isSecondaryPressed
-                        if (secondary || held(down)) {
+                        if (secondary || pmHeld(down)) {
                             at = point
                             openMenu(true)
                             // The rest of the gesture opened the menu, so the child never takes it as a tap.
@@ -101,29 +99,6 @@ object PMContextMenu : PMContextMenuRendering {
             )
         }
     }
-}
-
-/**
- * Whether the press that went `down` is a long press: still down when the
- * platform's long-press timeout ends, never moved past the touch slop, and
- * never taken by another gesture, such as a list's scroll, which consumes the
- * move in a later pass. A press lifted before then is a tap, the child's; one
- * that moved or was taken is a scroll or a drag, and opens nothing.
- */
-private suspend fun AwaitPointerEventScope.held(down: PointerInputChange): Boolean {
-    val slop = viewConfiguration.touchSlop
-    var ended = false
-    withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-        while (!ended) {
-            val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
-            ended = change == null || !change.pressed || change.isConsumed ||
-                (change.position - down.position).getDistance() > slop
-            if (!ended) {
-                ended = awaitPointerEvent(PointerEventPass.Final).changes.any { it.id == down.id && it.isConsumed }
-            }
-        }
-    }
-    return !ended
 }
 
 /**

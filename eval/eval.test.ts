@@ -13,7 +13,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { jsonSchema, validate } from '@polymorph/registry/shape'
 import { emitScreen } from '@polymorph/spec'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -41,7 +41,7 @@ import { loadScreen } from './toolbox.mjs'
  * through a stand-in for `claude -p` and the eval's real MCP server, and one
  * eval starts that stand-in as it would start the owner's CLI. The Codex
  * runner plays them through a stand-in for `codex exec` the same way. The
- * project lane has a file of its own (`eval/project.test.ts`).
+ * project lane has files of its own (`eval/project-fixture.ts` names them).
  *
  * The briefs' requirements, the two readers that check a document against
  * them and the intervals beside every rate are tested here as well, against
@@ -198,7 +198,7 @@ const ALL_BRIEFS = readdirSync(resolve(ROOT, 'eval/briefs'))
 // The registry is built while the file is collected, as the other laws build it. The build
 // reads the whole vocabulary, which under the full suite's load takes longer than a test's
 // time limit.
-const REGISTRY = buildRegistry(ROOT)
+const REGISTRY = loadRegistry(ROOT)
 
 /* -------------------------------------------------------------------------- */
 /* The requirements, loaded as the harness loads them                         */
@@ -1935,7 +1935,12 @@ describe('a signal to the eval', () => {
   }, 90_000)
 })
 
-describe('refusing to start', () => {
+/*
+ * Each refusal is a run of `node eval/run.mjs`, and a test here starts up to nine of them, one
+ * after another. A start takes a third of a second alone and several seconds while the rest of
+ * the suite runs, so the tests have a minute where the default is five seconds.
+ */
+describe('refusing to start', { timeout: 60_000 }, () => {
   const refusal = (args: string[], env: NodeJS.ProcessEnv = process.env) =>
     runner.run(args, env, true).then((ran) => (ran.code === 0 ? null : ran))
 

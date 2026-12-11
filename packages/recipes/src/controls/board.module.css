@@ -1,0 +1,499 @@
+/* Board — `design/components/board.md`.
+ *
+ * Columns side by side on a subtle lane each, or stacked, and in each a list of cards. A card is
+ * a SortableList row on a surface of its own: a handle at its start, its text, and its meta and
+ * trailing part, which take a line of their own in a narrow column. A held card is raised above
+ * the others, and the engine draws every card where it will land with `translate`, so the cards
+ * are positioned and the held one is drawn above the rest. While a pointer drags, the slot of the
+ * column the card is over is drawn where it will land.
+ *
+ * A card that opens takes its press as a List item does: the title's link or button, whose
+ * `::after` covers the card. The handle, the trailing part and the held card's Buttons are drawn
+ * above that target and take their own presses. */
+
+/* The size container the board's stacking answers to: the board's own width, not the
+   viewport's. */
+.root {
+  position: relative;
+  container-type: inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* The columns. Side by side they share the board's width and scroll sideways when they do not
+   fit, so the page does not. The room at the end takes the held card's shadow and a scrollbar.
+   The columns do not scroll on their own, so a card that leaves its column is not cut off. A
+   box that scrolls sideways cuts off what passes its edges up and down too, so the engine draws
+   a dragged card inside this box (`attachBoard`). */
+.board {
+  display: flex;
+  gap: var(--pm-space-5);
+  align-items: stretch;
+  min-inline-size: 0;
+  padding-block-end: var(--pm-space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* column -------------------------------------------------------------------- */
+
+/* A lane of the least width a card reads in, growing to share the board, up to a width past
+   which a card's line is too long to read at a glance. The columns share the board's width
+   equally, and the board scrolls sideways only when they would be narrower than the least
+   width. The least width (224px at the standard density) puts four columns beside each other
+   in the content of an AppShell with its rail open in a 1280px window. The slot is placed in
+   it. */
+.column {
+  position: relative;
+  display: flex;
+  flex: 1 0 calc(var(--pm-space-10) * 2 + var(--pm-space-7));
+  flex-direction: column;
+  gap: var(--pm-space-3);
+  min-inline-size: 0;
+  max-inline-size: calc(var(--pm-space-10) * 4);
+  padding: var(--pm-space-3);
+  background: var(--pm-bg-subtle);
+  border-radius: var(--pm-radius-lg);
+}
+
+/* Stacked: a column of columns, each as wide as the board, and nothing to scroll sideways. */
+.root[data-orientation='vertical'] > .board {
+  flex-direction: column;
+  padding-block-end: 0;
+  overflow: visible;
+}
+
+.root[data-orientation='vertical'] .column {
+  flex: none;
+  max-inline-size: none;
+}
+
+/* Narrower than two columns of the least width beside each other and their gap, a board stacks
+   whatever its orientation. `36rem` is a rem literal because a breakpoint is geometry, not
+   theme (`docs/layout.md`). */
+@container (width < 36rem) {
+  .board {
+    flex-direction: column;
+    padding-block-end: 0;
+    overflow: visible;
+  }
+
+  .column {
+    flex: none;
+    max-inline-size: none;
+  }
+}
+
+.header {
+  display: flex;
+  gap: var(--pm-space-2);
+  align-items: center;
+  min-block-size: var(--pm-control-height-sm);
+  padding-inline-start: var(--pm-space-2);
+}
+
+/* The section-heading recipe, as Card's title: the column's name in the overline style. */
+.heading {
+  min-inline-size: 0;
+  margin: 0;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.count {
+  flex: none;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  font-variant-numeric: var(--pm-font-numeric);
+  line-height: var(--pm-text-xs-line-height);
+  color: var(--pm-text-muted);
+}
+
+.action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+/* The cards' offset parent, so the engine measures each card in its list. */
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-3);
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* A column with no card: a dashed area where one can land. While a card would land here, the
+   slot stands in its place. */
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--pm-control-height-lg);
+  padding: var(--pm-space-3);
+  margin: 0;
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-muted);
+  text-align: center;
+  border: 1px dashed var(--pm-border-default);
+  border-radius: var(--pm-radius-md);
+}
+
+/* The list before it has no card, so the area takes the first card's place rather than a gap
+   below the empty list. */
+.list + .empty {
+  margin-block-start: calc(-1 * var(--pm-space-3));
+}
+
+.column[data-receiving] > .empty {
+  display: none;
+}
+
+/* card ---------------------------------------------------------------------- */
+
+.item {
+  composes: stateFeedback from '../conventions/motion.module.css';
+  position: relative;
+  display: flex;
+
+  /* A card too narrow for its text beside its meta and its trailing part sends those to a line
+     of their own, at the card's end, as a SortableList row does. A card's text runs to several
+     lines more often than a row's, so the handle, the leading mark and the end sit on the
+     title's first line rather than across the card's middle. */
+  flex-wrap: wrap;
+  gap: var(--pm-space-3);
+  align-items: flex-start;
+  min-block-size: var(--pm-control-height-lg);
+  padding-block: var(--pm-space-3);
+
+  /* The handle's target reaches near the card's start, so its own inset stands the glyph off
+     the edge. */
+  padding-inline: var(--pm-space-2) var(--pm-space-4);
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-md);
+
+  /* The handle is raised above the title's stretched target inside the card only, so it is
+     never drawn above a held card that passes over it. */
+  isolation: isolate;
+
+  /* What a card holds stays inside the card. */
+  --pm-surface-bleed: var(--pm-space-0);
+}
+
+/* A card that opens, as Card's covering link does: the pointer, and a stronger border on hover.
+   The held card keeps its own surface. */
+.item[data-interactive] {
+  cursor: pointer;
+}
+
+.item[data-interactive]:not([data-lifted]):hover {
+  border-color: var(--pm-border-default);
+}
+
+/* The held card: raised on the raised surface, above the cards it passes, with its shadow for an
+   edge. A card a pointer drags is raised further. */
+.item[data-lifted] {
+  z-index: var(--pm-z-raise);
+  background: var(--pm-bg-raised);
+  border-color: transparent;
+  box-shadow: var(--pm-shadow-raised);
+}
+
+.item[data-lifted][data-dragging] {
+  box-shadow: var(--pm-shadow-overlay);
+}
+
+/* The dropped card springing to its place stays above the cards it crosses, on its surface,
+   until it lands. */
+.item[data-settling='held'] {
+  z-index: var(--pm-z-raise);
+  background: var(--pm-bg-raised);
+}
+
+/* handle -------------------------------------------------------------------- */
+
+/* The handle: the drag's target, the keys' tab stop and the press that lifts. It is the
+   smallest control's square, centred on the title's first line, which it overhangs into the
+   card's padding. A finger on it moves the card and not the page. */
+.handle {
+  composes: stateFeedback from '../conventions/motion.module.css';
+  composes: focusRing from '../conventions/focus.module.css';
+
+  /* Above the title's stretched target, which comes after it in the document. */
+  position: relative;
+  z-index: var(--pm-z-raise);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--pm-control-height-sm);
+  block-size: var(--pm-control-height-sm);
+  padding: 0;
+  margin-block: calc(
+    (var(--pm-text-sm-size) * var(--pm-text-sm-line-height) - var(--pm-control-height-sm)) / 2
+  );
+  color: var(--pm-text-muted);
+  touch-action: none;
+  cursor: grab;
+  background: transparent;
+  border: 0;
+  border-radius: var(--pm-radius-sm);
+}
+
+/* A card that cannot move, every card of a column no card enters, and every card of a disabled
+   board. */
+.handle:disabled {
+  color: var(--pm-text-disabled);
+  cursor: not-allowed;
+}
+
+.handle:not(:disabled):hover {
+  color: var(--pm-text-primary);
+  background: var(--pm-bg-subtle);
+}
+
+/* The handle of the held card says the card is held, in the accent, which a press on it ends. */
+.handle[aria-pressed='true'] {
+  color: var(--pm-accent-text);
+  background: var(--pm-accent-subtle);
+}
+
+.item[data-dragging] .handle {
+  cursor: grabbing;
+}
+
+/* content ------------------------------------------------------------------- */
+
+.leading,
+.trailing,
+.meta {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* Positioned, and later in the document than the title, so it is drawn above the stretched
+   target. A box that holds no control takes no press of its own, so a press on a Badge is a
+   press on the card. A box that holds a control takes every press inside it, as List's does,
+   because a control turns its own pointer events off in some states. It may shrink on a line of
+   its own, so an Inline of several members wraps inside the card. */
+.trailing {
+  position: relative;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  pointer-events: none;
+}
+
+.trailing:has(a),
+.trailing:has(button),
+.trailing:has(input),
+.trailing:has(select),
+.trailing:has(textarea),
+.trailing:has(label),
+.trailing:has(summary),
+.trailing:has([tabindex]) {
+  pointer-events: auto;
+}
+
+/* As tall as the title's first line, so a mark taller than the line is centred on it. */
+.leading {
+  block-size: calc(var(--pm-text-sm-size) * var(--pm-text-sm-line-height));
+}
+
+/* The text grows from a basis wider than what a column of the least width leaves beside the
+   meta, so in such a column the meta and the trailing part take the next line and the title
+   keeps the card's width. The basis is never more than the card leaves beside the handle and a
+   leading mark of up to the handle's width, so the text stays on the handle's line. */
+.text {
+  display: flex;
+  flex: 1 1
+    min(
+      calc(var(--pm-space-10) * 2),
+      calc(100% - 2 * (var(--pm-control-height-sm) + var(--pm-space-3)))
+    );
+  flex-direction: column;
+  gap: var(--pm-space-1);
+  align-items: flex-start;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-primary);
+  text-align: start;
+}
+
+/* The link or the button that opens the card. A card is not prose, so a link's underline is
+   removed, and a button's own box is removed so that both draw the same title. Its UA ring is
+   suppressed because the card draws the ring. */
+.primary {
+  padding: 0;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  background: transparent;
+  border: 0;
+}
+
+.primary::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+/* The focus mark on the card, with the shared convention's tokens at the system's offset, as on
+   Card's covering link: the card is the control the title opens. The handle and a trailing
+   control draw their own marks. */
+.item:has(> .text > .primary:focus-visible) {
+  outline: var(--pm-focus-width) solid var(--pm-border-focus-solid);
+  outline-offset: var(--pm-focus-offset);
+}
+
+.description,
+.meta {
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+}
+
+/* Two lines at most, then an ellipsis, as in SortableList. The whole text stays in the
+   document. */
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.meta {
+  white-space: nowrap;
+}
+
+/* An end that holds a trailing part takes a line of its own under the text, with what it holds
+   at the card's end: a card is read from its title down, and the cards of a column line up
+   whatever their trailing parts hold. What the box holds wraps inside it, so it is never wider
+   than the card. A held card draws its four Buttons on such a line in the end's place. A stacked
+   board at least 30rem wide is the exception below. */
+.end,
+.moves {
+  display: flex;
+  flex: 1 1 100%;
+  gap: var(--pm-space-3);
+  align-items: center;
+  justify-content: flex-end;
+  min-inline-size: 0;
+  min-block-size: calc(var(--pm-text-sm-size) * var(--pm-text-sm-line-height));
+}
+
+.end {
+  flex-wrap: wrap;
+  row-gap: var(--pm-space-2);
+}
+
+/* A meta alone is a short fact, which stands beside the text where the two fit, as in a
+   SortableList row, and takes a line of its own at the card's end where they do not. */
+.end:not(:has(> .trailing)) {
+  flex: 0 1 auto;
+  margin-inline-start: auto;
+}
+
+/* A card held by a press or the keys draws its Buttons in the place of its meta and its trailing
+   part, which have no use while the card moves. They stay in the document, so a trailing
+   control keeps what it holds. A card a pointer drags draws no Buttons and keeps its end, so it
+   is the card a person picked up, at the height its slot shows. */
+.item[data-lifted]:not([data-dragging]) > .end {
+  display: none;
+}
+
+.moves {
+  /* Above the title's stretched target, as the trailing part is. */
+  position: relative;
+  gap: var(--pm-space-1);
+}
+
+/* In a stacked board at least 30rem wide a card is a row of the board's width, and its end
+   stands beside the text where it fits, as in a SortableList row: centred on the title's first
+   line, and on a line of its own at the card's end where it does not fit. */
+@container (width >= 30rem) {
+  .root[data-orientation='vertical'] .end,
+  .root[data-orientation='vertical'] .moves {
+    flex: 0 1 auto;
+    margin-inline-start: auto;
+  }
+
+  .root[data-orientation='vertical'] .moves {
+    margin-block: calc(
+      (var(--pm-text-sm-size) * var(--pm-text-sm-line-height) - var(--pm-control-height-sm)) / 2
+    );
+  }
+}
+
+/* The icon set has no directional pair for the columns, so the Buttons that move a card to the
+   column before and after are mirrored where the board reads right to left, where the first
+   column is on the right. */
+[dir='rtl'] .across svg {
+  transform: scaleX(-1);
+}
+
+/* Stacked, the column before is above and the column after below, so those arrows point up and
+   down. */
+.root[data-orientation='vertical'] .across svg,
+[dir='rtl'] .root[data-orientation='vertical'] .across svg {
+  transform: rotate(90deg);
+}
+
+@container (width < 36rem) {
+  .across svg,
+  [dir='rtl'] .across svg {
+    transform: rotate(90deg);
+  }
+}
+
+/* slot ---------------------------------------------------------------------- */
+
+/* Where a dragged card will land: a dashed band of its height, inset as the list is, which the
+   engine places and shows in the column the card is over. */
+.slot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--pm-space-3);
+  display: none;
+  pointer-events: none;
+  border: 1px dashed var(--pm-border-strong);
+  border-radius: var(--pm-radius-md);
+}
+
+.slot[data-visible] {
+  display: block;
+}
+
+/* The words a screen reader hears after each move. */
+.status {
+  composes: visuallyHidden from '../conventions/a11y.module.css';
+}

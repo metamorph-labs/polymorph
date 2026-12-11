@@ -38,20 +38,22 @@ describe('editing a page', () => {
 
   it('publishes a new version with a note, and the history holds it', async () => {
     open('/pages/des-icons/edit')
-    await userEvent.click(await screen.findByRole('textbox', { name: 'The page' }))
-    await userEvent.keyboard('A new opening line. ')
+    await userEvent.fill(
+      await screen.findByRole('textbox', { name: 'The page' }),
+      'A new opening line. ',
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Publish…' }))
     const dialog = await screen.findByRole('dialog', { name: 'Publish this version' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Publish' }))
     expect(await within(dialog).findByText('Say what changed, in a few words.')).toBeTruthy()
-    await userEvent.type(
+    await userEvent.fill(
       within(dialog).getByRole('textbox', { name: /What changed/ }),
       'Added an opening line',
     )
     await userEvent.click(within(dialog).getByRole('button', { name: 'Publish' }))
     expect(await screen.findByText('“Icons and route symbols” is published')).toBeTruthy()
     expect(await screen.findByRole('link', { name: /^Version \d+$/ })).toBeTruthy()
-    expect(screen.getByText(/A new opening line\./)).toBeTruthy()
+    expect(await screen.findByText(/A new opening line\./)).toBeTruthy()
   })
 
   it('previews the page as it will read', async () => {
@@ -66,11 +68,11 @@ describe('editing a page', () => {
     open('/pages/des-icons/edit')
     await userEvent.click(screen.getByRole('button', { name: 'Add a source' }))
     const dialog = await screen.findByRole('dialog', { name: 'Add a source' })
-    await userEvent.type(
+    await userEvent.fill(
       within(dialog).getByRole('textbox', { name: /What it is called/ }),
       'Icon audit',
     )
-    await userEvent.type(
+    await userEvent.fill(
       within(dialog).getByRole('textbox', { name: /Where it is kept/ }),
       'Design drive',
     )
@@ -102,8 +104,7 @@ describe('a new page', () => {
     open('/new?space=sandbox&template=decision')
     const title = screen.getByRole('textbox', { name: 'Title' }) as HTMLInputElement
     expect(title.value).not.toBe('')
-    await userEvent.clear(title)
-    await userEvent.type(title, 'Keep the night bus')
+    await userEvent.fill(title, 'Keep the night bus')
     await userEvent.click(screen.getByRole('button', { name: 'Publish the page' }))
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Keep the night bus' }),

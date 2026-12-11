@@ -293,6 +293,102 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       },
     ],
   },
+  BoardColumn: {
+    fields: [
+      {
+        name: 'id',
+        type: 'string',
+        doc: 'The column’s stable id, unique on the board and never a card’s id.',
+      },
+      { name: 'title', type: 'string' },
+      { name: 'items', type: 'BoardItem[]', doc: 'The cards it starts with, in order.' },
+      { name: 'trailing', type: 'ReactNode', optional: true },
+      {
+        name: 'disabled',
+        type: 'boolean',
+        optional: true,
+        doc: 'No card enters the column, leaves it or moves in it.',
+      },
+    ],
+  },
+  BoardItem: {
+    fields: [
+      {
+        name: 'id',
+        type: 'string',
+        doc: 'The card’s stable id, unique on the board, which the value is written in.',
+      },
+      { name: 'title', type: 'string' },
+      { name: 'description', type: 'string', optional: true },
+      { name: 'meta', type: 'string', optional: true, doc: 'Formatted by the app.' },
+      {
+        name: 'href',
+        type: 'string',
+        optional: true,
+        doc: 'The card opens a page: a tap opens it, and a router takes it through `onNavigate`.',
+      },
+      {
+        name: 'onSelect',
+        type: '() => void',
+        optional: true,
+        doc: 'The card is picked: a tap calls it, and with an `href` it is called beside the route.',
+      },
+      { name: 'leading', type: 'ReactNode', optional: true },
+      { name: 'trailing', type: 'ReactNode', optional: true },
+      {
+        name: 'disabled',
+        type: 'boolean',
+        optional: true,
+        doc: 'The card cannot be moved; it moves only as the cards around it do.',
+      },
+    ],
+  },
+  BoardMessages: {
+    fields: [
+      {
+        name: 'handle',
+        type: '(title: string) => string',
+        doc: 'A card’s handle, from its title.',
+      },
+      { name: 'instructions', type: 'string' },
+      { name: 'moveUp', type: 'string' },
+      { name: 'moveDown', type: 'string' },
+      { name: 'movePrevious', type: 'string' },
+      { name: 'moveNext', type: 'string' },
+      { name: 'empty', type: 'string', doc: 'What a column with no card shows.' },
+      { name: 'count', type: '(count: number) => string' },
+      {
+        name: 'lifted',
+        type: '(title: string, column: string, position: number, count: number) => string',
+      },
+      {
+        name: 'moved',
+        type: '(title: string, column: string, position: number, count: number) => string',
+      },
+      {
+        name: 'dropped',
+        type: '(title: string, column: string, position: number, count: number) => string',
+      },
+      {
+        name: 'cancelled',
+        type: '(title: string, column: string, position: number, count: number) => string',
+      },
+    ],
+  },
+  BoardMove: {
+    fields: [
+      { name: 'id', type: 'string', doc: 'The card that moved.' },
+      { name: 'from', type: '{ column: string; index: number }', doc: 'Where it was.' },
+      { name: 'to', type: '{ column: string; index: number }', doc: 'Where it is now.' },
+    ],
+  },
+  BoardPlace: {
+    native: 'Where a card is, in `BoardMove`, which the web types inline.',
+    fields: [
+      { name: 'column', type: 'string' },
+      { name: 'index', type: 'number', doc: 'Counted from 0.' },
+    ],
+  },
   BreadcrumbItem: {
     fields: [
       { name: 'label', type: 'string' },
@@ -1304,6 +1400,20 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'error', type: 'string', doc: 'Read before an error line.' },
     ],
   },
+  ListItemAction: {
+    fields: [
+      {
+        name: 'id',
+        type: 'string',
+        doc: 'Stable across renders; an agent runs an action by its row and this id.',
+      },
+      { name: 'label', type: 'string' },
+      { name: 'icon', type: 'IconRole', optional: true },
+      { name: 'tone', type: "'neutral' | 'danger'", optional: true },
+      { name: 'disabled', type: 'boolean', optional: true },
+      { name: 'onSelect', type: '() => void' },
+    ],
+  },
   LightboxImage: {
     fields: [
       {
@@ -1672,6 +1782,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         doc: 'The plan the product recommends, at most one.',
       },
       { name: 'badge', type: 'string', optional: true },
+      {
+        name: 'current',
+        type: 'boolean',
+        optional: true,
+        doc: 'The plan the customer is on, at most one: a `currentLabel` Badge and a disabled action.',
+      },
     ],
   },
   PromptAttachment: {

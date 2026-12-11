@@ -146,7 +146,7 @@ The commands, by what they do:
 
 | Command | What it does |
 | --- | --- |
-| `pnpm typecheck`, `pnpm lint`, `pnpm inventory`, `pnpm test`, `pnpm test:coverage` | the steps of `pnpm gate` ([docs/verification.md](docs/verification.md)) |
+| `pnpm typecheck`, `pnpm lint`, `pnpm inventory`, `pnpm test`, `pnpm test:logic` | the steps of `pnpm gate` ([docs/verification.md](docs/verification.md)) |
 | `pnpm build`, `pnpm build:packages`, `pnpm size` | the apps' builds, the published packages' builds, and what a consumer ships against its budgets |
 | `pnpm site` | the docs site written as static HTML into `apps/docs/dist`, which fails on a page that logs an error or links to a page the site does not have |
 | `pnpm layout` | the layout measure over every member's gallery and the sample pages of the built workbench, at a phone's width and a desktop's |

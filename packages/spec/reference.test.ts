@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
 import { readNativePackage } from './src/emit-native'
@@ -19,7 +19,7 @@ const ROOT = resolve(import.meta.dirname, '../..')
 describe('the screen spec reference', () => {
   it('is what the format says now (`pnpm spec:reference`)', async () => {
     const text = await renderReference({
-      registry: buildRegistry(ROOT),
+      registry: loadRegistry(ROOT),
       ios: readNativePackage(ROOT, 'ios'),
       android: readNativePackage(ROOT, 'android'),
     })

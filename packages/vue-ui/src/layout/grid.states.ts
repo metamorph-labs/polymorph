@@ -116,6 +116,43 @@ export const states: ComponentStates = {
       expect: { 'data-columns': '12' },
     },
     {
+      name: 'a floor of two — five thumbnails stay two across in a phone’s width',
+      render: (overrides = {}) =>
+        h(
+          Grid,
+          { columns: 4, minColumns: 2, gap: 3, ...overrides },
+          {
+            default: () => [
+              h(Badge, {}, { default: () => ['cell 1'] }),
+              h(Badge, {}, { default: () => ['cell 2'] }),
+              h(Badge, {}, { default: () => ['cell 3'] }),
+              h(Badge, {}, { default: () => ['cell 4'] }),
+              h(Badge, {}, { default: () => ['cell 5'] }),
+            ],
+          },
+        ),
+      expect: { 'data-columns': '4', 'data-min-columns': '2' },
+    },
+    {
+      name: 'a floor of three — three across in a phone’s width',
+      render: (overrides = {}) =>
+        h(
+          Grid,
+          { columns: 6, minColumns: 3, gap: 2, ...overrides },
+          {
+            default: () => [
+              h(Badge, {}, { default: () => ['cell 1'] }),
+              h(Badge, {}, { default: () => ['cell 2'] }),
+              h(Badge, {}, { default: () => ['cell 3'] }),
+              h(Badge, {}, { default: () => ['cell 4'] }),
+              h(Badge, {}, { default: () => ['cell 5'] }),
+              h(Badge, {}, { default: () => ['cell 6'] }),
+            ],
+          },
+        ),
+      expect: { 'data-columns': '6', 'data-min-columns': '3' },
+    },
+    {
       name: 'patched — rung 3',
       render: (overrides = {}) =>
         h(

@@ -2,7 +2,20 @@ node_modules
 .claude
 dist
 coverage
+.vite
+# SwiftPM's, Xcode's, Gradle's and the Kotlin compiler's output and state, at any depth.
+.build
+.swiftpm
+DerivedData
+.gradle
+.kotlin
+platforms/**/build
+# A native example app's scripts that write its seed data and artwork.
+platforms/ios/Examples/**/*.mjs
+platforms/android/examples/**/*.mjs
 pnpm-lock.yaml
+# npm writes the Astro check's lockfile (`npm install --package-lock-only` in that directory).
+scripts/astro-app/npm/package-lock.json
 *.md
 apps/*/src/fonts.gen.ts
 packages/screen/src/vocabulary.gen.ts

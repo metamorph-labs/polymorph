@@ -17,7 +17,7 @@ import type { ListProps } from './list-parts'
  *    selection.
  */
 
-export type { ListItemProps, ListProps } from './list-parts'
+export type { ListItemAction, ListItemProps, ListProps } from './list-parts'
 
 /**
  * The member, in a module without `'use client'`, so a server component can

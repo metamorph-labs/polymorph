@@ -40,12 +40,12 @@ export const FAVICON = 'apps/docs/public/favicon.svg'
  * command line, the test runner's own `import` inside the suite).
  */
 export async function pluginOutput(importModule) {
-  const { buildRegistry } = await importModule(resolve(ROOT, 'packages/registry/src/build.ts'))
+  const { loadRegistry } = await importModule(resolve(ROOT, 'packages/registry/src/cache.ts'))
   const { pluginFiles, PLUGIN_DIR, PLUGIN_ICONS } = await importModule(
     resolve(ROOT, 'packages/cli/src/plugin.ts'),
   )
   const prettier = (await import('prettier')).default
-  const registry = buildRegistry(ROOT)
+  const registry = loadRegistry(ROOT)
   const files = new Map()
   for (const { path, contents } of pluginFiles(registry)) {
     const file = resolve(ROOT, path)

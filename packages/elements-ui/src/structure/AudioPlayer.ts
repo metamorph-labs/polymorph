@@ -16,6 +16,7 @@ export const definition: ElementDefinition = {
     label: 'string',
     locale: 'string',
     messages: 'property',
+    position: 'number',
     src: 'string',
   },
   events: {
@@ -24,12 +25,13 @@ export const definition: ElementDefinition = {
     onPositionChange: { type: 'poly-position-change' },
   },
   slots: [],
+  controlled: { position: 'onPositionChange' },
 }
 
 /** The `<poly-audio-player>` element. */
 export type PolyAudioPlayerElement = MemberElement<
   AudioPlayerProps,
-  'duration' | 'label' | 'locale' | 'messages' | 'src'
+  'duration' | 'label' | 'locale' | 'messages' | 'position' | 'src'
 >
 
 export const PolyAudioPlayer = define(definition, AudioPlayer)

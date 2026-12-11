@@ -12,9 +12,11 @@ import { describe, expect, it } from 'vitest'
  * The published tools run those same fronts with the registry and the files
  * they ship, so a decision made here would be a third front, and one no
  * checkout runs. This law keeps `src/` to entry points: the two bins, the
- * screen emitter `init` runs, and the module that says where the shipped
- * files are and builds the tools' context from them. Each imports only Node's own
- * modules, the fronts, the emitter, the registry's types and its siblings.
+ * screen emitter `init` runs, the `prerender` export, which runs the
+ * prerenderer the CLI's `prerender` verb runs, and the module that says where
+ * the shipped files are and builds the tools' context from them. Each imports
+ * only Node's own modules, the fronts, the emitter, the registry's types and
+ * its siblings.
  */
 
 const SRC = resolve(import.meta.dirname, 'src')
@@ -31,7 +33,13 @@ describe('the tools add no decision to the fronts', () => {
   const files = readdirSync(SRC).sort()
 
   it('hold only the entry points and the module they share', () => {
-    expect(files).toEqual(['emit.ts', 'polymorph-mcp.ts', 'polymorph.ts', 'shipped.ts'])
+    expect(files).toEqual([
+      'emit.ts',
+      'polymorph-mcp.ts',
+      'polymorph.ts',
+      'prerender.ts',
+      'shipped.ts',
+    ])
   })
 
   it('import nothing but Node, the fronts, the emitter and each other', () => {
@@ -49,7 +57,7 @@ describe('the tools add no decision to the fronts', () => {
   it('read the registry only as a type, never building one', () => {
     for (const file of files) {
       const source = readFileSync(resolve(SRC, file), 'utf8')
-      expect(source, file).not.toMatch(/import\s+\{[^}]*\bbuildRegistry\b/)
+      expect(source, file).not.toMatch(/import\s+\{[^}]*\b(build|load)Registry\b/)
       expect(source, file).not.toMatch(/^import \{[^}]*\} from '@polymorph\/registry'/m)
     }
   })

@@ -89,6 +89,33 @@ export const states: ComponentStates = {
       expect: { 'data-columns': '12' },
     },
     {
+      name: 'a floor of two — five thumbnails stay two across in a phone’s width',
+      render: (overrides = {}) => (
+        <Grid columns={4} minColumns={2} gap={3} {...overrides}>
+          <Badge>cell 1</Badge>
+          <Badge>cell 2</Badge>
+          <Badge>cell 3</Badge>
+          <Badge>cell 4</Badge>
+          <Badge>cell 5</Badge>
+        </Grid>
+      ),
+      expect: { 'data-columns': '4', 'data-min-columns': '2' },
+    },
+    {
+      name: 'a floor of three — three across in a phone’s width',
+      render: (overrides = {}) => (
+        <Grid columns={6} minColumns={3} gap={2} {...overrides}>
+          <Badge>cell 1</Badge>
+          <Badge>cell 2</Badge>
+          <Badge>cell 3</Badge>
+          <Badge>cell 4</Badge>
+          <Badge>cell 5</Badge>
+          <Badge>cell 6</Badge>
+        </Grid>
+      ),
+      expect: { 'data-columns': '6', 'data-min-columns': '3' },
+    },
+    {
       name: 'patched — rung 3',
       render: (overrides = {}) => (
         <Grid columns={3} gap={5} patch={{ gap: 2 }} {...overrides}>

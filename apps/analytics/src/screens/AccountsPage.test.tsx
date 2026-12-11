@@ -34,9 +34,9 @@ describe('Accounts', () => {
     open('/accounts')
     await screen.findByRole('list', { name: 'Accounts' })
     const search = screen.getByRole('searchbox', { name: 'Search accounts' })
-    await userEvent.type(search, largest?.name ?? '')
+    await userEvent.fill(search, largest?.name ?? '')
     expect(await screen.findByText(/of 2,\d\d\d accounts/)).toBeTruthy()
-    await userEvent.type(search, 'zzzz')
+    await userEvent.fill(search, `${largest?.name ?? ''}zzzz`)
     expect(await screen.findByRole('heading', { name: 'No account matches' })).toBeTruthy()
   })
 

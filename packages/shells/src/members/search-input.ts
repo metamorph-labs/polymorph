@@ -18,7 +18,12 @@ export default describeMember({
   member: 'SearchInput',
   dir: 'controls',
   recipe: 'controls/search-input',
-  defaults: { placeholder: lit('Search…'), size: lit('md'), disabled: 'false' },
+  defaults: {
+    placeholder: lit('Search…'),
+    size: lit('md'),
+    disabled: 'false',
+    autoFocus: 'false',
+  },
   state: { focused: 'false', mirror: "defaultValue ?? ''" },
   // Disabled by its prop or by a disabled fieldset around it. The Input inside holds the value
   // and puts back the first one when the form resets, through its `change`, which the mirror
@@ -59,6 +64,7 @@ export default describeMember({
           icon: lit('search'),
           clearable: 'true',
           clearLabel: 'clearLabel',
+          autoFocus: 'autoFocus',
           size: 'size',
           disabled: 'isDisabled',
           value: 'value',
@@ -109,6 +115,12 @@ export default describeMember({
       name: 'disabled — nothing to reach, so nothing to hint at',
       props: { disabled: true, shortcut: '⌘K', 'aria-label': 'Search tickets' },
       expect: { 'data-shortcut': null },
+    },
+    {
+      // The field takes focus as it mounts, as on a search page that stands in for a command
+      // palette. Focus hides the hint, so the entry carries no shortcut and expects nothing of it.
+      name: 'ready to type — it takes focus as it mounts',
+      props: { autoFocus: true, 'aria-label': 'Search everything' },
     },
     {
       // Every other entry renders at its own width, where a stretched root and a field that

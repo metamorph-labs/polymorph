@@ -2,7 +2,7 @@ import { resolve } from 'node:path'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 
 import {
   cond,
@@ -16,7 +16,8 @@ import {
   words,
   type MemberShell,
 } from './dsl'
-import { describedMembers, generateShells, SVELTE_TARGET } from './generate'
+import { describedMembers, SVELTE_TARGET } from './generate'
+import { generatedOnce } from './generated-once'
 import {
   renderSvelteMember,
   svelteContext,
@@ -40,9 +41,9 @@ let members: MemberShell[]
 let generated: Map<string, string>
 
 beforeAll(async () => {
-  registry = buildRegistry(ROOT)
+  registry = loadRegistry(ROOT)
   members = await describedMembers(registry)
-  generated = await generateShells(ROOT, registry, members, [SVELTE_TARGET])
+  generated = await generatedOnce(ROOT, [SVELTE_TARGET])
 }, 120_000)
 
 describe('a prop, read for Svelte', () => {

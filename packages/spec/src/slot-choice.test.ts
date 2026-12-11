@@ -1,7 +1,7 @@
 import { resolve } from 'node:path'
 
 import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { compile } from 'svelte/compiler'
 import { describe, expect, it } from 'vitest'
 
@@ -20,7 +20,7 @@ import { SPEC_ID, type ScreenSpec, type SpecValue } from './schema'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 /** Where an emitted screen would live in this repository, for its Prettier config. */
 const filepath = (extension: string) =>

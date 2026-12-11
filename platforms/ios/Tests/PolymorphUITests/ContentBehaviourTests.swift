@@ -235,6 +235,91 @@
         "a lacking line is not text that says so")
     }
 
+    /// The current plan says so in its Badge and in a disabled Button in its
+    /// action's place, whatever its action holds, and the plans beside it keep
+    /// theirs (`pricing-table.md`, The current plan); the words are the app's
+    /// when it passes them.
+    func testTheCurrentPlanSaysSoAndCannotBeStartedAgain() throws {
+      var started: [String] = []
+      func table(currentLabel: String?) -> some View {
+        PMPricingTable(
+          props: PMPricingTableProps(
+            plans: [
+              PMPricingPlan(
+                id: "free", name: "Free", price: "$0",
+                action: PMPricingAction(label: "Start free", onSelect: { started.append("free") }),
+                badge: "New", current: true),
+              PMPricingPlan(
+                id: "team", name: "Team", price: "$29",
+                action: PMPricingAction(label: "Start a trial", onSelect: { started.append("team") }),
+                featured: true, badge: "Most popular"),
+            ], label: "Plans", currentLabel: currentLabel))
+      }
+      let scene = Scene(table(currentLabel: nil), size: CGSize(width: 360, height: 900))
+      defer { scene.close() }
+      XCTAssertNil(scene.element(role: .button, named: "Start free"), "the current plan can be started")
+      XCTAssertNil(scene.element(named: "New"), "the current plan keeps its own badge")
+      let current = try XCTUnwrap(scene.element(role: .button, named: PMStrings.currentPlan))
+      XCTAssertEqual(
+        current.value(forKey: "accessibilityEnabled") as? Bool, false,
+        "the current plan's action is enabled")
+      press(current)
+      XCTAssertEqual(started, [])
+      XCTAssertNotNil(
+        scene.element(role: .staticText, named: PMStrings.currentPlan), "the badge does not say so")
+      XCTAssertNotNil(scene.element(named: "Most popular"), "the featured plan lost its badge")
+      press(try XCTUnwrap(scene.element(role: .button, named: "Start a trial")))
+      XCTAssertEqual(started, ["team"])
+      let root = Scene.elements(in: scene.host).lazy.compactMap {
+        PMMember.parse(self.attribute($0, "accessibilityIdentifier") ?? "")
+      }.first { $0.name == "PricingTable" }
+      XCTAssertEqual(root?.attributes["current"], "free")
+
+      let french = Scene(table(currentLabel: "Votre offre"), size: CGSize(width: 360, height: 900))
+      defer { french.close() }
+      XCTAssertNotNil(french.element(role: .button, named: "Votre offre"))
+      XCTAssertNil(french.element(named: PMStrings.currentPlan))
+    }
+
+    // MARK: Hero
+
+    /// On a phone the picture is under the actions, and in a Hero offered
+    /// 48rem that opens at the start it is beside the text; a centred Hero
+    /// stacks at every width. It is read after the actions (`hero.md`, The media).
+    func testAHerosPictureIsUnderTheActionsOnAPhoneAndBesideTheTextOnAWideHero() throws {
+      let alt = "The workbench showing one screen in three themes"
+      func hero(_ align: PMHeroAlign) -> some View {
+        PMHero(
+          props: PMHeroProps(
+            title: "One vocabulary", lede: "Every decision made once.",
+            actions: AnyView(PMButton(props: PMButtonProps(label: "Browse components"))),
+            align: align,
+            media: AnyView(PMImage(props: PMImageProps(src: "", alt: alt, aspectRatio: 4.0 / 3.0)))))
+      }
+      for (width, align, beside) in [
+        (CGFloat(360), PMHeroAlign.start, false), (1000, .start, true), (1000, .center, false),
+      ] {
+        // The Hero is offered the window's width, as a page offers it its column.
+        let scene = Scene(hero(align).frame(width: width), size: CGSize(width: width, height: 1600))
+        defer { scene.close() }
+        let elements = Scene.elements(in: scene.host)
+        let picture = try XCTUnwrap(elements.first { attribute($0, "accessibilityLabel") == alt })
+        let action = try XCTUnwrap(scene.element(role: .button, named: "Browse components"))
+        let (shown, pressed) = (frame(picture), frame(action))
+        let name = "\(align) at \(width)"
+        if beside {
+          XCTAssertGreaterThan(shown.minX, pressed.maxX, "\(name): the picture is not beside the text")
+          XCTAssertEqual(shown.width, width / 2, accuracy: width / 10, "\(name): not a half")
+        } else {
+          // AppKit's frames are from the screen's bottom, so under is a lower maxY.
+          XCTAssertLessThan(shown.maxY, pressed.minY, "\(name): the picture is not under the actions")
+          XCTAssertEqual(shown.width, width, accuracy: 1, "\(name): the picture is not the Hero's width")
+        }
+        let order = elements.firstIndex(of: picture) ?? 0
+        XCTAssertGreaterThan(order, elements.firstIndex(of: action) ?? .max, "\(name): read before the actions")
+      }
+    }
+
     // MARK: Tour
 
     /// The step's index is clamped to the steps (`tour.md`, API).

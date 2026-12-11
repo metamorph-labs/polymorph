@@ -13,7 +13,9 @@ compiles it. The Angular fixture is linked as the Angular CLI links an applicati
 linker (`packages/angular-ui/scripts/linker.mjs`, the CLI's own transformer) turns the partial
 declarations the Angular packages ship, one flat module per entry point (`dist/fesm2022/`), into
 definitions. It fails when a fixture ships more than
-its ceiling in `budgets.json`.
+its ceiling in `budgets.json`. A ceiling is the measured size plus the headroom `headroom.mjs`
+states, and `pnpm size --rebase` writes the ceilings from a measurement by that rule. A ceiling
+that rises needs `--reason`, which is kept as the entry's `reason`.
 
 A bundled fixture's JavaScript is what the page fetches as it loads: its entry and every chunk
 the entry imports statically. A chunk only a dynamic import names is fetched when the page asks

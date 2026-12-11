@@ -87,6 +87,20 @@ export const states: ComponentStates = {
         ),
     },
     {
+      name: 'moved by the application — a transcript’s line at 0:12',
+      render: (overrides = {}) =>
+        h(AudioPlayer, {
+          src:
+            'data:audio/wav;base64,UklGRqUyAgBXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYEyAgCA' +
+            'gICA'.repeat(48000),
+          duration: 18,
+          position: 12,
+          label: 'Recorded call, ticket 4182',
+          ...overrides,
+        }),
+      expect: { 'data-state': null },
+    },
+    {
       name: 'failed — no file to load',
       render: (overrides = {}) =>
         h(AudioPlayer, { src: '', duration: 18, label: 'Voice message from Ada', ...overrides }),

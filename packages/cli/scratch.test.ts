@@ -13,7 +13,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, extname, resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 // The engine's, the React foundation's and the rules' own locks over their
 // `dist`. Each package's `packaging.test.ts` and `init.test.ts` build the same
 // trees. See the note on `beforeAll` below.
@@ -93,7 +93,7 @@ beforeAll(async () => {
     buildReact()
     buildRules()
 
-    registry = buildRegistry(ROOT)
+    registry = loadRegistry(ROOT)
     app = mkdtempSync(resolve(tmpdir(), 'polymorph-scratch-'))
     scaffold(app)
 

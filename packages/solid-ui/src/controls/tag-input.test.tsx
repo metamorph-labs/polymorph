@@ -85,8 +85,13 @@ describe('committing', () => {
     const onChange = vi.fn()
     await mount(() => <TagInput onChange={onChange} aria-label="Invite" />)
     await userEvent.click(field() as HTMLElement)
-    await userEvent.keyboard('ada@relay.dev{Enter}billing,')
-    expect(onChange).toHaveBeenLastCalledWith(['ada@relay.dev', 'billing'])
+    // Each text is filled in one step. Enter and the comma are the keys under test, so they are
+    // pressed.
+    await userEvent.fill(field() as HTMLElement, 'ada@relay.dev')
+    await userEvent.keyboard('{Enter}')
+    await userEvent.fill(field() as HTMLElement, 'billing')
+    await userEvent.keyboard(',')
+    await vi.waitFor(() => expect(onChange).toHaveBeenLastCalledWith(['ada@relay.dev', 'billing']))
     expect(chipTexts()).toEqual(['ada@relay.dev', 'billing'])
     expect(field()?.value).toBe('')
   })

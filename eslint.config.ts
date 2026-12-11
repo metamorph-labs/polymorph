@@ -78,6 +78,17 @@ export default tseslint.config(
       '.claude/**',
       // Gradle's build outputs for the native packages (test reports carry their own JS).
       'platforms/**/build/**',
+      // SwiftPM's, Xcode's, Gradle's and the Kotlin compiler's output and state, wherever a
+      // native build writes them (`BUILD_OUTPUT_DIRECTORIES` in `packages/rules`).
+      '**/.build/**',
+      '**/.swiftpm/**',
+      '**/DerivedData/**',
+      '**/.gradle/**',
+      '**/.kotlin/**',
+      // A native example app's scripts that write its seed data and artwork. They are run once
+      // by the app's author and are not part of any package.
+      'platforms/ios/Examples/**/*.mjs',
+      'platforms/android/examples/**/*.mjs',
     ],
   },
   js.configs.recommended,
@@ -90,6 +101,13 @@ export default tseslint.config(
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
+    },
+  },
+  {
+    // The same convention in a script: a name that starts with `_` is unused on purpose.
+    files: ['**/*.{js,mjs,cjs}'],
+    rules: {
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
   {
@@ -112,8 +130,7 @@ export default tseslint.config(
      * Scripts that node runs as programs rather than as modules: the inventory
      * CLI, the churn harness behind `pnpm proof` (`docs/verification.md`), the
      * agent eval behind `pnpm eval`, and the root `scripts/` runners behind
-     * `pnpm typecheck` and `pnpm lint`, and the example apps' scripts that
-     * write their seed data and artwork.
+     * `pnpm typecheck` and `pnpm lint`.
      * Their globals are declared here rather than by adding a globals package
      * for a handful of names.
      *
@@ -127,8 +144,6 @@ export default tseslint.config(
       'proof/**/*.mjs',
       'eval/**/*.mjs',
       'scripts/**/*.mjs',
-      'platforms/ios/Examples/**/*.mjs',
-      'platforms/android/examples/**/*.mjs',
     ],
     languageOptions: {
       globals: {

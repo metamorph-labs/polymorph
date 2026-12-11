@@ -21,30 +21,55 @@ export interface HeroProps {
   actions?: Snippet
   align?: 'start' | 'center'
   lede?: string
+  /**
+   * The page's picture: an Image, or a VideoPlayer. Beside the text in a Hero at least `48rem`
+   * wide that opens at the start, under the actions otherwise.
+   */
+  media?: Snippet
   title: string
 }
 </script>
 
 <script lang="ts">
-let { actions, align = 'start', lede, title }: HeroProps = $props()
+let { actions, align = 'start', lede, media, title }: HeroProps = $props()
 const joined = joinSlot(undefined, () => ({}))
 const slots = {
   get actions() {
     return actions
+  },
+  get media() {
+    return media
   },
 }
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
-  }<section class={styles.hero} data-align={align} data-member="hero"
-    ><h1 class={styles.title}>{title}</h1
-    >{#if lede !== undefined}<p class={styles.lede}>{lede}</p>{/if
-    }{#if slots.actions
-      }<Inline gap={3} wrap={true} justify={align === 'center' ? 'center' : 'start'}
-        >{@render actions?.()
-      }</Inline
-    >{/if
+  }<section
+    class={styles.hero}
+    data-align={align}
+    data-media={(slots.media) ? '' : undefined}
+    data-member="hero"
+    >{#if slots.media
+      }<div class={styles.text}
+        ><h1 class={styles.title}>{title}</h1
+        >{#if lede !== undefined}<p class={styles.lede}>{lede}</p>{/if
+        }{#if slots.actions
+          }<Inline gap={3} wrap={true} justify={align === 'center' ? 'center' : 'start'}
+            >{@render actions?.()
+          }</Inline
+        >{/if
+      }</div
+      ><div class={styles.media}>{@render media?.()}</div
+    >{:else
+      }<h1 class={styles.title}>{title}</h1
+      >{#if lede !== undefined}<p class={styles.lede}>{lede}</p>{/if
+      }{#if slots.actions
+        }<Inline gap={3} wrap={true} justify={align === 'center' ? 'center' : 'start'}
+          >{@render actions?.()
+        }</Inline
+      >{/if
+    }{/if
   }</section
 >{/if
 }{@render joined.end?.()}

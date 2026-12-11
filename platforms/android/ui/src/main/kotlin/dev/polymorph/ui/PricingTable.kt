@@ -29,11 +29,21 @@
 // row empty, so the prices and the actions line up across. The action sits at
 // the foot of its row. `space.5` is between the plans and between their rows.
 //
+// The current plan (`current`, at most one; `pricing-table.md`, "The current
+// plan") says so in words: its Badge is soft success and says `currentLabel`,
+// "Current plan" by default, in place of the plan's own badge, the featured
+// one's included, and its action is a disabled Button with the same words in
+// the plan's look (solid accent when featured, outline neutral otherwise),
+// whatever `action` holds, never a Link. The action's row is drawn even when
+// the plan has no action, so the actions beside it still line up. A featured
+// current plan keeps its accent edge. TalkBack reads the Badge after the name
+// and the Button as disabled, the platform's own disabled button.
+//
 // The table is a traversal group named by `label`. Each part is read plan by
 // plan in the order given, whatever the columns. A line the plan lacks is one
 // node that says `excludedLabel`, "Not included" by default, before its words.
 // An empty `plans` renders nothing. The root carries `columns`, the number of
-// plans up to four.
+// plans up to four, and `current`, the current plan's id.
 
 package dev.polymorph.ui
 
@@ -80,6 +90,11 @@ object PMPricingTable : PMPricingTableRendering {
         val colors = theme.colors
         val space = theme.defaultDensity.spacing
         val excluded = props.excludedLabel ?: PMSpecDefault.strings.notIncluded
+        val currentLabel = props.currentLabel ?: PMSpecDefault.strings.currentPlan
+        val attributes = buildMap {
+            put("columns", minOf(plans.size, WIDEST).toString())
+            plans.firstOrNull { it.current == true }?.let { put("current", it.id) }
+        }
 
         Layout(
             content = {
@@ -93,7 +108,7 @@ object PMPricingTable : PMPricingTableRendering {
                                 .semantics { traversalIndex = (index * ROWS + row).toFloat() }
                         }
                         Surface(featured, Modifier.layoutId(PMPricingSlot(index, null)))
-                        Head(plan, part(0))
+                        Head(plan, currentLabel, part(0))
                         plan.description?.let { description ->
                             Text(
                                 description,
@@ -116,16 +131,22 @@ object PMPricingTable : PMPricingTableRendering {
                                 features.forEach { Line(it, excluded) }
                             }
                         }
-                        plan.action?.let { action ->
+                        if (plan.current == true) {
                             Box(part(4).padding(top = space.s6), propagateMinConstraints = true) {
-                                Action(action, featured, props.onNavigate)
+                                Current(currentLabel, featured)
+                            }
+                        } else {
+                            plan.action?.let { action ->
+                                Box(part(4).padding(top = space.s6), propagateMinConstraints = true) {
+                                    Action(action, featured, props.onNavigate)
+                                }
                             }
                         }
                     }
                 }
             },
             modifier = Modifier
-                .pmMember("PricingTable", mapOf("columns" to minOf(plans.size, WIDEST).toString()))
+                .pmMember("PricingTable", attributes)
                 .semantics {
                     contentDescription = props.label
                     isTraversalGroup = true
@@ -221,12 +242,17 @@ object PMPricingTable : PMPricingTableRendering {
         )
     }
 
-    /** The name and the Badge on one row, or the Badge under the name when the two do not fit. */
+    /**
+     * The name and the Badge on one row, or the Badge under the name when the
+     * two do not fit. The current plan's Badge says `currentLabel` in the
+     * success tone, in place of the plan's own.
+     */
     @Composable
-    private fun Head(plan: PMPricingPlan, modifier: Modifier) {
+    private fun Head(plan: PMPricingPlan, currentLabel: String, modifier: Modifier) {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         val featured = plan.featured ?: false
+        val current = plan.current == true
         Layout(
             content = {
                 Text(
@@ -235,12 +261,16 @@ object PMPricingTable : PMPricingTableRendering {
                     style = PMHeading.style(theme, PMHeadingLevel.Level3).textStyle,
                     color = theme.colors.textPrimary.color,
                 )
-                plan.badge?.let { words ->
-                    PMBadge(
-                        children = words,
-                        variant = if (featured) PMBadgeVariant.Solid else PMBadgeVariant.Soft,
-                        tone = if (featured) PMBadgeTone.Accent else PMBadgeTone.Neutral,
-                    )
+                if (current) {
+                    PMBadge(children = currentLabel, variant = PMBadgeVariant.Soft, tone = PMBadgeTone.Success)
+                } else {
+                    plan.badge?.let { words ->
+                        PMBadge(
+                            children = words,
+                            variant = if (featured) PMBadgeVariant.Solid else PMBadgeVariant.Soft,
+                            tone = if (featured) PMBadgeTone.Accent else PMBadgeTone.Neutral,
+                        )
+                    }
                 }
             },
             modifier = modifier,
@@ -304,6 +334,20 @@ object PMPricingTable : PMPricingTableRendering {
                 color = (if (included) colors.textPrimary else colors.textMuted).color,
             )
         }
+    }
+
+    /**
+     * The current plan's action: a disabled Button that says `currentLabel`,
+     * in the plan's look, which starts nothing.
+     */
+    @Composable
+    private fun Current(label: String, featured: Boolean) {
+        PMButton(
+            label = label,
+            appearance = if (featured) PMButtonAppearance.SolidAccent else PMButtonAppearance.OutlineNeutral,
+            size = PMControlSize.Lg,
+            disabled = true,
+        )
     }
 
     /** The plan's action: a Link drawn as a Button with `href`, a Button without. */
@@ -466,6 +510,20 @@ object PricingTableStates : PMStates {
             },
             PMStateEntry("names at level 3", expect = mapOf("columns" to "3")) {
                 PMPricingTable(headingLevel = PMPricingTableHeadingLevel.HeadingLevel3, label = "Plans", plans = plans().take(3))
+            },
+            PMStateEntry(
+                "the current plan, beside the featured one",
+                expect = mapOf("label" to "Plans", "columns" to "3", "current" to "starter", "contains" to "Badge,Button"),
+            ) {
+                PMPricingTable(label = "Plans", plans = plans().take(3).mapIndexed { index, plan -> plan.copy(current = index == 0) })
+            },
+            PMStateEntry(
+                "the current plan is the featured one",
+                expect = mapOf("label" to "Plans", "columns" to "3", "current" to "team"),
+            ) {
+                PMFixtureWidth(PMRecipe.pricingTableThreeFrom) {
+                    PMPricingTable(label = "Plans", plans = plans().take(3).map { it.copy(current = it.featured == true) })
+                }
             },
             PMStateEntry("excluded lines in German", expect = mapOf("label" to "Tarife", "columns" to "2")) {
                 PMPricingTable(

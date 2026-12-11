@@ -26,7 +26,7 @@ period, and the page already holds them.
   [plan <li>]*                      — Card's surface; the featured plan with an accent edge
     [head]
       [name — <h2|h3|h4>]
-      [Badge]?                      — "Most popular"
+      [Badge]?                      — "Most popular"; "Current plan" on the current plan
     [description — <p>]?
     [price — <p>]
       [amount]                      — a figure, Stat's value's step
@@ -35,7 +35,8 @@ period, and the page already holds them.
       [feature <li>]*
         [check — Icon confirm, decorative | Icon remove, named by excludedLabel]
         [line]
-    [action]?                       — a Button, or a Link drawn as a Button with href
+    [action]?                       — a Button, or a Link drawn as a Button with href;
+                                      on the current plan a disabled Button
 ```
 
 ## API
@@ -46,6 +47,7 @@ interface PricingTableProps {
   label: string // names the list: "Plans", not "Pricing table"
   headingLevel?: 2 | 3 | 4 // the plans' names' element; default 2. Every level draws the same
   excludedLabel?: string // what a screen reader hears before a line a plan lacks; default "Not included". The localization seam
+  currentLabel?: string // the current plan's badge and its disabled action; default "Current plan". The localization seam
   onNavigate?: (href: string) => void // the routing seam (`link.md` §Routing) for every action with an `href`
 }
 
@@ -59,6 +61,7 @@ interface PricingPlan {
   action?: PricingAction // the one action that starts the plan
   featured?: boolean // the plan the product recommends, at most one
   badge?: string // a word or two beside the name: "Most popular"
+  current?: boolean // the plan the customer is on, at most one (§The current plan)
 }
 
 interface PricingFeature {
@@ -82,13 +85,11 @@ stand on any plan ("New"); the featured plan's is drawn in the accent, the other
 neutral tone. A featured plan should carry one, because the badge is the words a screen reader
 hears: the accent edge and the solid action are what a sighted reader sees.
 
-`excludedLabel` is a string with a default, as Stat's `loadingLabel` is, because it is one word
-group with no value in it.
+`excludedLabel` and `currentLabel` are strings with defaults, as Stat's `loadingLabel` is,
+because each is one word group with no value in it.
 
-A plan's action is optional, because a plan a reader cannot start yet still has a price (a plan
-the reader is on, on an account's billing page, has no action). There is no `current` plan, no
-disabled action and no loading action in this version: a page that needs them passes a plan
-without an action and says so in its description.
+A plan's action is optional, because a plan a reader cannot start yet still has a price. There
+is no loading action: a press that waits on a server is the page's to show.
 
 Kept out, with the alternative: a feature comparison matrix (a `Table`); a monthly and yearly
 switch (a `SegmentedControl` above the table, as above); a struck-through old price and a
@@ -96,8 +97,39 @@ discount (the product writes both into `price` and `period`, or into `badge`); a
 picture (a plan is named by words).
 
 Attributes: the root carries `data-columns`, the number of plans up to four. The featured plan
-carries `data-featured`, and a line a plan lacks `data-excluded`. A plan, and a line it
-includes, carry none at rest.
+carries `data-featured`, the current plan `data-current`, and a line a plan lacks
+`data-excluded`. A plan, and a line it includes, carry none at rest.
+
+## The current plan
+
+On an account's billing page the table shows the plans with the one the customer is on marked:
+`current: true` on that plan, at most one. The current plan:
+
+- **says so in words.** Its badge says `currentLabel`, "Current plan" by default, in place of
+  the plan's own `badge`, drawn `soft` `success`. To the customer on the plan, which plan they
+  hold matters more than why the product offers it, and one badge keeps the head on one line.
+  The words are text, so the state is not carried by colour alone.
+- **cannot be started again.** Its action is a disabled Button that says `currentLabel`, whatever
+  `action` holds: never a Link and never a press that starts the plan. The Button is drawn in
+  the plan's own look (solid on the featured plan, outlined on any other) under Button's
+  disabled recipe, and the action's row is filled, so the actions of the plans beside it still
+  line up. A disabled Button is not a tab stop (`button.md`), so a keyboard reader moves from the
+  plans they can start to the next; a screen reader reads the plan's badge after its name and
+  the Button as unavailable.
+- **keeps its other parts.** Its name, description, price and lines are drawn as on any plan.
+
+**With `featured`.** The two are independent. The featured plan keeps its accent edge whether
+or not it is current. When the customer is on the featured plan, its badge says `currentLabel`
+in place of the featured plan's `badge`, and its action is the disabled Button, so the page has
+no solid accent action; the edge alone marks the recommendation. When the customer is on
+another plan, the featured plan's action stays the page's primary, which is the plan the product
+would move the customer to.
+
+**On iOS and Android** the current plan draws the same parts: the platform's Badge with
+`currentLabel` in the success tone in place of `badge`, and a disabled Button with
+`currentLabel` in the action's place, in the plan's look, at the action's size. VoiceOver and
+TalkBack read the badge after the plan's name and the Button as dimmed or disabled, as the
+platform's own disabled button is read. The prop names and the default words are the web's.
 
 ## The columns
 
@@ -154,6 +186,7 @@ period is words, and wraps on its own line under the price.
 | check | Icon `sm` in a box one `text.sm` line tall, so the glyph sits on the first line · `--pm-accent-text` |
 | feature, excluded | words and glyph `--pm-text-muted` · no strike-through, because a struck line is harder to read and the glyph already says it |
 | action | a grid cell, so the Button or the Link fills the plan's width · padding-block-start `--pm-space-6` · `size="lg"` · featured: `solid` `accent`; any other: `outline` `neutral` |
+| current plan | badge: `Badge` `soft` `success` with `currentLabel` · action: the plan's Button look, `disabled`, with `currentLabel`. No colour or edge of its own: the words and the disabled Button say it |
 
 Right to left, the plans, the heads and the feature lines run from the right: every rule is a
 logical property or a grid placement.
@@ -169,13 +202,16 @@ logical property or a grid placement.
 | optional parts left out — no badge, description, period, features or action | a plan with a name and a price only, and one with a period, features and an action | no element for a missing part; the rows still line up |
 | long copy | a long name and badge, a long unbroken price, a long period, long lines and an unbroken word | everything inside its plan; the price on one line |
 | names at level 3 | `headingLevel={3}` | `<h3>`s |
+| the current plan, beside the featured one | the three plans, Free `current` | Free: `data-current`, a "Current plan" badge, a disabled Button "Current plan"; Team keeps its badge and solid action |
+| the current plan is the featured one | the three plans, Team `current` and `featured` | Team: `data-current` and `data-featured`, a "Current plan" badge in place of "Most popular", a disabled Button "Current plan" |
 | empty — the page leaves the section out | `plans={[]}` | renders nothing |
 
 `requiredSelectors`: none. The featured plan and a lacking line are attributes a prop sets, and
 the action's hover, focus and pressed states are Button's and Link's own.
 
-There is no loading, disabled, selected or invalid state in this version (API). An empty table
-renders nothing, because a pricing section with no plans is the page's to leave out.
+There is no loading, selected or invalid state (API). The one disabled action is the current
+plan's (§The current plan). An empty table renders nothing, because a pricing section with no
+plans is the page's to leave out.
 
 ## Motion
 
@@ -199,7 +235,9 @@ phrases and not one run-together word.
 
 The featured plan is marked by more than colour: an edge of two hairlines where the others have
 one, a solid action where the others' are outlined, and its badge, which a screen reader reads
-after the name. A lacking line is read with `excludedLabel` before it.
+after the name. The current plan is marked in words: its badge, read after the name, and its
+disabled Button, which says the same words. A lacking line is read with `excludedLabel` before
+it.
 
 The action is a real Button, or a real Link with `href`, named by its label. Its label often
 repeats from plan to plan ("Start a trial"), and the plan's heading before it says which plan it
@@ -220,18 +258,22 @@ Those words often repeat from plan to plan ("Start a trial"), so a choice is tol
 id, and a product gives its plans ids that say which plan each is (`team`, not a payment
 provider's price id). `featured` is the id of the featured plan, or `null` when none is. A plan without an
 action is not a choice: a person cannot start it, and its words are the page's text, which an
-agent reads there, as it reads every price and line.
+agent reads there, as it reads every price and line. The current plan is a choice that is
+disabled, labelled `currentLabel` as its Button is, so an agent sees which plan the customer is
+on and that it cannot start it; `current` is its id, or `null` when no plan is current. `choose`
+with the current plan's id is refused, as a press on a disabled Button does nothing.
 
 `choose` presses the plan's Button or Link with its own click, so `onSelect`, `onNavigate`, the
 application's navigation or the browser takes it as a person's press; a link the browser follows
 leaves the page the agent acts on. The Buttons and Links are the table's own parts, so the table
 withholds them and is listed in their place: an agent sees one table of plans, by their ids,
 where a list of Buttons each named "Start a trial" would not say which plan each starts. A table with no action
-is not listed: its element is the list only while a plan has an action.
+and no current plan is not listed: its element is the list only while a plan is a choice.
 
 ```agent
 state plans choices
 state featured id
+state current id
 action choose id presses action
 withholds contents
 ```
