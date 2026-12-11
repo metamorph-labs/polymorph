@@ -68,7 +68,15 @@ let unmeasured: LoadedConfig
 let covered: string[]
 
 beforeAll(async () => {
-  facts = await readFacts(ROOT)
+  // The facts hold the whole `logic` project. Inside a half's own run the variable is set, and
+  // the configuration the facts read would be that half's.
+  const half = process.env.PM_LOGIC_HALF
+  delete process.env.PM_LOGIC_HALF
+  try {
+    facts = await readFacts(ROOT)
+  } finally {
+    if (half !== undefined) process.env.PM_LOGIC_HALF = half
+  }
   whole = await configWith(undefined)
   measured = await configWith('measured')
   unmeasured = await configWith('unmeasured')
