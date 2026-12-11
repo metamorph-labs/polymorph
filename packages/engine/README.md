@@ -61,13 +61,15 @@ It contains:
   surfaces, the text, the borders and the accent, in each mode, and the engine derives only what
   the palette leaves unstated ([docs/theming.md](../../docs/theming.md#pins)). The brand's own
   icons are an icon declaration, below.
-- **The theme engine, whole.** The root re-exports [`@polymorph/theme`](../theme/README.md):
+- **The theme engine.** The root re-exports [`@polymorph/theme`](../theme/README.md) by name:
   the axes and schemas, `resolveTheme`, the emitters (`emitThemeCSS` for the web; `emitSwift`,
   `emitKotlin` and `emitDart` for the SwiftUI, Compose and Dart token packages;
   `emitTokenDocument`, the same decisions as JSON), `admitTheme`, the runtime
   (`installThemeCSS`, `setSystem`, `setPalette`, `setMode`, `hydrateTheme`, `hydrateMode`,
   `PREPAINT_SCRIPT`, `prepaintScript`)
-  and the `--pm-*` token contract. See [docs/theming.md](../../docs/theming.md).
+  and the `--pm-*` token contract. See [docs/theming.md](../../docs/theming.md). The theme
+  engine's own workings (its tuning constants and intermediate steps) are still exported,
+  marked deprecated, because an earlier release exported them; a major release removes them.
 - **Build-time theming.** `@polymorph/engine/vite` exports `polymorphTheme`, a Vite plugin that
   runs the theme engine when the application builds, fails the build on a law fault, and
   provides `virtual:polymorph/theme`: the compiled stylesheet, the fonts, hydration, and

@@ -375,7 +375,10 @@ What the plugin does:
   pre-paint script inlined at the top of `<head>`, built with each listed system's `defaultMode`
   (`prepaintScript`). A first visit therefore renders with the default theme in the system's
   default mode from the first paint (dark for a system whose `defaultMode` is `dark`, the
-  device's mode for `system`), and a returning visit renders with its stored choice.
+  device's mode for `system`), and a returning visit renders with its stored choice. A page
+  served under a Content Security Policy allows that script by a nonce (Vite's `html.cspNonce`)
+  or by its hash (`prepaintHash`), and the build's stylesheets as files
+  ([content-security-policy.md](content-security-policy.md)).
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -456,7 +459,10 @@ cannot know, alongside compiled ones if you have both. On this path, inline the 
 in `<head>` yourself, so the theme and light/dark mode resolve before first paint:
 `prepaintScript({ modes, system })` from `@polymorph/engine/runtime`, with each system's
 `defaultMode` you know before any script runs, or `PREPAINT_SCRIPT`, which follows the device for
-a reader who stored no mode. Pass the same modes to `hydrateTheme` as `installed.modes`.
+a reader who stored no mode. Pass the same modes to `hydrateTheme` as `installed.modes`. Under a
+Content Security Policy, `installThemeCSS` writes a nonce on its `<style>`, the one it is given or
+that of `<meta property="csp-nonce">`, and `prepaintScriptHash` gives the inline script's hash
+([content-security-policy.md](content-security-policy.md)).
 [theming.md](theming.md) explains systems, palettes, modes and the laws.
 
 **Values the theme does not derive.** Every `--pm-*` value comes from the system and palette
@@ -1458,7 +1464,9 @@ elements with no download and no `init`:
   `terminal`, System on a page wearing a system that follows the device, and the reader's choice
   once they have made one. While the preference is System, the page follows the device's mode
   when it changes. A system the house catalogue does not hold follows the device in the script
-  and in the switch.
+  and in the switch. Under a Content Security Policy that allows no inline script, the page loads
+  `prepaint.js` or lists the inline script's hash
+  ([content-security-policy.md](content-security-policy.md#a-page-with-no-build)).
 - **`polymorph.js` is a module script.** It defines every `poly-*` tag at once and loads each
   member's code, a chunk of its own, the first time one of its elements renders, so a page loads
   the members it uses. `polymorph-all.js` loads every member in one file. A module script does not
