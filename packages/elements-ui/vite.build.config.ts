@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, relative } from 'node:path/posix'
 import { fileURLToPath } from 'node:url'
 
@@ -242,6 +242,24 @@ function sharedStylesheet(): Plugin {
 /** The module the build writes as `chunks/sheets.js` (`src/cdn/sheets.ts`). */
 const SHEETS = path('./src/cdn/sheets.ts')
 
+/** The loaders table, which names the module each tag's chunk is built from (`src/loaders.ts`). */
+const LOADERS_FILE = path('./src/loaders.ts')
+
+/** The file in `dist/cdn/` that names each tag's stylesheets, which the prerenderer links. */
+const SHEET_MANIFEST = 'sheets.json'
+
+/**
+ * Each tag of the loaders table, with the specifier its loader imports. `pnpm shells` writes the
+ * table, one `'poly-tag': () => import('specifier')` a line.
+ */
+function loaderSpecifiers(): [string, string][] {
+  const source = readFileSync(LOADERS_FILE, 'utf8')
+  return [...source.matchAll(/'(poly-[a-z0-9-]+)': \(\) => import\('([^']+)'\)/g)].map((match) => [
+    match[1] as string,
+    match[2] as string,
+  ])
+}
+
 /** The stylesheet a page links when each chunk loads its own recipes. */
 const BASE_SHEET = 'polymorph-base.css'
 
@@ -257,9 +275,20 @@ const WHOLE_SHEET = ':root{--poly-recipes:all}'
  * file `polymorph-base.css` and writes, at the top of every other chunk that
  * has stylesheets, a call that loads them and waits (`src/cdn/sheets.ts`), so
  * the chunk's elements render with their recipes applied.
+ *
+ * It also writes `sheets.json`: for each tag, the stylesheets its chunk and
+ * every chunk that chunk imports load, in the order they apply, as paths in
+ * `dist/cdn/`. A chunk a module imports runs before it, so the list is the
+ * chunks' stylesheets depth first, each chunk's after the chunks it imports.
+ * The prerenderer links them in a page it renders those tags into, and a
+ * server that places a prerendered fragment in a page links them itself. The
+ * build fails on a tag whose chunk it cannot find and on a file it did not
+ * write.
  */
 function chunkSheets(): Plugin {
   let sheets = ''
+  /** Each tag's module, as the loaders table imports it. */
+  const modules = new Map<string, string>()
   return {
     name: 'polymorph:chunk-sheets',
     apply: 'build',
@@ -267,7 +296,53 @@ function chunkSheets(): Plugin {
     buildStart() {
       sheets = this.emitFile({ type: 'chunk', id: SHEETS, fileName: 'chunks/sheets.js' })
     },
+    async buildEnd() {
+      const specifiers = loaderSpecifiers()
+      if (specifiers.length === 0) this.error(`elements: ${LOADERS_FILE} names no loader`)
+      for (const [tag, specifier] of specifiers) {
+        const resolved = await this.resolve(specifier, LOADERS_FILE)
+        if (resolved === null)
+          this.error(
+            `elements: the loader of <${tag}> imports ${specifier}, which does not resolve`,
+          )
+        modules.set(tag, resolved.id)
+      }
+    },
     generateBundle(_, bundle) {
+      const chunks = Object.values(bundle).filter((output) => output.type === 'chunk')
+      const holding = (id: string) =>
+        chunks.find((chunk) => chunk.facadeModuleId === id) ??
+        chunks.find((chunk) => chunk.moduleIds.includes(id))
+      /** The stylesheets `chunk` and the chunks it imports load, each chunk's after its imports'. */
+      const sheetsOf = (chunk: (typeof chunks)[number], seen: Set<string>, out: string[]) => {
+        if (seen.has(chunk.fileName)) return
+        seen.add(chunk.fileName)
+        for (const imported of chunk.imports) {
+          const next = bundle[imported]
+          if (next?.type === 'chunk') sheetsOf(next, seen, out)
+        }
+        // The entry's stylesheet is the base one, which the page links itself.
+        if (chunk.isEntry && chunk.fileName === 'polymorph.js') return
+        for (const css of chunk.viteMetadata?.importedCss ?? []) out.push(css)
+      }
+      const manifest = [...modules]
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([tag, id]) => {
+          const chunk = holding(id)
+          if (chunk === undefined) this.error(`elements: no chunk holds <${tag}>'s module ${id}`)
+          const out: string[] = []
+          sheetsOf(chunk, new Set(), out)
+          for (const file of out) {
+            if (bundle[file]?.type !== 'asset')
+              this.error(`elements: <${tag}> names ${file}, which the build did not write`)
+          }
+          return [tag, out] as const
+        })
+      this.emitFile({
+        type: 'asset',
+        fileName: SHEET_MANIFEST,
+        source: `{\n${manifest.map(([tag, out]) => `  ${JSON.stringify(tag)}: ${JSON.stringify(out)}`).join(',\n')}\n}\n`,
+      })
       const helper = this.getFileName(sheets)
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== 'chunk') continue
@@ -413,6 +488,19 @@ function prerenderClasses(): Plugin {
 }
 
 /**
+ * `sheets.json` as the `--mode cdn` build wrote it, which the prerenderer
+ * carries, so the stylesheets it links are the ones the no-build files of the
+ * same build load.
+ */
+function sheetManifest(): string {
+  const file = path(`${CDN}/${SHEET_MANIFEST}`)
+  if (!existsSync(file)) {
+    throw new Error(`elements: ${CDN}/${SHEET_MANIFEST} is missing; build --mode cdn first`)
+  }
+  return readFileSync(file, 'utf8')
+}
+
+/**
  * The prerenderer (`src/prerender/`): one module a server runs, which renders
  * each `poly-*` element of a page with no build into the page
  * (`polymorph prerender`). It reads the same definition modules a page loads,
@@ -423,12 +511,16 @@ function prerenderClasses(): Plugin {
  * are read through the reach-through transform, so a member names the classes
  * a browser names, which the build checks. It reads
  * `process.env.NODE_ENV` as `development`, as the no-build files do, so the
- * report carries the members' warnings. The elements vocabulary does not
- * publish it (`files`).
+ * report carries the members' warnings. It carries `sheets.json`, which the
+ * `--mode cdn` build writes, as `__PM_SHEETS__`. The elements vocabulary does
+ * not publish it (`files`).
  */
 function prerenderer(): UserConfig {
   return {
-    define: { 'process.env.NODE_ENV': JSON.stringify('development') },
+    define: {
+      'process.env.NODE_ENV': JSON.stringify('development'),
+      __PM_SHEETS__: sheetManifest(),
+    },
     plugins: [
       reachThroughPlugin(),
       solid({ hot: false, ssr: true, solid: { hydratable: false } }),
@@ -476,8 +568,9 @@ function prerenderer(): UserConfig {
  *   `polymorph-base.css`, which holds the base layer, the host rule and the
  *   rules for an element that has not rendered; beside each chunk that holds
  *   recipes, a stylesheet of them through the reach-through transform, which
- *   the chunk loads before its elements render (`src/cdn/sheets.ts`); a theme
- *   sheet per house pairing (`themes/<system>.css`); and `prepaint.js`.
+ *   the chunk loads before its elements render (`src/cdn/sheets.ts`);
+ *   `sheets.json`, each tag's stylesheets (`chunkSheets`); a theme sheet per
+ *   house pairing (`themes/<system>.css`); and `prepaint.js`.
  * - `--mode cdn-css` adds `polymorph.css` to `dist/cdn/`: the base stylesheet,
  *   every recipe and Icon's stylesheet in one file, for a page that links it
  *   in place of `polymorph-base.css`. Its chunks then fetch no stylesheet.
@@ -485,7 +578,8 @@ function prerenderer(): UserConfig {
  *   `dist/cdn/`.
  * - `--mode prerender` writes the prerenderer a server runs to
  *   `dist/prerender/prerender.js` (`prerenderer`), after `--mode cdn-all`,
- *   whose class names it checks its own against.
+ *   whose class names it checks its own against, and after `--mode cdn`,
+ *   whose `sheets.json` it carries.
  */
 export default defineConfig(({ mode }) => {
   if (mode === 'cdn') return noBuild('split')

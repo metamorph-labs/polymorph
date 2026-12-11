@@ -605,7 +605,8 @@ describe('the published build', () => {
     it('hold a base stylesheet with no recipe, and each recipe in a stylesheet its chunk loads before it runs', () => {
       const base = cdn('polymorph-base.css')
       expect(base).toMatch(/^@layer polymorph-base\s*\{/)
-      expect(base).toContain(':state(poly-host):not([hidden])')
+      // The host rule: an element that renders its member, and one a server prerendered.
+      expect(base).toContain(':is(:state(poly-host),[data-poly-prerendered]):not([hidden])')
       expect(base).toMatch(/poly-dialog:not\(:state\(poly-host\)\)>:not\(\[slot\]\)/)
       // A recipe's classes are hashed names, and the base stylesheet declares no class.
       expect([...classes(base)]).toEqual([])
@@ -635,6 +636,31 @@ describe('the published build', () => {
       }
       const split = new Set(written.flatMap((sheet) => [...classes(cdn(sheet))]))
       expect([...whole].filter((name) => !split.has(name))).toEqual([])
+    })
+
+    it('name in sheets.json each tag’s stylesheets: its chunk’s and those of the chunks it imports, in the order they apply', () => {
+      const manifest = JSON.parse(cdn('sheets.json')) as Record<string, string[]>
+      // Every tag with a definition, and no other.
+      expect(Object.keys(manifest).sort()).toEqual(Object.keys(DEFINITIONS).sort())
+      /** The stylesheets a module and the modules it imports load, as a browser runs them: imports first. */
+      const applied = (file: string, seen = new Set<string>(), out: string[] = []): string[] => {
+        if (seen.has(file)) return out
+        seen.add(file)
+        for (const match of cdn(file).matchAll(
+          /(?:^|[;}\s])(?:import|export)\s*(?:[^'"`();]*?from\s*)?["'`](\.[^"'`]+)["'`]/g,
+        )) {
+          applied(relative(CDN, resolve(CDN, dirname(file), match[1] as string)), seen, out)
+        }
+        out.push(...sheetsOf(file))
+        return out
+      }
+      const tags = chunks()
+      expect(tags.size).toBe(Object.keys(manifest).length)
+      for (const [tag, chunk] of tags) expect(manifest[tag], tag).toEqual(applied(chunk))
+      for (const file of new Set(Object.values(manifest).flat())) {
+        expect(existsSync(resolve(CDN, file)), file).toBe(true)
+      }
+      expect(manifest['poly-button']?.at(-1)).toMatch(/^chunks\/Button-[\w-]+\.css$/)
     })
 
     it('tell a chunk the whole stylesheet is linked, so it fetches none', () => {
