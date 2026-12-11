@@ -31,7 +31,8 @@
 //   printed in the civil calendar, as `PolymorphUIChartMath.kt` reads it.
 //
 // `ChartTextTest` holds this file to the table the engine's and SwiftUI's
-// formatters are held to.
+// formatters are held to. NumberInput writes its text in a `locale` with the
+// same formatter, and reads typed text by the locale's marks (`PMNumberMarks`).
 
 package dev.polymorph.ui
 
@@ -215,6 +216,29 @@ internal class PMChartText(locale: String?, val messages: PMChartMessages) : PMC
             val lone = sign.length == 1 && sign[0].category == CharCategory.CURRENCY_SYMBOL
             return if (region.length >= 2 && lone) sign else local
         }
+    }
+}
+
+/**
+ * How the locale a BCP 47 `tag` names writes a figure: its decimal mark, its
+ * grouping mark, its minus sign, and the symbol it writes for a currency.
+ * NumberInput reads typed text in its `locale` by these, so the text the field
+ * wrote with this file's formatter reads back as the number it showed.
+ */
+internal class PMNumberMarks(tag: String) {
+    private val platform = Locale(tag).platformLocale
+    private val symbols = (NumberFormat.getNumberInstance(platform) as? DecimalFormat)?.decimalFormatSymbols
+    val decimal: Char = symbols?.decimalSeparator ?: POINT
+    val grouping: Char = symbols?.groupingSeparator ?: COMMA
+    val minus: Char = symbols?.minusSign ?: HYPHEN
+
+    /** The symbol the locale writes for the currency `code` names, or null for a code the class library does not know. */
+    fun symbol(code: String): String? = runCatching { Currency.getInstance(code.uppercase()).getSymbol(platform) }.getOrNull()
+
+    private companion object {
+        const val POINT = '.'
+        const val COMMA = ','
+        const val HYPHEN = '-'
     }
 }
 

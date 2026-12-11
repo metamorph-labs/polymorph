@@ -44,6 +44,18 @@
 // symbol and code), so a mark written with a `.`, such as "kr.", is not read
 // as a separator.
 //
+// `locale` (a BCP 47 tag) writes and reads the text in that locale instead
+// (`number-input.md`, "`locale` on iOS and Android"): the text is the
+// platform's number format for the tag, as a chart's (`PMChartText`), so
+// `de-DE` writes 184000 dollars as "184.000 $"; and typed text is read with
+// the tag's own marks: its digits, its decimal mark once, its grouping mark
+// only before the decimal mark, and its minus sign before the figure, the rest
+// dropped after the currency's marks are taken out. The text the field wrote therefore reads
+// back as the number it showed, and "1.5" in German is fifteen. Text with a
+// second decimal mark, or a grouping mark after it, restores the committed
+// value. Without `locale` the field writes English and reads either way, as
+// above.
+//
 // `readOnly` shows the formatted value, selectable, with no steppers, because
 // a value that cannot be edited cannot be stepped; a disabled field keeps its
 // steppers, disabled, so the frame keeps its shape. Not honoured: the held
@@ -107,7 +119,9 @@ object PMNumberInput : PMNumberInputRendering {
         val size = props.size ?: PMControlSize.Md
         val metrics = PMControlMetrics(size, theme)
         val facts = pmFieldFacts(props.ariaLabel, props.placeholder, props.disabled, props.invalid, props.readOnly)
-        val numbers = NumberRules(props.min, props.max, props.step, props.format)
+        val numbers = remember(props.min, props.max, props.step, props.format, props.locale) {
+            NumberRules(props.min, props.max, props.step, props.format, props.locale)
+        }
 
         var own by remember { mutableStateOf(props.defaultValue) }
         // The controlled `value` when given (null inside it is the empty
@@ -296,16 +310,40 @@ private sealed interface NumberRead {
 
 /**
  * NumberInput's arithmetic and text: the limits, the step, and the format,
- * written out because Compose's common code has no number formatter.
+ * written out because Compose's common code has no number formatter, or, in a
+ * `locale`, the platform's number format for it (`PMChartText`).
  */
 private class NumberRules(
     private val lowest: Double?,
     private val highest: Double?,
     step: Double?,
     private val format: PMNumberFormat?,
+    locale: String?,
 ) {
     private val style = format?.style ?: PMNumberFormatStyle.Decimal
     private val code = format?.currency?.uppercase().orEmpty()
+
+    /** The locale's formatter and marks, when the field has a `locale`. */
+    private val localeText = locale?.let { PMChartText(it, PMSpecDefault.chartMessages) }
+    private val figures = locale?.let(::PMNumberMarks)
+
+    /** The field's format as a chart's, which the locale's formatter writes. */
+    private val valueFormat = PMValueFormat(
+        style = when (style) {
+            PMNumberFormatStyle.Decimal -> PMValueFormatStyle.Decimal
+            PMNumberFormatStyle.Percent -> PMValueFormatStyle.Percent
+            PMNumberFormatStyle.Currency -> PMValueFormatStyle.Currency
+        },
+        currency = format?.currency,
+        currencyDisplay = when (format?.currencyDisplay) {
+            PMNumberFormatCurrencyDisplay.Symbol -> PMValueFormatCurrencyDisplay.Symbol
+            PMNumberFormatCurrencyDisplay.NarrowSymbol -> PMValueFormatCurrencyDisplay.NarrowSymbol
+            PMNumberFormatCurrencyDisplay.Code -> PMValueFormatCurrencyDisplay.Code
+            PMNumberFormatCurrencyDisplay.Name -> PMValueFormatCurrencyDisplay.Name
+            null -> null
+        },
+        maximumFractionDigits = format?.maximumFractionDigits,
+    )
 
     /** How the field writes its currency, spaced from the digits when it ends in a letter. */
     private val mark: String = when (format?.currencyDisplay) {
@@ -363,6 +401,7 @@ private class NumberRules(
 
     /** `number` as the field shows it. */
     fun format(number: Double): String {
+        localeText?.let { return it.number(number, valueFormat) }
         val most = format?.maximumFractionDigits?.toInt()
         val (least, cap) = when (style) {
             PMNumberFormatStyle.Decimal -> 0 to (most ?: DECIMAL_FRACTION_DIGITS)
@@ -393,6 +432,7 @@ private class NumberRules(
      */
     fun read(typed: String): NumberRead {
         if (typed.isBlank()) return NumberRead.Empty
+        figures?.let { return readIn(it, typed) }
         val text = if (style == PMNumberFormatStyle.Currency) marks.fold(typed) { text, mark -> text.replace(mark, "") } else typed
         val last = maxOf(text.lastIndexOf('.'), text.lastIndexOf(','))
         val point = when {
@@ -408,6 +448,40 @@ private class NumberRules(
             .filter { (index, it) -> it in '0'..'9' || it == '-' || index == point }
             .joinToString("") { (index, it) -> if (index == point) POINT else it.toString() }
         val number = kept.toDoubleOrNull() ?: return NumberRead.Unreadable
+        return NumberRead.Number(if (style == PMNumberFormatStyle.Percent) number / PERCENT else number)
+    }
+
+    /**
+     * Typed or pasted text as a number in the field's `locale`, read with the
+     * locale's marks (`figures`): its digits, any script's, its decimal mark
+     * once and its minus sign before the figure; its grouping mark is dropped
+     * before the decimal mark and refused after it, and every other character
+     * is dropped, once the currency's marks, the locale's symbol among them,
+     * are taken out.
+     */
+    private fun readIn(figures: PMNumberMarks, typed: String): NumberRead {
+        val own = if (style == PMNumberFormatStyle.Currency) listOfNotNull(figures.symbol(code)) else emptyList()
+        val text = if (style == PMNumberFormatStyle.Currency) {
+            (own + marks).distinct().sortedByDescending { it.length }.fold(typed) { text, mark -> text.replace(mark, "") }
+        } else {
+            typed
+        }
+        val kept = StringBuilder()
+        var point = false
+        for (char in text) {
+            when {
+                char.isDigit() -> kept.append(char.digitToInt())
+                char == figures.decimal -> {
+                    if (point) return NumberRead.Unreadable
+                    point = true
+                    kept.append(POINT)
+                }
+                char == figures.grouping -> if (point) return NumberRead.Unreadable
+                // A sign before the figure; a hyphen after it, as in a currency's name, is a word's.
+                (char == figures.minus || char in MINUS_SIGNS) && kept.isEmpty() -> kept.append(MINUS)
+            }
+        }
+        val number = kept.toString().toDoubleOrNull() ?: return NumberRead.Unreadable
         return NumberRead.Number(if (style == PMNumberFormatStyle.Percent) number / PERCENT else number)
     }
 
@@ -442,6 +516,9 @@ private class NumberRules(
         const val PERCENT_SIGN = "%"
         const val NO_BREAK = " "
 
+        /** The minus signs a figure is written with in any locale: the hyphen-minus and the minus sign. */
+        const val MINUS_SIGNS = "-−"
+
         /** The currencies with no minor unit in use. */
         val WHOLE_CURRENCIES = setOf("JPY", "KRW")
 
@@ -455,6 +532,11 @@ object NumberInputStates : PMStates {
     override val member = "NumberInput"
 
     private const val agents = "Agents on this plan"
+    private const val deal = "Deal value"
+    private const val DEAL = 184000.0
+
+    /** A deal's value in whole dollars. */
+    private val wholeDollars = PMNumberFormat(currency = "USD", maximumFractionDigits = 0.0, style = PMNumberFormatStyle.Currency)
 
     override val entries: List<PMStateEntry>
         get() = listOf(
@@ -491,6 +573,15 @@ object NumberInputStates : PMStates {
                     defaultValue = 0.9,
                     format = PMNumberFormat(style = PMNumberFormatStyle.Percent),
                 )
+            },
+            PMStateEntry("locale — en-US, the product’s own, whatever the device’s", expect = mapOf("label" to deal)) {
+                PMNumberInput(ariaLabel = deal, defaultValue = DEAL, format = wholeDollars, locale = "en-US")
+            },
+            PMStateEntry("locale — de-DE", expect = mapOf("label" to deal)) {
+                PMNumberInput(ariaLabel = deal, defaultValue = DEAL, format = wholeDollars, locale = "de-DE")
+            },
+            PMStateEntry("locale — en-IN", expect = mapOf("label" to deal)) {
+                PMNumberInput(ariaLabel = deal, defaultValue = DEAL, format = wholeDollars, locale = "en-IN")
             },
             PMStateEntry("affixed — the first-response target in hours") {
                 PMNumberInput(ariaLabel = "First response within", defaultValue = 4.0, suffix = "hrs")
