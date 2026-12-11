@@ -59,13 +59,6 @@ product needs beyond that.
   repository, where you change it as you would any file. The tokens are CSS custom properties,
   and the rules are a lint plugin an app can remove.
 
-## Made with AI
-
-Most of Polymorph is written by AI. The people behind it set the direction, make the design
-decisions and review the work, and coding agents write most of the code, specs, tests and
-documentation. The checks described below are what make this work: every change, whoever wrote
-it, lands only after the tests and lint rules for what it touches pass.
-
 ## How it fits together
 
 - **A theme is a pairing** of a *system* (how the product is built: eight design axes and three
