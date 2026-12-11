@@ -919,18 +919,18 @@ export function renderSvelteMember(
   lines.push('')
   if (home === 'foundation') {
     // Inside the foundation, its own index would import this file back: the
-    // gateway and the conventions are sibling modules, and the types are the engine's.
+    // gateway and the conventions are sibling modules, and the helpers and the types are the
+    // engine's.
+    const engine: string[] = []
     for (const name of [...foundationValues].sort()) {
       if (name === 'Glyph') lines.push(`import Glyph from './Glyph.svelte'`)
       else if (name === 'joinSlot')
         lines.push(`import { joinSlot } from '../conventions/slotted.svelte'`)
+      else if (ENGINE_HELPERS.includes(name)) engine.push(name)
       else throw new Error(`shells: the foundation's ${shell.member} cannot import ${name}`)
     }
-    if (foundationTypes.size > 0) {
-      lines.push(
-        `import type { ${[...foundationTypes].sort().join(', ')} } from '@polymorph/engine'`,
-      )
-    }
+    engine.push(...[...foundationTypes].sort().map((name) => `type ${name}`))
+    if (engine.length > 0) lines.push(`import { ${engine.join(', ')} } from '@polymorph/engine'`)
   } else if (foundationValues.size > 0 || foundationTypes.size > 0) {
     const imported = [
       ...[...foundationValues].sort(),

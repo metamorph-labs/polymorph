@@ -146,6 +146,8 @@ export const ENGINE_HELPERS: readonly string[] = [
   'syncTriggerAnchor',
   'anchorProps',
   'roveRadio',
+  // Whether a right-to-left layout mirrors an icon role, which Icon marks for its recipe.
+  'iconMirrors',
   'followHighlight',
   'returnFocus',
   'revealInline',

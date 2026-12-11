@@ -69,16 +69,16 @@
 
 .chevron {
   display: inline-flex;
+}
+
+/* An open branch's chevron turns to point down. The glyph itself turns, so the turn composes with
+   the mirror the Icon recipe draws a right-to-left `next` with: a closed chevron points along the
+   line, and an open one points down in both directions. */
+.chevron svg {
   transition: transform var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
 }
 
-/* The icon set has no directional pairs, so a closed branch's chevron is
-   mirrored where the page reads right to left. An open one points down in both. */
-[dir='rtl'] .chevron {
-  transform: scaleX(-1);
-}
-
-.item[aria-expanded='true'] > .row .chevron {
+.item[aria-expanded='true'] > .row .chevron svg {
   transform: rotate(90deg);
 }
 
@@ -175,7 +175,7 @@
 /* Reduced-motion projection (`design/motion/motion.md`): the chevron's turn is
    instant. The row's colour feedback stays. */
 @media (prefers-reduced-motion: reduce) {
-  .chevron {
+  .chevron svg {
     transition: none;
   }
 }

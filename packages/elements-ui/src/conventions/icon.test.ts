@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { brandIconLaw } from '@polymorph/conformance/icon-brand'
+import { mirrorIconLaw } from '@polymorph/conformance/icon-mirror'
 import { unknownIconLaw } from '@polymorph/conformance/icon-unknown'
 import { create, defineIcons, type IconDrawing } from '@polymorph/elements'
 import { resetIcons } from '@polymorph/engine/testing'
@@ -26,6 +27,14 @@ unknownIconLaw({
 brandIconLaw({
   shell: 'Elements',
   redraws: true,
+  async mount(name) {
+    await mountNodes(create('poly-icon', { name }))
+  },
+})
+
+// A right-to-left layout, in which a role that points along the line is drawn mirrored.
+mirrorIconLaw({
+  shell: 'Elements',
   async mount(name) {
     await mountNodes(create('poly-icon', { name }))
   },

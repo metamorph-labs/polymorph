@@ -136,17 +136,6 @@
   align-self: center;
 }
 
-/* The icon set has no directional pairs, so the travel controls are mirrored
-   where the page reads right to left. Each is a square on a symmetric backing,
-   so only its arrow changes. `:dir()` is not used, as in Tabs. */
-[dir='rtl'] .previous {
-  transform: scaleX(-1);
-}
-
-[dir='rtl'] .next {
-  transform: scaleX(-1);
-}
-
 /* "2 of 5", on a backing as the controls are. Tabular figures keep the line's
    width while the position changes. */
 .position {

@@ -404,18 +404,15 @@
   }
 }
 
-/* RTL mirrors navigation, the chevrons and the band's direction. The attributes still describe
-   time order (`data-range-start` is the earlier date), so only the drawing flips. */
+/* RTL mirrors navigation and the band's direction, and Icon mirrors the chevrons itself. The
+   attributes still describe time order (`data-range-start` is the earlier date), so only the
+   drawing flips. */
 [dir='rtl'] .grid[data-travel='next'] {
   animation-name: date-range-picker-grid-previous;
 }
 
 [dir='rtl'] .grid[data-travel='previous'] {
   animation-name: date-range-picker-grid-next;
-}
-
-[dir='rtl'] .header svg {
-  transform: scaleX(-1);
 }
 
 /* Reduced motion (motion.md): `scale-fade` and `slide-fade` reduce to the fade they build on, and

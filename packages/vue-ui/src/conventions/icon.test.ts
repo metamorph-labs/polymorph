@@ -1,6 +1,7 @@
 import { h } from 'vue'
 
 import { brandIconLaw } from '@polymorph/conformance/icon-brand'
+import { mirrorIconLaw } from '@polymorph/conformance/icon-mirror'
 import { unknownIconLaw } from '@polymorph/conformance/icon-unknown'
 import type { IconRole } from '@polymorph/engine'
 import { Icon } from '@polymorph/vue'
@@ -22,6 +23,14 @@ unknownIconLaw({
 })
 
 brandIconLaw({
+  shell: 'Vue',
+  async mount(name) {
+    await mount(() => h(Icon, { name: name as IconRole }))
+  },
+})
+
+// A right-to-left layout, in which a role that points along the line is drawn mirrored.
+mirrorIconLaw({
   shell: 'Vue',
   async mount(name) {
     await mount(() => h(Icon, { name: name as IconRole }))

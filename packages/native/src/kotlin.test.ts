@@ -159,11 +159,18 @@ describe(`the generated Kotlin contracts (${KOTLIN_GENERATED})`, () => {
     expect(Object.keys(symbols).sort()).toEqual([...roles].sort())
     const contracts = set.files['Contracts.kt'] ?? ''
     expect(contracts).toContain(
-      'enum class PMIconRole(val value: String, val symbolName: String) {',
+      'enum class PMIconRole(val value: String, val symbolName: String, val mirrors: Boolean) {',
     )
-    expect(contracts).toContain('    Add("add", "add"),\n')
-    expect(contracts).toContain('    SortAsc("sort-asc", "arrow_upward"),\n')
-    expect(contracts.match(/^ {4}\w+\("[^"]+", "[a-z0-9_]+"\),$/gm)).toHaveLength(roles.length)
+    expect(contracts).toContain('    Add("add", "add", false),\n')
+    expect(contracts).toContain('    SortAsc("sort-asc", "arrow_upward", false),\n')
+    expect(contracts.match(/^ {4}\w+\("[^"]+", "[a-z0-9_]+", (?:true|false)\),$/gm)).toHaveLength(
+      roles.length,
+    )
+    // The roles a right-to-left layout mirrors are the ones design/icons.json marks, and no other.
+    const mirrored = [...contracts.matchAll(/^ {4}\w+\("([^"]+)", "[a-z0-9_]+", true\),$/gm)]
+    expect(mirrored.map((match) => match[1])).toEqual(registry.icons.mirrored)
+    expect(contracts).toContain('    Next("next", "navigate_next", true),\n')
+    expect(contracts).toContain('    Help("help", "help", false),\n')
     const icons = set.files['Icons.kt'] ?? ''
     expect(icons).toContain('        PMIconRole.Add -> Icons.Outlined.Add\n')
     expect(icons).toContain('        PMIconRole.Back -> Icons.AutoMirrored.Outlined.ArrowBack\n')

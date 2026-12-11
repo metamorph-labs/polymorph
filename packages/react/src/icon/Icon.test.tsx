@@ -1,4 +1,5 @@
 import { brandIconLaw } from '@polymorph/conformance/icon-brand'
+import { mirrorIconLaw } from '@polymorph/conformance/icon-mirror'
 import { unknownIconLaw } from '@polymorph/conformance/icon-unknown'
 import { defineIcons, type IconDrawing, type IconRole } from '@polymorph/engine'
 import { installTestTheme, resetIcons } from '@polymorph/engine/testing'
@@ -92,6 +93,15 @@ unknownIconLaw({
 // A product's brand set, which the gateway reads as it renders: React registers it before the
 // first render (`design/icons.md`, rule 6).
 brandIconLaw({
+  shell: 'React',
+  mount(name) {
+    render(<Icon name={name as IconRole} />)
+    return Promise.resolve()
+  },
+})
+
+// A right-to-left layout, in which a role that points along the line is drawn mirrored.
+mirrorIconLaw({
   shell: 'React',
   mount(name) {
     render(<Icon name={name as IconRole} />)

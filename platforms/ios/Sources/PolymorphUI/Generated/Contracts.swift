@@ -248,6 +248,18 @@ public enum PMIconRole: String, CaseIterable, Sendable {
     case .watch: "binoculars"
     }
   }
+
+  /// Whether a right-to-left layout draws the role mirrored, because it points along the line of
+  /// reading: the roles `design/icons.json` marks `"mirrors": true`. `PMIconView` mirrors the role,
+  /// never the symbol, so a symbol the system would turn by itself is drawn as it is first.
+  public var mirrors: Bool {
+    switch self {
+    case .artifact, .back, .forward, .listBulleted, .next, .openExternal, .previous, .quote, .redo,
+      .send, .signout, .undo:
+      true
+    default: false
+    }
+  }
 }
 
 // MARK: - Accordion

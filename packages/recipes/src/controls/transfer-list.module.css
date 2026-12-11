@@ -82,13 +82,6 @@
   display: grid;
 }
 
-/* The icon set has no directional pairs, so the arrows are mirrored where the
-   page reads right to left, where the available list is on the right. The
-   roles still mean next and previous. */
-[dir='rtl'] .commands svg {
-  transform: scaleX(-1);
-}
-
 /* The status region: content for assistive technology, outside the layout. */
 .status {
   composes: visuallyHidden from '../conventions/a11y.module.css';
@@ -116,8 +109,9 @@
     );
   }
 
-  .commands svg,
-  [dir='rtl'] .commands svg {
+  /* The arrows turn to point down and up the column. Icon's right-to-left mirror is applied
+     after the turn, and leaves an arrow that points down or up as it is. */
+  .commands svg {
     transform: rotate(90deg);
   }
 }
