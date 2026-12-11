@@ -248,7 +248,8 @@ What each engine does with a face, measured with the web fonts held back on the 
 
 The face draws the local font's regular weight at every weight, and a heading at a heavy weight
 is drawn in a synthesized bold, which is narrower than the web font's bold in Chromium and wider
-in WebKit. A heading still moves by up to 7% of its width.
+in WebKit. A heading or a display title still moves by up to 7% of its width in Chromium and up
+to 11% in WebKit, where one house system's display title breaks onto another line.
 
 Applications load webfonts. The library never bundles them. `admitTheme` reports the packages a
 pairing needs. The build-time plugin and a CLI theme install import them from the theme module. In
