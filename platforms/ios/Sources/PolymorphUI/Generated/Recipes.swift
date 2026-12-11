@@ -274,6 +274,22 @@ enum PMRecipe {
   /// `controls/sortable-list.module.css`.
   static let sortableListDescriptionLines: Int = 2
 
+  /// The width below which a Board stacks its columns, whatever its orientation. 36rem, from
+  /// `controls/board.module.css`.
+  static let boardStackBelow: CGFloat = 36 * PMGeometry.rem
+
+  /// A Board column's least width beside the others, with one `space.7` added. In multiples of
+  /// `space.10`: 2, from `controls/board.module.css`.
+  static let boardColumnMeasure: CGFloat = 2
+
+  /// A Board column's greatest width beside the others. In multiples of `space.10`: 4, from
+  /// `controls/board.module.css`.
+  static let boardColumnMostMeasure: CGFloat = 4
+
+  /// The most lines a Board card's description takes before an ellipsis. 2, from
+  /// `controls/board.module.css`.
+  static let boardDescriptionLines: Int = 2
+
   /// The widest a value chip's label is drawn before it ends in an ellipsis, TagInput's and
   /// MultiSelect's. In multiples of `space.10`: 2, from `controls/tag-input.module.css`,
   /// `controls/multi-select.module.css`.

@@ -583,6 +583,26 @@ export const UNDRAWN: readonly UndrawnProps[] = [
   },
   {
     props: [
+      'BoardMessages.handle',
+      'BoardMessages.instructions',
+      'BoardMessages.lifted',
+      'BoardMessages.dropped',
+      'BoardMessages.cancelled',
+      'BoardMessages.movePrevious',
+      'BoardMessages.moveNext',
+    ],
+    reason:
+      'The web’s handle is a button that a key or a press lifts and drops, and these name it, ' +
+      'say how its keys work, say each lift, drop and put-back, and name the held card’s ' +
+      'Buttons to the column before and after. On iOS a card moves within its column by the ' +
+      'system’s reorder control, which UIKit names, and to another column by the system’s drag, ' +
+      'which tells VoiceOver where the card lands. Its context menu and its VoiceOver actions ' +
+      'move it with Move up, Move down and Move to each other column by the column’s title, ' +
+      'each of which says `moved`, so no card is lifted, dropped or put back.',
+    ios: ['Board'],
+  },
+  {
+    props: [
       'triggers',
       'PromptInputMessages.suggestions',
       'PromptInputMessages.loadingSuggestions',
