@@ -64,10 +64,12 @@ function iconStylesheet(): Plugin {
  * root (the bridge, the codecs, the events, the engine re-exported and
  * `poly-icon`), `codecs` and `definition` (data and parsing, which load with no
  * DOM), `loader` (what a page that defines every tag at once loads, which
- * defines no element), `temporal` (the temporal codecs, which a member with a
- * date or a time prop gives `define`), and `icon` (`poly-icon` alone). The foundation writes
- * no JSX, so there is one build: an element renders in a browser and nowhere
- * else.
+ * defines no element), `reading` (how an element reads its markup into its
+ * member's props, which `polymorph prerender` reads through on a server),
+ * `temporal` (the temporal codecs, which a member with a date or a time prop
+ * gives `define`), and `icon` (`poly-icon` alone). The foundation writes no
+ * JSX, so there is one build: an element renders in a browser, and a server
+ * renders the Solid members themselves.
  */
 export default defineConfig({
   plugins: [stylesheets(), iconStylesheet()],
@@ -81,6 +83,7 @@ export default defineConfig({
         codecs: path('./src/codecs.ts'),
         definition: path('./src/definition.ts'),
         loader: path('./src/loader.ts'),
+        reading: path('./src/reading.ts'),
         temporal: path('./src/temporal.ts'),
         'icon/Icon': path('./src/icon/Icon.ts'),
       },

@@ -22,6 +22,7 @@
     "./definition": "./src/definition.ts",
     "./icon": "./src/icon/Icon.ts",
     "./loader": "./src/loader.ts",
+    "./reading": "./src/reading.ts",
     "./temporal": "./src/temporal.ts",
     "./host.css": "./src/host.css",
     "./pending.css": "./src/pending.css"
@@ -74,6 +75,10 @@
       "./loader": {
         "types": "./dist/types/loader.d.ts",
         "import": "./dist/loader.js"
+      },
+      "./reading": {
+        "types": "./dist/types/reading.d.ts",
+        "import": "./dist/reading.js"
       },
       "./temporal": {
         "types": "./dist/types/temporal.d.ts",
