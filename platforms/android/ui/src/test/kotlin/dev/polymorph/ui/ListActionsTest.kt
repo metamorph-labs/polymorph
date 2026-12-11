@@ -1,7 +1,15 @@
 package dev.polymorph.ui
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
@@ -27,6 +35,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -205,6 +214,46 @@ class ListActionsTest {
         waitForIdle()
         assertNull(ada.swipe)
         assertEquals(listOf("picked Bao"), did.log)
+    }
+
+    /**
+     * In a row that scrolls sideways, a row with leading actions alone takes a
+     * swipe toward its end, which shows the leading tray, and one that brings
+     * the open row back; a swipe toward its start on the closed row, an edge
+     * with no action, is the scroller's, which moves, and the row stays closed.
+     */
+    @Test
+    fun aSwipeTowardAnEdgeWithNoActionIsLeftToTheScrollerThatHoldsTheRow() = runComposeUiTest {
+        val did = Did()
+        lateinit var sideways: ScrollState
+        setContent {
+            Scene {
+                sideways = rememberScrollState()
+                Row(Modifier.horizontalScroll(sideways)) {
+                    Box(Modifier.width(320.dp)) {
+                        PMList(label = "Members") {
+                            PMListItem(title = "Ada Okafor", leadingActions = listOf(did.action("pin", "Pin", PMIconRole.Pinned)))
+                        }
+                    }
+                    Box(Modifier.width(2000.dp).height(1.dp))
+                }
+            }
+        }
+        waitForIdle()
+        val ada = item("Ada Okafor")
+        ada.performTouchInput { swipeRight() }
+        waitForIdle()
+        assertEquals("leading", ada.swipe)
+        assertEquals(0, sideways.value, "the row's own swipe scrolled the row that holds it")
+        ada.performTouchInput { swipeLeft() }
+        waitForIdle()
+        assertNull(ada.swipe)
+        assertEquals(0, sideways.value, "the swipe that closed the row scrolled the row that holds it")
+        ada.performTouchInput { swipeLeft() }
+        waitForIdle()
+        assertNull(ada.swipe)
+        assertTrue(sideways.value > 0, "the row took a swipe toward an edge with no action")
+        assertEquals(emptyList(), did.log)
     }
 
     /**

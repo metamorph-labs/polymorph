@@ -54,15 +54,17 @@
 // An item's actions (`leadingActions`, `trailingActions`; `list.md`, "Actions
 // on a row") are revealed by a swipe, Material's swipe-to-reveal pattern.
 // Material 3's `SwipeToDismissBox` commits on a full swipe and has no open
-// resting state, so the row's content moves with foundation's
-// `anchoredDraggable` between closed and one anchor per edge with an enabled
-// action, at its tray's width: a swipe toward the row's end shows the leading
+// resting state, so the row's content moves between closed and one anchor per
+// edge with an enabled action, at its tray's width, held in foundation's
+// `AnchoredDraggableState`: a swipe toward the row's end shows the leading
 // tray at its start, and one toward its start the trailing tray at its end,
 // both mirrored right to left. A release past half the tray's width, or a
-// fling toward it, settles open and any other release closes, on the
-// `list.swipe` spring (`snappy`); the content never moves further than its
-// tray is wide, and an edge with no enabled action does not move. No swipe of
-// any length runs an action. A tray moves in from its edge beside the content,
+// fling toward it faster than the platform's least fling speed, settles open
+// and any other release closes, on the `list.swipe` spring (`snappy`); the
+// content never moves further than its tray is wide. An edge with no enabled
+// action does not move, and a drag toward it is not the row's, so a scroller
+// that holds the row and moves sideways takes it. No swipe of any length runs
+// an action. A tray moves in from its edge beside the content,
 // at the row's height under its rule, and holds the first three enabled
 // actions of its edge, the first at the row's edge, each a slab with its icon
 // above its label, `space.1` apart, `space.4` inside and at least the hit
@@ -98,17 +100,17 @@ package dev.polymorph.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -153,11 +155,15 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -176,9 +182,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Whether a List item draws the rule above it: inside a List, where items are separated. */
@@ -465,6 +474,52 @@ private class PMListSwipe(private val scope: CoroutineScope) {
         scope.launch { state.animateTo(PMSwipeEdge.Closed, spec) }
     }
 
+    /**
+     * Whether a drag by `delta`, positive toward the row's end, moves the
+     * content: toward an edge whose tray it has not reached, or back toward
+     * its place. A drag toward an edge with no enabled action moves nothing.
+     */
+    fun takes(delta: Float): Boolean {
+        val anchors = state.anchors
+        if (anchors.size < 2) return false
+        val at = state.offset.takeUnless { it.isNaN() } ?: 0f
+        return when {
+            delta > 0f -> at < anchors.maxPosition()
+            delta < 0f -> at > anchors.minPosition()
+            else -> false
+        }
+    }
+
+    /** Stops a settle under way, so a finger that catches the content moves it alone. */
+    fun hold() {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { state.anchoredDrag(MutatePriority.UserInput) { } }
+    }
+
+    /**
+     * Settles the content after a release at `velocity`, in pixels a second
+     * toward the row's end: open at the edge whose tray shows when it is
+     * flung toward that tray faster than `fast`, or let go past
+     * `SETTLE_PAST` of the tray's width and not flung back; closed otherwise.
+     */
+    fun settle(velocity: Float, fast: Float) {
+        val at = state.offset.takeUnless { it.isNaN() } ?: 0f
+        val edge = when {
+            at > 0f -> PMSwipeEdge.Leading
+            at < 0f -> PMSwipeEdge.Trailing
+            else -> PMSwipeEdge.Closed
+        }
+        val target = if (edge == PMSwipeEdge.Closed) {
+            PMSwipeEdge.Closed
+        } else {
+            val tray = abs(state.anchors.positionOf(edge))
+            // The speed toward the tray that shows: the leading one shows toward the row's end.
+            val toward = if (edge == PMSwipeEdge.Leading) velocity else -velocity
+            val open = toward > fast || (toward >= -fast && abs(at) > tray * SETTLE_PAST)
+            if (open) edge else PMSwipeEdge.Closed
+        }
+        scope.launch { state.animateTo(target, spec) }
+    }
+
     /** Where the row is now; a row that moved while it showed a tray, as under a scroll, closes. */
     fun placed(coordinates: LayoutCoordinates) {
         bounds = coordinates.boundsInRoot()
@@ -617,12 +672,7 @@ private fun PMListSwipeRow(
     trailing: List<PMListItemAction>,
     content: @Composable () -> Unit,
 ) {
-    val motion = PM.theme.defaultMotion
-    val fling = AnchoredDraggableDefaults.flingBehavior(
-        swipe.state,
-        positionalThreshold = { distance -> distance * SETTLE_PAST },
-        animationSpec = motion.spring.snappy.spec(),
-    )
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val run: (PMListItemAction) -> Unit = { action ->
         pmRun(action)
         swipe.close()
@@ -637,13 +687,7 @@ private fun PMListSwipeRow(
             .fillMaxWidth()
             .onGloballyPositioned(swipe::placed)
             .clipToBounds()
-            .anchoredDraggable(
-                state = swipe.state,
-                orientation = Orientation.Horizontal,
-                enabled = leading.isNotEmpty() || trailing.isNotEmpty(),
-                overscrollEffect = null,
-                flingBehavior = fling,
-            ),
+            .then(if (leading.isNotEmpty() || trailing.isNotEmpty()) Modifier.pmListSwipeDrag(swipe, rtl) else Modifier),
     ) { measurables, constraints ->
         val row = measurables.first { it.layoutId == PMSwipeEdge.Closed }.measure(constraints)
         val tall = Constraints(minHeight = row.height, maxHeight = row.height)
@@ -656,6 +700,43 @@ private fun PMListSwipeRow(
             if (x > 0) lead?.placeRelative(x - lead.width, 0)
             if (x < 0) trail?.placeRelative(row.width + x, 0)
         }
+    }
+}
+
+/**
+ * The swipe's drag. Past the touch slop, a horizontal drag is the row's only
+ * where it moves the content (`PMListSwipe.takes`); a drag toward an edge with
+ * no enabled action is left unconsumed, so a scroller that holds the row and
+ * moves sideways takes it. Foundation's `anchoredDraggable` takes every
+ * horizontal drag past the slop, whether or not its anchors let the content
+ * move, so it is not used. The content follows the finger, never past its
+ * trays, and a release settles it (`PMListSwipe.settle`), a fling being a
+ * release faster than the platform's least fling speed. Right to left, a drag
+ * toward the right is toward the row's start.
+ */
+private fun Modifier.pmListSwipeDrag(swipe: PMListSwipe, rtl: Boolean): Modifier = pointerInput(swipe, rtl) {
+    val toEnd = if (rtl) -1f else 1f
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        val tracker = VelocityTracker()
+        tracker.addPointerInputChange(down)
+        var over = 0f
+        val start = awaitHorizontalTouchSlopOrCancellation(down.id) { change, overSlop ->
+            if (swipe.takes(overSlop * toEnd)) {
+                change.consume()
+                over = overSlop
+            }
+        } ?: return@awaitEachGesture
+        swipe.hold()
+        tracker.addPointerInputChange(start)
+        swipe.state.dispatchRawDelta(over * toEnd)
+        val released = horizontalDrag(start.id) { change ->
+            tracker.addPointerInputChange(change)
+            swipe.state.dispatchRawDelta(change.positionChange().x * toEnd)
+            change.consume()
+        }
+        val velocity = if (released) tracker.calculateVelocity().x * toEnd else 0f
+        swipe.settle(velocity, viewConfiguration.minimumFlingVelocity)
     }
 }
 

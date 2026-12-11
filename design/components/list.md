@@ -186,13 +186,16 @@ by its label, so the field is declared undrawn on iOS (`packages/native/src/undr
 
 **On Android** the actions follow Material's swipe-to-reveal pattern. Material 3's
 `SwipeToDismissBox` commits its action on a full swipe and has no open resting state, so it is not
-used: the row's content is moved with `Modifier.anchoredDraggable` between two anchors on each
-edge with actions, closed and open at the tray's width (`AnchoredDraggableState`, the platform's
-documented way to reveal actions), and the open edge's tray moves in from that edge beside the
-content, at the row's height, as the web's does. The tray is not drawn behind the content,
-because a List draws no surface of its own to cover it with. A release past half of the tray's
-width, or a fling toward it, settles open, and any other release closes, on the `list.swipe`
-spring. A tray holds the first three enabled actions of its edge, each a button with its icon
+used: the row's content is moved between two anchors on each edge with actions, closed and open
+at the tray's width (`AnchoredDraggableState`, the platform's documented way to reveal actions),
+and the open edge's tray moves in from that edge beside the content, at the row's height, as the
+web's does. The tray is not drawn behind the content, because a List draws no surface of its own
+to cover it with. A release past half of the tray's width, or a fling toward it, settles open,
+and any other release closes, on the `list.swipe` spring. The row takes a horizontal drag only
+where the content can move: a drag toward an edge with no enabled action is left to what holds
+the row, so a pager or a row that scrolls sideways still moves under it.
+`Modifier.anchoredDraggable` takes every horizontal drag past the touch slop, whether its anchors
+let the content move or not, so the row's own drag feeds the state instead. A tray holds the first three enabled actions of its edge, each a button with its icon
 above its label, filled as the web's tray buttons are, at least the 48dp hit target wide. A
 press elsewhere in the List, another row's swipe, a scroll that moves the row, or a press on its
 content closes it. TalkBack gets every action as one of the row's custom actions
