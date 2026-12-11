@@ -150,19 +150,23 @@ that does nothing when pressed reads as a fault, and the menu lists the action d
 menu lists them all. Three is what a phone's row holds beside a finger: on a 320-pixel phone
 three buttons leave the row's content a third of its width.
 
-**On iOS** the actions are the platform's own swipe actions. `PMList.Item` today is an `HStack`
-inside the `PMList`'s `VStack`, and SwiftUI's `swipeActions(edge:allowsFullSwipe:content:)` takes
-effect only on a row of a SwiftUI `List`. An item with an action therefore lives in a SwiftUI
-`List`: `PMList` draws a `List` with `.listStyle(.plain)` when one of its items has an action,
-which its items report through a preference, with each row's own insets
+**On iOS** the actions are the platform's own swipe actions. `PMList.Item` is an `HStack` inside
+the `PMList`'s `VStack`, and SwiftUI's `swipeActions(edge:allowsFullSwipe:content:)` takes effect
+only on a row of a SwiftUI `List`. An item with an action therefore lives in a SwiftUI `List`:
+when one of its items has an action, which its items report through a preference, `PMList` draws
+its rows in a `List` with `.listStyle(.plain)`, each row with its own insets
 (`listRowInsets(EdgeInsets())`), its separator hidden (`listRowSeparator(.hidden)`, because the
 recipe's rule is the one drawn) and its background clear, and keeps its `VStack` otherwise. A
-`List` scrolls itself, so a `PMList` with actions takes the place of the screen's scroll for its
-rows, as a `ListPage`'s body does, and is not put inside another vertical `ScrollView`.
-`swipeActions(edge: .leading, allowsFullSwipe: false)` holds the first three enabled leading
-actions and `edge: .trailing` the trailing ones, each a `Button` with its label and icon; a
-`danger` action takes `role: .destructive`, which draws it red, and a `neutral` one is tinted
-with `bg.inverse`. `allowsFullSwipe` is `false` on both edges, for the web's reason. VoiceOver
+`List` takes the height it is offered rather than its rows' height, so the `VStack` stays in the
+layout, hidden from sight and from assistive technology, and gives the `List` laid over it its
+size. The `List` does not scroll (`scrollDisabled`), so a `PMList` with actions sits in the
+screen's own scroll as one without them does. Where nothing scrolls the page, as in an image
+rendered of the member, the `VStack` is drawn. `swipeActions(edge: .leading, allowsFullSwipe:
+false)` holds the first three enabled leading actions and `edge: .trailing` the trailing ones,
+each a `Button` with its label and icon; a `danger` action takes `role: .destructive` and is
+tinted with `danger.solid`, and a `neutral` one is tinted with `bg.inverse`. A destructive role
+does not remove the row: the row stays until the app's data drops it. `allowsFullSwipe` is
+`false` on both edges, for the web's reason. VoiceOver
 offers each swipe action as one of the row's actions in its rotor, which `swipeActions`
 provides. The no-gesture path is `.contextMenu` on the row, which lists every action, leading
 then trailing, with its disabled state and `role: .destructive` for `danger`: a long press, a

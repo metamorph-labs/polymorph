@@ -648,6 +648,15 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     android: ['Menu'],
   },
   {
+    props: ['ListItemProps.actionsLabel'],
+    reason:
+      'It names the web’s `more` control, the Button that opens a row’s menu of actions. iOS ' +
+      'draws no such control, as the platform’s own rows have none: a row’s actions are its ' +
+      'swipe actions, which VoiceOver offers by their labels among the row’s actions, and its ' +
+      'context menu, which the system opens and names.',
+    ios: ['List'],
+  },
+  {
     props: ['keepMounted'],
     reason:
       'It keeps a closed region’s content in the web document, so a page’s server markup ' +

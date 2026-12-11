@@ -54,13 +54,42 @@
 // by one. iOS has no list role or item count for a view that is not a
 // scrolling `List`, so the name is what tells one list from another. Each
 // item's link, button or text carries the List's identity with `part=item`,
-// and `interactive` and `current` where they hold.
+// and `interactive`, `current` and `actions` where they hold.
+//
+// A row's actions (`list.md`, Actions on a row) are the platform's own swipe
+// actions, which SwiftUI draws only on a row of its `List`. An item with an
+// action reports it through a preference (`PMListActionsKey`), and the List
+// then draws its items in a SwiftUI `List` in the plain style: no row insets,
+// no separator (the item's own rule is drawn), a clear row background, no
+// vertical content margin and no least row height, so each row is the item as
+// the column draws it. The column stays laid out under that `List`, hidden
+// from sight, from touches and from VoiceOver, and gives it its size: a
+// SwiftUI `List` does not size to its rows, and the column is the same items
+// at the same width. The `List` does not scroll, so a List with actions sits
+// in the screen's scroll view as one without does, and a vertical drag on it
+// scrolls the screen. The rendering harness draws no scroll view's content,
+// so where scroll views are off (`pmPageScrolls`) the column is drawn.
+//
+// Each edge's swipe holds its first three enabled actions, the first at the
+// row's edge, each a button with its label and its icon above it: `danger`
+// has the destructive role and the `danger.solid` fill, `neutral` the
+// `bg.inverse` fill. No full swipe runs an action. The edges follow the
+// layout direction, so right to left they mirror. VoiceOver offers each swipe
+// action among the row's actions. A long press, a secondary click and the
+// keyboard's menu key open the row's context menu, which lists every action,
+// leading then trailing, a disabled one disabled and a `danger` one
+// destructive: it is the path without a gesture. iOS draws no `more` control,
+// as the platform's own rows have none, so `actionsLabel` is not drawn. A
+// press on an action commits the field being edited first (`PMEditing`).
 
 import PolymorphTokens
 import SwiftUI
 
 public struct PMList: PMListRendering {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmPageScrolls) private var scrolls
+  /// Whether an item has an action, as the items report it.
+  @State private var actions = false
   private let props: PMListProps
 
   public init(props: PMListProps) {
@@ -68,17 +97,45 @@ public struct PMList: PMListRendering {
   }
 
   public var body: some View {
+    let rows = actions && scrolls
     VStack(alignment: .leading, spacing: 0) {
       props.children
+    }
+    // Under the platform's list the column only gives it its size.
+    .opacity(rows ? 0 : 1)
+    .allowsHitTesting(!rows)
+    .accessibilityHidden(rows)
+    .overlay {
+      if rows {
+        List {
+          props.children
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .scrollDisabled(true)
+        .environment(\.defaultMinListRowHeight, 0)
+        .contentMargins(.vertical, 0, for: .scrollContent)
+      }
     }
     .environment(\.pmListRuled, true)
     // One rule's thickness up, under the clip, so the first item's rule is hidden.
     .padding(.top, -PMRule.thickness)
     .frame(maxWidth: .infinity, alignment: .leading)
     .clipped()
+    .onPreferenceChange(PMListActionsKey.self) { actions = $0 }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(props.label))
     .pmMember("List")
+  }
+}
+
+/// Whether an item of a List has an action, so the List draws the platform's
+/// list, whose rows take swipe actions.
+struct PMListActionsKey: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
   }
 }
 
@@ -139,6 +196,15 @@ extension PMList {
         }
       }
       .onHover { hovering = $0 }
+      .modifier(
+        PMListItemActions(
+          leading: props.leadingActions ?? [], trailing: props.trailingActions ?? []))
+      .preference(key: PMListActionsKey.self, value: hasActions)
+    }
+
+    /// Whether the row has an action at either edge, disabled or not.
+    private var hasActions: Bool {
+      !(props.leadingActions ?? []).isEmpty || !(props.trailingActions ?? []).isEmpty
     }
 
     /// The element that takes the row's press: a link for an `href`, a button
@@ -226,7 +292,96 @@ extension PMList {
       var found = ["part": "item"]
       if interactive { found["interactive"] = "true" }
       if current { found["current"] = "true" }
+      if hasActions { found["actions"] = "true" }
       return found
+    }
+  }
+}
+
+/// A row's actions (`list.md`, Actions on a row): the platform's swipe actions
+/// at each edge, which take effect in a SwiftUI `List`'s row, and the row's
+/// context menu of every action. A row without actions is left as it is.
+struct PMListItemActions: ViewModifier {
+  @Environment(\.pmTheme) private var theme
+  let leading: [PMListItemAction]
+  let trailing: [PMListItemAction]
+
+  /// The most actions an edge's swipe holds: what a phone's row holds beside a finger.
+  static let most = 3
+
+  /// The actions an edge's swipe holds: its first enabled ones, the first at the
+  /// row's edge. A disabled action is in the context menu only.
+  static func swiped(_ actions: [PMListItemAction]) -> [PMListItemAction] {
+    Array(actions.filter { $0.disabled != true }.prefix(most))
+  }
+
+  /// The context menu's actions: every one, leading then trailing.
+  static func listed(leading: [PMListItemAction], trailing: [PMListItemAction])
+    -> [PMListItemAction]
+  {
+    leading + trailing
+  }
+
+  func body(content: Content) -> some View {
+    let listed = Self.listed(leading: leading, trailing: trailing)
+    if listed.isEmpty {
+      content
+    } else {
+      content
+        // The row is the item as the column draws it: its own insets, its own
+        // rule and its own fill.
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .modifier(PMListSwipe(edge: .leading, actions: Self.swiped(leading), button: button))
+        .modifier(PMListSwipe(edge: .trailing, actions: Self.swiped(trailing), button: button))
+        .contextMenu {
+          ForEach(Array(listed.enumerated()), id: \.offset) { _, action in
+            button(action)
+              .disabled(action.disabled == true)
+          }
+        }
+    }
+  }
+
+  /// An action's button: its label, its icon, the destructive role for
+  /// `danger`, and the fill a swipe draws it on.
+  private func button(_ action: PMListItemAction) -> some View {
+    let danger = action.tone == .danger
+    return Button(role: danger ? .destructive : nil) {
+      // The field being edited commits first, as Button's press does (`PMEditing`).
+      PMEditing.commit()
+      action.onSelect()
+    } label: {
+      if let icon = action.icon {
+        Label {
+          Text(action.label)
+        } icon: {
+          Image.pmIcon(icon)
+        }
+      } else {
+        Text(action.label)
+      }
+    }
+    .tint((danger ? theme.colors.dangerSolid : theme.colors.bgInverse).color)
+  }
+}
+
+/// One edge's swipe actions, where it has any. No full swipe runs an action.
+private struct PMListSwipe<Action: View>: ViewModifier {
+  let edge: HorizontalEdge
+  let actions: [PMListItemAction]
+  let button: (PMListItemAction) -> Action
+
+  func body(content: Content) -> some View {
+    if actions.isEmpty {
+      content
+    } else {
+      content.swipeActions(edge: edge, allowsFullSwipe: false) {
+        ForEach(actions, id: \.id) { action in
+          button(action)
+        }
+      }
     }
   }
 }
@@ -489,6 +644,52 @@ public struct ListStates: PMStates {
             props: PMListItemProps(
               title: Self.longTitle, description: Self.longDescription, meta: "4.2 GB")))
       },
+      PMStateEntry(
+        "actions — a swipe shows an edge's, and the context menu lists every row's",
+        expect: ["contains": "List[part=item interactive=true actions=true]"]
+      ) {
+        list(
+          Self.members,
+          ForEach(Array(Self.people.enumerated()), id: \.offset) { index, person in
+            PMList.Item(
+              props: PMListItemProps(
+                title: person.0, description: person.1, meta: person.2, href: person.3,
+                leading: avatar(person.0), leadingActions: Self.leadingActions,
+                trailingActions: index == 2
+                  ? [Self.resendAction] + Self.trailingActions : Self.trailingActions))
+          })
+      },
+      PMStateEntry(
+        "items that are read, with actions — the row's actions are its only control",
+        expect: ["contains": "List[part=item actions=true interactive=]"]
+      ) {
+        list(
+          Self.notifications,
+          Group {
+            PMList.Item(
+              props: PMListItemProps(
+                title: "Deploy finished", description: "production · 4 services", meta: "2m",
+                trailingActions: Self.trailingActions))
+            PMList.Item(
+              props: PMListItemProps(
+                title: "Invoice paid", description: "Northwind Traders · €1,240.00", meta: "1h",
+                trailingActions: Self.trailingActions))
+          })
+      },
     ]
   }
+
+  private static let notifications = "Notifications"
+
+  /// A row's actions: a pin at its start, and an archive and a delete at its end.
+  private static let leadingActions = [
+    PMListItemAction(id: "pin", label: "Pin", icon: .pinned, onSelect: {})
+  ]
+  private static let trailingActions = [
+    PMListItemAction(id: "archive", label: "Archive", icon: .archive, onSelect: {}),
+    PMListItemAction(id: "delete", label: "Delete", icon: .delete, tone: .danger, onSelect: {}),
+  ]
+  /// An action the row cannot take now: in the context menu, disabled, and not swiped.
+  private static let resendAction = PMListItemAction(
+    id: "resend", label: "Resend invitation", disabled: true, onSelect: {})
 }
