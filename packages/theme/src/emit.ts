@@ -1,6 +1,7 @@
 import { DENSITIES, MOTION_TEMPERAMENTS, type Density, type MotionTemperament } from './axes'
 import { cssVarName, DATA_ATTRS, EXPOSED_AXES, MEMBER_ATTR, MORE_CONTRAST_QUERY } from './css-vars'
-import { narrowSpaceStep } from './derive'
+import { deriveFallbackFaces, narrowSpaceStep } from './derive'
+import type { FallbackFace } from './font-fallback'
 import { CHART_ROLES, COLOR_ROLES, GRADIENT_ROLES, type ChartRole, type ColorRole } from './roles'
 import { FONT_ROLES } from './seeds'
 // Type-only, because `systems` imports this file's neighbours as values and a
@@ -160,6 +161,26 @@ function declare(tokenPath: string, value: string | number): string {
  */
 function scheme(mode: Mode): string {
   return `color-scheme: ${mode};`
+}
+
+/**
+ * A fallback face as an `@font-face` rule (`font-fallback.ts`). The pairing's
+ * font stacks name it after its web font. A sheet that holds several pairings
+ * whose systems share a family writes the same rule once for each, and the
+ * rules are identical, so the last one changes nothing.
+ */
+function fallbackFaceBlock(face: FallbackFace): string {
+  return block(
+    ['@font-face'],
+    [
+      `font-family: "${face.family}";`,
+      `src: local("${face.local}");`,
+      `size-adjust: ${face.sizeAdjust}%;`,
+      `ascent-override: ${face.ascentOverride}%;`,
+      `descent-override: ${face.descentOverride}%;`,
+      `line-gap-override: ${face.lineGapOverride}%;`,
+    ],
+  )
 }
 
 function typeDeclarations(prefix: string, step: string, style: TypeStyle): string[] {
@@ -458,6 +479,7 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
   ]
 
   const blocks = [
+    ...deriveFallbackFaces(theme.axes, theme.seeds).map(fallbackFaceBlock),
     block([selector], declarations),
     referenceBlock(theme),
     ...DENSITIES.map((density) =>

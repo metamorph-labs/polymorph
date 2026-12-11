@@ -14,7 +14,8 @@ import { cssVar } from './css-vars'
 import { minSizeForWeight } from './pairings'
 import { PLATFORM_FLOORS } from './platforms'
 import type { ColorRole } from './roles'
-import { fontSlot, type FallbackClass, type FontRole, type Seeds } from './seeds'
+import { fallbackFace, type FallbackFace } from './font-fallback'
+import { FONT_ROLES, fontSlot, type FallbackClass, type FontRole, type Seeds } from './seeds'
 // Type-only, because `systems` imports this file's values (GEOMETRY_RADII) and
 // a value import back would create a runtime cycle.
 import type { SystemOverrides } from './systems'
@@ -1110,7 +1111,7 @@ const FALLBACK_STACKS: Record<FallbackClass, string> = {
 }
 
 /**
- * The seed family plus a system fallback.
+ * The seed family, its fallback face, and a system fallback.
  *
  * The class comes from the family when declared, else from the personality.
  * Personality alone cannot express a serif display over a sans body: the
@@ -1118,17 +1119,41 @@ const FALLBACK_STACKS: Record<FallbackClass, string> = {
  * would change the typeface. `mono` always falls back to mono, so code does
  * not reflow.
  *
+ * A family with metrics, its own or the catalogue's, is followed by its
+ * fallback face (`fallbackFace`), the class's local font scaled to the
+ * family, so text laid out before the web font arrives keeps its line breaks.
+ * A family with none is followed by the class's stack alone.
+ *
  * Apps load the webfonts. The library never bundles them.
  */
 export function deriveFontStacks(axes: Axes, seeds: Seeds): Record<FontRole, string> {
-  const stack = (role: FontRole): string =>
-    `${quote(fontSlot(seeds.fonts, role).family)}, ${FALLBACK_STACKS[fontFallbackClass(axes, seeds, role)]}`
+  const stack = (role: FontRole): string => {
+    const spec = fontSlot(seeds.fonts, role)
+    const fallback = fontFallbackClass(axes, seeds, role)
+    const face = fallbackFace(spec, fallback)
+    const faceName = face === undefined ? '' : `${quote(face.family)}, `
+    return `${quote(spec.family)}, ${faceName}${FALLBACK_STACKS[fallback]}`
+  }
   return {
     body: stack('body'),
     display: stack('display'),
     mono: stack('mono'),
     heading: stack('heading'),
   }
+}
+
+/**
+ * The fallback face of each slot's family, once per face, in the order of
+ * `FONT_ROLES`: the `@font-face` rules the stylesheet writes for the faces
+ * `deriveFontStacks` names.
+ */
+export function deriveFallbackFaces(axes: Axes, seeds: Seeds): FallbackFace[] {
+  const faces = new Map<string, FallbackFace>()
+  for (const role of FONT_ROLES) {
+    const face = fallbackFace(fontSlot(seeds.fonts, role), fontFallbackClass(axes, seeds, role))
+    if (face !== undefined && !faces.has(face.family)) faces.set(face.family, face)
+  }
+  return [...faces.values()]
 }
 
 /**
