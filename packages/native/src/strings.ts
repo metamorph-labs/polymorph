@@ -221,6 +221,16 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     comment: 'The button that shows and hides what the named table row holds under itself.',
   },
   {
+    name: 'moreActionsFor',
+    spec: 'design/components/list.md',
+    doc: "List.Item's `actionsLabel`: what a long press on the named row opens, its menu of actions.",
+    english: 'More actions for {title}',
+    parameters: [{ name: 'title', type: 'string' }],
+    comment: "The menu of a list row's actions, named after the row's title.",
+    // SwiftUI names the row's context menu itself, so iOS does not read `actionsLabel`.
+    platforms: ['android'],
+  },
+  {
     name: 'ascending',
     spec: 'design/components/table.md',
     doc: "A column sorted ascending, its header's state: the web's `aria-sort`.",
@@ -298,6 +308,14 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     doc: "PricingTable's `excludedLabel`: what is said before a line a plan lacks.",
     english: 'Not included',
     comment: 'Said before a line of a pricing plan that the plan does not include.',
+  },
+  {
+    name: 'currentPlan',
+    spec: 'design/components/pricing-table.md',
+    doc: "PricingTable's `currentLabel`: the current plan's badge and its disabled action.",
+    english: 'Current plan',
+    comment:
+      'Marks the pricing plan the customer is on, and labels its action, which cannot be pressed.',
   },
   {
     name: 'codeBlock',

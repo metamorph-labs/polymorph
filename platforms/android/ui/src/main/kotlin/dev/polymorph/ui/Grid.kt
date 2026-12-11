@@ -7,6 +7,13 @@
 // query approximates with twelve tracks and spans. Children fill tracks in
 // order; every cell is as wide as its track, so content never overflows it.
 //
+// `minColumns` is the floor (`grid.md`, "The floor"): below 44rem the Grid
+// draws at least that many columns, never more than `columns`, so a grid of
+// thumbnails stays two or three across on a phone and its cells grow narrower
+// to fit. It is the author's count of tiles, so it holds at every font scale.
+// The root carries `min-columns`, the floor in use, when it is two or more.
+// Every cell keeps its track in every band: a lone last cell is not widened.
+//
 // `patch` is the instance patch, as on Stack.
 
 package dev.polymorph.ui
@@ -22,14 +29,18 @@ object PMGrid : PMGridRendering {
         val columns = props.columns ?: PMGridColumns.Columns2
         val align = props.align ?: PMGridAlign.Stretch
         val spacing = PMSpacing(props.gap, props.p, props.px, props.py, props.patch)
-        val attributes = spacing.attributes + mapOf(
-            "align" to align.value,
-            "as" to (props.`as` ?: PMGridAs.Div).value,
-            "columns" to columns.value.toString(),
-        )
+        // The floor in use: a floor above the ceiling is the ceiling.
+        val floor = minOf(props.minColumns?.value ?: 1, columns.value)
+        val attributes = spacing.attributes + buildMap {
+            put("align", align.value)
+            put("as", (props.`as` ?: PMGridAs.Div).value)
+            put("columns", columns.value.toString())
+            if (floor > 1) put("min-columns", floor.toString())
+        }
 
         PMGridLayout(
             ceiling = columns.value,
+            floor = floor,
             gap = space[spacing.gap ?: PMSpaceStep.S0],
             align = when (align) {
                 PMGridAlign.Stretch -> PMCrossAlign.Stretch
@@ -50,7 +61,8 @@ object PMGrid : PMGridRendering {
  * Grid's states, from the spec's States table. The harness's canvas is
  * narrower than 28rem, where a Grid draws one column; each entry lays its Grid
  * out at the width that admits its ceiling and scales it to fit, so the ladder
- * shows.
+ * shows. The entries with a floor are drawn at the canvas's own width, a
+ * phone's, where the floor decides the count.
  */
 object GridStates : PMStates {
     override val member = "Grid"
@@ -58,6 +70,16 @@ object GridStates : PMStates {
     @Composable
     private fun Cards(count: Int) {
         for (sample in PMSamples.statuses.take(count)) PMCard { PMBadge(children = sample) }
+    }
+
+    /** `count` square thumbnails, the tiles a floor is for. */
+    @Composable
+    private fun Thumbnails(count: Int) {
+        PMFixturePictures {
+            for (index in 1..count) {
+                PMImage(alt = "Photograph $index", aspectRatio = 1.0, fit = PMImageFit.Cover, src = "https://example.com/photo-$index.png")
+            }
+        }
     }
 
     @Composable
@@ -91,6 +113,18 @@ object GridStates : PMStates {
                 PMFixtureWidth(gridWideWidth) {
                     PMGrid(columns = PMGridColumns.Columns12, gap = PMSpaceStep.S1) { Numbers() }
                 }
+            },
+            PMStateEntry(
+                "a floor of two — two across on a phone, the fifth cell in its track",
+                expect = mapOf("columns" to "4", "min-columns" to "2"),
+            ) {
+                PMGrid(columns = PMGridColumns.Columns4, gap = PMSpaceStep.S2, minColumns = PMGridMinColumns.MinColumns2) { Thumbnails(5) }
+            },
+            PMStateEntry(
+                "a floor of three — three across on a phone",
+                expect = mapOf("columns" to "6", "min-columns" to "3"),
+            ) {
+                PMGrid(columns = PMGridColumns.Columns6, gap = PMSpaceStep.S2, minColumns = PMGridMinColumns.MinColumns3) { Thumbnails(6) }
             },
         )
 }

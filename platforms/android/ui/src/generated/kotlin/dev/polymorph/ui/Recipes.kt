@@ -135,6 +135,12 @@ object PMRecipe {
     val heroNarrowBelow: Dp get() = PMGeometry.rem * 26
 
     /**
+     * The width from which a Hero that opens at the start sets its media beside its text. 48rem,
+     * from `structure/hero.module.css`.
+     */
+    val heroMediaBesideFrom: Dp get() = PMGeometry.rem * 48
+
+    /**
      * The widest a Breadcrumbs crumb's label is drawn before it ends in an ellipsis. In multiples
      * of `space.10`: 2, from `structure/breadcrumbs.module.css`.
      */

@@ -13,6 +13,10 @@
 // by `ariaLabel` or its FormField's label, as on Input. `clearLabel` names the
 // clear button ("Clear" by default).
 //
+// `autoFocus` is Input's: the field takes focus when it is first composed and
+// the keyboard opens, for a search the person has just opened (`search-input.md`,
+// "Taking focus as it mounts"). Focus hides the hint, as any focus does.
+//
 // `placeholder` is "Search…" unless given, the spec's default
 // (`PMStrings.search`), which an app translates. `id`, `name` and the
 // `aria-describedby`/`aria-labelledby` ids have no Compose counterpart.
@@ -49,6 +53,7 @@ object PMSearchInput : PMSearchInputRendering {
         Box(Modifier.pmMember("SearchInput", attributes).fillMaxWidth()) {
             PMInput(
                 ariaLabel = props.ariaLabel,
+                autoFocus = props.autoFocus,
                 clearable = true,
                 clearLabel = props.clearLabel,
                 disabled = props.disabled,
@@ -80,9 +85,9 @@ object PMSearchInput : PMSearchInputRendering {
 
 /**
  * SearchInput's states, from the spec's States table. The focused state, with
- * its hint hidden, exists only after a tap, as on the web; the entry in a
- * FormField is FormField's to draw, because the harness reads the first member
- * in the tree as the root.
+ * its hint hidden, is the entry that takes focus as it mounts (`autoFocus`);
+ * the entry in a FormField is FormField's to draw, because the harness reads
+ * the first member in the tree as the root.
  */
 object SearchInputStates : PMStates {
     override val member = "SearchInput"
@@ -103,6 +108,10 @@ object SearchInputStates : PMStates {
             PMStateEntry("no shortcut at all", expect = mapOf("size" to "md")) {
                 PMSearchInput(ariaLabel = label, placeholder = "Search…")
             },
+            PMStateEntry(
+                "ready to type — it takes focus as it mounts, so the hint gives way",
+                expect = mapOf("shortcut" to "", "contains" to "Input"),
+            ) { PMSearchInput(ariaLabel = label, autoFocus = true, shortcut = shortcut) },
             PMStateEntry("small — the size a filter row uses", expect = mapOf("size" to "sm", "shortcut" to "true")) {
                 PMSearchInput(ariaLabel = label, shortcut = shortcut, size = PMControlSize.Sm)
             },

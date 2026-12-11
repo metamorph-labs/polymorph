@@ -42,6 +42,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -1880,6 +1881,62 @@ class BehaviourTest {
     }
 
     /**
+     * `locale` (`number-input.md`, "`locale` on iOS and Android"): the field
+     * writes its number with the tag's number format, whatever the machine's
+     * locale, and reads typed text with the tag's marks, so text written as it
+     * writes reads as the number it shows and a German "1.5" is fifteen. Text
+     * with a grouping mark after the decimal mark restores the committed value.
+     */
+    @Test
+    fun aFieldWithALocaleWritesAndReadsInIt() {
+        val dollars = PMNumberFormat(currency = "USD", maximumFractionDigits = 0.0, style = PMNumberFormatStyle.Currency)
+        val spaced = { text: String -> text.replace('\u00A0', ' ').replace('\u202F', ' ') }
+        val cases = listOf(
+            Triple("en-US", "$184,000", listOf("$1,234" to 1234.0, "1.5" to 1.5, "-12" to -12.0, "1,234.5.6" to null)),
+            Triple("de-DE", "184.000 $", listOf("185.000 $" to 185000.0, "1.5" to 15.0, "1.234,6" to 1234.6, "1,5.0" to null)),
+        )
+        for ((locale, drawn, typed) in cases) {
+            for ((text, value) in typed) {
+                runComposeUiTest {
+                    var reported: Double? = null
+                    setContent {
+                        Scene {
+                            PMNumberInput(ariaLabel = "Deal value", defaultValue = 184000.0, format = dollars, locale = locale, onChange = { reported = it })
+                        }
+                    }
+                    val field = onNode(member("NumberInput"))
+                    val shows = { spaced(field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text) }
+                    assertEquals(drawn, shows(), "the field writes $locale")
+                    field.performSemanticsAction(SemanticsActions.RequestFocus)
+                    field.performTextReplacement(text)
+                    field.performImeAction()
+                    waitForIdle()
+                    assertEquals(value, reported, "\"$text\" in $locale")
+                    if (value == null) assertEquals(drawn, shows(), "\"$text\" in $locale restores the committed number")
+                }
+            }
+        }
+    }
+
+    /**
+     * SearchInput's `autoFocus` (`search-input.md`): the field takes focus as
+     * it is first composed, so the shortcut's hint gives way; without it the
+     * field waits for a press.
+     */
+    @Test
+    fun aSearchFieldWithAutoFocusTakesFocusAsItMounts() {
+        for (autoFocus in listOf(true, false)) {
+            runComposeUiTest {
+                setContent { Scene { PMSearchInput(ariaLabel = "Search tickets", autoFocus = autoFocus, shortcut = "⌘K") } }
+                waitForIdle()
+                val field = onNode(member("Input") and hasSetTextAction())
+                if (autoFocus) field.assertIsFocused() else field.assertIsNotFocused()
+                assertEquals(if (autoFocus) null else "true", attribute("SearchInput", "shortcut"))
+            }
+        }
+    }
+
+    /**
      * The keyboard's action key in PhoneInput's number submits the form it is
      * in after the number commits, so the form's `onSubmit` reads the number
      * typed.
@@ -2870,6 +2927,126 @@ class BehaviourTest {
         val short = onNode(hasTestTag("short"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         val tall = onNode(hasTestTag("tall"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         assertEquals(tall.height, short.height, 0.5f)
+    }
+
+    /**
+     * Grid's `minColumns` (`grid.md`, "The floor"): on a phone a Grid draws
+     * at least the floor, never more than `columns`, and a lone last cell
+     * keeps its track; without a floor it draws one column there. The root
+     * carries the floor in use.
+     */
+    @Test
+    fun aGridsFloorHoldsItsColumnsOnAPhone() {
+        val cases = listOf(
+            Triple(PMGridColumns.Columns4, PMGridMinColumns.MinColumns2, 2),
+            Triple(PMGridColumns.Columns6, PMGridMinColumns.MinColumns3, 3),
+            Triple(PMGridColumns.Columns2, PMGridMinColumns.MinColumns3, 2),
+            Triple(PMGridColumns.Columns4, null, 1),
+        )
+        for ((columns, floor, across) in cases) {
+            runComposeUiTest {
+                setContent {
+                    Scene {
+                        Box(Modifier.width(360.dp)) {
+                            PMGrid(columns = columns, gap = PMSpaceStep.S2, minColumns = floor) {
+                                for (index in 0 until 5) Box(Modifier.testTag("cell $index").height(40.dp))
+                            }
+                        }
+                    }
+                }
+                waitForIdle()
+                val cells = (0 until 5).map { onNode(hasTestTag("cell $it"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+                val firstRow = cells.count { abs(it.top - cells[0].top) < 0.5f }
+                assertEquals(across, firstRow, "$columns with $floor draws $across across on a phone")
+                assertEquals(cells[0].width, cells[4].width, 0.5f, "the last cell is wider than its track")
+                assertEquals(if (across > 1) across.toString() else null, attribute("Grid", "min-columns"))
+            }
+        }
+    }
+
+    /**
+     * Hero's `media` (`hero.md`): on a phone, and at every width when the Hero
+     * is centred, the media is under the actions; a Hero that opens at the
+     * start sets it beside its text from 48rem, the text first.
+     */
+    @Test
+    fun aHerosMediaIsUnderItsActionsOnAPhoneAndBesideItsTextWhenWide() {
+        for ((width, centred, beside) in listOf(Triple(360, false, false), Triple(800, false, true), Triple(800, true, false))) {
+            runComposeUiTest {
+                setContent {
+                    Scene {
+                        Box(Modifier.width(width.dp)) {
+                            PMHero(
+                                actions = { PMButton(label = "Start a trial") },
+                                align = if (centred) PMHeroAlign.Center else null,
+                                lede = "Every decision made once.",
+                                media = { Box(Modifier.testTag("media").fillMaxWidth().height(120.dp)) },
+                                title = "One system",
+                            )
+                        }
+                    }
+                }
+                waitForIdle()
+                val media = onNode(hasTestTag("media"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                val title = onNode(hasText("One system"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                val action = onNode(button("Start a trial")).fetchSemanticsNode().boundsInRoot
+                if (beside) {
+                    assertTrue(media.left >= title.right && media.top < action.bottom, "the media is not beside the text at $width")
+                } else {
+                    assertTrue(media.top >= action.bottom, "the media is not under the actions at $width, centred $centred")
+                }
+                assertEquals("true", attribute("Hero", "media"))
+            }
+        }
+    }
+
+    /**
+     * PricingTable's current plan (`pricing-table.md`, "The current plan"): its
+     * Badge says `currentLabel` in place of its own, its action is a disabled
+     * Button with the same words that starts nothing, the plans beside it keep
+     * their actions, and the root names it.
+     */
+    @Test
+    fun theCurrentPlanSaysSoAndCannotBeStartedAgain() {
+        for (label in listOf(null, "Your plan")) {
+            runComposeUiTest {
+                val did = mutableListOf<String>()
+                setContent {
+                    Scene {
+                        PMPricingTable(
+                            currentLabel = label,
+                            label = "Plans",
+                            plans = listOf(
+                                PMPricingPlan(
+                                    action = PMPricingAction(label = "Start on Team", onSelect = { did += "team" }),
+                                    badge = "Most popular",
+                                    current = true,
+                                    featured = true,
+                                    id = "team",
+                                    name = "Team",
+                                    price = "$12",
+                                ),
+                                PMPricingPlan(
+                                    action = PMPricingAction(label = "Talk to sales", onSelect = { did += "sales" }),
+                                    id = "enterprise",
+                                    name = "Enterprise",
+                                    price = "Custom",
+                                ),
+                            ),
+                        )
+                    }
+                }
+                val words = label ?: PMStrings().currentPlan
+                onNode(member("Badge", "tone" to "success") and hasContentDescription(words), useUnmergedTree = true).assertExists()
+                onNode(hasContentDescription("Most popular"), useUnmergedTree = true).assertDoesNotExist()
+                onNode(button(words)).assertIsNotEnabled()
+                onNode(button("Start on Team")).assertDoesNotExist()
+                onNode(button("Talk to sales")).assertIsEnabled().performClick()
+                waitForIdle()
+                assertEquals(listOf("sales"), did)
+                assertEquals("team", attribute("PricingTable", "current"))
+            }
+        }
     }
 
     /**
