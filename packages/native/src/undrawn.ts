@@ -494,10 +494,11 @@ export const UNDRAWN: readonly UndrawnProps[] = [
   {
     props: ['headingLevel'],
     reason:
-      'Android’s headings have no level. An Accordion’s triggers, a Card’s title, an ' +
-      'EmptyState’s title, a FeatureGrid’s titles and a PricingTable’s plan names are headings, ' +
-      'and TalkBack moves between them. Card and EmptyState record the level in their identifiers.',
-    android: ['Accordion', 'Card', 'EmptyState', 'FeatureGrid', 'PricingTable'],
+      'Android’s headings have no level. An Accordion’s triggers, a Board’s column titles, a ' +
+      'Card’s title, an EmptyState’s title, a FeatureGrid’s titles and a PricingTable’s plan ' +
+      'names are headings, and TalkBack moves between them. Card and EmptyState record the ' +
+      'level in their identifiers.',
+    android: ['Accordion', 'Board', 'Card', 'EmptyState', 'FeatureGrid', 'PricingTable'],
   },
   {
     props: ['streaming'],
@@ -610,6 +611,24 @@ export const UNDRAWN: readonly UndrawnProps[] = [
       'sent, and an app names a person or a command from a Select or a Menu in `leading`.',
     ios: ['PromptInput'],
     android: ['PromptInput'],
+  },
+  {
+    props: [
+      'BoardMessages.instructions',
+      'BoardMessages.movePrevious',
+      'BoardMessages.moveNext',
+      'BoardMessages.lifted',
+      'BoardMessages.dropped',
+      'BoardMessages.cancelled',
+    ],
+    reason:
+      'The web’s handle is a button that a key or a press lifts and drops, and these say how its ' +
+      'keys work, name the held card’s Buttons that move it to the column before and after, and ' +
+      'say each lift, drop and put-back. On Android a pointer drags the handle, and the card’s ' +
+      'menu and its TalkBack actions move it in one step each, naming the column it goes to by ' +
+      'its title. Each move says `moved`, a drag’s drop included, so no card is lifted, dropped ' +
+      'or put back, and nothing names the column before or after.',
+    android: ['Board'],
   },
   {
     props: ['CarouselSlide.id'],
