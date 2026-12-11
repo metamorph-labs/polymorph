@@ -94,7 +94,7 @@ function candidates(directory) {
 }
 
 const jiti = createJiti(import.meta.url)
-const { buildRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/build.ts'))
+const { loadRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/cache.ts'))
 const { EMITTED_MARKER, emitCheckedScreen, readNativePackage, validateSpec } = await jiti.import(
   resolve(ROOT, 'packages/spec/src/index.ts'),
 )
@@ -116,7 +116,7 @@ function frameworkOf(path, text) {
 }
 
 const check = process.argv.includes('--check')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 const stale = []
 const unemitted = []
 let held = 0

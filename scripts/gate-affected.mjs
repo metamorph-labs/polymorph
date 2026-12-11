@@ -17,8 +17,8 @@
  *                      after the web steps, or one engine's; without it the plan says whether
  *                      `AGENTS.md` asks for `pnpm gate:engines`
  *   --only <step,…>    run only the named steps: typecheck, lint, inventory, browser, logic,
- *                      builds, site, layout, buildPackages, size, noBuild, next, engines, ios,
- *                      android (a hosted job runs its share of the plan so)
+ *                      builds, site, layout, buildPackages, size, noBuild, next, astro, engines,
+ *                      ios, android (a hosted job runs its share of the plan so)
  *   --shard <i/n>      run the i-th of n shares of the browser projects' files, and of the twins'
  *   --full             plan the full gate, whatever changed
  *   --jobs             print which jobs of `.github/workflows/ci.yml` the plan needs, as the line
@@ -69,6 +69,7 @@ const STEPS = [
   'size',
   'noBuild',
   'next',
+  'astro',
   'engines',
   'ios',
   'android',
@@ -217,6 +218,7 @@ function printPlan() {
   out.push(`size        ${list(plan.stages.size)}`)
   out.push(`no-build    ${plan.stages.noBuild ? 'runs' : 'skipped'}`)
   out.push(`next        ${plan.stages.next ? 'runs' : 'skipped'}`)
+  out.push(`astro       ${plan.stages.astro ? 'runs' : 'skipped'}`)
   out.push(
     `native      iOS ${plan.native.ios ? 'owed' : 'not owed'}, Android ${plan.native.android ? 'owed' : 'not owed'}`,
   )
@@ -348,12 +350,13 @@ const commands = {
       ])
   },
   inventory: () => (plan.inventory ? [[pnpm, ['inventory']]] : []),
-  // The logic project runs once: measured with coverage in the full gate, in part or whole and
-  // plain otherwise. Its files are named one by one, which vitest reads as path filters.
+  // The logic project runs once: in the full gate as its two halves, the measured one with
+  // coverage (`scripts/logic-halves/unmeasured.ts`), in part or whole and plain otherwise. Its files
+  // are named one by one, which vitest reads as path filters.
   logic: () => {
     const entry = plan.vitest.find((candidate) => candidate.project === 'logic')
     if (entry === undefined) return []
-    if (plan.coverage) return [[vitest, ['run', '--project', 'logic', '--coverage']]]
+    if (plan.coverage) return [[pnpm, ['test:logic']]]
     return [[vitest, ['run', '--project', 'logic', ...(entry.files === 'all' ? [] : entry.files)]]]
   },
   browser: () =>
@@ -375,7 +378,7 @@ const commands = {
             pnpm,
             [
               ...plan.builds.flatMap((name) => ['--filter', name]),
-              '--workspace-concurrency=1',
+              '--workspace-concurrency=3',
               'build',
             ],
           ],
@@ -383,10 +386,9 @@ const commands = {
   site: () => (plan.stages.site ? [[pnpm, ['site', '--no-build']]] : []),
   layout: () => (plan.stages.layout ? [[pnpm, ['layout']]] : []),
   buildPackages: () =>
-    plan.stages.buildPackages.map((name) => [
-      pnpm,
-      ['--filter', name, '--fail-if-no-match', 'build'],
-    ]),
+    plan.stages.buildPackages.length === 0
+      ? []
+      : [[pnpm, ['build:packages', ...plan.stages.buildPackages]]],
   size: () =>
     plan.stages.size.length === 0
       ? []
@@ -401,6 +403,7 @@ const commands = {
         ],
   noBuild: () => (plan.stages.noBuild ? [[pnpm, ['gate:no-build', '--no-build', 'chromium']]] : []),
   next: () => (plan.stages.next ? [[pnpm, ['gate:next', '--no-build']]] : []),
+  astro: () => (plan.stages.astro ? [[pnpm, ['gate:astro', '--no-build']]] : []),
   engines: () => {
     const engines = options.engine === undefined ? ['firefox', 'webkit'] : [options.engine]
     // Each engine lists the same projects, so the Firefox list names the Chromium projects.
@@ -449,6 +452,7 @@ const reasonOf = (key) => {
     size: plan.reasons['stage:size'],
     noBuild: plan.reasons['stage:noBuild'],
     next: plan.reasons['stage:next'],
+    astro: plan.reasons['stage:astro'],
     engines: plan.reasons.engines,
   }
   return named[key] ?? plan.reasons[key] ?? (plan.full ? plan.reasons.full : '')

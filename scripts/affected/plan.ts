@@ -96,6 +96,8 @@ export interface Facts {
   gateSteps: string[]
   /** The workspace packages the Next.js gate's application installs, by name. */
   nextPackages: string[]
+  /** The workspace packages the Astro gate's site installs and the gate builds, by name. */
+  astroPackages: string[]
   loose: Loose[]
   /** Each `fixtures/` directory, onto the test files that import a file in it. */
   fixtureReaders: Record<string, string[]>
@@ -148,6 +150,7 @@ export interface Plan {
     size: string[]
     noBuild: boolean
     next: boolean
+    astro: boolean
   }
   /** Owed: the runner runs a native gate only when asked. */
   native: { ios: boolean; android: boolean }
@@ -165,7 +168,7 @@ export const GATE_STEPS: Record<string, StepKey> = {
   'pnpm lint': 'lint',
   'pnpm inventory': 'inventory',
   "pnpm test --project '!logic'": 'browser',
-  'pnpm test:coverage': 'logic',
+  'pnpm test:logic': 'logic',
   'pnpm build': 'builds',
   'pnpm site --no-build': 'site',
   'pnpm layout': 'layout',
@@ -173,6 +176,7 @@ export const GATE_STEPS: Record<string, StepKey> = {
   'pnpm size': 'size',
   'pnpm gate:no-build --no-build chromium': 'noBuild',
   'pnpm gate:next --no-build': 'next',
+  'pnpm gate:astro --no-build': 'astro',
 }
 
 export type StepKey =
@@ -188,6 +192,7 @@ export type StepKey =
   | 'size'
   | 'noBuild'
   | 'next'
+  | 'astro'
 
 /* -------------------------------------------------------------------------- */
 /* What one path reaches                                                      */
@@ -211,7 +216,7 @@ interface Effect {
   lintAll?: boolean
   typecheck?: string[]
   typecheckAll?: boolean
-  stages?: Partial<Record<'site' | 'layout' | 'noBuild' | 'next' | 'buildPackages', true>>
+  stages?: Partial<Record<'site' | 'layout' | 'noBuild' | 'next' | 'astro' | 'buildPackages', true>>
   /** Fixtures to measure, or every fixture. */
   size?: Scope
   native?: { ios?: boolean; android?: boolean }
@@ -309,7 +314,11 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
     rule: 'the typecheck runner',
     effect: { typecheckAll: true },
   },
-  { match: /^scripts\/lint\.mjs$/, rule: 'the lint runner', effect: { lintAll: true } },
+  {
+    match: /^scripts\/(lint\.mjs$|lint\/)/,
+    rule: 'the lint runner',
+    effect: { lintAll: true, own: 'scripts', typecheck: ['scripts/tsconfig.json'] },
+  },
   {
     match: /^scripts\/gate-engines\.mjs$/,
     rule: 'the engines gate',
@@ -325,6 +334,11 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
     rule: 'the Next.js gate',
     effect: { stages: { next: true } },
   },
+  {
+    match: /^scripts\/(gate-astro\.mjs$|astro-app\/)/,
+    rule: 'the Astro gate',
+    effect: { stages: { astro: true } },
+  },
   { match: /^scripts\/site\.mjs$/, rule: 'the site check', effect: { stages: { site: true } } },
   {
     match: /^scripts\/layout\.mjs$/,
@@ -335,6 +349,16 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
     match: /^scripts\/(size\.mjs$|size\/)/,
     rule: 'the size budgets',
     effect: { size: 'all' },
+  },
+  {
+    // The list is TypeScript the planner imports too, so the scripts' project checks it.
+    match: /^scripts\/(build-packages\.mjs$|build-packages\/)/,
+    rule: 'the package builds',
+    effect: {
+      own: 'scripts',
+      typecheck: ['scripts/tsconfig.json'],
+      stages: { buildPackages: true },
+    },
   },
   {
     match: /^scripts\/(ios-[\w-]+\.mjs)$/,
@@ -363,6 +387,12 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
       /^scripts\/(affected\/|flaky\/|ci\/|gate-turn\/|gate-affected\.mjs$|flaky\.mjs$|gate-turn\.mjs$|tsconfig\.json$)/,
     rule: 'the gate tooling',
     effect: { own: 'scripts', typecheck: ['scripts/tsconfig.json'] },
+  },
+  {
+    // `vitest.config.ts` imports the list, so the root project checks it too.
+    match: /^scripts\/logic-halves\//,
+    rule: 'the halves of the logic project',
+    effect: { own: 'scripts', typecheck: ['scripts/tsconfig.json', 'tsconfig.json'] },
   },
 ]
 
@@ -873,6 +903,7 @@ export function fullPlan(facts: Facts, why = 'the full gate'): Plan {
       size: [...facts.sizeFixtures],
       noBuild: true,
       next: true,
+      astro: true,
     },
     native: { ios: true, android: true },
     engines: twins(browser, facts),
@@ -1137,6 +1168,19 @@ export function plan(changes: Change[], facts: Facts): Plan {
         : `runs: the application is assembled by @polymorph/cli, which ${runtime.get('packages/cli')}`
     : 'skipped: nothing the Next.js application installs changed'
 
+  // The Astro site is assembled as the Next.js application is: from the published builds of the
+  // packages it installs, with the CLI's theme install and install helper.
+  const astroBy = stageBy('astro')
+  const astroReached = facts.astroPackages.find(reachedName)
+  const astro = astroBy !== undefined || astroReached !== undefined || cliSource
+  reasons['stage:astro'] = astro
+    ? astroBy
+      ? `runs: ${because(astroBy)}`
+      : astroReached !== undefined
+        ? `runs: the site installs ${astroReached}, which changed or imports what did`
+        : `runs: the site is assembled by @polymorph/cli, which ${runtime.get('packages/cli')}`
+    : 'skipped: nothing the Astro site installs changed'
+
   const buildAll = stageBy('buildPackages')
   const needed = new Set<string>()
   for (const name of facts.packageBuilds) {
@@ -1151,6 +1195,7 @@ export function plan(changes: Change[], facts: Facts): Plan {
     ...size.flatMap((fixture) => fixturePackages(fixture, facts)),
     ...(noBuild ? ['@polymorph/elements-ui'] : []),
     ...(next ? facts.nextPackages : []),
+    ...(astro ? facts.astroPackages : []),
   ]
   for (const name of [...needed, ...readers]) {
     for (const upstream of closure(name, facts)) {
@@ -1163,7 +1208,7 @@ export function plan(changes: Change[], facts: Facts): Plan {
       ? 'skipped: no published package changed, and no step below reads a build'
       : buildAll
         ? `builds every package: ${because(buildAll)}`
-        : 'builds each published package that changed or imports one that did, what the size budgets, the static-page check and the Next.js gate read, and what each of those imports'
+        : 'builds each published package that changed or imports one that did, what the size budgets, the static-page check, the Next.js gate and the Astro gate read, and what each of those imports'
 
   /* The native gates. */
   const nativeFor = (platform: 'ios' | 'android') =>
@@ -1195,7 +1240,7 @@ export function plan(changes: Change[], facts: Facts): Plan {
     vitest,
     coverage: false,
     builds,
-    stages: { site, layout, buildPackages, size, noBuild, next },
+    stages: { site, layout, buildPackages, size, noBuild, next, astro },
     native: { ios: ios !== undefined, android: android !== undefined },
     engines: twins(browserRuns, facts),
     enginesOwed: owedBy !== undefined,
@@ -1248,7 +1293,8 @@ export function jobsOf(result: Plan): Jobs {
       result.stages.buildPackages.length > 0 ||
       result.stages.size.length > 0 ||
       result.stages.noBuild ||
-      result.stages.next,
+      result.stages.next ||
+      result.stages.astro,
     engines: result.enginesOwed,
     ios: result.native.ios,
     android: result.native.android,

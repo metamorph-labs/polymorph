@@ -13,7 +13,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { jsonSchema, validate } from '@polymorph/registry/shape'
 import { emitScreen } from '@polymorph/spec'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -41,7 +41,7 @@ import { loadScreen } from './toolbox.mjs'
  * through a stand-in for `claude -p` and the eval's real MCP server, and one
  * eval starts that stand-in as it would start the owner's CLI. The Codex
  * runner plays them through a stand-in for `codex exec` the same way. The
- * project lane has a file of its own (`eval/project.test.ts`).
+ * project lane has files of its own (`eval/project-fixture.ts` names them).
  *
  * The briefs' requirements, the two readers that check a document against
  * them and the intervals beside every rate are tested here as well, against
@@ -198,7 +198,7 @@ const ALL_BRIEFS = readdirSync(resolve(ROOT, 'eval/briefs'))
 // The registry is built while the file is collected, as the other laws build it. The build
 // reads the whole vocabulary, which under the full suite's load takes longer than a test's
 // time limit.
-const REGISTRY = buildRegistry(ROOT)
+const REGISTRY = loadRegistry(ROOT)
 
 /* -------------------------------------------------------------------------- */
 /* The requirements, loaded as the harness loads them                         */

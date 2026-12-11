@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { buildRegistry, type RegistryProp } from '@polymorph/registry'
+import { loadRegistry, type RegistryProp } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
 import { GENERATED } from './contracts'
@@ -25,7 +25,7 @@ import { specPropOrder } from '../../rules/src/spec-api'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 
 /** Each struct's parameter lists, one per initialiser or constructor, by struct name. */
 function swiftParameters(source: string): Map<string, string[][]> {

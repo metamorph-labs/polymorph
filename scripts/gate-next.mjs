@@ -39,7 +39,7 @@
  * `node scripts/gate-next.mjs [stage…] [--no-build]`: a stage's name
  * (`turbopack`, `webpack`, `dev`) runs that stage alone. `--no-build` skips
  * building the four packages, for a tree whose `pnpm build:packages` has just
- * run, which is how `pnpm gate` runs this as its last step.
+ * run, which is how `pnpm gate` runs this, after the static-page check.
  * `docs/verification.md` has what each stage checks.
  */
 

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { RULE_CLIMB } from '@polymorph/rules/ladder'
 import { verify } from '@polymorph/rules/verify'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -19,7 +19,7 @@ import { UnknownFrameworkError } from './vue'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const temporaries: string[] = []
 afterAll(() => {

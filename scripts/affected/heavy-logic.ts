@@ -91,9 +91,17 @@ const TOOLS_PATHS = [...REGISTRY_INPUTS, ...NATIVE_CONTRACTS, ...LINTERS]
 const BINS =
   "runs the CLI's, the MCP server's or the emitter's bin, which builds the registry from the checkout"
 
+/** The project lane's test files (`eval/project-fixture.ts`), which read the same things. */
+const PROJECT_LANE = [
+  'eval/project.test.ts',
+  'eval/project-agents.test.ts',
+  'eval/project-stand-in.test.ts',
+  'eval/project-parts.test.ts',
+]
+
 export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
-  {
-    file: 'eval/project.test.ts',
+  ...PROJECT_LANE.map((file) => ({
+    file,
     packages: TOOLS,
     paths: ['eval/**', ...TOOLS_PATHS],
     reasons: [
@@ -101,7 +109,7 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
       BINS,
       'judges the scripted harnesses’ screens against the registry, so a member’s props reach it',
     ],
-  },
+  })),
   {
     file: 'eval/eval.test.ts',
     packages: TOOLS,
@@ -116,7 +124,7 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
     packages: ['@polymorph/cli', '@polymorph/registry'],
     paths: [...NATIVE_STARTERS, 'platforms/ios/**', 'Package.swift', 'packages/*/package.json'],
     reasons: [
-      'writes the iOS starter with `polymorph init --platform ios` and builds it with swift build and xcodebuild against platforms/ios',
+      'writes the iOS starter with `polymorph init --platform ios` and reads its project with xcodebuild; with PM_SWIFT_BUILD=1, which `pnpm gate:ios` sets, builds it with swift build against platforms/ios',
       'builds the registry for its version only; a fault that stops the registry building fails packages/registry/src/registry.test.ts, which runs for every registry input',
     ],
   },

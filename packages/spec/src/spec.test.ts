@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { verify } from '@polymorph/rules/verify'
-import { buildRegistry, jsonSchema, type Registry } from '@polymorph/registry'
+import { loadRegistry, jsonSchema, type Registry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
 import { emitScreen } from './emit'
@@ -21,7 +21,7 @@ import { validateSpec as validateComposition } from './validate'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const screen = (name: string): ScreenSpec =>
   JSON.parse(readFileSync(resolve(ROOT, `design/screens/${name}.json`), 'utf8')) as ScreenSpec

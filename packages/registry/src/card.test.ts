@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { readAgent } from './agent'
-import { buildRegistry, type Registry } from './build'
+import { type Registry } from './build'
+import { loadRegistry } from './cache'
 import { agentSegment, CHARS_PER_TOKEN, estimateTokens, factored, renderSystemCard } from './card'
 import { CARD_CEILING_CHARS, PLATFORM_CARD_CEILING_CHARS } from './card-budget'
 import { firstDifference } from './diff'
@@ -21,7 +22,7 @@ import { INSTALLED_PACKAGES } from './install'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 const card = renderSystemCard(registry)
 
 /**
@@ -61,7 +62,9 @@ describe('the system card fits a context window', () => {
 
 describe('it renders deterministically', () => {
   it('is the same card twice, from the same tree', () => {
-    expect(firstDifference(card, renderSystemCard(buildRegistry(ROOT)))).toBeNull()
+    // A second registry of the tree, equal to the first and an object of its own. That two
+    // builds of one tree give the same registry is a law of `registry.test.ts`.
+    expect(firstDifference(card, renderSystemCard(loadRegistry(ROOT)))).toBeNull()
   }, 60_000)
 
   it('contains no absolute path or timestamp', () => {

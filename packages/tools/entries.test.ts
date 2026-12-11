@@ -57,7 +57,7 @@ describe('the tools add no decision to the fronts', () => {
   it('read the registry only as a type, never building one', () => {
     for (const file of files) {
       const source = readFileSync(resolve(SRC, file), 'utf8')
-      expect(source, file).not.toMatch(/import\s+\{[^}]*\bbuildRegistry\b/)
+      expect(source, file).not.toMatch(/import\s+\{[^}]*\b(build|load)Registry\b/)
       expect(source, file).not.toMatch(/^import \{[^}]*\} from '@polymorph\/registry'/m)
     }
   })

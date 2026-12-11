@@ -13,7 +13,7 @@ import {
 import { tmpdir } from 'node:os'
 import { basename, dirname, resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { prepaintScript } from '@polymorph/theme'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -41,7 +41,7 @@ import { diffInstall, updateInstall } from './status'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const temporaries: string[] = []
 

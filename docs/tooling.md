@@ -83,6 +83,18 @@ regenerated:
 The build is deterministic: no timestamps, no absolute paths, every list in source order or
 sorted. `packages/registry/src/registry.test.ts` builds it twice and compares the bytes.
 
+A build takes seconds, so everything that needs the registry in this checkout (this command, the
+tests, the bins, `pnpm shells`, the layout scan, the native contracts and the tools' build) calls
+`loadRegistry` (`packages/registry/src/cache.ts`), which keeps the last build in
+`node_modules/.cache/polymorph-registry/`. Beside the registry it records every file the build read,
+every path it probed, every directory it listed and where each path below `node_modules`
+resolves, and it is keyed by the build's own code (the modules it imports and every source file
+of their packages), the lockfile and the Node version. A load checks all of that and builds again
+on any difference. One process builds while the others wait on a lock, so two apps' `prebuild`
+hooks or the test workers build once. `registry.test.ts` holds the cached registry to its two
+builds, byte for byte. Deleting the directory costs one build. This command writes a file only
+when its text changed, through a file renamed into place.
+
 If a system names a font package an app has not installed, the font-loader step fails and prints
 the `pnpm add <package> --filter <app>` command that fixes it.
 
@@ -574,8 +586,9 @@ one bundle, `starters.json`, with each file's bytes and whether it is executable
 leaves every `.gitignore` out of a package. `packages/cli/src/init-native.test.ts` maps each written app back onto its starter
 and requires the starter again, file for file, and no name of the starter's in what was written;
 `packages/tools/packaging.test.ts` holds the bundle to the tree;
-`packages/cli/starter-ios.test.ts` builds the renamed package with `swift build` and reads the
-renamed project with `xcodebuild -list`, and `packages/cli/starter-android.test.ts` compiles the
+`packages/cli/starter-ios.test.ts` builds the renamed package with `swift build` (where
+`PM_SWIFT_BUILD=1` asks for it, as `pnpm gate:ios` does) and reads the renamed project with
+`xcodebuild -list`, and `packages/cli/starter-android.test.ts` compiles the
 renamed app and its tests with its own wrapper, each against this checkout and where the toolchain
 is installed.
 

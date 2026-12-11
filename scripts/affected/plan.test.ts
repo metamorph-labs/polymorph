@@ -4,9 +4,10 @@ import { join, posix } from 'node:path'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { PACKAGE_BUILDS } from '../build-packages/steps.ts'
 import { SETUP_IMPORTS } from './always-in-project.ts'
 import { parseNameStatus } from './changes.ts'
-import { gateSteps, packageBuilds, readFacts, ROOT } from './facts.ts'
+import { astroBuilds, gateSteps, packageBuilds, readFacts, ROOT } from './facts.ts'
 import {
   expandBraces,
   FALLBACK_RULES,
@@ -91,6 +92,7 @@ describe('the plan for one change', () => {
       size: [],
       noBuild: false,
       next: false,
+      astro: false,
     })
     expect(result.native).toEqual({ ios: false, android: false })
     expect(result.enginesOwed).toBe(false)
@@ -114,6 +116,7 @@ describe('the plan for one change', () => {
       size: [],
       noBuild: false,
       next: false,
+      astro: false,
     })
     expect(result.native).toEqual({ ios: false, android: false })
     expect(result.enginesOwed).toBe(false)
@@ -183,6 +186,7 @@ describe('the plan for one change', () => {
     expect(result.stages.site).toBe(true)
     expect(result.stages.layout).toBe(true)
     expect(result.stages.next).toBe(true)
+    expect(result.stages.astro).toBe(true)
     expect(result.stages.buildPackages).toEqual(
       expect.arrayContaining(['@polymorph/engine', '@polymorph/react', '@polymorph/react-ui']),
     )
@@ -451,6 +455,30 @@ describe('the plan over the whole tree', { timeout: 60_000 }, () => {
     const names = new Set(facts.packages.map((entry) => entry.name))
     expect(facts.packageBuilds.filter((name) => !names.has(name))).toEqual([])
     expect(facts.nextPackages.length).toBeGreaterThan(0)
+  })
+
+  it('the Astro gate builds and its site installs workspace packages that `build:packages` builds', () => {
+    const script = readFileSync(join(ROOT, 'scripts/gate-astro.mjs'), 'utf8')
+    const builds = astroBuilds(script)
+    expect(builds).toEqual(
+      expect.arrayContaining(['@polymorph/engine', '@polymorph/react', '@polymorph/react-ui']),
+    )
+    expect(facts.astroPackages).toEqual(expect.arrayContaining(builds))
+    expect(facts.astroPackages.filter((name) => !facts.packageBuilds.includes(name))).toEqual([])
+  })
+
+  it('the Astro gate runs for its own files and for the packages its site installs', () => {
+    for (const path of ['scripts/gate-astro.mjs', 'scripts/astro-app/src/pages/index.astro']) {
+      const result = plan(modified(path), facts)
+      expect(result.stages.astro, path).toBe(true)
+      expect(result.stages.next, path).toBe(false)
+      expect(result.stages.buildPackages, path).toEqual(
+        expect.arrayContaining(['@polymorph/engine', '@polymorph/react', '@polymorph/react-ui']),
+      )
+    }
+    expect(plan(modified('packages/engine/src/agent/bridge.ts'), facts).stages.astro).toBe(true)
+    expect(plan(modified('packages/cli/consumer-app.ts'), facts).stages.astro).toBe(true)
+    expect(plan(modified('docs/theming.md'), facts).stages.astro).toBe(false)
   })
 })
 
@@ -762,12 +790,9 @@ describe('the readers', () => {
     ])
   })
 
-  it('reads the gate and the package builds from their scripts', () => {
+  it('reads the gate from its script, and the package builds from their list', () => {
     expect(gateSteps({ gate: 'pnpm a && pnpm b --x' })).toEqual(['pnpm a', 'pnpm b --x'])
-    expect(
-      packageBuilds({
-        'build:packages': 'pnpm --filter @x/a build && pnpm --filter @x/b --fail-if-no-match build',
-      }),
-    ).toEqual(['@x/a', '@x/b'])
+    expect(packageBuilds()).toEqual(PACKAGE_BUILDS.map((build) => build.name))
+    expect(packageBuilds()[0]).toBe('@polymorph/engine')
   })
 })

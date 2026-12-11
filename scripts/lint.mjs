@@ -5,18 +5,25 @@
  * support a cache use it. File sets and rules are the same as running each tool
  * alone. The flags below change how long a run takes, not what it checks.
  *
- * Caches live under `node_modules/.cache/`: eslint's in `eslint/` by explicit
- * flag, prettier's at `prettier/.prettier-cache` by its own default. They sit
- * inside the gitignored `node_modules/`, so a fresh checkout has none and
- * always does a full, correct run. stylelint runs without a cache flag. Most of
- * its ~2s is the jiti bridge in `stylelint.config.js`, which keeps its own cache.
+ * Caches live under `node_modules/.cache/`: eslint's in `eslint/<key>/` by
+ * explicit flag, prettier's at `prettier/.prettier-cache` by its own default.
+ * They sit inside the gitignored `node_modules/`, so a fresh checkout has none
+ * and always does a full, correct run. stylelint runs without a cache flag. Most
+ * of its ~2s is the jiti bridge in `stylelint.config.js`, which keeps its own
+ * cache.
  *
- * Known cache gap: eslint invalidates on config and eslint-version changes, but
- * not on an edit to a rule's implementation in `packages/rules/src`. After
- * changing a rule, run `rm -rf node_modules/.cache/eslint`. The rules' own
- * vitest suites run without a cache, so a stale lint result cannot pass them. Prettier's cache keys on file content,
- * options and its own version, and this repository loads no prettier plugins
- * that could go stale behind it.
+ * ESLint keys a cached result by the file's text, its resolved configuration and
+ * its own version. `<key>` is a hash of what else a result depends on: the red
+ * rules' sources, the design files they read and the theme code that composes
+ * the token values, `eslint.config.ts` and the lockfile (`lint/cache-key.ts`). An
+ * edit to any of them starts a cache of its own; the three newest of the others
+ * are kept. One input stays outside every key: a file a rule reads beside the
+ * file it lints, an Angular component's `templateUrl` or a stylesheet an app
+ * imports. ESLint keys the result by the linted file alone, so after an edit to
+ * only such a file, lint the file that reads it by name, or remove
+ * `node_modules/.cache/eslint`. Prettier's cache keys on file content, options
+ * and its own version, and this repository loads no prettier plugins that could
+ * go stale behind it.
  *
  * Output is buffered per tool and flushed in a fixed order (eslint, stylelint,
  * prettier). This script's own status lines go to stderr. The exit code is the
@@ -39,9 +46,13 @@ import { spawn } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { lintCacheKey, pruneEslintCaches, ESLINT_CACHE_ROOT } from './lint/cache-key.ts'
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-const ESLINT_CACHE = ['--cache', '--cache-location', 'node_modules/.cache/eslint/']
+const key = lintCacheKey(root)
+pruneEslintCaches(root, key)
+const ESLINT_CACHE = ['--cache', '--cache-location', `${ESLINT_CACHE_ROOT}/${key}/`]
 
 /**
  * The fixed order. Output is flushed in this order, and the exit code follows it. `args` takes

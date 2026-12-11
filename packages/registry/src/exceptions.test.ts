@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { parseSystem } from '@polymorph/theme'
 import { describe, expect, it } from 'vitest'
 
-import { buildRegistry } from './build'
+import { loadRegistry } from './cache'
 import { auditExceptions } from './exceptions'
 
 /**
@@ -16,7 +16,7 @@ import { auditExceptions } from './exceptions'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 
 const SYSTEMS_DIR = join(ROOT, 'design/systems')
 const systems = readdirSync(SYSTEMS_DIR)

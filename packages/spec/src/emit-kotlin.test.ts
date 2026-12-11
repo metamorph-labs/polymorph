@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
 import { EMITTED_MARKER, emitScreen } from './emit'
@@ -48,7 +48,7 @@ import { isActionType, isViewInput, type NativePackage } from './validate'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 const android = readNativePackage(ROOT, 'android')
 
 /** The member package as if it drew every member and part its contract declares. */

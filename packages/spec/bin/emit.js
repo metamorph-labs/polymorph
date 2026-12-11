@@ -21,13 +21,13 @@ import { createJiti } from 'jiti'
 const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 
 const jiti = createJiti(import.meta.url)
-const { buildRegistry } = await jiti.import(resolve(SOURCE, 'packages/registry/src/build.ts'))
+const { loadRegistry } = await jiti.import(resolve(SOURCE, 'packages/registry/src/cache.ts'))
 const { emitCommand } = await jiti.import(resolve(SOURCE, 'packages/spec/src/command.ts'))
 
 // The exit code is set, not forced: a forced exit can cut off a screen printed to a pipe.
 process.exitCode = await emitCommand({
   // Built when the command first needs it, after the refusals that need none.
-  registry: () => buildRegistry(SOURCE),
+  registry: () => loadRegistry(SOURCE),
   source: SOURCE,
   cwd: process.cwd(),
   argv: process.argv.slice(2),

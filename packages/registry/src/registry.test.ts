@@ -20,6 +20,7 @@ import { agentSection, readAgent } from './agent'
 import { specOfMember } from './behaviour'
 import { fixtureFacts, FLATTENED_PARTS, purposeOf } from './vocabulary'
 import { buildRegistry, renderRegistry, type Registry } from './build'
+import { loadRegistry } from './cache'
 import { firstDifference } from './diff'
 import { REGISTRY_SHAPE, SCHEMA_ID } from './schema'
 import { readTheme } from './theme'
@@ -156,6 +157,15 @@ describe('it regenerates byte-identical on an unchanged tree', () => {
     // twelve seconds of work alone, and over a minute while the browser suite
     // runs beside it. The registry's determinism rests on this assertion.
   }, 180_000)
+
+  it('is the document the cache gives, which every other law reads', () => {
+    // `loadRegistry` reads the cache when nothing the build read has changed. A cache that
+    // missed an input would give an older document than these two builds, and differ here.
+    expect(firstDifference(renderRegistry(registry), renderRegistry(loadRegistry(ROOT)))).toBeNull()
+    const copy = loadRegistry(ROOT)
+    copy.components.length = 0
+    expect(loadRegistry(ROOT).components.length).toBe(registry.components.length)
+  }, 60_000)
 
   it('contains no absolute path or timestamp', () => {
     const text = renderRegistry(registry)

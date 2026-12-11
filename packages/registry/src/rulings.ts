@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import fs from 'node:fs'
 import { resolve } from 'node:path'
 
 import { RULE_CLIMB, rules, stageOneRules, stageTwoRules, vendorableRules } from '@polymorph/rules'
@@ -59,7 +59,7 @@ const RUNG = /^(\d+)\.\s+\*\*(.+?)\*\*\s+—\s+(.*)$/
  * failure the ladder exists to prevent.
  */
 export function readLadder(root: string): LadderRung[] {
-  const lines = readFileSync(resolve(root, LADDER_DOC), 'utf8').split('\n')
+  const lines = fs.readFileSync(resolve(root, LADDER_DOC), 'utf8').split('\n')
   const start = lines.findIndex((line) => LADDER_HEADING.test(line))
   if (start === -1) throw new Error(`registry: ${LADDER_DOC} has no exception-ladder section`)
 

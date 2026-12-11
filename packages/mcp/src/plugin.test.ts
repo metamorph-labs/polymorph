@@ -1,5 +1,5 @@
 import { pluginFiles } from '@polymorph/cli'
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -17,7 +17,7 @@ import { READ_TOOL_NAMES, TOOL_NAMES } from './server'
  * it.
  */
 
-const registry = buildRegistry(resolve(import.meta.dirname, '../../..'))
+const registry = loadRegistry(resolve(import.meta.dirname, '../../..'))
 const files = pluginFiles(registry)
 
 describe('the plugin names the server’s tools', () => {

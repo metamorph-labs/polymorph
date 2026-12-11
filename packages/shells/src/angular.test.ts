@@ -1,7 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { buildRegistry } from '@polymorph/registry'
-
 import {
   angularInterface,
   angularSelector,
@@ -31,7 +29,8 @@ import {
   text,
   type MemberShell,
 } from './dsl'
-import { ANGULAR_TARGET, generateShells, typeOwners } from './generate'
+import { ANGULAR_TARGET, typeOwners } from './generate'
+import { generatedOnce } from './generated-once'
 
 /**
  * The Angular renderer's own checks: what it writes for each construct of the
@@ -40,16 +39,6 @@ import { ANGULAR_TARGET, generateShells, typeOwners } from './generate'
  */
 
 const ROOT = new URL('../../..', import.meta.url).pathname
-
-/**
- * Every Angular member the renderer writes from this tree. Two tests read them. Writing them
- * builds the registry, a TypeScript program over the vocabulary, and then writes and formats every
- * member: about ten seconds alone, and over two minutes while the browser suite runs beside it.
- * So it runs once, for the first test that asks, and each such test has five minutes.
- */
-let angularMembers: Promise<Map<string, string>> | undefined
-const writtenMembers = () =>
-  (angularMembers ??= generateShells(ROOT, buildRegistry(ROOT), undefined, [ANGULAR_TARGET]))
 
 type Prop = { name: string; type: string; optional: boolean }
 
@@ -327,7 +316,7 @@ describe('the Angular renderer writes a member whose React variants differ in th
       'Value | null',
     )
     expect(valueParameterType('CalendarDate', values)).toBe('CalendarDate')
-    const files = await writtenMembers()
+    const files = await generatedOnce(ROOT, [ANGULAR_TARGET])
     const source = [...files].find(([path]) => path.endsWith('/controls/DatePicker.ts'))?.[1] ?? ''
     expect(source).toContain(
       'export class DatePicker<\n  Value extends CalendarDate | CalendarDateTime = CalendarDate | CalendarDateTime,\n>',
@@ -541,8 +530,8 @@ describe('the Angular fixture renderer writes what an entry says', () => {
 })
 
 describe('the Angular target', () => {
-  it('declares every type once, in the component that owns it', { timeout: 300_000 }, async () => {
-    const files = await writtenMembers()
+  it('declares every type once, in the component that owns it', { timeout: 120_000 }, async () => {
+    const files = await generatedOnce(ROOT, [ANGULAR_TARGET])
     const declarations = new Map<string, string[]>()
     for (const [path, source] of files) {
       if (path.endsWith('.states.ts')) continue

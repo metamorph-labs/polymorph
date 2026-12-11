@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
 import { fix, validate, type ToolContext } from './tools'
@@ -14,7 +14,7 @@ import { withClimb } from './violations'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 const context: ToolContext = { registry, root: ROOT }
 
 const screen = (body: string, imports = '') =>

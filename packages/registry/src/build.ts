@@ -24,6 +24,7 @@ import {
   RECIPES_ROOT,
 } from './install'
 import { PLATFORMS, platformFaults, platformValueFaults, type Platform } from './platforms'
+import { oneRead } from './reading'
 import { readLadder, readLaws, type LadderRung, type RegistryLaw } from './rulings'
 import { SCHEMA_ID } from './schema'
 import { readTheme, type ThemeCatalogue } from './theme'
@@ -159,6 +160,11 @@ const VENDOR_SUPPORT = [`${VENDOR_ROOT}/css-modules.d.ts`]
 const VENDOR_BASE = `${RECIPES_ROOT}/base.css`
 
 export function buildRegistry(root: string): Registry {
+  // Each file is read and parsed once for the whole build (`reading.ts`).
+  return oneRead(() => build(root))
+}
+
+function build(root: string): Registry {
   const ui = openUiProgram(root)
   const names = vocabularyNames(ui)
   // Read once and handed to both readers, so a member and a primitive are

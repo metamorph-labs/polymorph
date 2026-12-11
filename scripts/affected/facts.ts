@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createJiti } from 'jiti'
 
 import { projects as typecheckProjects } from '../typecheck.mjs'
+import { PACKAGE_BUILDS } from '../build-packages/steps.ts'
 import { ALWAYS_IN_PROJECT, WHOLE_PROJECT } from './always-in-project.ts'
 import { HEAVY_LOGIC } from './heavy-logic.ts'
 import { projectOf } from './plan.ts'
@@ -185,11 +186,18 @@ export async function readVitestConfig(root: string): Promise<VitestProject[]> {
   }
 }
 
-/** The packages `build:packages` builds, in its order. */
-export function packageBuilds(scripts: Record<string, string>): string[] {
-  return [...(scripts['build:packages'] ?? '').matchAll(/--filter (\S+)/g)].map(
-    (match) => match[1] ?? '',
-  )
+/** The packages `build:packages` builds (`scripts/build-packages/steps.ts`), in its order. */
+export function packageBuilds(): string[] {
+  return PACKAGE_BUILDS.map((build) => build.name)
+}
+
+/**
+ * The packages the Astro gate builds before it assembles the site (`PACKAGES` in
+ * `scripts/gate-astro.mjs`), which `--no-build` reads from their `dist`.
+ */
+export function astroBuilds(script: string): string[] {
+  const list = /^const PACKAGES = \[([^\]]*)\]/m.exec(script)?.[1] ?? ''
+  return [...list.matchAll(/'([\w-]+)'/g)].map((match) => `@polymorph/${match[1] ?? ''}`)
 }
 
 /** The commands of the `gate` script, in order. */
@@ -314,17 +322,28 @@ export async function readFacts(root: string): Promise<Facts> {
     ...Object.keys(next.dependencies ?? {}),
     ...Object.keys(next.devDependencies ?? {}),
   ].filter((name) => packages.some((entry) => entry.name === name))
+  const astro = readJson<Manifest>(join(root, 'scripts', 'astro-app', 'package.json'))
+  const astroPackages = [
+    ...new Set([
+      ...Object.keys(astro.dependencies ?? {}),
+      ...Object.keys(astro.devDependencies ?? {}),
+      ...astroBuilds(readFileSync(join(root, 'scripts', 'gate-astro.mjs'), 'utf8')),
+    ]),
+  ]
+    .filter((name) => packages.some((entry) => entry.name === name))
+    .sort()
   return {
     packages,
     vitest: projects,
     typecheck: [...(typecheckProjects as string[])],
-    packageBuilds: packageBuilds(scripts),
+    packageBuilds: packageBuilds(),
     sizeImports: readSizeImports(root),
     sizeFixtures: Object.keys(
       readJson<Record<string, unknown>>(join(root, 'scripts', 'size', 'budgets.json')),
     ),
     gateSteps: gateSteps(scripts),
     nextPackages,
+    astroPackages,
     loose: readLoose(root, packages),
     fixtureReaders: readFixtureReaders(root),
     logicFiles: readLogicFiles(root, projects),

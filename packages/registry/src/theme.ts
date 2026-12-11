@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import fs from 'node:fs'
 import { resolve } from 'node:path'
 
 import {
@@ -238,12 +238,13 @@ const PALETTE_DIR = 'design/palettes'
 /** Sorted by name, because `readdirSync` guarantees no order and the registry needs one. */
 function readJson(root: string, dir: string): { file: string; json: unknown }[] {
   const path = resolve(root, dir)
-  if (!existsSync(path)) return []
+  if (!fs.existsSync(path)) return []
 
-  return readdirSync(path)
+  return fs
+    .readdirSync(path)
     .filter((file) => file.endsWith('.json'))
     .sort()
-    .map((file) => ({ file, json: JSON.parse(readFileSync(resolve(path, file), 'utf8')) }))
+    .map((file) => ({ file, json: JSON.parse(fs.readFileSync(resolve(path, file), 'utf8')) }))
 }
 
 /** Validated on read, so a malformed system file fails the build instead of a consumer. */
@@ -376,7 +377,7 @@ export function readTheme(root: string): ThemeCatalogue {
         // copies both paths and derives neither, because a front that derives a
         // path becomes a second source of truth.
         file: `${SYSTEM_DIR}/${file}`,
-        spec: existsSync(resolve(root, spec)) ? spec : null,
+        spec: fs.existsSync(resolve(root, spec)) ? spec : null,
         tokenValues: tokenValuesOf(pairing),
       }
     }),

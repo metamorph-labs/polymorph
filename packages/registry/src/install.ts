@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
 import { PREPAINT_SCRIPT } from '@polymorph/theme'
@@ -12,6 +11,7 @@ import {
   type FrameworkShell,
   type MappedFramework,
 } from './frameworks'
+import { derived, exists, oneRead, readText } from './reading'
 
 /**
  * What an install needs, published here instead of left to the installer.
@@ -118,28 +118,30 @@ const sourceFileOf = (file: string, source: string): ts.SourceFile =>
     true,
   )
 
-/** Every module specifier a file imports or re-exports. */
+/** Every module specifier a file imports or re-exports, read once per build (`oneRead`). */
 function specifiersOf(file: string, source: string): string[] {
-  const parsed = sourceFileOf(file, source)
-  const found: string[] = []
-  for (const statement of parsed.statements) {
-    if (
-      (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
-      statement.moduleSpecifier &&
-      ts.isStringLiteral(statement.moduleSpecifier)
-    ) {
-      found.push(statement.moduleSpecifier.text)
+  return derived('specifiers', file, source, () => {
+    const parsed = sourceFileOf(file, source)
+    const found: string[] = []
+    for (const statement of parsed.statements) {
+      if (
+        (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
+        statement.moduleSpecifier &&
+        ts.isStringLiteral(statement.moduleSpecifier)
+      ) {
+        found.push(statement.moduleSpecifier.text)
+      }
     }
-  }
-  return found
+    return found
+  })
 }
 
 function resolveTsPath(from: string, specifier: string): string | null {
   const base = resolve(dirname(from), specifier)
   for (const extension of TS_EXTENSIONS) {
-    if (existsSync(base + extension)) return base + extension
+    if (exists(base + extension)) return base + extension
   }
-  return existsSync(base) ? base : null
+  return exists(base) ? base : null
 }
 
 /**
@@ -181,6 +183,10 @@ export function fileClosure(
   seeds: string[],
   trees: readonly string[] = [VENDOR_ROOT, RECIPES_ROOT],
 ): string[] {
+  return oneRead(() => walkClosure(root, seeds, trees))
+}
+
+function walkClosure(root: string, seeds: string[], trees: readonly string[]): string[] {
   const found = new Set<string>()
   const absolute = trees.map((tree) => resolve(root, tree))
 
@@ -199,7 +205,7 @@ export function fileClosure(
     }
 
     found.add(path)
-    const source = readFileSync(file, 'utf8')
+    const source = readText(file)
     for (const specifier of copiedEdges(file, source)) {
       const recipe = recipeFile(specifier)
       const target =
@@ -208,7 +214,7 @@ export function fileClosure(
           : specifier.endsWith('.css')
             ? resolve(dirname(file), specifier)
             : resolveTsPath(file, specifier)
-      if (target !== null && existsSync(target)) walk(target)
+      if (target !== null && exists(target)) walk(target)
     }
   }
 
@@ -309,8 +315,10 @@ function relativeFile(root: string, from: string, specifier: string): string {
   return relative(root, target)
 }
 
-const parse = (root: string, file: string): ts.SourceFile =>
-  sourceFileOf(file, readFileSync(resolve(root, file), 'utf8'))
+const parse = (root: string, file: string): ts.SourceFile => {
+  const source = readText(resolve(root, file))
+  return derived('parsed', file, source, () => sourceFileOf(file, source))
+}
 
 /**
  * Each name a framework's vocabulary exports, with where it comes from.
@@ -420,7 +428,7 @@ function packagesImported(root: string, files: readonly string[], ambient: strin
   const packages = new Set<string>()
   for (const file of files) {
     if (file.endsWith('.css') || file.endsWith('.d.ts')) continue
-    const source = readFileSync(resolve(root, file), 'utf8')
+    const source = readText(resolve(root, file))
     for (const specifier of specifiersOf(file, source)) {
       if (specifier.startsWith('.') || recipeFile(specifier) !== null) continue
       const name = packageOf(specifier)
@@ -554,7 +562,7 @@ interface Manifest {
 }
 
 function manifestAt(root: string, pkg: string): Manifest {
-  return JSON.parse(readFileSync(resolve(root, pkg, 'package.json'), 'utf8')) as Manifest
+  return JSON.parse(readText(resolve(root, pkg, 'package.json'))) as Manifest
 }
 
 /**

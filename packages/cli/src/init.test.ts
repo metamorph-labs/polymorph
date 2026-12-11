@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry, PUBLISHED_NAMES, type Registry } from '@polymorph/registry'
+import { loadRegistry, PUBLISHED_NAMES, type Registry } from '@polymorph/registry'
 import { admitTheme } from '@polymorph/theme'
 import { afterAll, describe, expect, it } from 'vitest'
 
@@ -37,7 +37,7 @@ import { serverHost } from './server-host'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 /** The checkout's programs, as its bin names them. */
 const programs = {
   mcp: { command: 'node', args: [resolve(ROOT, 'packages/mcp/bin/polymorph-mcp.js')] },
