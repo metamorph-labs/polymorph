@@ -431,11 +431,18 @@ export const TOOLS: readonly ToolEntry[] = [
       'Submit code, get the red-rule violations the repository’s own lint run would report — the ' +
       'same diagnostics, from the same rules — each with the exception-ladder rung that answers ' +
       'it. A rule the groups report as a warning (the usage rules) comes back in `warnings`, ' +
-      'apart from `violations`, and does not make `ok` false. ' +
+      'apart from `violations`, and does not make `ok` false. React and Solid TSX, a Vue or ' +
+      'Svelte component and an Angular template are also checked against the registry: a ' +
+      'member the vocabulary lacks, a prop a member does not take, a literal value its type ' +
+      'does not hold, a variant × tone cell the grid lacks and a required prop left out come ' +
+      'back as `registry/*` violations, each naming the nearest lawful answer. ' +
       'The code is parsed, never executed. Or submit a screen spec and get it checked ' +
       'against the vocabulary: does the component exist and render on the spec’s `platform`, ' +
-      'does the prop exist, is the variant × tone cell lawful, is the exception declared at the ' +
-      'right rung — and, with `framework`, does that framework’s vocabulary ship it. Use it ' +
+      'does the prop exist, is the variant × tone cell lawful, does each binding’s type fit its ' +
+      'prop, is the exception declared at the right rung — and, with `framework`, does that ' +
+      'framework’s vocabulary ship it. The spec is then emitted and the red rules read the ' +
+      'screen, each report given at the element of the spec, so a spec `validate` accepts ' +
+      'emits. Use it ' +
       'before handing anything back. A colour or an icon import it refuses in application code ' +
       'has a lawful place: the palette’s `pins` for a brand’s colour, the icon declaration for ' +
       'a brand’s icon.',

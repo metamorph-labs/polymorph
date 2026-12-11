@@ -45,6 +45,11 @@ Each violation is a line with the file, the position, the rule and its message. 
 - \`use\`: the members, props and tokens the message names, each with its rung.
 - \`climb\`: every rung of the ladder that answers this rule.
 
+A rule named \`registry/…\` is \`validate\`'s check of the code against the vocabulary: a member,
+a prop or a value it does not have, or a required prop left out. The message names the nearest
+lawful one, as in \`\` \`Stack\` has no prop \`padding\` — did you mean \`p\`? \`\`. Write that, or
+read the member with \`component\`. No fix applies it, because the nearest name is a guess.
+
 ## 2. Take the rewrite when there is one
 
 ${commands(run, 'fix src/App.tsx --dry-run --framework <framework>', 'fix src/App.tsx --framework <framework>')}

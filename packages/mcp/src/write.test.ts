@@ -1008,6 +1008,20 @@ describe('fix_file', () => {
     expect(read(context, 'src/A.tsx')).toBe(theirs.replace('  className="x"', ''))
   })
 
+  it('reports a fault against the vocabulary as `fix` does, and leaves the file as it was', async () => {
+    const misspelt =
+      "import { Stack } from '@polymorph/react-ui'\n\nexport const A = () => <Stack padding={4} />\n"
+    const context = withFile('src/A.tsx', misspelt)
+
+    const answer = await fixFile(context, { path: 'src/A.tsx' })
+
+    expect(answer).toMatchObject({ ok: false, changed: false, fixed: {} })
+    expect(read(context, 'src/A.tsx')).toBe(misspelt)
+    expect(answer.violations.map(({ rule, message }) => `${rule} ${message}`)).toEqual([
+      'registry/prop `Stack` has no prop `padding` — did you mean `p`?',
+    ])
+  })
+
   it('asks the project which module `Button` comes from, instead of assuming', async () => {
     // A project that vendors its members imports them by path, so there is no
     // single module a rewritten `<button>` could name. The icon gateway ships in

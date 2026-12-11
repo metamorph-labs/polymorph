@@ -107,9 +107,10 @@ npx -y @metamorph-labs/polymorph@1.0.24 validate src/screens/inbox.json --framew
 npx -y @metamorph-labs/polymorph@1.0.24 emit src/screens/inbox.json <out> --framework <framework>
 ```
 
-`validate` lists each fault at its path, such as `$.root.children[1]`, with suggestions for a
-wrong name, and exits 0 when the spec is lawful. `emit` validates again, compiles the spec, checks
-the output against the red rules, and writes nothing when either fails. `<out>` is the component
+`validate` lists each fault at its path, such as `$.root.children[1]`, with the nearest lawful
+name or value for a wrong one, and exits 0 when the spec is lawful. It also emits the spec and reads
+the screen with the red rules, so a spec it accepts emits. `emit` validates again, compiles the
+spec, checks the output against the red rules, and writes nothing when either fails. `<out>` is the component
 to write, with the framework's extension: `.tsx` for React and Solid, `.vue`, `.svelte`, and
 `.ts` for an Angular standalone component.
 
@@ -129,8 +130,12 @@ check the file:
 npx -y @metamorph-labs/polymorph@1.0.24 validate src/pages/Settings.tsx --framework <framework>
 ```
 
-`validate` takes several files. For a whole directory, use `check`, which reads each file in its
-own framework:
+`validate` runs the red rules and also checks each member the file writes against the registry:
+a member the vocabulary lacks, a prop a member does not take, a literal value its type does not
+hold and a required prop left out are `registry/*` violations, each naming the nearest lawful
+answer. It reads React and Solid TSX, Vue and Svelte components and Angular templates. It takes
+several files. For a whole directory, use `check`, which reads each file in its own framework
+with the red rules:
 
 ```sh
 npx -y @metamorph-labs/polymorph@1.0.24 check src
@@ -221,9 +226,10 @@ npx -y @metamorph-labs/polymorph@1.0.24 check src
 on any violation. A screen test in a browser reads the faults `render` lists:
 `measureLayout` from `@polymorph/engine/testing` measures the
 page the test rendered, and `focusAfter` returns where an
-action left focus. `check` and `validate` read the red rules and not a prop's type: a value no
-member takes, such as a tone it does not have, passes both and fails the typecheck. So run the
-project's own lint and typecheck, as `package.json` names them. Its lint runs the red rules too
+action left focus. `check` reads the red rules and not a prop's type: a value no member takes,
+such as a tone it does not have, passes it and fails the typecheck. `validate` refuses a literal
+value, and a value computed when the page runs is the typecheck's. So run the project's own lint
+and typecheck, as `package.json` names them. Its lint runs the red rules too
 only when its ESLint config loads them: it imports `@polymorph/rules` or spreads the fragment
 `polymorph.eslint.mjs` that `init` and `add` write.
 

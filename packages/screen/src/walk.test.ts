@@ -177,9 +177,7 @@ describe('a screen is drawn from its document, its data and the vocabulary', () 
       }),
     })
     expect(draw(screen.root)).toBe('Stack()[<>, <>, <Text()[Still here]>]')
-    expect(at(screen, '$.root.children[0]').fault?.message).toBe(
-      'no component called `Buton` — did you mean `Button`?',
-    )
+    expect(at(screen, '$.root.children[0]').fault?.message).toBe('no component called `Buton`')
     expect(at(screen, '$.root.children[1]').fault?.message).toContain(
       'hosts another library’s code, which this host does not allow',
     )
@@ -1163,7 +1161,7 @@ describe('a prop that takes one element, which its member reads', () => {
       expect(at(screen, `$.root.children[${index}]`).props[prop], prop).toBeUndefined()
     }
     expect(faults.map(({ path, message }) => [path, message.slice(0, 30)])).toEqual([
-      ['$.root.children[0].props.trigger', 'no component called `Buton` — did you mean `Button`?'],
+      ['$.root.children[0].props.trigger', 'no component called `Buton`'],
       ['$.root.children[1].props.trigger', '`trigger` takes one element, w'],
       ['$.root.children[2].props.titleEdit', '`titleEdit` takes one element,'],
     ])
@@ -1499,10 +1497,7 @@ describe('what a renderer reports, and what it is told', () => {
     const told = () => faults.map(({ message }) => message)
     // A stream's chunks are one drawing: a fault that goes and comes back is told once.
     screen.update({ streaming: true })
-    expect(told()).toEqual([
-      'no component called `Buton` — did you mean `Button`?',
-      'no component called `Buton` — did you mean `Button`?',
-    ])
+    expect(told()).toEqual(['no component called `Buton`', 'no component called `Buton`'])
     screen.update({ document: doc({ component: 'Stack', children: [] }) })
     screen.update({ document: buton, streaming: false })
     expect(told()).toHaveLength(2)

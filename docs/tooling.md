@@ -1042,8 +1042,8 @@ Marked `readOnlyHint`. None writes a file.
 | `get_install_plan` | What `polymorph add <items>` would copy: the file closure, packages and ranges, fonts. Takes the same items as `add`, and an optional `dir` and `framework` (`vue`, `svelte`, `solid` or `angular` plans that vocabulary's components, and `elements` plans no member and one theme sheet; omitted, the project manifest's framework, and a different one is refused). Writes nothing. |
 | `get_system_card` | The system card. The tool the server's instructions say to call first. `platform` (default `web`) renders it for one platform: absent members left out, adapted ones with how they render. `framework` (`vue`, `svelte`, `solid`, `angular` or `elements`) renders it for an app in that framework. `runtime: true` gives the run-time card instead, the text `runtimeCard` from `@polymorph/screen/card` returns, for `framework` `react` or `elements`, the `members` a product allows and its `addresses` (`allowed` or `refused`); `packages/mcp/src/verbs.test.ts` holds the two equal. |
 | `get_theme_axes` | The axes and their values, the systems and palettes, the colour roles, the roles a palette may pin to an exact colour (`pinRoles`) and the scales. `customProperties: true` adds every `--pm-*` property; `tokenValues: true` adds each system's token values. |
-| `validate` | Submit `code` (TSX or CSS) and get the red-rule violations the repository's own lint run reports, with the same rules and the same lines, each with the ladder rungs that answer it. Code is parsed, never executed. Or submit `spec` (a screen spec, as the document itself or as its JSON text) and get it checked against the registry. Optional `filename` (where the code would live; `.css` routes to Stylelint, `.vue` to the Vue parser, `.svelte` to the Svelte parser, `.html` to Angular's template parser), `surface` (`application`, the default, or `vocabulary`) and `framework` (each checks a spec against that framework's vocabulary; `vue` lints unnamed markup with no block as a component's template, at the lines it was given, and code that opens with `<template>` or `<script>` is a single-file component either way; `svelte` lints unnamed code that opens with markup as a component; `solid` lints TSX as Solid's; `angular` lints unnamed TypeScript as a component module, its inline template included, and unnamed markup as a component's template; `elements` answers unnamed markup, and any `.html` file, with a `fatal` that says the red rules do not read HTML pages; otherwise TypeScript or CSS is linted as itself). Without `framework`, the project decides as it does for `fix`: TSX and a web spec are Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise, so the two tools read one fragment alike and `emit_screen` writes a spec this accepts. |
-| `fix` | Submit `code` (TSX, a Vue or Svelte component, an Angular module or template, or CSS, with the same optional `filename`, `surface` and `framework` as `validate`, read the same way) and get it back with every violation that has exactly one lawful rewrite already rewritten. Without `framework`, TSX is Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise. These are the rules' own fixes, the ones `eslint --fix` applies ([rules.md](rules.md#what-the-rules-fix) lists them). Whether the `<button>` fix applies is decided by the project rather than by a lint config (below). The answer contains the fixed `code`, `changed`, `fixed` (rule → how many of its reports the fixes resolved) and the remaining `violations`, which need a decision, each with its ladder rungs. A stylesheet comes back unchanged, because no CSS rule has a fix. Writes nothing. |
+| `validate` | Submit `code` (TSX or CSS) and get the red-rule violations the repository's own lint run reports, with the same rules and the same lines, each with the ladder rungs that answer it, and the code's faults against the registry ([below](#code-checked-against-the-registry)). Code is parsed, never executed. Or submit `spec` (a screen spec, as the document itself or as its JSON text) and get it checked against the registry, then emitted for the framework and read by the red rules, so a spec it accepts is one `emit_screen` writes. Optional `filename` (where the code would live; `.css` routes to Stylelint, `.vue` to the Vue parser, `.svelte` to the Svelte parser, `.html` to Angular's template parser), `surface` (`application`, the default, or `vocabulary`) and `framework` (each checks a spec against that framework's vocabulary; `vue` lints unnamed markup with no block as a component's template, at the lines it was given, and code that opens with `<template>` or `<script>` is a single-file component either way; `svelte` lints unnamed code that opens with markup as a component; `solid` lints TSX as Solid's; `angular` lints unnamed TypeScript as a component module, its inline template included, and unnamed markup as a component's template; `elements` answers unnamed markup, and any `.html` file, with a `fatal` that says the red rules do not read HTML pages; otherwise TypeScript or CSS is linted as itself). Without `framework`, the project decides as it does for `fix`: TSX and a web spec are Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise, so the two tools read one fragment alike and `emit_screen` writes a spec this accepts. |
+| `fix` | Submit `code` (TSX, a Vue or Svelte component, an Angular module or template, or CSS, with the same optional `filename`, `surface` and `framework` as `validate`, read the same way) and get it back with every violation that has exactly one lawful rewrite already rewritten. A fault against the registry is a choice between near answers, so it is reported and never rewritten. Without `framework`, TSX is Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise. These are the rules' own fixes, the ones `eslint --fix` applies ([rules.md](rules.md#what-the-rules-fix) lists them). Whether the `<button>` fix applies is decided by the project rather than by a lint config (below). The answer contains the fixed `code`, `changed`, `fixed` (rule → how many of its reports the fixes resolved) and the remaining `violations`, which need a decision, each with its ladder rungs. A stylesheet comes back unchanged, because no CSS rule has a fix. Writes nothing. |
 | `propose_theme` | Turns an `intent` in plain words ("calmer, more editorial, warmer paper") into a complete candidate system and palette, resolved through the real engine, with a verdict (`lawful`, `faults`), its `warnings` (what a field left unset does, such as greys that take the accent's hue), a `rationale` per recognised word, and the words that moved nothing in `unmapped`. A word of the form `<axis>=<value>` sets an axis to one of the values `get_theme_axes` lists. A word of degree (slightly, very, less), which no move expresses, and an `<axis>=<value>` the catalogue does not have are in `unmapped` too, each with why in `unread`. Optional `basedOn: { system, palette }`. Optional `pins: { light, dark }` is a brand's exact colours per role ([theming.md](theming.md#pins)): the palette carries them as given, and the accent hue and the neutral hue and tint are read from the pinned fill and page. The recognised words are listed in the tool's description (`packages/mcp/src/propose.ts`). |
 | `render_screen` | Draws a screen `spec` in a real browser under a `system` (and optional `palette` and `mode`), at a phone and a desktop width, and returns the layout faults measured in the page as data, followed by one PNG for each view. `data` and `empty` fill the spec's inputs. Needs Playwright's Chromium. Writes nothing. [Seeing a screen](#seeing-a-screen-render_screen) covers it. |
 
@@ -1064,6 +1064,46 @@ of the submitted code and the text that replaces it. It is `null` when the answe
 rung answers. The alternatives are read from the message itself
 (`packages/rules/src/rules/alternatives.ts`), so the two never disagree. `@polymorph/mcp` exports
 the types as `Violation`, `DiagnosticFix` and `Alternative`.
+
+### Code checked against the registry
+
+The red rules ask whether code makes a design decision. They pass `<Modal>`, `<Stack padding={4}>`
+and `<Badge tone="red">`, which a compiler refuses. So `validate`, `fix` and `fix_file` also read
+each member a file writes and check it as a spec's element is checked (`checkCode`,
+`packages/spec/src/code.ts`). Each fault is a violation of one of four rules, with its `law` and
+`climb` as a red rule's has:
+
+| Rule | Reports |
+| --- | --- |
+| `registry/member` | a member the vocabulary does not have, or a part its member does not have |
+| `registry/prop` | a prop the member does not declare |
+| `registry/value` | a literal value the prop's type does not hold, a variant × tone cell the grid lacks, two props the member does not read together, and an icon name that is not a role |
+| `registry/required` | a required prop left out, and content on a member that takes none |
+
+The message names the nearest lawful answer (`` `Stack` has no prop `padding` — did you mean `p`? ``),
+and `alternatives` holds it as data. The answer is found by spelling, by edit distance, and by
+the alias table `design/aliases.json`, which holds what other systems call a member, a prop, a
+value or an icon (`Modal` → `Dialog`, `padding` → `p`, `trash` → `delete`). A spec's fault
+names the same answer.
+
+The frameworks read are React and Solid TSX, a Vue single-file component's template, a Svelte
+component's markup and an Angular component's template, where a member is found by its selector
+(`pm-button`). An elements page is HTML, which nothing here reads. In a template a node is a slot
+and an event a listener, so only a required prop that holds data is held there.
+
+What is left alone, because the check cannot know it is wrong:
+
+- a component the file declares, or imports from anywhere but a vocabulary or foundation package,
+  a vendored member's own file (`./structure/Badge`) or the module the project imports its
+  members from;
+- a name a package exports that is not a member (`Toaster`, `PageTransitions`, `BrandMark`), and a
+  selector no member has;
+- `key`, `ref`, `aria-*`, `data-*`, `patch` and the style props, which the red rules answer;
+- a value computed when the page runs, and the required props of an element that spreads props;
+- an icon name in lower kebab case that is not a role, which a brand's icon declaration may add.
+
+`packages/spec/code-sweep.test.ts` holds every app, gate fixture, starter and code block in the
+docs, the specs and the skills to no fault.
 
 ### Seeing a screen: `render_screen`
 
@@ -1477,10 +1517,26 @@ type as a callback, for code that needs the rule and no validator, such as the r
 A structured object (`$object`) is data for a prop. Among children, or in a list in a prop that
 holds an element, it is a fault, because those positions are rendered.
 
-Wrong names come back with suggestions: `Modal` → `Dialog`, `api-key` → `key`. The same check is
-available to agents as the MCP tool `validate` with `spec`. It also runs before the MCP tool
-`emit_screen` writes anything, and it runs in the browser through the `@polymorph/spec/validate`
-subpath, which the composer uses.
+Two faults read what an element is drawn in. A binding's input must have a type the prop holds:
+a `number` bound to Text's `tone`, data bound to an event, or an action bound to data is a
+fault at the prop. A Card inside a Card, or in a ListPage's body panel, is a fault at the inner
+Card, because cards do not nest (`design/components/card.md`); a ListPage with `"body": "bare"`
+draws no panel.
+
+Wrong names come back with suggestions: `Modal` → `Dialog`, `api-key` → `key`, `padding` → `p`,
+`trash` → `delete`. They are found as code's are ([Code checked against the
+registry](#code-checked-against-the-registry)).
+
+`checkSpec(registry, document, options)` runs `validateSpec`, then emits the screen for the
+framework, or for its native platform with the member package, and reads the emitted file with
+the red rules. Each report is placed at the element of the spec it is about, or at its prop
+when it falls in an attribute. A rule that reads the file as a whole, such as one opener on a
+page, has no field of the format to check, so `validateSpec` alone can accept a spec `emit`
+refuses; `checkSpec` cannot. `packages/spec/src/check-spec.test.ts` holds the law for every
+spec the repository keeps, on every target. The MCP tools `validate` with `spec` and
+`render_screen` run `checkSpec`, the MCP tool `emit_screen` returns the same placed faults when
+it refuses, and `pnpm emit` prints each report with its spec path. The browser runs
+`validateSpec` through the `@polymorph/spec/validate` subpath, which the composer uses.
 
 ### Emitting TSX
 

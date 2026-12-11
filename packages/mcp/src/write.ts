@@ -52,7 +52,7 @@ import {
 } from '@polymorph/spec'
 import { admitTheme, type AdmittedFont } from '@polymorph/theme'
 
-import { withClimb, type Violation } from './violations'
+import { withClimb, withMembers, type Violation } from './violations'
 import { submittedDocument, type SubmittedSpec } from './submitted'
 
 /**
@@ -1265,7 +1265,14 @@ export async function fixFile(context: WriteContext, args: FixFileArgs): Promise
   const result = await applyFixes(source, { surface, filename, framework, vocabulary })
   if (result.output !== source) land(project, args.path, result.output)
 
-  const reports = withClimb(context.registry, result.diagnostics)
+  // What the file gets wrong against the registry is reported as `fix` reports it.
+  const diagnostics = withMembers(context.registry, result, result.output, {
+    surface,
+    filename,
+    framework,
+    vocabulary,
+  })
+  const reports = withClimb(context.registry, diagnostics)
   const violations = errorsOf(reports)
   return {
     ok: result.fatal === null && violations.length === 0,

@@ -2066,9 +2066,13 @@ function bindingFault(
   const wants = readableParts(declared)
   if (wants === null || (typesOnly && action)) return null
   if (action) {
+    // The run-time walk says this of a callback input in the same words
+    // (`unreceivedCallback` in `@polymorph/screen`), and its check test holds
+    // the two equal, so a host hears one fault whichever reports it.
     return (
-      `\`${component}\` prop \`${prop}\` holds data, and \`${input}\` is an action — bind an ` +
-      `input of the type \`${declared}\``
+      `\`${input}\` is a callback input, and no callback receives it here: a member would hand it ` +
+      'on as text or data, or call it while it draws — bind it to a prop or a field whose type is a ' +
+      'function'
     )
   }
   const given = readableParts(type)
