@@ -1,7 +1,7 @@
 import { formatValue, type NotationMessages } from './format'
 import type { ResolvedSeries } from './series'
 import { valueAt } from './series'
-import type { ChartDatum, ChartXAxis, ChartYAxis, ValueFormat } from './types'
+import type { ChartDatum, ChartXAxis, ValueFormat } from './types'
 import type { ChartTooltipRow, ChartTwinColumn } from './anatomy'
 
 /**
@@ -122,9 +122,4 @@ export function twinRows(
 export function columnName(key: string): string {
   const spaced = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ')
   return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase()
-}
-
-/** Whether the y axis is anchored at zero. Bars force it; lines default to fitting. */
-export function yDomainMode(y: ChartYAxis | undefined, forced: 'zero' | 'auto'): 'zero' | 'auto' {
-  return forced === 'zero' ? 'zero' : (y?.domain ?? 'auto')
 }

@@ -72,8 +72,8 @@ module imports, so the base layer ships as `base.css`: an Angular CLI app lists 
 - **Peer:** `@angular/core` `^22.0.0`.
 - **Runtime:** `@polymorph/angular` and `@polymorph/engine` (`workspace:*` here, published as
   `npm:` aliases of their `@metamorph-labs/polymorph-*` names); the Zag machines the manifest lists
-  (`@zag-js/dialog`, `@zag-js/select`, …), each `^1.46.0`; `@internationalized/date` `^3.12.2`;
-  `tslib` `^2.8.1`. `@polymorph/recipes` is a dev dependency, because the build compiles the
+  (`@zag-js/dialog`, `@zag-js/select`, …), each `^1.46.0`; `@internationalized/date` `^3.12.2`.
+  `@polymorph/recipes` is a dev dependency, because the build compiles the
   recipes into the components.
 
 The package is published as `@metamorph-labs/polymorph-angular-ui` and installed as
