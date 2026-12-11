@@ -79,9 +79,12 @@ final class BrandIconsTests: XCTestCase {
 
   /// A filled drawing for a role the set does not name is not drawn.
   func testAFilledDrawingAloneIsNotDrawn() throws {
+    // The symbol is rendered once before the two that are compared. In a run of the whole suite on
+    // a loaded machine, the first render of the filled symbol has differed from the next.
+    _ = try render(PMIconView(.rating).symbolVariant(.fill))
+    let house = try render(PMIconView(.rating).symbolVariant(.fill))
     let drawn = try render(
       PMIconView(.rating).symbolVariant(.fill).pmBrandIcons([:], filled: [.rating: Self.half]))
-    let house = try render(PMIconView(.rating).symbolVariant(.fill))
     XCTAssertEqual(drawn.bytes, house.bytes)
   }
 
