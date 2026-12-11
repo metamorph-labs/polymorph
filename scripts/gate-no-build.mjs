@@ -1478,96 +1478,102 @@ async function prerendered(run, context) {
       await off.close()
     }
 
-    // Scripting on, with `polymorph.js` held back until the prerendered page has painted.
-    const page = await run.page(context)
-    const warnings = []
-    page.on('console', (message) => {
-      if (message.type() === 'warning') warnings.push(message.text())
-    })
-    await page.addInitScript(watchPaints)
-    let release = () => {}
-    const held = new Promise((done) => {
-      release = done
-    })
-    await page.route(/\/polymorph\/polymorph\.js$/, async (route) => {
-      await held
-      await route.continue()
-    })
-    // A module script defers `load`, so the page is read as soon as it is parsed and styled.
-    await page.goto(`${origin}/prerendered/${name}`, { waitUntil: 'commit' })
-    await painted(page, hosts)
-    const before = await page.evaluate(drawn)
-    run.check(
-      `${stage}: before polymorph.js runs, the page draws as it does with scripting off`,
-      differences(still, before) === '',
-      differences(still, before),
-    )
-    release()
-    await settled(page)
-    await page.evaluate(async () => {
-      const frame = () => new Promise((done) => window.requestAnimationFrame(() => done()))
-      for (let count = 0; count < 10; count++) await frame()
-    })
-    const after = await page.evaluate(drawn)
-    run.check(
-      `${stage}: each member keeps its box and its styles once its element renders`,
-      differences(before, after) === '',
-      differences(before, after),
-    )
-    const empty = await page.evaluate(() => globalThis.emptyPaints)
-    run.check(`${stage}: no frame paints an element empty`, empty.length === 0, empty.join(', '))
-    const shifts = await page.evaluate(() => globalThis.layoutShifts)
-    if (shifts !== null) {
-      const score = shifts.reduce((sum, value) => sum + value, 0)
-      run.check(`${stage}: the browser reports no layout shift`, score === 0, `score ${score}`)
-    }
-    run.check(`${stage}: no member warns`, warnings.length === 0, warnings.join('; '))
+    // Scripting on, with `polymorph.js` held back until the prerendered page has painted, in a
+    // context of its own: an earlier stage stores a mode in the shared one, and the page with
+    // scripting off is drawn in the mode the system opens in.
+    const on = await browser.newContext()
+    try {
+      const page = await run.page(on)
+      const warnings = []
+      page.on('console', (message) => {
+        if (message.type() === 'warning') warnings.push(message.text())
+      })
+      await page.addInitScript(watchPaints)
+      let release = () => {}
+      const held = new Promise((done) => {
+        release = done
+      })
+      await page.route(/\/polymorph\/polymorph\.js$/, async (route) => {
+        await held
+        await route.continue()
+      })
+      // A module script defers `load`, so the page is read as soon as it is parsed and styled.
+      await page.goto(`${origin}/prerendered/${name}`, { waitUntil: 'commit' })
+      await painted(page, hosts)
+      const before = await page.evaluate(drawn)
+      run.check(
+        `${stage}: before polymorph.js runs, the page draws as it does with scripting off`,
+        differences(still, before) === '',
+        differences(still, before),
+      )
+      release()
+      await settled(page)
+      await page.evaluate(async () => {
+        const frame = () => new Promise((done) => window.requestAnimationFrame(() => done()))
+        for (let count = 0; count < 10; count++) await frame()
+      })
+      const after = await page.evaluate(drawn)
+      run.check(
+        `${stage}: each member keeps its box and its styles once its element renders`,
+        differences(before, after) === '',
+        differences(before, after),
+      )
+      const empty = await page.evaluate(() => globalThis.emptyPaints)
+      run.check(`${stage}: no frame paints an element empty`, empty.length === 0, empty.join(', '))
+      const shifts = await page.evaluate(() => globalThis.layoutShifts)
+      if (shifts !== null) {
+        const score = shifts.reduce((sum, value) => sum + value, 0)
+        run.check(`${stage}: the browser reports no layout shift`, score === 0, `score ${score}`)
+      }
+      run.check(`${stage}: no member warns`, warnings.length === 0, warnings.join('; '))
 
-    if (name === 'nested.html') {
-      await page.getByRole('button', { name: 'Review' }).click()
-      run.check(
-        `${stage}: a Button presses once it renders`,
-        (await page.evaluate(() => globalThis.pressed)) === 1,
-      )
-      const field = page.getByRole('textbox', { name: 'Name' })
-      await field.pressSequentially('Ada')
-      run.check(`${stage}: an Input takes typing`, (await field.inputValue()) === 'Ada')
-      const question = page.getByRole('button', { name: 'When will my order arrive?' })
-      await question.click()
-      const answered = await page
-        .getByText('Two to four working days.')
-        .waitFor({ state: 'visible', timeout: 5_000 })
-        .then(
+      if (name === 'nested.html') {
+        await page.getByRole('button', { name: 'Review' }).click()
+        run.check(
+          `${stage}: a Button presses once it renders`,
+          (await page.evaluate(() => globalThis.pressed)) === 1,
+        )
+        const field = page.getByRole('textbox', { name: 'Name' })
+        await field.pressSequentially('Ada')
+        run.check(`${stage}: an Input takes typing`, (await field.inputValue()) === 'Ada')
+        const question = page.getByRole('button', { name: 'When will my order arrive?' })
+        await question.click()
+        const answered = await page
+          .getByText('Two to four working days.')
+          .waitFor({ state: 'visible', timeout: 5_000 })
+          .then(
+            () => true,
+            () => false,
+          )
+        run.check(
+          `${stage}: an Accordion opens an item`,
+          answered && (await question.getAttribute('aria-expanded')) === 'true',
+        )
+        await page.getByRole('tab', { name: 'Solved' }).click()
+        const solved = await page
+          .getByText('Closed this month.')
+          .waitFor({ state: 'visible', timeout: 5_000 })
+          .then(
+            () => true,
+            () => false,
+          )
+        run.check(`${stage}: a Tabs shows the tab it is given`, solved)
+      } else {
+        await page.getByRole('button', { name: 'Open the dialog' }).click()
+        const dialog = page.getByRole('dialog', { name: 'Confirm the order' })
+        const opened = await dialog.waitFor({ state: 'visible', timeout: 5_000 }).then(
           () => true,
           () => false,
         )
-      run.check(
-        `${stage}: an Accordion opens an item`,
-        answered && (await question.getAttribute('aria-expanded')) === 'true',
-      )
-      await page.getByRole('tab', { name: 'Solved' }).click()
-      const solved = await page
-        .getByText('Closed this month.')
-        .waitFor({ state: 'visible', timeout: 5_000 })
-        .then(
-          () => true,
-          () => false,
-        )
-      run.check(`${stage}: a Tabs shows the tab it is given`, solved)
-    } else {
-      await page.getByRole('button', { name: 'Open the dialog' }).click()
-      const dialog = page.getByRole('dialog', { name: 'Confirm the order' })
-      const opened = await dialog.waitFor({ state: 'visible', timeout: 5_000 }).then(
-        () => true,
-        () => false,
-      )
-      run.check(`${stage}: a Dialog opens from its trigger`, opened)
-      const field = page.getByRole('textbox', { name: 'Name' })
-      if (opened) await page.keyboard.press('Escape')
-      await field.fill('Grace')
-      run.check(`${stage}: an Input takes text`, (await field.inputValue()) === 'Grace')
+        run.check(`${stage}: a Dialog opens from its trigger`, opened)
+        const field = page.getByRole('textbox', { name: 'Name' })
+        if (opened) await page.keyboard.press('Escape')
+        await field.fill('Grace')
+        run.check(`${stage}: an Input takes text`, (await field.inputValue()) === 'Grace')
+      }
+    } finally {
+      await on.close()
     }
-    await page.close()
   }
 }
 
