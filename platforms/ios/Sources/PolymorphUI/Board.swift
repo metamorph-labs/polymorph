@@ -13,15 +13,19 @@
 // mode, as SortableList's is, so the system's reorder control stands at each
 // movable card's end and a drag on it moves the card within its column, by
 // the `ForEach`'s `onMove`. A long press on a card lifts it in the system's
-// drag (`draggable`), which carries the card's id as a `Transferable` of the
-// board's own type (`UTType.pmBoardCard`), so no other app and no text field
-// takes it. Another column's `List` takes the drop between its cards, by the
-// `ForEach`'s `onInsert`, which UIKit draws as the room the cards make; the
-// column's header, the room around its list and the empty line of a column
-// with no card take it too, and put the card at the column's end. SwiftUI's
-// `Transferable` drop on a `ForEach` (`dropDestination(for:action:)`) is not
-// used, because it receives nothing beside `onMove`; `onInsert` with the
-// type's item provider does.
+// drag (`draggable`), which carries the card's id and the board's own mark as
+// a `Transferable` of a type of its own (`UTType.pmBoardCard`), a dynamic type
+// that no Info.plist declares and that conforms to `.data` alone, readable by
+// the app's own process only, so no other app and no text field takes it. A
+// board takes only a card it lifted: with two boards on a screen, a card
+// dropped on the other is refused, though that board's column makes room for
+// it while it passes. Another column's `List` takes the drop between its
+// cards, by the `ForEach`'s `onInsert`, which UIKit draws as the room the
+// cards make; the column's header, the room around its list and the empty
+// line of a column with no card take it too, and put the card at the column's
+// end. SwiftUI's `Transferable` drop on a `ForEach`
+// (`dropDestination(for:action:)`) is not used, because it receives nothing
+// beside `onMove`; `onInsert` with the type's item provider does.
 //
 // Every move has a way without a drag. A card's context menu, opened by a long
 // press, a secondary click or the keyboard's menu key, lists Move up, Move
@@ -103,6 +107,8 @@ public struct PMBoard: PMBoardRendering {
   @State private var heights: [String: CGFloat] = [:]
   /// The column a dragged card is over, outside its list.
   @State private var receiving: String?
+  /// The board's mark in the cards it lifts, so it takes no other board's card.
+  @State private var token = UUID()
   private let props: PMBoardProps
 
   public init(props: PMBoardProps) {
@@ -211,8 +217,10 @@ public struct PMBoard: PMBoardRendering {
     }
     .modifier(
       PMBoardLaneDrop(accepts: accepts && scrolls, column: lane.column.id, receiving: $receiving) {
-        ids in
-        guard let id = ids.first else { return false }
+        drags in
+        guard let id = drags.lazy.compactMap({ Self.taken($0, by: token) }).first else {
+          return false
+        }
         return place(id, into: lane.column.id, at: .end)
       }
     )
@@ -337,7 +345,7 @@ public struct PMBoard: PMBoardRendering {
         for: item, at: index, in: lane, lanes: lanes, disabled: disabled, messages: props.messages)
       : []
     return PMBoardCard(
-      item: item, onNavigate: props.onNavigate, identity: identity, listed: listed,
+      item: item, board: token, onNavigate: props.onNavigate, identity: identity, listed: listed,
       last: index == lane.items.count - 1, movable: movable,
       options: options.map { option in
         PMBoardCardMove(label: option.label, icon: option.icon) {
@@ -363,15 +371,24 @@ public struct PMBoard: PMBoardRendering {
     _ = place(id, into: lane.column.id, at: .index(offset), within: true)
   }
 
-  /// A drop from the system's drag: the card's id, read from its item provider.
+  /// A drop from the system's drag: the card's id, read from its item
+  /// provider, when this board lifted it.
   private func receive(_ providers: [NSItemProvider], into column: String, at place: PMBoardPlaceAt) {
     guard let provider = providers.first else { return }
+    let token = self.token
     _ = provider.loadTransferable(type: PMBoardCardDrag.self) { result in
-      guard case .success(let drag) = result else { return }
+      guard case .success(let drag) = result, let id = Self.taken(drag, by: token) else { return }
       Task { @MainActor in
-        _ = self.place(drag.id, into: column, at: place, within: true)
+        _ = self.place(id, into: column, at: place, within: true)
       }
     }
+  }
+
+  /// The id of the card `drag` carries when the board marked `token` lifted
+  /// it; `nil` for another board's card, which may share the id of one of
+  /// this board's cards.
+  nonisolated static func taken(_ drag: PMBoardCardDrag, by token: UUID) -> String? {
+    drag.board == token ? drag.id : nil
   }
 
   /// Moves a card to `column`, reports it once and announces it. `within`
@@ -578,17 +595,24 @@ extension EnvironmentValues {
 // MARK: - The drag
 
 extension UTType {
-  /// A Board card in the system's drag: the board's own type, so no other app
-  /// and no text field takes a card.
-  static let pmBoardCard = UTType(exportedAs: "dev.polymorph.board.card", conformingTo: .data)
+  /// A Board card in the system's drag. It is the dynamic type of a MIME type
+  /// no app declares, so no app declares it in its Info.plist, as a type a
+  /// Swift package exports would have to be. It conforms to `.data` alone, so
+  /// no text field takes a card as text, and no drop of another kind, such as
+  /// a photo, opens room in a column.
+  static let pmBoardCard =
+    UTType(mimeType: "application/x-polymorph-board-card", conformingTo: .data) ?? .data
 }
 
-/// What a dragged card carries: its id.
+/// What a dragged card carries: the mark of the board that lifted it and the
+/// card's id. Only the app's own process reads it, so no other app takes a
+/// card, and a board takes only its own cards (`PMBoard.taken`).
 struct PMBoardCardDrag: Codable, Transferable, Sendable {
+  let board: UUID
   let id: String
 
   static var transferRepresentation: some TransferRepresentation {
-    CodableRepresentation(contentType: .pmBoardCard)
+    CodableRepresentation(contentType: .pmBoardCard).visibility(.ownProcess)
   }
 }
 
@@ -599,13 +623,13 @@ private struct PMBoardLaneDrop: ViewModifier {
   let accepts: Bool
   let column: String
   @Binding var receiving: String?
-  let drop: ([String]) -> Bool
+  let drop: ([PMBoardCardDrag]) -> Bool
 
   func body(content: Content) -> some View {
     if accepts {
       content.dropDestination(for: PMBoardCardDrag.self) { drags, _ in
         receiving = nil
-        return drop(drags.map(\.id))
+        return drop(drags)
       } isTargeted: { over in
         if over {
           receiving = column
@@ -635,6 +659,8 @@ private struct PMBoardCard: View {
   @Environment(\.openURL) private var openURL
   @State private var pressed = false
   let item: PMBoardItem
+  /// The mark of the board the card is on, which its drag carries.
+  let board: UUID
   let onNavigate: (@MainActor (String) -> Void)?
   /// The card's identity, on its element alone: on the whole card it would
   /// name the trailing control's element too.
@@ -673,7 +699,7 @@ private struct PMBoardCard: View {
       .background(listed ? nil : surface)
       .padding(.bottom, gap)
       .modifier(PMBoardCardPress(press: action))
-      .modifier(PMBoardCardDragging(id: dragged))
+      .modifier(PMBoardCardDragging(board: board, id: dragged))
       .modifier(PMBoardCardMenu(options: options))
       .listRowInsets(EdgeInsets())
       .listRowSeparator(.hidden)
@@ -819,13 +845,14 @@ private struct PMBoardCardPress: ViewModifier {
   }
 }
 
-/// A movable card in the system's drag, carrying its id.
+/// A movable card in the system's drag, carrying its board's mark and its id.
 private struct PMBoardCardDragging: ViewModifier {
+  let board: UUID
   let id: String?
 
   func body(content: Content) -> some View {
     if let id {
-      content.draggable(PMBoardCardDrag(id: id))
+      content.draggable(PMBoardCardDrag(board: board, id: id))
     } else {
       content
     }
