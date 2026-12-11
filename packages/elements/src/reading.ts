@@ -13,29 +13,9 @@ import {
  * (`@polymorph/elements/reading`). The element base class reads through these
  * functions in the browser (`element.ts`), and `polymorph prerender` reads
  * through the same functions on a server, so a member a server renders is
- * given the props the element gives it. Nothing here touches a document.
+ * given the props the element gives it. Nothing here touches a document. What
+ * a prerendered element carries is named in `prerendered.ts`.
  */
-
-/**
- * The attribute that marks an element whose member a server rendered into it
- * (`polymorph prerender`): its children are the member's rendering, followed
- * by a `<template>` that holds what the page wrote (`AUTHORED`). The element
- * draws no box, as a rendering element does, and renders its member from the
- * template's content once its code has loaded.
- */
-export const PRERENDERED = 'data-poly-prerendered'
-
-/**
- * The attribute of the `<template>` a prerendered element holds after its
- * rendering: its content is the children the page wrote. The attributes the
- * element's member takes off the element (`moves`) are kept on the template,
- * each under `HELD` and its own name, so the rendering alone names, labels
- * and describes the member.
- */
-export const AUTHORED = 'data-poly-authored'
-
-/** The prefix of an attribute the authored template keeps for its element: `data-poly-title`. */
-export const HELD = 'data-poly-'
 
 /** Whether a text is the line breaks and indentation a JSX author writes between nodes, which JSX drops. */
 export const layoutText = (text: string): boolean => /^\s*$/.test(text) && /\n/.test(text)

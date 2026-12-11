@@ -66,6 +66,8 @@ function iconStylesheet(): Plugin {
  * DOM), `loader` (what a page that defines every tag at once loads, which
  * defines no element), `reading` (how an element reads its markup into its
  * member's props, which `polymorph prerender` reads through on a server),
+ * `prerendered` (what a prerendered element carries, which the element base
+ * class imports once a page holds one),
  * `temporal` (the temporal codecs, which a member with a date or a time prop
  * gives `define`), and `icon` (`poly-icon` alone). The foundation writes no
  * JSX, so there is one build: an element renders in a browser, and a server
@@ -83,6 +85,7 @@ export default defineConfig({
         codecs: path('./src/codecs.ts'),
         definition: path('./src/definition.ts'),
         loader: path('./src/loader.ts'),
+        prerendered: path('./src/prerendered.ts'),
         reading: path('./src/reading.ts'),
         temporal: path('./src/temporal.ts'),
         'icon/Icon': path('./src/icon/Icon.ts'),

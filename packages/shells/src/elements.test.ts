@@ -698,7 +698,7 @@ describe('a definition module', () => {
     expect(out).toContain("'poly-probe': () => import('./structure/Probe'),")
   })
 
-  it('hides an overlay’s slots and lays out a structural part until its element renders or a server prerenders it', () => {
+  it('hides an overlay’s slots and lays out a structural part until its element renders', () => {
     const shapes = new Map<string, ElementShape>([
       [
         'Probe',
@@ -716,11 +716,10 @@ describe('a definition module', () => {
       parts: [{ name: 'Item', public: true, purpose: 'A row.', template: el('tr') }],
     })
     const out = renderElementsPending([probe], shapes)
-    const waiting = ':not(:state(poly-host), [data-poly-prerendered])'
-    expect(out).toContain(`poly-probe${waiting} > :not([slot])`)
-    expect(out).toContain(`poly-probe${waiting} > [slot='footer-action']`)
-    expect(out).toContain(`poly-probe-item${waiting} {\n  display: table-row;`)
-    expect(out).toContain(`poly-probe${waiting} {\n  display: table;`)
+    expect(out).toContain('poly-probe:not(:state(poly-host)) > :not([slot])')
+    expect(out).toContain("poly-probe:not(:state(poly-host)) > [slot='footer-action']")
+    expect(out).toMatch(/poly-probe-item:not\(:state\(poly-host\)\) \{\n {2}display: table-row;/)
+    expect(out).toMatch(/poly-probe:not\(:state\(poly-host\)\) \{\n {2}display: table;/)
   })
 
   it('exports from the index every element it ships and every member’s types', () => {

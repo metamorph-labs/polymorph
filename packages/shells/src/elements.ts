@@ -1603,9 +1603,8 @@ const holderDisplay = (tags: ReadonlySet<string>): string =>
 /**
  * The foundation's rules for elements that have not rendered: an element not
  * yet defined, or defined and waiting for its member's code. An element that
- * renders its member carries the custom state `poly-host`, and one a server
- * prerendered carries `data-poly-prerendered` and holds its member's
- * rendering, so each rule selects neither. The content of an overlay's slots stays
+ * renders its member carries the custom state `poly-host`, so each rule
+ * selects `:not(:state(poly-host))`. The content of an overlay's slots stays
  * hidden, because the member shows it only when the overlay opens; a
  * structural part lays out as the element that replaces it, and the member
  * that holds it as a table or a block. Nothing else is hidden, so the page's
@@ -1615,7 +1614,7 @@ export function renderElementsPending(
   native: readonly MemberShell[],
   shapes: ReadonlyMap<string, ElementShape>,
 ): string {
-  const waiting = (tag: string) => `${tag}:not(:state(poly-host), [data-poly-prerendered])`
+  const waiting = (tag: string) => `${tag}:not(:state(poly-host))`
   const hidden: string[] = []
   const display = new Map<string, string>()
   for (const shape of shapes.values()) {
@@ -1642,12 +1641,11 @@ export function renderElementsPending(
     '/* The rules for `poly-*` elements that have not rendered their member.',
     ' *',
     " * An element is not defined yet, or is defined and waits for its member's",
-    ' * code. An element that renders carries the custom state `poly-host`, and',
-    ' * one a server prerendered carries `data-poly-prerendered` and holds its',
-    " * member's rendering, so each rule matches neither. An overlay's content",
-    " * stays hidden until the overlay opens it; a table's and a list's parts lay",
-    ' * out as the elements that replace them. Nothing else is hidden, so the',
-    " * text a page wrote stays readable if the members' code never loads.",
+    ' * code. An element that renders carries the custom state `poly-host`, so',
+    " * each rule matches only before then. An overlay's content stays hidden",
+    " * until the overlay opens it; a table's and a list's parts lay out as the",
+    ' * elements that replace them. Nothing else is hidden, so the text a page',
+    " * wrote stays readable if the members' code never loads.",
     ' *',
     ` * ${MARKER}. Never edit it by hand. */`,
     '',

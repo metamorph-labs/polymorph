@@ -30,15 +30,13 @@ import {
   type PropertyName,
 } from './definition'
 import { ERROR_EVENT, PolymorphEvent } from './events'
+import { authored as authoredOf, held, inside } from './prerendered'
 import {
-  AUTHORED,
   complete,
-  HELD,
   KEPT,
   layoutText as layoutWords,
   listened,
   moves,
-  PRERENDERED,
   readText,
   slotProp,
   strayPart,
@@ -89,13 +87,14 @@ import {
  *   the slot as the slot reads it (adoption), so the member's slot reads it
  *   as the member it holds.
  * - **Prerendered.** An element a server rendered (`polymorph prerender`)
- *   carries `data-poly-prerendered`, and its children are its member's
- *   rendering followed by a `<template data-poly-authored>` that holds the
- *   children the page wrote (`reading.ts`). The foundation's stylesheet draws
- *   it as a rendering element is drawn. Its member renders from the
- *   template's content, and its rendering replaces the server's in the same
- *   task, so no frame paints between them; `restore` puts the server's
- *   markup back.
+ *   carries `data-poly-prerendered`; its children are its member's rendering,
+ *   and its `data-poly-authored` attribute holds the children the page wrote
+ *   (`reading.ts`). The foundation's stylesheet draws it as a rendering
+ *   element is drawn. Its member renders from the children the attribute
+ *   holds, and its rendering replaces the server's in the same task, so no
+ *   frame paints between them; `restore` puts the server's markup back. The
+ *   queue loads the code of the elements the attribute holds before it
+ *   renders the element.
  * - **Order.** A connected element only schedules its render. A microtask
  *   later the queue renders the scheduled elements in document order, so an
  *   element renders before the elements inside it and adopts them, whatever
@@ -221,6 +220,9 @@ function loadsWithin(root: Element | DocumentFragment, loads: Set<Promise<void>>
   const visit = (element: Element) => {
     const loading = loadOf(customElements.get(element.localName))
     if (loading !== null) loads.add(loading)
+    // The children the page wrote in an element a server prerendered.
+    const authored = authoredOf(element)
+    if (authored !== null) loadsWithin(authored, loads)
     if (!(element instanceof PolyElement)) return
     for (const nodes of placedIn(element)) {
       for (const node of nodes) if (node instanceof Element) loadsWithin(node, loads)
@@ -485,6 +487,8 @@ export class PolyElement extends Base {
   #given = new Map<Node, { slot: string; nodes: readonly Node[] }>()
   /** The nodes a script placed in each slot (`fillSlot`), by slot prop, kept across renders. */
   readonly #placed = new Map<string, readonly Node[]>()
+  /** The page replaced the element's children while its member rendered. */
+  #replaced = false
 
   static {
     placedIn = (element) => element.#placed.values()
@@ -922,10 +926,10 @@ export class PolyElement extends Base {
     const slots = new Map<string, Node[]>()
     this.#slotted = []
     this.#given = new Map()
-    // A server rendered the member into a prerendered element, and the page's children are in the
-    // template after the rendering. The rendering is replaced in this task, so no frame paints
-    // the element empty, and `restore` puts it back.
-    for (const node of this.#authored(original) ?? original) this.#take(node, slots, 'end')
+    // The children of an element a server prerendered are its member's rendering, and the
+    // children the page wrote are in an attribute. The rendering is replaced in this task, so no
+    // frame paints the element empty, and `restore` puts it back.
+    for (const node of this.#authored() ?? original) this.#take(node, slots, 'end')
     // What a script placed in a slot takes the place of what the page wrote there.
     for (const [key, nodes] of this.#placed) {
       if (nodes.length === 0) slots.delete(key)
@@ -937,28 +941,21 @@ export class PolyElement extends Base {
   }
 
   /**
-   * The children the page wrote in an element a server prerendered
-   * (`PRERENDERED`): the content of the template its rendering ends with
-   * (`AUTHORED`). The attributes the template keeps for the element, which
-   * the server took off it as the element takes them off itself (`moves`),
-   * are read as props. `null` for an element no server rendered, and for one
-   * whose children a page has replaced since.
+   * The children the page wrote in an element a server prerendered, which
+   * the server kept in an attribute (`prerendered.ts`). The attributes the
+   * server kept for the element, which the element takes off itself
+   * (`moves`), are read as props. `null` for an element no server rendered,
+   * and for one whose children the page has replaced since.
    */
-  #authored(children: readonly Node[]): Node[] | null {
-    if (!this.hasAttribute(PRERENDERED)) return null
-    const template = children.find(
-      (node): node is HTMLTemplateElement =>
-        node instanceof HTMLTemplateElement && node.hasAttribute(AUTHORED),
-    )
-    if (template === undefined) return null
-    for (const { name, value } of template.attributes) {
-      if (!name.startsWith(HELD) || name === AUTHORED) continue
-      const attribute = name.slice(HELD.length)
+  #authored(): Node[] | null {
+    const authored = this.#replaced ? null : authoredOf(this)
+    if (authored === null) return null
+    for (const [attribute, value] of held(this)) {
       const prop = this.#attributes.get(attribute)
       if (prop === undefined || this.hasAttribute(attribute)) continue
       this.#write(prop, this.#readText(prop, value, `<${this.#definition.tag} ${attribute}>`))
     }
-    return [...document.importNode(template.content, true).childNodes]
+    return [...authored.childNodes]
   }
 
   /**
@@ -1068,6 +1065,8 @@ export class PolyElement extends Base {
 
   [RENDER](): void {
     if (!this.isConnected || this.#adopted || this.#dispose !== null) return
+    // A tag a server wrote inside another element's rendering, which that element renders again.
+    if (inside(this)) return
     // A member whose code failed to load renders nothing; the failure was reported.
     if ((this.constructor as typeof PolyElement).component === undefined) return
     if (this.#definition.structural === true) {
@@ -1238,6 +1237,7 @@ export class PolyElement extends Base {
     const [start, end] = markers
     if (start.parentNode !== this || end.parentNode !== this) {
       // The page replaced the element's children: the member renders again from the new ones.
+      this.#replaced = true
       const dispose = this.#dispose
       this.#dispose = null
       this.#childList?.disconnect()
