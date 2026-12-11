@@ -10,5 +10,8 @@ import './AudioPlayer'
  */
 audioPlayerLaw({
   shell: 'Elements',
-  mount: (props) => mountElement('poly-audio-player', props),
+  async mount(props) {
+    const { set } = await mountElement('poly-audio-player', props)
+    return { set }
+  },
 })

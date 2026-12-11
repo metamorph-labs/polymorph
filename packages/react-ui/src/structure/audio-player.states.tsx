@@ -85,6 +85,20 @@ export const states: ComponentStates = {
       ),
     },
     {
+      // A transcript's line at 0:12 was pressed: the application moves the player there, and
+      // the clock shows it once the file's metadata has loaded.
+      name: 'moved by the application — a transcript’s line at 0:12',
+      render: () => (
+        <AudioPlayer
+          src={recording(18)}
+          duration={18}
+          position={12}
+          label="Recorded call, ticket 4182"
+        />
+      ),
+      expect: { 'data-state': null },
+    },
+    {
       name: 'failed — no file to load',
       render: () => <AudioPlayer src="" duration={18} label="Voice message from Ada" />,
       expect: { 'data-state': 'failed' },

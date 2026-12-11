@@ -25,7 +25,12 @@ export const states: ComponentStates = {
     },
     { name: 'localized — the clock and the spoken position in German', render: entry3 },
     { name: 'two players — starting one pauses the other', render: entry4 },
-    { name: 'failed — no file to load', render: entry5, expect: { 'data-state': 'failed' } },
+    {
+      name: 'moved by the application — a transcript’s line at 0:12',
+      render: entry5,
+      expect: { 'data-state': null },
+    },
+    { name: 'failed — no file to load', render: entry6, expect: { 'data-state': 'failed' } },
   ],
 }
 </script>
@@ -34,4 +39,5 @@ export const states: ComponentStates = {
 {#snippet entry2(overrides: Overrides)}<AudioPlayer src={'data:audio/wav;base64,UklGRqUyAgBXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYEyAgCA' + 'gICA'.repeat(48000)} label="Recorded call, ticket 4182" {...overrides} />{/snippet}
 {#snippet entry3(overrides: Overrides)}<AudioPlayer src={'data:audio/wav;base64,UklGRqUyAgBXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYEyAgCA' + 'gICA'.repeat(48000)} duration={18} label="Sprachnachricht von Ada" locale="de-DE" messages={{ play: 'Abspielen', pause: 'Pause', scrubber: 'Wiedergabeposition', position: (elapsed: string, total: string) => `${elapsed} von ${total}`, failed: 'Die Aufnahme konnte nicht geladen werden' }} {...overrides} />{/snippet}
 {#snippet entry4(overrides: Overrides)}<Stack gap={4}><AudioPlayer src={'data:audio/wav;base64,UklGRqUyAgBXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYEyAgCA' + 'gICA'.repeat(48000)} duration={18} label="Voice message from Ada" {...overrides} /><AudioPlayer src={'data:audio/wav;base64,UklGRubaAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YcLaAACA' + 'gICA'.repeat(18667)} duration={7} label="Voice message from Grace" /></Stack>{/snippet}
-{#snippet entry5(overrides: Overrides)}<AudioPlayer src="" duration={18} label="Voice message from Ada" {...overrides} />{/snippet}
+{#snippet entry5(overrides: Overrides)}<AudioPlayer src={'data:audio/wav;base64,UklGRqUyAgBXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYEyAgCA' + 'gICA'.repeat(48000)} duration={18} position={12} label="Recorded call, ticket 4182" {...overrides} />{/snippet}
+{#snippet entry6(overrides: Overrides)}<AudioPlayer src="" duration={18} label="Voice message from Ada" {...overrides} />{/snippet}

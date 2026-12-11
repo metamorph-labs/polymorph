@@ -69,6 +69,10 @@ const AUDIO = 'audio as HTMLAudioElement | null | undefined'
  * step is a second. The scrubber's commit seeks to the second its last change
  * reported, because a controlled Zag slider reports the value it was given at
  * its commit, which the change has not yet replaced.
+ *
+ * A new `position` asks for a move to a second other than the one the clock
+ * shows. The move waits for the file's metadata and a length, is held within
+ * the recording, and is reported as any move of the clock is.
  */
 export default describeMember({
   member: 'AudioPlayer',
@@ -107,6 +111,9 @@ export default describeMember({
     scrub: 'null as number | null',
     // The position last reported to the application: the one first drawn, which is zero.
     reported: '0',
+    // A move the application asked for through `position`, as the `src` it was asked on and the
+    // second, until the file can take it. A tuple, because a type literal would name a prop.
+    move: 'null as [string, number] | null',
   },
   derived: {
     known:
@@ -115,7 +122,8 @@ export default describeMember({
     total: 'known === null ? 0 : Math.floor(known)',
     failing: "src === '' || failed === src",
     seekable: '!failing && total >= 1',
-    position: 'finished ? total : Math.min(scrub ?? elapsed, total)',
+    // The position the clock and the scrubber show.
+    shown: 'finished ? total : Math.min(scrub ?? elapsed, total)',
     status: "failing ? 'failed' : playing ? 'playing' : finished ? 'ended' : undefined",
     failureId: '`${uid}-failure`',
     spoken:
@@ -123,7 +131,13 @@ export default describeMember({
     learn: `(): void => { const element = ${AUDIO}; if (element == null) return; const seconds = element.duration; fileLength = Number.isFinite(seconds) && seconds > 0 ? seconds : null }`,
     // A new recording starts from nothing, and a file that settled before the member listened
     // (its metadata, or its failure, under server rendering) is read from the element.
-    settle: `(): void => { playing = false; finished = false; elapsed = 0; fileLength = null; scrub = null; if (failed !== src) failed = null; const element = ${AUDIO}; if (element == null) return; if (element.error !== null) failed = src; else if (element.readyState >= 1) learn() }`,
+    settle: `(): void => { playing = false; finished = false; elapsed = 0; fileLength = null; scrub = null; if (move !== null && move[0] !== src) move = null; if (failed !== src) failed = null; const element = ${AUDIO}; if (element == null) return; if (element.error !== null) failed = src; else if (element.readyState >= 1) { learn(); take() } }`,
+    // A new `position` asks for a move, unless it is the second the clock shows, which the
+    // application passes back as it follows the recording.
+    ask: '(): void => { if (position === undefined || !Number.isFinite(position) || Math.floor(position) === shown) return; move = [src, position]; take() }',
+    // The move, once the element has the file's metadata and a length is known: held within the
+    // recording, as the scrubber's seek is, and leaving the ended state.
+    take: `(): void => { const element = ${AUDIO}; if (element == null || move === null || move[0] !== src || element.readyState < 1) return; const end = known ?? (Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null); if (end === null) return; const seconds = Math.min(Math.max(move[1], 0), end); move = null; scrub = null; finished = false; elapsed = Math.floor(seconds); element.currentTime = seconds }`,
     // A press on a failed player asks for the file again, because a failure is about one
     // request. A refused or interrupted start leaves the element paused, which the player shows.
     toggle: `(): void => { const element = ${AUDIO}; if (element == null) return; if (!element.paused) { element.pause(); return } if (failing) { failed = null; element.load() } element.play().catch(() => {}) }`,
@@ -140,16 +154,18 @@ export default describeMember({
     // draw, so the application hears each second the clock shows once, however a renderer
     // gathers the changes a seek makes in one turn.
     {
-      watch: 'position',
+      watch: 'shown',
       mount: false,
-      run: "position !== reported && ((reported = position), emit('positionChange', position))",
+      run: "shown !== reported && ((reported = shown), emit('positionChange', shown))",
     },
+    // A new `position`, or the first one, asks for a move.
+    { watch: 'position', run: 'ask()' },
   ],
   // The spec's `agent` fence. A recording plays from a person's press, so an agent reads the
   // player and runs nothing, and the Button and the scrubber, the player's own parts, are withheld.
   agent: {
     on: 'root',
-    state: { playing: 'playing', failed: 'failing', position: 'position', duration: 'total' },
+    state: { playing: 'playing', failed: 'failing', position: 'shown', duration: 'total' },
     actions: {},
     withholds: 'root',
   },
@@ -174,8 +190,8 @@ export default describeMember({
           ref: 'audio',
           attrs: { preload: lit('metadata'), src: 'src' },
           on: {
-            loadedmetadata: run('learn()'),
-            durationchange: run('learn()'),
+            loadedmetadata: run('(learn(), take())'),
+            durationchange: run('(learn(), take())'),
             timeupdate: run('ticked()'),
             play: run('started()'),
             pause: run('playing = false'),
@@ -225,7 +241,7 @@ export default describeMember({
                 min: '0',
                 max: 'seekable ? total : 1',
                 step: '1',
-                value: 'seekable ? position : 0',
+                value: 'seekable ? shown : 0',
                 disabled: '!seekable',
                 formatValue: 'spoken',
               },
@@ -251,7 +267,7 @@ export default describeMember({
               attrs: { 'data-audio-player-part': lit('time'), 'aria-hidden': lit('true') },
             },
             [
-              el('span', {}, [text('clockTime(position, locale)')]),
+              el('span', {}, [text('clockTime(shown, locale)')]),
               cond('known !== null', [
                 el('span', { class: ['divider'] }, [text(lit('/'))]),
                 el('span', {}, [text('clockTime(total, locale)')]),
@@ -292,6 +308,18 @@ export default describeMember({
           { props: { src: recording(7), duration: 7, label: 'Voice message from Grace' } },
         ],
       },
+    },
+    {
+      // A transcript's line at 0:12 was pressed: the application moves the player there, and
+      // the clock shows it once the file's metadata has loaded.
+      name: 'moved by the application — a transcript’s line at 0:12',
+      props: {
+        src: recording(18),
+        duration: 18,
+        position: 12,
+        label: 'Recorded call, ticket 4182',
+      },
+      expect: { 'data-state': null },
     },
     {
       name: 'failed — no file to load',

@@ -11,8 +11,9 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * one part's role, name or attribute, or a key's effect on it
  * (`docs/conformance.md`). This law reads what the grammar cannot state: the
  * media element's own state after a press, a recording played to its end, a
- * second player paused by the first, a seek, the position reported to the
- * application, and a file that fails.
+ * second player paused by the first, a seek, a move the application asks for
+ * through `position`, the position reported to the application, and a file
+ * that fails.
  *
  * Every recording is silence the law makes as a WAV file, so no sound file is
  * kept in the repository. Each test presses the Button, because a browser may
@@ -28,6 +29,16 @@ export interface AudioPlayerLawProps {
   onPlay?: () => void
   onEnded?: () => void
   onPositionChange?: (seconds: number) => void
+  position?: number
+}
+
+/** A player the law mounted. */
+export interface MountedAudioPlayer {
+  /**
+   * Sets props again in one update, as the application's state would: a prop the law leaves
+   * out keeps its value.
+   */
+  set(next: Partial<AudioPlayerLawProps>): void | Promise<void>
 }
 
 export interface AudioPlayerLaw {
@@ -37,7 +48,7 @@ export interface AudioPlayerLaw {
    * Mounts one AudioPlayer with these props. A test that mounts twice has two
    * players on the page. A prop the law leaves out is not passed.
    */
-  mount(props: AudioPlayerLawProps): Promise<unknown>
+  mount(props: AudioPlayerLawProps): Promise<MountedAudioPlayer>
 }
 
 /**
@@ -244,6 +255,67 @@ export function audioPlayerLaw({ shell, mount }: AudioPlayerLaw): void {
       await userEvent.keyboard('{ArrowRight}')
       await vi.waitFor(() => expect(moved.mock.calls).toEqual([[1], [2]]), PLAYS)
       expect(scrubber.getAttribute('aria-valuenow')).toBe('2')
+    })
+
+    it('moves to the second the application asks for once the file has loaded, and reports it', async () => {
+      const moved = vi.fn<(seconds: number) => void>()
+      await mount({
+        src: silentRecording(5),
+        duration: 5,
+        label: 'Recorded call, ticket 4182',
+        position: 3,
+        onPositionChange: moved,
+      })
+      const player = only()
+
+      await vi.waitFor(() => expect(audioOf(player).currentTime).toBeCloseTo(3, 1), PLAYS)
+      await vi.waitFor(() => expect(clockOf(player)).toBe('0:03/0:05'), PLAYS)
+      expect(scrubberOf(player).getAttribute('aria-valuenow')).toBe('3')
+      expect(moved.mock.calls).toEqual([[3]])
+      // A move neither starts nor pauses the recording.
+      expect(audioOf(player).paused).toBe(true)
+      expect(player.hasAttribute('data-state')).toBe(false)
+    })
+
+    it('moves when the position changes, held within the recording', async () => {
+      const shown = await mount({ src: silentRecording(5), duration: 5, label: 'Recorded call' })
+      const player = only()
+      await vi.waitFor(() => expect(audioOf(player).readyState).toBeGreaterThanOrEqual(1), PLAYS)
+
+      await shown.set({ position: 2.5 })
+      await vi.waitFor(() => expect(audioOf(player).currentTime).toBeCloseTo(2.5, 1), PLAYS)
+      await vi.waitFor(() => expect(clockOf(player)).toBe('0:02/0:05'), PLAYS)
+
+      await shown.set({ position: 99 })
+      await vi.waitFor(() => expect(clockOf(player)).toBe('0:05/0:05'), PLAYS)
+      expect(audioOf(player).currentTime).toBeCloseTo(5, 1)
+
+      await shown.set({ position: -4 })
+      await vi.waitFor(() => expect(clockOf(player)).toBe('0:00/0:05'), PLAYS)
+      expect(audioOf(player).currentTime).toBeCloseTo(0, 1)
+      expect(audioOf(player).paused).toBe(true)
+    })
+
+    it('plays on when the application passes back the second it shows', async () => {
+      const moved = vi.fn<(seconds: number) => void>()
+      let shown: MountedAudioPlayer | null = null
+      shown = await mount({
+        src: silentRecording(2),
+        duration: 2,
+        label: 'Recorded call',
+        position: 0,
+        // The application holds the second it is told and passes it back on its next update.
+        onPositionChange: (seconds) => {
+          moved(seconds)
+          queueMicrotask(() => void shown?.set({ position: seconds }))
+        },
+      })
+      const player = only()
+
+      await press(player)
+      await vi.waitFor(() => expect(player.getAttribute('data-state')).toBe('ended'), PLAYS)
+      // A second passed back is the one the clock shows, so nothing sent the recording back.
+      expect(moved.mock.calls).toEqual([[1], [2]])
     })
 
     it('says when the file cannot be loaded, and keeps the Button to ask for it again', async () => {
