@@ -7,7 +7,7 @@
  */
 import { mergeProps, type JSX } from 'solid-js'
 
-import { claimSlot, resolveSlot, scope, type Defaults } from '@polymorph/solid'
+import { claimSlot, resolveSlot, scope, type Defaults, type MarkdownImages } from '@polymorph/solid'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import MarkdownBody from './MarkdownBody'
 import Skeleton from '../structure/Skeleton'
@@ -20,6 +20,12 @@ export interface MarkdownProps {
    * The markdown source received so far.
    */
   children: JSX.Element
+  /**
+   * Which pictures it draws: every one (`allowed`, the default), none (`refused`), or those
+   * whose host is in the list, such as `['images.example.org']`. A picture it does not draw is
+   * its alternative text, and is never requested.
+   */
+  images?: MarkdownImages
   /**
    * The body text step (Text's `sm` or `md`), which does not change the heading scale.
    */
@@ -39,9 +45,9 @@ export interface MarkdownProps {
 /** Markdown, rendered through the vocabulary. */
 export default function Markdown(given: MarkdownProps): JSX.Element {
   const props = mergeProps(
-    { streaming: false, size: 'md', sources: (() => [])() } as Defaults<
+    { streaming: false, size: 'md', sources: (() => [])(), images: 'allowed' } as Defaults<
       MarkdownProps,
-      'streaming' | 'size' | 'sources'
+      'streaming' | 'size' | 'sources' | 'images'
     >,
     claimSlot(given),
   )
@@ -64,6 +70,7 @@ export default function Markdown(given: MarkdownProps): JSX.Element {
             size={props.size}
             sources={props.sources}
             streaming={props.streaming}
+            images={props.images}
           />
         )}
       </div>

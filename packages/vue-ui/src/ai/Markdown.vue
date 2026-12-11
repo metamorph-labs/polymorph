@@ -8,6 +8,7 @@
  */
 import { Text as TextVNode, isVNode } from 'vue'
 
+import { type MarkdownImages } from '@polymorph/vue'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import MarkdownBody from './MarkdownBody.vue'
 import Skeleton from '../structure/Skeleton.vue'
@@ -16,6 +17,12 @@ import type { CitationSource } from './SourceList.vue'
 export type MarkdownSize = NonNullable<MarkdownProps['size']>
 
 export interface MarkdownProps {
+  /**
+   * Which pictures it draws: every one (`allowed`, the default), none (`refused`), or those
+   * whose host is in the list, such as `['images.example.org']`. A picture it does not draw is
+   * its alternative text, and is never requested.
+   */
+  images?: MarkdownImages
   /**
    * The body text step (Text's `sm` or `md`), which does not change the heading scale.
    */
@@ -34,7 +41,12 @@ export interface MarkdownProps {
 
 defineOptions({ name: 'Markdown', inheritAttrs: false })
 
-withDefaults(defineProps<MarkdownProps>(), { size: 'md', sources: () => [], streaming: false })
+withDefaults(defineProps<MarkdownProps>(), {
+  images: 'allowed',
+  size: 'md',
+  sources: () => [],
+  streaming: false,
+})
 defineSlots<{ default: (props: Record<string, never>) => unknown }>()
 // The text the caller put in a slot: its text nodes, in order, without the elements'.
 const slotText = (slot: ((...args: never[]) => unknown) | undefined): string => {
@@ -71,6 +83,7 @@ const slotText = (slot: ((...args: never[]) => unknown) | undefined): string => 
       :size="size"
       :sources="sources"
       :streaming="streaming"
+      :images="images"
     />
   </div>
 </template>

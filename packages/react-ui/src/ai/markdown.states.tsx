@@ -59,6 +59,14 @@ export const PICTURED_ELSEWHERE = `The schedule doubles the wait after each atte
 
 export const PICTURE_HOSTS = ['pictures.example.org']
 
+/**
+ * A reply whose links and pictures name addresses content may not hold: a script, a page of data,
+ * another host written as a path, and a bare name.
+ */
+export const UNHELD = `A [script](javascript:alert(document.cookie)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.
+
+![A picture from another host](//tracker.example.net/p.png) and ![a picture of data](data:image/png;base64,AAAA) are their text.`
+
 export const states: ComponentStates = {
   component: 'Markdown',
 
@@ -118,6 +126,10 @@ export const states: ComponentStates = {
     {
       name: 'pictures from a host not named — the picture is its alternative text',
       render: () => <Markdown images={PICTURE_HOSTS}>{PICTURED_ELSEWHERE}</Markdown>,
+    },
+    {
+      name: 'addresses content may not hold — each link its label, each picture its text',
+      render: () => <Markdown>{UNHELD}</Markdown>,
     },
     {
       name: 'pending — nothing has landed',

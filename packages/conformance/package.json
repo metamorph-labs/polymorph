@@ -16,6 +16,7 @@
     "./toast-focus": "./src/toast-focus.ts",
     "./toast-modal": "./src/toast-modal.ts",
     "./citation-route": "./src/citation-route.ts",
+    "./content-addresses": "./src/content-addresses.ts",
     "./phone-input-field": "./src/phone-input-field.ts",
     "./context-menu-layout": "./src/context-menu-layout.ts",
     "./segmented-control-fit": "./src/segmented-control-fit.ts",

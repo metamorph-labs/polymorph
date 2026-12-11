@@ -7,7 +7,7 @@
  */
 import { type JSX } from 'solid-js'
 
-import { Each, Icon, claimSlot, scope } from '@polymorph/solid'
+import { Each, Icon, claimSlot, contentAddress, scope, sourceDomain } from '@polymorph/solid'
 import styles from '@polymorph/recipes/ai/source-list.module.css'
 
 export interface CitationSource {
@@ -52,8 +52,13 @@ export default function SourceList(given: SourceListProps): JSX.Element {
                     </span>
                     {/* body */}
                     <span class={styles.body}>
-                      {source.href !== undefined ? (
-                        <a class={styles.title} href={source.href} target="_blank" rel="noreferrer">
+                      {contentAddress(source.href) !== null ? (
+                        <a
+                          class={styles.title}
+                          href={contentAddress(source.href)!}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
                           {source.title}
                           <span class={styles.glyph}>
                             <Icon name="open-external" size="sm" />
@@ -62,8 +67,10 @@ export default function SourceList(given: SourceListProps): JSX.Element {
                       ) : (
                         <span class={styles.title}>{source.title}</span>
                       )}
-                      {source.domain !== undefined ? (
-                        <span class={styles.domain}>{source.domain}</span>
+                      {sourceDomain(source.href, source.domain) !== undefined ? (
+                        <span class={styles.domain}>
+                          {sourceDomain(source.href, source.domain)}
+                        </span>
                       ) : null}
                       {source.snippet !== undefined ? (
                         <span class={styles.snippet}>{source.snippet}</span>

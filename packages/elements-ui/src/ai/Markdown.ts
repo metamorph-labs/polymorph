@@ -11,13 +11,16 @@ import Markdown, { type MarkdownProps } from '@polymorph/solid-ui/ai/Markdown'
 export const definition: ElementDefinition = {
   tag: 'poly-markdown',
   member: 'Markdown',
-  props: { size: 'string', sources: 'json', streaming: 'boolean' },
+  props: { images: 'json', size: 'string', sources: 'json', streaming: 'boolean' },
   events: {},
   slots: ['children'],
 }
 
 /** The `<poly-markdown>` element. */
-export type PolyMarkdownElement = MemberElement<MarkdownProps, 'size' | 'sources' | 'streaming'>
+export type PolyMarkdownElement = MemberElement<
+  MarkdownProps,
+  'images' | 'size' | 'sources' | 'streaming'
+>
 
 export const PolyMarkdown = define(definition, Markdown)
 

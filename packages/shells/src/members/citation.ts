@@ -131,15 +131,9 @@ export default describeMember({
       },
     },
     {
+      // The mark alone, so a law can set its source in every shell.
       name: 'a refused address — the number alone, as text',
-      many: {
-        within: { member: 'Text' },
-        each: [],
-        also: [
-          'A source whose address is not one a reply may link to draws its number with no link.',
-          fx('Citation', { index: 1, source: REFUSED_SOURCE }),
-        ],
-      },
+      props: { index: 1, source: REFUSED_SOURCE },
     },
     {
       name: 'a two-digit mark — the same square, wider',

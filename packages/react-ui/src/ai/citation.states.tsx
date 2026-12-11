@@ -51,13 +51,9 @@ export const states: ComponentStates = {
       ),
     },
     {
+      // The mark alone, so a law can set its source in every shell.
       name: 'a refused address — the number alone, as text',
-      render: () => (
-        <Text>
-          A source whose address is not one a reply may link to draws its number with no link.
-          <Citation index={1} source={REFUSED_SOURCE} />
-        </Text>
-      ),
+      render: () => <Citation index={1} source={REFUSED_SOURCE} />,
     },
     {
       name: 'a two-digit mark — the same square, wider',

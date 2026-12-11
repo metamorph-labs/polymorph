@@ -63,6 +63,37 @@ describe('a source with no address', () => {
   })
 })
 
+describe('a source content wrote', () => {
+  it('draws a source whose address the rule refuses as its number, and never routes it', () => {
+    for (const href of ['javascript:alert(1)', '//tracker.example.net/a', 'example.com']) {
+      const onNavigate = vi.fn()
+      const { unmount } = render(
+        <Citation index={4} source={{ title: 'Steered', href }} onNavigate={onNavigate} />,
+      )
+      expect(screen.queryByRole('link')).toBeNull()
+      const mark = document.querySelector<HTMLElement>('[data-member="citation"]')
+      expect(mark?.tagName).toBe('SPAN')
+      mark?.click()
+      expect(onNavigate).not.toHaveBeenCalled()
+      unmount()
+    }
+  })
+
+  it('previews the host its link opens when the source names another domain', async () => {
+    render(
+      <Citation
+        index={1}
+        source={{ ...RETRY_SOURCE, href: 'https://elsewhere.example.net/a', domain: 'example.org' }}
+      />,
+    )
+    screen.getByRole('link').focus()
+    await vi.waitFor(() => {
+      expect(screen.getByText('elsewhere.example.net')).toBeTruthy()
+    })
+    expect(screen.queryByText('example.org')).toBeNull()
+  })
+})
+
 describe('the preview', () => {
   it('opens on focus with the title, the host and the passage, and nothing interactive', async () => {
     render(<Citation index={1} source={RETRY_SOURCE} />)

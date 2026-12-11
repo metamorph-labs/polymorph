@@ -38,6 +38,14 @@ export const PICTURED_ELSEWHERE =
   'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://tracker.example.net/p.png?d=retries)'
 export const PICTURE_HOSTS = ['pictures.example.org']
 
+/**
+ * A reply whose links and pictures name addresses content may not hold: a script, a page of data,
+ * another host written as a path, and a bare name.
+ */
+export const UNHELD = `A [script](javascript:alert(document.cookie)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.
+
+![A picture from another host](//tracker.example.net/p.png) and ![a picture of data](data:image/png;base64,AAAA) are their text.`
+
 /** The streaming caret: decorative, at the end of the latest content. */
 const caret: Node = el('span', {
   part: 'caret',
@@ -54,7 +62,7 @@ const inlines = (nodes: string): Node =>
 
 /** Which pictures the member draws, as every part that passes it down declares it. */
 const IMAGES = {
-  type: "'allowed' | 'refused' | readonly string[]",
+  type: 'MarkdownImages',
   doc: 'Which pictures it draws: every one, none, or those whose host is listed.',
 }
 
@@ -448,6 +456,10 @@ export default describeMember({
       name: 'pictures from a host not named — the picture is its alternative text',
       props: { images: PICTURE_HOSTS },
       slots: { default: [PICTURED_ELSEWHERE] },
+    },
+    {
+      name: 'addresses content may not hold — each link its label, each picture its text',
+      slots: { default: [UNHELD] },
     },
     {
       name: 'pending — nothing has landed',

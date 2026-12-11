@@ -49,9 +49,24 @@ size="sm"
 [pmOverrides]="overrides()"
 >The retry schedule is **exponential** with a cap at five attempts. The first retry fires a</pm-markdown>}
 @case (9) {<pm-markdown
-[streaming]="e11()"
+images="refused"
 [pmOverrides]="overrides()"
->{{ e12() }}</pm-markdown>}
+>{{ e11() }}</pm-markdown>}
+@case (10) {<pm-markdown
+[images]="e12()"
+[pmOverrides]="overrides()"
+>{{ e13() }}</pm-markdown>}
+@case (11) {<pm-markdown
+[images]="e14()"
+[pmOverrides]="overrides()"
+>{{ e15() }}</pm-markdown>}
+@case (12) {<pm-markdown
+[pmOverrides]="overrides()"
+>{{ e16() }}</pm-markdown>}
+@case (13) {<pm-markdown
+[streaming]="e17()"
+[pmOverrides]="overrides()"
+>{{ e18() }}</pm-markdown>}
 }`,
 })
 export class MarkdownStates {
@@ -117,11 +132,35 @@ export class MarkdownStates {
     return true
   }
 
-  protected e11(): MarkdownProps['streaming'] {
+  protected e11() {
+    return 'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)'
+  }
+
+  protected e12(): MarkdownProps['images'] {
+    return ['pictures.example.org']
+  }
+
+  protected e13() {
+    return 'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)'
+  }
+
+  protected e14(): MarkdownProps['images'] {
+    return ['pictures.example.org']
+  }
+
+  protected e15() {
+    return 'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://tracker.example.net/p.png?d=retries)'
+  }
+
+  protected e16() {
+    return 'A [script](javascript:alert(document.cookie)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.\n\n![A picture from another host](//tracker.example.net/p.png) and ![a picture of data](data:image/png;base64,AAAA) are their text.'
+  }
+
+  protected e17(): MarkdownProps['streaming'] {
     return true
   }
 
-  protected e12() {
+  protected e18() {
     return ''
   }
 }
@@ -148,6 +187,10 @@ export const states: ComponentStates = {
       name: 'streaming prose — the caret at the end of the last paragraph',
       expect: { 'data-state': 'streaming' },
     },
+    { name: 'pictures refused — each picture is its alternative text' },
+    { name: 'pictures from a named host — that host’s picture is drawn' },
+    { name: 'pictures from a host not named — the picture is its alternative text' },
+    { name: 'addresses content may not hold — each link its label, each picture its text' },
     {
       name: 'pending — nothing has landed',
       expect: { 'data-state': 'streaming', 'data-pending': '' },

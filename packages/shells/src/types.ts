@@ -88,6 +88,8 @@ export const FOUNDATION_TYPES = new Set([
   'FileRejection',
   'MarkdownBlock',
   'MarkdownInline',
+  // Which pictures a reply draws (`images`).
+  'MarkdownImages',
   // The date and time values the engine re-exports from `@internationalized/date`.
   'Time',
   'CalendarDateTime',

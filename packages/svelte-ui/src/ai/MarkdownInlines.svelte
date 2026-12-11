@@ -7,7 +7,13 @@
  * run `pnpm shells`.
  */
 
-import { inlineText, joinSlot, type MarkdownInline } from '@polymorph/svelte'
+import {
+  inlineText,
+  joinSlot,
+  markdownImageShown,
+  type MarkdownImages,
+  type MarkdownInline,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import Citation from './Citation.svelte'
 import Code from '../structure/Code.svelte'
@@ -18,11 +24,15 @@ import type { CitationSource } from './SourceList.svelte'
 export interface MarkdownInlinesProps {
   nodes: MarkdownInline[]
   sources: CitationSource[]
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
 }
 </script>
 
 <script lang="ts">
-let { nodes, sources }: MarkdownInlinesProps = $props()
+let { nodes, sources, images }: MarkdownInlinesProps = $props()
 const joined = joinSlot(undefined, () => ({}))
 </script>
 
@@ -34,20 +44,28 @@ const joined = joinSlot(undefined, () => ({}))
     }{:else if node.kind === 'code'
       }<Code>{node.text}</Code
     >{:else if node.kind === 'strong'
-      }<strong><MarkdownInlines nodes={node.children} {sources} /></strong
+      }<strong><MarkdownInlines nodes={node.children} {sources} {images} /></strong
     >{:else if node.kind === 'em'
-      }<em><MarkdownInlines nodes={node.children} {sources} /></em
+      }<em><MarkdownInlines nodes={node.children} {sources} {images} /></em
     >{:else if node.kind === 'strike'
-      }<s><MarkdownInlines nodes={node.children} {sources} /></s
+      }<s><MarkdownInlines nodes={node.children} {sources} {images} /></s
     >{:else if node.kind === 'break'
       }<br
     />{:else if node.kind === 'link'
       }<Link href={node.href} external={/^(https?:|mailto:|\/\/)/i.test(node.href)}
         >{inlineText(node.children)
       }</Link
-    >{:else if node.kind === 'image'
-      }<img class={styles.image} src={node.src} alt={node.alt} loading="lazy" draggable="false"
-    />{:else if node.kind === 'citation' && sources[node.index - 1] !== undefined
+    >{:else if node.kind === 'image' && markdownImageShown(node.src, images)
+      }<img
+        class={styles.image}
+        src={node.src}
+        alt={node.alt}
+        loading="lazy"
+        referrerpolicy="no-referrer"
+        draggable="false"
+    />{:else if node.kind === 'image'
+      }{node.alt
+    }{:else if node.kind === 'citation' && sources[node.index - 1] !== undefined
       }<Citation index={node.index} source={sources[node.index - 1]!}
     />{:else if node.kind === 'citation'
       }{`[${node.index}]`

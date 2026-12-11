@@ -21,8 +21,12 @@ export const states: ComponentStates = {
     { name: 'one source', render: entry3 },
     { name: 'a source with no address — its title as text', render: entry4 },
     {
-      name: 'empty — a reply with no sources says nothing about sources',
+      name: 'a refused address and a domain that disagrees — a title as text, the host the link opens',
       render: entry5,
+    },
+    {
+      name: 'empty — a reply with no sources says nothing about sources',
+      render: entry6,
       rendersNothing: true,
     },
   ],
@@ -33,4 +37,5 @@ export const states: ComponentStates = {
 {#snippet entry2(overrides: Overrides)}<SourceList sources={[{ title: 'Webhook delivery and retries', href: 'https://docs.example.org/webhooks/retries' }, { title: 'Idempotency keys', href: 'https://docs.example.org/idempotency' }, { title: 'Incident 2026-08-14: duplicate promo codes on retry', href: 'https://status.example.org/incidents/2026-08-14' }]} label="Sources" {...overrides} />{/snippet}
 {#snippet entry3(overrides: Overrides)}<SourceList sources={[{ title: 'Webhook delivery and retries', href: 'https://docs.example.org/webhooks/retries', domain: 'docs.example.org', snippet: 'Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt.' }]} label="Sources" {...overrides} />{/snippet}
 {#snippet entry4(overrides: Overrides)}<SourceList sources={[{ title: 'Webhook delivery and retries', href: 'https://docs.example.org/webhooks/retries', domain: 'docs.example.org', snippet: 'Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt.' }, { title: 'Retry policy (uploaded PDF)', snippet: 'Five attempts.' }]} label="Sources" {...overrides} />{/snippet}
-{#snippet entry5(overrides: Overrides)}<SourceList sources={[]} label="Sources" {...overrides} />{/snippet}
+{#snippet entry5(overrides: Overrides)}<SourceList sources={[{ title: 'Webhook delivery and retries', href: 'https://docs.example.org/webhooks/retries', domain: 'docs.example.org', snippet: 'Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt.' }, { title: 'Retry policy', href: 'javascript:alert(document.cookie)', domain: 'docs.example.org' }, { title: 'Delivery guide', href: 'https://elsewhere.example.net/guide', domain: 'docs.example.org' }]} label="Sources" {...overrides} />{/snippet}
+{#snippet entry6(overrides: Overrides)}<SourceList sources={[]} label="Sources" {...overrides} />{/snippet}
