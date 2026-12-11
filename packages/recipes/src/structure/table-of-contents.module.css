@@ -63,6 +63,7 @@
 .link {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: current from '../conventions/forced.module.css';
   display: flex;
   align-items: center;
   min-block-size: var(--pm-control-height-sm);

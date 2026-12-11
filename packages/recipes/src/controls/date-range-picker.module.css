@@ -73,6 +73,16 @@
   background: var(--pm-accent-subtle);
 }
 
+/* In forced colours the tint is the page's colour, so the focused segment is
+   filled with `Highlight`, as a native date field's focused segment is
+   (`conventions/forced.module.css`). Without it focus is not drawn. */
+@media (forced-colors: active) {
+  .segment:focus {
+    color: HighlightText;
+    background-color: Highlight;
+  }
+}
+
 .separator {
   color: var(--pm-text-muted);
 }
@@ -278,6 +288,7 @@
 .day {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: current selected from '../conventions/forced.module.css';
   display: flex;
   align-items: center;
   justify-content: center;

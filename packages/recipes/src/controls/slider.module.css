@@ -53,6 +53,7 @@
    still being sized, and the thumbs are positioned out of the flow. The track grows to fill a
    wider row and shrinks in a narrower box, because it is a flex item that may shrink. */
 .track {
+  composes: track from '../conventions/forced.module.css';
   position: relative;
   flex: 1 1 auto;
   inline-size: calc(var(--pm-space-10) * 2);
@@ -65,6 +66,7 @@
    resolves it to the same solid colour as `accent.bg`, so nothing changes there. A
    gradient system's fill blends its two hues. */
 .range {
+  composes: fill from '../conventions/forced.module.css';
   position: absolute;
   block-size: 100%;
   background: var(--pm-accent-gradient);

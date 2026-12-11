@@ -17,6 +17,7 @@
 .button {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: chosen current from '../conventions/forced.module.css';
 
   /* What the Button's own parts read: its label is shown unless the Button folds it (below). */
   --pm-action-label: shown;

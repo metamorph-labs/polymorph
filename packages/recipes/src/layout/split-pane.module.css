@@ -109,6 +109,20 @@
   background: var(--pm-accent-bg);
 }
 
+/* In forced colours a background is the page's colour, so a line drawn as one is not drawn (`conventions/forced.module.css`). The seam is a `CanvasText` line, and
+   the held or focused one is `Highlight`, so focus on the divider is still
+   drawn. */
+@media (forced-colors: active) {
+  .divider::before {
+    background-color: CanvasText;
+  }
+
+  .divider:focus-visible::before,
+  .divider[data-state='dragging']::before {
+    background-color: Highlight;
+  }
+}
+
 /* Stacked: the same recipe rotated a quarter turn. It is one section, placed
    last, so the axis swap outranks every base rule it changes. */
 .root[data-orientation='vertical'] {

@@ -24,6 +24,7 @@
 .toggle {
   composes: focusRing from '../conventions/focus.module.css';
   composes: pressable from '../conventions/motion.module.css';
+  composes: chosen from '../conventions/forced.module.css';
   display: inline-flex;
   align-items: center;
   justify-content: center;

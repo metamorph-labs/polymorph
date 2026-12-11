@@ -23,6 +23,7 @@
    state-feedback transitions. At `none` the tokens are 0 and colours change instantly. */
 .option {
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: chosen from '../conventions/forced.module.css';
   position: relative;
   min-inline-size: 0;
   overflow-wrap: anywhere;

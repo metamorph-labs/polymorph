@@ -97,6 +97,7 @@
    two-line option grows to fit its description and the check stays put. */
 .option {
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: selected from '../conventions/forced.module.css';
   display: flex;
   flex: none;
   gap: var(--pm-space-2);

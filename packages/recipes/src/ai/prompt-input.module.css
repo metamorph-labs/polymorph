@@ -234,6 +234,7 @@
 /* Combobox's option, without its check column: nothing in this list stays chosen. */
 .option {
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: highlighted from '../conventions/forced.module.css';
   display: flex;
   flex: none;
   gap: var(--pm-space-2);

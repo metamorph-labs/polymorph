@@ -27,6 +27,7 @@
 
 .item {
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: current from '../conventions/forced.module.css';
 
   /* Containing block for the title's stretched target. */
   position: relative;

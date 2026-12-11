@@ -1171,8 +1171,10 @@ const forcedColorsStatesRule = (primary) => (root, result) => {
 
   root.walkRules((rule) => {
     const decls = rule.nodes.filter((node) => node.type === 'decl')
-    const composes = decls.find((decl) => decl.prop.toLowerCase() === 'composes')
-    if (composes && FORCED_CONVENTION.test(composes.value)) {
+    const composesForced = decls.some(
+      (decl) => decl.prop.toLowerCase() === 'composes' && FORCED_CONVENTION.test(decl.value),
+    )
+    if (composesForced) {
       for (const selector of rule.selectors) {
         for (const name of classesOf(selector)) convention.add(name)
       }

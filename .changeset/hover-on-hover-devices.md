@@ -9,9 +9,5 @@ Button, Switch, row or link no longer keeps its hover fill after the finger lift
 (`:active`) and a pressed state are unchanged and still show on touch. A mouse or trackpad sees
 no difference.
 
-`@polymorph/rules/stylelint` adds two vocabulary rules: `polymorph/guarded-hover` reports a
-`:hover` selector outside the guard, and its fix moves the rule into the guard where it stands;
-`polymorph/forced-colors-states` reports a state drawn only in colour, background or shadow with
-no answer for forced colours. `polymorph/token-values-only` now reports a system colour
-(`Highlight`, `CanvasText`) outside `@media (forced-colors: active)` and accepts it inside. A
-vendored recipe that wrote a system colour elsewhere is reported.
+`@polymorph/rules/stylelint` adds the vocabulary rule `polymorph/guarded-hover`, which reports a
+`:hover` selector outside the guard; its fix moves the rule into the guard where it stands.

@@ -116,6 +116,7 @@
 .trigger {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: current from '../conventions/forced.module.css';
   display: inline-flex;
   gap: var(--pm-space-1);
   align-items: center;
@@ -238,6 +239,7 @@
 .entry {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: current from '../conventions/forced.module.css';
   display: grid;
   gap: var(--pm-space-1);
   align-content: center;

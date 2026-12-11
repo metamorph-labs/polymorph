@@ -171,6 +171,32 @@
   border: 1px solid var(--pm-danger-border);
 }
 
+/* In forced colours every fill is the page's colour and every border is the
+   text's, so the active step would look upcoming and no connector would be
+   drawn (`conventions/forced.module.css`). A completed step's indicator is
+   filled with `Highlight`, as a chosen item is, the active step's is drawn in
+   `Highlight`, and a connector is a `CanvasText` line, `Highlight` where it is
+   filled. */
+@media (forced-colors: active) {
+  .step[data-state='completed'] .indicator {
+    color: HighlightText;
+    background-color: Highlight;
+  }
+
+  .step[data-state='active'] .indicator {
+    color: Highlight;
+    border-color: Highlight;
+  }
+
+  .connector {
+    background-color: CanvasText;
+  }
+
+  .connector[data-filled] {
+    background-color: Highlight;
+  }
+}
+
 /* As in Timeline, the indicator shows the error and the label keeps its walk
    colour, the visited one, because only a completed or active step can have
    failed data. */

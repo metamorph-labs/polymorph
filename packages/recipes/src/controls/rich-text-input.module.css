@@ -236,10 +236,12 @@
 
 .entity {
   composes: entity from '../structure/rich-text-content.module.css';
+  composes: selected from '../conventions/forced.module.css';
 }
 
 /* A node of a later version: its readable text, kept as one unit. */
 .unknown {
+  composes: selected from '../conventions/forced.module.css';
   overflow-wrap: anywhere;
 }
 

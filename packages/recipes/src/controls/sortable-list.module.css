@@ -85,6 +85,7 @@
 .handle {
   composes: stateFeedback from '../conventions/motion.module.css';
   composes: focusRing from '../conventions/focus.module.css';
+  composes: chosen from '../conventions/forced.module.css';
   display: inline-flex;
   flex: none;
   align-items: center;

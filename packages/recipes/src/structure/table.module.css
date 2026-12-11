@@ -244,6 +244,12 @@
   cursor: pointer;
 }
 
+/* In forced colours the selected surface is the page's colour, so the row is
+   framed instead (`conventions/forced.module.css`). */
+.row {
+  composes: selectedFrame from '../conventions/forced.module.css';
+}
+
 /* A selected row uses the selection colours, not the hover colours. Its fill is
    the selected surface, not the selection fill: a row's cells hold text in
    every role, and controls, and a system may draw the selection fill as its

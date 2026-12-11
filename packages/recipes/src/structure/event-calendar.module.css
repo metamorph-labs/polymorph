@@ -496,6 +496,16 @@ button.heading:active {
   border-color: var(--pm-accent-bg);
 }
 
+/* In forced colours the accent is the text's colour, so today's number takes
+   `Highlight` for its border and its text (`conventions/forced.module.css`). */
+@media (forced-colors: active) {
+  .cell[data-today] > .day,
+  .column[data-today] .number {
+    color: Highlight;
+    border-color: Highlight;
+  }
+}
+
 /* The hour labels, each centred on the line of its hour. */
 .clock {
   display: flex;
@@ -610,6 +620,14 @@ button.heading:active {
   background: var(--pm-accent-bg);
 }
 
+/* In forced colours a background is the page's colour, so a line drawn as one is not drawn (`conventions/forced.module.css`). The line at the present time is
+   `Highlight`. */
+@media (forced-colors: active) {
+  .now {
+    background-color: Highlight;
+  }
+}
+
 /* An event that crosses days says its words once in a week: on its first day there. The days
    after it draw its band only, so the event reads as one bar and not as an event on each day.
    The words stay in each day's element, under the clip `conventions/a11y.module.css` uses, so
@@ -661,6 +679,18 @@ button.heading:active {
 
   .cell[data-today] > .mark {
     background: var(--pm-accent-bg);
+  }
+
+  /* In forced colours a background is the page's colour, so the dot that says
+     a day has events is drawn in `CanvasText`, and today's in `Highlight`. */
+  @media (forced-colors: active) {
+    .mark {
+      background-color: CanvasText;
+    }
+
+    .cell[data-today] > .mark {
+      background-color: Highlight;
+    }
   }
 
   /* The week: its days one under another, each a list of its events with their times. */

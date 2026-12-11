@@ -5,6 +5,7 @@
  * explicitly. */
 
 .track {
+  composes: track from '../conventions/forced.module.css';
   position: relative;
   block-size: var(--pm-space-2);
   overflow: hidden;
@@ -20,6 +21,7 @@
  * override this one or be overridden. `none` still stops this through the
  * duration token. */
 .fill {
+  composes: fill from '../conventions/forced.module.css';
   inline-size: 100%;
   block-size: 100%;
 

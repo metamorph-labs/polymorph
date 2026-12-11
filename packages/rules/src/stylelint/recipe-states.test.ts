@@ -124,10 +124,13 @@ describe('forced-colors-states', () => {
     expect(await lines(css)).toEqual([])
   })
 
-  it('takes the convention composed on the part as the answer', async () => {
+  it('takes the convention composed on the part as the answer, after other compositions', async () => {
     const css =
-      ".item {\n  composes: forcedRow from '../conventions/forced.module.css';\n}\n\n" +
-      '.item[data-highlighted] {\n  background: var(--pm-accent-subtle);\n}\n'
+      ".item {\n  composes: highlighted from '../conventions/forced.module.css';\n}\n\n" +
+      '.item[data-highlighted] {\n  background: var(--pm-accent-subtle);\n}\n\n' +
+      ".link {\n  composes: focusRing from '../conventions/focus.module.css';\n" +
+      "  composes: current from '../conventions/forced.module.css';\n}\n\n" +
+      '.link[aria-current="page"] {\n  color: var(--pm-selection-text);\n}\n'
     expect(await lines(css)).toEqual([])
   })
 

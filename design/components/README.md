@@ -354,6 +354,34 @@ improvises one:
   wash with an ink border, which is the quiet default's own selected look. The recipe
   degrades to the `plain` house system's register and no further.
 
+### Forced colours
+
+In a contrast theme the browser replaces every colour a recipe writes: text and borders take
+`CanvasText`, backgrounds take `Canvas`, and shadows and gradients are dropped. A state drawn by
+colour alone then looks the same as the part at rest. `conventions/forced.module.css` answers
+each kind of state once, with the system colours the platform's own controls use, inside
+`@media (forced-colors: active)`, the only place a system colour is lawful. A recipe composes
+the class for its kind on the part that carries the state, as it composes the focus ring:
+
+| Kind | Class | Drawn as |
+| --- | --- | --- |
+| the row a pointer or the keyboard is on in an open list or menu | `highlighted` | filled with `Highlight`, text `HighlightText` |
+| the selected item of a list of plain items, a selected day or range | `selected` | the same fill |
+| the selected row of a table, which holds content and controls | `selectedFrame` | a `Highlight` line inside its edge; content keeps its colours |
+| the chosen item among peers: a checked box or radio, a switch that is on, a pressed toggle, the chosen segment | `chosen` | filled with `Highlight`, its border `Highlight`, its mark `HighlightText`; disabled, filled with `GrayText` and marked `Canvas` |
+| the current item of a set: the page in a navigation, today | `current` | a `Highlight` line inside its edge; content keeps its colours |
+| a fill that carries a quantity, or marks the chosen tab | `fill` | filled with `Highlight` |
+| the box a fill is measured against | `track` | a `CanvasText` line inside its edge |
+
+A filled part's text inherits `HighlightText`, because the browser gives a descendant's own colour
+`CanvasText`, which can be unreadable on `Highlight`. A part whose state lives on an ancestor
+(a tree item's row, today's number in EventCalendar) restates the answer in its own
+forced-colours block. `polymorph/forced-colors-states` refuses a state rule that changes only
+colour, background or shadow and has neither answer.
+
+Focus survives forced colours: the mark of §4 is an outline, which the browser draws in a system
+colour. A framed state gives way to the focus mark while the part, or a part inside it, has focus.
+
 ## 12. The sheet presentation
 
 **At phone width the popper pattern does not work well for list-shaped overlays**

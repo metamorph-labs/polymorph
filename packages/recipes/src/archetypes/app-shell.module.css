@@ -147,6 +147,7 @@
 .navItem {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: current from '../conventions/forced.module.css';
   position: relative;
   display: flex;
   gap: var(--pm-space-3);
@@ -634,6 +635,16 @@
 .resize[data-state='dragging']::before {
   inline-size: 2px;
   background: var(--pm-accent-bg);
+}
+
+/* In forced colours a background is the page's colour, so a line drawn as one is not drawn (`conventions/forced.module.css`). The held or focused handle's line is
+   `Highlight`, so focus on the handle is still drawn; at rest the rail's border
+   is the line. */
+@media (forced-colors: active) {
+  .resize:focus-visible::before,
+  .resize[data-state='dragging']::before {
+    background-color: Highlight;
+  }
 }
 
 /* The boxes `markRailHandle` measures the rail's bounds by, drawn in the frame out of sight for
