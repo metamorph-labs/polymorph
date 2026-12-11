@@ -231,10 +231,11 @@ export async function main(cli: Cli, argv: string[], verify?: Verify): Promise<O
     cli.out(verbHelp(verb))
     return { code: 0 }
   }
-  // A project on another release than these tools is told so, beside the answer, not in it.
-  if (verb !== undefined && !UNNOTED.has(verb.name)) {
+  // A project on another release than these tools is told so on stderr, beside the answer and
+  // never in it, so an entry point that gives no stderr gets no line.
+  if (verb !== undefined && cli.err !== undefined && !UNNOTED.has(verb.name)) {
     const note = releaseNote(cli.root, cli.registry.version, argv)
-    if (note !== null) (cli.err ?? cli.out)(note)
+    if (note !== null) cli.err(note)
   }
   if (verb !== undefined && verb.needs !== null) return runToolVerb(cli, verb, argv)
   if (verb?.name !== 'check') return run(cli, argv)
