@@ -39,8 +39,8 @@ and `save_theme`.
 ## 2. See what can move
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 axes
-npx -y @metamorph-labs/polymorph@1.0.23 axes --values
+npx -y @metamorph-labs/polymorph@1.0.24 axes
+npx -y @metamorph-labs/polymorph@1.0.24 axes --values
 ```
 
 `axes` lists the axes and their values, the shipped systems and palettes, the colour roles and the
@@ -49,10 +49,10 @@ scales. `--values` adds each system's token values with its own palette.
 ## 3. Propose a theme from words
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 theme propose "calmer, warmer paper, more editorial"
-npx -y @metamorph-labs/polymorph@1.0.23 theme propose "denser and cooler" --based-on plain/neutral
-npx -y @metamorph-labs/polymorph@1.0.23 theme propose "geometry=crisp denser" --based-on plain/neutral
-npx -y @metamorph-labs/polymorph@1.0.23 theme propose "denser and cooler" --save --dir design
+npx -y @metamorph-labs/polymorph@1.0.24 theme propose "calmer, warmer paper, more editorial"
+npx -y @metamorph-labs/polymorph@1.0.24 theme propose "denser and cooler" --based-on plain/neutral
+npx -y @metamorph-labs/polymorph@1.0.24 theme propose "geometry=crisp denser" --based-on plain/neutral
+npx -y @metamorph-labs/polymorph@1.0.24 theme propose "denser and cooler" --save --dir design
 ```
 
 The answer lists what each word moved, the words that moved nothing, and the verdict of the
@@ -79,7 +79,7 @@ A typeface the app chooses is a hand edit (step 4).
 the colours the brand states as a palette's `pins`, per mode, in a JSON file, and pass it:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 theme propose "calmer, more editorial" --based-on plain/neutral --pins brand-pins.json --save --dir design
+npx -y @metamorph-labs/polymorph@1.0.24 theme propose "calmer, more editorial" --based-on plain/neutral --pins brand-pins.json --save --dir design
 ```
 
 ```json
@@ -114,7 +114,7 @@ Name it in `polymorphTheme` as `icons: 'theme/icons.json'`, or write the module 
 plugin imports before it renders, by a relative path:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 icons theme/icons.json --out src/brand-icons.ts
+npx -y @metamorph-labs/polymorph@1.0.24 icons theme/icons.json --out src/brand-icons.ts
 ```
 
 Each drawing is an SVG on the 24 grid that paints with `currentColor`; the command names a
@@ -144,7 +144,7 @@ space the engine derives every colour in, and prints the hue in whole degrees as
 takes it:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 theme hue "#1F4FD8"
+npx -y @metamorph-labs/polymorph@1.0.24 theme hue "#1F4FD8"
 ```
 
 Quote the colour, because a shell reads `#` as the start of a comment. A grey has no hue, so the
@@ -165,9 +165,9 @@ the laws every shipped pairing answers to, and the reference lists them.
 ## 5. Check it, and answer a refusal
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 theme validate src/theme/<system>.json src/theme/<palette>.json
-npx -y @metamorph-labs/polymorph@1.0.23 theme emit src/theme/<system>.json src/theme/<palette>.json --out theme.css
-npx -y @metamorph-labs/polymorph@1.0.23 theme schema system --out src/theme/system.schema.json
+npx -y @metamorph-labs/polymorph@1.0.24 theme validate src/theme/<system>.json src/theme/<palette>.json
+npx -y @metamorph-labs/polymorph@1.0.24 theme emit src/theme/<system>.json src/theme/<palette>.json --out theme.css
+npx -y @metamorph-labs/polymorph@1.0.24 theme schema system --out src/theme/system.schema.json
 ```
 
 `theme validate` admits a system and a palette under the laws every shipped pairing passes, in
@@ -206,8 +206,8 @@ the red rules refuse it.
 ## 6. Wear a shipped theme
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 add theme:pastel --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.23 add palette:orchid --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.24 add theme:pastel --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.24 add palette:orchid --framework <framework>
 ```
 
 `<framework>` is the app's framework, as the `polymorph-setup` skill tells it. In a vendoring
@@ -222,7 +222,7 @@ documents are saved under a name of their own, `<system>-variant.json`. Then nam
 files in `polymorphTheme`.
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 theme propose "as shipped" --based-on journal/umber --save --dir src/theme
+npx -y @metamorph-labs/polymorph@1.0.24 theme propose "as shipped" --based-on journal/umber --save --dir src/theme
 ```
 
 ## 7. Light and dark
