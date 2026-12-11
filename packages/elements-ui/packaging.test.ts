@@ -581,7 +581,8 @@ describe('the published build', () => {
       expect(css).toMatch(/^@layer polymorph-base\s*\{/)
       expect(css.match(/@layer\b/g)).toHaveLength(1)
       expect(css).toContain('--pm-icon-size')
-      expect(css).toContain(':state(poly-host):not([hidden])')
+      // The host rule: an element that renders its member, and one a server prerendered.
+      expect(css).toContain(':is(:state(poly-host),[data-poly-prerendered]):not([hidden])')
       expect(css).toMatch(/poly-dialog:not\(:state\(poly-host\)\)>:not\(\[slot\]\)/)
       expect(css).toContain(':where(:state(poly-host))')
       // Each recipe's classes, by the local names its CSS Module declares.
