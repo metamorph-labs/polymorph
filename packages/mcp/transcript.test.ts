@@ -334,8 +334,9 @@ describe('an agent uses the system', () => {
         rule: string
         line: number
         law: string
-        climb: { rung: number; name: string; declaredAs: string | null }[]
+        climb: { rung: number; name: string }[]
       }[]
+      ladder: { rung: number; name: string; summary: string; declaredAs: string | null }[]
     }>('validate', {
       code:
         'export function Screen() {\n' +
@@ -352,14 +353,18 @@ describe('an agent uses the system', () => {
     expect(rules).toContain('polymorph/no-raw-styles')
     expect(rules).toContain('polymorph/no-raw-interactive')
 
-    // Every violation carries the ladder, so the answer is "here is the
-    // shortest lawful way to do this" instead of "no".
+    // Every violation names its rungs of the ladder, so the answer is "here is
+    // the shortest lawful way to do this" instead of "no". The answer describes
+    // each rung those name once, in `ladder`.
+    const described = answer.ladder.map((rung) => rung.rung)
     for (const violation of answer.violations) {
       expect(violation.law, violation.rule).not.toBe('')
       expect(violation.climb.length, violation.rule).toBeGreaterThan(0)
       expect(violation.climb[0]?.rung, violation.rule).toBe(1)
+      for (const rung of violation.climb) expect(described, violation.rule).toContain(rung.rung)
     }
-    const bespoke = answer.violations[0]?.climb.find((rung) => rung.rung === 4)
+    expect(answer.violations[0]?.climb.some((rung) => rung.rung === 4)).toBe(true)
+    const bespoke = answer.ladder.find((rung) => rung.rung === 4)
     expect(bespoke?.declaredAs).toBe('Bespoke | ThirdParty')
   })
 

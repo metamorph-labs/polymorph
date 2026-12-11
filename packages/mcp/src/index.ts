@@ -33,7 +33,14 @@
  * assumes a transport, so a hosted HTTP variant would need no change to them.
  */
 
-export { createServer, READ_TOOL_NAMES, TOOL_NAMES, TOOLS, WRITE_TOOL_NAMES } from './server'
+export {
+  createServer,
+  instructionsFor,
+  READ_TOOL_NAMES,
+  TOOL_NAMES,
+  TOOLS,
+  WRITE_TOOL_NAMES,
+} from './server'
 export type { ToolEntry } from './server'
 
 /**
@@ -41,7 +48,10 @@ export type { ToolEntry } from './server'
  * process, for the CLI's verbs, and `serveStdio` runs the server over stdio
  * until the client has gone, for `polymorph mcp` and `bin/polymorph-mcp.js`.
  * An entry point builds both from the context it builds the server from, and
- * reads the server's command line with `serverFlags`.
+ * reads the server's command line with `serverFlags`. Each is also its own
+ * entry (`@polymorph/mcp/oneshot`, `@polymorph/mcp/stdio`), which loads the
+ * table and none of the tools: this module loads every tool, the red rules
+ * and the emitter with them.
  */
 export { toolCaller } from './oneshot'
 export { serveStdio } from './stdio'
@@ -63,6 +73,7 @@ export {
   getThemeAxes,
   IGNORED,
   install,
+  NoComponentNamedError,
   PROJECTIONS,
   proposeTheme,
   RefusedWriteError,
@@ -82,6 +93,7 @@ export type {
   BrowserSetup,
   ComponentAnswer,
   ComponentArgs,
+  ComponentsAnswer,
   EmitScreenAnswer,
   EmitScreenArgs,
   FixAnswer,
@@ -92,7 +104,9 @@ export type {
   InstallArgs,
   InstallPlanArgs,
   LayoutFault,
+  MemberReading,
   Move,
+  NamedRung,
   Projection,
   ProposeAnswer,
   ProposeArgs,

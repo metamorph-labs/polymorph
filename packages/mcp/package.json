@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./oneshot": "./src/oneshot.ts",
+    "./stdio": "./src/stdio.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",

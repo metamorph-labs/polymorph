@@ -17,7 +17,8 @@ import { READ_TOOL_NAMES, TOOL_NAMES, WRITE_TOOL_NAMES } from './server'
  * The one lawful reach is `get_component`'s `source: true`, which reads a file
  * the registry *named*. Following a pointer you were given is not computing
  * (`polymorph add` copies files the same way), and the difference is visible
- * in the code: the path comes from `component.files`, never from a literal.
+ * in the code: the path comes from the member's entry (`files`, or a
+ * framework's `shell`), never from a literal.
  * That is why the check below forbids any path literal about the vocabulary or
  * the specs in this package.
  *
@@ -194,6 +195,50 @@ describe('the MCP server is a front, not a second source of truth', () => {
     for (const { file, source } of files) {
       expect(source, file).not.toMatch(/\b(?:rmSync|rmdirSync|unlinkSync|truncateSync)\b/)
     }
+  })
+
+  it('lists its tools without loading what answers them', () => {
+    // A client waits for `initialize` and `tools/list` before its first call,
+    // and the plugin starts the server in every session. Those two answers need
+    // the table's names, words and schemas, so the modules a started server
+    // loads may name only these packages. The red rules, the spec emitter,
+    // TypeScript, Prettier and the members are loaded by the first answer that
+    // needs them, through a dynamic `import()` this walk does not follow.
+    const LIGHT = [
+      /^@modelcontextprotocol\/sdk\//,
+      /^zod$/,
+      /^@polymorph\/registry\/(?:frameworks|platforms|runtime-members)$/,
+      // `propose_theme`'s description lists its words, and the table that holds
+      // them is in `propose.ts`, which links the theme engine.
+      /^@polymorph\/theme$/,
+    ]
+    const sources = new Map(files.map(({ file, source }) => [file, source]))
+    const seen = new Set<string>()
+    const named = new Set<string>()
+    const walk = (file: string) => {
+      if (seen.has(file)) return
+      seen.add(file)
+      const source = sources.get(file)
+      expect(source, `${file} is not in the package`).toBeDefined()
+      const statements = (source ?? '').matchAll(
+        /^(?:import|export)\s+(type\s+)?(?:[^'"]*?\sfrom\s+)?'([^']+)'/gm,
+      )
+      for (const [, type, specifier] of statements) {
+        if (type !== undefined || specifier === undefined) continue
+        if (specifier.startsWith('node:')) continue
+        if (specifier.startsWith('./')) walk(`packages/mcp/src/${specifier.slice(2)}.ts`)
+        else named.add(specifier)
+      }
+    }
+    for (const entry of ['stdio', 'oneshot']) walk(`packages/mcp/src/${entry}.ts`)
+
+    expect(seen.has('packages/mcp/src/server.ts')).toBe(true)
+    const heavy = [...named].filter((specifier) => !LIGHT.some((light) => light.test(specifier)))
+    expect(
+      heavy,
+      'a module the server loads before its first call names these; load them in the answer ' +
+        'that needs them, with `import()`',
+    ).toEqual([])
   })
 
   it('exposes nine tools that read and four that write, and no more', () => {

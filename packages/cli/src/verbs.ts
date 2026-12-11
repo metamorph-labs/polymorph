@@ -285,16 +285,19 @@ export const VERBS: readonly Verb[] = [
   {
     name: 'component',
     group: 'look up',
-    summary: 'Print one member: its props, its lawful cells, its states and what it depends on.',
-    usage: 'polymorph component <name> [--source] [--framework <name>] [--json]',
+    summary:
+      'Print a member, or several: its props, its lawful cells, its states and what it depends on.',
+    usage: 'polymorph component <name...> [--framework <name>] [--source] [--full] [--json]',
     flags: [
-      { name: 'source', summary: 'add the member’s source, stylesheet and states fixture' },
       {
         name: 'framework',
         value: 'name',
-        summary:
-          'print whether that framework ships the member, in place of every framework; the ' +
-          'JSON answer lists every framework',
+        summary: 'read the member as that framework does; the project’s, or react, when omitted',
+      },
+      { name: 'source', summary: 'add the member’s source, stylesheet and states fixture' },
+      {
+        name: 'full',
+        summary: 'print the registry’s whole entry, every framework and the repository’s paths',
       },
       JSON_FLAG,
     ],

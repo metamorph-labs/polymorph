@@ -397,7 +397,8 @@ describe('the wiring', () => {
     const taking = tools.filter((tool) =>
       Object.hasOwn(tool.inputSchema.properties ?? {}, 'framework'),
     )
-    expect(taking).toHaveLength(8)
+    // Every tool that reads the vocabulary, code or a spec, `get_component` among them.
+    expect(taking).toHaveLength(9)
     for (const tool of taking) {
       const schema = (tool.inputSchema.properties as Record<string, { enum?: string[] }>)[
         'framework'
