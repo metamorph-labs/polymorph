@@ -41,6 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
@@ -168,6 +171,30 @@ fun PMMenuPresentation(
             PMMenuPanel(entries, sheet = false, modifier = Modifier.pmMember(member, attributes), maxHeight = window, close = close)
         }
     }
+}
+
+/**
+ * Whether the press that went `down` is a long press: still down when the
+ * platform's long-press timeout ends, never moved past the touch slop, and
+ * never taken by another gesture, such as a list's scroll, which consumes the
+ * move in a later pass. A press lifted before then is a tap, the part's own;
+ * one that moved or was taken is a scroll or a drag, and opens nothing.
+ * ContextMenu and a List row with actions open their menus with it.
+ */
+internal suspend fun AwaitPointerEventScope.pmHeld(down: PointerInputChange): Boolean {
+    val slop = viewConfiguration.touchSlop
+    var ended = false
+    withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+        while (!ended) {
+            val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
+            ended = change == null || !change.pressed || change.isConsumed ||
+                (change.position - down.position).getDistance() > slop
+            if (!ended) {
+                ended = awaitPointerEvent(PointerEventPass.Final).changes.any { it.id == down.id && it.isConsumed }
+            }
+        }
+    }
+    return !ended
 }
 
 @Composable

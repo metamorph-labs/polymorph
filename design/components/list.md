@@ -175,19 +175,23 @@ by its label, so the field is declared undrawn on iOS (`packages/native/src/undr
 **On Android** the actions follow Material's swipe-to-reveal pattern. Material 3's
 `SwipeToDismissBox` commits its action on a full swipe and has no open resting state, so it is not
 used: the row's content is moved with `Modifier.anchoredDraggable` between two anchors on each
-edge with actions, closed and open at the tray's width, with the open edge's tray drawn behind it
-at the row's height (`AnchoredDraggableState`, the platform's documented way to reveal actions).
-A release past half of the tray's width, or a fling toward it, settles open, and any other
-release closes, on the `list.swipe` spring. A tray holds the first three enabled actions of its
-edge, each a button with its icon above its label, filled as the web's tray buttons are. A
-press outside the open row, a scroll of the list, or a press on its content closes it. TalkBack
-gets every action as one of the row's custom actions (`semantics { customActions = … }`), leading
-then trailing, a disabled one left out, which is the no-gesture path for a screen reader. A long
-press on the row, a secondary click with a pointer, and the keyboard's context menu key open a
-`DropdownMenu` anchored to the row that lists every action, with its disabled state and the
-`danger` tone; the long press's label for TalkBack (`onLongClickLabel`) is
-`actionsLabel(title)`. Android draws no `more` control either, for the reason iOS does not. Right to
-left, the edges mirror, as the layout direction does.
+edge with actions, closed and open at the tray's width (`AnchoredDraggableState`, the platform's
+documented way to reveal actions), and the open edge's tray moves in from that edge beside the
+content, at the row's height, as the web's does. The tray is not drawn behind the content,
+because a List draws no surface of its own to cover it with. A release past half of the tray's
+width, or a fling toward it, settles open, and any other release closes, on the `list.swipe`
+spring. A tray holds the first three enabled actions of its edge, each a button with its icon
+above its label, filled as the web's tray buttons are, at least the 48dp hit target wide. A
+press elsewhere in the List, another row's swipe, a scroll that moves the row, or a press on its
+content closes it. TalkBack gets every action as one of the row's custom actions
+(`semantics { customActions = … }`), leading then trailing, a disabled one left out, which is the
+no-gesture path for a screen reader. A long press on the row, a secondary click with a pointer,
+and the keyboard's context menu key open Menu's anchored panel on the row (`PMMenuPresentation`,
+at the press's point), which lists every action, with its disabled state and the `danger` tone;
+the long press's label for TalkBack (`onLongClickLabel`) is `actionsLabel(title)`. An item that
+is only read and has actions takes keyboard focus, so the key reaches it. Android draws no `more`
+control either, for the reason iOS does not. Right to left, the edges mirror, as the layout
+direction does.
 
 ## Recipes (exact tokens)
 
