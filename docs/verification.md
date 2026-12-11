@@ -1,5 +1,26 @@
 # Verification
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- The gates at a glance
+- Test projects: Running a subset
+- The laws: The theme; The red rules and the repository; The React vocabulary; The registry and the maps; The generated vocabularies; The native members; The tools and the eval; The run-time screens
+- Coverage ratchet
+- Lint, types and the inventory
+- Size budgets
+- The layout scan
+- The site check
+- The full gate: Browser installs
+- The engines gate
+- The static-page check
+- The Next.js gate
+- `pnpm proof`: The phone lane
+- The ten guarantees: 1. A redesign touches only the decision layer; 2. A new screen needs no visual decision; 3. One screen, many themes: same structure, no style values, each coherent; 4. Every expressible theme passes the contrast law; 5. An agent can produce a lawful screen from the registry alone; 6. A request the vocabulary cannot express routes to a rung, never a silent override; 7. Motion re-themes with no application diff, and stays legible at `none`; 8. Interrupting a transition never janks, teleports or drops input; 9. Arbitrary brand seeds produce a lawful theme with no human in the loop; 10. Every deviation is declared, and the full list is one command
+- The agent eval: What a run does; Whether the screen meets its brief; The API runner; The CLI runner; The Codex runner; The token ceilings; What it measures; The run-time lane; The project lane; How far a rate can be trusted; Running it; What it costs; When it runs
+- What this does not prove
+- The iOS gate: The contracts; The laws; The pending list; Undrawn props; The harness; Adding a member: the Badge; The simulator audit; The audit thresholds
+- The Android gate: The Kotlin contracts; The Kotlin laws; The Android pending list; The Android harness; The Android audit; Adding a member on Android: the Badge
+-->
+
 Every claim polymorph makes should be checkable by running a command. This page describes the
 checks: the gates (`pnpm gate` for the web, `pnpm gate:engines` for the web on Firefox and WebKit,
 `pnpm gate:ios`, `pnpm gate:android`), the test projects, the laws, the lint gate, the type check,

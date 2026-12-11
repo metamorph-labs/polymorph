@@ -63,6 +63,7 @@ pnpm emit:native             # regenerate the native token sources (--check: fai
 pnpm emit:examples           # regenerate every example app's emitted screens from their specs (--check)
 pnpm emit <spec.json> [out]  # emit a screen for a web framework, SwiftUI or Compose
 pnpm spec:reference          # regenerate docs/screen-spec.md from the spec format (--check)
+pnpm docs:index              # rewrite the index of sections at the top of each long guide in docs/ (--check)
 pnpm build:packages          # the published builds of the engine, rules, the run-time core, react and each framework's packages
 pnpm size                    # what a consumer ships, against budgets, a page with no build included (needs build:packages; --why)
 pnpm layout                  # the layout measure over every gallery and sample page, at two widths (needs build)

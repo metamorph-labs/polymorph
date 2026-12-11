@@ -47,6 +47,8 @@ const PATHS = [
   'plugins/polymorph/skills/polymorph-screen/SKILL.md',
   'registry/system-card.md',
   'design/components/button.md',
+  'docs/verification.md',
+  'docs/screen-spec.md',
 ]
 
 const answers = new Map((await script.which(PATHS)).map((answer) => [answer.path, answer]))
@@ -104,6 +106,7 @@ describe('the gates that cover a file', () => {
 
 describe('the generator that writes a file', () => {
   it('is read from the file’s header', () => {
+    expect(answer('docs/screen-spec.md').generator).toBe('pnpm spec:reference')
     expect(answer('packages/vue-ui/src/controls/Button.vue').generator).toBe('pnpm shells')
     expect(answer(`platforms/ios/Sources/PolymorphUI/Generated/${contract ?? ''}`).generator).toBe(
       'pnpm native:contracts',
@@ -122,6 +125,8 @@ describe('the generator that writes a file', () => {
 
   it('is none for a file written by hand', () => {
     expect(answer('design/components/button.md').generator).toBeNull()
+    // A long guide's index names the script that keeps it; the guide is still written by hand.
+    expect(answer('docs/verification.md').generator).toBeNull()
     expect(script.answerLines(answer('design/components/button.md'))).toContain(
       '  generated: no; edit it by hand',
     )

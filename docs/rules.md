@@ -1,5 +1,17 @@
 # Rules
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- Two halves
+- The ESLint rules: The usage rules; In a Vue template; In a Svelte file; In Solid TSX; In an Angular component
+- The Stylelint rules: What the rungs mean for each rule; What the rules say; What the rules fix; Halves of one law
+- The red rules on iOS and Android
+- Wiring the rules into a config: The exported groups; In this repository; In a consumer
+- Laws that behave like rules
+- The exception ladder: The rungs of the exception ladder; Rung 1: variant selection; Rung 2: contextual scopes; Rung 3: instance patches; Rung 4: Bespoke zones; Rung 4: another library's component; Rung 5: promotion; Installing the ladder in a consumer; Per-member exceptions in a system file
+- The inventory
+- The workbench harness
+-->
+
 Polymorph enforces its design claims by machine, not by review. This page covers the lint part of
 that enforcement: the **red rules**, the ladder of declared exceptions that answers them, and the
 inventory that lists every exception.

@@ -1,5 +1,17 @@
 # Tooling
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- At a glance
+- One registry, thin fronts
+- The registry and the system card: Generating it; Where its facts come from; What the registry contains; The system card
+- The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Themes: `theme propose`; Agents: `mcp` and `agents`
+- The MCP server: The tools that read; Code checked against the registry; Seeing a screen: `render_screen`; The tools that write; The project; Registering it with a client
+- The screen spec: The format: `polymorph-screen/1`; Validation; Emitting TSX; Emitting SwiftUI and Compose; Where screens live; The agent loop
+- The workbench: Studio; Composer; Component browser and galleries; Sample pages, mood board, tokens; Relay
+- The docs site
+- Adding members and auditing exceptions
+-->
+
 This page covers the tools around the component library: the generated registry and system card,
 the CLI that vendors components into another repository, the MCP server that answers agents, the
 screen spec format and its emitter, the workbench app and the docs site.
