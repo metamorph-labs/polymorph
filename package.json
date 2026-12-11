@@ -60,6 +60,7 @@
     "gate:ios": "pnpm native:contracts --check && pnpm native:lint --check && pnpm emit:examples --check && vitest run --project logic packages/native packages/cli/starter-ios.test.ts && swift build --package-path platforms/ios && node scripts/ios-by-url.mjs && swift test --package-path platforms/ios && swift test --package-path platforms/ios/Lint && swift build --package-path platforms/ios/Starter && swift test --package-path platforms/ios/Starter && node scripts/ios-audit.mjs && node scripts/ios-starter.mjs",
     "gate:android": "pnpm native:contracts --check && pnpm native:version --check && pnpm native:lint --check && pnpm emit:examples --check && vitest run --project logic packages/native/src/kotlin packages/native/src/lint.test.ts packages/cli/starter-android.test.ts && platforms/android/gradlew -p platforms/android :tokens:build :ui:jvmTest :lint:test :examples:relay:jvmTest && node scripts/android-audit.mjs && node scripts/android-publish.mjs",
     "gate:engines": "node scripts/gate-engines.mjs",
+    "gate:affected": "node scripts/gate-affected.mjs",
     "gate:next": "node scripts/gate-next.mjs",
     "gate:no-build": "node scripts/gate-no-build.mjs",
     "eval": "node eval/run.mjs",

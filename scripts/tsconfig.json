@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "incremental": true,
+    "tsBuildInfoFile": "../node_modules/.cache/tsbuildinfo/scripts.tsbuildinfo",
+    "types": ["node"],
+    // The modules here are TypeScript that node runs as it is, with its types stripped, so an
+    // import names the file with its extension, as node needs it.
+    "allowImportingTsExtensions": true
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["next-app/**", "size/**", "**/fixtures/**"]
+}

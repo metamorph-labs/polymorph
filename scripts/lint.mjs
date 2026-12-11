@@ -26,6 +26,13 @@
  * `node scripts/lint.mjs [tool…]` runs a subset. `lint:js`, `lint:css` and
  * `lint:format` are aliases for those subsets, so each tool's flags live in one
  * place.
+ *
+ * `node scripts/lint.mjs [tool…] -- <path…>` gives each tool the named files
+ * in place of its whole tree, with the same flags. A file a tool's ignore
+ * patterns name stays unread: ESLint is told not to warn about it, and
+ * Prettier passes over a file it has no parser for. `pnpm gate:affected` lints
+ * a change's files so, when no rule, config or token value the tools read has
+ * changed.
  */
 
 import { spawn } from 'node:child_process'
@@ -34,14 +41,36 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-/** The fixed order. Output is flushed in this order, and the exit code follows it. */
+const ESLINT_CACHE = ['--cache', '--cache-location', 'node_modules/.cache/eslint/']
+
+/**
+ * The fixed order. Output is flushed in this order, and the exit code follows it. `args` takes
+ * the named files, or `undefined` for the tool's whole tree.
+ */
 const tools = [
-  { name: 'eslint', args: ['.', '--cache', '--cache-location', 'node_modules/.cache/eslint/'] },
-  { name: 'stylelint', args: ['{packages,apps}/**/*.css', '--allow-empty-input'] },
-  { name: 'prettier', args: ['--check', '.', '--cache'] },
+  {
+    name: 'eslint',
+    args: (paths) =>
+      paths === undefined
+        ? ['.', ...ESLINT_CACHE]
+        : [...ESLINT_CACHE, '--no-warn-ignored', ...paths],
+  },
+  {
+    name: 'stylelint',
+    args: (paths) => [...(paths ?? ['{packages,apps}/**/*.css']), '--allow-empty-input'],
+  },
+  {
+    name: 'prettier',
+    args: (paths) =>
+      paths === undefined
+        ? ['--check', '.', '--cache']
+        : ['--check', '--cache', '--ignore-unknown', ...paths],
+  },
 ]
 
-const requested = process.argv.slice(2)
+const separator = process.argv.indexOf('--')
+const requested = process.argv.slice(2, separator === -1 ? undefined : separator)
+const paths = separator === -1 ? undefined : process.argv.slice(separator + 1)
 const unknown = requested.filter((name) => !tools.some((tool) => tool.name === name))
 if (unknown.length > 0) {
   process.stderr.write(
@@ -56,7 +85,7 @@ const run = ({ name, args }) =>
     const start = Date.now()
     const stdout = []
     const stderr = []
-    const child = spawn(join(root, 'node_modules', '.bin', name), args, { cwd: root })
+    const child = spawn(join(root, 'node_modules', '.bin', name), args(paths), { cwd: root })
     child.stdout.on('data', (chunk) => stdout.push(chunk))
     child.stderr.on('data', (chunk) => stderr.push(chunk))
     child.on('error', (error) => {
