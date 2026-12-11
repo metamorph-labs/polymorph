@@ -1777,7 +1777,17 @@ export interface JudgeOptions {
    * because the emitter writes them.
    */
   required?: 'all' | 'data' | 'spec'
+  /**
+   * Whether an icon name may be the project's own. A brand's icon declaration
+   * adds names to the roles code may write (`<Icon name="damson" />`), and a
+   * check that cannot read the declaration leaves a name that could be one
+   * alone. A spec draws only the house roles, so its check sets nothing here.
+   */
+  brandIcons?: boolean
 }
+
+/** A name a brand's icon declaration may add: lower kebab case, as its compiler holds it. */
+const BRAND_ICON_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 
 /** The maps a check looks names up in, made once for each vocabulary. */
 interface VocabularyIndex {
@@ -1929,7 +1939,8 @@ function judgeMember(
       continue
     }
     if (typeof value === 'string' && isRoleUnion(index, declared.type)) {
-      const icon = iconFault(index, value)
+      const icon =
+        options.brandIcons === true && BRAND_ICON_NAME.test(value) ? null : iconFault(index, value)
       if (icon !== null) faults.push({ prop: name, ...icon })
       continue
     }
@@ -1965,7 +1976,13 @@ function judgeMember(
   }
   // An icon role in a prop whose printed type does not list the roles.
   const iconType = known.types.get('icon')?.type
-  if (typeof props['icon'] === 'string' && iconType !== undefined && !readableType(iconType)) {
+  const brand = options.brandIcons === true && BRAND_ICON_NAME.test(String(props['icon']))
+  if (
+    typeof props['icon'] === 'string' &&
+    iconType !== undefined &&
+    !readableType(iconType) &&
+    !brand
+  ) {
     const fault = iconFault(index, props['icon'])
     if (fault !== null) faults.push({ prop: 'icon', ...fault })
   }

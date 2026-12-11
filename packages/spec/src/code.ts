@@ -42,7 +42,10 @@ import { checkMember, type MemberFault, type SpecVocabulary } from './validate'
  * (`Toaster`, `PageTransitions`); a prop that is not the member's to declare
  * (`key`, `ref`, `aria-*`, `data-*`, the `patch` escape) or a style, which the
  * red rules answer; a value computed when the page runs; and every required
- * prop of an element that spreads props it does not list. A name a vendored
+ * prop of an element that spreads props it does not list. An icon name that
+ * is not a house role is left alone when a brand's icon declaration could add
+ * it (lower kebab case, `damson`), because the declaration is the project's and
+ * is not read here; `arrowLeft` or `Trash` is reported. A name a vendored
  * import or a selector does not resolve is not reported, because only a
  * vocabulary package's own names are known to be the vocabulary's.
  */
@@ -287,6 +290,7 @@ export function checkCode(
     const found = checkMember(registry, written, {
       framework: framework === 'elements' ? 'react' : framework,
       required: tsx ? 'all' : 'data',
+      brandIcons: true,
     })
     for (const fault of found) faults.push(diagnosticOf(fault, element))
   }

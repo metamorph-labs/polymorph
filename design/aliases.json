@@ -39,7 +39,6 @@
     "Steps": ["Stepper"],
     "Loader": ["Spinner"],
     "ProgressBar": ["Progress"],
-    "Searchbar": ["SearchInput"],
     "SearchBar": ["SearchInput"],
     "Picture": ["Image"],
     "Img": ["Image"],
