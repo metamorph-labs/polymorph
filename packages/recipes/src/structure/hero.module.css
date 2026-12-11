@@ -44,6 +44,14 @@
   gap: var(--pm-space-7) var(--pm-space-8);
 }
 
+/* One step smaller between the text and the picture in a container narrower than 30rem, as the
+   Hero's own padding is (`docs/layout.md`, "Narrow spacing"). */
+@container (width < 30rem) {
+  .hero[data-media] {
+    gap: var(--pm-space-6) var(--pm-space-8);
+  }
+}
+
 /* The text keeps the gap the Hero without media has between its rows. It is the box its title
    measures, so a title in a column half the Hero's width takes the step that column has room
    for. */
