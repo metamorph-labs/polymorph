@@ -73,33 +73,27 @@ struct AccessView: View {
                       )
                     )
                   )
-                  PMCard(
+                  PMStack(
                     props: .init(
-                      title: model.words.cliTitle,
+                      gap: .s3,
                       children: AnyView(
-                        PMStack(
-                          props: .init(
-                            gap: .s3,
-                            children: AnyView(
-                              Group {
-                                PMText(
-                                  props: .init(
-                                    tone: .secondary,
-                                    children: AnyView(Text(verbatim: model.words.cliBody))
-                                  )
-                                )
-                                PMCodeBlock(
-                                  props: .init(
-                                    label: model.words.cliLabel,
-                                    copyLabel: model.words.cliLabel,
-                                    copiedLabel: model.copied,
-                                    children: model.setup
-                                  )
-                                )
-                              }
+                        Group {
+                          PMHeading(props: .init(level: .level2, children: model.words.cliTitle))
+                          PMText(
+                            props: .init(
+                              tone: .secondary,
+                              children: AnyView(Text(verbatim: model.words.cliBody))
                             )
                           )
-                        )
+                          PMCodeBlock(
+                            props: .init(
+                              label: model.words.cliLabel,
+                              copyLabel: model.words.cliLabel,
+                              copiedLabel: model.copied,
+                              children: model.setup
+                            )
+                          )
+                        }
                       )
                     )
                   )

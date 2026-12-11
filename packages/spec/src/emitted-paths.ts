@@ -43,7 +43,15 @@ export function emittedFaults(
   return diagnostics.map((diagnostic) => {
     const offset = offsetOf(starts, diagnostic.line, diagnostic.column)
     const tag = innermost(tags, offset)
-    const path = tag === undefined ? undefined : pathOf(tag, tags, elements)
+    const placed = tag === undefined ? undefined : pathOf(tag, tags, elements)
+    const prop =
+      tag === undefined || placed === undefined ? null : propAt(tag, offset, placed.element)
+    const path =
+      placed === undefined
+        ? undefined
+        : prop === null
+          ? placed.path
+          : `${placed.path}.props.${prop}`
     const said = `${diagnostic.rule}: ${diagnostic.message}`
     return path === undefined
       ? {
@@ -177,16 +185,35 @@ function innermost(tags: readonly Tag[], offset: number): Tag | undefined {
  * or fewer, so the strings each spec element holds pick the one whose values
  * the opening tag shows, and a tag that matches none or several has no path.
  */
-function pathOf(tag: Tag, tags: readonly Tag[], elements: readonly Placed[]): string | undefined {
+function pathOf(tag: Tag, tags: readonly Tag[], elements: readonly Placed[]): Placed | undefined {
   const same = elements.filter(({ element }) => element.component === tag.component)
   const emitted = tags.filter((other) => other.component === tag.component)
-  if (same.length === emitted.length) return same[emitted.indexOf(tag)]?.path
+  if (same.length === emitted.length) return same[emitted.indexOf(tag)]
   const shown = same.filter(({ element }) =>
     Object.values(element.props ?? {}).every(
       (value) => typeof value !== 'string' || tag.opening.includes(value),
     ),
   )
-  return shown.length === 1 ? shown[0]?.path : undefined
+  return shown.length === 1 ? shown[0] : undefined
+}
+
+/**
+ * The prop a report inside an opening tag is about: the attribute it falls in
+ * (`label="#7c3aed"`, `:label`, `[label]`, `@click`, `(click)`), when the spec
+ * element gives that prop. A report anywhere else is about the element.
+ */
+function propAt(tag: Tag, offset: number, element: SpecElement): string | null {
+  const within = offset - tag.start
+  if (within < 0 || within >= tag.opening.length) return null
+  const written = [
+    ...tag.opening.slice(0, within + 1).matchAll(/\s([:@]?)([[(]?)([A-Za-z][\w-]*)[\])]?=/g),
+  ]
+  const last = written[written.length - 1]
+  if (last === undefined) return null
+  const [, sigil = '', bracket = '', name = ''] = last
+  const event = sigil === '@' || bracket === '('
+  const prop = event ? `on${name.charAt(0).toUpperCase()}${name.slice(1)}` : name
+  return prop in (element.props ?? {}) ? prop : null
 }
 
 /** The offset each line starts at. */

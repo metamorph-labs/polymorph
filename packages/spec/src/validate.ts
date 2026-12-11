@@ -583,7 +583,16 @@ export function validateSpec(
     if (!isBinding(value) || value.$.includes('.') || scope.has(value.$)) return
     const type = typeOf.get(value.$)
     if (type === undefined) return
-    const message = bindingFault(component, prop, declared.type, value.$, type)
+    // A native screen's events and actions are judged with its contract
+    // (`checkNativeScreen`), in the words of its model and its actions.
+    const message = bindingFault(
+      component,
+      prop,
+      declared.type,
+      value.$,
+      type,
+      isNativePlatform(platform),
+    )
     if (message !== null) faults.push({ path, message })
   }
 
@@ -2018,7 +2027,8 @@ function assignable(part: string, to: readonly string[]): boolean {
  * Why an input of one type cannot be bound to a prop of another, or `null`.
  * Three cases are read: two readable types the compiler would refuse to
  * assign; an action bound to a prop that holds data; and data of a readable
- * or list type bound to an event. Anything else is left to the compiler.
+ * or list type bound to an event. `typesOnly` reads the first alone. Anything
+ * else is left to the compiler.
  */
 function bindingFault(
   component: string,
@@ -2026,17 +2036,18 @@ function bindingFault(
   declared: string,
   input: string,
   type: string,
+  typesOnly: boolean,
 ): string | null {
   const action = isActionType(type)
   if (isActionType(declared)) {
-    if (action || !(readableType(type) || isListType(type))) return null
+    if (typesOnly || action || !(readableType(type) || isListType(type))) return null
     return (
       `\`${component}\` prop \`${prop}\` is an event, and \`${input}\` is \`${abbreviated(type)}\`, ` +
       'not a function — bind an action input (`() => void`) to it'
     )
   }
   const wants = readableParts(declared)
-  if (wants === null) return null
+  if (wants === null || (typesOnly && action)) return null
   if (action) {
     return (
       `\`${component}\` prop \`${prop}\` holds data, and \`${input}\` is an action — bind an ` +

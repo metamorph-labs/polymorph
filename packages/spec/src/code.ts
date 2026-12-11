@@ -82,17 +82,23 @@ export const CODE_LAWS: readonly { name: string; summary: string; climb: readonl
 /**
  * The names a vocabulary or foundation package exports that are not members
  * and have no props the registry records: the page-transition hosts, the
- * provider marks, the toast host and the Solid foundation's helpers.
- * `code.test.ts` holds the list to the packages' exports.
+ * provider marks, the toast host and the Solid and Svelte foundations'
+ * helpers. `code.test.ts` holds the list to the packages' exports.
  */
 export const NOT_MEMBERS: ReadonlySet<string> = new Set([
   'BrandMark',
   'Each',
   'Glyph',
+  'Held',
   'Keyed',
   'PageTransition',
   'PageTransitions',
+  'Portal',
+  'Render',
   'ResolvedSlot',
+  'SlotOutlet',
+  'SlotScope',
+  'SlotText',
   'Toaster',
 ])
 

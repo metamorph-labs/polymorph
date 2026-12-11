@@ -528,7 +528,7 @@ describe('what cannot be drawn is drawn as nothing, and told', () => {
       '$.root.children[0]',
       '$.root.children[1]',
     ])
-    expect(told.faults[0]?.message).toBe('no component called `Buton`')
+    expect(told.faults[0]?.message).toBe('no component called `Buton` — did you mean `Button`?')
   })
 
   it('draws only the members the host allows', () => {
@@ -562,7 +562,7 @@ describe('what cannot be drawn is drawn as nothing, and told', () => {
     )
     const shown = [...container.querySelectorAll('em')].map((node) => node.textContent)
     expect(shown).toHaveLength(2)
-    expect(shown[0]).toBe('unknown: no component called `Buton`')
+    expect(shown[0]).toBe('unknown: no component called `Buton` — did you mean `Button`?')
     expect(shown[1]).toMatch(/^refused: `ThirdParty` hosts another library’s code/)
     expect(container.textContent).toContain('Still here')
   })

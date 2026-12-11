@@ -99,7 +99,7 @@ describe('the first attempt is rejected with specific faults', () => {
     // be a missing glyph. (The fixture's invented role must stay a name the set
     // does not have. If that name is ever promoted to a real role, the
     // promotion path is working, and the fixture should use another name.)
-    expect(messageAt('$.root.props.emptyState.props.icon')).toContain('is not an icon role')
+    expect(messageAt('$.root.props.emptyState.icon')).toContain('is not an icon role')
   })
 
   it('catches the binding to nothing', () => {

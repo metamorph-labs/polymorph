@@ -216,7 +216,7 @@ describe('a fault is told once while a document streams', () => {
       counts.set(`${path} ${message}`, (counts.get(`${path} ${message}`) ?? 0) + 1)
     }
     expect([...counts]).toEqual([
-      ['$.root.children[0] no component called `Buton`', 1],
+      ['$.root.children[0] no component called `Buton` — did you mean `Button`?', 1],
       [
         '$.root.children[1] `Badge` has no component among the members this screen is drawn with',
         1,

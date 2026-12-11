@@ -529,7 +529,10 @@ describe('what cannot be drawn', () => {
       '$.root.children[1]',
       '$.root.children[3].props.href',
     ])
-    expect(faults[0]).toMatchObject({ component: 'Buton', message: 'no component called `Buton`' })
+    expect(faults[0]).toMatchObject({
+      component: 'Buton',
+      message: 'no component called `Buton` — did you mean `Button`?',
+    })
     expect(faults[1]?.message).toContain('is not one of the members this host draws')
   })
 
@@ -547,7 +550,7 @@ describe('what cannot be drawn', () => {
       () => expect(into.querySelector('[role="alert"], [data-member="alert"]')).not.toBeNull(),
       WAIT,
     )
-    expect(into.textContent).toContain('no component called `Buton`')
+    expect(into.textContent).toContain('no component called `Buton` — did you mean `Button`?')
   })
 })
 
