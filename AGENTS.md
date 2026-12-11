@@ -53,6 +53,7 @@ pnpm gate:next               # the Next.js gate by itself: an App Router app bui
 pnpm gate:no-build           # the static-page check: the elements' no-build files on a plain page, three engines (--no-build, or an engine)
 pnpm inventory               # declared exceptions; non-zero on an undeclared one
 pnpm registry                # regenerate registry/ and the system card
+pnpm sync                    # run every generator below in order, then say what is still yours to write (--list; --from <script>)
 pnpm shells                  # regenerate the Vue, Svelte, Solid and Angular members and the elements from their descriptions
 pnpm agents                  # regenerate the plugin for coding agents, its marketplaces and server.json (--check; --icons)
 pnpm native:contracts        # regenerate the Swift and Kotlin contracts (--check: fail if stale)
@@ -158,7 +159,11 @@ uploads a tagged release to npmjs.com. Browser tests need
   an agent bridge installed ([docs/agents.md](docs/agents.md)).
 - **The ladder is parsed** from [docs/rules.md](docs/rules.md) by
   `packages/registry/src/rulings.ts`. Keep that section's shape.
-- **Generated files are never hand-edited.** Each says what writes it in its header:
+- **Generated files are never hand-edited.** Each says what writes it in its header. `pnpm sync`
+  runs every generator here in the order one's output is another's input, so a change that
+  reaches several needs one command; it ends by naming what no generator writes: a changeset, a
+  decision a `DECIDE` placeholder asks for, a native rendering, a ceiling. It checks nothing, and
+  the freshness laws still fail on a file that differs from what its generator writes.
   - `registry/`, `apps/*/src/fonts.gen.ts` and `packages/screen/src/vocabulary.gen.ts`:
     `pnpm registry`, after adding a member or changing which tokens a member reads.
   - The Vue, Svelte, Solid and Angular members, their states fixtures, indexes and galleries,
