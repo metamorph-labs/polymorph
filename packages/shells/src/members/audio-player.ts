@@ -72,7 +72,10 @@ const AUDIO = 'audio as HTMLAudioElement | null | undefined'
  *
  * A new `position` asks for a move to a second other than the one the clock
  * shows. The move waits for the file's metadata and a length, is held within
- * the recording, and is reported as any move of the clock is.
+ * the recording, and is reported as any move of the clock is. A change while
+ * a person drags the scrubber is passed over, and a drag drops a move the file
+ * has not yet taken: the drag is the person's, and the recording goes where
+ * they let go.
  */
 export default describeMember({
   member: 'AudioPlayer',
@@ -133,8 +136,8 @@ export default describeMember({
     // (its metadata, or its failure, under server rendering) is read from the element.
     settle: `(): void => { playing = false; finished = false; elapsed = 0; fileLength = null; scrub = null; if (move !== null && move[0] !== src) move = null; if (failed !== src) failed = null; const element = ${AUDIO}; if (element == null) return; if (element.error !== null) failed = src; else if (element.readyState >= 1) { learn(); take() } }`,
     // A new `position` asks for a move, unless it is the second the clock shows, which the
-    // application passes back as it follows the recording.
-    ask: '(): void => { if (position === undefined || !Number.isFinite(position) || Math.floor(position) === shown) return; move = [src, position]; take() }',
+    // application passes back as it follows the recording, or a person is dragging the scrubber.
+    ask: '(): void => { if (scrub !== null || position === undefined || !Number.isFinite(position) || Math.floor(position) === shown) return; move = [src, position]; take() }',
     // The move, once the element has the file's metadata and a length is known: held within the
     // recording, as the scrubber's seek is, and leaving the ended state.
     take: `(): void => { const element = ${AUDIO}; if (element == null || move === null || move[0] !== src || element.readyState < 1) return; const end = known ?? (Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null); if (end === null) return; const seconds = Math.min(Math.max(move[1], 0), end); move = null; scrub = null; finished = false; elapsed = Math.floor(seconds); element.currentTime = seconds }`,
@@ -249,7 +252,9 @@ export default describeMember({
                 // Slider reports a pair under `range`, which this scrubber never sets, so its
                 // handlers take either and read the one value.
                 on: {
-                  change: run('(value: number | [number, number]) => { scrub = secondOf(value) }'),
+                  change: run(
+                    '(value: number | [number, number]) => { scrub = secondOf(value); move = null }',
+                  ),
                   commit: run(
                     '(value: number | [number, number]) => seek(scrub ?? secondOf(value))',
                   ),

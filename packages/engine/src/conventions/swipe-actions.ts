@@ -3,6 +3,7 @@
 import { animateProperty } from '../motion/animate'
 import { readMotionEnvironment } from '../motion/environment'
 import { resolveBinding, type Transition } from '../motion/patterns'
+import { TOUCH_SLOP } from './drag'
 
 /**
  * How a touch swipe shows a List row's actions, for every renderer's List.Item
@@ -12,9 +13,9 @@ import { resolveBinding, type Transition } from '../motion/patterns'
  *
  * - **Only a finger or a pen swipes.** A press of another pointer is left to the browser, and
  *   the row's menu is that pointer's path to the actions.
- * - **The axis is decided in the first pixels.** A press that moves `SLOP` pixels, more across
- *   than down, becomes a swipe and captures the pointer; one that moves more down is the page's
- *   scroll and is let go. The recipe sets `touch-action: pan-y pinch-zoom` on the row, so the
+ * - **The axis is decided in the first pixels.** A press that moves `TOUCH_SLOP` pixels, more
+ *   across than down, becomes a swipe and captures the pointer; one that moves more down is the
+ *   page's scroll and is let go. The recipe sets `touch-action: pan-y pinch-zoom` on the row, so the
  *   browser scrolls and zooms the page and hands the row only the sideways moves.
  * - **The content follows the finger** with no spring, as far as the tray of the edge it
  *   uncovers is wide and no further. An edge with no tray does not move.
@@ -69,12 +70,6 @@ export function swipeTrayActions<Action extends SwipeAction>(
 ): Action[] {
   return (actions ?? []).filter((action) => action.disabled !== true).slice(0, SWIPE_TRAY_MOST)
 }
-
-/**
- * How far, in CSS pixels, a press moves before it is a swipe or the page's scroll. A finger's
- * press drifts by a few pixels, and a press that drifted would otherwise move the row.
- */
-const SLOP = 8
 
 /** The speed, in CSS pixels per millisecond, past which a release flicks a tray open or closed. */
 const FLICK = 0.3
@@ -270,7 +265,7 @@ export function attachSwipeActions(
     if (!press.swiping) {
       const across = Math.abs(event.clientX - press.x)
       const down = Math.abs(event.clientY - press.y)
-      if (across < SLOP && down < SLOP) return
+      if (across < TOUCH_SLOP && down < TOUCH_SLOP) return
       if (down >= across) {
         // The page's scroll: the browser takes the press.
         press = null

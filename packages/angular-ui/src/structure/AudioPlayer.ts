@@ -64,7 +64,8 @@ export interface AudioPlayerProps {
   /**
    * Moves the recording to this many seconds when it changes to a second other than the one the
    * player shows: a press on a transcript's line or a chapter. Held within the recording, and
-   * applied once the file's length is known. It neither starts nor pauses the recording.
+   * applied once the file's length is known. It neither starts nor pauses the recording, and a
+   * change while a person drags the scrubber moves nothing.
    */
   position?: number
   /**
@@ -194,7 +195,8 @@ export class AudioPlayer {
   /**
    * Moves the recording to this many seconds when it changes to a second other than the one the
    * player shows: a press on a transcript's line or a chapter. Held within the recording, and
-   * applied once the file's length is known. It neither starts nor pauses the recording.
+   * applied once the file's length is known. It neither starts nor pauses the recording, and a
+   * change while a person drags the scrubber moves nothing.
    */
   readonly position = input<AudioPlayerProps['position']>(undefined)
   /**
@@ -300,6 +302,7 @@ export class AudioPlayer {
   })
   protected readonly ask = derived(() => (): void => {
     if (
+      this.scrub.value !== null ||
       this.$p.position === undefined ||
       !Number.isFinite(this.$p.position) ||
       Math.floor(this.$p.position) === this.shown.value
@@ -539,6 +542,7 @@ export class AudioPlayer {
     if (this.failing.value) return
     void ((value: number | [number, number]) => {
       this.scrub.value = this.secondOf.value(value)
+      this.move.value = null
     })($event)
   }
 

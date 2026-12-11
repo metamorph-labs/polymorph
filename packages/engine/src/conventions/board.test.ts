@@ -1,3 +1,4 @@
+import { userEvent } from 'vitest/browser'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -109,6 +110,39 @@ const last = (steps: BoardStep[]) => steps[steps.length - 1]
 function key(name: string) {
   const target = document.activeElement ?? document.body
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
+}
+
+/** A pointer event of `type` on `target` at `x`, `y`, from the primary button of `kind`. */
+function pointer(target: Element, type: string, x: number, y: number, kind = 'mouse') {
+  target.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      pointerType: kind,
+      isPrimary: true,
+      button: type === 'pointermove' ? -1 : 0,
+      buttons: type === 'pointerup' ? 0 : 1,
+      clientX: x,
+      clientY: y,
+    }),
+  )
+}
+
+/** The click a pointer's press ends with, which carries the press count a key's click does not. */
+const pointerClick = (target: Element) =>
+  target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+
+/** Presses card `id`'s handle with a mouse and drags it `by` pixels down, without letting go. */
+function drag(id: string, by: number) {
+  const grip = handle(id)
+  const box = grip.getBoundingClientRect()
+  const x = box.left + box.width / 2
+  const y = box.top + box.height / 2
+  pointer(grip, 'pointerdown', x, y)
+  pointer(grip, 'pointermove', x, y + by / 2)
+  pointer(grip, 'pointermove', x, y + by)
+  return { grip, x, y: y + by }
 }
 
 describe('boardPlacement', () => {
@@ -299,6 +333,106 @@ describe('the keys', () => {
   })
 })
 
+describe('a pointer drag', () => {
+  it('is put back by Escape, and the moves after it lift nothing until the pointer lifts', () => {
+    const { steps, commits } = mount()
+    const { grip, x, y } = drag('a', 60)
+    expect(last(steps)).toMatchObject({ id: 'a', held: true, dragging: true })
+    grip.focus()
+    key('Escape')
+    expect(last(steps)).toMatchObject({ id: 'a', held: false, phase: 'cancelled' })
+    const said = steps.length
+    pointer(grip, 'pointermove', x, y + 40)
+    pointer(grip, 'pointerup', x, y + 40)
+    // The click the press ends with is the drag's, and lifts nothing.
+    pointerClick(grip)
+    expect(steps).toHaveLength(said)
+    expect(commits).toEqual([])
+  })
+
+  it('hears Escape when focus is outside the board, as after a mouse press in Safari', () => {
+    const field = document.createElement('input')
+    document.body.append(field)
+    const { steps } = mount()
+    const { grip, x, y } = drag('b', 60)
+    // A mouse press does not focus a button in Safari, so focus stays where it was.
+    field.focus()
+    key('Escape')
+    expect(last(steps)).toMatchObject({ id: 'b', held: false, phase: 'cancelled' })
+    pointer(grip, 'pointermove', x, y + 40)
+    expect(last(steps)?.held).toBe(false)
+  })
+
+  it('puts back a card held by a press on Escape where no element has focus', async () => {
+    const { steps } = mount()
+    // A real press: Safari gives the handle no focus, and Escape goes to the body.
+    await userEvent.click(handle('c'))
+    expect(last(steps)).toMatchObject({ id: 'c', held: true, dragging: false })
+    await userEvent.keyboard('{Escape}')
+    expect(last(steps)).toMatchObject({ id: 'c', held: false, phase: 'cancelled' })
+  })
+
+  it('leaves Escape in a field outside the board to the field while a card is held by a press', () => {
+    const field = document.createElement('input')
+    document.body.append(field)
+    const { steps } = mount()
+    // A press that leaves focus in the field, as a mouse press in Safari does.
+    field.focus()
+    handle('a').click()
+    expect(last(steps)).toMatchObject({ id: 'a', held: true })
+    key('Escape')
+    expect(last(steps)).toMatchObject({ id: 'a', held: true })
+    handle('a').click()
+    expect(last(steps)).toMatchObject({ held: false, phase: 'dropped' })
+  })
+
+  it('lifts on a finger’s press only past a finger’s slop, so a tap that drifts is a press', () => {
+    const { steps } = mount()
+    const grip = handle('a')
+    const box = grip.getBoundingClientRect()
+    const x = box.left + box.width / 2
+    const y = box.top + box.height / 2
+    // Six pixels is past a mouse's slop and inside a finger's.
+    pointer(grip, 'pointerdown', x, y, 'touch')
+    pointer(grip, 'pointermove', x, y + 6, 'touch')
+    pointer(grip, 'pointerup', x, y + 6, 'touch')
+    expect(steps).toEqual([])
+    pointerClick(grip)
+    expect(last(steps)).toMatchObject({ id: 'a', held: true, dragging: false, phase: 'lifted' })
+    grip.click()
+    steps.length = 0
+    pointer(grip, 'pointerdown', x, y, 'mouse')
+    pointer(grip, 'pointermove', x, y + 6, 'mouse')
+    expect(last(steps)).toMatchObject({ id: 'a', held: true, dragging: true })
+    pointer(grip, 'pointerup', x, y + 6, 'mouse')
+  })
+
+  it('keeps a dragged card inside a board that scrolls sideways, and lets it past one that does not', () => {
+    const { board } = mount()
+    board.style.overflowX = 'auto'
+    const outer = board.getBoundingClientRect()
+    const { grip, x } = drag('a', -300)
+    let box = (
+      document.querySelector('[data-board-item="a"]') as HTMLElement
+    ).getBoundingClientRect()
+    expect(box.top).toBeCloseTo(outer.top, 0)
+    pointer(grip, 'pointermove', x - 400, outer.bottom + 300)
+    box = (document.querySelector('[data-board-item="a"]') as HTMLElement).getBoundingClientRect()
+    expect(box.bottom).toBeCloseTo(outer.top + board.clientHeight, 0)
+    expect(box.left).toBeCloseTo(outer.left, 0)
+    // Nothing passes the board's box, so it has nothing to scroll up and down.
+    expect(board.scrollHeight).toBe(board.clientHeight)
+    pointer(grip, 'pointerup', x - 400, outer.bottom + 300)
+
+    // Without a scroller, nothing cuts the card off, and it follows the pointer past the board.
+    board.style.overflowX = ''
+    const loose = drag('b', -300)
+    box = (document.querySelector('[data-board-item="b"]') as HTMLElement).getBoundingClientRect()
+    expect(box.top).toBeLessThan(outer.top - 100)
+    pointer(loose.grip, 'pointerup', loose.x, loose.y)
+  })
+})
+
 describe('a redraw', () => {
   it('springs the moved card from where it was and gives its new handle focus', async () => {
     const { commits } = mount({ redraw: true })
@@ -333,6 +467,38 @@ describe('an agent', () => {
     })
     moveBoardCard(board, ['a', 'c'])
     expect(commits[2]?.value.todo).toEqual(['b', 'c', 'a'])
+  })
+
+  it('puts back the card a person holds, says so, and moves the card it was asked to', () => {
+    const { board, steps, commits } = mount()
+    handle('a').focus()
+    handle('a').click()
+    key('ArrowRight')
+    moveBoardCard(board, ['c', 'done'])
+    expect(last(steps)).toMatchObject({
+      id: 'a',
+      held: false,
+      column: 'todo',
+      position: 1,
+      phase: 'cancelled',
+    })
+    expect(commits).toHaveLength(1)
+    expect(commits[0]?.move).toEqual({
+      id: 'c',
+      from: { column: 'todo', index: 2 },
+      to: { column: 'done', index: 0 },
+    })
+  })
+
+  it('ends a drag a person makes, and the pointer’s next move lifts nothing', () => {
+    const { board, steps } = mount()
+    const { grip, x, y } = drag('a', 60)
+    moveBoardCard(board, ['d', 'done'])
+    expect(last(steps)).toMatchObject({ id: 'a', held: false, phase: 'cancelled' })
+    const said = steps.length
+    pointer(grip, 'pointermove', x, y + 40)
+    pointer(grip, 'pointerup', x, y + 40)
+    expect(steps).toHaveLength(said)
   })
 
   it('changes nothing for a card already at the end of the column it is sent to', () => {
@@ -420,6 +586,31 @@ describe('an agent opening a card', () => {
     at('pointermove', box.left + 30)
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }))
     expect(opened).toEqual(['a', 'a'])
+    board.remove()
+  })
+
+  it('opens a card on a finger’s tap that drifts less than a finger’s slop', () => {
+    const { board } = mount()
+    const link = title('a', 'a')
+    const opened: string[] = []
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      opened.push('a')
+    })
+    const box = link.getBoundingClientRect()
+    const y = box.top + 2
+    // Six pixels is past a mouse's slop and inside a finger's.
+    pointer(link, 'pointerdown', box.left + 2, y, 'touch')
+    pointer(link, 'pointermove', box.left + 8, y, 'touch')
+    pointer(link, 'pointerup', box.left + 8, y, 'touch')
+    pointerClick(link)
+    expect(opened).toEqual(['a'])
+    // Past a finger's slop it is not a press.
+    pointer(link, 'pointerdown', box.left + 2, y, 'touch')
+    pointer(link, 'pointermove', box.left + 14, y, 'touch')
+    pointer(link, 'pointerup', box.left + 14, y, 'touch')
+    pointerClick(link)
+    expect(opened).toEqual(['a'])
     board.remove()
   })
 

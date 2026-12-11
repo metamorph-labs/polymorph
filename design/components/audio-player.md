@@ -42,7 +42,7 @@ playlist: the application lays out several players, and the players keep to one 
 | `onPlay` | `() => void` | — | the recording started playing. A conversation marks a voice message heard with it, as a messaging app's receipt does |
 | `onEnded` | `() => void` | — | the recording played to its end. An app that counts a message as heard only when it was heard through uses this one |
 | `onPositionChange` | `(seconds: number) => void` | — | the position the player shows changed, in whole seconds: as the recording plays, as the reader moves the scrubber, when `position` moves it, and at the end, where it is the length ([Behaviour](#behaviour)). It is not called for the position the player is first drawn at. An app that follows a transcript along the recording, or keeps how far a call was heard, reads it |
-| `position` | `number` | — | seconds: moves the recording there when it changes to a second other than the one the player shows. A press on a transcript's line or a chapter moves the player to its start. Held within the recording, applied once the file's length is known, and it neither starts nor pauses the recording ([Moving the player from the application](#moving-the-player-from-the-application)) |
+| `position` | `number` | — | seconds: moves the recording there when it changes to a second other than the one the player shows. A press on a transcript's line or a chapter moves the player to its start. Held within the recording, applied once the file's length is known, and it neither starts nor pauses the recording; a change while the reader drags the scrubber moves nothing ([Moving the player from the application](#moving-the-player-from-the-application)) |
 
 There is no `onPause`, because a pause changes nothing the application holds: the position
 stops changing, so `onPositionChange` is not called. There is no `playing` prop and no way to
@@ -78,9 +78,14 @@ application to pass each second back.
 
 - **A change moves it.** When `position` changes to a second other than the one the player
   shows, the recording moves there, as a seek with the scrubber does: the clock and the scrubber
-  show the new second, a player that played to its end leaves the ended state, and a drag in
-  progress is let go. The value may hold a fraction (a transcript's line at 92.4 seconds), and
-  the recording moves to it exactly; the clock shows its whole second.
+  show the new second, and a player that played to its end leaves the ended state. The value may
+  hold a fraction (a transcript's line at 92.4 seconds), and the recording moves to it exactly;
+  the clock shows its whole second.
+- **A drag is the reader's.** A change while the reader drags the scrubber moves nothing, and a
+  drag drops a move asked for that the file has not yet taken, so the recording goes where the
+  reader lets go. An application that passes back each second the drag reports can pass one late,
+  after the thumb has moved on: React draws the application's state after the thumb's. A late
+  second taken as a move would send the recording back under the reader's hand.
 - **The second it shows is no change.** An application that follows the recording passes each
   `onPositionChange` back as `position`, and that second is the one the player shows, so the
   recording plays on and is not sent back to the start of its second. Between changes the
@@ -156,7 +161,9 @@ the value is held within the recording, a move asked for before the length is kn
 it, and the move is reported through `onPositionChange` as a seek with the scrubber is. SwiftUI
 seeks the `AVPlayer` (`seek(to:toleranceBefore: .zero, toleranceAfter: .zero)`), and Compose
 seeks the app's engine (`LocalPMAudioEngine`), as each platform's scrubber already does. Neither
-starts or pauses playback.
+starts or pauses playback. One rule differs: a change while the reader drags the scrubber lets
+the drag go on both, where the web passes it over
+([Moving the player from the application](#moving-the-player-from-the-application)).
 
 SwiftUI plays the recording with AVFoundation's `AVPlayer`, made when the player appears, so the
 length is known before a press. The failure's words are the Button's hint, where the web

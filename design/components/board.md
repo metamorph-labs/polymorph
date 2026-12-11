@@ -143,11 +143,13 @@ with one name, after the handle's, and a trailing control is a separate stop aft
 - **The handle keeps its own press.** It is drawn above the stretched target, inside the card
   only, so it is never drawn above a held card that passes over it. A drag starts only on the
   handle, so a press on the title is never a drag.
-- **A press that moves is not a press.** A pointer that presses the title and moves more than
-  four pixels before it lets go does not open the card: the engine stops that click before the
-  card's own handlers, so a person who tries to move a card by its body does not open it. The
-  browser does not drag the link (`draggable="false"`), because on a board a drag moves a card.
-  A click from a key or from assistive technology always opens it.
+- **A press that moves is not a press.** A pointer that presses the title and moves four pixels,
+  or eight for a finger or a pen, before it lets go does not open the card: the engine stops that
+  click before the card's own handlers, so a person who tries to move a card by its body does not
+  open it. A tap on glass drifts further than a mouse's press, so a finger's tap that drifts a
+  few pixels still opens the card. The browser does not drag the link (`draggable="false"`),
+  because on a board a drag moves a card. A click from a key or from assistive technology always
+  opens it.
 - **The trailing control stays reachable.** It is drawn above the stretched target, as in a List
   item.
 - **A trailing mark that is not a control is part of the card.** The card shows its hover and its
@@ -179,23 +181,32 @@ the column. The drop writes every card's place once, through `onChange`, and the
 from where they were drawn to their new places. A card that changed column is drawn anew there,
 so its spring and its handle's focus follow its id.
 
-- **A drag.** A pointer pressed on the handle lifts the card once it has moved four pixels, so a
-  press that does not move is a press. The handle captures the pointer, and `touch-action: none`
-  on the handle means a finger on it moves the card and not the page; a finger anywhere else in
-  the card scrolls the page. The card follows the pointer anywhere on the board. The column
-  nearest the pointer takes it: its cards make room and its slot is drawn where the card will
-  land. Over a column no card enters, the card lands back where it started. Within 48 pixels of
-  an edge of the board's sideways scroller, or of the region that scrolls the board up and down,
-  that region scrolls, faster the nearer the edge. The columns do not scroll on their own, so a
-  card that leaves its column is never cut off by it. Releasing the pointer drops the card; a
-  cancelled pointer puts it back.
+- **A drag.** A pointer pressed on the handle lifts the card once it has moved four pixels, or
+  eight for a finger or a pen, so a press that does not move is a press. The handle captures the
+  pointer, and `touch-action: none` on the handle means a finger on it moves the card and not the
+  page; a finger anywhere else in the card scrolls the page. The card follows the pointer
+  anywhere on the board. The column nearest the pointer takes it: its cards make room and its
+  slot is drawn where the card will land. Over a column no card enters, the card lands back where
+  it started. Within 48 pixels of an edge of the board's sideways scroller, or of the region that
+  scrolls the board up and down, that region scrolls, faster the nearer the edge. The card is
+  never cut off. The columns do not scroll on their own, so a card that leaves its column is not
+  cut off by it. Side by side, the board is a sideways scroller, and a box that scrolls on one
+  axis cuts off what passes its edges on both, so the card stops at the board's edges when the
+  pointer passes them and goes on following it when it comes back. Stacked, the board does not
+  scroll, and the card follows the pointer past it. Releasing the pointer drops the card; a
+  cancelled pointer puts it back, and so does Escape, wherever focus is, because a mouse press
+  does not focus a button in Safari. After Escape the pointer moves nothing until it is
+  released.
 - **The keys.** On the handle, Space or Enter lifts the card. ArrowUp and ArrowDown move it one
   place in its column, and Home and End to the column's first and last place. ArrowLeft and
   ArrowRight move it to the column before and the column after, in the reading direction, so in a
   right-to-left document ArrowLeft goes to the column after; it keeps its place, or goes to the
   end of a column that has fewer cards, and a column no card enters is passed over. The keys are
   the same in both orientations. Space or Enter drops the card and Escape puts it back where it
-  was. Tab or any focus that leaves the board drops it where it is.
+  was, also where focus is on nothing, as Safari leaves it after a mouse press on the handle;
+  Escape in a field outside the board is the field's. The board takes Escape before the page's
+  own listeners, so a dialog around it does not also close. Tab or any focus that leaves the
+  board drops it where it is.
 - **A press.** A press on the handle that does not drag (a click, a tap, or a press of Space or
   Enter) lifts the card, and the held card draws four Buttons in the place of its meta and its
   trailing part: Move to the previous column, Move up, Move down and Move to the next column.
@@ -225,7 +236,8 @@ the card that passes it. In a right-to-left document the handle is at the card's
 right, and the first column is on the right.
 
 A board redrawn while a card is held, because its cards changed, puts the card back and keeps
-the new cards.
+the new cards. An agent's move while a person holds a card puts that card back too, and the live
+region says so, before the agent's card moves.
 
 ## Orientation
 
@@ -295,7 +307,7 @@ the moves stay custom actions beside it. A card that only reads takes no tap.
 | Part | Tokens |
 | --- | --- |
 | root | `container-type: inline-size` · full width · `position: relative` |
-| board | a row of columns · gap `--pm-space-5` · `align-items: stretch`, so the columns are as tall as the tallest · `overflow-x: auto` · padding-block-end `--pm-space-2`, room for the held card's shadow and a scrollbar |
+| board | a row of columns · gap `--pm-space-5` · `align-items: stretch`, so the columns are as tall as the tallest · `overflow-x: auto`, which cuts off on both axes, so the engine draws a dragged card inside the board's box · padding-block-end `--pm-space-2`, room for the held card's shadow and a scrollbar |
 | board, stacked (`vertical`, or narrower than `36rem`) | a column of columns · gap `--pm-space-5` · no scroller |
 | column | `flex: 1 0` (`--pm-space-10` × 2 + `--pm-space-7`), so the columns share the board's width equally · at most `--pm-space-10` × 4 · stacked, the board's width · column · gap `--pm-space-3` · padding `--pm-space-3` · bg `--pm-bg-subtle` · `--pm-radius-lg` · `position: relative`, the slot's containing block |
 | header | row · centred · gap `--pm-space-2` · min block-size `--pm-control-height-sm` · padding-inline-start `--pm-space-2` |
