@@ -6,14 +6,16 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 
 import {
   Icon,
   agentFill,
   agentMember,
   followForm,
+  secretField,
   useControlRef,
+  writeSecret,
   type IconRole,
 } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/input.module.css'
@@ -113,6 +115,7 @@ const emit = defineEmits<{
 }>()
 defineSlots<{ trailing?: (props: Record<string, never>) => unknown }>()
 const draft = ref(props.defaultValue ?? '')
+const secret = ref(secretField(props.type, props.autoComplete))
 const fieldsetDisabled = ref(false)
 const first = ref(props.value ?? props.defaultValue ?? '')
 const [control, attachControl] = useControlRef(() => props.controlRef)
@@ -125,9 +128,14 @@ const effect1 = () => {
   props.autoFocus && control.value?.focus()
 }
 onMounted(effect1)
-let release2: (() => void) | undefined
 const effect2 = () => {
-  release2?.()
+  secret.value && writeSecret(control.value, current.value)
+}
+onMounted(effect2)
+watch(() => current.value, effect2, { flush: 'post' })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'Input',
     element: () => control.value,
@@ -155,15 +163,15 @@ const effect2 = () => {
         })(),
     },
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect2)
-onBeforeUnmount(() => release2?.())
-let release3: (() => void) | undefined
-const effect3 = () => {
-  release3?.()
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = ((_first: unknown) =>
     followForm(() => control.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
@@ -171,12 +179,12 @@ const effect3 = () => {
         if (current.value !== first.value) agentFill(control.value, first.value)
       },
     }))(first.value)
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-onMounted(effect3)
-onBeforeUnmount(() => release3?.())
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -207,6 +215,38 @@ onBeforeUnmount(() => release3?.())
     </span>
     <!-- input -->
     <input
+      v-if="secret"
+      :ref="attachControl"
+      :class="styles.input"
+      :type="type"
+      :placeholder="placeholder"
+      :disabled="isDisabled"
+      :readonly="readOnly"
+      :min="min"
+      :max="max"
+      :step="step"
+      :name="name"
+      :id="id"
+      :autocomplete="autoComplete"
+      :autocorrect="exact ? 'off' : undefined"
+      :autocapitalize="exact ? 'off' : undefined"
+      :spellcheck="exact ? 'false' : undefined"
+      :maxlength="maxLength"
+      :aria-label="ariaLabel"
+      :aria-labelledby="ariaLabelledby"
+      :aria-describedby="ariaDescribedby"
+      :aria-required="ariaRequired"
+      :aria-invalid="invalid ? true : undefined"
+      @input="((draft = control?.value ?? ''), emit('change', draft, $event))"
+      @blur="emit('blur', $event)"
+      @focus="emit('focus', $event)"
+      @select="emit('select', $event)"
+      @compositionstart="emit('compositionStart', $event)"
+      @compositionend="emit('compositionEnd', $event)"
+    />
+    <!-- input -->
+    <input
+      v-else
       :ref="attachControl"
       :class="styles.input"
       :type="type"

@@ -8,7 +8,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from 'react'
-import { useColorArea, useColorSlider, useLocale } from 'react-aria'
+import { I18nProvider, useColorArea, useColorSlider, useLocale } from 'react-aria'
 import {
   parseColor,
   useColorAreaState,
@@ -26,9 +26,11 @@ import {
   dataFlag,
   memberAttr,
   useAgentMember,
+  useDirection,
   useFormControl,
 } from '@polymorph/react'
 import { Popover, PopoverPanelMember } from '../overlays/Popover'
+import { directedLocale } from './aria-direction'
 import { Input } from './Input'
 import styles from '@polymorph/recipes/controls/color-input.module.css'
 
@@ -127,7 +129,7 @@ export function ColorInput({
   'aria-describedby': describedBy,
   'aria-required': required,
 }: ColorInputProps) {
-  const { locale } = useLocale()
+  const { locale, direction: localeDirection } = useLocale()
 
   // A mirror of the value, not its owner, as in Slider, with one colour-specific difference. A
   // controlled `value` that converts to the same hex defers to the mirror, because the mirror keeps
@@ -179,6 +181,9 @@ export function ColorInput({
   // is withheld as a second region. An agent's set commits a hex as the field's commit does, and
   // refuses text the field would revert.
   const rootRef = useRef<HTMLSpanElement>(null)
+  // The plane and the rails draw, take a pointer and take the arrows the way React Aria reads its
+  // locale, so the picker hands it a locale read the way the place around the member is.
+  const direction = useDirection(rootRef)
   // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
   // colour the field was drawn with and drops the hex not yet committed (`useFormControl`).
   const [first] = useState(value ?? defaultValue ?? COLOR_INPUT_REST)
@@ -230,14 +235,16 @@ export function ColorInput({
     >
       <PopoverPanelMember panel={holdPanel}>
         <Popover label={pickerLabel} trigger={swatch} defaultOpen={defaultOpen} align="start">
-          <Picker
-            color={color}
-            onChange={setColor}
-            alpha={alpha}
-            disabled={disabled}
-            locale={locale}
-            messages={messages}
-          />
+          <I18nProvider locale={directedLocale(locale, localeDirection, direction)}>
+            <Picker
+              color={color}
+              onChange={setColor}
+              alpha={alpha}
+              disabled={disabled}
+              locale={locale}
+              messages={messages}
+            />
+          </I18nProvider>
         </Popover>
       </PopoverPanelMember>
 

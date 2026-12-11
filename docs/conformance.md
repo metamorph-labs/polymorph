@@ -91,8 +91,9 @@ on the data, and the tier's laws hold them (What it does not check, below).
 | `announces busy` / `live:polite` / `live:assertive` | in the state, the member carries that channel |
 | `announces live:polite "<message>"` (or `live:assertive`) | in the state, a region of that channel says the message |
 | `attr <part> <attribute>[=<value>]` | in the state, the part carries the attribute |
+| `absent <part>` | in the state, the member is drawn and no element is the part |
 
-Any statement may end with `when <state>`, and `announces` and `attr` must. The state is the rest
+Any statement may end with `when <state>`, and `announces`, `attr` and `absent` must. The state is the rest
 of the line after the first ` when ` outside the quoted message, because fixture entry names are
 sentences.
 
@@ -144,6 +145,15 @@ starts from the first entry that renders what it needs: the parts it names, a cl
 `opens` and `focus`, an open one for `closes` and `dismiss`. The registry reads entry names from
 the fixture's source, so a state names an entry whose name is a literal, not a template.
 
+**A right-to-left document.** Every law runs each key statement a second time in a document
+whose root says `dir="rtl"` (`conform(…, { direction: 'rtl' })`). There the runner presses
+ArrowLeft where the statement says ArrowRight and ArrowRight where it says ArrowLeft
+(`mirroredKey`), with any modifier kept, and every other key as written. A statement therefore
+says what the arrow that points along the line does, and holds in both directions: `key
+ArrowRight moves-focus-next on tab` is ArrowLeft in a right-to-left strip. The runner puts the
+root's `dir` back after the statement. `FALSE_IN_RIGHT_TO_LEFT` (`packages/conformance/src/law.ts`)
+holds the runner to it: a statement that is true only where the arrows were not swapped fails.
+
 **The pointer.** Before every mount the runner moves the real pointer to the bottom-left corner
 of the viewport. A pointer press leaves it over the trigger it pressed, and an entry that
 rendered a trigger under it would open on hover before the statement ran.
@@ -174,6 +184,7 @@ the contract's first `opens` key names another part (DatePicker opens from a seg
 | `announces live:assertive` | an element of the member carries `aria-live="assertive"`, or `role="alert"` without it |
 | `announces … "<message>"` | one of those elements contains the message's words |
 | `attr` | the first element of the part carries the attribute, with the value when one is given |
+| `absent` | the member's root is in the document and, once the entry has settled, no element is the part. A refusal holds only where the member draws, so an entry that drew nothing fails |
 
 The elements of the member are the element the entry rendered into, every element carrying the
 member's `data-member`, the panel, and everything inside them. A region anywhere else on the
@@ -450,8 +461,8 @@ open, where Radix closes it.
 | `packages/registry/src/behaviour.ts` | the grammar, the parser, the state resolution and the registry shape |
 | `packages/registry/src/behaviour.test.ts` | every spec's contract parses; the grammar rejects what it does not define, with the rule and the line |
 | `packages/registry/src/registry.test.ts` | the registry carries each member's contract, read from the spec the law reads; every overlay and control has one, and so does every other member that takes keys or focus, dismisses or announces, except the chart tier, whose laws hold its behaviour |
-| `packages/react-ui/src/conformance.test.tsx` | every statement holds against the React shell; every state resolves to one entry and every part has a locator that does not assume the statement; every listed handler is declared in its spec's API; every ledger entry still diverges, for its declared reason; and the runner fails a false statement of every kind and every key and click effect |
-| `packages/conformance/src/law.ts` | the law a generated shell calls: every contract parses; every statement of every member the shell ships holds against it; every state resolves to one of its fixture entries; every entry of its ledger still diverges, for its declared reason; and the runner fails a false statement of every kind and every key and click effect through its adapter. Its `agentConformanceLaw` holds the agent fences the same way, for the React shell and the generated ones, and it runs `focusAfterRemovalLaw` too |
+| `packages/react-ui/src/conformance.test.tsx` | every statement holds against the React shell; every state resolves to one entry and every part has a locator that does not assume the statement; every listed handler is declared in its spec's API; every ledger entry still diverges, for its declared reason; and the runner fails a false statement of every kind and every key and click effect; every key statement holds again in a right-to-left document |
+| `packages/conformance/src/law.ts` | the law a generated shell calls: every contract parses; every statement of every member the shell ships holds against it; every state resolves to one of its fixture entries; every entry of its ledger still diverges, for its declared reason; and the runner fails a false statement of every kind and every key and click effect through its adapter; every key statement holds again in a right-to-left document, and a statement false there fails. Its `agentConformanceLaw` holds the agent fences the same way, for the React shell and the generated ones, and it runs `focusAfterRemovalLaw` too |
 | `packages/conformance/src/focus-after-removal.ts` | where focus goes when an Alert, a Banner or an ArtifactPane that holds it leaves the page: each member's fixture entry is mounted through the shell's adapter, focus is put on its close control, and the adapter unmounts the entry, as an application's state change does; focus is then on the element after it. The application removes these members, so no contract statement can say it. `conformanceLaw` calls it, and the React law calls it beside its contract statements |
 | `packages/conformance/src/agent.ts` | the agent statements: what the runner checks for a `state`, an `action`, each `destructive` statement, an undeclared action and a disabled entry |
 | `packages/registry/src/agent.test.ts`, `agent-staleness.test.ts` | every spec's agent fence parses, and the grammar rejects what it does not define; each React member and description registers what its fence declares ([agents.md](agents.md)) |
@@ -714,7 +725,8 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   document, its typeahead, the pointer rule and its phone form are held by `menubarLaw`
   (`packages/conformance/src/menubar.ts`), which every shell's `menubar.test` calls with a
   mount of its own.
-- **The reading direction.** No statement names the document's direction. `directionLaw`
+- **The reading direction.** No statement names the document's direction. Every key statement
+  runs again in a right-to-left document (What the runner checks). `directionLaw`
   (`packages/conformance/src/direction.ts`), which every shell's `direction.test` calls with its
   adapter and galleries, renders each states fixture entry in a right-to-left document. No
   element may say `dir="ltr"` there, and Tabs must start at the right edge, move to the next tab

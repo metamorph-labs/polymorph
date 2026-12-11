@@ -7,7 +7,7 @@
  * run `pnpm shells`.
  */
 
-import { joinSlot } from '@polymorph/svelte'
+import { clickNavigatesHere, contentAddress, joinSlot, sourceDomain } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/ai/citation.module.css'
 import HoverCard from '../overlays/HoverCard.svelte'
 import type { CitationSource } from './SourceList.svelte'
@@ -38,33 +38,25 @@ const listening = {
     return onNavigate !== undefined
   },
 }
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const href = $derived(contentAddress(source.href))
+const domain = $derived(sourceDomain(source.href, source.domain))
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const route = $derived((event: MouseEvent): void => {
   if (!listening.navigate || !navigatesHere(event)) return
   event.preventDefault()
-  onNavigate?.(source.href ?? '')
+  onNavigate?.(href ?? '')
 })
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
-  }{#if source.href === undefined
+  }{#if href === null
     }<span class={styles.mark} data-member="citation">{index}</span
   >{:else
     }{#snippet contentOfHoverCard1()
       }<span class={styles.preview}
         ><span class={styles.previewTitle}>{source.title}</span
-        >{#if source.domain !== undefined
-          }<span class={styles.previewDomain}>{source.domain}</span
-        >{/if
+        >{#if domain !== undefined}<span class={styles.previewDomain}>{domain}</span>{/if
         }{#if source.snippet !== undefined
           }<span class={styles.previewSnippet}>{source.snippet}</span
         >{/if
@@ -73,7 +65,7 @@ const route = $derived((event: MouseEvent): void => {
     }<HoverCard content={contentOfHoverCard1}
       ><a
         class={styles.mark}
-        href={source.href}
+        {href}
         target={(!listening.navigate) ? '_blank' : undefined}
         rel={(!listening.navigate) ? 'noreferrer' : undefined}
         aria-label={`${index}. ${source.title}`}

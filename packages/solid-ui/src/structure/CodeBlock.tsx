@@ -11,6 +11,7 @@ import {
   Each,
   claimSlot,
   codeTokens,
+  copyText,
   createCell,
   createDerived,
   elementRef,
@@ -79,13 +80,12 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
     )
     const copy = createDerived(
       () => () =>
-        void navigator.clipboard.writeText(childrenSlot.text()).then(
-          () => {
+        void copyText(childrenSlot.text(), 'CodeBlock').then((written) => {
+          if (written) {
             copied.value = true
             copies.value += 1
-          },
-          () => undefined,
-        ),
+          }
+        }),
     )
     let release1: (() => void) | undefined
     const effect1 = () => {

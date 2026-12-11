@@ -18,13 +18,17 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import {
   AGENT_RECORD,
+  claudePlugin,
+  claudeSkillsOf,
   commandLine,
   DEFAULT_HARNESSES,
   HARNESSES,
   planAgents,
+  PLUGIN_KEY,
   projectChecks,
   projectFramework,
   projectLint,
+  projectNative,
   readAgentRecord,
   type AgentOptions,
   type ProjectLint,
@@ -33,7 +37,7 @@ import { freshEslintConfig } from './apply'
 import { newerRelease, run } from './cli'
 import { planInit, publishedTools, TOOLS_NAME } from './init'
 import type { Origin, Program } from './init-app'
-import { pinnedTools, pluginFiles } from './plugin'
+import { MARKETPLACE, pinnedTools, PLUGIN_NAME, pluginFiles } from './plugin'
 import { SKILL_NAMES, SkillFactError, skillFiles } from './skills'
 import { NAMED } from './skills/facts'
 import { VITE_FLOOR } from './skills/setup-packages'
@@ -80,6 +84,9 @@ const options = (
   framework: Framework,
   origin: Origin,
   lint: ProjectLint | null = RULES_LINT,
+  // Every skill, the native one included, so every text is held to the laws below; `null` is a
+  // project with no iOS or Android app.
+  native: AgentOptions['native'] | null = 'project',
 ): AgentOptions => {
   const programs = origin === 'checkout' ? CHECKOUT : PUBLISHED
   return {
@@ -89,6 +96,7 @@ const options = (
     tools: programs.polymorph,
     mcp: programs.mcp,
     lint,
+    ...(native === null ? {} : { native }),
   }
 }
 
@@ -874,8 +882,8 @@ function project(files: Record<string, string> = {}): string {
   return dir
 }
 
-/** `polymorph agents` from the published tools, in `root`. */
-function agents(root: string, argv: string[] = [], over: Registry = registry) {
+/** `polymorph agents` from the published tools, in `root`, for a user whose home is `home`. */
+function agents(root: string, argv: string[] = [], over: Registry = registry, home?: string) {
   const lines: string[] = []
   const outcome = run(
     {
@@ -889,6 +897,7 @@ function agents(root: string, argv: string[] = [], over: Registry = registry) {
         polymorph: publishedTools(over),
       },
       origin: 'published',
+      ...(home === undefined ? {} : { home }),
     },
     ['agents', ...argv],
   )
@@ -1250,7 +1259,9 @@ describe('init and agents', () => {
     const record = plan.steps.findIndex((step) => step.path === AGENT_RECORD)
     expect(record).toBeGreaterThan(0)
     const agentPaths = new Set([
-      ...planAgents(registry, options('react', 'published')).steps.map((step) => step.path),
+      ...planAgents(registry, options('react', 'published', RULES_LINT, null)).steps.map(
+        (step) => step.path,
+      ),
       AGENT_RECORD,
     ])
     const written = plan.steps.filter((step) => agentPaths.has(step.path))
@@ -1278,5 +1289,304 @@ describe('init and agents', () => {
     const rerun = agents(fromInit)
     expect(rerun.output).toContain('are as polymorph wrote them')
     expect(snapshot(fromInit)).toEqual(before)
+  })
+})
+
+/* -------------------------------------------------------------------------- */
+/* Each skill once for each client                                            */
+/* -------------------------------------------------------------------------- */
+
+/** A home directory where Claude Code has the polymorph plugin, at `version`. */
+function homeWithPlugin(
+  version = '1.0.20',
+  install: Record<string, unknown> = { scope: 'user' },
+  enabled = true,
+): string {
+  const home = project({
+    '.claude/plugins/installed_plugins.json': JSON.stringify({
+      version: 2,
+      plugins: { 'polymorph@metamorph-labs': [{ ...install, version, installPath: '/x' }] },
+    }),
+    '.claude/settings.json': JSON.stringify({
+      enabledPlugins: { 'polymorph@metamorph-labs': enabled },
+    }),
+  })
+  return home
+}
+
+const skillPaths = (plan: ReturnType<typeof planAgents>, dir: string): string[] =>
+  plan.steps.map((step) => step.path).filter((path) => path.startsWith(`${dir}/`))
+
+describe('the skills a project gets', () => {
+  const web = options('react', 'published', RULES_LINT, null)
+
+  it('leaves the native skill out of a project with no iOS or Android app, and says how to add it', () => {
+    const plan = planAgents(registry, web)
+    expect(plan.steps.some((step) => step.path.includes('/polymorph-native/'))).toBe(false)
+    const block = plan.steps.find((step) => step.path === 'AGENTS.md')?.piece ?? ''
+    expect(block).not.toContain('polymorph-native')
+    for (const name of SKILL_NAMES.filter((each) => each !== 'polymorph-native')) {
+      expect(block, name).toContain(`\`${name}\``)
+    }
+    expect(plan.notes.join('\n')).toContain('`--native` writes it')
+    expect(planAgents(registry, options('react', 'published')).notes.join('\n')).not.toContain(
+      '--native',
+    )
+  })
+
+  it('writes each skill once into each directory a harness reads, and no directory twice', () => {
+    const plan = planAgents(registry, { ...web, harnesses: DEFAULT_HARNESSES })
+    const once = skillFiles(registry, commandLine(PUBLISHED.polymorph))
+      .map((file) => file.path)
+      .filter((path) => !path.startsWith('polymorph-native/'))
+    expect(skillPaths(plan, '.claude/skills')).toEqual(once.map((path) => `.claude/skills/${path}`))
+    expect(skillPaths(plan, '.agents/skills')).toEqual(once.map((path) => `.agents/skills/${path}`))
+    // Codex and Cursor read `.agents/skills/` and not Claude Code's directory.
+    for (const harness of ['codex', 'cursor', 'generic'] as const) {
+      const alone = planAgents(registry, { ...web, harnesses: [harness] })
+      expect(skillPaths(alone, '.agents/skills'), harness).toHaveLength(once.length)
+      expect(skillPaths(alone, '.claude/skills'), harness).toEqual([])
+    }
+  })
+
+  it('leaves Claude Code’s directory out when Claude Code has the plugin, and says so', () => {
+    const plugin = { key: 'polymorph@metamorph-labs', version: '1.0.20' }
+    const plan = planAgents(registry, { ...web, harnesses: DEFAULT_HARNESSES, plugin })
+    expect(skillPaths(plan, '.claude/skills')).toEqual([])
+    expect(skillPaths(plan, '.agents/skills').length).toBeGreaterThan(0)
+    const block = plan.steps.find((step) => step.path === 'AGENTS.md')?.piece ?? ''
+    expect(block.replace(/\s+/g, ' ')).toContain(
+      'The skills in `.agents/skills/` and the polymorph plugin’s skills in Claude Code hold',
+    )
+    const notes = plan.notes.join('\n')
+    expect(notes).toContain(
+      'Claude Code has the polymorph plugin (polymorph@metamorph-labs 1.0.20)',
+    )
+    expect(notes).toContain('`claude plugin install polymorph@metamorph-labs`')
+    expect(notes).toContain(
+      `The plugin's skills are 1.0.20's and these files are ${registry.version}'s`,
+    )
+
+    const same = planAgents(registry, {
+      ...web,
+      harnesses: ['claude'],
+      plugin: { ...plugin, version: registry.version },
+    })
+    expect(same.steps.some((step) => step.path.includes('/skills/'))).toBe(false)
+    expect(same.notes.join('\n')).not.toContain("The plugin's skills are")
+    // The plugin is Claude Code's: a project not set up for Claude Code is not changed by it.
+    const codex = planAgents(registry, { ...web, harnesses: ['codex'], plugin })
+    expect(codex.notes.join('\n')).not.toContain('plugin')
+  })
+
+  it('keeps and updates the skills an earlier run wrote into Claude Code’s directory, plugin or not', () => {
+    const plugin = { key: PLUGIN_KEY, version: registry.version }
+    const plan = planAgents(registry, {
+      ...web,
+      harnesses: DEFAULT_HARNESSES,
+      plugin,
+      claudeSkills: 'written',
+    })
+    expect(skillPaths(plan, '.claude/skills')).toEqual(
+      skillPaths(plan, '.agents/skills').map((path) => path.replace('.agents/', '.claude/')),
+    )
+    expect(plan.claudeSkills).toBeUndefined()
+    const notes = plan.notes.join('\n').replace(/\s+/g, ' ')
+    expect(notes).toContain('which lists these skills as well')
+    expect(notes).toContain('`--no-claude-skills` removes them, and records that')
+  })
+
+  it('leaves Claude Code’s directory out on every machine once `--no-claude-skills` asked', () => {
+    for (const plugin of [null, { key: PLUGIN_KEY, version: registry.version }]) {
+      const plan = planAgents(registry, {
+        ...web,
+        harnesses: DEFAULT_HARNESSES,
+        plugin,
+        claudeSkills: 'refused',
+      })
+      expect(skillPaths(plan, '.claude/skills'), String(plugin)).toEqual([])
+      expect(plan.claudeSkills).toBe('refused')
+      const block = plan.steps.find((step) => step.path === 'AGENTS.md')?.piece ?? ''
+      expect(block.replace(/\s+/g, ' ')).toContain('the polymorph plugin’s skills in Claude Code')
+      expect(plan.notes.join('\n')).toContain('.claude/skills/ is left out on every machine')
+      expect(plan.notes.join('\n')).toContain(`\`claude plugin install ${PLUGIN_KEY}\``)
+    }
+  })
+
+  it('names the plugin as plugin.ts makes it', () => {
+    expect(PLUGIN_KEY).toBe(`${PLUGIN_NAME}@${MARKETPLACE}`)
+  })
+
+  it('reads what the record says of Claude Code’s directory', () => {
+    const record = (files: string[], over: object = {}) => ({
+      version: registry.version,
+      framework: 'react' as const,
+      harnesses: [...DEFAULT_HARNESSES],
+      files: Object.fromEntries(files.map((path) => [path, { part: 'file' as const, hash: '' }])),
+      ...over,
+    })
+    expect(claudeSkillsOf(null, false)).toBeUndefined()
+    expect(claudeSkillsOf(record(['.agents/skills/polymorph-screen/SKILL.md']), false)).toBe(
+      undefined,
+    )
+    expect(claudeSkillsOf(record(['.claude/skills/polymorph-screen/SKILL.md']), false)).toBe(
+      'written',
+    )
+    expect(claudeSkillsOf(record(['.claude/skills/polymorph-screen/SKILL.md']), true)).toBe(
+      'refused',
+    )
+    expect(claudeSkillsOf(record([], { claudeSkills: false }), false)).toBe('refused')
+    expect(claudeSkillsOf(null, true)).toBe('refused')
+  })
+})
+
+describe('what the project and the user’s Claude Code hold', () => {
+  it('finds an iOS or Android app at the top of the project', () => {
+    expect(projectNative(project({ 'package.json': '{}' }))).toBe(false)
+    for (const files of [
+      { 'Package.swift': '' } as Record<string, string>,
+      { 'App.xcodeproj/project.pbxproj': '' },
+      { 'settings.gradle.kts': '' },
+      { 'pubspec.yaml': '' },
+      { 'ios/Podfile': '' },
+      { 'android/build.gradle': '' },
+    ]) {
+      expect(projectNative(project(files)), Object.keys(files)[0]).toBe(true)
+    }
+  })
+
+  it('finds the plugin installed for the user and enabled, at the release it was installed at', () => {
+    const dir = project()
+    expect(claudePlugin(dir, homeWithPlugin())).toEqual({
+      key: 'polymorph@metamorph-labs',
+      version: '1.0.20',
+    })
+    expect(claudePlugin(dir, undefined)).toBeNull()
+    expect(claudePlugin(dir, project())).toBeNull()
+  })
+
+  it('reads the project’s settings over the user’s, local over shared', () => {
+    const home = homeWithPlugin()
+    const off = project({
+      '.claude/settings.json': JSON.stringify({
+        enabledPlugins: { 'polymorph@metamorph-labs': false },
+      }),
+    })
+    expect(claudePlugin(off, home)).toBeNull()
+    const local = project({
+      '.claude/settings.json': JSON.stringify({
+        enabledPlugins: { 'polymorph@metamorph-labs': false },
+      }),
+      '.claude/settings.local.json': JSON.stringify({
+        enabledPlugins: { 'polymorph@metamorph-labs': true },
+      }),
+    })
+    expect(claudePlugin(local, home)).not.toBeNull()
+    expect(claudePlugin(project(), homeWithPlugin('1.0.20', { scope: 'user' }, false))).toBeNull()
+  })
+
+  it('takes an install for one project as this project’s only when it names it', () => {
+    const dir = project()
+    const elsewhere = homeWithPlugin('1.0.20', { scope: 'project', projectPath: project() })
+    expect(claudePlugin(dir, elsewhere)).toBeNull()
+    const here = homeWithPlugin('1.0.20', { scope: 'local', projectPath: dir })
+    expect(claudePlugin(dir, here)?.version).toBe('1.0.20')
+  })
+})
+
+describe('polymorph agents and the skills', () => {
+  it('writes no native skill in a web project; `--native` writes it, and a rerun keeps it', () => {
+    const dir = project({ 'package.json': '{ "name": "app" }\n' })
+    const first = agents(dir)
+    expect(first.code, first.output).toBe(0)
+    expect(existsSync(resolve(dir, '.agents/skills/polymorph-native'))).toBe(false)
+    expect(first.output).toContain('`--native` writes it')
+
+    expect(agents(dir, ['--native']).code).toBe(0)
+    expect(existsSync(resolve(dir, '.agents/skills/polymorph-native/SKILL.md'))).toBe(true)
+    expect(existsSync(resolve(dir, '.claude/skills/polymorph-native/SKILL.md'))).toBe(true)
+    expect(readAgentRecord(dir)?.native).toBe(true)
+    const rerun = agents(dir)
+    expect(rerun.output).toContain('are as polymorph wrote them')
+    expect(existsSync(resolve(dir, '.agents/skills/polymorph-native/SKILL.md'))).toBe(true)
+  })
+
+  it('writes the native skill in a project with an Android app', () => {
+    const dir = project({ 'settings.gradle.kts': 'rootProject.name = "app"\n' })
+    expect(agents(dir).code).toBe(0)
+    expect(existsSync(resolve(dir, '.agents/skills/polymorph-native/SKILL.md'))).toBe(true)
+    expect(readAgentRecord(dir)?.native).toBeUndefined()
+  })
+
+  it('removes the native skill an earlier release wrote into a web project, unless it was edited', () => {
+    const dir = project()
+    expect(agents(dir, ['--native']).code).toBe(0)
+    // A record an earlier release wrote, which wrote the native skill into every project.
+    const record = JSON.parse(read(dir, AGENT_RECORD)) as Record<string, unknown>
+    delete record['native']
+    writeFileSync(resolve(dir, AGENT_RECORD), JSON.stringify(record))
+    const edited = '.claude/skills/polymorph-native/SKILL.md'
+    writeFileSync(resolve(dir, edited), `${read(dir, edited)}\nOur note.\n`)
+
+    const outcome = agents(dir)
+    expect(outcome.output).toContain('removed    .agents/skills/polymorph-native/SKILL.md')
+    expect(existsSync(resolve(dir, '.agents/skills/polymorph-native'))).toBe(false)
+    expect(read(dir, edited)).toContain('Our note.')
+  })
+
+  it('leaves Claude Code’s skills to the plugin on a first write when the user has it, and names it', () => {
+    const dir = project()
+    const outcome = agents(dir, [], registry, homeWithPlugin())
+    expect(outcome.code, outcome.output).toBe(0)
+    expect(existsSync(resolve(dir, '.claude/skills'))).toBe(false)
+    expect(existsSync(resolve(dir, '.agents/skills/polymorph-screen/SKILL.md'))).toBe(true)
+    expect(existsSync(resolve(dir, 'CLAUDE.md'))).toBe(true)
+    expect(existsSync(resolve(dir, '.mcp.json'))).toBe(true)
+    expect(outcome.output).toContain('Claude Code has the polymorph plugin')
+    expect(readAgentRecord(dir)?.claudeSkills).toBeUndefined()
+  })
+
+  it('never takes Claude Code’s skills back out because one machine has the plugin', () => {
+    const dir = project()
+    const screen = '.claude/skills/polymorph-screen/SKILL.md'
+    expect(agents(dir).code).toBe(0)
+    expect(existsSync(resolve(dir, screen))).toBe(true)
+
+    // A teammate with the plugin leaves them in place, says so once, and updates them as any file.
+    const written = read(dir, screen)
+    writeFileSync(resolve(dir, screen), 'an older release’s text\n')
+    const record = JSON.parse(read(dir, AGENT_RECORD)) as {
+      files: Record<string, { part: string; hash: string }>
+    }
+    record.files[screen] = {
+      part: 'file',
+      hash: createHash('sha256').update('an older release’s text\n').digest('hex'),
+    }
+    writeFileSync(resolve(dir, AGENT_RECORD), JSON.stringify(record))
+    const plugin = agents(dir, [], registry, homeWithPlugin())
+    expect(plugin.code, plugin.output).toBe(0)
+    expect(plugin.output).toContain(`updated    ${screen}`)
+    expect(plugin.output).not.toContain('removed')
+    expect(read(dir, screen)).toBe(written)
+    expect(
+      plugin.output.split('\n').filter((line) => line.includes('--no-claude-skills')),
+    ).toHaveLength(1)
+    expect(plugin.output.replace(/\s+/g, ' ')).toContain('which lists these skills as well')
+    const again = agents(dir, [], registry, homeWithPlugin())
+    expect(again.output).toContain('are as polymorph wrote them')
+
+    // `--no-claude-skills` removes them and is recorded, so a run without the plugin writes none.
+    const refused = agents(dir, ['--no-claude-skills'], registry, homeWithPlugin())
+    expect(refused.code, refused.output).toBe(0)
+    expect(refused.output).toContain(`removed    ${screen}`)
+    expect(existsSync(resolve(dir, '.claude/skills'))).toBe(false)
+    expect(readAgentRecord(dir)?.claudeSkills).toBe(false)
+    expect(read(dir, AGENT_RECORD)).toContain('"claudeSkills": false')
+
+    const without = agents(dir)
+    expect(without.code, without.output).toBe(0)
+    expect(existsSync(resolve(dir, '.claude/skills'))).toBe(false)
+    expect(without.output).toContain('.claude/skills/ is left out on every machine')
+    expect(existsSync(resolve(dir, '.agents/skills/polymorph-screen/SKILL.md'))).toBe(true)
   })
 })

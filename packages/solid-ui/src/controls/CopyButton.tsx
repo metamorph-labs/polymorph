@@ -10,9 +10,9 @@ import { createMemo, mergeProps, onCleanup, type JSX } from 'solid-js'
 import {
   Icon,
   claimSlot,
+  copyText,
   createCell,
   createDerived,
-  devWarning,
   elementRef,
   nameTip,
   scope,
@@ -67,14 +67,12 @@ export default function CopyButton(given: CopyButtonProps): JSX.Element {
     const copies = createCell(0)
     const copy = createDerived(
       () => () =>
-        void navigator.clipboard.writeText(props.value).then(
-          () => {
+        void copyText(props.value, 'CopyButton').then((written) => {
+          if (written) {
             copied.value = true
             copies.value += 1
-          },
-          (refusal: unknown) =>
-            devWarning(true, `CopyButton could not write to the clipboard: ${String(refusal)}`),
-        ),
+          }
+        }),
     )
     let release1: (() => void) | undefined
     const effect1 = () => {

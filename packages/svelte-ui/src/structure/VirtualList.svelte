@@ -14,6 +14,7 @@ import {
   appNavigation,
   bindSnippet,
   chooseVirtualRow,
+  clickNavigatesHere,
   firstVirtualRange,
   joinSlot,
   readVirtualList,
@@ -139,15 +140,7 @@ const picks = $derived(listening.select === true)
 const size = $derived(hasMore ? -1 : items.length)
 const rows = $derived(virtualRows(items, range))
 const leadingNode = $derived((item: VirtualListItem) => bindSnippet(leading, item))
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const follow = $derived((event: MouseEvent, id: string, href: string | undefined): void => {
   onSelect?.(id)
   if (href === undefined || !navigatesHere(event)) return

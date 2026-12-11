@@ -11,6 +11,7 @@ import {
   memberAttr,
   useAgentMember,
   useFormControl,
+  writeSecret,
 } from '@polymorph/react'
 import { Input } from './Input'
 import styles from '@polymorph/recipes/controls/password-input.module.css'
@@ -74,8 +75,7 @@ function guardSecret(root: HTMLElement | null) {
 
 /** Shows `text` in the field through its `value` property, which no attribute mirrors. */
 function writePassword(root: HTMLElement | null, text: string) {
-  const input = root?.querySelector('input')
-  if (input && input.value !== text) input.value = text
+  writeSecret(root?.querySelector('input'), text)
 }
 
 /** The caret position, saved across the render that toggling causes. */
@@ -108,7 +108,8 @@ export function PasswordInput({
   const held = useRef<Selection | null>(null)
   // The password is written to the field's `value` property here, never handed to React as the
   // input's `value` or `defaultValue`: React mirrors either into the `value` attribute, where the
-  // password would be in the document's markup. The Input inside is therefore uncontrolled.
+  // password would be in the document's markup. The Input inside is therefore uncontrolled. Input
+  // and OTPInput write a secret the same way (`writeSecret`).
   const [first] = useState(value ?? defaultValue ?? '')
   useLayoutEffect(() => writePassword(frame.current, first), [first])
   useLayoutEffect(() => {

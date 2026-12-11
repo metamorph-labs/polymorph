@@ -30,6 +30,50 @@ const affix = (prop: string) =>
   ])
 
 /**
+ * The native input. A field that holds a secret binds no `value` (`secretField` in
+ * `@polymorph/engine`): Vue writes a bound value into the `value` attribute too, where a password
+ * would be in the page's markup. Its value is written through the property instead (the effect
+ * over `current`).
+ */
+const field = (value?: string) =>
+  el('input', {
+    part: 'input',
+    ref: 'control',
+    class: ['input'],
+    attrs: {
+      type: 'type',
+      ...(value === undefined ? {} : { value }),
+      placeholder: 'placeholder',
+      disabled: 'isDisabled',
+      readonly: 'readOnly',
+      min: 'min',
+      max: 'max',
+      step: 'step',
+      name: 'name',
+      id: 'id',
+      autocomplete: 'autoComplete',
+      // An exact field's text is typed as it is: nothing corrects, capitalises or checks it.
+      autocorrect: when('exact', lit('off')),
+      autocapitalize: when('exact', lit('off')),
+      spellcheck: when('exact', lit('false')),
+      maxlength: 'maxLength',
+      'aria-label': 'ariaLabel',
+      'aria-labelledby': 'ariaLabelledby',
+      'aria-describedby': 'ariaDescribedby',
+      'aria-required': 'ariaRequired',
+      'aria-invalid': when('invalid', 'true'),
+    },
+    on: {
+      input: run("(draft = control?.value ?? '', emit('change', draft, $event))"),
+      blur: emit('blur', { args: ['$event'] }),
+      focus: emit('focus', { args: ['$event'] }),
+      select: emit('select', { args: ['$event'] }),
+      compositionstart: emit('compositionStart', { args: ['$event'] }),
+      compositionend: emit('compositionEnd', { args: ['$event'] }),
+    },
+  })
+
+/**
  * Input (`design/components/input.md`): single-line text entry. The states
  * are on the frame, and the focusable element is the native `<input>` inside
  * it, which the member hands to the caller's `controlRef`.
@@ -57,6 +101,9 @@ export default describeMember({
   },
   state: {
     draft: "defaultValue ?? ''",
+    // A password, a one-time code or a card number, decided at the first draw, so a password
+    // PasswordInput reveals as text stays out of the markup.
+    secret: 'secretField(type, autoComplete)',
   },
   // A form's reset puts the first value back through the field, as typing does, so the draft
   // follows and `change` is emitted.
@@ -70,8 +117,12 @@ export default describeMember({
     showClear: "clearable && current !== '' && !isDisabled && !readOnly",
   },
   controlRefs: { control: 'controlRef' },
-  // On mount only, as React's `autoFocus`.
-  effects: [{ run: 'autoFocus && control?.focus()' }],
+  effects: [
+    // On mount only, as React's `autoFocus`.
+    { run: 'autoFocus && control?.focus()' },
+    // A secret field's value, through the property, on mount and on each change.
+    { watch: 'current', run: 'secret && writeSecret(control, current)' },
+  ],
   // The spec's `agent` fence. An agent writes through the field as typing does (`agentFill`),
   // so the input handler runs and `change` is emitted. A read-only field refuses both actions,
   // and a password field refuses `fill`: a person types a password.
@@ -115,42 +166,8 @@ export default describeMember({
         ]),
       ]),
       affix('prefix'),
-      el('input', {
-        part: 'input',
-        ref: 'control',
-        class: ['input'],
-        attrs: {
-          type: 'type',
-          value: 'current',
-          placeholder: 'placeholder',
-          disabled: 'isDisabled',
-          readonly: 'readOnly',
-          min: 'min',
-          max: 'max',
-          step: 'step',
-          name: 'name',
-          id: 'id',
-          autocomplete: 'autoComplete',
-          // An exact field's text is typed as it is: nothing corrects, capitalises or checks it.
-          autocorrect: when('exact', lit('off')),
-          autocapitalize: when('exact', lit('off')),
-          spellcheck: when('exact', lit('false')),
-          maxlength: 'maxLength',
-          'aria-label': 'ariaLabel',
-          'aria-labelledby': 'ariaLabelledby',
-          'aria-describedby': 'ariaDescribedby',
-          'aria-required': 'ariaRequired',
-          'aria-invalid': when('invalid', 'true'),
-        },
-        on: {
-          input: run("(draft = control?.value ?? '', emit('change', draft, $event))"),
-          blur: emit('blur', { args: ['$event'] }),
-          focus: emit('focus', { args: ['$event'] }),
-          select: emit('select', { args: ['$event'] }),
-          compositionstart: emit('compositionStart', { args: ['$event'] }),
-          compositionend: emit('compositionEnd', { args: ['$event'] }),
-        },
-      }),
+      // A field that holds a secret is decided at its first draw, as React's Input decides it.
+      cond('secret', [field()], [field('current')]),
       affix('suffix'),
       cond('showClear', [
         el(
@@ -250,6 +267,10 @@ export default describeMember({
       name: 'readOnly',
       props: { readOnly: true, defaultValue: 'read only', 'aria-label': 'Read only' },
       expect: { 'data-readonly': '' },
+    },
+    {
+      name: 'password — a drawn password, never in the markup',
+      props: { type: 'password', defaultValue: 'hunter2', 'aria-label': 'Password' },
     },
   ],
 })

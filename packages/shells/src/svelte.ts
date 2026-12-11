@@ -59,7 +59,7 @@ import {
   locations,
   partShell,
   presenceEntries,
-  presenceExpressions,
+  scriptExpressions,
   registryMember,
   relativeFile,
   renderedChildren,
@@ -633,26 +633,7 @@ export function renderSvelteMember(
 
   /* what the template and the script read --------------------------------- */
   const templateSources = templateExpressions(template)
-  const scriptSources: Expr[] = [
-    ...Object.values(shell.derived ?? {}),
-    ...Object.values(shell.state ?? {}),
-    ...Object.values(shell.machine?.context ?? {}),
-    ...Object.values(shell.machine?.events ?? {}).map((event) =>
-      'emit' in event ? `emit('${event.emit}', ${event.payload})` : event.run,
-    ),
-    ...Object.values(shell.presence ?? {}).flatMap(presenceExpressions),
-    ...Object.values(shell.listPresence ?? {}).flatMap((list) => [list.of, list.key]),
-    ...Object.values(shell.statics ?? {}),
-    ...(shell.effects ?? []).flatMap((effect) => [
-      effect.run,
-      ...(effect.watch === undefined ? [] : [effect.watch]),
-      ...(effect.resize ?? []),
-      ...(effect.mutation ?? []),
-      ...(effect.delay === undefined ? [] : [effect.delay]),
-      ...(effect.release === undefined ? [] : [effect.release]),
-    ]),
-    ...Object.values(shell.provide ?? {}),
-  ]
+  const scriptSources: Expr[] = scriptExpressions(shell)
   const allSources = [...scriptSources, ...templateSources]
   // `slotted(slots.x)` and `slotText(slots.x)` read a scope, not the `slots` object.
   const withoutSlotReads = (expr: Expr) =>
@@ -939,18 +920,18 @@ export function renderSvelteMember(
   lines.push('')
   if (home === 'foundation') {
     // Inside the foundation, its own index would import this file back: the
-    // gateway and the conventions are sibling modules, and the types are the engine's.
+    // gateway and the conventions are sibling modules, and the helpers and the types are the
+    // engine's.
+    const engine: string[] = []
     for (const name of [...foundationValues].sort()) {
       if (name === 'Glyph') lines.push(`import Glyph from './Glyph.svelte'`)
       else if (name === 'joinSlot')
         lines.push(`import { joinSlot } from '../conventions/slotted.svelte'`)
+      else if (ENGINE_HELPERS.includes(name)) engine.push(name)
       else throw new Error(`shells: the foundation's ${shell.member} cannot import ${name}`)
     }
-    if (foundationTypes.size > 0) {
-      lines.push(
-        `import type { ${[...foundationTypes].sort().join(', ')} } from '@polymorph/engine'`,
-      )
-    }
+    engine.push(...[...foundationTypes].sort().map((name) => `type ${name}`))
+    if (engine.length > 0) lines.push(`import { ${engine.join(', ')} } from '@polymorph/engine'`)
   } else if (foundationValues.size > 0 || foundationTypes.size > 0) {
     const imported = [
       ...[...foundationValues].sort(),

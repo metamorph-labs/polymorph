@@ -5,8 +5,10 @@ import { pathToFileURL } from 'node:url'
 import {
   admitTheme,
   prepaintScript,
+  prepaintScriptHash,
   type AdmittedFont,
   type ModePreference,
+  type PrepaintOptions,
 } from '@polymorph/theme'
 import type { Plugin } from 'vite'
 
@@ -169,6 +171,8 @@ interface Compiled {
   }
   defaultSystem: string
   defaultPalette: string
+  /** What the pre-paint script is built from. */
+  prepaintOptions: PrepaintOptions
   prepaint: string
   eager: string
   others: Map<string, string>
@@ -257,17 +261,19 @@ function compile(root: string, options: PolymorphThemeOptions): Compiled {
     throw new Error(`polymorph: defaultSystem "${defaultSystem}" is not among \`systems\``)
   }
 
+  const prepaintOptions: PrepaintOptions = {
+    modes: catalogue.modes,
+    system: defaultSystem,
+    storage: options.storage,
+  }
   return {
     catalogue,
     defaultSystem,
     defaultPalette,
+    prepaintOptions,
     // Built here so that a `storage` that is not a slug, which `prepaintScript` refuses, fails
     // the build with the other options' faults.
-    prepaint: prepaintScript({
-      modes: catalogue.modes,
-      system: defaultSystem,
-      storage: options.storage,
-    }),
+    prepaint: prepaintScript(prepaintOptions),
     eager: eager.join('\n'),
     others,
     fonts: options.fonts === false ? [] : [...fonts].sort(),
@@ -342,6 +348,21 @@ function themeModule(compiled: Compiled, storage: string | undefined, icons: boo
     '}',
     '',
   ].join('\n')
+}
+
+/**
+ * The hash source of the pre-paint script `polymorphTheme` inlines for the same options
+ * (`'sha256-…'`), for a Content Security Policy's `script-src` on a host that sends one policy
+ * for every request and so cannot send a nonce (`docs/content-security-policy.md`). `root` is
+ * the Vite root the documents' paths are relative to. It compiles the documents as the plugin
+ * does, so a document that changes a system's `defaultMode` changes the hash.
+ *
+ * A host that sends a nonce sets Vite's `html.cspNonce` instead: Vite writes that nonce on every
+ * script and style tag of the page, the pre-paint script included, and into
+ * `<meta property="csp-nonce">`, where the runtime and Vite's own client read it.
+ */
+export function prepaintHash(options: PolymorphThemeOptions, root: string = process.cwd()): string {
+  return prepaintScriptHash(compile(root, options).prepaintOptions)
 }
 
 /** Compile system and palette documents into CSS at build time. */

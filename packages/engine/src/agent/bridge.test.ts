@@ -1313,6 +1313,26 @@ describe('secrets', () => {
   const holds = (value: unknown) =>
     JSON.stringify(value).includes(SECRET) || JSON.stringify(value).includes('hunter2')
 
+  it.each(['one-time-code', 'cc-number', 'billing cc-csc', 'new-password'])(
+    'keeps the value of a text field whose autocomplete is %s, as it keeps a password',
+    (autocomplete) => {
+      const code = '4929-1182-7755'
+      const field = document.createElement('input')
+      field.type = 'text'
+      field.setAttribute('autocomplete', autocomplete)
+      field.value = code
+      document.body.append(field)
+      register({
+        member: 'Field',
+        element: () => field,
+        state: () => ({ value: field.value, hint: `ends ${code}` }),
+        actions: {},
+      })
+      expect(JSON.stringify(bridgeOf().snapshot())).not.toContain(code)
+      field.remove()
+    },
+  )
+
   it('reports a secret state as { secret: true }, and any state that holds a secret the same way', () => {
     page()
     const members = bridgeOf().snapshot().members

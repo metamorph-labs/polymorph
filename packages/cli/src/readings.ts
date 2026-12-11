@@ -1,3 +1,4 @@
+import { NEAREST_NAME } from '@polymorph/registry/search'
 import type {
   Framework,
   RegistryComponent,
@@ -194,18 +195,32 @@ export function searchLines(hits: readonly SearchHit[], query: string | undefine
   }
   const name = Math.max(...hits.map((hit) => hit.name.length))
   const tier = Math.max(...hits.map((hit) => hit.tier.length))
-  return hits.map(
+  const lines = hits.map(
     (hit) =>
       `${hit.name.padEnd(name)}  ${hit.tier.padEnd(tier)}  ${hit.purpose}  (${hit.origin}; ` +
       `matched ${hit.matched})`,
   )
+  // A query that matched nothing is answered with the names nearest it, and the
+  // reading says which answer it is.
+  return hits.every((hit) => hit.matched === NEAREST_NAME)
+    ? [`No member matches "${query ?? ''}". The nearest names:`, '', ...lines]
+    : lines
 }
 
-export interface ComponentReading {
-  component: RegistryComponent
+/**
+ * A member as `get_component` answers it: one framework's reading, which
+ * leaves out the repository's paths (`spec` among them) and holds one
+ * framework's entry, or the registry's whole entry with `full`.
+ */
+export type MemberReading = Omit<RegistryComponent, 'spec'> & { spec?: string | null }
+
+/** One member's answer, or several members' (`names`), whose data types come once. */
+export type ComponentReading = {
   types?: RegistryDataType[]
   files?: { path: string; contents: string }[]
-}
+  /** The names asked for that are no member, each with the names nearest it. */
+  unknown?: string[]
+} & ({ component: MemberReading } | { components: MemberReading[] })
 
 /** A Markdown code span that holds any text: a backtick inside widens the fence. */
 const code = (text: string): string => {
@@ -232,14 +247,48 @@ function fieldDoc(doc: string): string {
  * trailing `?` marks an optional one), its parts, the fields of the data types
  * its props name, its lawful cells, its
  * states, its data attributes, where it renders, and what it depends on.
- * `framework` narrows the frameworks line to that one framework.
+ * Several members are printed one after another, and the data types their
+ * props name once, after them. `framework` narrows the frameworks line of a
+ * whole entry to that one framework.
  */
 export function componentLines(answer: ComponentReading, framework?: Framework): string[] {
-  const member = answer.component
+  const members = 'components' in answer ? answer.components : [answer.component]
+  const lines = members.flatMap((member, index) => [
+    ...(index === 0 ? [] : ['']),
+    ...memberLines(member, framework),
+  ])
+
+  // The fields of each data type a prop names, so that a prop typed
+  // `PromptTrigger[]` can be written from this one reading.
+  const types = answer.types ?? []
+  if (types.length > 0) lines.push('', '## Types')
+  for (const type of types) {
+    const params = type.params.length === 0 ? '' : `<${type.params.join(', ')}>`
+    lines.push('', `### ${type.name}${params}`, '')
+    if (type.union !== undefined) lines.push(`One of ${type.union.map(code).join(', ')}.`)
+    for (const field of type.fields) {
+      lines.push(
+        `- ${code(`${field.name}${field.optional ? '?' : ''}`)}: ${code(field.type)}` +
+          (field.doc === undefined ? '' : ` — ${fieldDoc(field.doc)}`),
+      )
+    }
+  }
+
+  for (const unknown of answer.unknown ?? []) lines.push('', unknown)
+
+  for (const file of answer.files ?? []) {
+    lines.push('', `## ${file.path}`, '', '```', file.contents.replace(/\n$/, ''), '```')
+  }
+  return lines
+}
+
+/** One member's sections: everything `componentLines` prints but the types and the files. */
+function memberLines(member: MemberReading, framework?: Framework): string[] {
+  const spec = member.spec === undefined || member.spec === null ? '' : `; spec ${member.spec}`
   const lines = [
     `# ${member.name}`,
     '',
-    `${member.purpose}. ${member.tier}, ${member.origin}${member.spec === null ? '' : `; spec ${member.spec}`}.`,
+    `${member.purpose}. ${member.tier}, ${member.origin}${spec}.`,
     '',
     '## Props',
     '',
@@ -256,22 +305,6 @@ export function componentLines(answer: ComponentReading, framework?: Framework):
     for (const part of member.parts) {
       const props = part.props.map((prop) => `${prop.name}${prop.optional ? '?' : ''}`)
       lines.push(`- ${code(`${member.name}.${part.name}`)}: ${props.join(', ') || 'no props'}`)
-    }
-  }
-
-  // The fields of each data type a prop names, so that a prop typed
-  // `PromptTrigger[]` can be written from this one reading.
-  const types = answer.types ?? []
-  if (types.length > 0) lines.push('', '## Types')
-  for (const type of types) {
-    const params = type.params.length === 0 ? '' : `<${type.params.join(', ')}>`
-    lines.push('', `### ${type.name}${params}`, '')
-    if (type.union !== undefined) lines.push(`One of ${type.union.map(code).join(', ')}.`)
-    for (const field of type.fields) {
-      lines.push(
-        `- ${code(`${field.name}${field.optional ? '?' : ''}`)}: ${code(field.type)}` +
-          (field.doc === undefined ? '' : ` — ${fieldDoc(field.doc)}`),
-      )
     }
   }
 
@@ -318,10 +351,6 @@ export function componentLines(answer: ComponentReading, framework?: Framework):
   lines.push(`- packages: ${member.dependencies.packages.join(', ') || 'none'}`)
 
   if (member.anatomy !== null) lines.push('', '## Anatomy', '', '```text', member.anatomy, '```')
-
-  for (const file of answer.files ?? []) {
-    lines.push('', `## ${file.path}`, '', '```', file.contents.replace(/\n$/, ''), '```')
-  }
   return lines
 }
 

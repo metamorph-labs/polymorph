@@ -18,6 +18,16 @@ is the hover row (copy, regenerate, rate). It shows on hover and on focus,
 always shows on touch, and is never the only way to do anything: a reader who
 cannot hover reaches the same Buttons in the tab order.
 
+**A reply is content a third party can steer.** A model's reply is shaped by
+what it read: a web page, a document, a tool's result. Text written there can
+make the reply hold a link or a picture its author chose, and a picture is
+fetched as soon as it is drawn, with no press. The turn's Markdown checks every
+address it draws and every source's link (`contentAddress`), and draws the
+pictures its `images` allows: a product whose replies read content it does not
+control sets `images="refused"` on the turn's Markdown, or names the hosts that
+serve its pictures (`markdown.md`). `avatar` is the application's, and is not
+checked.
+
 ChatMessage is *not* Card: a Card is a surface for any content, and a turn's
 surface depends on its speaker. It is *not* a Timeline event: an event is a line
 about something that happened, and a turn is the thing itself.

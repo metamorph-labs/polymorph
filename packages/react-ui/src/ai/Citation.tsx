@@ -1,4 +1,4 @@
-import { memberAttr } from '@polymorph/react'
+import { contentAddress, memberAttr, sourceDomain } from '@polymorph/react'
 
 import { HoverCard } from '../overlays/HoverCard'
 import styles from '@polymorph/recipes/ai/citation.module.css'
@@ -26,6 +26,14 @@ import type { CitationSource } from './sources'
  * `onNavigate`, the mark opens in this tab and a click the browser would follow
  * goes to the application's router (`link.md` §Routing).
  *
+ * A source comes from retrieval or a model's tool result, so its address is
+ * content a third party can steer. It passes the engine's rule for an address
+ * from content (`contentAddress`): a refused one draws the number alone, as a
+ * source with no address does, and never reaches `onNavigate`. The preview's
+ * domain is the application's when it agrees with where the link goes, else
+ * the link's own host (`sourceDomain`), so a source cannot show one domain and
+ * open another.
+ *
  * No `'use client'` directive, because this has no hook or handler of its
  * own. HoverCard has both, and so does the routed mark (`RoutedCitationMark`).
  * A server component can pass a source; `onNavigate` is a function, which only
@@ -46,9 +54,12 @@ export interface CitationProps {
 }
 
 export function Citation({ index, source, onNavigate: navigate }: CitationProps) {
-  // A source with no address draws the number alone, as text: nothing opens, and a preview
-  // needs a control to open from. The SourceList under the reply holds its title and passage.
-  if (source.href === undefined) {
+  const href = contentAddress(source.href)
+  const domain = sourceDomain(source.href, source.domain)
+  // A source with no address, or one content may not hold, draws the number alone, as text:
+  // nothing opens, and a preview needs a control to open from. The SourceList under the reply
+  // holds its title and passage.
+  if (href === null) {
     return (
       <span className={styles.mark} {...memberAttr('Citation')}>
         {index}
@@ -61,9 +72,7 @@ export function Citation({ index, source, onNavigate: navigate }: CitationProps)
       content={
         <span className={styles.preview}>
           <span className={styles.previewTitle}>{source.title}</span>
-          {source.domain === undefined ? null : (
-            <span className={styles.previewDomain}>{source.domain}</span>
-          )}
+          {domain === undefined ? null : <span className={styles.previewDomain}>{domain}</span>}
           {source.snippet === undefined ? null : (
             <span className={styles.previewSnippet}>{source.snippet}</span>
           )}
@@ -78,7 +87,7 @@ export function Citation({ index, source, onNavigate: navigate }: CitationProps)
       {navigate === undefined ? (
         <a
           className={styles.mark}
-          href={source.href}
+          href={href}
           target="_blank"
           rel="noreferrer"
           aria-label={`${index}. ${source.title}`}
@@ -89,7 +98,7 @@ export function Citation({ index, source, onNavigate: navigate }: CitationProps)
       ) : (
         <RoutedCitationMark
           className={styles.mark}
-          href={source.href}
+          href={href}
           label={`${index}. ${source.title}`}
           navigate={navigate}
         >

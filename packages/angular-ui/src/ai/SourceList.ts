@@ -7,7 +7,14 @@
  */
 import { Component, ViewEncapsulation, input } from '@angular/core'
 
-import { Icon, MEMBER_PROVIDERS, useMember, type Each } from '@polymorph/angular'
+import {
+  Icon,
+  MEMBER_PROVIDERS,
+  contentAddress,
+  sourceDomain,
+  useMember,
+  type Each,
+} from '@polymorph/angular'
 import styles from '@polymorph/recipes/ai/source-list.module.css'
 
 export interface CitationSource {
@@ -157,60 +164,60 @@ export class SourceList {
 
   protected e12(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    return source.href !== undefined
+    return contentAddress(source.href) !== null
   }
 
   protected e13(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    if (!(source.href !== undefined)) return undefined as never
+    if (!(contentAddress(source.href) !== null)) return undefined as never
     return styles.title
   }
 
   protected e14(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    if (!(source.href !== undefined)) return undefined as never
-    return source.href
+    if (!(contentAddress(source.href) !== null)) return undefined as never
+    return contentAddress(source.href)!
   }
 
   protected e15(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    if (!(source.href !== undefined)) return undefined as never
+    if (!(contentAddress(source.href) !== null)) return undefined as never
     return source.title
   }
 
   protected e16(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    if (!(source.href !== undefined)) return undefined as never
+    if (!(contentAddress(source.href) !== null)) return undefined as never
     return styles.glyph
   }
 
   protected e17(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    if (source.href !== undefined) return undefined as never
+    if (contentAddress(source.href) !== null) return undefined as never
     return styles.title
   }
 
   protected e18(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    if (source.href !== undefined) return undefined as never
+    if (contentAddress(source.href) !== null) return undefined as never
     return source.title
   }
 
   protected e19(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    return source.domain !== undefined
+    return sourceDomain(source.href, source.domain) !== undefined
   }
 
   protected e20(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    if (!(source.domain !== undefined)) return undefined as never
+    if (!(sourceDomain(source.href, source.domain) !== undefined)) return undefined as never
     return styles.domain
   }
 
   protected e21(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    if (!(source.domain !== undefined)) return undefined as never
-    return source.domain
+    if (!(sourceDomain(source.href, source.domain) !== undefined)) return undefined as never
+    return sourceDomain(source.href, source.domain)
   }
 
   protected e22(source: Each<ReturnType<SourceList['e6']>>) {

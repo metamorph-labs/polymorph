@@ -25,6 +25,7 @@
     "build": "pnpm --filter \"./apps/*\" --fail-if-no-match --workspace-concurrency=3 build",
     "build:packages": "node scripts/build-packages.mjs",
     "publish:packages": "node scripts/publish-packages.mjs",
+    "release:push": "node scripts/release-push.mjs",
     "size": "node scripts/size.mjs",
     "layout": "node scripts/layout.mjs",
     "site": "node scripts/site.mjs",

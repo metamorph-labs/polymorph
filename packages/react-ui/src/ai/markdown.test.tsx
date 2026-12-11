@@ -4,7 +4,15 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { assertGoverned } from '@polymorph/react'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Markdown, type MarkdownProps } from './Markdown'
-import { CITED, FENCE, STRUCTURE, TABLE } from './markdown.states'
+import {
+  CITED,
+  FENCE,
+  PICTURE_HOSTS,
+  PICTURED,
+  PICTURED_ELSEWHERE,
+  STRUCTURE,
+  TABLE,
+} from './markdown.states'
 import { SOURCES } from './source-list.states'
 
 /**
@@ -16,7 +24,8 @@ import { SOURCES } from './source-list.states'
  * fence is a CodeBlock, pipes are a Table), so nothing on the page has a
  * second type scale, including while the text is partly received. The model
  * cannot inject markup: no tag becomes an element, and no `javascript:` target
- * becomes a link.
+ * becomes a link. Pictures are the application's decision (`images`), and a
+ * drawn one sends no referrer.
  */
 
 beforeAll(installTestTheme)
@@ -90,6 +99,42 @@ describe('each kind renders as a vocabulary member', () => {
   })
 })
 
+describe('pictures', () => {
+  const ALT = 'Five attempts, each wait twice the one before'
+
+  it('draws every picture by default, with no referrer and a lazy load', () => {
+    render(<Markdown>{PICTURED}</Markdown>)
+    const picture = screen.getByRole('img', { name: ALT })
+    expect(picture.getAttribute('src')).toBe('https://pictures.example.org/retries.png')
+    expect(picture.getAttribute('referrerpolicy')).toBe('no-referrer')
+    expect(picture.getAttribute('loading')).toBe('lazy')
+  })
+
+  it('draws a refused picture as its alternative text, and no element that would load it', () => {
+    render(<Markdown images="refused">{PICTURED}</Markdown>)
+    expect(root().querySelector('img')).toBeNull()
+    expect(root().textContent).toContain(ALT)
+    expect(root().innerHTML).not.toContain('pictures.example.org')
+  })
+
+  it('draws a picture from a listed host, and not one from another host', () => {
+    const { rerender } = render(<Markdown images={PICTURE_HOSTS}>{PICTURED}</Markdown>)
+    expect(screen.getByRole('img', { name: ALT })).toBeTruthy()
+    rerender(<Markdown images={PICTURE_HOSTS}>{PICTURED_ELSEWHERE}</Markdown>)
+    expect(root().querySelector('img')).toBeNull()
+    expect(root().textContent).toContain(ALT)
+    expect(root().innerHTML).not.toContain('tracker.example.net')
+  })
+
+  it('draws a picture at an address content may not hold as its alternative text', () => {
+    render(
+      <Markdown>{'![the chart](//tracker.example.net/p.png) and ![a](javascript:x)'}</Markdown>,
+    )
+    expect(root().querySelector('img')).toBeNull()
+    expect(root().textContent).toBe('the chart and a')
+  })
+})
+
 describe('streaming', () => {
   it('puts the caret at the end of the last paragraph, once', () => {
     render(<Markdown streaming>{'First.\n\nSecond, still arriving'}</Markdown>)
@@ -103,6 +148,27 @@ describe('streaming', () => {
   it('draws the caret on its own line after a block that cannot hold it', () => {
     render(<Markdown streaming>{'```ts\nconst a = 1'}</Markdown>)
     expect(root().querySelectorAll('[aria-hidden="true"]')).toHaveLength(1)
+  })
+
+  it('keeps each block it has drawn while the reply grows', () => {
+    const reply = `${CITED}\n\n${STRUCTURE}\n\n${FENCE}`
+    const { rerender } = render(
+      <Markdown streaming sources={SOURCES}>
+        {reply.slice(0, CITED.length + 40)}
+      </Markdown>,
+    )
+    const first = root().firstElementChild
+    const cited = screen.getAllByRole('link')[0]
+    for (let end = CITED.length + 60; end < reply.length; end += 20) {
+      rerender(
+        <Markdown streaming sources={SOURCES}>
+          {reply.slice(0, end)}
+        </Markdown>,
+      )
+    }
+    rerender(<Markdown sources={SOURCES}>{reply}</Markdown>)
+    expect(root().firstElementChild).toBe(first)
+    expect(screen.getAllByRole('link')[0]).toBe(cited)
   })
 
   it('shows a one-line skeleton while nothing has arrived', () => {

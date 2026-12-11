@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
+import { PassThrough } from 'node:stream'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -8,6 +9,7 @@ import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { createServer, READ_TOOL_NAMES, TOOL_NAMES } from './server'
+import { serveStdio } from './stdio'
 
 /**
  * The protocol wiring, checked in this process.
@@ -265,5 +267,97 @@ describe('a server with no project', () => {
     expect(result.isError).toBe(true)
     expect(result.content[0]?.text).toContain('was not given a builder')
     await reader.close()
+  })
+})
+
+/**
+ * Every client reads the instructions and the whole tool list before its first
+ * call, in every session, so each word of them is paid for whether or not a
+ * tool is used. Each ceiling is the size the list had when it was set, with
+ * five per cent to spare, so a description can gain a sentence but the list
+ * cannot grow back into repeating itself.
+ */
+describe('what a client reads before its first call', () => {
+  /** The instructions and the `tools/list` answer, in characters, as a client receives them. */
+  async function size(project?: string): Promise<number> {
+    const reader = await connect(project)
+    const { tools } = await reader.listTools()
+    const characters = (reader.getInstructions() ?? '').length + JSON.stringify(tools).length
+    await reader.close()
+    return characters
+  }
+
+  const advice =
+    'Shorten a description, or say the fact once: the framework paragraph is in the ' +
+    'instructions, and an argument several tools take has one description in `server.ts`. ' +
+    'Raise the ceiling here only with the reason in the same commit.'
+
+  it.each([
+    ['a server with no project', undefined, 16_500],
+    ['a server with a project', PROJECT, 22_800],
+  ])('keeps %s under its ceiling', async (_, project, ceiling) => {
+    const characters = await size(project)
+    expect(
+      characters,
+      `${characters} characters (about ${Math.round(characters / 4)} tokens), over ${ceiling}. ${advice}`,
+    ).toBeLessThanOrEqual(ceiling)
+  })
+
+  it('states the framework paragraph once, in the instructions', async () => {
+    const reader = await connect(PROJECT)
+    const { tools } = await reader.listTools()
+    const sentence = 'in Vue `onFoo` is the event `@foo`'
+    expect(reader.getInstructions()).toContain(sentence)
+    for (const tool of tools) expect(JSON.stringify(tool), tool.name).not.toContain(sentence)
+    await reader.close()
+  })
+})
+
+describe('a server started over stdio for a project on another release', () => {
+  it('ends its instructions with the line that says so', async () => {
+    const project = mkdtempSync(resolve(tmpdir(), 'polymorph-release-'))
+    try {
+      const installed = resolve(project, 'node_modules/@polymorph/react-ui')
+      mkdirSync(installed, { recursive: true })
+      writeFileSync(
+        resolve(installed, 'package.json'),
+        JSON.stringify({ name: '@polymorph/react-ui', version: '0.0.1' }),
+      )
+      writeFileSync(
+        resolve(project, 'package.json'),
+        JSON.stringify({ dependencies: { '@polymorph/react-ui': '^0.0.1' } }),
+      )
+
+      const stdin = new PassThrough()
+      const stdout = new PassThrough()
+      const served = serveStdio({ registry, root: ROOT, project }, { stdin, stdout })
+      const first = new Promise<string>((done) => {
+        let text = ''
+        stdout.on('data', (chunk: Buffer) => {
+          text += chunk.toString()
+          if (text.includes('\n')) done(text.slice(0, text.indexOf('\n')))
+        })
+      })
+      stdin.write(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'initialize',
+          params: {
+            protocolVersion: '2025-06-18',
+            capabilities: {},
+            clientInfo: { name: 'probe', version: '0' },
+          },
+        }) + '\n',
+      )
+      const response = JSON.parse(await first) as { result: { instructions: string } }
+      expect(response.result.instructions).toContain(
+        `this project is on polymorph 0.0.1 (node_modules/@polymorph/react-ui), and these tools are ${registry.version}`,
+      )
+      stdin.end()
+      await served
+    } finally {
+      rmSync(project, { recursive: true, force: true })
+    }
   })
 })

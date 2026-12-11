@@ -26,8 +26,10 @@ nothing, and its text keeps its other marks. A document written by a later versi
 still reads, and a value that is not a document draws the empty document.
 
 **Safe by construction.** The document holds no markup, so nothing in it becomes an element the
-model does not name. A link whose target fails `richTextHref` (only `http`, `https`, `mailto`,
-`tel` and a relative path pass) loses its mark in the reader and is drawn as its text.
+model does not name. A link whose target fails `richTextHref`, the engine's rule for an address
+from content (`contentAddress`: `http`, `https`, `mailto`, `tel`, or a path inside the app,
+`/x`, `./x`, `../x`, `?x` or `#x`, with no control character anywhere), loses its mark in the
+reader and is drawn as its text.
 
 **Comments on its words.** The member draws a document's annotations, the anchors an app keeps
 comment threads against, as highlights, one of them active, and calls `onAnnotationSelect` when

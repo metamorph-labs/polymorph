@@ -394,8 +394,9 @@ describe('the generated files', () => {
 
   it('writes the pre-paint script as a module a server component can import', () => {
     const script = '(function(){var a=\'x\',b="y"})()'
-    const module_ = prepaintModule(script)
+    const module_ = prepaintModule(script, "'sha256-abc='")
     expect(module_).toContain(`export const PREPAINT_SCRIPT = ${JSON.stringify(script)}`)
+    expect(module_).toContain(`export const PREPAINT_HASH = "'sha256-abc='"`)
     expect(module_).not.toMatch(/^import /m)
   })
 

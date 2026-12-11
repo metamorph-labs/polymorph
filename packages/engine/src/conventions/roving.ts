@@ -6,6 +6,11 @@
  * group pattern and Radix's radio group do. The group is the radios' nearest
  * `role="radiogroup"`, and a radio's value is its `value` attribute.
  *
+ * Down is next and Up is previous. The arrows that point along the line follow
+ * the group's computed direction, so an inherited `dir` counts: Right is next
+ * in a left-to-right group, and Left is next in a right-to-left one, where the
+ * next radio is drawn to the left.
+ *
  * A machine whose radios are visually hidden native inputs gets this from the
  * browser. A member whose radio is the drawn control (its recipe rings the
  * circle) calls this from the circle's keydown.
@@ -18,12 +23,17 @@ const STEPS: Readonly<Record<string, number>> = {
 }
 
 export function roveRadio(event: KeyboardEvent, select: (value: string) => void): void {
-  const step = STEPS[event.key]
-  if (step === undefined || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+  const along = STEPS[event.key]
+  if (along === undefined || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+    return
   const current = event.currentTarget
   if (!(current instanceof HTMLElement)) return
   const group = current.closest('[role="radiogroup"]')
   if (group === null) return
+  // The direction is a computed style, read only for an arrow that points along the line.
+  const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
+  const view = group.ownerDocument.defaultView
+  const step = horizontal && view?.getComputedStyle(group).direction === 'rtl' ? -along : along
   const radios = Array.from(group.querySelectorAll<HTMLElement>('[role="radio"]')).filter(
     (radio) => !radio.hasAttribute('disabled') && radio.getAttribute('aria-disabled') !== 'true',
   )

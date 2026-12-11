@@ -14,6 +14,8 @@ import { runtimeCard } from '../../screen/src/card'
 import { toolCaller } from './oneshot'
 import { createServer, encoded, TOOL_NAMES, TOOLS, WRITE_TOOL_NAMES } from './server'
 import type {
+  ComponentAnswer,
+  ComponentsAnswer,
   EmitScreenAnswer,
   FixAnswer,
   FixFileAnswer,
@@ -137,6 +139,16 @@ beforeAll(() => {
   registry = loadRegistry(ROOT)
 }, 120_000)
 
+/** What the CLI's reading of a member reads of it (`componentLines`). */
+interface MemberFields {
+  name: string
+  purpose: string
+  props: { name: string; type: string }[]
+  frameworks: Partial<Record<string, { status: string; reason?: string }>>
+  dependencies: { components: string[]; packages: string[] }
+  anatomy: string | null
+}
+
 /* -------------------------------------------------------------------------- */
 /* The two lists                                                              */
 /* -------------------------------------------------------------------------- */
@@ -184,6 +196,18 @@ describe('every tool is a verb, and every verb names a tool that exists', () => 
       unread: { word: string; why: string }[]
     }>()
     expectTypeOf<SaveThemeAnswer>().toMatchTypeOf<{ saved: boolean; written: string[] }>()
+    expectTypeOf<ValidateAnswer>().toMatchTypeOf<{
+      violations?: { climb: { rung: number; name: string }[] }[]
+    }>()
+    expectTypeOf<ComponentAnswer>().toMatchTypeOf<{
+      component: MemberFields
+      types: { name: string }[]
+    }>()
+    expectTypeOf<ComponentsAnswer>().toMatchTypeOf<{
+      components: MemberFields[]
+      types: { name: string }[]
+      unknown?: string[]
+    }>()
   })
 })
 
@@ -273,6 +297,12 @@ describe('`--json` prints exactly the tool’s answer', () => {
       { query: 'date picker', limit: 2 },
     ],
     [['component', 'Button', '--source'], 'get_component', { name: 'Button', source: true }],
+    [
+      ['component', 'Button', 'Dialog', '--framework', 'vue'],
+      'get_component',
+      { names: ['Button', 'Dialog'], framework: 'vue' },
+    ],
+    [['component', 'Button', '--full'], 'get_component', { name: 'Button', full: true }],
     [['axes', '--values'], 'get_theme_axes', { tokenValues: true }],
     [['plan', 'button', 'theme:pastel'], 'get_install_plan', { items: ['button', 'theme:pastel'] }],
     [['validate', 'src/App.tsx'], 'validate', { code: RAW_BUTTON, filename: 'src/App.tsx' }],
@@ -298,10 +328,68 @@ describe('`--json` prints exactly the tool’s answer', () => {
     expect((await polymorph(root, ['component', 'Separator'])).out).not.toContain('## Types')
   })
 
+  it('prints several members, and the data types they name once', async () => {
+    const { code, out } = await polymorph(root, ['component', 'PromptInput', 'Button'])
+    expect(code).toBe(0)
+    expect(out).toContain('# PromptInput\n')
+    expect(out).toContain('\n# Button\n')
+    expect(out.match(/\n### PromptTrigger\n/g)).toHaveLength(1)
+    // The project depends on the React vocabulary, so the reading is React's.
+    expect(out).toContain('\n- react: ')
+    expect(out).not.toContain('\n- vue: ')
+  })
+
+  it('says a search matched nothing, and prints the nearest names', async () => {
+    const { code, out } = await polymorph(root, ['search', 'Datpicker'])
+    expect(code).toBe(0)
+    expect(out).toMatch(/^No member matches "Datpicker"\. The nearest names:\n\nDatePicker /)
+    expect(out).toContain('matched nearest name')
+  })
+
   it('for a refusal, as `{ "error" }`, with exit code 1', async () => {
     const { code, out } = await polymorph(root, ['component', 'Modal', '--json'])
     expect(code).toBe(1)
     expect(JSON.parse(out)).toEqual({ error: expect.stringContaining('did you mean') as string })
+  })
+})
+
+/**
+ * What an agent reads over the protocol, beside what a person reads from the
+ * CLI. Both are the same answer: the server's is JSON, and the CLI's is its
+ * plain reading. JSON adds its field names and quotes, and `validate`'s adds
+ * each fix's replacement text and the ladder's summaries, which the reading
+ * leaves out. More than that is an answer carrying what its reader does not
+ * use: another framework's files, a path of this repository, a rung described
+ * once per report.
+ */
+describe('an answer over the protocol costs about what its reading costs', () => {
+  const root = project({ 'src/App.tsx': RAW_BUTTON })
+
+  /** The text the server answers with, beside the text the verb prints. */
+  async function both(argv: string[], name: string, args: Record<string, unknown>) {
+    const text = encoded(await callerFor(root)(name, args)).content[0]
+    const { out } = await polymorph(root, argv)
+    return { mcp: text?.type === 'text' ? text.text.length : 0, cli: out.length }
+  }
+
+  it.each(['Button', 'DataTable', 'ListPage'])(
+    'answers `get_component` for %s in at most twice its reading',
+    async (member) => {
+      const { mcp, cli } = await both(['component', member], 'get_component', { name: member })
+      expect(cli).toBeGreaterThan(1000)
+      expect(mcp, `${member}: ${mcp} characters over the protocol, ${cli} printed`).toBeLessThan(
+        2 * cli,
+      )
+    },
+  )
+
+  it('answers `validate` in at most three and a half times its reading', async () => {
+    const { mcp, cli } = await both(['validate', 'src/App.tsx'], 'validate', {
+      code: RAW_BUTTON,
+      filename: 'src/App.tsx',
+    })
+    expect(cli).toBeGreaterThan(200)
+    expect(mcp, `${mcp} characters over the protocol, ${cli} printed`).toBeLessThan(3.5 * cli)
   })
 })
 

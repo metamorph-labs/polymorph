@@ -35,6 +35,43 @@ describe('a source with no address', () => {
   })
 })
 
+describe('a source content wrote', () => {
+  it('draws a source whose address the rule refuses as its title, with no link', () => {
+    render(
+      <SourceList
+        label="Sources"
+        sources={[
+          { title: 'A script', href: 'javascript:alert(1)' },
+          { title: 'Another host', href: '//tracker.example.net/a' },
+          { title: 'The guide', href: ' https://docs.example.org/guide ' },
+        ]}
+      />,
+    )
+    const links = screen.getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://docs.example.org/guide',
+    ])
+    expect(screen.getByText('A script').closest('a')).toBeNull()
+    expect(screen.getByText('Another host').closest('a')).toBeNull()
+  })
+
+  it('shows the host its link opens when the source names another domain', () => {
+    render(
+      <SourceList
+        label="Sources"
+        sources={[
+          { title: 'Agrees', href: 'https://www.docs.example.org/a', domain: 'example.org' },
+          { title: 'Disagrees', href: 'https://elsewhere.example.net/b', domain: 'example.org' },
+        ]}
+      />,
+    )
+    const domains = [...document.querySelectorAll('li')].map((row) => row.textContent ?? '')
+    expect(domains[0]).toContain('example.org')
+    expect(domains[1]).toContain('elsewhere.example.net')
+    expect(domains[1]).not.toMatch(/(?<!elsewhere\.)example\.org/)
+  })
+})
+
 describe('the list', () => {
   it('is one named ordered list, in the given order', () => {
     render(<SourceList sources={SOURCES} label="Sources" />)

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { dataAttrs, dataFlag, Icon, memberAttr, nameTip } from '@polymorph/react'
+import { copyText, dataAttrs, dataFlag, Icon, memberAttr, nameTip } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/copy-button.module.css'
 
 /**
@@ -28,8 +28,6 @@ import styles from '@polymorph/recipes/controls/copy-button.module.css'
  * It is a timer, not a motion, so it does not scale with temperament.
  */
 const COPY_FEEDBACK_MS = 2000
-
-declare const process: { env: { NODE_ENV?: string } }
 
 export interface CopyButtonProps {
   /** Written to the clipboard exactly as given, including whitespace. */
@@ -81,22 +79,17 @@ export function CopyButton({
   )
 
   function handleCopy() {
-    void navigator.clipboard.writeText(value).then(
-      () => {
-        // A click during the confirmation copies again and restarts the timer.
-        setCopied(true)
-        window.clearTimeout(revert.current)
-        revert.current = window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS)
-      },
-      (refusal: unknown) => {
-        // A refused write (permissions, insecure context) changes no glyph and announces nothing,
-        // because a false confirmation is worse than none. The rejection is logged for developers
-        // instead.
-        if (process.env.NODE_ENV !== 'production') {
-          console.warn(`polymorph: CopyButton could not write to the clipboard: ${String(refusal)}`)
-        }
-      },
-    )
+    // The engine's one clipboard write. A page with no clipboard (not a secure context) and a
+    // refused write (permissions) both resolve `false`: the glyph does not change and nothing is
+    // announced, because a false confirmation is worse than none, and a development warning names
+    // the reason. Nothing throws and no rejection is left unhandled.
+    void copyText(value, 'CopyButton').then((written) => {
+      if (!written) return
+      // A click during the confirmation copies again and restarts the timer.
+      setCopied(true)
+      window.clearTimeout(revert.current)
+      revert.current = window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS)
+    })
   }
 
   return (

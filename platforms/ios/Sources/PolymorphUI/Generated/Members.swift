@@ -3137,12 +3137,14 @@ extension PMMarkdown {
     _ children: String,
     streaming: Bool? = nil,
     size: PMMarkdownSize? = nil,
-    sources: [PMCitationSource]? = nil
+    sources: [PMCitationSource]? = nil,
+    images: PMMarkdownImages? = nil
   ) {
     self.init(props: PMMarkdownProps(
       streaming: streaming,
       size: size,
       sources: sources,
+      images: images,
       children: children
     ))
   }

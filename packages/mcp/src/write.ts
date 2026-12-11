@@ -1,13 +1,12 @@
 import {
   existsSync,
-  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, resolve, sep } from 'node:path'
+import { dirname, resolve } from 'node:path'
 
 import {
   addElements,
@@ -15,11 +14,10 @@ import {
   checkoutHolding,
   escapes,
   EscapingDirError,
-  installFramework,
   MANIFEST_FILE,
   PatchError,
+  placed,
   planInstall,
-  readManifest,
   type ApplyResult,
 } from '@polymorph/cli'
 import {
@@ -32,12 +30,7 @@ import {
   type Surface,
 } from '@polymorph/rules/verify'
 import { auditExceptions, type ExceptionLike, type Registry } from '@polymorph/registry'
-import {
-  codeFrameworkOf,
-  FRAMEWORK_VOCABULARY,
-  frameworkOfPath,
-  type Framework,
-} from '@polymorph/registry'
+import { FRAMEWORK_VOCABULARY, frameworkOfPath, type Framework } from '@polymorph/registry'
 import {
   angularScreenSelector,
   EMITTED_MARKER,
@@ -52,8 +45,12 @@ import {
 } from '@polymorph/spec'
 import { admitTheme, type AdmittedFont } from '@polymorph/theme'
 
-import { withClimb, type Violation } from './violations'
+import { codeFrameworkIn, declares, installFrameworkOf, vocabularyFor } from './project'
 import { submittedDocument, type SubmittedSpec } from './submitted'
+import { ladderOf, withClimb, withMembers, type Rung, type Violation } from './violations'
+
+/** Read from the project, and re-exported for the tools that import them from here. */
+export { codeFrameworkIn, installFrameworkOf, vocabularyFor }
 
 /**
  * The four tools that write, as functions.
@@ -261,46 +258,14 @@ function holdsVocabulary(context: WriteContext, project: string): boolean {
   return checkoutHolding(project, context.root, context.registry) !== null
 }
 
-/** `existsSync` follows a link and so cannot see a broken one; this can. */
-function present(path: string): boolean {
-  try {
-    lstatSync(path)
-    return true
-  } catch {
-    return false
-  }
-}
-
-/**
- * Where a project-relative path actually resolves, or a refusal when that is
- * outside the project.
- *
- * Two checks, because "inside" has two meanings. `escapes` is the installer's
- * own containment check and reads the path as written: no `..`, nothing
- * absolute. That is not enough for a path that has not been resolved yet,
+/*
+ * Where a project path actually resolves is `placed`, from `@polymorph/cli`:
+ * the path as written must not leave the project (`escapes`), and the deepest
+ * existing part of it, resolved for real, must be under the project too,
  * because a directory along the way can be a link (a workspace's
- * `node_modules` is made of them). So the deepest existing part of the path is
- * resolved for real, and it must also be under the project.
+ * `node_modules` is made of them). The CLI writes and deletes through the
+ * same check, so the two fronts hold a write to one rule.
  */
-function placed(project: string, path: string, what: string): string {
-  if (escapes(path)) throw new EscapingDirError(path, what)
-  const full = resolve(project, path)
-
-  let anchor = full
-  while (!present(anchor)) anchor = dirname(anchor)
-
-  const base = realpathSync(project)
-  let real: string
-  try {
-    real = realpathSync(anchor)
-  } catch {
-    // A link that points at nothing: writing through it would create its target.
-    throw new EscapingDirError(path, what)
-  }
-  if (real !== base && !real.startsWith(`${base}${sep}`)) throw new EscapingDirError(path, what)
-
-  return full
-}
 
 /**
  * The one function that every byte this package writes itself goes through.
@@ -512,7 +477,13 @@ export async function emitScreen(
   }
 
   const spec = document as ScreenSpec
-  const { code, violations, warnings, fatal } = await emitCheckedScreen(spec, {
+  const {
+    code,
+    violations,
+    warnings,
+    fatal,
+    faults: inSpec,
+  } = await emitCheckedScreen(spec, {
     filepath: full,
     framework,
     registry: context.registry,
@@ -522,7 +493,8 @@ export async function emitScreen(
   if (fatal !== null || violations.length > 0) {
     return {
       ok: false,
-      faults: [],
+      // Each violation again, at the element of the spec it is about.
+      faults: inSpec,
       violations,
       fatal:
         fatal ??
@@ -626,142 +598,9 @@ function angularNext(name: string, inputs: string[]): string {
         'callback as a function that keeps `this` (`[onSave]="save"` with `save` an arrow function).'
 }
 
-/**
- * Whether the package a project path belongs to declares a dependency, or
- * `null` when that cannot be determined.
- *
- * Uses the nearest `package.json` at or above the path, because a project can
- * be a workspace, and the relevant manifest is that of the package the file is
- * in. A manifest that cannot be read is not a "no". Each caller decides what
- * an unknown answer means for it.
- */
-function declares(project: string, path: string, name: string): boolean | null {
-  let directory = dirname(resolve(project, path))
-  while (!existsSync(resolve(directory, 'package.json'))) {
-    const above = dirname(directory)
-    if (above === directory) return null
-    directory = above
-  }
-
-  try {
-    const manifest = JSON.parse(readFileSync(resolve(directory, 'package.json'), 'utf8')) as Record<
-      string,
-      Record<string, string> | undefined
-    >
-    return ['dependencies', 'devDependencies', 'peerDependencies'].some(
-      (field) => manifest[field]?.[name] !== undefined,
-    )
-  } catch {
-    return null
-  }
-}
-
-/**
- * The module a rewritten `<button>` may import `Button` from, or `null` when
- * this project has none.
- *
- * The one fix that writes an import of a member needs this answer, and a wrong
- * guess breaks the file the fix touched. A project that vendors its members
- * imports them by path and has no such package to name. The module is the
- * framework's vocabulary (`@polymorph/react-ui`, `@polymorph/solid-ui`, …).
- *
- * For a file, the question is asked of the package the file is in, and only a
- * clear yes counts. For a fragment that is not a file yet, there is no package
- * to ask. The answer is then the vocabulary's own package, which the emitter
- * also writes, unless the project is recorded as vendoring instead: it has an
- * install manifest and no dependency on the package.
- */
-export function vocabularyFor(
-  context: WriteContext,
-  framework: Framework,
-  path?: string,
-): string | null {
-  // An element is not imported by name, so a rewritten `<button>` has nothing to import.
-  if (framework === 'elements') return null
-  const vocabulary = FRAMEWORK_VOCABULARY[framework]
-  const project = context.project
-  if (project === undefined || !existsSync(resolve(project, 'package.json'))) return vocabulary
-
-  if (path !== undefined) return declares(project, path, vocabulary) === true ? vocabulary : null
-
-  if (declares(project, 'package.json', vocabulary) === true) return vocabulary
-  // A `polymorph.json` that holds only a moved list records no install, and no vendoring.
-  return recordsInstall(project) ? null : vocabulary
-}
-
-/** Whether the project's install manifest records an install: one that cannot be read counts. */
-function recordsInstall(project: string): boolean {
-  if (!existsSync(resolve(project, MANIFEST_FILE))) return false
-  try {
-    return readManifest(project) !== null
-  } catch {
-    return true
-  }
-}
-
-/**
- * The framework a tool reads code or a spec in, when the caller names none:
- * the registry's `codeFrameworkOf`, asked with this project's facts.
- *
- * Every tool that reads code or a screen spec asks it, so a fragment
- * `validate` passes is the fragment `fix` leaves alone, and a spec `validate`
- * accepts is the spec `emit_screen` writes: `validate` and `fix` for a
- * fragment or a spec, which have no path, `fix_file` for a file, and
- * `emit_screen` for a TSX path. `polymorph check` asks the same function, so
- * a file it passes is a file `fix_file` leaves alone.
- *
- * A package uses a vocabulary when it depends on it, or when the project's
- * install manifest records that framework's members as vendored, or the
- * project as a page's (`elements`). In a Solid package a rewritten `<button>`
- * imports from `@polymorph/solid-ui` and `class` reads as Solid's. `path` is
- * the file in the project. Without one, the project's own `package.json`
- * answers. A page with no build has no `package.json`, and its manifest
- * answers. Without a project, the answer is React's.
- */
-export function codeFrameworkIn(
-  context: WriteContext,
-  asked: Framework | undefined,
-  path?: string,
-): Framework {
-  const project = context.project
-  const recorded = project === undefined ? undefined : recordedFramework(project)
-  return codeFrameworkOf(
-    asked,
-    path,
-    project === undefined ||
-      (!existsSync(resolve(project, 'package.json')) && recorded === undefined)
-      ? null
-      : (framework) =>
-          recorded === framework ||
-          declares(project, path ?? 'package.json', FRAMEWORK_VOCABULARY[framework]) === true,
-  )
-}
-
-/**
- * The framework the project's install manifest records, or `undefined` when it
- * records none or cannot be read.
- */
-function recordedFramework(project: string): Framework | undefined {
-  try {
-    return readManifest(project)?.framework
-  } catch {
-    return undefined
-  }
-}
-
 /* -------------------------------------------------------------------------- */
 /* install                                                                    */
 /* -------------------------------------------------------------------------- */
-
-/**
- * The framework an install in the project plans in, by `polymorph add`'s rule
- * (`installFramework`): the project's manifest decides once there is one, and
- * a framework asked for that differs from it is refused.
- */
-export function installFrameworkOf(context: { project?: string }, asked?: Framework): Framework {
-  const manifest = context.project === undefined ? null : readManifest(context.project)
-  return installFramework(manifest === null ? null : manifest.framework, asked)
-}
 
 export interface InstallArgs {
   items: string[]
@@ -1181,6 +1020,8 @@ export interface FixFileAnswer {
   violations: Violation[]
   /** Reports of rules the groups report as warnings, which do not make `ok` false. */
   warnings: Violation[]
+  /** Every rung the reports' `climb` names, described once. */
+  ladder: Rung[]
   /** Set when the file could not be parsed, in which case it was not touched. */
   fatal: string | null
   notes: string[]
@@ -1258,7 +1099,14 @@ export async function fixFile(context: WriteContext, args: FixFileArgs): Promise
   const result = await applyFixes(source, { surface, filename, framework, vocabulary })
   if (result.output !== source) land(project, args.path, result.output)
 
-  const reports = withClimb(context.registry, result.diagnostics)
+  // What the file gets wrong against the registry is reported as `fix` reports it.
+  const diagnostics = withMembers(context.registry, result, result.output, {
+    surface,
+    filename,
+    framework,
+    vocabulary,
+  })
+  const reports = withClimb(context.registry, diagnostics)
   const violations = errorsOf(reports)
   return {
     ok: result.fatal === null && violations.length === 0,
@@ -1267,6 +1115,7 @@ export async function fixFile(context: WriteContext, args: FixFileArgs): Promise
     fixed: result.fixed,
     violations,
     warnings: warningsOf(reports),
+    ladder: ladderOf(context.registry, reports),
     fatal: result.fatal,
     notes:
       vocabulary === null

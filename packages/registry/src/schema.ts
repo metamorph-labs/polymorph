@@ -368,6 +368,13 @@ const ICONS = obj({
         'Every other role leads its text.',
     }),
   ),
+  mirrored: arr(
+    str({
+      description:
+        'A role a right-to-left layout draws mirrored, because it points along the line of ' +
+        'reading. Every other role is drawn as it is in both directions.',
+    }),
+  ),
 })
 
 const LADDER_RUNG = obj({

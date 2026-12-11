@@ -128,6 +128,12 @@ defaultValue="read only"
 aria-label="Read only"
 [pmOverrides]="overrides()"
 ></pm-input>}
+@case (16) {<pm-input
+type="password"
+defaultValue="hunter2"
+aria-label="Password"
+[pmOverrides]="overrides()"
+></pm-input>}
 }`,
 })
 export class InputStates {
@@ -210,5 +216,6 @@ export const states: ComponentStates = {
     { name: 'invalid', expect: { 'data-invalid': '' } },
     { name: 'disabled', expect: { 'data-disabled': '' } },
     { name: 'readOnly', expect: { 'data-readonly': '' } },
+    { name: 'password — a drawn password, never in the markup' },
   ],
 }

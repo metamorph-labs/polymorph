@@ -385,6 +385,9 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   ChatThread: {
     viewport: ':scope [data-member="chat-thread"] [data-chat-thread-part="viewport"]',
   },
+  Markdown: {
+    image: ':scope [data-member="markdown"] img',
+  },
   LogView: {
     viewport: ':scope [data-member="log-view"] [data-log-view-part="viewport"]',
   },

@@ -1,5 +1,13 @@
-import type { Alternative, Diagnostic, DiagnosticFix } from '@polymorph/rules/verify'
+import type { Framework } from '@polymorph/registry/frameworks'
+import {
+  isStylesheet,
+  type Alternative,
+  type Diagnostic,
+  type DiagnosticFix,
+  type Surface,
+} from '@polymorph/rules/verify'
 import type { Registry } from '@polymorph/registry'
+import { checkCode, CODE_LAWS } from '@polymorph/spec'
 
 /**
  * A diagnostic, with the ladder rungs that answer it.
@@ -22,14 +30,29 @@ import type { Registry } from '@polymorph/registry'
  *    disagree.
  *  - `message`: the same answers in a sentence, under 200 characters.
  *  - `climb`: every rung that answers the rule, for when none of the named
- *    alternatives fits.
+ *    alternatives fits, by number and name.
+ *
+ * **Each rung is described once per answer.** A rung's summary and the code
+ * that declares it are the same for every violation that names the rung, and
+ * an answer with twenty violations would repeat them twenty times. So a
+ * violation's `climb` names each rung by its number and name, and the answer's
+ * `ladder` (`ladderOf`) describes every rung its reports name, once. An agent
+ * or a front that reads only `climb[].rung` and `climb[].name`, as the CLI's
+ * reading does, reads this answer as it read the one before `ladder`.
  */
 
+/** A rung of the exception ladder, described: what it is and the code that declares it. */
 export interface Rung {
   rung: number
   name: string
   summary: string
   declaredAs: string | null
+}
+
+/** A rung as a violation names it. The answer's `ladder` describes it. */
+export interface NamedRung {
+  rung: number
+  name: string
 }
 
 export type { Alternative, DiagnosticFix }
@@ -42,10 +65,11 @@ export interface Violation extends Diagnostic {
   /** What the rule is for, from the registry's law catalogue. */
   law: string
   /**
-   * The lawful ways to do this anyway, highest rung first. Empty means no
-   * exception exists, not that none was found.
+   * The lawful ways to do this anyway, lowest rung first, each described in
+   * the answer's `ladder`. Empty means no exception exists, not that none was
+   * found.
    */
-  climb: Rung[]
+  climb: NamedRung[]
 }
 
 /**
@@ -58,7 +82,12 @@ export interface Violation extends Diagnostic {
  */
 export function withClimb(registry: Registry, diagnostics: Diagnostic[]): Violation[] {
   const rungs = new Map(registry.exceptions.ladder.map((rung) => [rung.rung, rung]))
-  const laws = new Map(registry.laws.map((law) => [law.name, law]))
+  // The registry lists the red rules. The checks of code against the registry
+  // (`registry/member`, …) are `@polymorph/spec`'s, and it lists their laws.
+  const laws = new Map<string, { summary: string; climb: readonly number[] }>([
+    ...registry.laws.map((law) => [law.name, law] as const),
+    ...CODE_LAWS.map((law) => [law.name, law] as const),
+  ])
 
   return diagnostics.map((diagnostic): Violation => {
     const law = laws.get(diagnostic.rule)
@@ -69,7 +98,41 @@ export function withClimb(registry: Registry, diagnostics: Diagnostic[]): Violat
       law: law?.summary ?? '',
       climb: (law?.climb ?? [])
         .map((rung) => rungs.get(rung))
-        .filter((rung): rung is Rung => rung !== undefined),
+        .filter((rung): rung is Rung => rung !== undefined)
+        .map(({ rung, name }) => ({ rung, name })),
     }
   })
+}
+
+/**
+ * Every rung the reports' `climb` names, described once, in the ladder's
+ * order: the `ladder` of an answer that holds those reports.
+ */
+export function ladderOf(registry: Registry, reports: readonly { climb: NamedRung[] }[]): Rung[] {
+  const named = new Set(reports.flatMap((report) => report.climb.map(({ rung }) => rung)))
+  return registry.exceptions.ladder
+    .filter((rung) => named.has(rung.rung))
+    .map(({ rung, name, summary, declaredAs }) => ({ rung, name, summary, declaredAs }))
+}
+
+/**
+ * The red rules' reports, with what the code gets wrong against the registry
+ * beside them (`checkCode` in `@polymorph/spec`): a member the vocabulary
+ * lacks, a prop a member does not take, a value its prop does not hold, a
+ * required prop left out. Each is a report of its own rule (`registry/…`), in
+ * line order with the rest, and none has a fix: the nearest answer is in its
+ * message and its alternatives, and choosing it is the author's. A stylesheet,
+ * or code the rules could not read, is left as the rules answered it.
+ */
+export function withMembers(
+  registry: Registry,
+  result: { diagnostics: Diagnostic[]; fatal: string | null },
+  source: string,
+  options: { surface: Surface; filename: string; framework: Framework; vocabulary: string | null },
+): Diagnostic[] {
+  if (result.fatal !== null || isStylesheet(options.filename)) return result.diagnostics
+  const checked = checkCode(registry, source, options)
+  return [...result.diagnostics, ...checked.faults].sort(
+    (a, b) => a.line - b.line || a.column - b.column || a.rule.localeCompare(b.rule),
+  )
 }

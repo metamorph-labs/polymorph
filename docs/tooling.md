@@ -306,7 +306,7 @@ The CLI has two roots. It reads the vocabulary from a source tree, and it instal
   pointing at a checkout of this one:
 
   ```sh
-  node ../polymorph/packages/cli/bin/polymorph.js add button dialog theme:pastel
+  node ../polymorph/packages/cli/bin/polymorph.js add button dialog theme:pastel   # from a checkout
   ```
 
 - **In this repository** — `pnpm polymorph <command>` runs from this repository's root. `add`
@@ -323,7 +323,7 @@ Start
 Look up
   polymorph card                      Print the system card: every member, the tokens, the red rules and the ladder.
   polymorph search [query]            Find members by name, purpose, prop or variant; with no query, list them all.
-  polymorph component <name>          Print one member: its props, its lawful cells, its states and what it depends on.
+  polymorph component <name...>       Print a member, or several: its props, its lawful cells, its states and what it depends on.
   polymorph axes                      Print the theme axes, the systems and palettes, the colour roles and the scales.
   polymorph plan <item...>            Print what `add` would copy and install, and write nothing.
 
@@ -377,7 +377,8 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | `--viewports <list>` | `render` | `phone`, `desktop` or `phone,desktop`. Default both |
 | `--framework <name>` | `init`, `add`, `check` | `react` (default), `vue`, `svelte`, `solid` or `angular`: an app in that framework, or that vocabulary's components ([frameworks.md](frameworks.md)). Once an install has a manifest, `add` plans in the framework it records and refuses a different one. `check` reads every file in it instead of inferring each file's |
 | `--framework <name>` | `card`, `search`, `plan`, `validate`, `fix`, `emit` | The tool's `framework` argument |
-| `--framework <name>` | `component` | Narrows the reading's frameworks to one. The JSON answer lists every framework |
+| `--framework <name>` | `component` | The tool's `framework`: the member as that framework reads it. Default the project's, or `react` |
+| `--full` | `component` | The registry's whole entry, every framework and the repository's paths |
 | `--platform <name>` | `card`, `search` | `web` (default), `ios` or `android` |
 | `--runtime` | `card` | The run-time card a product puts in its model's system prompt, in place of the system card, with its length in characters on stderr. `--framework` is `react` (default) or `elements` |
 | `--members <list>`, `--addresses <policy>` | `card --runtime` | The members the product allows, comma-separated, and `allowed` (default) or `refused`: the tool's `members` and `addresses` |
@@ -688,7 +689,9 @@ details. `--framework elements` vendors nothing: `add <member>` writes nothing a
 page loads every element, and `add theme:<system>` writes the theme sheet again with the system
 added ([frameworks.md](frameworks.md#add-update-and-diff-in-an-elements-install)).
 
-Afterwards, install the new dependencies. A file you had already edited is kept and reported as
+Afterwards, install the new dependencies: `add` ends by naming the packages it added to
+`package.json` and the install command of the package manager the project's lockfile names. A file
+you had already edited is kept and reported as
 `kept yours` unless you pass `--force`. The same applies to a file that was already at an install
 path and that the manifest has no record of, such as your own `Button.tsx` under a `--dir` you
 already use, unless it already matches what would be written. Running `add` again is additive and
@@ -840,9 +843,9 @@ Stylelint config there. Run it from that repository's root; with no path it read
 takes several paths, each a directory or a file.
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js check src           # exit 1 on any violation
-node ../polymorph/packages/cli/bin/polymorph.js check src --json    # the report as data
-node ../polymorph/packages/cli/bin/polymorph.js check src/views/Settings.vue src/settings
+npx -y @metamorph-labs/polymorph@latest check src           # exit 1 on any violation
+npx -y @metamorph-labs/polymorph@latest check src --json    # the report as data
+npx -y @metamorph-labs/polymorph@latest check src/views/Settings.vue src/settings
 ```
 
 It reads each `.ts`, `.tsx`, `.vue`, `.svelte`, `.html` and `.css` file it is named, and every one
@@ -942,6 +945,7 @@ polymorph card --framework vue              # the system card for a Vue app
 polymorph card --runtime --members Stack,Card,Text > card.md   # a run-time card; its length on stderr
 polymorph search date picker --limit 5      # the query is every word after the verb
 polymorph component Button                  # a wrong name gets suggestions, and exits 1
+polymorph component Button Dialog --framework vue   # two members as a Vue app reads them
 polymorph axes --properties                 # the axes, systems, palettes, roles and scales
 polymorph plan button theme:pastel          # what `add` would copy; writes nothing
 ```
@@ -950,7 +954,8 @@ polymorph plan button theme:pastel          # what `add` would copy; writes noth
 
 `component` prints, under `## Types`, the fields of each data type the member's props name and of
 the types those name: a prop typed `PromptTrigger[]` is written from the fields of `PromptTrigger`.
-The tool's answer holds them as `types`.
+The tool's answer holds them as `types`. Several members are printed one after another, and their
+types once, after them. `search` says when nothing matched, and lists the nearest names under it.
 
 ### Checking: `validate` and `render`
 
@@ -1054,16 +1059,19 @@ It exits 1 when the proposal is not lawful or the save wrote nothing.
 
 ### Agents: `mcp` and `agents`
 
-`polymorph agents [--harness <list>] [--remove <list>] [--framework <name>] [--force] [--dry-run]`
+`polymorph agents [--harness <list>] [--remove <list>] [--framework <name>] [--native] [--no-claude-skills] [--force] [--dry-run]`
 writes the files a
 coding agent reads into the project it runs in: a marked block in `AGENTS.md`, a `CLAUDE.md` that
-includes it, the skills in `.claude/skills/` and `.agents/skills/`, the MCP server's entry for
+includes it, the skills in `.claude/skills/` and `.agents/skills/`, each written once for the
+harnesses that read it, the native skill only in a project with an iOS or Android app or with
+`--native`, the MCP server's entry for
 Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`) and Codex (`.codex/config.toml`), and the
 system card. `planAgents` (`packages/cli/src/agents.ts`) returns them as data, from the registry and
 the verb list, and `init` writes the same plan into a new app. `polymorph/agents.json` records the
 hash of each part written, so a rerun brings an unedited part up to date, keeps an edited one and
 names it, and removes one a release no longer writes; `--remove` stops writing for a harness,
-`--force` overwrites, and `--dry-run` reports and writes nothing. It refuses to write an older
+`--no-claude-skills` stops writing `.claude/skills/` for a project whose people have the Claude Code
+plugin and records that, `--force` overwrites, and `--dry-run` reports and writes nothing. It refuses to write an older
 release's files over a newer one's. Like `add`, it refuses a checkout of polymorph and writes nothing outside the
 project. [harnesses.md](harnesses.md) lists every file, who reads it, and how a rerun treats it.
 
@@ -1085,6 +1093,16 @@ agent as tools. It runs over **stdio only**: no port, no auth, nothing to host. 
 builds the registry at startup from the checkout that contains it. The published package reads the
 registry of its release, which it ships.
 
+A client reads the instructions and the whole tool list before its first call, in every session.
+The instructions say once how each framework reads a prop and how a tool that reads code tells its
+framework, and no description repeats it; `packages/mcp/src/server.test.ts` holds the two to a
+ceiling in characters. The server answers `initialize` and `tools/list` without loading the red
+rules, TypeScript, Prettier or a member's source: each tool loads its modules the first time it is
+called (`packages/mcp/src/thin-front.test.ts` reads the imports, and
+`packages/tools/packaging.test.ts` the modules the installed bin loads). `polymorph-mcp` starts
+sooner than `polymorph mcp`, which loads the CLI first, so the plugin starts the bin. Every answer
+is JSON with no indentation.
+
 Some tools read and some write, and each declares which in its annotations. A client shows these
 annotations to the person deciding whether to approve a call.
 
@@ -1094,13 +1112,13 @@ Marked `readOnlyHint`. None writes a file.
 
 | Tool | What it answers |
 | --- | --- |
-| `search_components` | Finds members by name, purpose, prop or variant, ranked; an empty query lists the catalogue. A query of several words is read as a name with its words joined (`date picker` is `DatePicker`), as a phrase, and word by word, and the best reading ranks it. Word by word, a member is found when one of the words is in its name or when every word is in its name or its purpose, and one that answers some of the words ranks below one that answers all of them. Filters: `tier`, `origin`, `platform` (leaves out the members absent there; default `web`), `framework` (leaves out the members with no shell in that framework; default `react`), `limit`. Each hit says what it matched on. |
-| `get_component` | One member: props with printed types, lawful variant × tone cells, states, `data-*` attributes, dependencies. `source: true` adds the source, stylesheet and states fixture. A wrong name gets suggestions (`Modal` → `Dialog`). |
+| `search_components` | Finds members by name, by another name the alias table `design/aliases.json` gives them (what other systems call a member: `modal`, `wizard`, `sidebar`, `profile picture`), by purpose, prop, tier or variant, ranked: a name, then another name, then a word at the start of a word in the purpose, then a word inside one. An empty query lists the catalogue. A query of several words is read as a name with its words joined (`date picker` is `DatePicker`), as another name (`key value`), and word by word, and the best reading ranks it. Word by word, a member is found when one of the words is its name or another name, or when every word is in its names or its purpose, and one that answers some of the words ranks below one that answers all of them. Filters: `tier`, `origin`, `platform` (leaves out the members absent there; default `web`), `framework` (leaves out the members with no shell in that framework; default `react`), `limit`. Each hit says what it matched on (`name`, `` alias `wizard` ``, `purpose`, …). A query that matches nothing is answered with up to three members whose names are nearest it, each with `matched` `nearest name`, by the near answer the spec check's faults give (`nearest` in `@polymorph/spec`). |
+| `get_component` | One member as one framework reads it: props with printed types, the fields of each data type a prop names (`types`), lawful variant × tone cells, states, `data-*` attributes, the framework's entry in `frameworks` and its `dependencies` (members and packages). `framework` names the framework; omitted, it is the one the project's install manifest records or whose vocabulary its `package.json` depends on, and React's in a server with no project. The repository's paths (`files`, `spec`, each framework's sources and file closure), the tokens and selectors the member's recipe reads and its spec's prop order are left out, because a project has none of them; `full: true` answers with the registry's whole entry instead. `names` reads several members in one answer, `{ components, types }`, each data type once, with any name that is no member in `unknown`. `source: true` adds the member's own files in that framework: the member, its recipe and its states fixture. A wrong name gets suggestions (`Modal` → `Dialog`). |
 | `get_install_plan` | What `polymorph add <items>` would copy: the file closure, packages and ranges, fonts. Takes the same items as `add`, and an optional `dir` and `framework` (`vue`, `svelte`, `solid` or `angular` plans that vocabulary's components, and `elements` plans no member and one theme sheet; omitted, the project manifest's framework, and a different one is refused). Writes nothing. |
 | `get_system_card` | The system card. The tool the server's instructions say to call first. `platform` (default `web`) renders it for one platform: absent members left out, adapted ones with how they render. `framework` (`vue`, `svelte`, `solid`, `angular` or `elements`) renders it for an app in that framework. `runtime: true` gives the run-time card instead, the text `runtimeCard` from `@polymorph/screen/card` returns, for `framework` `react` or `elements`, the `members` a product allows and its `addresses` (`allowed` or `refused`); `packages/mcp/src/verbs.test.ts` holds the two equal. |
 | `get_theme_axes` | The axes and their values, the systems and palettes, the colour roles, the roles a palette may pin to an exact colour (`pinRoles`) and the scales. `customProperties: true` adds every `--pm-*` property; `tokenValues: true` adds each system's token values. |
-| `validate` | Submit `code` (TSX or CSS) and get the red-rule violations the repository's own lint run reports, with the same rules and the same lines, each with the ladder rungs that answer it. Code is parsed, never executed. Or submit `spec` (a screen spec, as the document itself or as its JSON text) and get it checked against the registry. Optional `filename` (where the code would live; `.css` routes to Stylelint, `.vue` to the Vue parser, `.svelte` to the Svelte parser, `.html` to Angular's template parser), `surface` (`application`, the default, or `vocabulary`) and `framework` (each checks a spec against that framework's vocabulary; `vue` lints unnamed markup with no block as a component's template, at the lines it was given, and code that opens with `<template>` or `<script>` is a single-file component either way; `svelte` lints unnamed code that opens with markup as a component; `solid` lints TSX as Solid's; `angular` lints unnamed TypeScript as a component module, its inline template included, and unnamed markup as a component's template; `elements` answers unnamed markup, and any `.html` file, with a `fatal` that says the red rules do not read HTML pages; otherwise TypeScript or CSS is linted as itself). Without `framework`, the project decides as it does for `fix`: TSX and a web spec are Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise, so the two tools read one fragment alike and `emit_screen` writes a spec this accepts. |
-| `fix` | Submit `code` (TSX, a Vue or Svelte component, an Angular module or template, or CSS, with the same optional `filename`, `surface` and `framework` as `validate`, read the same way) and get it back with every violation that has exactly one lawful rewrite already rewritten. Without `framework`, TSX is Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise. These are the rules' own fixes, the ones `eslint --fix` applies ([rules.md](rules.md#what-the-rules-fix) lists them). Whether the `<button>` fix applies is decided by the project rather than by a lint config (below). The answer contains the fixed `code`, `changed`, `fixed` (rule → how many of its reports the fixes resolved) and the remaining `violations`, which need a decision, each with its ladder rungs. A stylesheet comes back unchanged, because no CSS rule has a fix. Writes nothing. |
+| `validate` | Submit `code` (TSX or CSS) and get the red-rule violations the repository's own lint run reports, with the same rules and the same lines, each with the ladder rungs that answer it, and the code's faults against the registry ([below](#code-checked-against-the-registry)). Code is parsed, never executed. Or submit `spec` (a screen spec, as the document itself or as its JSON text) and get it checked against the registry, then emitted for the framework and read by the red rules, so a spec it accepts is one `emit_screen` writes. Optional `filename` (where the code would live; `.css` routes to Stylelint, `.vue` to the Vue parser, `.svelte` to the Svelte parser, `.html` to Angular's template parser), `surface` (`application`, the default, or `vocabulary`) and `framework` (each checks a spec against that framework's vocabulary; `vue` lints unnamed markup with no block as a component's template, at the lines it was given, and code that opens with `<template>` or `<script>` is a single-file component either way; `svelte` lints unnamed code that opens with markup as a component; `solid` lints TSX as Solid's; `angular` lints unnamed TypeScript as a component module, its inline template included, and unnamed markup as a component's template; `elements` answers unnamed markup, and any `.html` file, with a `fatal` that says the red rules do not read HTML pages; otherwise TypeScript or CSS is linted as itself). Without `framework`, the project decides as it does for `fix`: TSX and a web spec are Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise, so the two tools read one fragment alike and `emit_screen` writes a spec this accepts. |
+| `fix` | Submit `code` (TSX, a Vue or Svelte component, an Angular module or template, or CSS, with the same optional `filename`, `surface` and `framework` as `validate`, read the same way) and get it back with every violation that has exactly one lawful rewrite already rewritten. A fault against the registry is a choice between near answers, so it is reported and never rewritten. Without `framework`, TSX is Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise. These are the rules' own fixes, the ones `eslint --fix` applies ([rules.md](rules.md#what-the-rules-fix) lists them). Whether the `<button>` fix applies is decided by the project rather than by a lint config (below). The answer contains the fixed `code`, `changed`, `fixed` (rule → how many of its reports the fixes resolved) and the remaining `violations`, which need a decision, each with its ladder rungs. A stylesheet comes back unchanged, because no CSS rule has a fix. Writes nothing. |
 | `propose_theme` | Turns an `intent` in plain words ("calmer, more editorial, warmer paper") into a complete candidate system and palette, resolved through the real engine, with a verdict (`lawful`, `faults`), its `warnings` (what a field left unset does, such as greys that take the accent's hue), a `rationale` per recognised word, and the words that moved nothing in `unmapped`. A word of the form `<axis>=<value>` sets an axis to one of the values `get_theme_axes` lists. A word of degree (slightly, very, less), which no move expresses, and an `<axis>=<value>` the catalogue does not have are in `unmapped` too, each with why in `unread`. Optional `basedOn: { system, palette }`. Optional `pins: { light, dark }` is a brand's exact colours per role ([theming.md](theming.md#pins)): the palette carries them as given, and the accent hue and the neutral hue and tint are read from the pinned fill and page. The recognised words are listed in the tool's description (`packages/mcp/src/propose.ts`). |
 | `render_screen` | Draws a screen `spec` in a real browser under a `system` (and optional `palette` and `mode`), at a phone and a desktop width, and returns the layout faults measured in the page as data, followed by one PNG for each view. `data` and `empty` fill the spec's inputs. Needs Playwright's Chromium. Writes nothing. [Seeing a screen](#seeing-a-screen-render_screen) covers it. |
 
@@ -1111,7 +1129,11 @@ emitted code has only warnings and returns them in `warnings`. Each diagnostic c
 `severity`, `error` or `warning`, as ESLint's result gives it.
 
 Each violation `validate` and `fix` return carries its answer as data, beside the `message`, the
-`law` and the `climb` (the ladder rungs that answer the rule). `fix` is the rule's own rewrite
+`law` and the `climb` (the ladder rungs that answer the rule, each `{ rung, name }`). The answer's
+`ladder` describes each rung its reports name once, `{ rung, name, summary, declaredAs }`, in the
+ladder's order, so twenty reports that name rung 4 carry its description once. A reader that reads
+only `climb[].rung` and `climb[].name`, as the CLI's reading does, reads the answer as it read one
+that repeated the description in each report. `fix` is the rule's own rewrite
 when the violation has exactly one: `{ range, text }`, the edit `eslint --fix` makes, as a range
 of the submitted code and the text that replaces it. It is `null` when the answer is a decision.
 `alternatives` lists the lawful answers the message names, in its order, each as
@@ -1121,6 +1143,46 @@ of the submitted code and the text that replaces it. It is `null` when the answe
 rung answers. The alternatives are read from the message itself
 (`packages/rules/src/rules/alternatives.ts`), so the two never disagree. `@polymorph/mcp` exports
 the types as `Violation`, `DiagnosticFix` and `Alternative`.
+
+### Code checked against the registry
+
+The red rules ask whether code makes a design decision. They pass `<Modal>`, `<Stack padding={4}>`
+and `<Badge tone="red">`, which a compiler refuses. So `validate`, `fix` and `fix_file` also read
+each member a file writes and check it as a spec's element is checked (`checkCode`,
+`packages/spec/src/code.ts`). Each fault is a violation of one of four rules, with its `law` and
+`climb` as a red rule's has:
+
+| Rule | Reports |
+| --- | --- |
+| `registry/member` | a member the vocabulary does not have, or a part its member does not have |
+| `registry/prop` | a prop the member does not declare |
+| `registry/value` | a literal value the prop's type does not hold, a variant × tone cell the grid lacks, two props the member does not read together, and an icon name that is not a role |
+| `registry/required` | a required prop left out, and content on a member that takes none |
+
+The message names the nearest lawful answer (`` `Stack` has no prop `padding` — did you mean `p`? ``),
+and `alternatives` holds it as data. The answer is found by spelling, by edit distance, and by
+the alias table `design/aliases.json`, which holds what other systems call a member, a prop, a
+value or an icon (`Modal` → `Dialog`, `padding` → `p`, `trash` → `delete`). A spec's fault
+names the same answer.
+
+The frameworks read are React and Solid TSX, a Vue single-file component's template, a Svelte
+component's markup and an Angular component's template, where a member is found by its selector
+(`pm-button`). An elements page is HTML, which nothing here reads. In a template a node is a slot
+and an event a listener, so only a required prop that holds data is held there.
+
+What is left alone, because the check cannot know it is wrong:
+
+- a component the file declares, or imports from anywhere but a vocabulary or foundation package,
+  a vendored member's own file (`./structure/Badge`) or the module the project imports its
+  members from;
+- a name a package exports that is not a member (`Toaster`, `PageTransitions`, `BrandMark`), and a
+  selector no member has;
+- `key`, `ref`, `aria-*`, `data-*`, `patch` and the style props, which the red rules answer;
+- a value computed when the page runs, and the required props of an element that spreads props;
+- an icon name in lower kebab case that is not a role, which a brand's icon declaration may add.
+
+`packages/spec/code-sweep.test.ts` holds every app, gate fixture, starter and code block in the
+docs, the specs and the skills to no fault.
 
 ### Seeing a screen: `render_screen`
 
@@ -1534,10 +1596,26 @@ type as a callback, for code that needs the rule and no validator, such as the r
 A structured object (`$object`) is data for a prop. Among children, or in a list in a prop that
 holds an element, it is a fault, because those positions are rendered.
 
-Wrong names come back with suggestions: `Modal` → `Dialog`, `api-key` → `key`. The same check is
-available to agents as the MCP tool `validate` with `spec`. It also runs before the MCP tool
-`emit_screen` writes anything, and it runs in the browser through the `@polymorph/spec/validate`
-subpath, which the composer uses.
+Two faults read what an element is drawn in. A binding's input must have a type the prop holds:
+a `number` bound to Text's `tone`, data bound to an event, or an action bound to data is a
+fault at the prop. A Card inside a Card, or in a ListPage's body panel, is a fault at the inner
+Card, because cards do not nest (`design/components/card.md`); a ListPage with `"body": "bare"`
+draws no panel.
+
+Wrong names come back with suggestions: `Modal` → `Dialog`, `api-key` → `key`, `padding` → `p`,
+`trash` → `delete`. They are found as code's are ([Code checked against the
+registry](#code-checked-against-the-registry)).
+
+`checkSpec(registry, document, options)` runs `validateSpec`, then emits the screen for the
+framework, or for its native platform with the member package, and reads the emitted file with
+the red rules. Each report is placed at the element of the spec it is about, or at its prop
+when it falls in an attribute. A rule that reads the file as a whole, such as one opener on a
+page, has no field of the format to check, so `validateSpec` alone can accept a spec `emit`
+refuses; `checkSpec` cannot. `packages/spec/src/check-spec.test.ts` holds the law for every
+spec the repository keeps, on every target. The MCP tools `validate` with `spec` and
+`render_screen` run `checkSpec`, the MCP tool `emit_screen` returns the same placed faults when
+it refuses, and `pnpm emit` prints each report with its spec path. The browser runs
+`validateSpec` through the `@polymorph/spec/validate` subpath, which the composer uses.
 
 ### Emitting TSX
 

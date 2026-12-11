@@ -368,6 +368,17 @@ that replaces `rating` gives its filled drawing too:
 `ProvidePMBrandIcons(mapOf(PMIconRole.Rating to star), filled = mapOf(PMIconRole.Rating to starFill))`
 on Android. Without the filled drawing Rating keeps the house star.
 
+In a right-to-left layout `PMIconView` mirrors a role that points along the line of reading and
+draws every other role as it is, as the web's Icon does
+([icon.md](../design/components/icon.md#direction)). `PMIconRole.mirrors` says which, generated
+from `design/icons.json` by `pnpm native:contracts`. The brand's drawing of a mirroring role is
+mirrored too. On iOS the symbol is drawn left to right first, so the system does not also turn a
+symbol by itself. On Android a Material glyph that Compose mirrors by itself is turned back where
+its role does not mirror (`help`, `sort`, `volume`), and one it does not mirror is turned where its
+role does (`quote`). A brand's vector drawable for a mirroring role leaves `android:autoMirrored`
+off, because the gateway mirrors it. On iOS an icon drawn as AppShell's tab bar item or in a run
+of text is the system's own `Image`, which the gateway does not mirror.
+
 The red rules read the brand set as the app's own code. `Image("brand-trash")` and `painterResource`
 at the root are not refused, and `no-external-icons` still refuses an SF Symbol named by its string,
 Compose's icon library and another icon set. On Android the drawings belong in the app's resources

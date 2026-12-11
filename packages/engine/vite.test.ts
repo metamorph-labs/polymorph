@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   cpSync,
   mkdirSync,
@@ -14,7 +15,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { PREPAINT_SCRIPT, prepaintScript } from '@polymorph/theme'
 
-import { polymorphTheme, type PolymorphThemeOptions } from './src/vite'
+import { polymorphTheme, prepaintHash, type PolymorphThemeOptions } from './src/vite'
 
 /**
  * The build-time theme plugin, driven through its own hooks over documents on
@@ -202,7 +203,7 @@ describe('a named storage', () => {
         storage: 'cairn',
       }),
     )
-    expect(tags[0]?.children).toContain(`s.getItem('cairn:pm-system')`)
+    expect(tags[0]?.children).toContain(`'cairn:pm-system'`)
   })
 
   it('hydrates with the same name, so the setters write under it', () => {
@@ -216,6 +217,35 @@ describe('a named storage', () => {
         `polymorph: storage ${JSON.stringify(storage)} is not a slug of lowercase letters, digits and hyphens`,
       )
     }
+  })
+})
+
+describe('the pre-paint script’s hash source', () => {
+  /** The source a policy lists for the script the plugin inlines: its UTF-8 bytes' SHA-256. */
+  const sourceOf = (script: string) =>
+    `'sha256-${createHash('sha256').update(script, 'utf8').digest('base64')}'`
+
+  it('is the hash of the script the plugin inlines for the same options, byte for byte', () => {
+    const cases: PolymorphThemeOptions[] = [
+      { systems: ['system.json'], palettes: ['tide.json', 'tide-strong.json'] },
+      { systems: ['night.json', 'system.json'], palettes: ['tide.json', 'tide-strong.json'] },
+      {
+        systems: ['night.json', 'system.json'],
+        palettes: ['tide.json', 'tide-strong.json'],
+        defaultSystem: 'harbourside',
+        storage: 'cairn',
+      },
+    ]
+    for (const options of cases) {
+      const { tags } = transformed(options, '<html lang="en"><head></head></html>')
+      expect(prepaintHash(options, root)).toBe(sourceOf(tags[0]?.children ?? ''))
+    }
+  })
+
+  it('fails as the build fails on documents that do not admit', () => {
+    expect(() => prepaintHash({ systems: ['system.json'], palettes: ['tide.json'] }, root)).toThrow(
+      /its more-contrast palette "tide-strong" is not among `palettes`/,
+    )
   })
 })
 

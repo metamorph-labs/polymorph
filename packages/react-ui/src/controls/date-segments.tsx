@@ -7,7 +7,7 @@ import {
   toCalendarDateTime,
 } from '@internationalized/date'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { useDateField, useDateSegment } from 'react-aria'
+import { useDateField, useDateSegment, useLocale } from 'react-aria'
 import { flushSync } from 'react-dom'
 import { useDateFieldState, type DateFieldState, type DateSegment } from 'react-stately'
 
@@ -24,6 +24,8 @@ import {
   type TextField,
   timeOfDraft,
 } from '@polymorph/react'
+
+import { moveSegmentAlongLine } from './aria-direction'
 
 /**
  * The segment components shared by the date and time fields. DatePicker, TimeInput and
@@ -324,12 +326,20 @@ export function DateSegments({
   empty?: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  // React Aria's direction, which it takes from the provider's locale (`aria-direction.ts`).
+  const { direction: localeDirection } = useLocale()
   const state = useDateFieldState({ ...fieldProps, locale, createCalendar })
   const { fieldProps: rowProps, inputProps } = useDateField(fieldProps, state, ref)
   useSegmentText(ref, state, locale)
 
   return (
-    <div {...rowProps} ref={ref} className={styles.segments} data-size={size}>
+    <div
+      {...rowProps}
+      ref={ref}
+      className={styles.segments}
+      data-size={size}
+      onKeyDownCapture={(event) => moveSegmentAlongLine(event, localeDirection)}
+    >
       {state.segments.map((segment, index) => (
         <Segment
           key={`${segment.type}-${index}`}

@@ -1,10 +1,11 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, posix, resolve } from 'node:path'
 
 import type { Registry, RegistrySystem } from '@polymorph/registry'
 import { admitTheme, prepaintScript, type ModePreference } from '@polymorph/theme'
 
 import { DEFAULT_HARNESSES, freshRecord, planAgents, renderRecord, AGENT_RECORD } from './agents'
+import { land, placedAll, remove } from './disk'
 import type { Origin, Program } from './init-app'
 import { digest, MANIFEST_FILE, readManifest, writeManifest, type Manifest } from './manifest'
 import { injectPrepaint } from './patch'
@@ -388,6 +389,7 @@ function writeFiles(
 ): { written: string[]; skipped: string[] } {
   const written: string[] = []
   const skipped: string[] = []
+  placedAll(root, [MANIFEST_FILE, ...files.map((file) => file.to)])
   for (const file of files) {
     const full = resolve(root, file.to)
     const hash = digest(file.contents)
@@ -404,8 +406,7 @@ function writeFiles(
         continue
       }
     }
-    mkdirSync(dirname(full), { recursive: true })
-    writeFileSync(full, file.contents)
+    land(root, file.to, file.contents)
     manifest.files[file.to] = { hash, source: file.from }
     written.push(file.to)
   }
@@ -493,18 +494,26 @@ export function updateElements(
   ].map((name) => `${name} no longer ships — it is left out of the theme sheet`)
 
   const files = installFiles(registry, source, manifest.dir, systems, palettes)
+  const carried = new Set(files.map((file) => file.to))
+  const leaving = Object.entries(manifest.files).filter(
+    ([path]) => !carried.has(path) && path.startsWith(`${manifest.dir}/`),
+  )
+  // What the update deletes is checked before anything is written, as what it writes is.
+  placedAll(
+    root,
+    leaving.map(([path]) => path),
+    'a removed path',
+  )
   const { written, skipped } = writeFiles(root, manifest, files, force)
 
-  const carried = new Set(files.map((file) => file.to))
   const removed: string[] = []
-  for (const [path, record] of Object.entries(manifest.files)) {
-    if (carried.has(path) || !path.startsWith(`${manifest.dir}/`)) continue
+  for (const [path, record] of leaving) {
     const full = resolve(root, path)
     if (existsSync(full) && !force && digest(readFileSync(full)) !== record.hash) {
       notes.push(`${path} is no longer part of the build, and you have edited it — kept`)
       continue
     }
-    if (existsSync(full)) rmSync(full)
+    if (existsSync(full)) remove(root, path)
     delete manifest.files[path]
     removed.push(path)
   }

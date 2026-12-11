@@ -76,8 +76,8 @@ const block: Node = el(
  *
  * `copyable` wraps the block with the corner control, which writes the slot's
  * text to the clipboard and confirms a successful write for the feedback time
- * CopyButton uses, in `copiedLabel`'s words. A refused write leaves a plain
- * copy control.
+ * CopyButton uses, in `copiedLabel`'s words. A page with no clipboard and a
+ * refused write leave a plain copy control (`copyText`).
  *
  * `language` draws the code in the theme's code colours once the engine has
  * fetched its grammar (`@polymorph/engine/syntax`). The loaded language starts
@@ -103,7 +103,7 @@ export default describeMember({
   },
   derived: {
     runs: 'loaded !== undefined && loaded === language ? codeTokens(slotText(slots.default), language) : undefined',
-    copy: '() => void navigator.clipboard.writeText(slotText(slots.default)).then(() => { copied = true; copies += 1 }, () => undefined)',
+    copy: "() => void copyText(slotText(slots.default), 'CodeBlock').then((written) => { if (written) { copied = true; copies += 1 } })",
   },
   effects: [
     {

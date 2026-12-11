@@ -90,11 +90,27 @@ streams. A status that changes inside a turn already added is not an addition, s
 polite status line that names the step at the front of its run and changes once for each step the
 run reaches.
 
-**Markdown is safe by construction.** Raw HTML is shown as literal text. A link whose target is not
-`http`, `https`, `mailto` or a relative path is shown as plain text. Heading levels are relative to
-the reply's shallowest heading, never to the page's levels. The supported syntax is the CommonMark
-core that models actually write (`design/components/markdown.md` has the table), plus one addition
-of this tier's own: `[n]` is a `Citation` to the nth item of the `sources` the member receives.
+**What Markdown guarantees.** Raw HTML is shown as literal text. Every address a reply writes, and
+every source's `href`, passes the engine's rule for an address from content (`contentAddress`):
+`http:`, `https:`, `mailto:`, `tel:`, or a path inside the application (`/x`, `./x`, `../x`, `?x`,
+`#x`). A link to any other address is shown as its label, a picture as its alternative text, and
+a source as its title or number with no link. A source's domain is shown only where it agrees
+with where its link goes. Heading levels are relative to the reply's shallowest heading, never to
+the page's levels. The supported syntax is the CommonMark core that models actually write
+(`design/components/markdown.md` has the table), plus one addition of this tier's own: `[n]` is a
+`Citation` to the nth item of the `sources` the member receives.
+
+**Pictures are the product's decision.** A model's reply is shaped by what it read: a web page, a
+document, a tool's result. Text written there can make the reply hold a link or a picture its
+author chose. A link waits for a press, but a picture is fetched as soon as it is drawn, so a
+steered reply can name a picture whose address carries what the reader said, and the request
+sends it away with no press. `Markdown` draws every picture unless told otherwise. A chat product
+whose replies read pages, files or tool results it does not control sets `images="refused"` on
+each reply's `Markdown`, or names the hosts that serve its own pictures
+(`images={['images.example.org']}`). A refused picture is its alternative text and is never
+requested, and a drawn one sends no referrer. Write the reply's `Markdown` in one place, the
+component that draws a turn, so the decision is made once. `Avatar` and `Image` take a `src` the
+application writes, and are not checked.
 
 **Code is coloured by the theme.** A reply's fence names its language in its info string
 (` ```ts `), and `Markdown` passes it to `CodeBlock`'s `language`, so the code in a reply is
@@ -129,7 +145,9 @@ pinned under a scrolling page would scroll away, and preventing that is the reas
           <Markdown size="sm">{reply.reasoning}</Markdown>
         </ReasoningDisclosure>
         <ToolCall name="read_file" summary="src/webhooks/retry.ts" status="done" input={call.input} />
-        <Markdown streaming={reply.streaming} sources={reply.sources}>{reply.text}</Markdown>
+        <Markdown streaming={reply.streaming} sources={reply.sources} images="refused">
+          {reply.text}
+        </Markdown>
         <SourceList sources={reply.sources} label="Sources" />
       </ChatMessage>
     </ChatThread>

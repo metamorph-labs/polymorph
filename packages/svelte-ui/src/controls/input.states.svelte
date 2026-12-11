@@ -40,6 +40,7 @@ export const states: ComponentStates = {
     { name: 'invalid', render: entry14, expect: { 'data-invalid': '' } },
     { name: 'disabled', render: entry15, expect: { 'data-disabled': '' } },
     { name: 'readOnly', render: entry16, expect: { 'data-readonly': '' } },
+    { name: 'password — a drawn password, never in the markup', render: entry17 },
   ],
 }
 </script>
@@ -60,3 +61,4 @@ export const states: ComponentStates = {
 {#snippet entry14(overrides: Overrides)}<Input invalid={true} icon="search" defaultValue="???" aria-label="Query" {...overrides} />{/snippet}
 {#snippet entry15(overrides: Overrides)}<Input disabled={true} defaultValue="locked" aria-label="Locked" {...overrides} />{/snippet}
 {#snippet entry16(overrides: Overrides)}<Input readOnly={true} defaultValue="read only" aria-label="Read only" {...overrides} />{/snippet}
+{#snippet entry17(overrides: Overrides)}<Input type="password" defaultValue="hunter2" aria-label="Password" {...overrides} />{/snippet}

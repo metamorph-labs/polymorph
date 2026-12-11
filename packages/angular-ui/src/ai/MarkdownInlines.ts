@@ -10,8 +10,10 @@ import { Component, ViewEncapsulation, input } from '@angular/core'
 import {
   MEMBER_PROVIDERS,
   inlineText,
+  markdownImageShown,
   useMember,
   type Each,
+  type MarkdownImages,
   type MarkdownInline,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
@@ -24,6 +26,10 @@ import type { CitationSource } from './SourceList'
 export interface MarkdownInlinesProps {
   nodes: MarkdownInline[]
   sources: CitationSource[]
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
 }
 
 /** Markdown.Inlines: a block’s inline nodes, each as the member or element that draws its kind. */
@@ -37,33 +43,45 @@ export interface MarkdownInlinesProps {
   template: `@for (node of e1(); track e2($index); let index = $index) {@if (e3(node)) {{{ e4(node) }}} @else if (e5(node)) {<pm-code>{{ e6(node) }}</pm-code>} @else if (e7(node)) {<strong><pm-markdown-inlines
 [nodes]="e8(node)"
 [sources]="e9(node)"
-></pm-markdown-inlines></strong>} @else if (e10(node)) {<em><pm-markdown-inlines
-[nodes]="e11(node)"
-[sources]="e12(node)"
-></pm-markdown-inlines></em>} @else if (e13(node)) {<s><pm-markdown-inlines
-[nodes]="e14(node)"
-[sources]="e15(node)"
-></pm-markdown-inlines></s>} @else if (e16(node)) {<br/>} @else if (e17(node)) {<pm-link
-[href]="e18(node)"
-[external]="e19(node)"
->{{ e20(node) }}</pm-link>} @else if (e21(node)) {<!-- image -->
+[images]="e10(node)"
+></pm-markdown-inlines></strong>} @else if (e11(node)) {<em><pm-markdown-inlines
+[nodes]="e12(node)"
+[sources]="e13(node)"
+[images]="e14(node)"
+></pm-markdown-inlines></em>} @else if (e15(node)) {<s><pm-markdown-inlines
+[nodes]="e16(node)"
+[sources]="e17(node)"
+[images]="e18(node)"
+></pm-markdown-inlines></s>} @else if (e19(node)) {<br/>} @else if (e20(node)) {<pm-link
+[href]="e21(node)"
+[external]="e22(node)"
+>{{ e23(node) }}</pm-link>} @else if (e24(node)) {<!-- image -->
 <img
-[attr.class]="e22(node)"
-[attr.src]="e23(node)"
-[attr.alt]="e24(node)"
+[attr.class]="e25(node)"
+[attr.src]="e26(node)"
+[attr.alt]="e27(node)"
 loading="lazy"
+referrerpolicy="no-referrer"
 draggable="false"
-/>} @else if (e25(node)) {<pm-citation
-[index]="e26(node)"
-[source]="e27(node)"
-></pm-citation>} @else if (e28(node)) {{{ e29(node) }}}}`,
+/>} @else if (e28(node)) {{{ e29(node) }}} @else if (e30(node)) {<pm-citation
+[index]="e31(node)"
+[source]="e32(node)"
+></pm-citation>} @else if (e33(node)) {{{ e34(node) }}}}`,
 })
 export class MarkdownInlines {
   readonly nodes = input.required<MarkdownInlinesProps['nodes']>()
   readonly sources = input.required<MarkdownInlinesProps['sources']>()
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  readonly images = input.required<MarkdownInlinesProps['images']>()
   protected readonly $ = useMember({
     events: [],
-    props: { nodes: () => this.nodes(), sources: () => this.sources() },
+    props: {
+      nodes: () => this.nodes(),
+      sources: () => this.sources(),
+      images: () => this.images(),
+    },
   })
   protected readonly $p = this.$.props
 
@@ -115,14 +133,21 @@ export class MarkdownInlines {
     return this.$p.sources
   }
 
-  protected e10(node: Each<ReturnType<MarkdownInlines['e1']>>) {
+  protected e10(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['images'] {
+    if (node.kind === 'text') return undefined as never
+    if (node.kind === 'code') return undefined as never
+    if (!(node.kind === 'strong')) return undefined as never
+    return this.$p.images
+  }
+
+  protected e11(node: Each<ReturnType<MarkdownInlines['e1']>>) {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
     return node.kind === 'em'
   }
 
-  protected e11(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['nodes'] {
+  protected e12(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['nodes'] {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -130,7 +155,7 @@ export class MarkdownInlines {
     return node.children
   }
 
-  protected e12(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['sources'] {
+  protected e13(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['sources'] {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -138,7 +163,15 @@ export class MarkdownInlines {
     return this.$p.sources
   }
 
-  protected e13(node: Each<ReturnType<MarkdownInlines['e1']>>) {
+  protected e14(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['images'] {
+    if (node.kind === 'text') return undefined as never
+    if (node.kind === 'code') return undefined as never
+    if (node.kind === 'strong') return undefined as never
+    if (!(node.kind === 'em')) return undefined as never
+    return this.$p.images
+  }
+
+  protected e15(node: Each<ReturnType<MarkdownInlines['e1']>>) {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -146,7 +179,7 @@ export class MarkdownInlines {
     return node.kind === 'strike'
   }
 
-  protected e14(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['nodes'] {
+  protected e16(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['nodes'] {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -155,7 +188,7 @@ export class MarkdownInlines {
     return node.children
   }
 
-  protected e15(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['sources'] {
+  protected e17(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['sources'] {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -164,7 +197,16 @@ export class MarkdownInlines {
     return this.$p.sources
   }
 
-  protected e16(node: Each<ReturnType<MarkdownInlines['e1']>>) {
+  protected e18(node: Each<ReturnType<MarkdownInlines['e1']>>): MarkdownInlinesProps['images'] {
+    if (node.kind === 'text') return undefined as never
+    if (node.kind === 'code') return undefined as never
+    if (node.kind === 'strong') return undefined as never
+    if (node.kind === 'em') return undefined as never
+    if (!(node.kind === 'strike')) return undefined as never
+    return this.$p.images
+  }
+
+  protected e19(node: Each<ReturnType<MarkdownInlines['e1']>>) {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -173,7 +215,7 @@ export class MarkdownInlines {
     return node.kind === 'break'
   }
 
-  protected e17(node: Each<ReturnType<MarkdownInlines['e1']>>) {
+  protected e20(node: Each<ReturnType<MarkdownInlines['e1']>>) {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -183,7 +225,7 @@ export class MarkdownInlines {
     return node.kind === 'link'
   }
 
-  protected e18(node: Each<ReturnType<MarkdownInlines['e1']>>): LinkProps['href'] {
+  protected e21(node: Each<ReturnType<MarkdownInlines['e1']>>): LinkProps['href'] {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -194,7 +236,7 @@ export class MarkdownInlines {
     return node.href
   }
 
-  protected e19(node: Each<ReturnType<MarkdownInlines['e1']>>): LinkProps['external'] {
+  protected e22(node: Each<ReturnType<MarkdownInlines['e1']>>): LinkProps['external'] {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -205,7 +247,7 @@ export class MarkdownInlines {
     return /^(https?:|mailto:|\/\/)/i.test(node.href)
   }
 
-  protected e20(node: Each<ReturnType<MarkdownInlines['e1']>>) {
+  protected e23(node: Each<ReturnType<MarkdownInlines['e1']>>) {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -216,41 +258,6 @@ export class MarkdownInlines {
     return inlineText(node.children)
   }
 
-  protected e21(node: Each<ReturnType<MarkdownInlines['e1']>>) {
-    if (node.kind === 'text') return undefined as never
-    if (node.kind === 'code') return undefined as never
-    if (node.kind === 'strong') return undefined as never
-    if (node.kind === 'em') return undefined as never
-    if (node.kind === 'strike') return undefined as never
-    if (node.kind === 'break') return undefined as never
-    if (node.kind === 'link') return undefined as never
-    return node.kind === 'image'
-  }
-
-  protected e22(node: Each<ReturnType<MarkdownInlines['e1']>>) {
-    if (node.kind === 'text') return undefined as never
-    if (node.kind === 'code') return undefined as never
-    if (node.kind === 'strong') return undefined as never
-    if (node.kind === 'em') return undefined as never
-    if (node.kind === 'strike') return undefined as never
-    if (node.kind === 'break') return undefined as never
-    if (node.kind === 'link') return undefined as never
-    if (!(node.kind === 'image')) return undefined as never
-    return styles.image
-  }
-
-  protected e23(node: Each<ReturnType<MarkdownInlines['e1']>>) {
-    if (node.kind === 'text') return undefined as never
-    if (node.kind === 'code') return undefined as never
-    if (node.kind === 'strong') return undefined as never
-    if (node.kind === 'em') return undefined as never
-    if (node.kind === 'strike') return undefined as never
-    if (node.kind === 'break') return undefined as never
-    if (node.kind === 'link') return undefined as never
-    if (!(node.kind === 'image')) return undefined as never
-    return node.src
-  }
-
   protected e24(node: Each<ReturnType<MarkdownInlines['e1']>>) {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
@@ -259,8 +266,7 @@ export class MarkdownInlines {
     if (node.kind === 'strike') return undefined as never
     if (node.kind === 'break') return undefined as never
     if (node.kind === 'link') return undefined as never
-    if (!(node.kind === 'image')) return undefined as never
-    return node.alt
+    return node.kind === 'image' && markdownImageShown(node.src, this.$p.images)
   }
 
   protected e25(node: Each<ReturnType<MarkdownInlines['e1']>>) {
@@ -271,11 +277,12 @@ export class MarkdownInlines {
     if (node.kind === 'strike') return undefined as never
     if (node.kind === 'break') return undefined as never
     if (node.kind === 'link') return undefined as never
-    if (node.kind === 'image') return undefined as never
-    return node.kind === 'citation' && this.$p.sources[node.index - 1] !== undefined
+    if (!(node.kind === 'image' && markdownImageShown(node.src, this.$p.images)))
+      return undefined as never
+    return styles.image
   }
 
-  protected e26(node: Each<ReturnType<MarkdownInlines['e1']>>): CitationProps['index'] {
+  protected e26(node: Each<ReturnType<MarkdownInlines['e1']>>) {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -283,13 +290,12 @@ export class MarkdownInlines {
     if (node.kind === 'strike') return undefined as never
     if (node.kind === 'break') return undefined as never
     if (node.kind === 'link') return undefined as never
-    if (node.kind === 'image') return undefined as never
-    if (!(node.kind === 'citation' && this.$p.sources[node.index - 1] !== undefined))
+    if (!(node.kind === 'image' && markdownImageShown(node.src, this.$p.images)))
       return undefined as never
-    return node.index
+    return node.src
   }
 
-  protected e27(node: Each<ReturnType<MarkdownInlines['e1']>>): CitationProps['source'] {
+  protected e27(node: Each<ReturnType<MarkdownInlines['e1']>>) {
     if (node.kind === 'text') return undefined as never
     if (node.kind === 'code') return undefined as never
     if (node.kind === 'strong') return undefined as never
@@ -297,10 +303,9 @@ export class MarkdownInlines {
     if (node.kind === 'strike') return undefined as never
     if (node.kind === 'break') return undefined as never
     if (node.kind === 'link') return undefined as never
-    if (node.kind === 'image') return undefined as never
-    if (!(node.kind === 'citation' && this.$p.sources[node.index - 1] !== undefined))
+    if (!(node.kind === 'image' && markdownImageShown(node.src, this.$p.images)))
       return undefined as never
-    return this.$p.sources[node.index - 1]!
+    return node.alt
   }
 
   protected e28(node: Each<ReturnType<MarkdownInlines['e1']>>) {
@@ -311,10 +316,9 @@ export class MarkdownInlines {
     if (node.kind === 'strike') return undefined as never
     if (node.kind === 'break') return undefined as never
     if (node.kind === 'link') return undefined as never
-    if (node.kind === 'image') return undefined as never
-    if (node.kind === 'citation' && this.$p.sources[node.index - 1] !== undefined)
+    if (node.kind === 'image' && markdownImageShown(node.src, this.$p.images))
       return undefined as never
-    return node.kind === 'citation'
+    return node.kind === 'image'
   }
 
   protected e29(node: Each<ReturnType<MarkdownInlines['e1']>>) {
@@ -325,6 +329,84 @@ export class MarkdownInlines {
     if (node.kind === 'strike') return undefined as never
     if (node.kind === 'break') return undefined as never
     if (node.kind === 'link') return undefined as never
+    if (node.kind === 'image' && markdownImageShown(node.src, this.$p.images))
+      return undefined as never
+    if (!(node.kind === 'image')) return undefined as never
+    return node.alt
+  }
+
+  protected e30(node: Each<ReturnType<MarkdownInlines['e1']>>) {
+    if (node.kind === 'text') return undefined as never
+    if (node.kind === 'code') return undefined as never
+    if (node.kind === 'strong') return undefined as never
+    if (node.kind === 'em') return undefined as never
+    if (node.kind === 'strike') return undefined as never
+    if (node.kind === 'break') return undefined as never
+    if (node.kind === 'link') return undefined as never
+    if (node.kind === 'image' && markdownImageShown(node.src, this.$p.images))
+      return undefined as never
+    if (node.kind === 'image') return undefined as never
+    return node.kind === 'citation' && this.$p.sources[node.index - 1] !== undefined
+  }
+
+  protected e31(node: Each<ReturnType<MarkdownInlines['e1']>>): CitationProps['index'] {
+    if (node.kind === 'text') return undefined as never
+    if (node.kind === 'code') return undefined as never
+    if (node.kind === 'strong') return undefined as never
+    if (node.kind === 'em') return undefined as never
+    if (node.kind === 'strike') return undefined as never
+    if (node.kind === 'break') return undefined as never
+    if (node.kind === 'link') return undefined as never
+    if (node.kind === 'image' && markdownImageShown(node.src, this.$p.images))
+      return undefined as never
+    if (node.kind === 'image') return undefined as never
+    if (!(node.kind === 'citation' && this.$p.sources[node.index - 1] !== undefined))
+      return undefined as never
+    return node.index
+  }
+
+  protected e32(node: Each<ReturnType<MarkdownInlines['e1']>>): CitationProps['source'] {
+    if (node.kind === 'text') return undefined as never
+    if (node.kind === 'code') return undefined as never
+    if (node.kind === 'strong') return undefined as never
+    if (node.kind === 'em') return undefined as never
+    if (node.kind === 'strike') return undefined as never
+    if (node.kind === 'break') return undefined as never
+    if (node.kind === 'link') return undefined as never
+    if (node.kind === 'image' && markdownImageShown(node.src, this.$p.images))
+      return undefined as never
+    if (node.kind === 'image') return undefined as never
+    if (!(node.kind === 'citation' && this.$p.sources[node.index - 1] !== undefined))
+      return undefined as never
+    return this.$p.sources[node.index - 1]!
+  }
+
+  protected e33(node: Each<ReturnType<MarkdownInlines['e1']>>) {
+    if (node.kind === 'text') return undefined as never
+    if (node.kind === 'code') return undefined as never
+    if (node.kind === 'strong') return undefined as never
+    if (node.kind === 'em') return undefined as never
+    if (node.kind === 'strike') return undefined as never
+    if (node.kind === 'break') return undefined as never
+    if (node.kind === 'link') return undefined as never
+    if (node.kind === 'image' && markdownImageShown(node.src, this.$p.images))
+      return undefined as never
+    if (node.kind === 'image') return undefined as never
+    if (node.kind === 'citation' && this.$p.sources[node.index - 1] !== undefined)
+      return undefined as never
+    return node.kind === 'citation'
+  }
+
+  protected e34(node: Each<ReturnType<MarkdownInlines['e1']>>) {
+    if (node.kind === 'text') return undefined as never
+    if (node.kind === 'code') return undefined as never
+    if (node.kind === 'strong') return undefined as never
+    if (node.kind === 'em') return undefined as never
+    if (node.kind === 'strike') return undefined as never
+    if (node.kind === 'break') return undefined as never
+    if (node.kind === 'link') return undefined as never
+    if (node.kind === 'image' && markdownImageShown(node.src, this.$p.images))
+      return undefined as never
     if (node.kind === 'image') return undefined as never
     if (node.kind === 'citation' && this.$p.sources[node.index - 1] !== undefined)
       return undefined as never

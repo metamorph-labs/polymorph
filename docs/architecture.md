@@ -177,8 +177,9 @@ has the token document.
   member's chunk the first time one of its elements connects, the chunks, each with its members' recipes as a stylesheet it loads, `polymorph-all.js`,
   `polymorph-base.css` with the base layer, `polymorph.css` with the base layer and every recipe,
   `prepaint.js` and `themes/<system>.css`.
-  No public URL serves them, because the registry is restricted, so `polymorph init --framework
-  elements` copies them into an app.
+  `polymorph init --framework elements` copies them into an app, and jsDelivr and unpkg serve them
+  from the published package at a release's version
+  ([consuming.md](consuming.md#from-a-cdn)).
 - **Built with nothing external.** `@polymorph/screen`'s build inlines the pure modules of
   `@polymorph/spec` and `@polymorph/registry` it imports, their declarations included, as the
   engine's inlines `@polymorph/theme`, so the package has no runtime dependency. Each subpath is
@@ -203,10 +204,11 @@ has the token document.
   more gzipped JavaScript or CSS than its ceiling in `scripts/size/budgets.json`, states a rule
   twice in its stylesheet, or ships motion code or data it does not use. See
   [verification.md](verification.md#size-budgets).
-- **Published to GitHub Packages** by `pnpm publish:packages`, under the names in the
-  [layout table](#layout). The rename applies only at the registry. Consumers install the
-  packages under their `@polymorph/*` names. See [consuming.md](consuming.md). The packages with
-  no published name are internal.
+- **Published to npmjs.com and GitHub Packages** by `pnpm publish:packages` (`--to npmjs` for
+  npmjs.com), under the names in the [layout table](#layout), public on npmjs.com. The rename
+  applies only at the registry. Consumers install the packages under their `@polymorph/*` names
+  with an npm alias. See [consuming.md](consuming.md). The packages with no published name are
+  internal.
 - **Shipped with the repository.** `platforms/ios`, `platforms/android` and `platforms/dart` are
   not uploaded to a registry. An iOS app adds the Swift package by this repository's URL, through
   the root `Package.swift`, an Android app depends on the library JitPack builds from a release

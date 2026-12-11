@@ -2638,7 +2638,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-markdown': {
     tag: 'poly-markdown',
     member: 'Markdown',
-    props: { size: 'string', sources: 'json', streaming: 'boolean' },
+    props: { images: 'json', size: 'string', sources: 'json', streaming: 'boolean' },
     events: {},
     slots: ['children'],
   },

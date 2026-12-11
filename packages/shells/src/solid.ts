@@ -1508,8 +1508,13 @@ export function renderSolidMember(
     // gateway and the slot conventions are sibling modules, and the types are the engine's.
     if (foundationValues.has('Glyph')) lines.push(`import { Glyph } from './Glyph'`)
     const modules = new Map<string, string[]>()
+    const engine: string[] = []
     for (const name of [...foundationValues].filter((value) => value !== 'Glyph').sort()) {
       const module = FOUNDATION_MODULES[name]
+      if (module === undefined && ENGINE_HELPERS.includes(name)) {
+        engine.push(name)
+        continue
+      }
       if (module === undefined) {
         throw new Error(`shells: ${shell.member} is in the foundation and reads ${name}`)
       }
@@ -1522,12 +1527,13 @@ export function renderSolidMember(
     }
     for (const [module, imported] of [...modules].sort(([a], [b]) => a.localeCompare(b)))
       lines.push(`import { ${imported.join(', ')} } from '../conventions/${module}'`)
-    const engineTypes = [...foundationTypes].filter(
-      (name) => FOUNDATION_MODULES[name] === undefined,
+    engine.push(
+      ...[...foundationTypes]
+        .filter((name) => FOUNDATION_MODULES[name] === undefined)
+        .sort()
+        .map((name) => `type ${name}`),
     )
-    if (engineTypes.length > 0) {
-      lines.push(`import type { ${engineTypes.sort().join(', ')} } from '@polymorph/engine'`)
-    }
+    if (engine.length > 0) lines.push(`import { ${engine.join(', ')} } from '@polymorph/engine'`)
   } else if (foundationValues.size > 0 || foundationTypes.size > 0) {
     const imported = [
       ...[...foundationValues].sort(),

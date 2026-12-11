@@ -1,5 +1,7 @@
 import { createNormalizer, type PropTypes } from '@zag-js/types'
 
+import { svgAttributeName } from '@polymorph/engine'
+
 /**
  * A machine's props as a description reads them, and as an Angular element
  * takes them through `Spread` (`[pmSpread]`).
@@ -31,28 +33,16 @@ const RENAMED: Readonly<Record<string, string>> = {
   defaultChecked: 'checked',
 }
 
-/** SVG attributes whose camelCase the DOM keeps. */
-const KEPT = new Set([
-  'viewBox',
-  'className',
-  'preserveAspectRatio',
-  'fillRule',
-  'clipPath',
-  'clipRule',
-  'strokeWidth',
-  'strokeLinecap',
-  'strokeLinejoin',
-  'strokeDasharray',
-  'strokeDashoffset',
-  'strokeMiterlimit',
-])
-
+/**
+ * A name in the description's spelling. An SVG attribute whose DOM name is not its lower case
+ * takes the name the engine's one table gives it (`svgAttributeName`), as Svelte's normaliser
+ * does: `viewBox` stays camelCase and `strokeWidth` is `stroke-width`.
+ */
 function described(name: string): string {
   const renamed = RENAMED[name]
   if (renamed !== undefined) return renamed
   if (/^on[A-Z]/.test(name)) return `on${name.charAt(2)}${name.slice(3).toLowerCase()}`
-  if (KEPT.has(name)) return name
-  return name.toLowerCase()
+  return svgAttributeName(name) ?? name.toLowerCase()
 }
 
 /** The normalizer a member connects its machine with: the description's spelling. */

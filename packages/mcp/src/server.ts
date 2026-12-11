@@ -2,57 +2,42 @@ import type { ToolAnswer } from '@polymorph/cli'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { ShapeOutput, ZodRawShapeCompat } from '@modelcontextprotocol/sdk/server/zod-compat.js'
 import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
+import { FRAMEWORKS } from '@polymorph/registry/frameworks'
+import { PLATFORMS } from '@polymorph/registry/platforms'
+import { ADDRESS_POLICIES } from '@polymorph/registry/runtime-members'
 import { z } from 'zod'
 
-import {
-  ADDRESS_POLICIES,
-  emitScreen,
-  EscapingDirError,
-  fix,
-  fixFile,
-  FrameworkMismatchError,
-  getComponent,
-  getInstallPlan,
-  getSystemCard,
-  getThemeAxes,
-  FRAMEWORKS,
-  install,
-  PLATFORMS,
-  proposeTheme,
-  RefusedWriteError,
-  renderScreen,
-  saveTheme,
-  ScreenUnavailableError,
-  searchComponents,
-  SystemCardError,
-  UnfinishedInstallError,
-  UnknownComponentError,
-  UnknownItemError,
-  UnshippedMemberError,
-  validate,
-  VIEWPORTS,
-  vocabulary,
-  type ToolContext,
-} from './tools'
+import { vocabulary } from './propose'
+import type { ToolContext } from './tools'
+import { VIEWPORTS } from './viewports'
 
 /**
  * `@polymorph/mcp`: the protocol wiring, and nothing else.
  *
  * One table of tools (`TOOLS`): thirteen names, thirteen argument schemas,
- * and the function each calls. Every answer comes from `tools.ts`, and nothing
- * in this file knows what a component is. `createServer` registers the table
- * with the SDK and writes each answer as text, and `toolCaller` (`oneshot.ts`)
- * calls the same table by name for a command line, so the two cannot differ.
- * This is the thin-front rule applied one level down. If the protocol handlers
- * could compute answers, they would, and the registry would stop being
- * canonical inside its own front.
+ * and the function each calls. Every answer comes from the tools' modules,
+ * and nothing in this file knows what a component is. `createServer`
+ * registers the table with the SDK and writes each answer as text, and
+ * `toolCaller` (`oneshot.ts`) calls the same table by name for a command line,
+ * so the two cannot differ. This is the thin-front rule applied one level
+ * down. If the protocol handlers could compute answers, they would, and the
+ * registry would stop being canonical inside its own front.
+ *
+ * **Nothing that answers is loaded before it is asked.** A client starts the
+ * server, sends `initialize` and `tools/list`, and waits for both before its
+ * first call. The table needs only names, words and schemas, so this module
+ * imports nothing that lints, parses, emits or formats. Each answer loads its
+ * module the first time it runs: the lookups (`lookups.ts`), the checks
+ * (`tools.ts`, which loads the red rules and the spec emitter), the writes
+ * (`write.ts`), the theme proposal (`propose.ts`) and the browser
+ * (`render.ts`). `thin-front.test.ts` holds this module's imports to that.
  *
  * **Stdio only.** This is a local package a consumer runs against their own
  * repository. It works with every MCP client immediately, with no hosting and
  * no auth. A hosted HTTP variant would be a separate decision. `createServer`
- * therefore returns a server with no transport attached: `bin/polymorph-mcp.js`
- * connects stdio, and the tests connect an in-memory pair. Nothing here
- * mentions a port.
+ * therefore returns a server with no transport attached: `serveStdio`
+ * (`stdio.ts`) connects stdio, and the tests connect an in-memory pair.
+ * Nothing here mentions a port.
  *
  * **Every tool declares its effect on a repository** through its annotations.
  * A client shows them to a user deciding whether to approve a call, and many
@@ -61,6 +46,12 @@ import {
  * else, and each says which kind of write it is. A server with no project
  * registers only the nine, so it is exactly the read-only server its
  * annotations describe.
+ *
+ * **Each fact is stated once.** Every client reads the instructions and the
+ * whole tool list before its first call, and pays for each word of them in
+ * every session. So the framework paragraph is in the instructions and in no
+ * description, and an argument several tools share has one description.
+ * `server.test.ts` holds the list to a ceiling.
  */
 
 /**
@@ -95,6 +86,13 @@ const REPLACES = {
   openWorldHint: false,
 } as const
 
+/** The modules that answer, each loaded by the first answer that needs it. */
+const lookups = () => import('./lookups')
+const checks = () => import('./tools')
+const writes = () => import('./write')
+const proposals = () => import('./propose')
+const renders = () => import('./render')
+
 /** An answer, as data. The server writes it as text, and the one-shot caller returns it. */
 const answered = (value: unknown): ToolAnswer => ({ value, images: [], isError: false })
 
@@ -115,116 +113,139 @@ const refused = (message: string): ToolAnswer => ({ value: message, images: [], 
  * sentence written for an agent to act on. Anything else is rethrown, and the
  * SDK reports it as a tool error too, in the exception's own words.
  */
-const refusal = (error: unknown): ToolAnswer => {
+async function refusal(error: unknown): Promise<ToolAnswer> {
+  const [write, lookup] = await Promise.all([writes(), lookups()])
   if (
-    error instanceof RefusedWriteError ||
-    error instanceof EscapingDirError ||
-    error instanceof UnknownItemError ||
-    error instanceof UnfinishedInstallError ||
-    error instanceof UnshippedMemberError ||
-    error instanceof FrameworkMismatchError
+    error instanceof write.RefusedWriteError ||
+    error instanceof write.EscapingDirError ||
+    error instanceof write.UnfinishedInstallError ||
+    error instanceof lookup.UnknownItemError ||
+    error instanceof lookup.UnshippedMemberError ||
+    error instanceof lookup.FrameworkMismatchError
   ) {
     return refused(error.message)
   }
   throw error
 }
 
-/** One description for every tool that takes a platform, so they say the same thing. */
+/** The platform of the tools that answer about the vocabulary. */
 const PLATFORM_ARGUMENT = z
   .enum(PLATFORMS)
   .optional()
-  .describe(
-    'The platform you are building for; `web` when omitted. Members with no rendering there are ' +
-      'left out, and the card says how an adapted member renders.',
-  )
-
-/** How a prop reads in each framework, for every argument that names one. */
-const PROP_READING =
-  'A prop keeps its name in each: in Vue `onFoo` is the event `@foo` and a node-typed prop the ' +
-  'slot of that name; in Svelte a node-typed prop is a snippet of that name; in Solid it takes ' +
-  'a `JSX.Element`; in Angular a prop is an input, `onFoo` the output `(foo)`, and a ' +
-  'node-typed prop content marked `slot="foo"`. In elements a member is `<poly-button>`, a ' +
-  'prop its kebab-case attribute (data as JSON), `onFoo` the event `poly-foo`, a node-typed ' +
-  'prop a child marked `slot="foo"`, and a function a property set from script ' +
-  '(docs/frameworks.md).'
+  .describe('The platform you build for; `web` when omitted. A member absent there is left out.')
 
 /** The framework of the tools that answer about the vocabulary. */
 const FRAMEWORK_ARGUMENT = z
   .enum(FRAMEWORKS)
   .optional()
-  .describe(
-    'The web framework you are writing for; `react` when omitted. For `vue`, `svelte`, ' +
-      '`solid`, `angular` or `elements`, members with no shell there are left out, with the ' +
-      'reason. ' +
-      PROP_READING,
-  )
-
-/**
- * A screen spec as `validate`, `render_screen` and `emit_screen` take it: the
- * document as an object, or its JSON text (`submittedDocument`).
- */
-const SPEC = z.union([z.string(), z.record(z.string(), z.unknown())])
+  .describe('The web framework; `react` when omitted. A member it does not ship is left out.')
 
 /**
  * The framework of the tools that read code or a spec: `validate`, `fix`,
  * `fix_file` and `emit_screen`. Omitted, each asks the project through one
- * function (`codeFrameworkOf`), so they read one fragment or spec alike.
+ * function (`codeFrameworkOf`), so they read one fragment or spec alike. How
+ * it is read is in the instructions (`FRAMEWORKS_PARAGRAPH`).
  */
 const CODE_FRAMEWORK_ARGUMENT = z
   .enum(FRAMEWORKS)
   .optional()
-  .describe(
-    'The web framework the code or spec is written in; a member with no shell there is ' +
-      'refused, with the reason. Omitted, `validate`, `fix`, `fix_file` and `emit_screen` ' +
-      'read it the same way: a `.vue` or `.svelte` file names its own, and so does an ' +
-      'emitted screen’s `.ts` path (Angular); a `.html` file is an elements page in a project ' +
-      'that uses the elements (its polymorph.json or package.json says so) and not Angular, ' +
-      'and an Angular template otherwise; TSX and a web spec are Solid’s in a project ' +
-      'whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, so a ' +
-      'rewritten `<button>` imports from there; for `fix_file`, a `.ts` module in a package ' +
-      'that depends on `@polymorph/angular-ui` is an Angular component, its inline template ' +
-      'read; otherwise React. A fragment for Vue, Svelte or Angular names its framework. The ' +
-      'red rules do not read an elements page, and the answer says so; a spec is checked ' +
-      'against the elements, and `emit_screen` refuses them. ' +
-      PROP_READING,
-  )
+  .describe('The framework the code or spec is in. Omitted, read from the file and the project.')
 
 /** The framework of an install: the project's recorded one when omitted, and refused when it differs. */
 const INSTALL_FRAMEWORK_ARGUMENT = z
   .enum(FRAMEWORKS)
   .optional()
   .describe(
-    'The web framework whose members are vendored: `vue`, `svelte`, `solid` or `angular` ' +
-      'vendors that vocabulary’s components. `elements` vendors none, because a page loads ' +
-      'every element from the files `polymorph init --framework elements` copies; a theme ' +
-      'joins its theme sheet. Omitted, it is the framework the project’s polymorph.json ' +
-      'records, or `react`; one that differs from the recorded one is refused.',
+    'The framework whose members are vendored. `elements` vendors none: a page loads them from ' +
+      'the files `polymorph init --framework elements` copies. Omitted, the one polymorph.json ' +
+      'records, or `react`; another is refused.',
   )
+
+/** What the code is: a screen or a member. */
+const SURFACE_ARGUMENT = z
+  .enum(['application', 'vocabulary'])
+  .optional()
+  .describe(
+    '`application` (the default) is a screen, which makes no style decision; `vocabulary` is a ' +
+      'member, which spells its style only as tokens.',
+  )
+
+/** The items of an install, as `get_install_plan` and `install` take them. */
+const ITEMS_ARGUMENT = z
+  .array(z.string())
+  .min(1)
+  .describe('`["button", "bespoke", "theme:pastel", "palette:orchid"]`.')
+
+/**
+ * A screen spec as `validate`, `render_screen` and `emit_screen` take it: the
+ * document as an object, or its JSON text (`submittedDocument`).
+ */
+const SPEC = z
+  .union([z.string(), z.record(z.string(), z.unknown())])
+  .describe('A screen spec, as an object or as its JSON text.')
+
+/** A theme document by name, or the project's own as an object. */
+const THEME_DOCUMENT = z.union([z.string(), z.record(z.string(), z.unknown())])
 
 const READ_INSTRUCTIONS =
   'Polymorph is a design system where style is not a call-site decision. Application code ' +
   'composes components and binds content. It may not express a colour, a spacing, a raw ' +
-  'interactive element or any motion. A product’s own brand goes in its theme, not in ' +
-  'application code: a palette’s `pins` hold its exact colours for the page, surfaces, text, ' +
-  'borders and accent in each mode (`propose_theme` takes them), the system holds its shape ' +
-  'and type, and an icon declaration holds its own icons (`polymorph icons`). Call `get_system_card` first: it holds the whole ' +
-  'vocabulary in one read. Call `search_components` with `platform` to find a member that ' +
-  'exists on the platform you build for. Call `validate` on code or a screen spec before you ' +
-  'return it. It returns the repository’s own lint diagnostics, and each one names its fix or ' +
-  'the exception-ladder rung to climb. `fix` applies every fix that has exactly one lawful ' +
-  'rewrite and returns the code. Call `render_screen` on a spec `validate` accepts to see ' +
-  'the screen: it is drawn in a browser at a phone width and a desktop width, and its layout ' +
-  'faults come back as data beside the pictures.'
+  'interactive element or any motion. A product’s brand goes in its theme: a palette’s `pins` ' +
+  'hold its exact colours (`propose_theme` takes them), the system its shape and type, and an ' +
+  'icon declaration its own icons (`polymorph icons`).\n\n' +
+  'Call `get_system_card` first: it holds the whole vocabulary in one read. ' +
+  '`search_components` finds a member by its name, its purpose or another system’s word for ' +
+  'it, and `get_component` reads one member or several. Call `validate` on code or a screen ' +
+  'spec before you return it: each report names its fix or the exception-ladder rung to ' +
+  'climb, and `fix` applies every fix that has exactly one lawful rewrite. `render_screen` ' +
+  'draws a spec `validate` accepts at a phone width and a desktop width, and reports its ' +
+  'layout faults beside the pictures.'
+
+/**
+ * How each framework reads a prop, and how a tool that reads code or a spec
+ * tells the framework when the caller names none. Every tool that takes a
+ * `framework` depends on it, so it is said here once.
+ */
+const FRAMEWORKS_PARAGRAPH =
+  '\n\nFrameworks. A tool that takes `framework` answers for `react` when it is omitted. A ' +
+  'tool that reads code or a spec reads it from the file and the project: a `.vue` or ' +
+  '`.svelte` file names its own, and so does an emitted screen’s `.ts` path (Angular); a ' +
+  '`.html` file is an elements page in a project that uses the elements, and an Angular ' +
+  'template otherwise; a `.ts` module in a package that depends on `@polymorph/angular-ui` is ' +
+  'an Angular component; TSX and a web spec are Solid’s in a package that depends on ' +
+  '`@polymorph/solid-ui` and not `@polymorph/react-ui`; otherwise React. A fragment for Vue, ' +
+  'Svelte or Angular names its framework. The red rules do not read an elements page. A prop ' +
+  'keeps its name in each framework: in Vue `onFoo` is the event `@foo` and a node-typed ' +
+  'prop the slot of that name; in Svelte a node-typed prop is a snippet of that name; in ' +
+  'Solid it takes a `JSX.Element`; in Angular a prop is an input, `onFoo` the output `(foo)` ' +
+  'and a node-typed prop content marked `slot="foo"`. In elements a member is ' +
+  '`<poly-button>`, a prop its kebab-case attribute (data as JSON), `onFoo` the event ' +
+  '`poly-foo`, a node-typed prop a child marked `slot="foo"`, and a function a property set ' +
+  'from script.'
 
 const WRITE_INSTRUCTIONS =
-  ' Four tools write into the project. Each refuses anything unlawful and reports what it ' +
-  'wrote. `emit_screen` compiles a screen spec that `validate` accepts to a React or Solid ' +
-  'TSX file, a Vue or Svelte single-file component or an Angular standalone component, or ' +
-  'to a SwiftUI or Compose file for a spec whose platform is `ios` or `android`, so a screen ' +
-  'is a checked spec and not typed code. `install` vendors components and themes as ' +
+  '\n\nFour tools write into the project. Each refuses anything unlawful and reports what ' +
+  'it wrote. `emit_screen` compiles a spec `validate` accepts to a file in the project’s ' +
+  'framework, or to SwiftUI or Compose for a spec whose platform is `ios` or `android`, so a ' +
+  'screen is a checked spec and not typed code. `install` vendors components and themes as ' +
   '`polymorph add` does. `save_theme` writes the system and palette `propose_theme` ' +
   'returned. `fix_file` applies `fix` to a file in the project, so you do not send its ' +
   'contents.'
+
+/**
+ * The instructions a server sends at `initialize`: what the system is, the
+ * order to call the tools in, the framework paragraph, and, with a project,
+ * the four write tools and the line `release` holds when the project is on
+ * another release (`releaseInstruction` in `@polymorph/cli`).
+ */
+export function instructionsFor(context: ToolContext, release = ''): string {
+  return (
+    READ_INSTRUCTIONS +
+    FRAMEWORKS_PARAGRAPH +
+    (context.project === undefined ? '' : WRITE_INSTRUCTIONS) +
+    release
+  )
+}
 
 /**
  * One tool: its name, the schema of its arguments, what it declares about its
@@ -265,51 +286,64 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'search_components',
     title: 'Search components',
     description:
-      'Find vocabulary members by name, purpose, prop or variant. Omit the query to list the ' +
-      'catalogue. Every hit says what it matched on, so a near miss is visibly a near miss. ' +
-      'Pass `platform` to leave out the members absent on it, and `framework` (`vue`, ' +
-      '`svelte`, `solid`, `angular` or `elements`) to leave out the members with no shell ' +
-      'in that framework.',
+      'Find members by name, purpose, another system’s word for one (`modal`, `wizard`), prop ' +
+      'or variant; omit `query` to list the catalogue. Each hit says what it matched. A query ' +
+      'that matches nothing is answered with the nearest names, each marked `nearest name`.',
     inputSchema: {
-      query: z.string().optional().describe('A name, a concept, a prop, or a variant value.'),
+      query: z.string().optional().describe('A name, a concept, a prop or a variant value.'),
       tier: z
         .enum(['icon', 'layout', 'controls', 'overlays', 'structure', 'charts', 'ai', 'archetypes'])
         .optional(),
       origin: z
         .enum(['installed', 'vendored'])
         .optional()
-        .describe(
-          '`installed` ships in `@polymorph/react` and is upgraded by semver; `vendored` is ' +
-            'copied and owned.',
-        ),
+        .describe('`installed` ships in the foundation package; `vendored` is copied and owned.'),
       platform: PLATFORM_ARGUMENT,
       framework: FRAMEWORK_ARGUMENT,
       limit: z.number().int().min(1).max(200).optional(),
     },
     annotations: READS,
-    answer: (context, args) => answered(searchComponents(context, args)),
+    answer: async (context, args) => answered((await lookups()).searchComponents(context, args)),
   }),
   tool({
     name: 'get_component',
     title: 'Get a component',
     description:
-      'One component: its prop surface with printed types, the fields of each data type a prop ' +
-      'names (`types`), its lawful variant × tone cells, the ' +
-      'states its fixture renders, the `data-*` attributes it surfaces, and its dependencies. ' +
-      'Pass `source: true` for the actual files.',
+      'One member, or several with `names`, as one framework reads it: its props with their ' +
+      'types, the fields of each data type a prop names (`types`), its lawful variant × tone ' +
+      'cells, its states and `data-*` attributes, where it renders and what it depends on.',
     inputSchema: {
-      name: z.string().describe('`DatePicker`, `date-picker` and `datepicker` all work.'),
+      name: z.string().optional().describe('`DatePicker`, `date-picker` or `datepicker`.'),
+      names: z
+        .array(z.string())
+        .min(1)
+        .optional()
+        .describe('Several members, answered as `components` with their `types` once.'),
+      framework: z
+        .enum(FRAMEWORKS)
+        .optional()
+        .describe('The framework to read it in. Omitted, the project’s, or `react`.'),
       source: z
         .boolean()
         .optional()
-        .describe('Include the component, stylesheet and fixture source. Off by default.'),
+        .describe('Add its own files: the member, its recipe and its states fixture.'),
+      full: z
+        .boolean()
+        .optional()
+        .describe('The registry’s whole entry: every framework, and the repository’s paths.'),
     },
     annotations: READS,
-    answer: (context, args) => {
+    answer: async (context, args) => {
+      const lookup = await lookups()
       try {
-        return answered(getComponent(context, args))
+        return answered(lookup.getComponent(context, args))
       } catch (error) {
-        if (error instanceof UnknownComponentError) return refused(error.message)
+        if (
+          error instanceof lookup.UnknownComponentError ||
+          error instanceof lookup.NoComponentNamedError
+        ) {
+          return refused(error.message)
+        }
         throw error
       }
     },
@@ -318,29 +352,25 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'get_install_plan',
     title: 'Get an install plan',
     description:
-      'What `polymorph add <items>` would copy: the full file closure, the packages and version ' +
-      'ranges to install, and the webfonts a theme needs. Writes nothing — `install` applies ' +
-      'the same plan. Items are component names, the exception ladder’s primitives (`bespoke`, ' +
-      '`density-scope`, `tone-scope` — the rungs `validate` sends you to, as vendored source), ' +
-      '`theme:<system>` (the system, the palette it declares and its fonts) or ' +
-      '`palette:<name>` (a colour voice alone, wearable on any installed system).',
+      'What `polymorph add <items>` would copy: the file closure, the packages and ranges to ' +
+      'add, and the webfonts a theme needs. Writes nothing. Items are member names, the ' +
+      'ladder’s primitives (`bespoke`, `density-scope`, `tone-scope`), `theme:<system>` (the ' +
+      'system, its palette and fonts) or `palette:<name>`.',
     inputSchema: {
-      items: z
-        .array(z.string())
-        .min(1)
-        .describe('`["button", "dialog", "bespoke", "theme:pastel", "palette:orchid"]`.'),
+      items: ITEMS_ARGUMENT,
       dir: z.string().optional().describe('Where vendored source would land.'),
       framework: INSTALL_FRAMEWORK_ARGUMENT,
     },
     annotations: READS,
-    answer: (context, args) => {
+    answer: async (context, args) => {
+      const lookup = await lookups()
       try {
-        return answered(getInstallPlan(context, args))
+        return answered(lookup.getInstallPlan(context, args))
       } catch (error) {
         if (
-          error instanceof UnknownItemError ||
-          error instanceof UnshippedMemberError ||
-          error instanceof FrameworkMismatchError
+          error instanceof lookup.UnknownItemError ||
+          error instanceof lookup.UnshippedMemberError ||
+          error instanceof lookup.FrameworkMismatchError
         ) {
           return refused(error.message)
         }
@@ -352,15 +382,11 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'get_system_card',
     title: 'Get the system card',
     description:
-      'The whole vocabulary compressed for a context window: every component with its purpose ' +
-      'and lawful cells, the token and axis catalogue, the red rules and the exception ladder, ' +
-      'and what each platform renders natively, adapts or lacks. Read this first — it is a few ' +
-      'thousand tokens and answers most questions outright, including how a brand’s exact ' +
-      'colours are pinned and its own icons declared. Pass `platform` for the vocabulary ' +
-      'as it exists on one platform, and `framework` for a Vue, Svelte, Solid, Angular or ' +
-      'elements app. Pass `runtime: true` for the run-time card instead: the text a product ' +
-      'puts in its model’s system prompt for a screen the model writes while the product runs, ' +
-      'for `react` or `elements`, the `members` the product allows and its `addresses`.',
+      'The whole vocabulary in a few thousand tokens: every member with its purpose and lawful ' +
+      'cells, the tokens and axes, the red rules and the exception ladder, and what each ' +
+      'platform renders, adapts or lacks. Read it first. With `runtime: true`, the run-time ' +
+      'card instead: what a product puts in its model’s system prompt for a screen the model ' +
+      'writes while the product runs.',
     inputSchema: {
       platform: PLATFORM_ARGUMENT,
       framework: FRAMEWORK_ARGUMENT,
@@ -368,33 +394,31 @@ export const TOOLS: readonly ToolEntry[] = [
         .boolean()
         .optional()
         .describe(
-          'The run-time card in place of the system card: what `runtimeCard` from ' +
-            '`@polymorph/screen/card` returns for the same `framework`, `members` and ' +
-            '`addresses`. `framework` is `react` (the default) or `elements`.',
+          'The run-time card, as `runtimeCard` from `@polymorph/screen/card` writes it, for ' +
+            '`framework` `react` (the default) or `elements`.',
         ),
       members: z
         .array(z.string())
         .optional()
         .describe(
-          'With `runtime`: the members and exception primitives the product allows, by name; ' +
-            'a part comes with its member. Omitted, every member the framework draws but ' +
-            '`ThirdParty` and, in React, `Toast`.',
+          'With `runtime`: the members the product allows. Omitted, every member the ' +
+            'framework draws but `ThirdParty` and, in React, `Toast`.',
         ),
       addresses: z
         .enum(ADDRESS_POLICIES)
         .optional()
         .describe(
-          'With `runtime`: `allowed` (the default), or `refused` for a product that shows no ' +
-            'link and loads no picture a model chose. Refused, the card lists no prop that ' +
-            'takes an address and no member that cannot be drawn without one.',
+          'With `runtime`: `refused` for a product that shows no link and loads no picture a ' +
+            'model chose; the card then lists no prop that takes an address.',
         ),
     },
     annotations: READS,
-    answer: (context, args) => {
+    answer: async (context, args) => {
+      const lookup = await lookups()
       try {
-        return answered(getSystemCard(context, args))
+        return answered(lookup.getSystemCard(context, args))
       } catch (error) {
-        if (error instanceof SystemCardError) return refused(error.message)
+        if (error instanceof lookup.SystemCardError) return refused(error.message)
         throw error
       }
     },
@@ -403,148 +427,99 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'get_theme_axes',
     title: 'Get the theme axes',
     description:
-      'The parameter space: the eight design axes and their values, which the emitter exposes ' +
-      'to recipes, the shipped systems with their axis assignments and default palette, the ' +
-      'palettes with their colour seeds, the colour roles, the roles a palette may pin to a ' +
-      'brand’s exact colour (`pinRoles`) and the token scales. A theme is one ' +
-      'system paired with one palette, and every palette is lawful on every system.',
+      'The theme’s parameter space: the design axes and their values, the shipped systems and ' +
+      'palettes, the colour roles, the roles a palette may pin to a brand’s exact colour ' +
+      '(`pinRoles`) and the token scales. A theme is a system paired with a palette, and every ' +
+      'pair is lawful.',
     inputSchema: {
       customProperties: z
         .boolean()
         .optional()
-        .describe('Include every `--pm-*` property a theme emits. Long; off by default.'),
+        .describe('Add every `--pm-*` property a theme emits. Long.'),
       tokenValues: z
         .boolean()
         .optional()
-        .describe(
-          'Include each system’s token values: what every colour, space, radius, type-size, ' +
-            'size and duration token is worth with its default palette. Long; off by default.',
-        ),
+        .describe('Add what each system’s tokens are worth with its default palette. Long.'),
     },
     annotations: READS,
-    answer: (context, args) => answered(getThemeAxes(context, args)),
+    answer: async (context, args) => answered((await lookups()).getThemeAxes(context, args)),
   }),
   tool({
     name: 'validate',
     title: 'Validate code against the red rules',
     description:
-      'Submit code, get the red-rule violations the repository’s own lint run would report — the ' +
-      'same diagnostics, from the same rules — each with the exception-ladder rung that answers ' +
-      'it. A rule the groups report as a warning (the usage rules) comes back in `warnings`, ' +
-      'apart from `violations`, and does not make `ok` false. ' +
-      'The code is parsed, never executed. Or submit a screen spec and get it checked ' +
-      'against the vocabulary: does the component exist and render on the spec’s `platform`, ' +
-      'does the prop exist, is the variant × tone cell lawful, is the exception declared at the ' +
-      'right rung — and, with `framework`, does that framework’s vocabulary ship it. Use it ' +
-      'before handing anything back. A colour or an icon import it refuses in application code ' +
-      'has a lawful place: the palette’s `pins` for a brand’s colour, the icon declaration for ' +
-      'a brand’s icon.',
+      'Check code or a screen spec before you return it. Code gets the reports the ' +
+      'repository’s own lint run gives, each with its fix or the lawful alternatives and the ' +
+      'ladder rungs that answer it (`climb`; `ladder` describes each rung once). A usage ' +
+      'rule’s report is in `warnings` and does not make `ok` false. TSX, a component and a ' +
+      'template are also checked against the registry: an unknown member, prop or value, a ' +
+      'cell the grid lacks and a missing required prop are `registry/*` reports naming the ' +
+      'nearest answer. Code is parsed, never run. A spec is checked against the vocabulary on ' +
+      'its `platform` and in its framework, then emitted and held to the red rules, so a spec ' +
+      'it accepts emits. A colour or an icon it refuses has a lawful place: the palette’s ' +
+      '`pins`, the icon declaration.',
     inputSchema: {
       code: z
         .string()
         .optional()
         .describe(
-          'TSX, a Vue or Svelte single-file component, an Angular component module, or CSS. ' +
-            'A fragment is fine; with `framework: "vue"`, markup with no block is linted as a ' +
-            'template, with `framework: "svelte"` markup is linted as a component, with ' +
-            '`framework: "solid"` TSX is linted as Solid’s, and with `framework: "angular"` ' +
-            'TypeScript is linted as a component module, its inline template included, and ' +
-            'markup as a component’s template.',
+          'TSX, a Vue or Svelte component, an Angular component module or template, or CSS. ' +
+            'A fragment is fine.',
         ),
-      spec: SPEC.optional().describe(
-        'A screen spec: the document itself as an object, or its JSON text. Checked against ' +
-          'the registry rather than linted.',
-      ),
+      spec: SPEC.optional(),
       filename: z
         .string()
         .optional()
         .describe(
-          'Where to pretend it lives. Several rules ask where a file sits, so a fragment ' +
-            'linted from nowhere escapes them. A `.css` name routes to Stylelint.',
+          'Where the code would live: several rules read the path. A `.css` name routes to ' +
+            'Stylelint.',
         ),
-      surface: z
-        .enum(['application', 'vocabulary'])
-        .optional()
-        .describe(
-          '`application` (the default) is a screen: no style decisions, no raw interactive ' +
-            'elements, no motion. `vocabulary` is a component: style decisions are its job, but ' +
-            'it may only spell them as tokens and may not reach past the install boundary.',
-        ),
+      surface: SURFACE_ARGUMENT,
       framework: CODE_FRAMEWORK_ARGUMENT,
     },
     annotations: READS,
-    answer: async (context, args) => answered(await validate(context, args)),
+    answer: async (context, args) => answered(await (await checks()).validate(context, args)),
   }),
   tool({
     name: 'fix',
     title: 'Fix code against the red rules',
     description:
-      'Submit code, get it back with every red-rule violation that has exactly one lawful ' +
-      'rewrite already rewritten: a `className` or `style` on a component that ignores it is ' +
-      'removed, a `lucide-react` glyph becomes `<Icon name="…">` where the role map names ' +
-      'it, a `<button>` whose content is its text becomes `<Button label="…">`. These are ' +
-      'the rules’ own fixes — the ones `eslint --fix` applies — and a fix carries everything ' +
-      'on an element across or leaves it alone, so a glyph with a `size` or a button with a ' +
-      '`className` is reported, not rewritten. What it cannot fix are decisions, and those ' +
-      'come back as `validate` reports them, each with its exception-ladder rungs. A ' +
-      'stylesheet is reported and never rewritten. Writes nothing; `fix_file` does the same ' +
-      'to a file in the project.',
+      'The code back with every report that has exactly one lawful rewrite rewritten, as ' +
+      '`eslint --fix` does: a `className` or `style` a member ignores is removed, a ' +
+      '`lucide-react` glyph the role map names becomes `<Icon name="…">`, a `<button>` whose ' +
+      'content is its text becomes `<Button label="…">`. What is left are decisions, reported ' +
+      'as `validate` reports them. A stylesheet is reported, never rewritten. Writes nothing.',
     inputSchema: {
-      code: z
-        .string()
-        .describe(
-          'TSX, a Vue or Svelte single-file component, an Angular component module or ' +
-            'template, or CSS. A fragment is fine, read as `validate` reads it.',
-        ),
-      filename: z
-        .string()
-        .optional()
-        .describe(
-          'Where to pretend it lives, as for `validate`. A `.css` name routes to Stylelint.',
-        ),
-      surface: z
-        .enum(['application', 'vocabulary'])
-        .optional()
-        .describe('`application` (the default) is a screen; `vocabulary` is a component.'),
+      code: z.string().describe('As `validate` takes it.'),
+      filename: z.string().optional().describe('As for `validate`.'),
+      surface: SURFACE_ARGUMENT,
       framework: CODE_FRAMEWORK_ARGUMENT,
     },
     annotations: READS,
-    answer: async (context, args) => answered(await fix(context, args)),
+    answer: async (context, args) => answered(await (await checks()).fix(context, args)),
   }),
   tool({
     name: 'propose_theme',
     title: 'Propose a theme',
     description:
-      'Describe an intent — "calmer, more editorial, warmer paper" — and get a complete ' +
-      'candidate system and palette back as JSON, plus the verdict from actually resolving the ' +
-      'pair through the theme engine. The tool owns a projection table and nothing else: each ' +
-      'word maps to bounded moves along the axes and seeds, applied in the order you wrote ' +
-      'them, so a later word wins a contradiction. A word moves its axis one step or sets one ' +
-      'value; `<axis>=<value>` (`geometry=soft`) sets an axis to a value `get_theme_axes` ' +
-      'lists. Words it does not have come back in `unmapped` rather than being guessed at, and ' +
-      'so do words of degree (slightly, very, less), which no move expresses, and an exact ' +
-      'value the catalogue does not have, each with why in `unread`. It writes no files — land ' +
-      'a proposal with `save_theme`, or by pasting it into the workbench studio. Given a ' +
-      'brand’s existing colours, pass them as `pins`: they are kept exactly, never ' +
-      'approximated, and `warnings` says what a field left unset does. The ' +
-      `vocabulary is: ${vocabulary().join(', ')}.`,
+      'A system and a palette for an intent in plain words ("calmer, more editorial, warmer ' +
+      'paper"), with the theme engine’s verdict on the pair. Each word moves an axis one step ' +
+      'or sets one value, in the order written, so a later word wins; `<axis>=<value>` ' +
+      '(`geometry=soft`) sets a value `get_theme_axes` lists. A word it lacks, a word of degree ' +
+      '(slightly, very) and a value the catalogue lacks come back in `unmapped`, with why in ' +
+      '`unread`. A brand’s exact colours go in `pins` and are kept exactly. Writes nothing. ' +
+      `The words: ${vocabulary().join(', ')}.`,
     inputSchema: {
-      intent: z
-        .string()
-        .min(1)
-        .describe(
-          'Plain words, and `<axis>=<value>` for an exact value. Every one it recognises is ' +
-            'reported with what it moved.',
-        ),
+      intent: z.string().min(1).describe('Plain words, and `<axis>=<value>` for an exact value.'),
       basedOn: z
         .object({
-          system: z.string().optional().describe('A shipped system to start the axes from.'),
-          palette: z.string().optional().describe('A shipped palette to start the seeds from.'),
+          system: z.string().optional(),
+          palette: z.string().optional(),
         })
         .optional()
         .describe(
-          'Where to start. Omitted, the proposal starts from the first designed system in the ' +
-            'catalogue and the palette it declares.',
+          'The shipped system and palette to start from. Omitted, the first designed system ' +
+            'and its palette.',
         ),
       pins: z
         .object({
@@ -553,81 +528,50 @@ export const TOOLS: readonly ToolEntry[] = [
         })
         .optional()
         .describe(
-          'A brand’s exact colours, per mode, as a palette’s `pins`: a role `get_theme_axes` ' +
-            'lists in `pinRoles`, and `#rrggbb` (a border or the ring may be `rgb(r g b / a)`). ' +
-            'For example `{ "light": { "bg.app": "#f7f1e3", "text.primary": "#2b1b2e", ' +
-            '"accent.bg": "#6b2d5c" } }`. The palette carries them as given, the accent and ' +
-            'neutral seeds are read from the pinned fill and page, and a pinned pair under its ' +
-            'contrast floor comes back in `faults` with the measured value.',
+          'A brand’s exact colours per mode: a role from `pinRoles` and `#rrggbb` (a border ' +
+            'or the ring may be `rgb(r g b / a)`), as `{"light": {"bg.app": "#f7f1e3", ' +
+            '"accent.bg": "#6b2d5c"}}`. A pinned pair under its contrast floor is a fault.',
         ),
     },
     annotations: READS,
-    answer: (context, args) => answered(proposeTheme(context, args)),
+    answer: async (context, args) => answered((await proposals()).proposeTheme(context, args)),
   }),
   tool({
     name: 'render_screen',
     title: 'Render a screen',
     description:
-      'See a screen spec drawn. The spec is rendered in a real browser with the real ' +
-      'components, under the system and palette you name, at a phone width (375px) and a ' +
-      'desktop width (1440px). The answer is JSON followed by one PNG for each view. The ' +
-      'JSON lists the layout faults measured in the page: `sideways-scroll` (the page or a ' +
-      'region scrolls sideways), `clipped-text` (text cut by its box with no ellipsis, or ' +
-      'drawn outside it), `broken-figure` (a number laid over more than one line), ' +
-      '`small-target` (a control under the 24px touch-target floor with ' +
-      'another control beside it), `cut-off` (text or a control hidden where nothing ' +
-      'scrolls to it), `no-gap` (a member touching another member with no space between ' +
-      'them, or its border against the inside of a box’s border) and `unseen-focus` (a ' +
-      'control whose keyboard focus mark is missing, under 2px, under 3:1 against what it ' +
-      'is drawn on, or cut). Each names the element and the numbers. The system and the ' +
-      'palette are shipped ones by name, or the project’s own documents, which are drawn ' +
-      'when the theme’s laws admit them. A spec holds no data, ' +
-      'so pass `data` to see the screen populated and `empty` to see it with nothing in it; with ' +
-      'neither, each input is sampled from its type (a string is its own name, a list is ' +
-      'empty) and the answer says how every input was filled. Callbacks are always stubs. ' +
-      'The spec is checked as `validate` checks one, and an unlawful spec is not drawn. ' +
-      'Writes nothing. It needs Playwright’s Chromium and says how to install it when it ' +
-      'is missing.',
+      'A screen spec drawn in a real browser with the real members, under a system and ' +
+      'palette, at a phone (375px) and a desktop (1440px) width: JSON, then one PNG per ' +
+      'width. The JSON lists the layout faults measured, each naming the element and the ' +
+      'numbers: `sideways-scroll`, `clipped-text`, `broken-figure`, `small-target` (under ' +
+      '24px beside another control), `cut-off`, `no-gap` (members touching) and ' +
+      '`unseen-focus` (a focus mark missing, under 2px, under 3:1 or cut). Inputs are sampled ' +
+      'from their types unless `data` gives them, and the answer says how each was filled. ' +
+      'The spec is checked as `validate` checks one. Writes nothing. Needs Playwright’s ' +
+      'Chromium, and says how to get it.',
     inputSchema: {
-      spec: SPEC.describe(
-        'A web screen spec, as an object or as JSON text: what `validate` accepts.',
+      spec: SPEC,
+      system: THEME_DOCUMENT.describe(
+        'A shipped system by name (`plain`, `journal`, …), or the project’s own system ' +
+          'document as an object.',
       ),
-      system: z
-        .union([z.string(), z.record(z.string(), z.unknown())])
-        .describe(
-          'A shipped system, as `get_theme_axes` lists them: `plain`, `journal`, …; or the ' +
-            'project’s own system document, its JSON as an object.',
-        ),
-      palette: z
-        .union([z.string(), z.record(z.string(), z.unknown())])
-        .optional()
-        .describe(
-          'A shipped palette, or the project’s own palette document. Omitted, the palette the ' +
-            'system declares, which must then be a shipped one.',
-        ),
+      palette: THEME_DOCUMENT.optional().describe(
+        'A shipped palette by name, or the project’s own palette document. Omitted, the ' +
+          'system’s.',
+      ),
       moreContrast: z
         .record(z.string(), z.unknown())
         .optional()
-        .describe('The palette document an own palette’s `moreContrast` names, when it names one.'),
-      mode: z
-        .enum(['light', 'dark'])
-        .optional()
-        .describe('Omitted, the mode the system declares as its default.'),
+        .describe('The palette document an own palette’s `moreContrast` names.'),
+      mode: z.enum(['light', 'dark']).optional().describe('Omitted, the system’s default mode.'),
       data: z
         .record(z.string(), z.unknown())
         .optional()
-        .describe(
-          'The populated screen: a JSON value for each input, by input name, in the shape ' +
-            'the input’s type declares. `{"tickets": [{"id": "T-1", "subject": "…"}]}`. An ' +
-            'input left out is sampled from its type.',
-        ),
+        .describe('A JSON value for each input, by name: `{"tickets": [{"id": "T-1"}]}`.'),
       empty: z
         .record(z.string(), z.unknown())
         .optional()
-        .describe(
-          'The empty screen: values laid over `data` for a second drawing. ' +
-            '`{"tickets": []}` draws the screen with no rows, beside the populated one.',
-        ),
+        .describe('Values laid over `data` for a second drawing: `{"tickets": []}`.'),
       viewports: z
         .array(z.enum(VIEWPORTS))
         .min(1)
@@ -636,8 +580,9 @@ export const TOOLS: readonly ToolEntry[] = [
     },
     annotations: READS,
     answer: async (context, args) => {
+      const render = await renders()
       try {
-        const { answer, images } = await renderScreen(context, args)
+        const { answer, images } = await render.renderScreen(context, args)
         return {
           value: answer,
           images: images.map((png) => ({ data: png, mediaType: 'image/png' })),
@@ -645,7 +590,7 @@ export const TOOLS: readonly ToolEntry[] = [
         }
       } catch (error) {
         // No browser, or no page to draw in. The message says what to run.
-        if (error instanceof ScreenUnavailableError) return refused(error.message)
+        if (error instanceof render.ScreenUnavailableError) return refused(error.message)
         throw error
       }
     },
@@ -655,43 +600,29 @@ export const TOOLS: readonly ToolEntry[] = [
     writes: true,
     title: 'Emit a screen',
     description:
-      'Compile a screen spec to a TSX file in the project, to Solid TSX with ' +
-      '`framework: "solid"` or in a project that uses `@polymorph/solid-ui` and not ' +
-      '`@polymorph/react-ui`, to a Vue or Svelte single-file component with that `framework` ' +
-      'or a `.vue` or `.svelte` path, or to an Angular standalone component with ' +
-      '`framework: "angular"` or a `.ts` path. A spec whose `platform` is `ios` compiles ' +
-      'to a `.swift` file instead, and one whose `platform` is `android` to a `.kt` file: a ' +
-      'model, an actions record and a stateless SwiftUI or Compose view built from the ' +
-      'platform’s members (design/native/screen-contract.md); a member the platform does not ' +
-      'draw is a fault, and `framework` is refused. A project with no `package.json` that is a ' +
-      'Swift package or an Xcode project takes only `ios` screens, and one that is a Gradle ' +
-      'build only `android` screens. `framework: "elements"` is refused: HTML ' +
-      'has no way to bind a screen’s callbacks and node renderers. The spec is ' +
-      'checked exactly as `validate` checks one, and an unlawful spec writes nothing and ' +
-      'comes back with its faults. A lawful one lands as a presentational component — ' +
-      'composition and bindings only, formatted by the project’s Prettier config (a native ' +
-      'file by the emitter’s own layout), and held to every red rule (for a native file, to ' +
-      'the native contract’s law) before it is written — so the screen is never typed out by ' +
-      'hand. The answer names the `language` written. Replaces a file only when that file is ' +
-      'itself an emitted screen, hand edits to it included; state and handlers belong in a ' +
-      'container that renders it, or in the app’s store for a native screen.',
+      'Compile a spec `validate` accepts to a file in the project: React or Solid TSX, a Vue ' +
+      'or Svelte component, an Angular standalone component, or for an `ios` or `android` ' +
+      'spec a SwiftUI or Compose screen (a model, an actions record and a stateless view; ' +
+      'design/native/screen-contract.md). The framework is read as `validate` reads it, and ' +
+      '`elements` is refused: HTML cannot bind a screen’s callbacks. A Swift or Gradle ' +
+      'project takes only its platform’s screens. An unlawful spec writes nothing and comes ' +
+      'back with its faults. A lawful one is formatted and held to every red rule before it ' +
+      'is written, and it replaces only an emitted screen. State and handlers belong in a ' +
+      'container that renders it. The answer names the `language` written.',
     inputSchema: {
-      spec: SPEC.describe(
-        'A screen spec, as an object or as JSON text — the argument `validate` takes.',
-      ),
+      spec: SPEC,
       path: z
         .string()
         .describe(
-          'Where the file lands, relative to the project root. Ends in `.tsx` (React or ' +
-            'Solid), `.vue` for Vue, `.svelte` for Svelte, `.ts` for Angular, `.swift` for a ' +
-            'spec whose platform is `ios`, or `.kt` for one whose platform is `android`.',
+          'Relative to the project: `.tsx` (React or Solid), `.vue`, `.svelte`, `.ts` ' +
+            '(Angular), `.swift` (`ios`) or `.kt` (`android`).',
         ),
       framework: CODE_FRAMEWORK_ARGUMENT,
     },
     annotations: REPLACES,
     answer: async (context, args) => {
       try {
-        return answered(await emitScreen(context, args))
+        return answered(await (await writes()).emitScreen(context, args))
       } catch (error) {
         return refusal(error)
       }
@@ -702,25 +633,21 @@ export const TOOLS: readonly ToolEntry[] = [
     writes: true,
     title: 'Install components and themes',
     description:
-      'Run `polymorph add <items>` in the project: vendor the components’ full file closure, ' +
-      'record every file in the install manifest, add the packages to `package.json` and ' +
-      'extend the project’s ESLint and Stylelint configs so the red rules govern its ' +
-      'application code. A theme also adds the pre-paint script to `index.html` and one ' +
-      'import to the app entry. It is `get_install_plan`’s plan, applied — same items, same ' +
-      '`dir`. A file the install did not put there, or one the project has edited since, is ' +
-      'kept and named, never overwritten. It does not run a package manager.',
+      'Run `polymorph add <items>` in the project, `get_install_plan`’s plan applied: copy ' +
+      'the members’ file closure, record every file in the install manifest, add the packages ' +
+      'to `package.json`, and extend the ESLint and Stylelint configs so the red rules govern ' +
+      'the app. A theme also adds the pre-paint script and an import to the app entry. A file ' +
+      'the project edited, or did not get from an install, is kept and named. It runs no ' +
+      'package manager.',
     inputSchema: {
-      items: z
-        .array(z.string())
-        .min(1)
-        .describe('`["button", "dialog", "bespoke", "theme:pastel", "palette:orchid"]`.'),
+      items: ITEMS_ARGUMENT,
       dir: z.string().optional().describe('Where vendored source lands. Default `src/polymorph`.'),
       framework: INSTALL_FRAMEWORK_ARGUMENT,
     },
     annotations: ADDS,
-    answer: (context, args) => {
+    answer: async (context, args) => {
       try {
-        return answered(install(context, args))
+        return answered((await writes()).install(context, args))
       } catch (error) {
         return refusal(error)
       }
@@ -731,14 +658,11 @@ export const TOOLS: readonly ToolEntry[] = [
     writes: true,
     title: 'Save a theme',
     description:
-      'Land a system and a palette as two JSON files in the project — the two documents ' +
-      '`propose_theme` returns, as returned or edited since. The pair is admitted through the ' +
-      'theme engine again before anything is written: an unlawful pair writes nothing and ' +
-      'comes back with the laws’ own sentences. Files land at `<dir>/systems/<name>.json` and ' +
-      '`<dir>/palettes/<name>.json`. A file already there under that name is reported, not ' +
-      'replaced, unless `overwrite` is true. A palette that names a `moreContrast` partner is ' +
-      'admitted with the partner saved in `<dir>/palettes`, so save the partner first. The ' +
-      'answer lists the font packages the system needs and what to add to the build.',
+      'Write a system and a palette, as `propose_theme` returned them or edited since, to ' +
+      '`<dir>/systems/<name>.json` and `<dir>/palettes/<name>.json`, once the theme engine ' +
+      'admits the pair again: an unlawful pair writes nothing and comes back with the laws’ ' +
+      'sentences. A file already there is reported, not replaced, unless `overwrite`. Save a ' +
+      '`moreContrast` partner first. The answer lists the font packages the system needs.',
     inputSchema: {
       system: z
         .record(z.string(), z.unknown())
@@ -746,19 +670,13 @@ export const TOOLS: readonly ToolEntry[] = [
       palette: z
         .record(z.string(), z.unknown())
         .describe('A palette document: name, accentHue, neutralTint, chromaBudget.'),
-      dir: z
-        .string()
-        .optional()
-        .describe('The directory holding `systems/` and `palettes/`. Default `design`.'),
-      overwrite: z
-        .boolean()
-        .optional()
-        .describe('Replace a file already saved under the same name. Off by default.'),
+      dir: z.string().optional().describe('Holds `systems/` and `palettes/`. Default `design`.'),
+      overwrite: z.boolean().optional().describe('Replace a file saved under the same name.'),
     },
     annotations: REPLACES,
-    answer: (context, args) => {
+    answer: async (context, args) => {
       try {
-        return answered(saveTheme(context, args))
+        return answered((await writes()).saveTheme(context, args))
       } catch (error) {
         return refusal(error)
       }
@@ -769,30 +687,25 @@ export const TOOLS: readonly ToolEntry[] = [
     writes: true,
     title: 'Fix a file against the red rules',
     description:
-      'Apply `fix` to a file in the project, where it stands: the file is read, every ' +
-      'red-rule violation with exactly one lawful rewrite is rewritten, and the file is ' +
-      'written back if anything changed. The code never passes through the conversation, so ' +
-      'call it after you edit a file. Changes only what a fix changes — no formatting, ' +
-      'nothing a rule did not report — and answers with how many reports each rule’s fixes ' +
-      'answered and the violations that are left, which are decisions, each with its rungs. ' +
-      'A file that does not parse is not touched.',
+      '`fix`, applied to a file in the project where it stands, so its code never passes ' +
+      'through the conversation: call it after you edit a file. It changes only what a fix ' +
+      'changes and writes the file back if anything changed; a file that does not parse is ' +
+      'not touched. The answer counts the reports each rule’s fixes answered and lists what is ' +
+      'left, which are decisions.',
     inputSchema: {
       path: z
         .string()
         .describe(
-          'The file, relative to the project root: TypeScript or JavaScript source, a `.vue` ' +
-            'or `.svelte` component, an Angular `.html` template, or a `.css` file.',
+          'Relative to the project: TypeScript or JavaScript, a `.vue` or `.svelte` component, ' +
+            'an Angular `.html` template, or `.css`.',
         ),
-      surface: z
-        .enum(['application', 'vocabulary'])
-        .optional()
-        .describe('`application` (the default) is a screen; `vocabulary` is a component.'),
+      surface: SURFACE_ARGUMENT,
       framework: CODE_FRAMEWORK_ARGUMENT,
     },
     annotations: REPLACES,
     answer: async (context, args) => {
       try {
-        return answered(await fixFile(context, args))
+        return answered(await (await writes()).fixFile(context, args))
       } catch (error) {
         return refusal(error)
       }
@@ -800,15 +713,18 @@ export const TOOLS: readonly ToolEntry[] = [
   }),
 ]
 
-/** A tool's answer as the protocol carries it: the value as text, then each image in base64. */
+/**
+ * A tool's answer as the protocol carries it: the value as text, then each
+ * image in base64. The value is written as JSON with no indentation: a model
+ * reads it as well either way, and indentation is a quarter of a long answer.
+ */
 export function encoded(answer: ToolAnswer): CallToolResult {
   return {
     ...(answer.isError ? { isError: true } : {}),
     content: [
       {
         type: 'text' as const,
-        text:
-          typeof answer.value === 'string' ? answer.value : JSON.stringify(answer.value, null, 2),
+        text: typeof answer.value === 'string' ? answer.value : JSON.stringify(answer.value),
       },
       ...answer.images.map((image) => ({
         type: 'image' as const,
@@ -819,12 +735,19 @@ export function encoded(answer: ToolAnswer): CallToolResult {
   }
 }
 
-export function createServer(context: ToolContext): McpServer {
+/**
+ * The server, with no transport. `release` is the paragraph the instructions
+ * end with when the project is on another release than the tools
+ * (`releaseInstruction` in `@polymorph/cli`); `serveStdio` reads it from the
+ * project before it starts the server, and a caller with no project passes
+ * none.
+ */
+export function createServer(context: ToolContext, options: { release?: string } = {}): McpServer {
   const writes = context.project !== undefined
 
   const server = new McpServer(
     { name: 'polymorph', version: context.registry.version },
-    { instructions: writes ? READ_INSTRUCTIONS + WRITE_INSTRUCTIONS : READ_INSTRUCTIONS },
+    { instructions: instructionsFor(context, options.release) },
   )
 
   // A server with no project registers no write tool, so it is exactly the

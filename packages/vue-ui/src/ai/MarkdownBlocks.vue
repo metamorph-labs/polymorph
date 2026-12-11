@@ -7,7 +7,12 @@
  * run `pnpm shells`.
  */
 
-import { inlineText, markdownHeadingLevel, type MarkdownBlock } from '@polymorph/vue'
+import {
+  inlineText,
+  markdownHeadingLevel,
+  type MarkdownBlock,
+  type MarkdownImages,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import CodeBlock from '../structure/CodeBlock.vue'
 import Heading from '../structure/Heading.vue'
@@ -31,6 +36,10 @@ export interface MarkdownBlocksProps {
    */
   shallowest: number
   /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
+  /**
    * Whether the caret ends the last block.
    */
   caret: boolean
@@ -44,7 +53,7 @@ defineProps<MarkdownBlocksProps>()
 <template>
   <template v-for="(block, index) in blocks" :key="index">
     <Text v-if="block.kind === 'paragraph'" :size="size">
-      <MarkdownInlines :nodes="block.children" :sources="sources" />
+      <MarkdownInlines :nodes="block.children" :sources="sources" :images="images" />
       <!-- caret -->
       <span v-if="caret && index === blocks.length - 1" :class="styles.caret" aria-hidden="true" />
     </Text>
@@ -68,6 +77,7 @@ defineProps<MarkdownBlocksProps>()
         :size="size"
         :sources="sources"
         :shallowest="shallowest"
+        :images="images"
         :caret="caret && index === blocks.length - 1"
       />
     </blockquote>
@@ -86,6 +96,7 @@ defineProps<MarkdownBlocksProps>()
             :size="size"
             :sources="sources"
             :shallowest="shallowest"
+            :images="images"
             :caret="caret && index === blocks.length - 1 && position === block.items.length - 1"
           />
         </li>
@@ -96,7 +107,7 @@ defineProps<MarkdownBlocksProps>()
         <TableRow>
           <template v-for="(head, column) in block.header" :key="column">
             <TableHeader :numeric="block.align[column] === 'end'">
-              <MarkdownInlines :nodes="head" :sources="sources" />
+              <MarkdownInlines :nodes="head" :sources="sources" :images="images" />
             </TableHeader>
           </template>
         </TableRow>
@@ -106,7 +117,7 @@ defineProps<MarkdownBlocksProps>()
           <TableRow>
             <template v-for="(value, column) in row" :key="column">
               <TableCell :numeric="block.align[column] === 'end'">
-                <MarkdownInlines :nodes="value" :sources="sources" />
+                <MarkdownInlines :nodes="value" :sources="sources" :images="images" />
               </TableCell>
             </template>
           </TableRow>

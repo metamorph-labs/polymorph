@@ -335,8 +335,9 @@ describe('an agent uses the system', () => {
         rule: string
         line: number
         law: string
-        climb: { rung: number; name: string; declaredAs: string | null }[]
+        climb: { rung: number; name: string }[]
       }[]
+      ladder: { rung: number; name: string; summary: string; declaredAs: string | null }[]
     }>('validate', {
       code:
         'export function Screen() {\n' +
@@ -353,14 +354,18 @@ describe('an agent uses the system', () => {
     expect(rules).toContain('polymorph/no-raw-styles')
     expect(rules).toContain('polymorph/no-raw-interactive')
 
-    // Every violation carries the ladder, so the answer is "here is the
-    // shortest lawful way to do this" instead of "no".
+    // Every violation names its rungs of the ladder, so the answer is "here is
+    // the shortest lawful way to do this" instead of "no". The answer describes
+    // each rung those name once, in `ladder`.
+    const described = answer.ladder.map((rung) => rung.rung)
     for (const violation of answer.violations) {
       expect(violation.law, violation.rule).not.toBe('')
       expect(violation.climb.length, violation.rule).toBeGreaterThan(0)
       expect(violation.climb[0]?.rung, violation.rule).toBe(1)
+      for (const rung of violation.climb) expect(described, violation.rule).toContain(rung.rung)
     }
-    const bespoke = answer.violations[0]?.climb.find((rung) => rung.rung === 4)
+    expect(answer.violations[0]?.climb.some((rung) => rung.rung === 4)).toBe(true)
+    const bespoke = answer.ladder.find((rung) => rung.rung === 4)
     expect(bespoke?.declaredAs).toBe('Bespoke | ThirdParty')
   })
 
@@ -886,14 +891,22 @@ describe('validate agrees with the local toolchain, on identical input', () => {
     // disagreed about where the problem was. `validate` answers with the groups a consumer
     // installs, which report the usage rules as warnings, and this repository's config makes
     // them errors (`usageRulesAsErrors`), so the places are compared across both lists.
+    // `validate` also checks the code against the registry (`registry/…`), which ESLint does
+    // not run, so the red rules are compared as the local run is filtered to them.
     expect(
       ordered(
-        [...served.violations, ...(served.warnings ?? [])].map((violation) => ({
-          rule: violation.rule,
-          line: violation.line,
-          column: violation.column,
-        })),
+        [...served.violations, ...(served.warnings ?? [])]
+          .filter((violation) => violation.rule.startsWith('polymorph/'))
+          .map((violation) => ({
+            rule: violation.rule,
+            line: violation.line,
+            column: violation.column,
+          })),
       ),
     ).toEqual(local)
+    // The fixture's `<Button>` has content and no `label`, which the registry refuses.
+    expect(
+      served.violations.filter((violation) => violation.rule.startsWith('registry/')).length,
+    ).toBeGreaterThan(0)
   })
 })

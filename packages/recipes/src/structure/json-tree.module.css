@@ -46,10 +46,15 @@
 .chevron {
   display: inline-flex;
   color: var(--pm-text-muted);
+}
+
+/* An open branch's chevron turns to point down. The glyph itself turns, so the turn composes with
+   the mirror the Icon recipe draws a right-to-left `next` with, as in Tree. */
+.chevron svg {
   transition: transform var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
 }
 
-.toggle[aria-expanded='true'] .chevron {
+.toggle[aria-expanded='true'] .chevron svg {
   transform: rotate(90deg);
 }
 
@@ -105,7 +110,7 @@
 /* Reduced-motion projection (`design/motion/motion.md`): the chevron rotation is
    instant. The toggle's colour feedback stays. */
 @media (prefers-reduced-motion: reduce) {
-  .chevron {
+  .chevron svg {
     transition: none;
   }
 }

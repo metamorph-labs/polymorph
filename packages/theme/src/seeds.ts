@@ -47,6 +47,35 @@ export const MAX_NEUTRAL_TINT = 0.03
 export const FALLBACK_CLASSES = ['sans', 'serif', 'mono'] as const
 export type FallbackClass = (typeof FALLBACK_CLASSES)[number]
 
+/**
+ * The local font each fallback class's metric-matched face draws
+ * (`deriveFallbackFaces`). macOS and Windows both ship each of them, so the
+ * face is there before any web font arrives.
+ */
+export const LOCAL_FALLBACK_FONTS: Readonly<Record<FallbackClass, string>> = {
+  sans: 'Arial',
+  serif: 'Times New Roman',
+  mono: 'Courier New',
+}
+
+/**
+ * A font's vertical metrics and mean advance, in its own units: what a
+ * fallback face is matched to. The names and units are those of the font's
+ * `head` and `hhea` tables, and those Capsize's metrics use, so a row from
+ * `@capsizecss/metrics` can be copied as it is.
+ */
+export const fontMetricsSchema = z.strictObject({
+  unitsPerEm: z.number().int().min(16).max(16384),
+  ascent: z.number().min(0),
+  /** Below the baseline, so zero or negative. */
+  descent: z.number().max(0),
+  lineGap: z.number().min(0),
+  /** The mean advance of a character of English text, lowercase letters and the space. */
+  xWidthAvg: z.number().positive(),
+})
+
+export type FontMetrics = z.infer<typeof fontMetricsSchema>
+
 export const fontSpecSchema = z.strictObject({
   family: z.string().min(1),
   /** When omitted, the personality's default class applies. */
@@ -57,6 +86,13 @@ export const fontSpecSchema = z.strictObject({
    * convention, not by schema, and so does the heading slot.
    */
   style: z.enum(['normal', 'italic']).optional(),
+  /**
+   * The family's metrics, for a family the house catalogue does not measure
+   * (`font-metrics.gen.ts`). With them, the stylesheet emits a fallback face
+   * scaled to the family. Without them, a family the catalogue does not
+   * measure falls back to the class's stack as it is.
+   */
+  metrics: fontMetricsSchema.optional(),
 })
 export type FontSpec = z.infer<typeof fontSpecSchema>
 

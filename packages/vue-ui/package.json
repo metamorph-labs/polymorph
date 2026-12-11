@@ -1,7 +1,8 @@
 {
   "name": "@polymorph/vue-ui",
   "version": "1.0.24",
-  "description": "The Polymorph design system's components for Vue, the vocabulary: every member as a single-file component generated from its framework-neutral description, styled by its token-only recipe from @polymorph/recipes.",
+  "description": "The Polymorph design system's components for Vue, the vocabulary: every member a single-file component generated from its framework-neutral description and compiled to JavaScript, with its token-only recipe compiled to a stylesheet beside it.",
+  "homepage": "https://polymorph.dev",
   "keywords": [
     "polymorph",
     "design-system",

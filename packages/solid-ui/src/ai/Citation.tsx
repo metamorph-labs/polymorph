@@ -7,7 +7,14 @@
  */
 import { type JSX } from 'solid-js'
 
-import { claimSlot, createDerived, scope } from '@polymorph/solid'
+import {
+  claimSlot,
+  clickNavigatesHere,
+  contentAddress,
+  createDerived,
+  scope,
+  sourceDomain,
+} from '@polymorph/solid'
 import styles from '@polymorph/recipes/ai/citation.module.css'
 import HoverCard from '../overlays/HoverCard'
 import type { CitationSource } from './SourceList'
@@ -33,24 +40,21 @@ export interface CitationProps {
 export default function Citation(given: CitationProps): JSX.Element {
   const props = claimSlot(given)
   return scope(() => {
+    const href = createDerived(() => contentAddress(props.source.href))
+    const domain = createDerived(() => sourceDomain(props.source.href, props.source.domain))
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
-          !event.defaultPrevented &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey,
+          clickNavigatesHere(event),
     )
     const route = createDerived(() => (event: MouseEvent): void => {
       if (!(props.onNavigate !== undefined) || !navigatesHere.value(event)) return
       event.preventDefault()
-      props.onNavigate?.(props.source.href ?? '')
+      props.onNavigate?.(href.value ?? '')
     })
     return (
       <>
-        {props.source.href === undefined ? (
+        {href.value === null ? (
           <span class={styles.mark} data-member="citation">
             {props.index}
           </span>
@@ -59,8 +63,8 @@ export default function Citation(given: CitationProps): JSX.Element {
             content={
               <span class={styles.preview}>
                 <span class={styles.previewTitle}>{props.source.title}</span>
-                {props.source.domain !== undefined ? (
-                  <span class={styles.previewDomain}>{props.source.domain}</span>
+                {domain.value !== undefined ? (
+                  <span class={styles.previewDomain}>{domain.value}</span>
                 ) : null}
                 {props.source.snippet !== undefined ? (
                   <span class={styles.previewSnippet}>{props.source.snippet}</span>
@@ -71,7 +75,7 @@ export default function Citation(given: CitationProps): JSX.Element {
             {/* mark */}
             <a
               class={styles.mark}
-              href={props.source.href}
+              href={href.value}
               target={!(props.onNavigate !== undefined) ? '_blank' : undefined}
               rel={!(props.onNavigate !== undefined) ? 'noreferrer' : undefined}
               aria-label={`${props.index}. ${props.source.title}`}

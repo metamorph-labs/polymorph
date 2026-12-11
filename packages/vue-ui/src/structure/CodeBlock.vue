@@ -17,7 +17,13 @@ import {
   watch,
 } from 'vue'
 
-import { codeTokens, loadCodeLanguage, swapContent, useTrackedSlots } from '@polymorph/vue'
+import {
+  codeTokens,
+  copyText,
+  loadCodeLanguage,
+  swapContent,
+  useTrackedSlots,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 import Button from '../controls/Button.vue'
 
@@ -83,13 +89,12 @@ const runs = computed(() =>
 )
 const copy = computed(
   () => () =>
-    void navigator.clipboard.writeText(slotText(slots.default)).then(
-      () => {
+    void copyText(slotText(slots.default), 'CodeBlock').then((written) => {
+      if (written) {
         copied.value = true
         copies.value += 1
-      },
-      () => undefined,
-    ),
+      }
+    }),
 )
 let release1: (() => void) | undefined
 const effect1 = () => {

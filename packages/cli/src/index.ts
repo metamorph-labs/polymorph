@@ -93,6 +93,18 @@ export { main, run } from './cli'
 export type { Cli, Outcome } from './cli'
 
 /**
+ * The project's release beside the tools': `releaseNote` is the line the CLI prints when they
+ * differ, and `releaseInstruction` what the MCP server adds to its instructions.
+ */
+export {
+  newerRelease,
+  projectRelease,
+  releaseInstruction,
+  releaseNote,
+  type ProjectRelease,
+} from './project-release'
+
+/**
  * The verbs as data (`VERBS`): name, group, summary, usage, flags and the MCP
  * tools each one's job is. The help, the docs and the agent skills read it, and
  * `verbHelp(verb)` is one verb's `--help`.
@@ -159,6 +171,13 @@ export {
   themeModule,
 } from './emit'
 export type { FragmentOptions } from './emit'
+
+/**
+ * Where a write may land: `placed` resolves a project path and refuses one that leaves the
+ * project as written or through a link. Every write and delete of this package goes through
+ * `disk.ts`, and the MCP server's write tools check their paths with the same `placed`.
+ */
+export { inside, placed } from './disk'
 
 export { digest, emptyManifest, MANIFEST_FILE, readManifest, writeManifest } from './manifest'
 export type { Manifest, ManifestFile } from './manifest'

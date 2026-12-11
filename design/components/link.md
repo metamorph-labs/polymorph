@@ -35,13 +35,16 @@ the rest. `AppShell.NavItem`, `Breadcrumbs`, `SectionNav` and a linked `Card`, t
 that draw an `<a>` for navigation, take the same prop with the same rule.
 
 - **The clicks the app gets.** A click with the primary button and no modifier key, on a link
-  that opens in this tab, that no other handler has taken (`defaultPrevented`). The member stops
-  the browser's navigation (`preventDefault`) and calls `onNavigate(href)` with the `href` the app
-  wrote. The app hands it to its router.
+  that opens in this tab (no `target`, or `_self`), that no other handler has taken
+  (`defaultPrevented`). The member stops the browser's navigation (`preventDefault`) and calls
+  `onNavigate(href)` with the `href` the app wrote. The app hands it to its router.
 - **The clicks the browser keeps.** A click with Meta, Control, Shift or Alt held, a click with
-  another button, and a click on an `external` link. These open a tab or a window, or save the
-  link, and a router that also moved the current tab would do two things for one click. Router
-  libraries leave the same clicks to the browser.
+  another button, and a click on a link with another `target`, such as an `external` link's
+  `_blank`. These open a tab or a window, or save the link, and a router that also moved the
+  current tab would do two things for one click. Router libraries leave the same clicks to the
+  browser.
+- **One test.** Every member that routes, in every web renderer, asks the engine's
+  `clickNavigatesHere` which clicks are the app's, so the two lists above are written once.
 - **Without `onNavigate`**, the browser follows every click, so a link works in an app with no
   router.
 

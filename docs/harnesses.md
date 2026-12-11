@@ -26,7 +26,7 @@ npx -y @metamorph-labs/polymorph@latest agents --harness claude,codex --dry-run
 | --- | --- | --- |
 | `AGENTS.md` | Codex, Cursor and most other harnesses; Claude Code through `CLAUDE.md` | A block between `<!-- polymorph:start: … -->` and `<!-- polymorph:end -->`: what the app is built with, what application code may not contain, the ladder, the commands for the card, a member, `validate` and `render`, and where the skills are. The rest of the file is the project's |
 | `CLAUDE.md` | Claude Code | The line `@AGENTS.md`. A `CLAUDE.md` that exists keeps its text, and the line is added at its end |
-| `.claude/skills/<skill>/` | Claude Code | The skills |
+| `.claude/skills/<skill>/` | Claude Code | The skills, left out on a first write when Claude Code has the plugin, whose skills are the same, and by `--no-claude-skills` |
 | `.agents/skills/<skill>/` | Codex, Cursor and the other harnesses of the shared format | The same skills |
 | `.mcp.json` | Claude Code | The `polymorph` server, run with `--project .`, beside the servers already there |
 | `.cursor/mcp.json` | Cursor | The `polymorph` server as a `stdio` entry, run with `--project ${workspaceFolder}` |
@@ -43,6 +43,11 @@ npx -y @metamorph-labs/polymorph@latest agents --harness claude,codex --dry-run
 | `polymorph-runtime-screen` | A screen a model writes while the product runs: the run-time card, the check, drawing while it streams, actions |
 | `polymorph-agent-bridge` | An agent on the page that reads and operates the members: the bridge, its policy, tools and WebMCP |
 | `polymorph-native` | A SwiftUI or Compose screen: installing the packages, emitting a screen from a spec, writing members, the theme on a device |
+
+`polymorph-native` is written only into a project that holds an iOS or Android app at its top (a
+Swift package, an Xcode project, a Gradle build, a Flutter app, or an `ios/` or `android/`
+directory), or with `--native`, which the record keeps for later runs. A web project has no use
+for it, and it is the largest skill.
 
 A skill's `SKILL.md` is the procedure, and its `references/` files hold what one branch of the
 procedure needs, so a harness loads a reference only when a step sends it there. Each skill
@@ -74,6 +79,14 @@ Every command the texts name runs the tools that wrote them: from the published 
 `npx -y @metamorph-labs/polymorph@^<version> <verb>`, which resolves the copy a project lists as a
 dev dependency and downloads the release otherwise; from a checkout, that checkout's bin by its
 path on that machine.
+
+The plugin's skills and server run the plugin's release, and a command run by hand may run any
+release. When the project holds another release than the tools that answer (its vendoring
+manifest's, else the one installed in `node_modules`, else a range in `package.json` that does not
+admit the tools'), every verb but `init`, `update`, `diff` and `mcp` says so in one line on stderr,
+with both releases, the command that moves the project and the one that runs the tools at the
+project's release. The answer on stdout is the same. A server started with `--project` says it in
+its instructions. A directory with no polymorph in it gets no line.
 
 ### Running it again
 
@@ -133,9 +146,19 @@ offers a plugin's server no project path at all.
 The plugin's manifest carries the fields Anthropic's directory lists it with (`displayName`, `icon`
 and the links) and `network`, which declares the host its server reaches. Claude Code reads the
 listing fields from v2.1.281 on and `network` from v2.1.328 on; an earlier release warns about or
-refuses fields it does not know, so the plugin needs a current Claude Code. A project set up with
-`agents` and the plugin installed has each skill twice, once by its own name and once under
-`polymorph:`.
+refuses fields it does not know, so the plugin needs a current Claude Code.
+
+`.claude/skills/` is shared by everyone who works in the project, and the plugin is one person's,
+so the plugin decides only the first write. When Claude Code has the plugin installed and enabled
+for the project and the record names no skills in `.claude/skills/`, `agents` leaves the directory
+out, so each skill is listed once, under `polymorph:`, and says so, with the command that installs
+the plugin. Skills an earlier run wrote there stay and are updated like any other file, and the
+output says once that the plugin lists them too. `--no-claude-skills` removes them and records
+`"claudeSkills": false` in `polymorph/agents.json`, so no later run writes them, whoever runs it.
+`agents` reads the plugin's install from `~/.claude/plugins/installed_plugins.json` and whether it
+is enabled from the project's `.claude/settings.local.json`, then its `.claude/settings.json`,
+then `~/.claude/settings.json`. The plugin's skills name the plugin's release; when that differs
+from the release `agents` runs as, the output says so.
 
 ## Codex
 
@@ -153,7 +176,7 @@ codex mcp add polymorph -- npx -y @metamorph-labs/polymorph@^<version> mcp
 **As a plugin**: the commands need the Codex CLI, which `npm install -g @openai/codex` installs.
 `codex plugin marketplace add metamorph-labs/polymorph` adds the marketplace in
 `.agents/plugins/marketplace.json`, and `codex plugin add polymorph@metamorph-labs` installs
-Polymorph from it, as `/plugins` does inside Codex. Codex then offers the four skills under the
+Polymorph from it, as `/plugins` does inside Codex. Codex then offers the plugin's skills under the
 plugin's name (`polymorph:polymorph-screen`) and lists the server. The plugin is
 read through its portable manifest, `plugins/polymorph/plugin.json`, with its server in
 `plugins/polymorph/mcp.json`, read-only as in Claude Code.
@@ -163,7 +186,9 @@ read through its portable manifest, `plugins/polymorph/plugin.json`, with its se
 Cursor reads `AGENTS.md`, skills in `.agents/skills/` (and in `.claude/skills/` and
 `.codex/skills/`), and a project's `.cursor/mcp.json`. `polymorph agents --harness cursor` writes
 the block, the skills and `.cursor/mcp.json`. A project set up for Claude Code as well holds each
-skill in two directories Cursor reads, and Cursor lists both.
+skill in two directories Cursor reads, and Cursor lists both, unless Claude Code has the plugin and
+`.claude/skills/` is left out. `.agents/skills/` is written for Cursor even beside Claude Code's
+directory, because it is the directory the shared format names.
 
 ## Any other harness
 
@@ -195,15 +220,35 @@ Code's MCP guide gives `npx` as the command with no Windows form.
 
 `npx` resolves the tools from the project's `node_modules` when the project lists them, as an app
 `init` writes does, and starts at once. Elsewhere it downloads the package and its dependencies the
-first time, which can take longer than a client waits for a server to start: a page with no build,
-which has no `package.json`, a project that does not list the tools, and the plugin. Run the
-command once before a client starts the server, so the download is done:
+first time: for a page with no build, which has no `package.json`, for a project that does not list
+the tools, and for the plugin. The download is about 170 MB on disk in some 12,000 files from
+about 300 packages, measured for the published 1.0.22, and it can take longer than a client waits
+for a server to start.
+
+Once the package is on disk, the server answers `initialize` in about a tenth of a second on a
+current Apple laptop, because it loads only what lists its tools: ESLint, the framework parsers,
+TypeScript, Prettier, Stylelint, Playwright and the members' sources are loaded by the first tool
+call that needs them (`packages/tools/packaging.test.ts`). The install still holds all of them, because
+`validate`, `fix`, `render_screen`, `add` and the other verbs read code in every framework with no
+network.
+
+`npx` keeps one copy for each way a package is named, so `@<version>` and `@^<version>` are two
+copies. Run the command once with the package named as the entry names it, before a client starts
+the server, so the download is done. The plugin names its release exactly:
 
 ```sh
-npx -y @metamorph-labs/polymorph@^<version> --help
+npx -y @metamorph-labs/polymorph@<version> --help
 ```
 
-Claude Code also waits longer for a server when `MCP_TIMEOUT` is set, in milliseconds.
+A project's MCP entry names a range, so for it the command is
+`npx -y @metamorph-labs/polymorph@^<version> --help`. `<version>` is the release the plugin's README
+or the entry names. Claude Code also waits longer for a server when `MCP_TIMEOUT` is set, in
+milliseconds.
+
+The plugin starts its server with
+`npx -y --package @metamorph-labs/polymorph@<version> polymorph-mcp --read-only`, the server's own
+bin, which loads less before it answers than `polymorph mcp`. Both name the package the same way,
+so they use the same copy.
 
 ## How to check it works
 

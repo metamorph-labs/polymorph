@@ -1,7 +1,9 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, relative, resolve } from 'node:path'
 
 import { PREPAINT_SCRIPT } from '@polymorph/theme'
-import ts from 'typescript'
+import type TS from 'typescript'
 
 import {
   FRAMEWORK_FOUNDATION,
@@ -12,6 +14,7 @@ import {
   type MappedFramework,
 } from './frameworks'
 import { derived, exists, oneRead, readText } from './reading'
+import { PUBLISHED_NAMES, TOOLS_PACKAGE } from './published'
 
 /**
  * What an install needs, published here instead of left to the installer.
@@ -109,18 +112,31 @@ function scriptOf(file: string, source: string): string {
   return [...source.matchAll(SCRIPT_BLOCK)].map((match) => match[1] as string).join('\n')
 }
 
+let compiler: typeof TS | undefined
+
+/**
+ * TypeScript, loaded by the first parse. It is about 9 MB of JavaScript, and
+ * most callers of this module only read a name or a path from it: the MCP
+ * server answers `initialize` and the CLI answers `--help` without it.
+ */
+const typescript = (): typeof TS =>
+  (compiler ??= createRequire(import.meta.url)('typescript') as typeof TS)
+
 /** A file, parsed as TypeScript: a component's scripts are read as one module. */
-const sourceFileOf = (file: string, source: string): ts.SourceFile =>
-  ts.createSourceFile(
+function sourceFileOf(file: string, source: string): TS.SourceFile {
+  const ts = typescript()
+  return ts.createSourceFile(
     isComponentFile(file) ? `${file}.ts` : file,
     scriptOf(file, source),
     ts.ScriptTarget.Latest,
     true,
   )
+}
 
 /** Every module specifier a file imports or re-exports, read once per build (`oneRead`). */
 function specifiersOf(file: string, source: string): string[] {
   return derived('specifiers', file, source, () => {
+    const ts = typescript()
     const parsed = sourceFileOf(file, source)
     const found: string[] = []
     for (const statement of parsed.statements) {
@@ -315,7 +331,7 @@ function relativeFile(root: string, from: string, specifier: string): string {
   return relative(root, target)
 }
 
-const parse = (root: string, file: string): ts.SourceFile => {
+const parse = (root: string, file: string): TS.SourceFile => {
   const source = readText(resolve(root, file))
   return derived('parsed', file, source, () => sourceFileOf(file, source))
 }
@@ -331,6 +347,7 @@ const parse = (root: string, file: string): ts.SourceFile => {
  * way, with `.svelte` files and extensionless `.tsx` modules.
  */
 function vocabularyExports(root: string, tree: FrameworkTree): Map<string, VocabularyExport> {
+  const ts = typescript()
   const index = parse(root, tree.index)
   const defaults = new Map<string, string>()
   const exported = new Map<string, VocabularyExport>()
@@ -372,7 +389,7 @@ function vocabularyExports(root: string, tree: FrameworkTree): Map<string, Vocab
       for (const declaration of statement.declarationList.declarations) {
         if (!ts.isIdentifier(declaration.name) || declaration.initializer === undefined) continue
         const sources: string[] = []
-        const visit = (node: ts.Node): void => {
+        const visit = (node: TS.Node): void => {
           const file = ts.isIdentifier(node) ? defaults.get(node.text) : undefined
           if (file !== undefined && !sources.includes(file)) sources.push(file)
           ts.forEachChild(node, visit)
@@ -391,6 +408,7 @@ function vocabularyExports(root: string, tree: FrameworkTree): Map<string, Vocab
  * its `component`. A Svelte fixture is a component, read from its scripts.
  */
 function vocabularyFixtures(root: string, tree: FrameworkTree): Map<string, string> {
+  const ts = typescript()
   const fixtures = new Map<string, string>()
   for (const statement of parse(root, tree.galleries).statements) {
     if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) {
@@ -399,7 +417,7 @@ function vocabularyFixtures(root: string, tree: FrameworkTree): Map<string, stri
     const specifier = statement.moduleSpecifier.text
     if (!specifier.startsWith('.')) continue
     const file = relativeFile(root, tree.galleries, specifier)
-    const visit = (node: ts.Node): void => {
+    const visit = (node: TS.Node): void => {
       if (
         ts.isPropertyAssignment(node) &&
         ts.isIdentifier(node.name) &&
@@ -566,45 +584,11 @@ function manifestAt(root: string, pkg: string): Manifest {
 }
 
 /**
- * The packages this repository publishes, by workspace name, with the name each
- * one has at the registry.
- *
- * GitHub Packages requires a package's scope to be the organisation that owns
- * it, so `@polymorph/engine` is published as `@metamorph-labs/polymorph-engine`.
- * A consumer installs it under its workspace name with an `npm:` alias, so no
- * import changes. This is the one table of those names:
- * `scripts/publish-packages.mjs` renames each package with it, and
- * `polymorph init` writes a new app's aliases from it.
+ * The published names live in their own module, which imports nothing, so a
+ * tool that needs only a package's name (the release line, the agent files)
+ * does not load the TypeScript compiler this module reads imports with.
  */
-export const PUBLISHED_NAMES: Readonly<Record<string, string>> = {
-  '@polymorph/engine': '@metamorph-labs/polymorph-engine',
-  '@polymorph/react': '@metamorph-labs/polymorph-react',
-  '@polymorph/react-ui': '@metamorph-labs/polymorph-react-ui',
-  '@polymorph/recipes': '@metamorph-labs/polymorph-recipes',
-  '@polymorph/rules': '@metamorph-labs/polymorph-rules',
-  '@polymorph/solid': '@metamorph-labs/polymorph-solid',
-  '@polymorph/solid-ui': '@metamorph-labs/polymorph-solid-ui',
-  '@polymorph/svelte': '@metamorph-labs/polymorph-svelte',
-  '@polymorph/svelte-ui': '@metamorph-labs/polymorph-svelte-ui',
-  '@polymorph/vue': '@metamorph-labs/polymorph-vue',
-  '@polymorph/vue-ui': '@metamorph-labs/polymorph-vue-ui',
-  '@polymorph/angular': '@metamorph-labs/polymorph-angular',
-  '@polymorph/angular-ui': '@metamorph-labs/polymorph-angular-ui',
-  '@polymorph/elements': '@metamorph-labs/polymorph-elements',
-  '@polymorph/elements-ui': '@metamorph-labs/polymorph-elements-ui',
-  '@polymorph/screen': '@metamorph-labs/polymorph-screen',
-  '@polymorph/tools': '@metamorph-labs/polymorph',
-}
-
-/**
- * The CLI and the MCP server as one package, which a person or an agent runs
- * and no app imports (`packages/tools`). It is published under the scope's own
- * name, `@metamorph-labs/polymorph`, and run as
- * `npx -y @metamorph-labs/polymorph@<range> <verb>`. A new app lists it under
- * that name as a dev dependency at the release's range, so `npx` resolves the
- * installed copy, and never under an alias, because nothing imports it.
- */
-export const TOOLS_PACKAGE = '@polymorph/tools'
+export { PUBLISHED_NAMES, TOOLS_PACKAGE } from './published'
 
 /**
  * The Vue foundation and vocabulary. The registry ranges them in

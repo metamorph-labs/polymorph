@@ -17,7 +17,7 @@ const FEATURES: readonly Feature[] = [
   {
     name: 'Accessible',
     icon: 'visible',
-    hint: 'Contrast is checked for every look, and every component works from the keyboard and a screen reader in Chrome, Firefox and Safari.',
+    hint: 'Contrast is checked for every look. Every component passes axe’s checks of roles and names in each of its states, and its keyboard behaviour is tested in Chromium, Firefox and WebKit.',
     href: '/guides/verification',
   },
   {

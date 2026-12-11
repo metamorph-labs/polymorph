@@ -12,6 +12,7 @@ import {
   markdownEndsInProse,
   markdownShallowestHeading,
   parseMarkdown,
+  type MarkdownImages,
 } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import MarkdownBlocks from './MarkdownBlocks.svelte'
@@ -26,19 +27,23 @@ export interface MarkdownBodyProps {
   size: 'sm' | 'md'
   sources: CitationSource[]
   streaming: boolean
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
 }
 </script>
 
 <script lang="ts">
-let { source, size, sources, streaming }: MarkdownBodyProps = $props()
+let { source, size, sources, streaming, images }: MarkdownBodyProps = $props()
 const joined = joinSlot(undefined, () => ({ size: size }))
-const blocks = $derived(parseMarkdown(source, { citations: sources.length }))
+const blocks = $derived(parseMarkdown(source, { citations: sources.length, reuse: true }))
 const shallowest = $derived(markdownShallowestHeading(blocks))
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
-  }<MarkdownBlocks {blocks} {size} {sources} {shallowest} caret={streaming}
+  }<MarkdownBlocks {blocks} {size} {sources} {shallowest} {images} caret={streaming}
   />{#if streaming && !markdownEndsInProse(blocks)
     }<Text {size}><span class={styles.caret} aria-hidden="true"></span></Text
   >{/if

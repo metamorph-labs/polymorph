@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import { Icon, agentMember, devWarning, useListening } from '@polymorph/vue'
+import { Icon, agentMember, clickNavigatesHere, devWarning, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/cursor-pagination.module.css'
 import Button from '../controls/Button.vue'
 import Inline from '../layout/Inline.vue'
@@ -151,12 +151,7 @@ const nextLink = computed(
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
-      !event.defaultPrevented &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey,
+      clickNavigatesHere(event),
 )
 const followPrevious = computed(() => (event: MouseEvent): void => {
   if (!navigatesHere.value(event)) return

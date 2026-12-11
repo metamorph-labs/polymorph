@@ -9,6 +9,7 @@ import type { Registry } from '@polymorph/registry'
 import { FRAMEWORK_EXTENSIONS } from '@polymorph/registry/frameworks'
 
 import { emitScreen, UnemittedFrameworkError, type EmitOptions } from './emit'
+import { emittedFaults } from './emitted-paths'
 import { kotlinJudges, KotlinPackageError, kotlinScreenViolations } from './emit-kotlin'
 import { MissingContractError, NativeContractError } from './emit-native'
 import { swiftJudges, swiftScreenViolations } from './emit-swift'
@@ -17,6 +18,7 @@ import { inputTypeFault } from './input-type'
 import type { ScreenSpec } from './schema'
 import {
   validateSpec as validateComposition,
+  type SpecFault,
   type SpecJudges,
   type SpecOptions,
   type SpecValidation,
@@ -103,6 +105,11 @@ export interface CheckedScreen {
   warnings: Diagnostic[]
   /** Set when the rules could not read the emitted code at all. */
   fatal: string | null
+  /**
+   * Each of `violations`, at the element of the spec it is about
+   * (`emitted-paths.ts`), so an author can act on it without the emitted file.
+   */
+  faults: SpecFault[]
 }
 
 export async function emitCheckedScreen(
@@ -122,7 +129,7 @@ export async function emitCheckedScreen(
       error instanceof KotlinPackageError ||
       error instanceof UnemittedFrameworkError
     )
-      return { code: '', violations: [], warnings: [], fatal: error.message }
+      return { code: '', violations: [], warnings: [], fatal: error.message, faults: [] }
     throw error
   }
   // The red rules read TSX, Vue, Svelte and Angular. A native view is held to the native
@@ -135,6 +142,7 @@ export async function emitCheckedScreen(
       code,
       violations: [],
       warnings: [],
+      faults: [],
       fatal:
         broken.length === 0
           ? null
@@ -147,5 +155,50 @@ export async function emitCheckedScreen(
   const framework = options.framework ?? 'react'
   const filename = DEFAULT_PATHS.application.code.replace(/\.tsx$/, FRAMEWORK_EXTENSIONS[framework])
   const { diagnostics, fatal } = await verify(code, { filename, framework })
-  return { code, violations: errorsOf(diagnostics), warnings: warningsOf(diagnostics), fatal }
+  const violations = errorsOf(diagnostics)
+  return {
+    code,
+    violations,
+    warnings: warningsOf(diagnostics),
+    fatal,
+    faults: emittedFaults(spec, code, violations, framework),
+  }
+}
+
+/** What `checkSpec` needs beyond the spec check's options: the registry the emitters read. */
+export type CheckOptions = SpecOptions
+
+/**
+ * Checks a spec as far as emitting it: everything `validateSpec` checks, and
+ * then the red rules over the screen it emits, each report at the element of
+ * the spec it is about.
+ *
+ * A spec this accepts emits. `validateSpec` cannot see a rule that reads the
+ * emitted file as a whole (`one-opener`: a PageHeader and a Hero on one page),
+ * so a spec it accepted could still be refused by `emit`, at a line of a file
+ * the author never saw. The screen is emitted for the framework the check is
+ * for, and a native screen is held to the native screen contract. A target
+ * that cannot be emitted here (the elements, or a native screen without its
+ * member package) is checked as far as `validateSpec` goes.
+ */
+export async function checkSpec(
+  registry: Registry,
+  document: unknown,
+  options: CheckOptions = {},
+): Promise<SpecValidation> {
+  const checked = validateSpec(registry, document, options)
+  if (!checked.ok) return checked
+  const spec = document as ScreenSpec
+  const native = spec.platform === 'ios' || spec.platform === 'android'
+  if (options.framework === 'elements' || (native && options.native === undefined)) return checked
+  const emitted = await emitCheckedScreen(spec, {
+    registry,
+    ...(native ? {} : { framework: options.framework ?? 'react' }),
+    ...(options.native === undefined ? {} : { native: options.native }),
+  })
+  const faults =
+    emitted.fatal === null
+      ? emitted.faults
+      : [{ path: '$', message: `the screen does not emit: ${emitted.fatal}` }, ...emitted.faults]
+  return { ok: faults.length === 0, faults }
 }

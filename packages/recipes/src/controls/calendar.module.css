@@ -160,20 +160,14 @@
   }
 }
 
-/* RTL mirrors navigation. "Next" is to the left, so the incoming month arrives from the left and
-   the chevrons point the other way. The icon set has no directional pairs of its own, so the two
-   navigation glyphs are mirrored here. The roles still mean previous and next, as the icon rules
-   require: an icon name is a meaning, not a glyph. */
+/* RTL mirrors navigation. "Next" is to the left, so the incoming month arrives from the left. The
+   chevrons point the other way because Icon mirrors the `previous` and `next` roles itself. */
 [dir='rtl'] .grid[data-travel='next'] {
   animation-name: calendar-grid-previous;
 }
 
 [dir='rtl'] .grid[data-travel='previous'] {
   animation-name: calendar-grid-next;
-}
-
-[dir='rtl'] .header svg {
-  transform: scaleX(-1);
 }
 
 /* Reduced motion (motion.md): `slide-fade` reduces to the plain `fade` it builds on. The duration

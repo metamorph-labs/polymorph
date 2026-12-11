@@ -17,6 +17,7 @@ import {
   borrowedHolder,
   cell,
   classes,
+  clickNavigatesHere,
   derived,
   elementRef,
   focusAfterListRemoval,
@@ -360,12 +361,7 @@ export class NotificationCenter {
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
-        !event.defaultPrevented &&
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey,
+        clickNavigatesHere(event),
   )
   protected readonly openLink = derived(() => (event: MouseEvent, item: NotificationItem): void => {
     this.choose.value(item.id)

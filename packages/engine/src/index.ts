@@ -45,10 +45,636 @@
  * compose them.
  */
 
-/* The whole theme package. A consumer that installs the engine gets the theme
-   engine, the axes, the seeds, the roles, the contrast law and the runtime, all
-   in one version. */
-export * from '@polymorph/theme'
+/*
+ * The theme engine (`@polymorph/theme`, which the engine bundles), by name: the runtime, the
+ * functions that compose, admit, resolve and emit a pairing, the documents' types and schemas,
+ * the closed sets of axes, roles, modes, steps and platforms, the token helpers and the example
+ * pairings. A name the theme package adds is public only once it is listed here.
+ * `packages/engine/surface.test.ts` holds this list and the one below.
+ */
+export {
+  ACCENT_ROLES,
+  ACCENT_SOLID_ROLES,
+  admissionWarnings,
+  admitTheme,
+  appendThemeCSS,
+  auditChartPalette,
+  auditCoherence,
+  AXIS_NAMES,
+  AXIS_VALUES,
+  axisFlagName,
+  BACKGROUND_ROLES,
+  BODY_TEXT_MIN_SIZE_PX,
+  BORDER_ROLES,
+  BOUNDARY_ROLES,
+  CHART_DIVERGING_ARM_STEPS,
+  CHART_DIVERGING_SIDES,
+  CHART_ROLES,
+  CHART_SEQ_STEPS,
+  CHART_SLOTS,
+  chartDivergingRole,
+  chartSeqRole,
+  chartSlotRole,
+  CHROMA_BUDGETS,
+  CODE_COLORS,
+  CODE_SURFACES,
+  CODE_TOKEN_KINDS,
+  coherenceMessage,
+  COLOR_ROLE_GROUPS,
+  COLOR_ROLES,
+  COLOR_STRATEGIES,
+  componentExceptionSchema,
+  composeTheme,
+  CONTRAST_TEMPERAMENTS,
+  ContrastLawError,
+  cssVar,
+  cssVarName,
+  DATA_ATTRS,
+  DENSITIES,
+  DEPTHS,
+  DISPLAY_STEPS,
+  DURATION_ROLES,
+  EASING_ROLES,
+  emitDart,
+  emitDartFiles,
+  emitKotlin,
+  emitKotlinFiles,
+  emitSwift,
+  emitSwiftFiles,
+  emitThemeCSS,
+  emitThemesCSS,
+  emitTokenDocument,
+  emitTokenDocumentJSON,
+  EXAMPLE_PALETTES,
+  EXAMPLE_SYSTEMS,
+  EXAMPLE_THEMES,
+  exampleInkPalette,
+  exampleInkTheme,
+  exampleJadePalette,
+  exampleQuietSystem,
+  exampleQuietTheme,
+  exampleStarkSystem,
+  exampleStarkTheme,
+  exampleVioletPalette,
+  EXPOSED_AXES,
+  FALLBACK_CLASSES,
+  FIELD_FOCUS_STYLES,
+  FOCUS_MIN_DELTA_L,
+  FOCUS_MIN_RATIO,
+  FOCUS_PLACES,
+  FONT_ROLES,
+  fontPackage,
+  fontSlot,
+  GEOMETRIES,
+  getMode,
+  getModePreference,
+  getPalette,
+  getSystem,
+  GLOW_STEPS,
+  GRADIENT_PINS,
+  GRADIENT_ROLES,
+  GRADIENT_STOP_PINS,
+  hasPairingCSS,
+  HEADING_TEXT_STEPS,
+  hydrateMode,
+  hydrateTheme,
+  ICON_SIZES,
+  INSET_ASSIGNMENT_CLASSES,
+  INSET_NARROW_CLASSES,
+  installThemeCSS,
+  isColorRole,
+  LAWFUL_GRADIENT_PAIRINGS,
+  LAWFUL_PAIRINGS,
+  MAX_NEUTRAL_TINT,
+  MEMBER_ATTR,
+  MODE_PREFERENCES,
+  modePreferenceSchema,
+  MODES,
+  modeSchema,
+  MORE_CONTRAST_QUERY,
+  moreContrastOf,
+  MOTION_TEMPERAMENTS,
+  nativeName,
+  nativePairingNames,
+  NON_TEXT_MIN_RATIO,
+  NUMERIC_ALIGNS,
+  oklchOf,
+  ORNAMENTS,
+  pairId,
+  PAIRING_EXEMPTIONS,
+  paletteJsonSchema,
+  paletteNameSchema,
+  paletteSchema,
+  parsePalette,
+  parseSystem,
+  PIN_ROLES,
+  PLATFORM_FLOORS,
+  PLATFORMS,
+  PM_PREFIX,
+  PREPAINT_SCRIPT,
+  prepaintScript,
+  prepaintScriptHash,
+  RADIUS_ASSIGNMENT_CLASSES,
+  RADIUS_STEPS,
+  readMode,
+  resolveTheme,
+  SELECTION_ROLES,
+  SERVER_MODE,
+  setDensityDefault,
+  setMode,
+  setMotionTemperament,
+  setPalette,
+  setSystem,
+  SHADOW_ASSIGNMENT_CLASSES,
+  SHADOW_STEPS,
+  SPACE_STEPS,
+  SPRING_ROLES,
+  STATUS_ROLES,
+  STATUS_TONES,
+  STATUS_VARIANTS,
+  statusRole,
+  STORAGE_KEYS,
+  swiftMember,
+  systemDocumentSchema,
+  systemJsonSchema,
+  systemNameSchema,
+  systemOverridesSchema,
+  systemPrefersDark,
+  systemSchema,
+  teardownTheme,
+  TEXT_BEARING_BACKGROUNDS,
+  TEXT_MIN_RATIO,
+  TEXT_ROLES,
+  TEXT_STEPS,
+  TEXTURED_ORNAMENTS,
+  THEME_KINDS,
+  toHex,
+  TOKEN_DOCUMENT_FORMAT,
+  TOKEN_DOCUMENT_SCHEMA,
+  tokenDocumentJsonSchema,
+  TYPE_BASE_RANGE_PX,
+  TYPE_PERSONALITIES,
+  TYPE_STEP_FLOOR_PX,
+  UNFILLED_HOVERS,
+  VISIBLE_NEUTRAL_TINT,
+  watchMode,
+} from '@polymorph/theme'
+export type {
+  AccentRole,
+  Admission,
+  AdmissionFault,
+  AdmissionInput,
+  AdmissionWarning,
+  AdmittedFont,
+  Axes,
+  AxisName,
+  BackgroundRole,
+  BorderRole,
+  ChartAdjacentPair,
+  ChartAudit,
+  ChartDivergingArmStep,
+  ChartDivergingSide,
+  ChartRole,
+  ChartRoleValues,
+  ChartSeqStep,
+  ChartSlot,
+  ChartSlotMeasurement,
+  ChromaBudget,
+  CodeTokenKind,
+  CoherenceViolation,
+  ColorRole,
+  ColorRoleGroup,
+  ColorRoleValues,
+  ColorStrategy,
+  ComponentException,
+  ContrastTemperament,
+  CubicBezier,
+  Density,
+  DensityScopedTokens,
+  DensityTokens,
+  Depth,
+  DisplayStep,
+  DisplayStyle,
+  DocumentException,
+  DurationRole,
+  EasingRole,
+  EmitThemeOptions,
+  ExposedAxis,
+  FallbackClass,
+  FieldFocusStyle,
+  FontFamilies,
+  FontRole,
+  FontSpec,
+  Geometry,
+  GlowStep,
+  GradientPairing,
+  GradientPin,
+  GradientRole,
+  GradientRoleValues,
+  GradientStop,
+  GradientValue,
+  IconSize,
+  InsetAssignmentClass,
+  InsetNarrowClass,
+  InstalledCatalogue,
+  InvariantTokens,
+  InverseTokens,
+  LawfulAdmission,
+  Mode,
+  ModePins,
+  ModePreference,
+  ModeReading,
+  ModeTokens,
+  MotionTemperament,
+  MotionTokens,
+  MotionTokenSet,
+  NativePairingNames,
+  NonColorTokens,
+  NumericAlign,
+  NumericVariant,
+  Oklch,
+  OklchReading,
+  Ornament,
+  Pairing,
+  PairingExemption,
+  PairingMeasures,
+  Palette,
+  PinRole,
+  Pins,
+  Platform,
+  PlatformFloor,
+  PrepaintOptions,
+  RadiusAssignmentClass,
+  RadiusStep,
+  RaisedToken,
+  RefusedAdmission,
+  ResolvedTheme,
+  Rgb,
+  Seeds,
+  SelectionRole,
+  ShadowAssignmentClass,
+  ShadowLayerValue,
+  ShadowStep,
+  SpaceStep,
+  Spring,
+  SpringRole,
+  StatusRole,
+  StatusTone,
+  StatusVariant,
+  SwiftOptions,
+  System,
+  SystemOverrides,
+  TextBearingBackground,
+  TextRole,
+  TextStep,
+  TexturedOrnament,
+  TextureSpec,
+  Theme,
+  ThemeKind,
+  ThemeStyleOptions,
+  TokenColor,
+  TokenDensityRef,
+  TokenDocument,
+  TokenDocumentOptions,
+  TokenEm,
+  TokenFamilyRef,
+  TokenFont,
+  TokenGradient,
+  TokenNumeric,
+  TokenPx,
+  TokenRefColor,
+  TokenRefPx,
+  TokenRefShadow,
+  TokenRem,
+  TokenShadow,
+  TokenShadowLayer,
+  TokenSpring,
+  TokenTexture,
+  TypePersonality,
+  TypeStyle,
+  UnfilledHover,
+} from '@polymorph/theme'
+
+/*
+ * The theme engine's own workings: tuning constants, intermediate steps of the derivation, the
+ * schemas of a document's parts and the native emitters' details. They are exported only because
+ * an earlier release exported the whole theme package, and removing a published name is a
+ * breaking change. Each is marked deprecated, which an editor shows, and the list only shrinks.
+ */
+export {
+  /** @deprecated The theme engine's own working, not for use. */
+  ADMISSION_EXEMPTIONS,
+  /** @deprecated The theme engine's own working, not for use. */
+  ALPHA_NUDGE_STEP,
+  /** @deprecated The theme engine's own working, not for use. */
+  apcaLc,
+  /** @deprecated The theme engine's own working, not for use. */
+  auditGlassPairings,
+  /** @deprecated The theme engine's own working, not for use. */
+  auditGradientPairings,
+  /** @deprecated The theme engine's own working, not for use. */
+  auditPairings,
+  /** @deprecated The theme engine's own working, not for use. */
+  auditResolvedTheme,
+  /** @deprecated The theme engine's own working, not for use. */
+  axesSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  axisDivergence,
+  /** @deprecated The theme engine's own working, not for use. */
+  buildRoleMap,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_ANCHORS,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_CHROMA_FLOOR,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_CVD_FLOOR,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_CVD_TARGET,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_DIVERGING_ARM_COUNT,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_DIVERGING_ARM_LADDER,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_DIVERGING_HUES,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_L_STEP,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_LIGHTNESS_BAND,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_MARK_MIN_RATIO,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_NORMAL_TARGET,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_ROTATION_ANCHOR,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_SEQ_CHROMA,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_SEQ_LADDER,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_SEQ_MIN_DELTA_L,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_SEQ_STEP_COUNT,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_SLOT_COUNT,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHART_WHEEL_STEPS,
+  /** @deprecated The theme engine's own working, not for use. */
+  chartAllPairsCap,
+  /** @deprecated The theme engine's own working, not for use. */
+  chartCvdDeltaE,
+  /** @deprecated The theme engine's own working, not for use. */
+  chartDeltaE,
+  /** @deprecated The theme engine's own working, not for use. */
+  chartRotation,
+  /** @deprecated The theme engine's own working, not for use. */
+  chartSeriesCap,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHROMA_BUDGET_PEAK,
+  /** @deprecated The theme engine's own working, not for use. */
+  CHROMA_CURVE,
+  /** @deprecated The theme engine's own working, not for use. */
+  chromaBudgetSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  colorStrategySchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  composite,
+  /** @deprecated The theme engine's own working, not for use. */
+  contrast,
+  /** @deprecated The theme engine's own working, not for use. */
+  contrastDirection,
+  /** @deprecated The theme engine's own working, not for use. */
+  contrastTemperamentSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  CONTROL_HEIGHT_PX,
+  /** @deprecated The theme engine's own working, not for use. */
+  DELINEATION_MIN_DELTA_L,
+  /** @deprecated The theme engine's own working, not for use. */
+  deltaL,
+  /** @deprecated The theme engine's own working, not for use. */
+  DENSITY_MULTIPLIER,
+  /** @deprecated The theme engine's own working, not for use. */
+  densitySchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  depthSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  deriveChartDivergingArms,
+  /** @deprecated The theme engine's own working, not for use. */
+  deriveChartSequential,
+  /** @deprecated The theme engine's own working, not for use. */
+  deriveChartSlots,
+  /** @deprecated The theme engine's own working, not for use. */
+  deriveFontStacks,
+  /** @deprecated The theme engine's own working, not for use. */
+  deriveNonColorTokens,
+  /** @deprecated The theme engine's own working, not for use. */
+  deriveTexture,
+  /** @deprecated The theme engine's own working, not for use. */
+  deriveTextureSpec,
+  /** @deprecated The theme engine's own working, not for use. */
+  DISPLAY_RATIO_FLOOR,
+  /** @deprecated The theme engine's own working, not for use. */
+  EXIT_RATIO,
+  /** @deprecated The theme engine's own working, not for use. */
+  focusPx,
+  /** @deprecated The theme engine's own working, not for use. */
+  fontFallbackClass,
+  /** @deprecated The theme engine's own working, not for use. */
+  fontFamiliesSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  fontSpecSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  gamutMap,
+  /** @deprecated The theme engine's own working, not for use. */
+  generateAllRamps,
+  /** @deprecated The theme engine's own working, not for use. */
+  generateNeutralRamp,
+  /** @deprecated The theme engine's own working, not for use. */
+  generateRamp,
+  /** @deprecated The theme engine's own working, not for use. */
+  generateRamps,
+  /** @deprecated The theme engine's own working, not for use. */
+  GEOMETRY_RADII,
+  /** @deprecated The theme engine's own working, not for use. */
+  geometrySchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  GLASS_BACKGROUNDS,
+  /** @deprecated The theme engine's own working, not for use. */
+  GLASS_SURFACE_MIX,
+  /** @deprecated The theme engine's own working, not for use. */
+  GRADIENT_ANGLE,
+  /** @deprecated The theme engine's own working, not for use. */
+  GRADIENT_ANGLE_DEG,
+  /** @deprecated The theme engine's own working, not for use. */
+  GRADIENT_BASE,
+  /** @deprecated The theme engine's own working, not for use. */
+  gradientPairingId,
+  /** @deprecated The theme engine's own working, not for use. */
+  gradientStopPin,
+  /** @deprecated The theme engine's own working, not for use. */
+  hasGradient,
+  /** @deprecated The theme engine's own working, not for use. */
+  hasTexture,
+  /** @deprecated The theme engine's own working, not for use. */
+  HEADING_WEIGHT_RANGE,
+  /** @deprecated The theme engine's own working, not for use. */
+  hueSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  INSET_ASSIGNMENT_DEFAULT,
+  /** @deprecated The theme engine's own working, not for use. */
+  isAchromaticBudget,
+  /** @deprecated The theme engine's own working, not for use. */
+  isBoundary,
+  /** @deprecated The theme engine's own working, not for use. */
+  isDelineation,
+  /** @deprecated The theme engine's own working, not for use. */
+  isExemptFromContrast,
+  /** @deprecated The theme engine's own working, not for use. */
+  isFocus,
+  /** @deprecated The theme engine's own working, not for use. */
+  KOTLIN_PACKAGE,
+  /** @deprecated The theme engine's own working, not for use. */
+  LC_FLOORS,
+  /** @deprecated The theme engine's own working, not for use. */
+  LIGHTNESS_LADDER,
+  /** @deprecated The theme engine's own working, not for use. */
+  MAX_NUDGE,
+  /** @deprecated The theme engine's own working, not for use. */
+  measurePairing,
+  /** @deprecated The theme engine's own working, not for use. */
+  measurePairingFully,
+  /** @deprecated The theme engine's own working, not for use. */
+  minSizeForWeight,
+  /** @deprecated The theme engine's own working, not for use. */
+  modePinsSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  MOTION_SCALE,
+  /** @deprecated The theme engine's own working, not for use. */
+  motionTemperamentSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  narrowSpaceStep,
+  /** @deprecated The theme engine's own working, not for use. */
+  NEUTRAL_CHROMA_CURVE,
+  /** @deprecated The theme engine's own working, not for use. */
+  neutralHueOf,
+  /** @deprecated The theme engine's own working, not for use. */
+  neutralTintSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  NUDGE_STEP,
+  /** @deprecated The theme engine's own working, not for use. */
+  ornamentSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  pairingId,
+  /** @deprecated The theme engine's own working, not for use. */
+  pairingMeasure,
+  /** @deprecated The theme engine's own working, not for use. */
+  pairingPasses,
+  /** @deprecated The theme engine's own working, not for use. */
+  pairingsInvolving,
+  /** @deprecated The theme engine's own working, not for use. */
+  pinnedColor,
+  /** @deprecated The theme engine's own working, not for use. */
+  pinsSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  RADIUS_ASSIGNMENT_DEFAULT,
+  /** @deprecated The theme engine's own working, not for use. */
+  RAMP_LENGTH,
+  /** @deprecated The theme engine's own working, not for use. */
+  RAMP_NAMES,
+  /** @deprecated The theme engine's own working, not for use. */
+  RAMP_SEMANTICS,
+  /** @deprecated The theme engine's own working, not for use. */
+  RAMP_STEPS,
+  /** @deprecated The theme engine's own working, not for use. */
+  resolveChart,
+  /** @deprecated The theme engine's own working, not for use. */
+  resolveColors,
+  /** @deprecated The theme engine's own working, not for use. */
+  resolveGradients,
+  /** @deprecated The theme engine's own working, not for use. */
+  resolveMaterialSurface,
+  /** @deprecated The theme engine's own working, not for use. */
+  resolveModeChart,
+  /** @deprecated The theme engine's own working, not for use. */
+  resolveModeColors,
+  /** @deprecated The theme engine's own working, not for use. */
+  resolveModeGradients,
+  /** @deprecated The theme engine's own working, not for use. */
+  seedsSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  SHADOW_ASSIGNMENT_DEFAULT,
+  /** @deprecated The theme engine's own working, not for use. */
+  shiftStep,
+  /** @deprecated The theme engine's own working, not for use. */
+  SOLID_LADDER,
+  /** @deprecated The theme engine's own working, not for use. */
+  SPACE_LADDER_PX,
+  /** @deprecated The theme engine's own working, not for use. */
+  springSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  STATUS_CHROMA_HARMONY,
+  /** @deprecated The theme engine's own working, not for use. */
+  STATUS_HUES,
+  /** @deprecated The theme engine's own working, not for use. */
+  SURFACE_TINT_CHROMA,
+  /** @deprecated The theme engine's own working, not for use. */
+  SWIFT_CATALOGUE_FILE,
+  /** @deprecated The theme engine's own working, not for use. */
+  SWIFT_GENERATOR,
+  /** @deprecated The theme engine's own working, not for use. */
+  swiftFileName,
+  /** @deprecated The theme engine's own working, not for use. */
+  swiftThemeName,
+  /** @deprecated The theme engine's own working, not for use. */
+  TEMPERAMENT_FOCUS_WIDTH,
+  /** @deprecated The theme engine's own working, not for use. */
+  textPairingMeasure,
+  /** @deprecated The theme engine's own working, not for use. */
+  TEXTURE_MAX_DELTA_L,
+  /** @deprecated The theme engine's own working, not for use. */
+  toChannels,
+  /** @deprecated The theme engine's own working, not for use. */
+  toCssColor,
+  /** @deprecated The theme engine's own working, not for use. */
+  TYPE_BASE_PX,
+  /** @deprecated The theme engine's own working, not for use. */
+  TYPE_ENTRY_FLOOR_PX,
+  /** @deprecated The theme engine's own working, not for use. */
+  TYPE_RATIO,
+  /** @deprecated The theme engine's own working, not for use. */
+  typePersonalitySchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  typeSizePx,
+  /** @deprecated The theme engine's own working, not for use. */
+  typeStyleSchema,
+  /** @deprecated The theme engine's own working, not for use. */
+  wcagRatio,
+} from '@polymorph/theme'
+export type {
+  /** @deprecated The theme engine's own working, not for use. */
+  ChartSlotDerivation,
+  /** @deprecated The theme engine's own working, not for use. */
+  GlassPairingResult,
+  /** @deprecated The theme engine's own working, not for use. */
+  GradientPairingResult,
+  /** @deprecated The theme engine's own working, not for use. */
+  PairingResult,
+  /** @deprecated The theme engine's own working, not for use. */
+  Ramp,
+  /** @deprecated The theme engine's own working, not for use. */
+  RampName,
+  /** @deprecated The theme engine's own working, not for use. */
+  Ramps,
+  /** @deprecated The theme engine's own working, not for use. */
+  RampStep,
+  /** @deprecated The theme engine's own working, not for use. */
+  RoleMap,
+  /** @deprecated The theme engine's own working, not for use. */
+  RoleSource,
+  /** @deprecated The theme engine's own working, not for use. */
+  StepRef,
+  /** @deprecated The theme engine's own working, not for use. */
+  Translucent,
+} from '@polymorph/theme'
 
 /* The agent registry: each mounted member's handle, which the bridge
    (`@polymorph/engine/agent`) reads, and the two DOM helpers a member's
@@ -61,7 +687,12 @@ export {
   menubarChoices,
 } from './conventions/menu-choices'
 export type { MenuChoice, MenuChoiceEntry, MenubarChoiceMenu } from './conventions/menu-choices'
-export { appNavigation, provideAppNavigation } from './conventions/app-navigation'
+export {
+  appNavigation,
+  clickNavigatesHere,
+  provideAppNavigation,
+} from './conventions/app-navigation'
+export type { LinkClick } from './conventions/app-navigation'
 export {
   APP_SHELL_BAR_MOST,
   currentRailDestination,
@@ -180,6 +811,9 @@ export type { VideoKeyAction } from './conventions/video'
 export { avatarTone, initialsOf } from './conventions/avatar'
 export type { AvatarTone } from './conventions/avatar'
 
+/* Which addresses content may put in a link or a picture, and the domain a cited source shows. */
+export { CONTENT_ADDRESS_SCHEMES, contentAddress, sourceDomain } from './address'
+
 export { COLOR_INPUT_REST } from './conventions/color-input'
 
 export {
@@ -285,6 +919,15 @@ export type { FocusPlace } from './conventions/focus-after-removal'
    warning, for the foundations of frameworks that are not React. They read the
    document and no framework. */
 export { devWarning } from './conventions/dev'
+
+/* The one way a member writes the person's clipboard (CopyButton, CodeBlock), which ends a
+   missing clipboard and a refused write the same way, and the fields whose value is a secret,
+   which no renderer writes to an attribute. */
+export { copyText } from './conventions/clipboard'
+export { holdsSecret, SECRET_AUTOCOMPLETE, secretField, writeSecret } from './conventions/secret'
+// The SVG attributes whose DOM name is not their React name in lower case, which the Svelte and
+// Angular normalisers read for a machine's props.
+export { SVG_ATTRIBUTES, svgAttributeName } from './conventions/svg-attributes'
 
 export { followHighlight, returnFocus, roveRadio } from './conventions/roving'
 
@@ -612,6 +1255,8 @@ export type { BrandIconName, BrandIcons, IconDrawing } from './icon/brand'
 /* What each foundation's glyph gateway says of a name its glyph table lacks. It reads no role
    data, so a page that draws an icon does not ship `design/icons.json`. */
 export { sayUnknownGlyph } from './icon/unknown'
+/* The roles a right-to-left layout mirrors, which each foundation's Icon marks for its recipe. */
+export { iconMirrors, MIRRORED_ICON_ROLES } from './icon/mirror'
 
 export {
   createToastStore,

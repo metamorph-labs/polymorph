@@ -65,9 +65,11 @@ export const PREPAINT_MODULE = 'prepaint.ts'
 /**
  * `themes/prepaint.ts`: the pre-paint script the install built from the
  * installed systems' default modes, as a string an application inlines first
- * in `<head>`. It imports nothing, so a server component can import it.
+ * in `<head>`, and the hash source a Content Security Policy's `script-src` allows it by
+ * (`prepaintScriptHash`, `docs/content-security-policy.md`). It imports nothing, so a server
+ * component can import it.
  */
-export function prepaintModule(script: string): string {
+export function prepaintModule(script: string, hash: string): string {
   return [
     BANNER('the pre-paint script for the installed systems', 'run `polymorph update`'),
     '/**',
@@ -76,6 +78,12 @@ export function prepaintModule(script: string): string {
     ' * the default mode of the system the page wears.',
     ' */',
     `export const PREPAINT_SCRIPT = ${JSON.stringify(script)}`,
+    '',
+    '/**',
+    ' * Its hash source, for a page whose Content Security Policy allows no inline script: list it',
+    ' * in `script-src`. It changes when the script does, so read it from here.',
+    ' */',
+    `export const PREPAINT_HASH = ${JSON.stringify(hash)}`,
     '',
   ].join('\n')
 }
@@ -267,7 +275,7 @@ export interface TokenValues {
  * The values in a compiled theme sheet, for the rules that name the nearest
  * token to a raw value.
  *
- * Read from the sheet's first block: the first pairing's base values, in its
+ * Read from the first block of the sheet that a selector opens: the first pairing's base values, in its
  * default mode and at its system's own density, which is what the page renders
  * before any scope attribute applies. The families are chosen by the theme's own
  * role and step lists, so a colour that is not a role an application paints
@@ -278,8 +286,14 @@ export interface TokenValues {
  * readings to the same answer. A family with nothing in it is left out.
  */
 export function tokenValuesIn(sheet: string): TokenValues {
-  const end = sheet.indexOf('}')
-  const base = end === -1 ? '' : sheet.slice(0, end)
+  // The first block a selector opens. The fallback faces (`@font-face`) come before it in the
+  // sheet and declare no token.
+  let base = ''
+  for (const block of sheet.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+    if ((block[1] as string).trim().startsWith('@')) continue
+    base = block[2] as string
+    break
+  }
   const declared = new Map(
     [...base.matchAll(/(--pm-[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(
       (match) => [match[1] as string, (match[2] as string).trim()] as const,

@@ -94,6 +94,12 @@ export const states: ComponentStates = {
       render: () => <Input readOnly defaultValue="read only" aria-label="Read only" />,
       expect: { 'data-readonly': '' },
     },
+    {
+      // A password drawn into a plain Input: masked, and its value only in the field's property,
+      // never in an attribute (the secret law in `@polymorph/conformance/secret` reads the markup).
+      name: 'password — a drawn password, never in the markup',
+      render: () => <Input type="password" defaultValue="hunter2" aria-label="Password" />,
+    },
   ],
 
   requiredSelectors: [

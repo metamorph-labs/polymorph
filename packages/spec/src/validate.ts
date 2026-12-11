@@ -13,6 +13,7 @@ import {
   type Platform,
   type PlatformStatus,
 } from '@polymorph/registry/platforms'
+import { ADDRESS_KEYS, ADDRESS_SCHEMES } from '@polymorph/registry/runtime-members'
 import { validate as validateShape } from '@polymorph/registry/shape'
 import {
   actionScope,
@@ -29,6 +30,7 @@ import {
 } from '@polymorph/rules/usage'
 
 import { isActionType } from './action-type'
+import { nearest as nearestNames } from './near'
 import {
   BINDING_PATH,
   BOOLEAN_CASES,
@@ -389,10 +391,13 @@ export function validateSpec(
     rendered: boolean,
     place: Place,
     scope: Scope,
+    surface: string | null,
   ): void => {
     if (Array.isArray(value)) {
       const drawn = rendered || value.some((item) => !Array.isArray(item) && isElement(item))
-      value.forEach((item, index) => walkValue(item, `${path}[${index}]`, drawn, place, scope))
+      value.forEach((item, index) =>
+        walkValue(item, `${path}[${index}]`, drawn, place, scope, surface),
+      )
       return
     }
     if (isBinding(value)) {
@@ -415,9 +420,11 @@ export function validateSpec(
       // A structured prop can also hold an icon role. `emptyState` takes one, as
       // a string in an object, not as a prop on a component. The closed role
       // set must be enforced in both positions, or it is not closed.
-      checkIcons(registry, value.$object, path, faults)
+      const role = value.$object['icon']
+      const icon = typeof role === 'string' ? iconFault(indexOf(registry), role) : null
+      if (icon !== null) faults.push({ path: `${path}.icon`, message: icon.message })
       for (const [key, item] of Object.entries(value.$object)) {
-        walkValue(item, `${path}.${key}`, false, 'data', scope)
+        walkValue(item, `${path}.${key}`, false, 'data', scope, surface)
       }
       return
     }
@@ -426,15 +433,15 @@ export function validateSpec(
         faults.push({ path, message: notDrawnHere(isEach(value) ? '$each' : '$when', place) })
         return
       }
-      if (isEach(value)) walkEach(value, path, scope)
-      else walkWhen(value, path, rendered, scope)
+      if (isEach(value)) walkEach(value, path, scope, surface)
+      else walkWhen(value, path, rendered, scope, surface)
       return
     }
-    if (isElement(value)) walkElement(value, path, scope)
+    if (isElement(value)) walkElement(value, path, scope, surface)
   }
 
   /** `$each`: its list, its item's name, and its element with the item in scope. */
-  const walkEach = (each: SpecEach, path: string, scope: Scope): void => {
+  const walkEach = (each: SpecEach, path: string, scope: Scope, surface: string | null): void => {
     checkHead(each.$each, path, scope, 'draws the list')
     const [head = each.$each] = each.$each.split('.')
     if (actionInputs.has(head)) {
@@ -457,7 +464,7 @@ export function validateSpec(
     if (taken !== null) faults.push({ path: `${path}.as`, message: taken })
     const inner = new Map(scope)
     inner.set(each.as, { list: each.$each })
-    walkValue(each.element, `${path}.element`, true, 'drawn', inner)
+    walkValue(each.element, `${path}.element`, true, 'drawn', inner, surface)
   }
 
   /**
@@ -466,7 +473,13 @@ export function validateSpec(
    * type. A union's cases are its literals, and only an input's own type says
    * what they are.
    */
-  const walkWhen = (when: SpecWhen, path: string, rendered: boolean, scope: Scope): void => {
+  const walkWhen = (
+    when: SpecWhen,
+    path: string,
+    rendered: boolean,
+    scope: Scope,
+    surface: string | null,
+  ): void => {
     checkHead(when.$when, path, scope, 'decides by')
     const [head = when.$when] = when.$when.split('.')
     const whole = when.$when === head && inputs.has(head)
@@ -519,7 +532,7 @@ export function validateSpec(
       })
     }
     for (const [key, branch] of branchesOf(when)) {
-      walkValue(branch, `${path}.${key}`, rendered, 'drawn', scope)
+      walkValue(branch, `${path}.${key}`, rendered, 'drawn', scope, surface)
     }
   }
 
@@ -553,114 +566,106 @@ export function validateSpec(
     })
   }
 
-  const walkElement = (element: SpecElement, path: string, scope: Scope): void => {
-    const props = element.props ?? {}
-    const known = withPlatformValues(
-      withNativeProps(
-        surfaceOf(element.component, components, primitives),
-        element.component,
-        platform,
-      ),
-      platform,
+  /**
+   * A binding whose input's type the prop cannot take: a `number` bound to
+   * Text's `tone`, data bound to an event, an action bound to data. The
+   * emitted file would not compile. Only a binding to a whole input is read,
+   * because a path into an input or an item has a type the check cannot see,
+   * and only types the check can read are compared (`readableParts`).
+   */
+  const checkBinding = (
+    component: string,
+    prop: string,
+    declared: SpecProp,
+    value: SpecValue,
+    path: string,
+    scope: Scope,
+  ): void => {
+    if (!isBinding(value) || value.$.includes('.') || scope.has(value.$)) return
+    const type = typeOf.get(value.$)
+    if (type === undefined) return
+    // A native screen's events and actions are judged with its contract
+    // (`checkNativeScreen`), in the words of its model and its actions.
+    const message = bindingFault(
+      component,
+      prop,
+      declared.type,
+      value.$,
+      type,
+      isNativePlatform(platform),
     )
+    if (message !== null) faults.push({ path, message })
+  }
+
+  const walkElement = (
+    element: SpecElement,
+    path: string,
+    scope: Scope,
+    surface: string | null,
+  ): void => {
+    const props = element.props ?? {}
+    const known = knownSurface(element.component, components, primitives, platform)
     // Same as the emitter: a compound part adds its owner, whether or not the
     // registry knows the name.
     used.add(element.component.split('.')[0] ?? element.component)
     composed.add(element.component)
 
-    if (known === null) {
-      faults.push({
-        path,
-        message:
-          `no component called \`${element.component}\`` +
-          (partsOfOwner(element.component, components, platform, framework) ??
-            nearest(registry, element.component, components, primitives)),
-      })
-    } else {
+    const written: WrittenMember = {
+      component: element.component,
+      props,
+      children: element.children !== undefined,
+      complete: true,
+    }
+    if (known !== null) {
       checkPlatform(element, known, platform, path, faults)
       checkFramework(element, known, framework, path, faults)
-      const absent = partFault(element.component, known, platform, framework)
-      if (absent !== null) faults.push({ path, message: absent })
-
-      /*
-       * The prop check is the style law. `className`, `style` and `css` are
-       * absent from every governed component's public surface by design, so
-       * they fail here as "no such prop", the same fault a typo gets. Nothing
-       * in this file names them, so the law is not a denylist someone has to
-       * maintain.
-       */
-      for (const name of Object.keys(props)) {
-        if (!known.props.has(name)) {
-          faults.push({
-            path: `${path}.props.${name}`,
-            message: `\`${element.component}\` has no prop \`${name}\`${suggestProp(name, known.props, platform)}`,
-          })
-        }
-      }
-
-      /*
-       * The value check. Checking names alone accepts `label: 42` and
-       * `size: "xxl"`, and an agent's most likely mistake is a value, not a
-       * name. The registry's printed types decide, and only what they can decide
-       * is checked. Literal unions and scalar primitives fault on a mismatch. A
-       * type with a member that cannot be checked (`ReactNode`, functions,
-       * object shapes) accepts the value, because a validator that guesses is
-       * worse than one that abstains.
-       */
+    }
+    for (const fault of judgeMember(registry, written, known, { platform, framework })) {
+      faults.push({
+        path: fault.prop === null ? path : `${path}.props.${fault.prop}`,
+        message: fault.message,
+      })
+    }
+    if (known !== null) {
+      // A native screen writes a grid member's variant and tone as literals,
+      // and `checkCell` refuses either bound, so its type is not read again.
+      const cell =
+        isNativePlatform(platform) && known.part === undefined && known.component?.grid != null
       for (const [name, value] of Object.entries(props)) {
         const declared = known.types.get(name)
-        if (!declared) continue
-        const fault = valueFault(declared.type, value)
-        const lacked =
-          typeof value === 'string' && known.part === undefined
-            ? known.component?.platforms[platform].lacks?.[name]?.[value]
-            : undefined
-        if (fault !== null && lacked !== undefined) {
-          faults.push({
-            path: `${path}.props.${name}`,
-            message: `\`${element.component}\` prop \`${name}\` cannot be ${fault} on ${platform} — ${lacked}`,
-          })
-        } else if (fault !== null) {
-          faults.push({
-            path: `${path}.props.${name}`,
-            message: `\`${element.component}\` prop \`${name}\` wants \`${declared.type}\`, got ${fault}`,
-          })
-        }
+        if (declared === undefined || (cell && (name === 'variant' || name === 'tone'))) continue
+        checkBinding(element.component, name, declared, value, `${path}.props.${name}`, scope)
       }
-
-      // A required prop the emitter cannot default breaks the screen at emit
-      // time. Validation reports it earlier, which is its purpose.
-      for (const [name, declared] of known.types) {
-        if (declared.optional || name === 'children') continue
-        if (name in props) continue
-        faults.push({
-          path,
-          message: `\`${element.component}\` is missing its required prop \`${name}\``,
-        })
+      const children = element.children ?? []
+      const declared = known.types.get('children')
+      const [only] = children
+      if (declared !== undefined && children.length === 1 && only !== undefined) {
+        checkBinding(element.component, 'children', declared, only, `${path}.children[0]`, scope)
       }
-
-      // The grid is the member's. A part has no variant × tone cell of its own.
-      if (known.component && known.part === undefined) {
-        checkGrid(known.component, props, path, faults)
-        checkPairs(element.component, props, path, faults)
-      }
-      checkIcons(registry, props, path, faults)
-      if (element.children !== undefined && !known.props.has('children')) {
-        faults.push({ path, message: `\`${element.component}\` takes no children` })
-      }
+    }
+    if (element.component === CARD && surface !== null) {
+      faults.push({ path, message: nestedCard(surface) })
     }
 
     checkException(element, known, path, faults)
 
+    const inner = surfaceWithin(element, known, surface)
     for (const [name, value] of Object.entries(props)) {
-      walkValue(value, `${path}.props.${name}`, false, placeOf(known?.types.get(name)), scope)
+      walkValue(
+        value,
+        `${path}.props.${name}`,
+        false,
+        placeOf(known?.types.get(name)),
+        scope,
+        inner.props,
+      )
     }
     ;(element.children ?? []).forEach((child, index) =>
-      walkValue(child, `${path}.children[${index}]`, true, 'drawn', scope),
+      walkValue(child, `${path}.children[${index}]`, true, 'drawn', scope, inner.children),
     )
   }
 
-  walkElement(spec.root, '$.root', new Map())
+  walkElement(spec.root, '$.root', new Map(), null)
   checkUsage(spec.root, registry.icons.trailing, faults)
   checkScreenName(spec, screenImports(used, composed, framework), faults)
   if (isNativePlatform(platform)) {
@@ -1730,8 +1735,442 @@ function checkFramework(
 }
 
 /* -------------------------------------------------------------------------- */
+/* One element of a member, as a spec or code writes it                       */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * A member as it is written, in a spec or in code: its name, the props it is
+ * given, and whether it has content. A spec writes every value out. Code may
+ * not: a value it computes is any object that is neither a list nor `null`
+ * (`{}`), which no check reads, so only the name of such a prop is checked.
+ */
+export interface WrittenMember {
+  readonly component: string
+  readonly props: Readonly<Record<string, unknown>>
+  /** Whether it has content between its tags, or `children` in a spec. */
+  readonly children: boolean
+  /** `false` when a spread may hold more props, so no prop counts as missing. */
+  readonly complete: boolean
+}
+
+/** What a written member gets wrong, as the spec check and the code check both say it. */
+export interface MemberFault {
+  /** The prop it is about, or `null` for the element itself. */
+  readonly prop: string | null
+  /**
+   * `member`: a name the vocabulary does not have, or does not have here;
+   * `prop`: a prop the member does not take; `value`: a value the prop does not
+   * take, or a variant × tone cell the grid lacks; `required`: a required prop
+   * left out, or content the member does not take.
+   */
+  readonly kind: 'member' | 'prop' | 'value' | 'required'
+  readonly message: string
+  /** The names the message offers instead, as data. */
+  readonly offers: readonly { member?: string; prop?: string; value?: string }[]
+}
+
+/** How a written member is judged beyond its own text. */
+export interface JudgeOptions {
+  platform?: Platform
+  framework?: Framework
+  /**
+   * Which required props must be written. `all`, and `children` among them,
+   * for TSX, where content is the `children` prop. `data` for a syntax where a
+   * node is a slot and an event a listener, so only the props that are neither
+   * are held. `spec` (the default) for a spec, whose `children` are optional
+   * because the emitter writes them.
+   */
+  required?: 'all' | 'data' | 'spec'
+  /**
+   * Whether an icon name may be the project's own. A brand's icon declaration
+   * adds names to the roles code may write (`<Icon name="damson" />`), and a
+   * check that cannot read the declaration leaves a name that could be one
+   * alone. A spec draws only the house roles, so its check sets nothing here.
+   */
+  brandIcons?: boolean
+}
+
+/** A name a brand's icon declaration may add: lower kebab case, as its compiler holds it. */
+const BRAND_ICON_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
+
+/** The maps a check looks names up in, made once for each vocabulary. */
+interface VocabularyIndex {
+  readonly registry: SpecVocabulary
+  readonly components: Map<string, SpecMember>
+  readonly primitives: Map<string, SpecPrimitive>
+  readonly roles: ReadonlySet<string>
+}
+
+const INDEXES = new WeakMap<SpecVocabulary, VocabularyIndex>()
+
+function indexOf(registry: SpecVocabulary): VocabularyIndex {
+  let index = INDEXES.get(registry)
+  if (index === undefined) {
+    index = {
+      registry,
+      components: new Map(registry.components.map((component) => [component.name, component])),
+      primitives: new Map(
+        registry.exceptions.primitives.map((primitive) => [primitive.name, primitive]),
+      ),
+      roles: new Set(registry.icons.roles.map((role) => role.name)),
+    }
+    INDEXES.set(registry, index)
+  }
+  return index
+}
+
+/** A name's props on a platform: the member's, its part's or a primitive's, or `null` for no such name. */
+function knownSurface(
+  name: string,
+  components: Map<string, SpecMember>,
+  primitives: Map<string, SpecPrimitive>,
+  platform: Platform,
+): Surface | null {
+  return withPlatformValues(
+    withNativeProps(surfaceOf(name, components, primitives), name, platform),
+    platform,
+  )
+}
+
+/**
+ * What a written member gets wrong against the registry: the name, each prop's
+ * name and literal value, the props it requires, its variant × tone cell, the
+ * props it reads together, an icon role, and content it does not take. The
+ * spec check and the code check (`code.ts`) both ask this, so a spec and the
+ * code it stands for get the same fault in the same words.
+ */
+export function checkMember(
+  registry: SpecVocabulary,
+  written: WrittenMember,
+  options: JudgeOptions = {},
+): MemberFault[] {
+  const index = indexOf(registry)
+  const platform = options.platform ?? DEFAULT_PLATFORM
+  const known = knownSurface(written.component, index.components, index.primitives, platform)
+  const faults = judgeMember(registry, written, known, options)
+  if (known === null) return faults
+  // The platform and the framework, which the spec walk reports beside these.
+  const element = { component: written.component }
+  const where: SpecFault[] = []
+  checkPlatform(element, known, platform, '', where)
+  checkFramework(element, known, options.framework ?? DEFAULT_FRAMEWORK, '', where)
+  return [
+    ...where.map((fault): MemberFault => ({
+      prop: null,
+      kind: 'member',
+      message: fault.message,
+      offers: [],
+    })),
+    ...faults,
+  ]
+}
+
+/** The props no member takes, which the red rules answer: a style is not a misspelt prop. */
+const STYLE_PROPS = new Set(['className', 'class', 'classList', 'style', 'css'])
+
+function judgeMember(
+  registry: SpecVocabulary,
+  written: WrittenMember,
+  known: Surface | null,
+  options: JudgeOptions,
+): MemberFault[] {
+  const index = indexOf(registry)
+  const platform = options.platform ?? DEFAULT_PLATFORM
+  const framework = options.framework ?? DEFAULT_FRAMEWORK
+  const required = options.required ?? 'spec'
+  const { component, props } = written
+  const faults: MemberFault[] = []
+
+  if (known === null) {
+    const parts = partsOfOwner(component, index.components, platform, framework)
+    const near = parts === null ? nearestMembers(index, component) : []
+    faults.push({
+      prop: null,
+      kind: 'member',
+      message: `no component called \`${component}\`` + (parts ?? didYouMean(near)),
+      offers: near.map((member) => ({ member })),
+    })
+    return faults
+  }
+
+  const absent = partFault(component, known, platform, framework)
+  if (absent !== null) faults.push({ prop: null, kind: 'member', message: absent, offers: [] })
+
+  /*
+   * The prop check is the style law. `className`, `style` and `css` are
+   * absent from every governed component's public surface by design, so
+   * they fail here as "no such prop", the same fault a typo gets. Nothing
+   * offers a prop in their place: the red rules say what a style is instead.
+   */
+  for (const name of Object.keys(props)) {
+    if (known.props.has(name)) continue
+    const near = suggestProp(name, known.props, platform)
+    faults.push({
+      prop: name,
+      kind: 'prop',
+      message: `\`${component}\` has no prop \`${name}\`${near.text}`,
+      offers: near.props.map((prop) => ({ member: component, prop })),
+    })
+  }
+
+  /*
+   * The value check. Checking names alone accepts `label: 42` and
+   * `size: "xxl"`, and an agent's most likely mistake is a value, not a
+   * name. The registry's printed types decide, and only what they can decide
+   * is checked. Literal unions and scalar primitives fault on a mismatch. A
+   * type with a member that cannot be checked (`ReactNode`, functions,
+   * object shapes) accepts the value, because a validator that guesses is
+   * worse than one that abstains.
+   */
+  const refused = new Set<string>()
+  for (const [name, value] of Object.entries(props)) {
+    const declared = known.types.get(name)
+    if (!declared) continue
+    const fault = valueFault(declared.type, value as SpecValue)
+    if (fault === null) continue
+    refused.add(name)
+    const lacked =
+      typeof value === 'string' && known.part === undefined
+        ? known.component?.platforms[platform].lacks?.[name]?.[value]
+        : undefined
+    if (lacked !== undefined) {
+      faults.push({
+        prop: name,
+        kind: 'value',
+        message: `\`${component}\` prop \`${name}\` cannot be ${fault} on ${platform} — ${lacked}`,
+        offers: [],
+      })
+      continue
+    }
+    if (typeof value === 'string' && isRoleUnion(index, declared.type)) {
+      const icon =
+        options.brandIcons === true && BRAND_ICON_NAME.test(value) ? null : iconFault(index, value)
+      if (icon !== null) faults.push({ prop: name, ...icon })
+      continue
+    }
+    const wanted = wantedValues(declared.type, value)
+    faults.push({
+      prop: name,
+      kind: 'value',
+      message: `\`${component}\` prop \`${name}\` ${wanted.text}, got ${fault}${wanted.near}`,
+      offers: wanted.offers.map((offered) => ({ member: component, prop: name, value: offered })),
+    })
+  }
+
+  // A required prop the emitter cannot default breaks the screen at emit
+  // time, and one code leaves out does not compile. Both are reported here.
+  for (const [name, declared] of known.types) {
+    if (declared.optional || !written.complete || name in props) continue
+    if (name === 'children' && (required !== 'all' || written.children)) continue
+    if (required === 'data' && (isActionType(declared.type) || takesNodeType(declared.type))) {
+      continue
+    }
+    faults.push({
+      prop: null,
+      kind: 'required',
+      message: `\`${component}\` is missing its required prop \`${name}\``,
+      offers: [{ member: component, prop: name }],
+    })
+  }
+
+  // The grid is the member's. A part has no variant × tone cell of its own.
+  if (known.component && known.part === undefined) {
+    faults.push(...checkGrid(known.component, props, refused))
+    faults.push(...checkPairs(component, props))
+  }
+  // An icon role in a prop whose printed type does not list the roles.
+  const iconType = known.types.get('icon')?.type
+  const brand = options.brandIcons === true && BRAND_ICON_NAME.test(String(props['icon']))
+  if (
+    typeof props['icon'] === 'string' &&
+    iconType !== undefined &&
+    !readableType(iconType) &&
+    !brand
+  ) {
+    const fault = iconFault(index, props['icon'])
+    if (fault !== null) faults.push({ prop: 'icon', ...fault })
+  }
+  if (written.children && !known.props.has('children')) {
+    faults.push({
+      prop: null,
+      kind: 'required',
+      message: `\`${component}\` takes no children`,
+      offers: [],
+    })
+  }
+  return faults
+}
+
+/* -------------------------------------------------------------------------- */
+/* Bindings against printed types                                             */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The parts of a printed type the checks can read, without `undefined` and
+ * `null`, or `null` when a part cannot be read: a function, an object shape,
+ * a named type. Nullability is left to the compiler, which knows whether the
+ * prop is optional.
+ */
+function readableParts(printed: string): string[] | null {
+  if (/[(){}=>[\]<]/.test(printed)) return null
+  const parts = printed
+    .split('|')
+    .map((part) => part.trim())
+    .filter((part) => part !== '' && part !== 'undefined' && part !== 'null')
+  return parts.length > 0 && parts.every(partIsCheckable) ? parts.map(unquoted) : null
+}
+
+/** Whether every part of a printed type is one the checks can read. */
+const readableType = (printed: string): boolean => readableParts(printed) !== null
+
+/** `'a'` and `"a"` alike: a string literal is compared by its text. */
+const unquoted = (part: string): string => part.replace(/^'(.*)'$/, '"$1"')
+
+const isStringLiteral = (part: string): boolean => /^".*"$/.test(part)
+const isNumberLiteral = (part: string): boolean => /^-?\d+(\.\d+)?$/.test(part)
+
+/** Whether a value of one readable part is always a value of the other type, as the compiler judges it. */
+function assignable(part: string, to: readonly string[]): boolean {
+  if (to.includes(part)) return true
+  if (part === 'true' || part === 'false') return to.includes('boolean')
+  if (part === 'boolean') return to.includes('true') && to.includes('false')
+  if (isStringLiteral(part)) return to.includes('string')
+  if (isNumberLiteral(part)) {
+    return (
+      to.includes('number') ||
+      to.some((other) => isNumberLiteral(other) && Number(other) === Number(part))
+    )
+  }
+  return false
+}
+
+/**
+ * Why an input of one type cannot be bound to a prop of another, or `null`.
+ * Three cases are read: two readable types the compiler would refuse to
+ * assign; an action bound to a prop that holds data; and data of a readable
+ * or list type bound to an event. `typesOnly` reads the first alone. Anything
+ * else is left to the compiler.
+ */
+function bindingFault(
+  component: string,
+  prop: string,
+  declared: string,
+  input: string,
+  type: string,
+  typesOnly: boolean,
+): string | null {
+  const action = isActionType(type)
+  if (isActionType(declared)) {
+    if (typesOnly || action || !(readableType(type) || isListType(type))) return null
+    return (
+      `\`${component}\` prop \`${prop}\` is an event, and \`${input}\` is \`${abbreviated(type)}\`, ` +
+      'not a function — bind an action input (`() => void`) to it'
+    )
+  }
+  const wants = readableParts(declared)
+  if (wants === null || (typesOnly && action)) return null
+  if (action) {
+    // The run-time walk says this of a callback input in the same words
+    // (`unreceivedCallback` in `@polymorph/screen`), and its check test holds
+    // the two equal, so a host hears one fault whichever reports it.
+    return (
+      `\`${input}\` is a callback input, and no callback receives it here: a member would hand it ` +
+      'on as text or data, or call it while it draws — bind it to a prop or a field whose type is a ' +
+      'function'
+    )
+  }
+  const given = readableParts(type)
+  if (given === null || given.every((part) => assignable(part, wants))) return null
+  return (
+    `\`${component}\` prop \`${prop}\` wants \`${declared}\`, and \`${input}\` is ` +
+    `\`${abbreviated(type)}\`, which it does not take — give \`${input}\` the prop's type, ` +
+    'or bind an input that has it'
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* Cards do not nest                                                          */
+/* -------------------------------------------------------------------------- */
+
+const CARD = 'Card'
+
+/** What the content of an element sits on, for its props and for its children. */
+interface Within {
+  props: string | null
+  children: string | null
+}
+
+/**
+ * The surface an element's content sits on (`card.md`): a Card's own, and a
+ * ListPage's body panel, which is drawn in Card's surface recipe unless its
+ * `body` is `bare`. A member of the overlays tier draws its content apart
+ * (a dialog in a portal), and content whose surface the check cannot know
+ * (`body` bound to an input) is on none, so nothing in either is reported.
+ */
+function surfaceWithin(element: SpecElement, known: Surface | null, outer: string | null): Within {
+  if (element.component === CARD) return { props: 'a Card', children: 'a Card' }
+  if (known?.component?.tier === 'overlays') return { props: null, children: null }
+  if (element.component === 'ListPage') {
+    const body = element.props?.['body']
+    const panel = body === undefined || body === 'panel'
+    return {
+      props: outer,
+      children: panel ? 'a ListPage’s body panel' : body === 'bare' ? outer : null,
+    }
+  }
+  return { props: outer, children: outer }
+}
+
+function nestedCard(surface: string): string {
+  return (
+    `a Card inside ${surface} — cards do not nest (\`card.md\`): group inside a Card with a ` +
+    'Stack' +
+    (surface.startsWith('a ListPage')
+      ? ', or give the ListPage `"body": "bare"` so the Cards sit on the page'
+      : ', or make the inner region its own section of the screen')
+  )
+}
+
+/* -------------------------------------------------------------------------- */
 /* Values against printed types                                               */
 /* -------------------------------------------------------------------------- */
+
+/** How many values a fault prints whole. Gap's eleven steps are printed; the icon roles are not. */
+const PRINTED_VALUES = 12
+
+/** The fewest literals a union of icon roles has: more than any closed set of variants. */
+const ROLE_UNION = 20
+
+/** Whether a printed type is the icon roles' union, whose fault names roles rather than printing them. */
+function isRoleUnion(index: VocabularyIndex, printed: string): boolean {
+  const literals = (readableParts(printed) ?? []).filter(isStringLiteral)
+  return (
+    literals.length >= ROLE_UNION && literals.every((part) => index.roles.has(part.slice(1, -1)))
+  )
+}
+
+/**
+ * What a prop wants, as a fault says it, and the values nearest the one given.
+ * A short union is printed whole, and a long one by its first values and its
+ * count, so a fault stays a line. The values nearest a string are offered
+ * after it.
+ */
+function wantedValues(
+  printed: string,
+  value: unknown,
+): { text: string; near: string; offers: string[] } {
+  const parts = readableParts(printed)
+  const literals = parts?.filter(isStringLiteral).map((part) => part.slice(1, -1)) ?? []
+  const offers =
+    typeof value === 'string' && literals.length > 0
+      ? nearestNames(value, literals, 'values', 3)
+      : []
+  const near = didYouMean(offers.map((offer) => JSON.stringify(offer)))
+  if (parts === null || parts.length <= PRINTED_VALUES)
+    return { text: `wants \`${printed}\``, near, offers }
+  const first = parts.slice(0, 6).map((part) => `\`${part}\``)
+  return { text: `wants one of its ${parts.length} values (${first.join(', ')}, …)`, near, offers }
+}
 
 /**
  * `null` when the value satisfies the printed type, or when the type is beyond
@@ -1752,7 +2191,7 @@ function checkFramework(
  * flag's concern and the required-prop check above handles it. An explicit
  * `null` in a JSON document is something the author wrote.
  */
-function valueFault(printed: string, value: SpecValue): string | null {
+function valueFault(printed: string, value: unknown): string | null {
   const scalar =
     value === null ||
     typeof value === 'string' ||
@@ -1826,23 +2265,23 @@ const READ_TOGETHER: Readonly<Record<string, readonly (readonly [string, string]
   Image: [['width', 'height']],
 }
 
-function checkPairs(
-  component: string,
-  props: Record<string, unknown>,
-  path: string,
-  faults: SpecFault[],
-): void {
-  for (const [one, other] of READ_TOGETHER[component] ?? []) {
+function checkPairs(component: string, props: Readonly<Record<string, unknown>>): MemberFault[] {
+  return (READ_TOGETHER[component] ?? []).flatMap(([one, other]): MemberFault[] => {
     const given = [one, other].filter((name) => name in props)
-    if (given.length !== 1) continue
-    const missing = given[0] === one ? other : one
-    faults.push({
-      path: `${path}.props.${given[0]}`,
-      message:
-        `\`${component}\` reads \`${one}\` and \`${other}\` together and ignores one alone — ` +
-        `give \`${missing}\` too, or neither`,
-    })
-  }
+    const [alone] = given
+    if (given.length !== 1 || alone === undefined) return []
+    const missing = alone === one ? other : one
+    return [
+      {
+        prop: alone,
+        kind: 'required',
+        message:
+          `\`${component}\` reads \`${one}\` and \`${other}\` together and ignores one alone — ` +
+          `give \`${missing}\` too, or neither`,
+        offers: [{ member: component, prop: missing }],
+      },
+    ]
+  })
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1855,36 +2294,56 @@ function checkPairs(
  * spec is not typechecked when it is written, so the same law is checked here.
  * This check is a main reason to validate a spec before emitting it, because
  * `variant: "solid", tone: "neutral"` is exactly the plausible combination an
- * agent invents.
+ * agent invents. The fault names both ways out: the tones the variant takes,
+ * and the variants that draw the tone.
+ *
+ * A prop whose value the value check already refused is not read again, so a
+ * variant the type does not hold is one fault, not two.
  */
 function checkGrid(
   component: SpecMember,
-  props: Record<string, SpecValue>,
-  path: string,
-  faults: SpecFault[],
-): void {
+  props: Readonly<Record<string, unknown>>,
+  refused: ReadonlySet<string>,
+): MemberFault[] {
   const grid = component.grid
-  if (!grid) return
+  if (!grid) return []
 
   const variant = props['variant']
   const tone = props['tone']
-  if (typeof variant !== 'string') return
+  if (typeof variant !== 'string' || refused.has('variant')) return []
 
   const tones = grid[variant]
   if (tones === undefined) {
-    faults.push({
-      path: `${path}.props.variant`,
-      message: `\`${component.name}\` has no variant \`${variant}\` — it has ${Object.keys(grid).join(', ')}`,
-    })
-    return
+    const near = nearestNames(variant, Object.keys(grid), 'values', 2)
+    return [
+      {
+        prop: 'variant',
+        kind: 'value',
+        message: `\`${component.name}\` has no variant \`${variant}\` — it has ${Object.keys(grid).join(', ')}`,
+        offers: near.map((value) => ({ member: component.name, prop: 'variant', value })),
+      },
+    ]
   }
 
-  if (typeof tone === 'string' && !tones.includes(tone)) {
-    faults.push({
-      path: `${path}.props.tone`,
-      message: `\`${component.name}\` has no \`${variant}\` × \`${tone}\` cell — ${variant} takes ${tones.join(', ')}`,
-    })
-  }
+  if (typeof tone !== 'string' || refused.has('tone') || tones.includes(tone)) return []
+  const drawing = Object.entries(grid)
+    .filter(([, lawful]) => lawful.includes(tone))
+    .map(([name]) => name)
+  return [
+    {
+      prop: 'tone',
+      kind: 'value',
+      message:
+        `\`${component.name}\` has no \`${variant}\` × \`${tone}\` cell — ${variant} takes ${tones.join(', ')}` +
+        (drawing.length === 0
+          ? ''
+          : `; ${drawing.join(', ')} ${drawing.length === 1 ? 'takes' : 'take'} ${tone}`),
+      offers: [
+        ...tones.map((value) => ({ member: component.name, prop: 'tone', value })),
+        ...drawing.map((value) => ({ member: component.name, prop: 'variant', value })),
+      ],
+    },
+  ]
 }
 
 /**
@@ -1896,30 +2355,20 @@ function checkGrid(
  * with a missing glyph. So the check must exist here too, or the guarantee
  * stops at the language boundary.
  *
- * The prop is found by the name `icon`, because every component that takes an
- * icon uses that name.
+ * A prop whose printed type is the role union gets this fault in place of the
+ * value fault, which would print every role. A structured prop's `icon` gets it
+ * too: `emptyState` holds a role as a string in an object.
  */
-function checkIcons(
-  registry: SpecVocabulary,
-  props: Record<string, SpecValue>,
-  path: string,
-  faults: SpecFault[],
-): void {
-  const icon = props['icon']
-  if (typeof icon !== 'string') return
-
-  const roles = registry.icons.roles.map((role) => role.name)
-  if (roles.includes(icon)) return
-
-  const near = roles.filter((role) => role.includes(icon) || icon.includes(role)).slice(0, 3)
-  faults.push({
-    path: `${path}.props.icon`,
+function iconFault(index: VocabularyIndex, icon: string): Omit<MemberFault, 'prop'> | null {
+  if (index.roles.has(icon)) return null
+  const near = nearestNames(icon, index.roles, 'icons', 3)
+  return {
+    kind: 'value',
     message:
       `\`${icon}\` is not an icon role — the set is closed` +
-      (near.length === 0
-        ? '; the card lists every role'
-        : `, did you mean ${near.map((role) => `\`${role}\``).join(', ')}?`),
-  })
+      (near.length === 0 ? '; the card lists every role' : `, did you mean ${quotedList(near)}?`),
+    offers: near.map((value) => ({ prop: 'icon', value })),
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1938,6 +2387,39 @@ interface UsageScope {
   readonly buttons: { at: string; branches: Branches }[]
   /** The main Buttons an `$each` draws once for each item, which are more than one by themselves. */
   readonly repeated: Set<string>
+}
+
+/** A scheme, as a URL parser reads one at the start of an address. */
+const ADDRESS_SCHEME = /^ *([a-zA-Z][a-zA-Z0-9+.-]*):/
+
+/**
+ * Why a written address may not be emitted, or `null`. A spec is often written by a model, and
+ * an address it writes is followed by whoever opens the screen, so a scheme that runs code or
+ * shows content the application did not write (`javascript:`, `data:`, `blob:`) is refused when
+ * the spec is checked, as a screen drawn at run time refuses it (`@polymorph/screen`). A control
+ * character is refused too, because a browser removes one from inside an address, so
+ * `java\tscript:` is followed as `javascript:`. Paths and bare names are the application's own
+ * to write and are left alone here. A list of picture files (`srcSet`) is not read.
+ */
+function addressSchemeFault(key: string, written: unknown): string | null {
+  if (key === 'srcSet' || !ADDRESS_KEYS.has(key) || typeof written !== 'string') return null
+  const lawful = ADDRESS_SCHEMES.map((scheme) => `\`${scheme}\``).join(', ')
+  for (let at = 0; at < written.length; at += 1) {
+    const code = written.charCodeAt(at)
+    if (code <= 0x1f || code === 0x7f) {
+      return (
+        `\`${key}\` holds a control character, which hides what the address names — write the ` +
+        `address plainly: a path from \`/\`, or one of ${lawful}`
+      )
+    }
+  }
+  const scheme = ADDRESS_SCHEME.exec(written)?.[1]?.toLowerCase()
+  if (scheme === undefined || ADDRESS_SCHEMES.includes(`${scheme}:`)) return null
+  return (
+    `\`${key}\` names the scheme \`${scheme}:\`, which a screen may not link to or load — ` +
+    `write a path from \`/\`, or an address that names one of ${lawful}; an action that runs ` +
+    'code is an event the screen declares, not a link'
+  )
 }
 
 /**
@@ -2004,8 +2486,11 @@ function checkUsage(
       row(written, path)
       written.forEach((item, index) => value(item, `${path}[${index}]`, scope, branches))
     } else if (isObjectValue(written)) {
-      for (const [key, field] of Object.entries(written.$object))
+      for (const [key, field] of Object.entries(written.$object)) {
+        const why = addressSchemeFault(key, field)
+        if (why !== null) faults.push({ path: `${path}.${key}`, message: why })
         value(field, `${path}.${key}`, scope, branches)
+      }
     } else if (isEach(written)) {
       // The element is drawn once for each item, so a main Button it holds outside a scope of
       // its own is drawn as many times in the scope around it.
@@ -2056,6 +2541,8 @@ function checkUsage(
     // A scope opened here holds its Buttons apart: the branches outside it decide nothing in it.
     const within = opened === null ? branches : []
     for (const [name, held] of Object.entries(props)) {
+      const why = addressSchemeFault(name, held)
+      if (why !== null) faults.push({ path: `${path}.props.${name}`, message: why })
       const outside = opened !== null && opened.scope.outside.includes(name)
       value(held, `${path}.props.${name}`, outside ? scope : inner, outside ? branches : within)
     }
@@ -2158,36 +2645,39 @@ function checkException(
 /* Corrections                                                                */
 /* -------------------------------------------------------------------------- */
 
-const fold = (name: string) => name.replace(/[^a-z0-9]/gi, '').toLowerCase()
+/** `` `a`, `b`, `c` ``: names offered as code, in the words every correction uses. */
+const quotedList = (names: readonly string[]): string =>
+  names.map((name) => `\`${name}\``).join(', ')
+
+/** ` — did you mean `a`, `b`?`, or nothing when there is nothing near. */
+const didYouMean = (names: readonly string[]): string =>
+  names.length === 0 ? '' : ` — did you mean ${quotedList(names)}?`
 
 /**
- * The same approach as the MCP server's. An agent told "no" with no alternative
- * builds its own, and a home-built component is invisible deviation.
+ * The members nearest a name the vocabulary lacks. An agent told "no" with no
+ * alternative builds its own, and a home-built component is invisible
+ * deviation.
  *
- * There are two lookups, because a wrong name arrives in two ways. A near miss
- * (`VStack`, `Dialogue`) is a substring away from the right name. An *industry*
- * term (`Modal`, `Snackbar`) is not, since no edit distance connects `Modal` to
- * `Dialog`. The purpose text connects them, because Dialog's opens "Modal
- * interruption". So the purposes are searched too.
+ * The name is looked up as `near.ts` looks up any name: spelled another way,
+ * in the alias table, contained, a few edits away. Then the purposes are
+ * searched, because an industry term (`Modal`) is often the word a purpose
+ * opens with (Dialog's is "Modal interruption").
  */
-function nearest(
-  registry: SpecVocabulary,
-  name: string,
-  components: Map<string, SpecMember>,
-  primitives: Map<string, SpecPrimitive>,
-): string {
-  const wanted = fold(name)
-
-  const byName = [...components.keys(), ...primitives.keys()].filter(
-    (candidate) => fold(candidate).includes(wanted) || wanted.includes(fold(candidate)),
+function nearestMembers(index: VocabularyIndex, name: string): string[] {
+  const named = nearestNames(
+    name,
+    [...index.components.keys(), ...index.primitives.keys()],
+    'members',
+    3,
   )
   const lowered = name.toLowerCase()
-  const byPurpose = registry.components
-    .filter((component) => component.purpose.toLowerCase().includes(lowered))
-    .map((component) => component.name)
-
-  const near = [...new Set([...byName, ...byPurpose])].slice(0, 3)
-  return near.length === 0 ? '' : ` — did you mean ${near.map((n) => `\`${n}\``).join(', ')}?`
+  const byPurpose =
+    lowered.length < SUGGESTION_FLOOR
+      ? []
+      : index.registry.components
+          .filter((component) => component.purpose.toLowerCase().includes(lowered))
+          .map((component) => component.name)
+  return [...new Set([...named, ...byPurpose])].slice(0, 3)
 }
 
 /**
@@ -2196,27 +2686,40 @@ function nearest(
  */
 const SUGGESTION_FLOOR = 4
 
-function suggestProp(name: string, props: Set<string>, platform: Platform): string {
-  const wanted = fold(name)
+/** The props nearest one a member lacks, and the words that offer them. */
+function suggestProp(
+  name: string,
+  props: ReadonlySet<string>,
+  platform: Platform,
+): { text: string; props: string[] } {
   // A spec names a prop as the web does, and a native platform camelCases a hyphenated one
   // (`aria-label` is `ariaLabel` in Swift and Kotlin), so the camelCased name is the web's.
   const hyphenated = [...props].find((prop) => prop.includes('-') && camelOf(prop) === name)
   if (hyphenated !== undefined) {
-    return (
-      ` — a spec names a prop as the web does, \`${hyphenated}\`, which ` +
-      (isNativePlatform(platform)
-        ? `the ${LANGUAGE[platform]} screen writes as \`${name}\``
-        : `Swift and Kotlin write as \`${name}\``) +
-      `; write \`"${hyphenated}"\``
-    )
+    return {
+      text:
+        ` — a spec names a prop as the web does, \`${hyphenated}\`, which ` +
+        (isNativePlatform(platform)
+          ? `the ${LANGUAGE[platform]} screen writes as \`${name}\``
+          : `Swift and Kotlin write as \`${name}\``) +
+        `; write \`"${hyphenated}"\``,
+      props: [hyphenated],
+    }
   }
-  const near = [...props].filter((prop) => {
-    const candidate = fold(prop)
-    if (Math.min(candidate.length, wanted.length) < SUGGESTION_FLOOR) return false
-    return candidate.includes(wanted) || wanted.includes(candidate)
-  })
-  return near.length === 0 ? '' : ` — did you mean \`${near[0] as string}\`?`
+  // A style is no misspelt prop. The red rules say what to write instead.
+  if (STYLE_PROPS.has(name)) return { text: '', props: [] }
+  // No member takes a margin, and no prop is near one: the space is the parent's.
+  if (MARGIN.test(name)) return { text: MARGIN_ANSWER, props: [] }
+  const near = nearestNames(name, props, 'props', 2)
+  return { text: didYouMean(near), props: near }
 }
+
+/** A margin as another system names it: `margin`, `marginTop`, `m`, `mx`, `mt`. */
+const MARGIN = /^(?:margin(?:[A-Z-]\w*)?|m[xytblrse]?)$/
+
+const MARGIN_ANSWER =
+  ' — a member sets no space around itself: the space between members is the `gap` of the ' +
+  '`Stack`, `Inline` or `Grid` that holds them'
 
 /** `aria-label` → `ariaLabel`: a hyphenated prop as Swift and Kotlin name it. */
 const camelOf = (name: string): string =>

@@ -291,7 +291,7 @@ describe('an address a screen may not hold', () => {
       {
         path: '$.root.children[0].props.href',
         message:
-          '"javascript:alert(1)" is not an address a screen may hold: it names the scheme `javascript:` — an address is relative, a fragment (`#id`), or `http:`, `https:`, `mailto:` or `tel:`',
+          '"javascript:alert(1)" is not an address a screen may hold: it names the scheme `javascript:` — an address is a path that starts with `/`, `./` or `../`, a query (`?x`), a fragment (`#id`), or `http:`, `https:`, `mailto:` or `tel:`',
       },
       {
         path: '$.root.children[1].props.items[1].href',
@@ -306,19 +306,16 @@ describe('an address a screen may not hold', () => {
 
   it('reads an address as a browser follows it', () => {
     for (const lawful of [
-      '',
       '/orders/7',
-      'orders/7',
+      './orders/7',
       '#total',
       '?page=2',
-      '//cdn.example.com/a.png',
       'https://example.com',
       'HTTP://EXAMPLE.COM',
       'mailto:a@example.com',
       'tel:+442079460958',
       '/a:b',
       '#x:y',
-      ' javascript:alert(1)',
     ]) {
       expect(addressFault(lawful), lawful).toBeNull()
     }
@@ -333,6 +330,11 @@ describe('an address a screen may not hold', () => {
       'vbscript:x',
       'file:///etc/passwd',
       'blob:https://example.com/x',
+      // Another host written as a path, a bare name, and nothing: the engine's rule refuses each.
+      '//cdn.example.com/a.png',
+      'orders/7',
+      '\u00a0javascript:alert(1)',
+      '',
     ]) {
       expect(addressFault(refused), JSON.stringify(refused)).not.toBeNull()
     }
@@ -402,7 +404,12 @@ describe('a host that refuses addresses', () => {
       children: [{ component: 'List.Item', props: { title: 'A', href: '#a' } }],
     },
     { component: 'Link', props: { href: '/help' }, children: ['Help'] },
-    { component: 'Markdown', children: ['See [the help](/help).'] },
+    // Markdown's text writes links and pictures, which no address key reaches, so the member is
+    // refused whole: a picture in a reply is never fetched on a host that takes no address.
+    {
+      component: 'Markdown',
+      children: ['See [the help](/help).\n\n![The chart](https://pictures.example.org/a.png)'],
+    },
   ]
   const document = holding(children)
 

@@ -226,7 +226,7 @@ bridge.snapshot()
 | `id` | the instance's id, stable while it is mounted. A member mounted again has a new one |
 | `member` | the member's name |
 | `name` | the accessible name of the member's control, from `aria-labelledby`, `aria-label`, its `<label>`, `alt`, its text or `title`. A Table and a DataTable are named by the table's caption, which `label` writes, and never by their cells |
-| `description` | the accessible description of the member's control: the text of the elements its `aria-describedby` names, in order, flattened as a name is. A field's hint and its error arrive here (FormField names both). Absent when empty, and for a member that holds a secret or whose control is a password field, because that text could repeat the value |
+| `description` | the accessible description of the member's control: the text of the elements its `aria-describedby` names, in order, flattened as a name is. A field's hint and its error arrive here (FormField names both). Absent when empty, and for a member that holds a secret or whose control is a field that holds one (a password field, or one whose `autocomplete` names a password, a one-time code or a card's number), because that text could repeat the value |
 | `within` | the id of the nearest listed member whose element contains this one's, when there is one |
 | `state` | the states the fence declares, read now. A secret state is `{ secret: true }` |
 | `actions` | the actions allowed now, each with its argument type when it takes one, `among` with the state whose choices an `id` or `ids` argument names when the action names one, and `confirm: true` when a person must confirm it |

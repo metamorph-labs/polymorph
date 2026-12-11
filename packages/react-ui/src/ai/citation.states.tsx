@@ -19,6 +19,13 @@ const BARE_SOURCE: CitationSource = {
   href: 'https://docs.example.org/idempotency',
 }
 
+/** A source whose address content may not hold, as a steered tool result could write it. */
+const REFUSED_SOURCE: CitationSource = {
+  title: 'Retry policy',
+  href: 'javascript:alert(document.cookie)',
+  domain: 'docs.example.org',
+}
+
 export const states: ComponentStates = {
   component: 'Citation',
 
@@ -42,6 +49,11 @@ export const states: ComponentStates = {
           <Citation index={2} source={BARE_SOURCE} />
         </Text>
       ),
+    },
+    {
+      // The mark alone, so a law can set its source in every shell.
+      name: 'a refused address — the number alone, as text',
+      render: () => <Citation index={1} source={REFUSED_SOURCE} />,
     },
     {
       name: 'a two-digit mark — the same square, wider',

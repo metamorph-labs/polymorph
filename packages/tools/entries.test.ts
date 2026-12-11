@@ -25,6 +25,9 @@ const SRC = resolve(import.meta.dirname, 'src')
 const ALLOWED = new Set([
   '@polymorph/cli',
   '@polymorph/mcp',
+  // The server and the one-shot caller alone, which load each tool when it is called.
+  '@polymorph/mcp/oneshot',
+  '@polymorph/mcp/stdio',
   '@polymorph/spec',
   '@polymorph/registry',
 ])

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { Button } from '../controls/Button'
-import { memberAttr, swapContent, useCodeTokens } from '@polymorph/react'
+import { copyText, memberAttr, swapContent, useCodeTokens } from '@polymorph/react'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 
 /**
@@ -110,9 +110,11 @@ export function CodeBlock({
   const runs = useCodeTokens(children, language)
 
   function handleCopy() {
-    // Fire-and-forget: the confirmation reports success, and a clipboard refusal
-    // (permissions policy, insecure context) leaves a plain copy control.
-    void navigator.clipboard.writeText(children).then(() => {
+    // The engine's one clipboard write, as CopyButton's: the confirmation follows a write, and a
+    // page with no clipboard (not a secure context) or a refused write (permissions) leaves a
+    // plain copy control. Nothing throws and no rejection is left unhandled.
+    void copyText(children, 'CodeBlock').then((written) => {
+      if (!written) return
       setCopied(true)
       window.clearTimeout(revert.current)
       revert.current = window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS)

@@ -13,6 +13,7 @@ import {
   agentPress,
   appNavigation,
   claimSlot,
+  clickNavigatesHere,
   createDerived,
   elementRef,
   scope,
@@ -86,15 +87,10 @@ export default function Link(given: LinkProps): JSX.Element {
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
-          !event.defaultPrevented &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey,
+          clickNavigatesHere(event),
     )
     const route = createDerived(() => (event: MouseEvent): void => {
-      if (props.external || !navigatesHere.value(event)) return
+      if (!navigatesHere.value(event)) return
       if (props.onNavigate !== undefined) {
         event.preventDefault()
         props.onNavigate?.(props.href)

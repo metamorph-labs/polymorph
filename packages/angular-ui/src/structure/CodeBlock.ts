@@ -14,6 +14,7 @@ import {
   SlotTemplate,
   cell,
   codeTokens,
+  copyText,
   elementRef,
   loadCodeLanguage,
   measured,
@@ -172,13 +173,12 @@ export class CodeBlock {
   )
   protected readonly copy = measured(
     () => () =>
-      void navigator.clipboard.writeText(this.$.text('default')).then(
-        () => {
+      void copyText(this.$.text('default'), 'CodeBlock').then((written) => {
+        if (written) {
           this.copied.value = true
           this.copies.value += 1
-        },
-        () => undefined,
-      ),
+        }
+      }),
   )
   private release1: (() => void) | undefined
   private release2: (() => void) | undefined

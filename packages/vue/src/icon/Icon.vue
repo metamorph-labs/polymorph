@@ -9,7 +9,7 @@
 import { computed } from 'vue'
 
 import { Glyph } from './Glyph'
-import type { IconRole } from '@polymorph/engine'
+import { iconMirrors, type IconRole } from '@polymorph/engine'
 import styles from './icon.module.css'
 
 export interface IconProps {
@@ -38,6 +38,7 @@ const meaningful = computed(() => props.label !== undefined)
     :glyph="name"
     :data-size="size"
     :data-icon="name"
+    :data-mirrors="iconMirrors(name) ? '' : undefined"
     :aria-hidden="!meaningful ? true : undefined"
     :role="meaningful ? 'img' : undefined"
     :aria-label="label"

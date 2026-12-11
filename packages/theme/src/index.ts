@@ -364,6 +364,7 @@ export {
   installThemeCSS,
   PREPAINT_SCRIPT,
   prepaintScript,
+  prepaintScriptHash,
   readMode,
   SERVER_MODE,
   setDensityDefault,
@@ -376,7 +377,7 @@ export {
   teardownTheme,
   watchMode,
 } from './runtime'
-export type { InstalledCatalogue, ModeReading, PrepaintOptions } from './runtime'
+export type { InstalledCatalogue, ModeReading, PrepaintOptions, ThemeStyleOptions } from './runtime'
 
 export {
   EXAMPLE_PALETTES,

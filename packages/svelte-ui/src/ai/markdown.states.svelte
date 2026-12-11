@@ -37,9 +37,19 @@ export const states: ComponentStates = {
       render: entry9,
       expect: { 'data-state': 'streaming' },
     },
+    { name: 'pictures refused — each picture is its alternative text', render: entry10 },
+    { name: 'pictures from a named host — that host’s picture is drawn', render: entry11 },
+    {
+      name: 'pictures from a host not named — the picture is its alternative text',
+      render: entry12,
+    },
+    {
+      name: 'addresses content may not hold — each link its label, each picture its text',
+      render: entry13,
+    },
     {
       name: 'pending — nothing has landed',
-      render: entry10,
+      render: entry14,
       expect: { 'data-state': 'streaming', 'data-pending': '' },
     },
   ],
@@ -55,4 +65,8 @@ export const states: ComponentStates = {
 {#snippet entry7(overrides: Overrides)}<Markdown size="sm" {...overrides}>{'The retry schedule is **exponential** with a cap at five attempts. The first retry fires after two seconds and each one after that *doubles* the wait, so the fifth lands about a minute after the first.\n\nEvery attempt carries the original `Idempotency-Key` header — see [the delivery guide](https://docs.example.org/webhooks/retries) for the exact timings.'}</Markdown>{/snippet}
 {#snippet entry8(overrides: Overrides)}<Markdown streaming={true} {...overrides}>{'Here is the **fix\n\n```ts\nconst key = request.headers.get(\'Idemp'}</Markdown>{/snippet}
 {#snippet entry9(overrides: Overrides)}<Markdown streaming={true} {...overrides}>The retry schedule is **exponential** with a cap at five attempts. The first retry fires a</Markdown>{/snippet}
-{#snippet entry10(overrides: Overrides)}<Markdown streaming={true} {...overrides}>{''}</Markdown>{/snippet}
+{#snippet entry10(overrides: Overrides)}<Markdown images="refused" {...overrides}>{'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)'}</Markdown>{/snippet}
+{#snippet entry11(overrides: Overrides)}<Markdown images={['pictures.example.org']} {...overrides}>{'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)'}</Markdown>{/snippet}
+{#snippet entry12(overrides: Overrides)}<Markdown images={['pictures.example.org']} {...overrides}>{'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://tracker.example.net/p.png?d=retries)'}</Markdown>{/snippet}
+{#snippet entry13(overrides: Overrides)}<Markdown {...overrides}>{'A [script](javascript:alert(document.cookie)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.\n\n![A picture from another host](//tracker.example.net/p.png) and ![a picture of data](data:image/png;base64,AAAA) are their text.'}</Markdown>{/snippet}
+{#snippet entry14(overrides: Overrides)}<Markdown streaming={true} {...overrides}>{''}</Markdown>{/snippet}

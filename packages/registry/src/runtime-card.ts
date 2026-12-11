@@ -538,7 +538,7 @@ export function composeOutputContract(
     '  their fields apart (`signInEmail`, `signUpEmail`), because one name holds one value.',
     options.addresses === 'refused'
       ? `- This host shows no link and loads nothing from an address: write no ${listedText([...ADDRESS_KEYS].map(code), 'or')}, in a prop or a field.`
-      : `- An address (${addresses}) is relative, a fragment, or ${schemes.slice(0, -1).join(', ')} or ${schemes.at(-1) ?? ''}.`,
+      : `- An address (${addresses}) is a path that starts with \`/\`, \`./\` or \`../\`, a query, a fragment, or ${schemes.slice(0, -1).join(', ')} or ${schemes.at(-1) ?? ''}.`,
   ]
   if (rungs.length > 0) {
     lines.push(

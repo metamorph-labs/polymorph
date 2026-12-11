@@ -39,6 +39,25 @@ framework is how a web screen is written, and the same spec emits for any framew
 writes, so the framework is an option of the emitter and the validator, never a field of the spec.
 The emitter writes no elements page ([below](#the-tools-in-elements)).
 
+## What each framework needs
+
+Each framework's foundation and vocabulary name the framework as a peer dependency, at one range,
+the one they are built and tested with. An app on a version outside it gets npm's `ERESOLVE` peer
+conflict when it installs them. `polymorph init` writes a version inside it.
+
+| Framework | Package | Range | What that means |
+| --- | --- | --- | --- |
+| React | `react` | `^19.0.0` | React 19 |
+| Vue | `vue` | `^3.5.0` | Vue 3.5 or a later 3.x |
+| Svelte | `svelte` | `^5.46.4` | Svelte 5.46.4 or a later 5.x |
+| Solid | `solid-js` | `^1.9.0` | Solid 1.9 or a later 1.x. Solid 2 is not supported yet, and npm's `latest` for `solid-js` is Solid 2, so an app pins `solid-js@1` |
+| Angular | `@angular/core` | `^22.0.0` | Angular 22 |
+
+The elements need no framework in the page: `@polymorph/elements` depends on Solid 1.9 itself, and
+the no-build files bundle it. They need Chrome 125, Safari 17.4 or Firefox 126
+([consuming.md](consuming.md#a-page-with-no-build)). `apps/docs/src/reference/install.test.ts`
+holds this table to the packages' manifests.
+
 ## From React to Vue
 
 | React | Vue |
@@ -461,7 +480,13 @@ const props = defineProps<InboxViewProps>()
     </template>
     <!-- Rung 2, declared: A queue is scanned rather than read, … -->
     <DensityScope value="compact" as="section">
-      <DataTable label="Tickets" :data="props.tickets" @sortChange="props.onSortChange" />
+      <DataTable
+        label="Tickets"
+        :columns="props.columns"
+        :data="props.tickets"
+        @sortChange="props.onSortChange"
+        :emptyState="props.emptyState"
+      />
     </DensityScope>
   </ListPage>
 </template>
@@ -492,7 +517,7 @@ specs matches its own snapshot.
 ## A Vue app: `polymorph init --framework vue`
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework vue
+npx -y @metamorph-labs/polymorph@latest init my-app --framework vue
 ```
 
 The same app `init` writes for React ([tooling.md](tooling.md#init)), in Vue:
@@ -533,7 +558,7 @@ it the same way.
 ## Vendoring Vue members: `polymorph add --framework vue`
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js add tabs --framework vue
+npx -y @metamorph-labs/polymorph@latest add tabs --framework vue
 ```
 
 The plan reads each member's Vue shell from the registry (`frameworks.vue.shell`), so it copies
@@ -613,7 +638,7 @@ let { tickets, summary, onNewTicket, onClearFilters, isEmpty /* … */ }: InboxV
   }<!-- Rung 2, declared: A queue is scanned rather than read, … --><DensityScope
     value="compact"
     as="section"
-    ><DataTable label="Tickets" data={tickets} /></DensityScope
+    ><DataTable label="Tickets" columns={columns} data={tickets} emptyState={emptyState} /></DensityScope
   ></ListPage
 >
 ```
@@ -657,8 +682,8 @@ another framework that alters either fails there.
 ### Svelte and Solid apps: `polymorph init --framework svelte|solid`
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework svelte
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework solid
+npx -y @metamorph-labs/polymorph@latest init my-app --framework svelte
+npx -y @metamorph-labs/polymorph@latest init my-app --framework solid
 ```
 
 The same app as the Vue one, from one table of per-framework files (`packages/cli/src/init-app.ts`,
@@ -686,7 +711,7 @@ checks that a registry with `Heading` absent writes nothing.
 ### Vendoring Svelte and Solid members
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js add tabs --framework svelte
+npx -y @metamorph-labs/polymorph@latest add tabs --framework svelte
 ```
 
 The plan reads each member's shell for the framework (`frameworks.svelte.shell`,
@@ -742,8 +767,10 @@ list the members it composes, and whose template is inline. Trimmed from the Rel
         <pm-data-table
           label="Tickets"
           [stickyHeader]="true"
+          [columns]="columns()"
           [data]="tickets()"
           (sortChange)="onSortChange()($event)"
+          [emptyState]="emptyState()"
         />
       </pm-density-scope>
     </pm-list-page>
@@ -807,7 +834,7 @@ Angular vocabulary declares.
 ### An Angular app: `polymorph init --framework angular`
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework angular
+npx -y @metamorph-labs/polymorph@latest init my-app --framework angular
 ```
 
 The same app as the Vue one, with Angular's values in `packages/cli/src/init-angular.ts`:
@@ -833,7 +860,7 @@ writes nothing.
 ### Vendoring Angular members
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js add tabs --framework angular
+npx -y @metamorph-labs/polymorph@latest add tabs --framework angular
 ```
 
 The plan reads each member's Angular shell (`frameworks.angular.shell`) and copies, as it does for
@@ -882,15 +909,18 @@ elements page is HTML with no build.
 ### A page with no build: `polymorph init --framework elements`
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-site --framework elements
+npx -y @metamorph-labs/polymorph@latest init my-site --framework elements
 ```
 
 `init` copies the files a page loads the elements from into the app's static directory. They are
 the elements vocabulary's build output, in the directory the registry names
-(`vendor.frameworks.elements.noBuild`), so the checkout must have built them; a checkout that has
-not is refused, with the command that builds them (`pnpm build:packages`). No public URL serves the
-files, because the packages are published to a restricted registry. `--dir` names the static
-directory (`public` by default):
+(`vendor.frameworks.elements.noBuild`). The published tools carry them. A checkout's bin reads them
+from the checkout, which must have built them: a checkout that has not is refused, with the command
+that builds them (`pnpm build:packages`). The same files are `dist/cdn/` of the published
+`@metamorph-labs/polymorph-elements-ui`, which jsDelivr and unpkg serve, so a page can also load
+them by an address pinned to a release instead of copying them
+([consuming.md](consuming.md#from-a-cdn)). `--dir` names the static directory (`public` by
+default):
 
 | File | What it is |
 | --- | --- |

@@ -17,7 +17,9 @@
  */
 export {
   conform,
+  mirroredKey,
   type BehaviourStatement,
+  type ConformOptions,
   type ConformanceStatement,
   type ConformanceSubject,
   type MountAdapter,

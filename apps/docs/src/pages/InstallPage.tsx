@@ -18,6 +18,7 @@ import {
   GUIDE,
   INIT_WRITES,
   MCP_CONFIG,
+  needs,
   OWN_THE_CODE,
   QUICK_START,
   STARTER,
@@ -189,7 +190,14 @@ export function InstallPage() {
             {TARGETS.map((target) => (
               <Tabs.Content key={target.value} value={target.value}>
                 <Stack gap={7}>
-                  <Text>{target.intro}</Text>
+                  <Stack gap={2}>
+                    <Text>{target.intro}</Text>
+                    {target.floor === undefined ? null : (
+                      <Text size="sm" tone="secondary">
+                        {needs(target.floor)}
+                      </Text>
+                    )}
+                  </Stack>
                   {target.create === undefined ? null : (
                     <Stack gap={5}>
                       <Heading level={3}>{target.create.title}</Heading>
