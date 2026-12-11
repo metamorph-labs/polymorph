@@ -17,6 +17,7 @@ import {
 
 import { authPageLaw } from './auth-page'
 import { copyLaw } from './copy'
+import { linkLaw } from './link'
 import { secretLaw } from './secret'
 import { dataTableColumnsLaw } from './data-table-columns'
 import { dateFieldPressLaw } from './date-field-press'
@@ -357,6 +358,7 @@ export function conformanceLaw({ shell, adapter, galleries, ledger, specs }: She
   authPageLaw(shell, adapter)
   dateFieldPressLaw(shell, adapter)
   copyLaw(shell, adapter)
+  linkLaw(shell, adapter)
   secretLaw({ shell, adapter, galleries, specs })
 }
 

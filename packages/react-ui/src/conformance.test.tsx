@@ -22,6 +22,7 @@ import { sliderWidthLaw } from '@polymorph/conformance/slider-width'
 import { dataTableColumnsLaw } from '@polymorph/conformance/data-table-columns'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
 import { copyLaw } from '@polymorph/conformance/copy'
+import { linkLaw } from '@polymorph/conformance/link'
 import { secretLaw } from '@polymorph/conformance/secret'
 import { dateFieldPressLaw } from '@polymorph/conformance/date-field-press'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
@@ -475,6 +476,12 @@ dateFieldPressLaw('React', reactAdapter)
  * generated shells run the same law through `conformanceLaw`.
  */
 copyLaw('React', reactAdapter)
+
+/**
+ * Link's routing seam: a plain click routes, a click on a link that opens in a new tab stays the
+ * browser's (`@polymorph/conformance/link`). The generated shells run it through `conformanceLaw`.
+ */
+linkLaw('React', reactAdapter)
 
 /**
  * No secret in the markup, over every entry of every states fixture
