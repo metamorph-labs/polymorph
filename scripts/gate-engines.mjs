@@ -26,8 +26,11 @@
  * on one engine, and no static-page check. `--project <name>` names a Chromium
  * project, and runs its twin on each engine in place of every twin, so
  * `pnpm gate:engines --project ui --project mail` runs `ui-firefox`,
- * `mail-firefox`, `ui-webkit` and `mail-webkit`. `pnpm gate:affected --engines`
- * runs the twins of the projects a change reaches so.
+ * `mail-firefox`, `ui-webkit` and `mail-webkit`. `related <file…>` in place of
+ * the vitest arguments runs `vitest related <file…> --run` on the twins: the
+ * test files that import the named files, and the named test files.
+ * `pnpm gate:affected --engines` runs the twins of the projects a change
+ * reaches so.
  */
 
 import { spawn } from 'node:child_process'
@@ -92,16 +95,21 @@ const NODE_OPTIONS = [process.env.NODE_OPTIONS, `--max-old-space-size=${HEAP_MB}
   .filter(Boolean)
   .join(' ')
 
+/** `related <file…>`: the tests vitest relates to the files, in place of a `vitest run`. */
+const relating = passed[0] === 'related'
+
 const run = ({ name }) =>
   new Promise((done) => {
     const start = Date.now()
+    const projects = (bases.length > 0 ? bases : ['*']).flatMap((base) => [
+      '--project',
+      `${base}-${name}`,
+    ])
     const child = spawn(
       join(root, 'node_modules', '.bin', 'vitest'),
-      [
-        'run',
-        ...(bases.length > 0 ? bases : ['*']).flatMap((base) => ['--project', `${base}-${name}`]),
-        ...passed,
-      ],
+      relating
+        ? ['related', ...passed.slice(1), '--run', ...projects]
+        : ['run', ...projects, ...passed],
       {
         cwd: root,
         stdio: 'inherit',
