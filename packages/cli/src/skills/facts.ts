@@ -1,4 +1,4 @@
-import { FRAMEWORKS, type Registry } from '@polymorph/registry'
+import { FRAMEWORKS, renderSystemCard, type Registry } from '@polymorph/registry'
 
 /** A skill names a member, a prop, a part or a value the registry does not have. */
 export class SkillFactError extends Error {
@@ -23,7 +23,18 @@ export const NAMED = new Map<string, Set<string>>()
  * rather than reaching a model.
  */
 export class Facts {
+  /** The React web card, rendered once, for the texts that say what the card holds. */
+  private written: string | undefined
+
   constructor(private readonly registry: Registry) {}
+
+  /** `text` in code font, once the system card writes it, so a text's account of the card holds. */
+  card(text: string): string {
+    this.written ??= renderSystemCard(this.registry)
+    if (!this.written.includes(text))
+      throw new SkillFactError(`the system card does not write ${text}`)
+    return `\`${text}\``
+  }
 
   private member(name: string) {
     const found = [...this.registry.components, ...this.registry.exceptions.primitives].find(

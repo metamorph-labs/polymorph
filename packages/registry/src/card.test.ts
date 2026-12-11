@@ -5,7 +5,14 @@ import { describe, expect, it } from 'vitest'
 
 import { readAgent } from './agent'
 import { buildRegistry, type Registry } from './build'
-import { agentSegment, CHARS_PER_TOKEN, estimateTokens, factored, renderSystemCard } from './card'
+import {
+  agentSegment,
+  CHARS_PER_TOKEN,
+  estimateTokens,
+  factored,
+  renderSystemCard,
+  valueList,
+} from './card'
 import { CARD_CEILING_CHARS, PLATFORM_CARD_CEILING_CHARS } from './card-budget'
 import { firstDifference } from './diff'
 import { INSTALLED_PACKAGES } from './install'
@@ -43,12 +50,24 @@ const card = renderSystemCard(registry)
 const BUDGET_CHARS = CARD_CEILING_CHARS
 const PLATFORM_BUDGET_CHARS = PLATFORM_CARD_CEILING_CHARS
 
+/**
+ * What a failure of the budget says to trade, in the order to try them. A raise comes last, in a
+ * change of its own, because every agent in every application pays for the card's growth.
+ */
+const TRADES =
+  'Trade before raising: shorten the purpose you added to its neighbours’ length; share one ' +
+  'type among members instead of one each; leave a long union or a data type to ' +
+  '`polymorph component`, which prints it; move text only some screens need to the skill ' +
+  'that needs it. If what was added cannot be traded, raise `CARD_CEILING_CHARS` by ' +
+  '`CARD_STEP_CHARS` in a change of its own, with the reason in the commit.'
+
 describe('the system card fits a context window', () => {
   it(`is under ${BUDGET_CHARS} characters (~${Math.round(BUDGET_CHARS / CHARS_PER_TOKEN)} tokens)`, () => {
     // Reported in both units so a failure says how far over, not just that.
     expect(
       card.length,
-      `system card is ${card.length} chars (~${estimateTokens(card)} tokens)`,
+      `system card is ${card.length} chars (~${estimateTokens(card)} tokens), ` +
+        `${card.length - BUDGET_CHARS} over ${BUDGET_CHARS}. ${TRADES}`,
     ).toBeLessThanOrEqual(BUDGET_CHARS)
   })
 
@@ -145,13 +164,23 @@ describe('it is the whole vocabulary, compressed', () => {
     expect(card).toContain('ghost(neutral|accent|danger)')
   })
 
-  it('leaves out prop types and file paths, which the registry holds', () => {
+  it('leaves out prop types and file paths, which `polymorph component` prints', () => {
     // Prop *types* and file paths would exceed the budget first, and the
     // registry has both for any reader that needs them.
     expect(card).not.toContain('packages/react-ui/src')
     expect(card).not.toContain('packages/recipes/src')
     expect(card).not.toContain('ReactElement')
     expect(card).not.toContain('| undefined')
+  })
+
+  it('says in its first lines where the types are, in each framework’s command', () => {
+    const opening = (text: string) => text.split('\n## ')[0]?.replace(/\s+/g, ' ') ?? ''
+    expect(opening(card)).toContain('`polymorph component <Name>` (MCP `get_component`)')
+    for (const framework of ['vue', 'svelte', 'solid', 'angular', 'elements'] as const) {
+      expect(opening(renderSystemCard(registry, { framework })), framework).toContain(
+        `\`polymorph component <Name> --framework ${framework}\``,
+      )
+    }
   })
 
   it('states the conventions once instead of per component', () => {
@@ -185,9 +214,15 @@ describe('it is the whole vocabulary, compressed', () => {
     }
   })
 
-  it('states both directions of the client directive rule, as the law checks both', () => {
-    expect(card).toContain("`'use client'` runs both directions")
-    expect(card).toContain('must not')
+  it('states both directions of the client directive rule, for member source, as the law checks both', () => {
+    // The law reads the members' modules, and a vendored copy is one; an app's own modules are
+    // not held to it.
+    const flat = card.replace(/\s+/g, ' ')
+    expect(flat).toContain(
+      "In a member's source, a vendored copy included, `'use client'` runs both directions",
+    )
+    expect(flat).toContain('a purely static one must not')
+    expect(flat).toContain('An app’s own modules follow React’s rule.')
   })
 
   it('says a `class` or `style` on an Angular member is refused, not that it does nothing', () => {
@@ -208,9 +243,56 @@ describe('it is the whole vocabulary, compressed', () => {
     expect(elements).not.toContain('does nothing')
   })
 
-  it('points a contributor to the scaffold command and CONTRIBUTING.md', () => {
-    expect(card).toContain('pnpm new:member <Name>')
-    expect(card).toContain('CONTRIBUTING.md')
+  it('says what an app does when no member fits, with what an app has', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ')
+    expect(flat(card)).toContain('A need no member meets climbs the exception ladder below.')
+    expect(flat(card)).toContain('a new member, is polymorph’s to add, asked for in an issue')
+    expect(flat(card)).toContain('`polymorph add <name>` vendors a member’s source into the app')
+    // A page with no build vendors nothing: its files come from `polymorph init`.
+    expect(flat(renderSystemCard(registry, { framework: 'elements' }))).not.toContain(
+      'polymorph add',
+    )
+  })
+
+  /**
+   * The card is written into every application by `polymorph agents` and served by
+   * `get_system_card`, so a command or a path only this repository has sends an agent after
+   * something it cannot find. Every root script is such a command, and these files and
+   * directories are such paths.
+   */
+  it('names no command or path that only this repository has, on any card', () => {
+    const scripts = Object.keys(
+      (
+        JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')) as {
+          scripts: Record<string, string>
+        }
+      ).scripts,
+    )
+    const repositoryOnly = [
+      ...scripts.map((script) => `pnpm ${script}`),
+      'CONTRIBUTING.md',
+      'AGENTS.md',
+      'docs/',
+      'design/',
+      'packages/',
+      'platforms/',
+      'registry/',
+      'scripts/',
+      'apps/',
+      'polymorph-registry/',
+      'the registry',
+    ]
+    expect(repositoryOnly).toContain('pnpm new:member')
+    const cards = [
+      ...(['react', 'vue', 'svelte', 'solid', 'angular', 'elements'] as const).map((framework) =>
+        renderSystemCard(registry, { framework }),
+      ),
+      ...(['ios', 'android'] as const).map((platform) => renderSystemCard(registry, { platform })),
+    ]
+    for (const text of cards) {
+      const flat = text.replace(/\s+/g, ' ')
+      expect(repositoryOnly.filter((name) => flat.includes(name))).toEqual([])
+    }
   })
 
   it('names the packages a consumer installs and the one the members come from', () => {
@@ -241,6 +323,39 @@ describe('it lists each member’s whole surface', () => {
     expect(line(card, 'Table')).toContain('Table.Row: interactive, onClick, selected')
     // A part's props are listed with the part, not again among the member's.
     expect(card).not.toContain('Row.selected')
+  })
+
+  it('gives a short union’s values beside its prop, and leaves a long one to `component`', () => {
+    expect(line(card, 'Heading')).toContain(' · id, level=2|3|4, size=md|lg|xl')
+    expect(line(card, 'Badge')).toContain('tone=info|warning|success|accent|danger|neutral')
+    expect(line(card, 'Stack')).toContain('gap=0–10, justify=start|center|end|between')
+    expect(line(card, 'Grid')).toContain('columns=1|2|3|4|6|12')
+    expect(line(card, 'Table')).toContain(
+      'Table.Header: end, numeric, onSort, sortable, sortDirection=asc|desc',
+    )
+    // An icon prop takes a role, which the card lists once under Icon roles.
+    expect(line(card, 'Badge')).toContain(' · count, dot, icon, max, ')
+    // A long union of an HTML attribute's keywords is a lookup.
+    expect(line(card, 'Image')).toMatch(/ referrerPolicy, /)
+    // A member's lawful cells name the variants and tones it takes, so the props do not repeat them.
+    expect(line(card, 'Button')).toMatch(/ tone, trailingIcon, type=button\|submit, variant · /)
+    expect(line(card, 'Button')).toContain('lawful cells: solid(accent|danger)')
+  })
+
+  it('writes a value list only for a short union of literals', () => {
+    const roles = new Set(registry.icons.roles.map((role) => role.name))
+    expect(valueList('"sm" | "md" | "lg"', roles)).toBe('sm|md|lg')
+    expect(valueList('"auto" | "popover" | undefined', roles)).toBe('auto|popover')
+    expect(valueList('2 | 3 | 4', roles)).toBe('2|3|4')
+    expect(valueList('0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10', roles)).toBe('0–10')
+    expect(valueList('1 | 2 | 3 | 4 | 6 | 12', roles)).toBe('1|2|3|4|6|12')
+    expect(valueList('false | true', roles)).toBeNull()
+    expect(valueList('string | undefined', roles)).toBeNull()
+    expect(valueList('"start" | undefined', roles)).toBeNull()
+    expect(valueList('"a" | (() => void)', roles)).toBeNull()
+    expect(valueList([...roles].map((role) => `"${role}"`).join(' | '), roles)).toBeNull()
+    const keywords = ['no-referrer', 'origin', 'same-origin', 'strict-origin', 'unsafe-url']
+    expect(valueList(keywords.map((word) => `"${word}-long"`).join(' | '), roles)).toBeNull()
   })
 
   it('publishes Toast as React ships it: toast() with its options, the host, the notice and the target', () => {
@@ -375,11 +490,11 @@ describe('the colour families are factored where they are a product', () => {
  * The agent segment, shown on copies of the registry: one in which no member
  * carries a fence, and one in which three do. The copies are made from the
  * tree's registry with every fence cleared first, so these hold whichever
- * specs carry a fence. A card with no visible member carries neither a segment
- * nor the sentence that explains them, so the segment costs nothing until a
- * member is visible to agents.
+ * specs carry a fence. The card lists no segment: it says once where a
+ * member's contract is read, and the agent-bridge skill lists every member's
+ * segment (`agentSegment`).
  */
-describe('it says what an agent may do with each member it can see', () => {
+describe('it says where an agent’s contract with each member is read', () => {
   const contract = (...lines: string[]) =>
     readAgent(['## Agent', '```agent', ...lines, '```'].join('\n'), 'sample.md').agent
   const hidden = JSON.parse(JSON.stringify(registry)) as Registry
@@ -399,67 +514,42 @@ describe('it says what an agent may do with each member it can see', () => {
   )
   member('PasswordInput').agent = contract('state value text secret', 'state disabled boolean')
   member('Button').agent = contract('action press calls onClick', 'destructive when tone=danger')
-  const line = (text: string, name: string) =>
-    text.split('\n').find((row) => row.startsWith(`- **${name}**`)) ?? ''
-  const LEGEND = 'An `agent:` segment names what an agent on the page may run'
+  const POINTER = 'What an agent on a running page may run and read on a member'
+  const flat = (text: string) => text.replace(/\s+/g, ' ')
 
-  it('lists no segment and no legend when no member has a fence', () => {
+  it('lists no segment and no pointer when no member has a fence', () => {
     expect(baseline).not.toContain(' · agent: ')
-    expect(baseline).not.toContain(LEGEND)
+    expect(flat(baseline)).not.toContain(POINTER)
   })
 
-  it('is the card the tree renders, with the segments of the members whose spec has a fence', () => {
-    const visible = registry.components.filter((component) => component.agent !== null)
-    expect(card.includes(LEGEND)).toBe(visible.length > 0)
-    for (const component of visible) {
-      expect(line(card, component.name), component.name).toContain(
-        ` · ${agentSegment(component, 'web') ?? ''}`,
-      )
-    }
+  it('lists no segment on the card the tree renders, and points to the contracts once', () => {
+    expect(card).not.toContain(' · agent: ')
+    const visible = registry.components.some((component) => component.agent !== null)
+    expect(flat(card).split(POINTER)).toHaveLength(visible ? 2 : 1)
+    expect(flat(card)).toContain('the `agent` field of `polymorph component <Name> --json`')
   })
 
-  it('lists the actions, then after `|` the states, marking a secret one', () => {
+  it('costs the card the pointer and nothing per member', () => {
     const text = renderSystemCard(sample)
-    expect(line(text, 'Checkbox')).toContain(' · agent: check, uncheck | checked, disabled')
-    expect(line(text, 'PasswordInput')).toContain(' · agent: | value (secret), disabled')
-    expect(line(text, 'Button')).toMatch(/ · agent: press( · |$)/)
-    expect(text.split(LEGEND)).toHaveLength(2)
+    expect(text.length - baseline.length).toBeLessThan(220)
+    expect(text).not.toContain(' · agent: ')
   })
 
-  it('adds only the segment to a member’s line', () => {
-    const before = line(baseline, 'Checkbox')
-    const after = line(renderSystemCard(sample), 'Checkbox')
-    const segment = ' · agent: check, uncheck | checked, disabled'
-    expect(after.replace(segment, '')).toBe(before)
-    expect(after.length - before.length).toBe(segment.length)
-  })
-
-  it('costs the card one sentence, said once, and each visible member its segment', () => {
-    const text = renderSystemCard(sample)
-    const lines = text.split('\n')
-    const start = lines.findIndex((row) => row.startsWith(LEGEND))
-    const end = lines.indexOf('', start)
-    const legend = lines.slice(start, end + 1).join('\n')
-    expect(legend.length).toBeLessThan(200)
-    const segments = ['Checkbox', 'PasswordInput', 'Button'].map(
-      (name) => line(text, name).length - line(baseline, name).length,
+  it('writes a segment as the actions, then after `|` the states, marking a secret one', () => {
+    expect(agentSegment(member('Checkbox'), 'web')).toBe(
+      'agent: check, uncheck | checked, disabled',
     )
-    expect(segments.every((added) => added > 0 && added <= 60)).toBe(true)
-    expect(text.length - baseline.length).toBe(
-      segments.reduce((sum, added) => sum + added, 0) + legend.length + 1,
-    )
+    expect(agentSegment(member('PasswordInput'), 'web')).toBe('agent: | value (secret), disabled')
+    expect(agentSegment(member('Button'), 'web')).toBe('agent: press')
+    expect(agentSegment(member('Select'), 'web')).toBeNull()
   })
 
-  it('lists it on every web framework’s card and on no native card', () => {
-    for (const framework of ['vue', 'svelte', 'solid', 'angular'] as const) {
-      expect(line(renderSystemCard(sample, { framework }), 'Checkbox'), framework).toContain(
-        ' · agent: check, uncheck',
-      )
+  it('points on every web framework’s card and on no native card', () => {
+    for (const framework of ['vue', 'svelte', 'solid', 'angular', 'elements'] as const) {
+      expect(flat(renderSystemCard(sample, { framework })), framework).toContain(POINTER)
     }
     for (const platform of ['ios', 'android'] as const) {
-      const text = renderSystemCard(sample, { platform })
-      expect(text, platform).not.toContain(' · agent: ')
-      expect(text, platform).not.toContain(LEGEND)
+      expect(flat(renderSystemCard(sample, { platform })), platform).not.toContain(POINTER)
       expect(agentSegment(member('Checkbox'), platform)).toBeNull()
     }
   })

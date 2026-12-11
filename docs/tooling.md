@@ -184,8 +184,9 @@ contract, browser-safe). `@polymorph/screen` inlines the last three in its build
 
 `registry/system-card.md` describes the whole vocabulary in a form that fits an agent's context
 window. The registry is the full catalogue. The card is a summary, and its omissions are
-deliberate: it gives prop names without their types, has no file paths, and states the conventions
-every member shares once.
+deliberate: it gives prop names and a short union's values without their types, has no file path
+and no command of this repository, and states the conventions every member shares once.
+`polymorph component <Name>` prints the types, and the card's opening says so.
 
 Its sections:
 
@@ -194,10 +195,10 @@ Its sections:
   directive rule; in Vue, Svelte, Solid, Angular and elements no `class` or `style` on a member;
   state surfaces as `data-*` attributes in each).
 - **When the vocabulary has no word for it** — the exception ladder.
-- **The vocabulary** — every member by tier: its purpose, its props (`*` marks required), its
-  lawful variant × tone cells, and on the web card an `agent:` segment for a member with an agent
-  fence, which names the actions an agent may run and, after `|`, the states it reads
-  (`agent: check, uncheck | checked, disabled`; [agents.md](agents.md)).
+- **The vocabulary** — every member by tier: its purpose, its props (`*` marks required, and `=`
+  gives a short union's values, `size=sm|md|lg`) and its lawful variant × tone cells. On a web
+  card one sentence says where an agent on a running page reads a member's contract: the `agent`
+  field of `polymorph component <Name> --json` ([agents.md](agents.md)).
 - **Platforms** — one line per platform: how many members are native, adapted and absent there,
   each absent member with its substitute, and each value of a prop only that platform draws.
 - **Icon roles** — the closed set of meanings.
@@ -209,8 +210,8 @@ Its sections:
 `web`): the vocabulary section leaves out the members absent there, and each adapted member says
 how it renders. `registry/system-card.md` is the web card for React. `{ framework: 'vue' }`
 renders it for a Vue app: the paragraph on what a consumer installs names the Vue packages and how
-a prop reads in Vue, the component contract and the line on adding a member are written in Vue's
-terms, and the members with no Vue shell are left out. `{ framework: 'svelte' }`,
+a prop reads in Vue, the component contract is written in Vue's terms, the line on looking a
+member up names `--framework vue`, and the members with no Vue shell are left out. `{ framework: 'svelte' }`,
 `{ framework: 'solid' }` and `{ framework: 'angular' }` do the same for Svelte, Solid and Angular,
 and `{ framework: 'elements' }` for a page: it names the files `polymorph init` copies and the
 elements' reading of a prop (a kebab attribute, a JSON attribute, `slot="…"`, a `poly-` event, a

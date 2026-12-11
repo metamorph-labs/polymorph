@@ -52,11 +52,13 @@ screen as a spec (step 4). Otherwise write it in the framework's own code (step 
 
 ${commands(run, 'card --framework <framework>')}
 
-The card lists every member with its props, the variants and tones each takes, its compound parts
+The card lists every member with its props, the values of a short union beside its prop (such
+as ${f.m('Badge')}'s ${f.card(`tone=${f.values('Badge', 'tone').join('|')}`)}), its compound parts
 (such as ${f.part('Table', 'Row')}), the icon roles, the token families, the red rules and the
 exception ladder. \`polymorph/system-card.md\` holds the card as it was when the project was set up.
 The command answers for the release it names. Read it once when the work starts. For one member
-after that, \`component\` is shorter and has more.
+after that, \`component\` is shorter and has more: each prop's type, the fields of the data types
+it takes, and its states.
 
 A member or a prop that is not in the card does not exist. Do not invent one, and do not bring in
 components from another interface library.

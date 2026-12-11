@@ -62,7 +62,7 @@ export type {
   AgentWithholdsContents,
 } from './agent'
 
-export { CHARS_PER_TOKEN, estimateTokens, renderSystemCard } from './card'
+export { agentSegment, CHARS_PER_TOKEN, estimateTokens, renderSystemCard } from './card'
 export type { CardOptions } from './card'
 
 export { firstDifference } from './diff'

@@ -1,6 +1,6 @@
 ---
 name: polymorph-agent-bridge
-description: Let an AI agent on a running page read and operate the polymorph members through the agent bridge, instead of scraping the DOM or clicking coordinates. Use when asked to let an in-app assistant or chatbot fill a form or operate a screen, make a page usable by an AI agent or a browser agent, expose a page’s actions as tools for a model, add WebMCP (document.modelContext) tools, keep a field such as a card number or an action such as placing an order from an agent (data-agent-key), ask the person before an agent acts, put data-agent on a page with no build, read the agent segment of the polymorph system card, or drive a page built with polymorph from an agent. Covers @polymorph/engine/agent (createAgentBridge, snapshot, query, act, confirm, the policy, secrets, agentTools, registerWebMCP), @polymorph/engine/webmcp (registerWebMCPOnCall, applyAgentSetting, AGENT_TOOL_DEFINITIONS), one bridge shared by an assistant and WebMCP and loaded on its first use, loadAgentBridge in polymorph.js, and testing a bridge.
+description: Let an AI agent on a running page read and operate the polymorph members through the agent bridge, instead of scraping the DOM or clicking coordinates. Use when asked to let an in-app assistant or chatbot fill a form or operate a screen, make a page usable by an AI agent or a browser agent, expose a page’s actions as tools for a model, add WebMCP (document.modelContext) tools, keep a field such as a card number or an action such as placing an order from an agent (data-agent-key), ask the person before an agent acts, put data-agent on a page with no build, read what an agent may do with each member, or drive a page built with polymorph from an agent. Covers @polymorph/engine/agent (createAgentBridge, snapshot, query, act, confirm, the policy, secrets, agentTools, registerWebMCP), @polymorph/engine/webmcp (registerWebMCPOnCall, applyAgentSetting, AGENT_TOOL_DEFINITIONS), one bridge shared by an assistant and WebMCP and loaded on its first use, loadAgentBridge in polymorph.js, and testing a bridge.
 ---
 
 # Let an agent on the page read and operate the members
@@ -41,13 +41,9 @@ and the actions it allows now. It never gives:
 
 ## 2. Read what each member lets an agent do
 
-```sh
-npx -y @metamorph-labs/polymorph@1.0.24 card --framework <framework>
-```
-
-A member an agent can see ends its card line with an `agent:` segment: the actions an agent may
-run, then, after `|`, the states it reads. A `(secret)` state reads `{ secret: true }`. A
-member with no segment is hidden from agents.
+[references/members.md](references/members.md) lists every member an agent can see with its
+`agent:` segment: the actions an agent may run, then, after `|`, the states it reads. A
+`(secret)` state reads `{ secret: true }`. A member it does not list is hidden from agents.
 
 - `Checkbox`: `agent: check, uncheck | checked, disabled`.
 - `Select`: `agent: choose, open, close | value, options, open, disabled`. `choose` takes the id of
@@ -55,7 +51,7 @@ member with no segment is hidden from agents.
   option the app passed.
 - `PasswordInput`: `agent: | value (secret), revealed, disabled, invalid, readonly`. An agent runs nothing.
 
-The JSON answer adds the types:
+The JSON answer of `component` gives one member's contract with its types:
 
 ```sh
 npx -y @metamorph-labs/polymorph@1.0.24 component Select --framework <framework> --json
@@ -315,8 +311,9 @@ server keeps of each request: any script on the page can dispatch that event.
 
 ## 9. When the member the task needs declares nothing
 
-1. Look for a member that declares what the task needs: `search` and the card's segments say
-   which. A `Link` is pressed where a plain `<a>` is not listed.
+1. Look for a member that declares what the task needs: `search` and the segments in
+   [references/members.md](references/members.md) say which. A `Link` is pressed where a
+   plain `<a>` is not listed.
 2. For data or an operation that is the application's own, such as a table's rows, an export or
    a filter no member draws, give the agent a tool of the application's own beside the bridge's.
    It calls the code the interface's handler calls, and the server authorizes it. Add it to the
