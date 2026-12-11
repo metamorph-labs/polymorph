@@ -225,8 +225,8 @@ the tools, and for the plugin. The download is about 170 MB on disk in some 12,0
 about 300 packages, measured for the published 1.0.22, and it can take longer than a client waits
 for a server to start.
 
-Once the package is on disk, the server answers `initialize` in about a tenth of a second on an
-Apple M4 Max, because it loads only what lists its tools: ESLint, the framework parsers,
+Once the package is on disk, the server answers `initialize` in about a tenth of a second on a
+current Apple laptop, because it loads only what lists its tools: ESLint, the framework parsers,
 TypeScript, Prettier, Stylelint, Playwright and the members' sources are loaded by the first tool
 call that needs them (`packages/tools/packaging.test.ts`). The install still holds all of them, because
 `validate`, `fix`, `render_screen`, `add` and the other verbs read code in every framework with no
