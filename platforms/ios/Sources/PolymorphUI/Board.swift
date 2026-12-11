@@ -308,7 +308,7 @@ public struct PMBoard: PMBoardRendering {
     return List {
       let cards = ForEach(Array(lane.items.enumerated()), id: \.element.id) { index, item in
         card(item, at: index, in: lane, lanes: lanes, listed: true)
-          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[item.id] = $0 }
+          .pmReportsRowHeight { heights[item.id] = $0 }
       }
       .onMove(perform: moves)
       if accepts {

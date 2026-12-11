@@ -97,7 +97,7 @@ public struct PMSortableList: PMSortableListRendering {
           .listRowSeparator(index == rows.count - 1 ? .hidden : .visible, edges: .bottom)
           .listRowSeparator(.hidden, edges: .top)
           .moveDisabled(disabled || item.disabled == true)
-          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[item.id] = $0 }
+          .pmReportsRowHeight { heights[item.id] = $0 }
       }
       .onMove { from, to in
         var order = rows.map(\.id)
