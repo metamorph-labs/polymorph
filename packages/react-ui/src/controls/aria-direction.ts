@@ -16,21 +16,70 @@ function rightToLeft(element: Element): boolean {
   return element.ownerDocument.defaultView?.getComputedStyle(element).direction === 'rtl'
 }
 
+/** A locale as `Intl.Locale` gives its text direction, by the method or by the older property. */
+type TextInfoLocale = Intl.Locale & {
+  getTextInfo?: () => { direction?: string }
+  textInfo?: { direction?: string }
+}
+
 /**
- * The locale for React Aria in a part that reads in `direction`. It is `locale` itself where the
- * locale is read that way. Otherwise it is the same language and region written in a script read
- * that way (Arabic or Latin), which React Aria reads its direction from. React Aria finds its
- * words by language, so the words stay the reader's; a number may lose its region's grouping.
- * ColorInput's picker takes it, because its drawing, its pointer and its keys all follow React
- * Aria's direction, and none of them writes a date.
+ * Whether React Aria reads `tag` in `direction`. React Aria asks the browser for the locale's text
+ * direction where it can and falls back to the script, so this asks the same. The browsers do not
+ * agree: Chromium and Firefox read a language written in a script read right to left as right to
+ * left (`en-Arab`), and WebKit reads right to left only a locale whose language is (`ar`, `ar-Arab`,
+ * not `en-Arab` or `ar-Latn`).
+ */
+function readsAs(tag: string, direction: 'ltr' | 'rtl'): boolean {
+  let locale: TextInfoLocale
+  try {
+    locale = new Intl.Locale(tag).maximize()
+  } catch {
+    return false
+  }
+  const read = typeof locale.getTextInfo === 'function' ? locale.getTextInfo() : locale.textInfo
+  if (read?.direction !== undefined) return read.direction === direction
+  return (RTL_SCRIPTS.has(locale.script ?? '') ? 'rtl' : 'ltr') === direction
+}
+
+/** The scripts React Aria reads right to left when the browser gives no text direction. */
+const RTL_SCRIPTS = new Set([
+  'Arab',
+  'Syrc',
+  'Samr',
+  'Mand',
+  'Thaa',
+  'Mend',
+  'Nkoo',
+  'Adlm',
+  'Rohg',
+  'Hebr',
+])
+
+/**
+ * The locale for React Aria in a part that reads in `direction`. ColorInput's picker takes it,
+ * because its drawing, its pointer and its keys all follow React Aria's direction, and none of
+ * them writes a date. It is the first of these that the browser reads in `direction`:
+ *
+ * 1. `locale` itself.
+ * 2. The same language and region written in a script read that way (Arabic or Latin). React
+ *    Aria finds its words by language, so the words stay the reader's; a number may lose its
+ *    region's grouping. WebKit reads this one right to left only for a language that is.
+ * 3. `pageLanguage`, the document's `lang`, so the words are the page's.
+ * 4. `ar` for right to left and `en` for left to right, where React Aria's own words are in that
+ *    language. A host that passes the picker's `messages` keeps its own words.
  */
 export function directedLocale(
   locale: string,
   localeDirection: 'ltr' | 'rtl',
   direction: 'ltr' | 'rtl',
+  pageLanguage?: string,
 ): string {
   if (localeDirection === direction) return locale
-  return new Intl.Locale(locale, { script: direction === 'rtl' ? 'Arab' : 'Latn' }).toString()
+  const scripted = new Intl.Locale(locale, {
+    script: direction === 'rtl' ? 'Arab' : 'Latn',
+  }).toString()
+  const candidates = [scripted, pageLanguage ?? '', direction === 'rtl' ? 'ar' : 'en']
+  return candidates.find((tag) => tag !== '' && readsAs(tag, direction)) ?? scripted
 }
 
 /**

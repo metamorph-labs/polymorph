@@ -235,7 +235,7 @@ export function ColorInput({
     >
       <PopoverPanelMember panel={holdPanel}>
         <Popover label={pickerLabel} trigger={swatch} defaultOpen={defaultOpen} align="start">
-          <I18nProvider locale={directedLocale(locale, localeDirection, direction)}>
+          <I18nProvider locale={directedLocale(locale, localeDirection, direction, pageLanguage())}>
             <Picker
               color={color}
               onChange={setColor}
@@ -291,6 +291,12 @@ interface PickerProps {
   disabled: boolean
   locale: string
   messages: ColorInputMessages | undefined
+}
+
+/** The document's `lang`, read when the picker opens; absent on a server or where none is set. */
+function pageLanguage(): string | undefined {
+  if (typeof document === 'undefined') return undefined
+  return document.documentElement.lang || undefined
 }
 
 function Picker({ color, onChange, alpha, disabled, locale, messages }: PickerProps) {
