@@ -53,7 +53,13 @@ import { ELEMENTS, LEFT } from './members'
 
 /** What one element's rendering came to. */
 export type Outcome =
-  | { readonly kind: 'prerendered'; readonly html: string; readonly warnings: readonly string[] }
+  | {
+      readonly kind: 'prerendered'
+      readonly html: string
+      readonly warnings: readonly string[]
+      /** Each tag whose member rendered on the server, the element's own first, in the order they rendered. */
+      readonly tags: readonly string[]
+    }
   | { readonly kind: 'left'; readonly reason: string; readonly warnings: readonly string[] }
   | { readonly kind: 'fault'; readonly faults: readonly string[] }
 
@@ -63,6 +69,8 @@ interface Rendering {
   readonly faults: string[]
   /** What renders as the page wrote it inside the element, and why. */
   readonly left: string[]
+  /** Each element of the vocabulary rendered inside it, by its tag, in the order they rendered. */
+  readonly tags: string[]
 }
 
 /** An element as the page wrote it: its tag, its attributes and its children. */
@@ -252,6 +260,7 @@ function nested(written: Written, within: string, node: Element, rendering: Rend
     rendering.faults.push(unknownTag(written.tag))
     return undefined
   }
+  rendering.tags.push(written.tag)
   const rendered = createComponent(server.component, propsOf(written, server, rendering))
   const byAttribute = propsByAttribute(server)
   if (server.definition.structural === true) {
@@ -373,7 +382,7 @@ export function renderElement(element: Element, idPrefix: string): Outcome {
     // The foundation's stylesheet hides what an overlay holds until the element renders it.
     return { kind: 'left', reason: OVERLAY, warnings: [] }
   }
-  const rendering: Rendering = { faults: [], left: [] }
+  const rendering: Rendering = { faults: [], left: [], tags: [written.tag] }
   const warnings: string[] = []
   let html: string
   const { warn, error } = console
@@ -424,5 +433,6 @@ export function renderElement(element: Element, idPrefix: string): Outcome {
     // morph gives the rendering again once it has rendered (`rendering` in `prerendered.ts`).
     html: `${open}<!--${RENDERING}-->${html}</${written.tag}>`,
     warnings: [...warnings, ...rendering.left],
+    tags: rendering.tags,
   }
 }

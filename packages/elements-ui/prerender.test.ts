@@ -27,9 +27,23 @@ import type { PrerenderEntry, PrerenderOptions } from './src/prerender/types'
 
 const PACKAGE = import.meta.dirname
 
+/**
+ * The stylesheets these tests give each tag, as the no-build build's
+ * `sheets.json` names them; the build gives the prerenderer the real one.
+ */
+const SHEETS: Record<string, string[]> = {
+  'poly-card': ['chunks/Card-c.css'],
+  'poly-badge': ['chunks/Badge-b.css'],
+  'poly-button': ['chunks/Icon-i.css', 'chunks/Button-b.css'],
+  'poly-input': ['chunks/Input-n.css'],
+  'poly-form-field': ['chunks/Input-n.css', 'chunks/FormField-f.css'],
+  'poly-dialog': ['chunks/Icon-i.css', 'chunks/Button-b.css', 'chunks/Dialog-d.css'],
+}
+
 const server = await createServer({
   ...LAW_SERVER,
   root: PACKAGE,
+  define: { __PM_SHEETS__: JSON.stringify(SHEETS) },
   cacheDir: resolve(PACKAGE, 'node_modules/.cache/prerender'),
   plugins: [reachThroughPlugin(), solid({ ssr: true, hot: false, solid: { hydratable: false } })],
   resolve: {
@@ -88,7 +102,11 @@ describe('the prerenderer', () => {
   </poly-stack>
 </poly-card>`
     const { out, report } = await run(page)
-    expect(report).toEqual([{ kind: 'prerendered', tag: 'poly-card', line: 1 }])
+    expect(report).toEqual([
+      { kind: 'prerendered', tag: 'poly-card', line: 1 },
+      // A fragment links nothing: its report names what the page that holds it links.
+      { kind: 'sheets', sheets: ['chunks/Card-c.css', 'chunks/Icon-i.css', 'chunks/Button-b.css'] },
+    ])
     expect(out).toMatch(/^<poly-card data-poly-prerendered data-poly-authored="/)
     // A comment marks the children as the member's rendering, for a morph that brings them again.
     expect(out).toMatch(/^<poly-card [^>]*><!--poly-rendering--><div /)
@@ -272,7 +290,7 @@ describe('the prerenderer', () => {
       .filter((entry) => entry.kind === 'warning')
       .map((entry) => entry.message)
     expect(warnings).toEqual([
-      expect.stringContaining('polymorph.css'),
+      'the page links neither polymorph-base.css nor polymorph.css in <head>, so its prerendered members paint unstyled',
       expect.stringContaining('theme sheet'),
       expect.stringContaining('prepaint.js'),
     ])
@@ -282,6 +300,79 @@ describe('the prerenderer', () => {
         `</head><body><poly-button label="Go"></poly-button></body></html>`,
     )
     expect(themed.report.filter((entry) => entry.kind === 'warning')).toEqual([])
+  })
+
+  it('links the stylesheets its members need after polymorph-base.css, beside it, once a run', async () => {
+    const head =
+      '<!doctype html>\n<html>\n  <head>\n    <script src="polymorph/prepaint.js"></script>\n' +
+      '    <link rel="stylesheet" href="/static/polymorph/polymorph-base.css?v=2" />'
+    const rest =
+      '\n    <link rel="stylesheet" href="theme.css" />\n  </head>\n  <body>\n' +
+      '    <poly-card><poly-badge>New</poly-badge><poly-button label="Go"></poly-button></poly-card>\n' +
+      '    <poly-form-field label="Name"><poly-input></poly-input></poly-form-field>\n' +
+      '    <poly-dialog>Kept</poly-dialog>\n  </body>\n</html>\n'
+    const once = await run(head + rest)
+    const linked = (sheet: string) =>
+      `\n    <link rel="stylesheet" href="/static/polymorph/${sheet}" data-polymorph="sheet">`
+    // Each tag's own after those of the members it renders; a closed Dialog renders in the browser.
+    expect(
+      once.out.slice(0, once.out.indexOf('\n    <link rel="stylesheet" href="theme.css"')),
+    ).toBe(
+      head +
+        [
+          'chunks/Card-c.css',
+          'chunks/Badge-b.css',
+          'chunks/Icon-i.css',
+          'chunks/Button-b.css',
+          'chunks/Input-n.css',
+          'chunks/FormField-f.css',
+        ]
+          .map(linked)
+          .join(''),
+    )
+    expect(
+      once.report.filter((entry) => entry.kind !== 'prerendered' && entry.kind !== 'left'),
+    ).toEqual([])
+    // A second run takes its links out and writes them again, with the same ids. Its report
+    // counts the lines of the page it reads, which holds the links.
+    const twice = await run(once.out)
+    expect(twice.out).toBe(once.out)
+    expect(twice.report.map(({ kind }) => kind)).toEqual(once.report.map(({ kind }) => kind))
+    // A link no member needs any more goes, and a page with no element keeps none.
+    const fewer = await run(
+      once.out.replace(
+        /<poly-card[^]*?<\/poly-card>\n {4}<poly-form-field[^]*?<\/poly-form-field>/,
+        '',
+      ),
+    )
+    expect(fewer.out).not.toContain('data-polymorph="sheet"')
+    expect(fewer.out).toBe(head + rest.replace(/<poly-card[^]*?<\/poly-form-field>/, ''))
+  })
+
+  it('links no stylesheet in a page that links polymorph.css, and takes out the ones it wrote', async () => {
+    const page = (links: string) =>
+      `<!doctype html><html><head><script src="polymorph/prepaint.js"></script>` +
+      `<link rel="stylesheet" href="polymorph/polymorph.css">${links}<link rel="stylesheet" href="theme.css">` +
+      `</head><body><poly-card>Hi</poly-card></body></html>`
+    const { out, report } = await run(
+      page('<link rel="stylesheet" href="polymorph/chunks/Card-c.css" data-polymorph="sheet">'),
+    )
+    expect(out.slice(0, out.indexOf('<body>'))).toBe(page('').slice(0, page('').indexOf('<body>')))
+    expect(report.filter((entry) => entry.kind === 'warning')).toEqual([])
+  })
+
+  it('names the stylesheets a fragment’s members need in its report, and links none', async () => {
+    const { out, report } = await run(
+      '<poly-card><poly-button label="Go"></poly-button></poly-card><poly-dialog>Kept</poly-dialog>',
+    )
+    expect(out).not.toContain('<link')
+    expect(report.filter((entry) => entry.kind === 'sheets')).toEqual([
+      { kind: 'sheets', sheets: ['chunks/Card-c.css', 'chunks/Icon-i.css', 'chunks/Button-b.css'] },
+    ])
+    // A fragment none of whose elements renders on a server needs none.
+    expect((await run('<poly-dialog>Kept</poly-dialog>')).report.map(({ kind }) => kind)).toEqual([
+      'left',
+    ])
   })
 
   it('writes the same page when it prerenders a prerendered page', async () => {

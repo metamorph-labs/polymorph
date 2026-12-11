@@ -263,5 +263,14 @@ describe('polymorph prerender', () => {
     expect(
       reportLine('a.html', { kind: 'warning', tag: 'poly-select', line: 3, message: 'no label' }),
     ).toBe('a.html:3 <poly-select> warning: no label')
+    expect(
+      reportLine('card.html', {
+        kind: 'sheets',
+        sheets: ['chunks/Icon-a.css', 'chunks/Card-b.css'],
+      }),
+    ).toBe(
+      'card.html is a fragment: the page that holds it links, after polymorph-base.css, ' +
+        'chunks/Icon-a.css, chunks/Card-b.css',
+    )
   })
 })
