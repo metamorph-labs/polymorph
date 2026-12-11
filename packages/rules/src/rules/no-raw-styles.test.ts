@@ -6,8 +6,8 @@ const WITH_VALUES = [{ values: TEST_VALUES }]
 
 /** The answer to a length in a media or container query. */
 const QUERY =
-  'Members follow the width themselves (docs/layout.md): `<Grid columns={…}>` and ' +
-  '`<Inline wrap>` adapt to their container (rung 1).'
+  'Members follow their container (docs/layout.md): `<Grid columns={…}>`, `<Inline wrap>`, ' +
+  '`<FilterBar fold="narrow">` (rung 1).'
 
 jsxRuleTester().run('no-raw-styles', noRawStyles, {
   valid: [
@@ -63,8 +63,8 @@ jsxRuleTester().run('no-raw-styles', noRawStyles, {
       errors: [
         {
           message:
-            'Unexpected `style` on <motion.div>. `opacity` has no member prop, so it belongs in ' +
-            'a `<Bespoke reason="…">` zone (rung 4).',
+            'Unexpected `style` on <motion.div>. `opacity` has no member prop: write it as ' +
+            '`style` inside a `<Bespoke reason="…">` zone (rung 4).',
         },
       ],
     },
@@ -83,7 +83,7 @@ jsxRuleTester().run('no-raw-styles', noRawStyles, {
             prop: 'className',
             component: 'Button',
             advice:
-              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+              "A margin is the parent's gap: `<Stack gap={…}>` or `<Inline gap={…}>` around it (rung 1).",
           },
         },
       ],
@@ -102,7 +102,7 @@ jsxRuleTester().run('no-raw-styles', noRawStyles, {
             prop: 'className',
             component: 'Btn',
             advice:
-              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+              'Its own props set its look (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
           },
         },
       ],
@@ -396,10 +396,7 @@ jsxRuleTester().run('no-raw-styles — what the report names', noRawStyles, {
       code: `export const narrow = () => window.matchMedia('(width < 30rem)').matches`,
       errors: [
         {
-          message:
-            'Unexpected length `30rem` in a media query. Members follow the width themselves ' +
-            '(docs/layout.md): `<Grid columns={…}>` and `<Inline wrap>` adapt to their ' +
-            'container (rung 1).',
+          message: `Unexpected length \`30rem\` in a media query. ${QUERY}`,
         },
       ],
     },
@@ -438,12 +435,13 @@ jsxRuleTester().run('no-raw-styles — what the report names', noRawStyles, {
         {
           message:
             'Unexpected `className` on <Inline>. A member takes none, so the fix removes it. ' +
-            '`gap-2` is `<Inline patch={{ gap: 3 }}>` (rung 3). Other looks go in a ' +
+            '`gap-2` is `<Inline gap={3}>` (rung 1). Other looks go in a ' +
             '`<Bespoke reason="…">` zone (rung 4).',
         },
       ],
     },
     // A class that says nothing readable names the patch the member takes, or its own props.
+    // A layout primitive's spacing is its own props (rung 1), so its patch is never the answer.
     {
       filename: APP_FILE,
       code: `import { Button, Card } from '@polymorph/react-ui'
@@ -460,8 +458,7 @@ jsxRuleTester().run('no-raw-styles — what the report names', noRawStyles, {
         {
           message:
             'Unexpected `className` on <Button>. A member takes none, so the fix removes it. ' +
-            'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a ' +
-            '`<Bespoke reason="…">` zone (rung 4).',
+            'Its look is `<Button variant="…" tone="…" size="…">` (rung 1).',
         },
       ],
     },
@@ -491,8 +488,8 @@ jsxRuleTester().run('no-raw-styles — what the report names', noRawStyles, {
         {
           message:
             'Unexpected `style` on <div>. `display`, `flexDirection` and `gap` are ' +
-            '`<Stack gap={3}>` (rung 1). `color`: a member\'s `tone="…"` or `variant="…"` ' +
-            'sets colour (rung 1).',
+            '`<Stack gap={3}>` (rung 1). `color`: `<Text tone="secondary">` and a control\'s ' +
+            '`tone="…"` set colour (rung 1).',
         },
       ],
     },
@@ -516,8 +513,8 @@ jsxRuleTester().run('no-raw-styles — what the report names', noRawStyles, {
       errors: [
         {
           message:
-            "Unexpected `style` on <div>. A margin is the parent's spacing: `<Stack gap={3}>` " +
-            'around it.',
+            "Unexpected `style` on <div>. A margin is the parent's gap: `<Stack gap={3}>` or " +
+            '`<Inline gap={3}>` around it (rung 1).',
         },
       ],
     },
@@ -528,8 +525,8 @@ jsxRuleTester().run('no-raw-styles — what the report names', noRawStyles, {
       errors: [
         {
           message:
-            'Unexpected `style` on <div>. `position` has no member prop, so it belongs in a ' +
-            '`<Bespoke reason="…">` zone (rung 4).',
+            'Unexpected `style` on <div>. `position` has no member prop: write it as `style` ' +
+            'inside a `<Bespoke reason="…">` zone (rung 4).',
         },
       ],
     },

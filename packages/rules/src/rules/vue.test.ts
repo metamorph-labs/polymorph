@@ -130,7 +130,7 @@ tester.run('no-raw-styles in a Vue template', noRawStyles, {
             prop: 'class',
             component: 'Button',
             advice:
-              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+              'Its look is `<Button variant="…" tone="…" size="…">` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
           },
         },
       ],
@@ -163,7 +163,7 @@ tester.run('no-raw-styles in a Vue template', noRawStyles, {
             prop: 'style',
             component: 'DataTable',
             advice:
-              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+              'Its own props set its look (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
           },
         },
       ],
