@@ -542,18 +542,24 @@ export const TOOLS: readonly ToolEntry[] = [
     description:
       'A screen spec drawn in a real browser with the real members, under a system and ' +
       'palette, at a phone (375px) and a desktop (1440px) width: JSON, then one PNG per ' +
-      'width. The JSON lists the layout faults measured, each naming the element and the ' +
+      'width. Or `url`: a page the project’s dev server serves here, drawn light and dark. ' +
+      'The JSON lists the layout faults measured, each naming the element and the ' +
       'numbers: `sideways-scroll`, `clipped-text`, `broken-figure`, `small-target` (under ' +
-      '24px beside another control), `cut-off`, `no-gap` (members touching) and ' +
+      '24px beside another control), `cut-off`, `no-gap` (members touching), ' +
+      '`stretched-control`, `blank-region` and ' +
       '`unseen-focus` (a focus mark missing, under 2px, under 3:1 or cut). Inputs are sampled ' +
       'from their types unless `data` gives them, and the answer says how each was filled. ' +
       'The spec is checked as `validate` checks one. Writes nothing. Needs Playwright’s ' +
       'Chromium, and says how to get it.',
     inputSchema: {
-      spec: SPEC,
-      system: THEME_DOCUMENT.describe(
+      spec: SPEC.optional(),
+      url: z
+        .string()
+        .optional()
+        .describe('In place of `spec`: `http://localhost:5173/`. Local hosts only.'),
+      system: THEME_DOCUMENT.optional().describe(
         'A shipped system by name (`plain`, `journal`, …), or the project’s own system ' +
-          'document as an object.',
+          'document as an object. Omitted, the project’s.',
       ),
       palette: THEME_DOCUMENT.optional().describe(
         'A shipped palette by name, or the project’s own palette document. Omitted, the ' +

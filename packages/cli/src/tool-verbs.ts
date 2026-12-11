@@ -503,14 +503,76 @@ async function validate(verb: Verb, asked: Asked): Promise<Outcome> {
   return { code: clean ? 0 : 1 }
 }
 
+/** What `render_screen` says of a page on another host, which `--any-host` allows. */
+const NOT_LOCAL = 'is not on this machine'
+
+/**
+ * The directory a page's pictures are written to: `polymorph-render/<host>-<path>/` in the
+ * project, the address made a file name (`localhost-5173-settings`).
+ */
+export function pageRenderDirectory(url: string): string {
+  let address: URL
+  try {
+    address = new URL(url)
+  } catch {
+    return join('polymorph-render', 'page')
+  }
+  const name = `${address.hostname}-${address.port}-${address.pathname}`
+    .replace(/[^A-Za-z0-9.]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return join('polymorph-render', name === '' ? 'page' : name)
+}
+
 async function render(verb: Verb, asked: Asked): Promise<Outcome> {
-  const { cli, args, json, ask } = asked
-  if (args.positionals.length !== 1) throw new UsageError(verb, 'name one screen spec')
+  const { args } = asked
+  const url = args.values.get('url')
+  if (url !== undefined) return renderPage(verb, asked, url)
+  if (args.switches.has('any-host')) {
+    throw new UsageError(verb, '`--any-host` allows the address `--url` names')
+  }
+  return renderSpec(verb, asked)
+}
+
+/** `polymorph render --url <address>`: a page the project's own server serves. */
+async function renderPage(verb: Verb, asked: Asked, url: string): Promise<Outcome> {
+  const { args, json, ask } = asked
+  if (args.positionals.length > 0) {
+    throw new UsageError(verb, 'draw a spec or `--url`, not both')
+  }
+  for (const flag of ['system', 'palette', 'data', 'empty']) {
+    if (args.values.has(flag)) {
+      throw new UsageError(verb, `\`--${flag}\` describes a spec; a page is drawn in its own theme`)
+    }
+  }
+  const viewports = args.values.get('viewports')
+  const anyHost = args.switches.has('any-host')
+  const answer = await ask(
+    'render_screen',
+    {
+      url,
+      ...passed(args, 'mode'),
+      ...(viewports === undefined
+        ? {}
+        : { viewports: viewports.split(',').map((viewport) => viewport.trim()) }),
+    },
+    anyHost ? { anyHost: true } : {},
+  )
+  if (answer.isError) return refused(asked, answer)
+  const value = answer.value as RenderReading
+  if (!json && value.fatal?.includes(NOT_LOCAL) === true) {
+    value.fatal += ' Pass `--any-host` to draw a page on another host.'
+  }
+  return renderAnswer(asked, answer, value, url, args.values.get('out') ?? pageRenderDirectory(url))
+}
+
+/** `polymorph render <spec.json>`: a screen spec, drawn by the screen page. */
+async function renderSpec(verb: Verb, asked: Asked): Promise<Outcome> {
+  const { cli, args, ask } = asked
+  if (args.positionals.length !== 1) {
+    throw new UsageError(verb, 'name one screen spec, or a page with `--url <address>`')
+  }
   const [specPath] = args.positionals as [string]
   const system = args.values.get('system')
-  if (system === undefined) {
-    throw new UsageError(verb, 'name the system to draw it in with `--system <name>`')
-  }
   const spec = readNamed(verb, cli, specPath)
   const data = args.values.get('data')
   const empty = args.values.get('empty')
@@ -524,7 +586,10 @@ async function render(verb: Verb, asked: Asked): Promise<Outcome> {
 
   const answer = await ask('render_screen', {
     spec,
-    system: system.endsWith('.json') ? readJson(verb, cli, 'system', system) : system,
+    // Omitted, the tool draws in the pairing the project's files name.
+    ...(system === undefined
+      ? {}
+      : { system: system.endsWith('.json') ? readJson(verb, cli, 'system', system) : system }),
     ...(palette === undefined ? {} : { palette: ownPalette ?? palette }),
     ...(partner === undefined ? {} : { moreContrast: readJson(verb, cli, 'palette', partner) }),
     ...passed(args, 'mode'),
@@ -536,10 +601,30 @@ async function render(verb: Verb, asked: Asked): Promise<Outcome> {
   })
   if (answer.isError) return refused(asked, answer)
   const value = answer.value as RenderReading
+  return renderAnswer(
+    asked,
+    answer,
+    value,
+    fromRoot(cli, specPath),
+    args.values.get('out') ?? renderDirectory(specPath),
+  )
+}
 
+/**
+ * Writes the pictures `render_screen` answered with into `directory`, then prints the answer:
+ * its JSON, or each view with the path of its picture and its faults.
+ */
+function renderAnswer(
+  asked: Asked,
+  answer: ToolAnswer,
+  value: RenderReading,
+  shown: string,
+  directory: string,
+): Outcome {
+  const { cli, json } = asked
   // The pictures are written whatever is printed. Each is named for its state
   // and its width, so a reader of the JSON answer knows where each one is.
-  const out = resolve(cli.root, args.values.get('out') ?? renderDirectory(specPath))
+  const out = resolve(cli.root, directory)
   const written = new Map<string, string>()
   for (const state of value.states ?? []) {
     for (const view of state.views) {
@@ -555,7 +640,6 @@ async function render(verb: Verb, asked: Asked): Promise<Outcome> {
     printJson(cli, value)
     return { code: value.ok ? 0 : 1 }
   }
-  const shown = fromRoot(cli, specPath)
   const lines = renderLines(
     shown,
     value,

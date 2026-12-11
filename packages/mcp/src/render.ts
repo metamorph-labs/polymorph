@@ -2,10 +2,12 @@ import { fork } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
+import { memberSlug } from '@polymorph/registry'
 import { checkSpec, type ScreenSpec, type SpecFault } from '@polymorph/spec'
 import { admitTheme } from '@polymorph/theme'
 import type { Browser, BrowserContext, Page } from 'playwright'
 
+import { projectPairing } from './project-theme'
 import type { ToolContext } from './tools'
 import { submittedDocument, type SubmittedSpec } from './submitted'
 import { VIEWPORTS, type Viewport } from './viewports'
@@ -41,6 +43,10 @@ import { VIEWPORTS, type Viewport } from './viewports'
  *
  * **The page has no network.** Every request it makes is answered from the built files or
  * refused, and a refused one is listed in the answer.
+ *
+ * **A page written in code** is drawn from the address the project's own server serves it at
+ * (`url`), with the same measure added to it (`renderPage`). Only an address on this machine is
+ * drawn, unless the person at the command line allowed another (`anyHost`).
  */
 
 /* -------------------------------------------------------------------------- */
@@ -73,9 +79,17 @@ export type ThemeDocument = Record<string, unknown>
 
 export interface RenderScreenArgs {
   /** A screen spec, the document or its JSON text: what `validate` accepts. */
-  spec: SubmittedSpec
-  /** A shipped system by name, or a system document of the project's own. */
-  system: string | ThemeDocument
+  spec?: SubmittedSpec
+  /**
+   * A page the project's own server serves, drawn in place of a spec, in its own theme
+   * (`renderPage`). Only an address on this machine, unless the context allows any host.
+   */
+  url?: string
+  /**
+   * A shipped system by name, or a system document of the project's own. When omitted, the
+   * pairing the project's files name (`projectPairing`).
+   */
+  system?: string | ThemeDocument
   /**
    * A shipped palette by name, or a palette document of the project's own. When omitted, the
    * palette the system names, which must then be a shipped one.
@@ -141,9 +155,10 @@ export interface ScreenView {
 
 /**
  * `sampled` is a screen given no data, `populated` is the screen with `data`, and `empty` is the
- * screen with `empty` laid over `data`.
+ * screen with `empty` laid over `data`. A page at `url` is drawn in a `light` and a `dark` state:
+ * the colour scheme the window prefers, and the mode the page wears where it has one to set.
  */
-export type ScreenStateName = 'sampled' | 'populated' | 'empty'
+export type ScreenStateName = 'sampled' | 'populated' | 'empty' | 'light' | 'dark'
 
 export interface ScreenState {
   state: ScreenStateName
@@ -158,6 +173,8 @@ export interface RenderScreenAnswer {
   fatal: string | null
   /** The spec's faults, as `validate` reports them. A spec with any is not drawn. */
   specFaults?: SpecFault[]
+  /** The address drawn, for a page at `url`, after any redirect. */
+  url?: string
   pairing?: { system: string; palette: string; mode: 'light' | 'dark' }
   states?: ScreenState[]
   /** Requests the page made that are not part of it. The page has no network, so each was refused. */
@@ -532,12 +549,45 @@ const isDocument = (value: unknown): value is ThemeDocument =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /**
- * The pairing `args` names. A shipped half is found in the registry, and its document read
- * from the file the registry names. A half of the project's own is the document itself. A
- * pairing with an own half is admitted under the theme's laws, as `polymorph theme validate`
- * admits one, and drawn in the sheet admission compiles; an unlawful one is not drawn.
+ * The pairing `args` names, or the project's when it names no system. A shipped half is found in
+ * the registry, and its document read from the file the registry names. A half of the project's
+ * own is the document itself. A pairing with an own half is admitted under the theme's laws, as
+ * `polymorph theme validate` admits one, and drawn in the sheet admission compiles; an unlawful
+ * one is not drawn.
  */
-function pairingOf(context: ToolContext, args: RenderScreenArgs): Pairing | { fatal: string } {
+function pairingOf(context: ToolContext, asked: RenderScreenArgs): Pairing | { fatal: string } {
+  let args = asked
+  let from: string | null = null
+  if (args.system === undefined) {
+    const own = context.project === undefined ? null : projectPairing(context.project)
+    if (own === null) {
+      return {
+        fatal:
+          'name the system to draw in: `system`, a shipped system by name or the project’s own ' +
+          'document. The project names none, in a Vite config’s `polymorphTheme` call or in ' +
+          'polymorph.json.',
+      }
+    }
+    from = own.from
+    args = {
+      ...args,
+      system: own.system,
+      palette: args.palette ?? own.palette,
+      ...(args.moreContrast === undefined && own.moreContrast !== undefined
+        ? { moreContrast: own.moreContrast }
+        : {}),
+    }
+  }
+  const pairing = namedPairing(context, args)
+  if ('fatal' in pairing || from === null) return pairing
+  return {
+    ...pairing,
+    notes: [`The pairing is the project’s own, as ${from} names it.`, ...pairing.notes],
+  }
+}
+
+/** The pairing `args` names, with its system named. */
+function namedPairing(context: ToolContext, args: RenderScreenArgs): Pairing | { fatal: string } {
   const { systems, palettes } = context.registry.theme
   const systemNames = named(systems.map((candidate) => candidate.name))
   const paletteNames = named(palettes.map((candidate) => candidate.name))
@@ -658,6 +708,17 @@ export async function renderScreen(
   context: ToolContext,
   args: RenderScreenArgs,
 ): Promise<RenderedScreen> {
+  if (args.url !== undefined) {
+    if (args.spec !== undefined) {
+      return refused('pass `spec` or `url`, not both: one call draws one screen.')
+    }
+    return renderPage(context, args)
+  }
+  if (args.spec === undefined) {
+    return refused(
+      'pass `spec`, a screen spec, or `url`, the address of a page the project’s own server serves.',
+    )
+  }
   const read = submittedDocument(args.spec)
   if ('fatal' in read) return refused(read.fatal)
   const { document } = read
@@ -792,6 +853,269 @@ export async function renderScreen(
       ...(blocked.size === 0 ? {} : { blocked: [...blocked] }),
       ...(errors.size === 0 ? {} : { errors: [...errors] }),
       ...(pairing.notes.length === 0 ? {} : { notes: pairing.notes }),
+    },
+    images,
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* A page at an address                                                       */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The hosts a page is drawn from without the person's leave: this machine, by name or by
+ * address, and the names under `.localhost`, which resolve to it (RFC 6761).
+ */
+export function isLocalAddress(address: URL): boolean {
+  const host = address.hostname
+  return (
+    host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.localhost')
+  )
+}
+
+/** What a refusal of another host starts with, so the command line can add its flag. */
+export const NOT_LOCAL = 'is not on this machine'
+
+/**
+ * How long the page has to load (`load`), and then to fall quiet: no request in flight for half
+ * a second (`networkidle`). A page still fetching after the second wait is drawn as it stands,
+ * and a note says so. A dev server's socket for hot reload is not a request, so it does not keep
+ * the page from falling quiet.
+ */
+const LOAD_MS = 30_000
+const QUIET_MS = 10_000
+
+/** The arguments that describe a spec's drawing, which a page at an address does not take. */
+const SPEC_ONLY = ['system', 'palette', 'moreContrast', 'data', 'empty'] as const
+
+/** The global the measure script sets (`measure.js`, built beside the screen page). */
+type Measured = {
+  polymorphMeasure?: {
+    measureLayout: (names: Record<string, string>) => Promise<{
+      faults: LayoutFault[]
+      truncated: string[]
+      page: { width: number; height: number; scrollHeight: number }
+    }>
+  }
+}
+
+interface PageDrawn {
+  view: Omit<ScreenView, 'image'>
+  png: Buffer
+  /** The mode the page wore: its `data-mode`, or `null` where it has none. */
+  wore: string | null
+  address: string
+}
+
+/**
+ * One window and one colour scheme: load the page, wait for it to settle, set its mode, take
+ * the picture, then add the measure and run it.
+ *
+ * The page settles in four waits: its `load` event, the network falling quiet (`QUIET_MS`), its
+ * fonts, and two frames. Where `<html>` carries polymorph's `data-mode` and it is not the mode
+ * asked for, it is set, as the theme runtime sets it, and the page is given two more frames. The
+ * window prefers the mode's colour scheme from the start, so a page that follows the device
+ * needs no change. The picture is taken with animations stopped at their end. The measure then
+ * waits for any motion that is still running before it reads the page.
+ */
+async function drawPage(
+  browser: Browser,
+  address: URL,
+  viewport: Viewport,
+  mode: 'light' | 'dark',
+  script: string,
+  names: Record<string, string>,
+  found: { errors: Set<string>; notes: Set<string> },
+): Promise<PageDrawn> {
+  const { width, height, deviceScaleFactor } = WINDOWS[viewport]
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor,
+    colorScheme: mode,
+    // The measure is added as a script of the page's own, which a strict policy would refuse.
+    bypassCSP: true,
+  })
+  try {
+    const page = await context.newPage()
+    page.on('pageerror', (error) => found.errors.add(error.message))
+    const response = await page.goto(address.href, { waitUntil: 'load', timeout: LOAD_MS })
+    if (response !== null && !response.ok()) {
+      found.errors.add(`${address.href} answered ${String(response.status())}.`)
+    }
+    await page.waitForLoadState('networkidle', { timeout: QUIET_MS }).catch(() => {
+      found.notes.add(
+        `The page was still loading ${String(QUIET_MS / 1000)}s after its load event, so it was ` +
+          'drawn as it stood.',
+      )
+    })
+    const settle = () =>
+      page.evaluate(async () => {
+        await document.fonts.ready
+        for (let frame = 0; frame < 2; frame += 1) {
+          await new Promise((drawn) => requestAnimationFrame(drawn))
+        }
+      })
+    await settle()
+    const wore = await page.evaluate((asked) => {
+      const root = document.documentElement
+      if (!root.hasAttribute('data-mode')) return null
+      if (root.getAttribute('data-mode') !== asked) root.setAttribute('data-mode', asked)
+      return root.getAttribute('data-mode')
+    }, mode)
+    await settle()
+
+    const pageHeight = await page.evaluate(
+      () => (document.scrollingElement ?? document.documentElement).scrollHeight,
+    )
+    const imageHeight = Math.min(Math.max(pageHeight, height), PICTURED_WINDOWS * height)
+    const png = await page.screenshot({
+      type: 'png',
+      fullPage: true,
+      clip: { x: 0, y: 0, width, height: imageHeight },
+      animations: 'disabled',
+      caret: 'hide',
+    })
+
+    await page.addScriptTag({ content: script })
+    const measured = await page.evaluate(
+      (memberNames) =>
+        (globalThis as unknown as Required<Measured>).polymorphMeasure.measureLayout(memberNames),
+      names,
+    )
+    return {
+      png,
+      wore,
+      address: page.url(),
+      view: {
+        viewport,
+        window: { width: measured.page.width, height: measured.page.height },
+        pageHeight: measured.page.scrollHeight,
+        imageHeight,
+        faults: measured.faults,
+        truncated: measured.truncated,
+        failed: [],
+      },
+    }
+  } finally {
+    await context.close()
+  }
+}
+
+/**
+ * Draws a page the project's own server serves, at `url`, and returns its pictures and its layout
+ * faults, as `renderScreen` does for a spec. It is drawn in both windows, and in a light and a
+ * dark state unless `mode` names one. A fault names a member by the slug it writes on its root
+ * (`data-member`), mapped to the registry's name.
+ *
+ * Only an address on this machine is drawn (`isLocalAddress`), unless the context allows any
+ * host, which only the command line does, for a person who asked for it.
+ */
+async function renderPage(context: ToolContext, args: RenderScreenArgs): Promise<RenderedScreen> {
+  let address: URL
+  try {
+    address = new URL(args.url as string)
+  } catch {
+    return refused(`\`url\` is not an address: ${String(args.url)}.`)
+  }
+  if (address.protocol !== 'http:' && address.protocol !== 'https:') {
+    return refused(`\`url\` is a ${address.protocol} address; a page is drawn from http or https.`)
+  }
+  if (!isLocalAddress(address) && context.anyHost !== true) {
+    return refused(
+      `${address.origin} ${NOT_LOCAL}, so it was not drawn. A page is drawn from the project's ` +
+        'own server: localhost, 127.0.0.1, [::1] or a name under .localhost.',
+    )
+  }
+  const stray = SPEC_ONLY.filter((name) => args[name] !== undefined)
+  if (stray.length > 0) {
+    return refused(
+      `${named(stray)} describe a spec's drawing. A page at \`url\` is drawn as its server ` +
+        'serves it, in its own theme and with its own data.',
+    )
+  }
+
+  if (context.screenPage === undefined && context.screenBuilder === undefined) {
+    throw new ScreenUnavailableError(
+      'render_screen measures a page with a script this server was not given a builder for. ' +
+        'Start the server from its entry point (`bin/polymorph-mcp.js`), which names it.',
+    )
+  }
+  const files =
+    context.screenPage === undefined
+      ? await pageOf(context.screenBuilder as string)
+      : shippedPage(context.screenPage)
+  const script = files.get('measure.js')?.body.toString('utf8')
+  if (script === undefined) {
+    throw new ScreenUnavailableError(
+      'render_screen could not read the measure it adds to a page: the screen page has no ' +
+        'measure.js. Rebuild it, or install a release of the tools that ships it.',
+    )
+  }
+
+  const modes: ('light' | 'dark')[] = args.mode === undefined ? ['light', 'dark'] : [args.mode]
+  const viewports = VIEWPORTS.filter((viewport) => (args.viewports ?? VIEWPORTS).includes(viewport))
+  const names = Object.fromEntries(
+    context.registry.components.map((component) => [memberSlug(component.name), component.name]),
+  )
+  const found = { errors: new Set<string>(), notes: new Set<string>() }
+
+  const browser = await launch(context.browserSetup ?? checkoutBrowserSetup(context.root))
+  let drawn: PageDrawn[][]
+  try {
+    // Every window of every mode at once, each in a context of its own.
+    drawn = await Promise.all(
+      modes.map((mode) =>
+        Promise.all(
+          viewports.map((viewport) =>
+            drawPage(browser, address, viewport, mode, script, names, found),
+          ),
+        ),
+      ),
+    )
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      /net::ERR_(?:CONNECTION_REFUSED|NAME_NOT_RESOLVED|ADDRESS_UNREACHABLE)/.test(error.message)
+    ) {
+      return refused(
+        `nothing answers at ${address.origin}. Start the project's dev server, then call again ` +
+          'with the address it prints.',
+      )
+    }
+    throw error
+  } finally {
+    await browser.close()
+  }
+
+  const images: Buffer[] = []
+  const states: ScreenState[] = modes.map((mode, index) => {
+    const views = drawn[index] as PageDrawn[]
+    const wore = views.find((view) => view.wore !== null)?.wore ?? null
+    if (wore === null) {
+      found.notes.add(
+        'The page has no `data-mode` on <html>, so each state is the page as it answers the ' +
+          'window’s preferred colour scheme.',
+      )
+    }
+    return {
+      state: mode,
+      inputs: [],
+      views: views.map(({ view, png }) => {
+        images.push(png)
+        return { ...view, image: images.length }
+      }),
+    }
+  })
+
+  const clean = states.every((state) => state.views.every((view) => view.faults.length === 0))
+  return {
+    answer: {
+      ok: clean && found.errors.size === 0,
+      fatal: null,
+      url: drawn[0]?.[0]?.address ?? address.href,
+      states,
+      ...(found.errors.size === 0 ? {} : { errors: [...found.errors] }),
+      ...(found.notes.size === 0 ? {} : { notes: [...found.notes] }),
     },
     images,
   }

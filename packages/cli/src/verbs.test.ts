@@ -1,11 +1,12 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 
 import { buildRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { main, run, type Cli } from './cli'
+import { pageRenderDirectory } from './tool-verbs'
 import { synopsis, VERB_GROUPS, verbNamed, VERBS, type ToolAnswer } from './verbs'
 
 /**
@@ -49,12 +50,15 @@ async function polymorph(argv: string[], extra: Partial<Cli> = {}) {
 }
 
 /** A caller that records what it was asked and answers with nothing. */
-function recording(): { calls: { name: string; args: unknown }[]; tools: Cli['tools'] } {
-  const calls: { name: string; args: unknown }[] = []
+function recording(): {
+  calls: { name: string; args: unknown; granted?: { anyHost?: boolean } }[]
+  tools: Cli['tools']
+} {
+  const calls: { name: string; args: unknown; granted?: { anyHost?: boolean } }[] = []
   return {
     calls,
-    tools: async (name, args): Promise<ToolAnswer> => {
-      calls.push({ name, args })
+    tools: async (name, args, granted): Promise<ToolAnswer> => {
+      calls.push({ name, args, ...(granted === undefined ? {} : { granted }) })
       return { value: name === 'get_system_card' ? '# card' : [], images: [], isError: false }
     },
   }
@@ -155,7 +159,16 @@ describe('a command line a verb cannot read', () => {
       [['validate', 'a.tsx', '--filename', 'b.tsx'], '`--filename` names the text read from stdin'],
       [['fix', 'a.tsx', 'b.tsx'], 'name one file'],
       [['emit', 'spec.json'], 'name the spec and the file to write'],
-      [['render', 'spec.json'], '`--system <name>`'],
+      [['render'], 'name one screen spec, or a page with `--url <address>`'],
+      [
+        ['render', 'spec.json', '--url', 'http://localhost:5173/'],
+        'draw a spec or `--url`, not both',
+      ],
+      [
+        ['render', '--url', 'http://localhost:5173/', '--system', 'plain'],
+        '`--system` describes a spec',
+      ],
+      [['render', 'spec.json', '--any-host'], '`--any-host` allows the address `--url` names'],
       [['theme', 'propose'], 'say what the theme should be'],
       [['theme', 'propose', 'calm', '--overwrite'], 'say where `--save` writes'],
     ]
@@ -228,6 +241,60 @@ describe('a command line a verb cannot read', () => {
     })
     expect(shipped.calls[0]?.args).toMatchObject({ system: 'plain', palette: 'azure' })
     expect(shipped.calls[0]?.args).not.toHaveProperty('moreContrast')
+  })
+
+  it('sends `render` no system when none is named, so the tool reads the project’s', async () => {
+    writeFileSync(resolve(PROJECT, 'screen.json'), JSON.stringify({ spec: 'polymorph-screen/1' }))
+    const { calls, tools } = recording()
+    await polymorph(['render', 'screen.json'], { tools })
+    expect(calls).toHaveLength(1)
+    expect(calls[0]?.args).not.toHaveProperty('system')
+  })
+
+  it('sends `render --url` the address, and the leave `--any-host` gives for that call only', async () => {
+    const { calls, tools } = recording()
+    await polymorph(['render', '--url', 'http://localhost:5173/settings', '--mode', 'dark'], {
+      tools,
+    })
+    await polymorph(['render', '--url', 'https://staging.example.com/', '--any-host'], { tools })
+    expect(calls).toEqual([
+      {
+        name: 'render_screen',
+        args: { url: 'http://localhost:5173/settings', mode: 'dark' },
+        granted: {},
+      },
+      {
+        name: 'render_screen',
+        args: { url: 'https://staging.example.com/' },
+        granted: { anyHost: true },
+      },
+    ])
+  })
+
+  it('names `--any-host` when the tool refuses a page on another host', async () => {
+    const tools: Cli['tools'] = async () => ({
+      value: {
+        ok: false,
+        fatal: 'https://example.com is not on this machine, so it was not drawn.',
+      },
+      images: [],
+      isError: false,
+    })
+    const { code, out } = await polymorph(['render', '--url', 'https://example.com/'], { tools })
+    expect(code).toBe(1)
+    expect(out).toContain(
+      'not drawn: https://example.com is not on this machine, so it was not drawn. Pass ' +
+        '`--any-host` to draw a page on another host.',
+    )
+  })
+
+  it('writes a page’s pictures under polymorph-render/, named for the address', () => {
+    expect(pageRenderDirectory('http://localhost:5173/settings/billing')).toBe(
+      join('polymorph-render', 'localhost-5173-settings-billing'),
+    )
+    expect(pageRenderDirectory('http://127.0.0.1:4321/')).toBe(
+      join('polymorph-render', '127.0.0.1-4321'),
+    )
   })
 
   it('prints a usage rule’s warning from `validate`, marked as one, apart from the violations', async () => {
