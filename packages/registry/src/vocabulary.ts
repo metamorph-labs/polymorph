@@ -1202,6 +1202,10 @@ export function attributeContract(
       for (const match of body.matchAll(CSS_COMPOSES)) {
         const composed = (match[1] as string).trim().split(/\s+/)
         const target = relative(root, resolve(dirname(path), match[2] as string))
+        // The forced-colours convention answers one kind of state for every member that
+        // composes it, so each of its classes selects on every attribute any of them marks
+        // that state with. A member's own rules already name the ones it sets.
+        if (target.endsWith('conventions/forced.module.css')) continue
         queue.push({ file: target, classes: new Set(composed) })
       }
     }
