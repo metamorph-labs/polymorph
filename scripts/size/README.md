@@ -13,7 +13,8 @@ compiles it. The Angular fixture is linked as the Angular CLI links an applicati
 linker (`packages/angular-ui/scripts/linker.mjs`, the CLI's own transformer) turns the partial
 declarations the Angular packages ship, one flat module per entry point (`dist/fesm2022/`), into
 definitions. It fails when a fixture ships more than
-its ceiling in `budgets.json`.
+its ceiling in `budgets.json`. A ceiling is the measured size plus the headroom `headroom.mjs`
+states, and `pnpm size --rebase` writes the ceilings from a measurement by that rule.
 
 An elements fixture (`elements-*.html`) is a page with no build, so it is not built: `pnpm size`
 reads the files `@polymorph/elements-ui`'s build writes to `dist/cdn/` and measures what a browser

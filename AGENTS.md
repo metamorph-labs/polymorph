@@ -221,10 +221,13 @@ a tagged release to npmjs.com. Browser tests need
   `prepaint.js`), which `polymorph init --framework elements` copies and `pnpm gate:no-build`
   loads; it compiles the Solid members with their recipes through the reach-through transform,
   for a bundler as for the page.
-- **Size budgets are ceilings, not targets.** `pnpm size` measures the published builds in
-  fixture apps (`scripts/size/`), and a page with no build from `dist/cdn/`, file by file. Over budget means something heavy reached a consumer's bundle:
-  find it with `pnpm size --why` before raising a ceiling, and raise one only with its reason in
-  the same commit.
+- **Size budgets are ceilings, with headroom.** `pnpm size` measures the published builds in
+  fixture apps (`scripts/size/`), and a page with no build from `dist/cdn/`, file by file. A
+  ceiling sits 3% above what its fixture measured, and at least half a kilobyte, rounded up to a
+  whole kilobyte (`scripts/size/headroom.mjs`), so an ordinary change passes and a heavy
+  dependency does not. Over budget means something heavy may have reached a consumer's bundle:
+  find it with `pnpm size --why`. When the growth is what the change is for, `pnpm size --rebase`
+  writes the ceilings from the measurement, and the commit states the reason.
 - **Wiring lists.** A new member must appear in four hand-written lists, in the three platform
   files (`design/platforms/{web,ios,android}.json`), in every framework map
   (`design/frameworks/{vue,svelte,solid,angular,elements}.json`) and, while it has no SwiftUI or Compose

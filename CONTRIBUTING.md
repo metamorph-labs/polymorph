@@ -37,8 +37,9 @@ vocabulary. Setup and commands are in [README.md](README.md). The model is in
    touches before you merge. A change to a member, a recipe or a foundation runs
    `pnpm gate:engines` as well as `pnpm gate`
    ([docs/verification.md](docs/verification.md#the-engines-gate)). A
-   size ceiling in `scripts/size/budgets.json` is raised only with its reason in the same
-   commit. `pnpm size --why` shows which package the bytes came from
+   size ceiling in `scripts/size/budgets.json` carries headroom and changes only with its reason
+   in the same commit, written by `pnpm size --rebase`. `pnpm size --why` shows which package the
+   bytes came from
    ([docs/verification.md](docs/verification.md#size-budgets)).
 5. **Record public changes.** If you change a package's public surface (its `exports`, a
    member's props, a token name), add a changeset with `pnpm changeset`. Choose major, minor or

@@ -26,13 +26,24 @@
  *
  * `scripts/size/budgets.json` holds a ceiling per fixture, and a fixture over
  * its ceiling fails the run. The ceilings catch a heavy dependency reaching
- * production code. Raise one only with the reason in the same commit.
+ * production code. Each carries headroom above what its fixture measures
+ * (`scripts/size/headroom.mjs`), so an ordinary change does not fail it. With
+ * `--rebase` the run writes every measured fixture's ceilings from its size by
+ * that rule and fails only on the agent bridge. Change a ceiling only with the
+ * reason in the same commit.
  *
  * A fixture also fails when it ships the agent bridge (`@polymorph/engine/agent`)
  * without importing it, and when it imports it and the bridge's marker is not
  * found, because then the first check would read nothing.
  */
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { basename, dirname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -46,10 +57,12 @@ import solid from 'vite-plugin-solid'
 
 import { polymorphTheme } from '../packages/engine/dist/vite.js'
 import { angularLinker, resolveFromVocabulary } from '../packages/angular-ui/scripts/linker.mjs'
+import { rebased } from './size/headroom.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const FIXTURES = resolve(ROOT, 'scripts/size')
 const why = process.argv.includes('--why')
+const rebase = process.argv.includes('--rebase')
 const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'))
 const budgets = JSON.parse(readFileSync(resolve(FIXTURES, 'budgets.json'), 'utf8'))
 
@@ -435,6 +448,7 @@ function attribute(js) {
 
 const fixtures = Object.keys(budgets).filter((name) => only.length === 0 || only.includes(name))
 let over = 0
+const measuredSizes = {}
 
 for (const fixture of fixtures) {
   const measured = isElements(fixture) ? measureElements(fixture) : null
@@ -448,7 +462,9 @@ for (const fixture of fixtures) {
   // The JavaScript the page runs: the bundle, or each file a page with no build fetches.
   const js = built?.js ?? measured.files.js.map((file) => measured.all.get(file)).join('\n')
   const marked = js.includes(BRIDGE_MARKER)
-  const fails = size.js > budget.js * 1024 || size.css > budget.css * 1024 || marked !== bridged
+  measuredSizes[fixture] = size
+  const heavy = size.js > budget.js * 1024 || size.css > budget.css * 1024
+  const fails = (heavy && !rebase) || marked !== bridged
   if (fails) over += 1
   console.log(
     `${fails ? '✗' : '✓'} ${basename(fixture).padEnd(14)} js ${kb(size.js).padStart(9)} / ${budget.js} kB` +
@@ -498,6 +514,19 @@ for (const fixture of fixtures) {
       )
     }
   }
+}
+
+if (rebase) {
+  const next = rebased(budgets, measuredSizes)
+  for (const fixture of fixtures) {
+    const [was, now] = [budgets[fixture], next[fixture]]
+    if (was.js !== now.js || was.css !== now.css) {
+      console.log(
+        `size: ${basename(fixture)} ceilings js ${was.js} → ${now.js} kB, css ${was.css} → ${now.css} kB`,
+      )
+    }
+  }
+  writeFileSync(resolve(FIXTURES, 'budgets.json'), `${JSON.stringify(next, null, 2)}\n`)
 }
 
 if (over > 0) {
