@@ -63,7 +63,7 @@ cpSync(resolve(PACKAGE, 'src/vite-env.d.ts'), resolve(NEXT, 'vite-env.d.ts'))
  * Declarations for the package the engine bundles.
  *
  * The engine's JavaScript bundles `@polymorph/theme` (`vite.config.ts`), but its
- * declarations still say `export * from '@polymorph/theme'`. The theme package
+ * declarations still re-export from `'@polymorph/theme'`. The theme package
  * is not published, so a consumer's TypeScript would find nothing there and
  * every re-exported name would be `any`. Its declarations are emitted into
  * `types/_internal/theme/`, and every specifier that names it is rewritten to a
