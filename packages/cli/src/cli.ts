@@ -40,9 +40,12 @@ import { planInstall, EscapingDirError, UnknownItemError } from './plan'
 import { PatchError } from './patch'
 import {
   loadPrerenderer,
+  planPages,
+  PrerenderCollisionError,
   PrerendererMissingError,
   prerenderPages,
   type Prerender,
+  type PrerenderTarget,
 } from './prerender'
 import {
   FrameworkMismatchError,
@@ -186,8 +189,10 @@ those. It exits 1 on any violation and writes nothing.
 holds into the page, so it reads at its final layout before polymorph.js
 runs; each element renders in place once it does. One page is printed, with
 the report on stderr; \`--write\` writes each page over itself and \`--out\`
-into a directory. It reports each element it leaves as written, and exits 1 on
-a tag no element defines or an attribute its prop cannot read.
+into a directory, and \`--dry-run\` reports each page and writes none. It
+refuses two pages \`--out\` would write to one file. It reports each element
+it leaves as written, and exits 1 on a tag no element defines or an attribute
+its prop cannot read.
 
 \`polymorph init\` writes a new app into an empty directory: the packages as
 npm aliases, the Vite theme plugin with a catalogue system, the red rules, an
@@ -232,7 +237,7 @@ export async function main(cli: Cli, argv: string[], verify?: Verify): Promise<O
     return { code: 0 }
   }
   if (verb !== undefined && verb.needs !== null) return runToolVerb(cli, verb, argv)
-  if (command === 'prerender') return prerenderCommand(cli, items, flags)
+  if (command === 'prerender') return prerenderCommand(cli, items, flags, argv)
   if (command !== 'check') return run(cli, argv)
 
   try {
@@ -582,14 +587,60 @@ async function checkCommand(
 /* prerender                                                                  */
 /* -------------------------------------------------------------------------- */
 
+/** The flags `prerender` takes, and whether each takes a value. */
+const PRERENDER_FLAGS = new Map([
+  ['--out', true],
+  ['--write', false],
+  ['--dry-run', false],
+])
+
+/**
+ * The first flag of a `prerender` command line the verb does not take, as
+ * written, or the reason its `--out` cannot be read; `null` when there is
+ * none. A flag the verb does not take is refused, so `--force` or a mistyped
+ * flag changes nothing unseen.
+ */
+function prerenderFlagFault(argv: string[]): string | null {
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index] as string
+    if (!argument.startsWith('-')) continue
+    const value = PRERENDER_FLAGS.get(argument)
+    if (value === undefined) {
+      return argument.startsWith('--out=')
+        ? '--out takes its directory as the next word: --out <dir>'
+        : `it takes no flag "${argument}"`
+    }
+    if (value) {
+      index += 1
+      const next = argv[index]
+      if (next === undefined || next === '' || next.startsWith('-')) {
+        return `${argument} needs a directory: ${argument} <dir>`
+      }
+    }
+  }
+  return null
+}
+
 /**
  * `polymorph prerender`: each page named, with its elements' renderings
  * written into it (`prerender.ts`). One page with neither `--out` nor
- * `--write` is printed, with the report on `err`. It exits 1 on a fault: an
- * element the page wrote that no element reads.
+ * `--write` is printed, with the report on `err`; `--dry-run` reports each
+ * page and writes and prints none. It exits 1 on a fault: an element the page
+ * wrote that no element reads.
  */
-async function prerenderCommand(cli: Cli, items: string[], flags: Flags): Promise<Outcome> {
-  const usage = 'usage: polymorph prerender <page.html...> [--out <dir> | --write]'
+async function prerenderCommand(
+  cli: Cli,
+  items: string[],
+  flags: Flags,
+  argv: string[],
+): Promise<Outcome> {
+  const usage = 'usage: polymorph prerender <page.html...> [--out <dir> | --write] [--dry-run]'
+  const fault = prerenderFlagFault(argv)
+  if (fault !== null) {
+    cli.out(`polymorph prerender: ${fault}
+${usage}`)
+    return { code: 2 }
+  }
   if (items.length === 0) {
     cli.out(`polymorph prerender: name at least one page
 ${usage}`)
@@ -610,6 +661,18 @@ ${usage}`)
     cli.out(`polymorph prerender: no such page: ${missing.join(', ')}`)
     return { code: 2 }
   }
+  const target: PrerenderTarget = flags.write
+    ? { kind: 'write' }
+    : flags.out !== undefined
+      ? { kind: 'out', dir: flags.out }
+      : { kind: 'stdout' }
+  try {
+    planPages(cli.root, items, target)
+  } catch (error) {
+    if (!(error instanceof PrerenderCollisionError)) throw error
+    cli.out(error.message)
+    return { code: 2 }
+  }
   let prerender: Prerender
   try {
     prerender = await loadPrerenderer(cli.registry, cli.source)
@@ -618,18 +681,16 @@ ${usage}`)
     cli.out(error.message)
     return { code: 1 }
   }
-  const stdout = !flags.write && flags.out === undefined
+  // A printed page is the only text on stdout; a dry run prints no page, and reports there.
+  const printed = target.kind === 'stdout' && !flags.dryRun
   const faults = await prerenderPages({
     root: cli.root,
     pages: items,
-    target: flags.write
-      ? { kind: 'write' }
-      : flags.out !== undefined
-        ? { kind: 'out', dir: flags.out }
-        : { kind: 'stdout' },
+    target,
     prerender,
     out: cli.out,
-    report: stdout ? (cli.err ?? cli.out) : cli.out,
+    report: printed ? (cli.err ?? cli.out) : cli.out,
+    dryRun: flags.dryRun,
   })
   return { code: faults > 0 ? 1 : 0 }
 }

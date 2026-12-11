@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 
-import { parseFragment, serialize } from 'parse5'
+import { parseFragment, serialize, type DefaultTreeAdapterTypes as Tree } from 'parse5'
 import { createServer } from 'vite'
 import solid from 'vite-plugin-solid'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { LAW_SERVER } from '@polymorph/conformance/server-render'
 
 import { reachThroughPlugin } from './reach-through'
-import type { PrerenderEntry, PrerenderOptions } from './src/prerender'
+import type { PrerenderEntry, PrerenderOptions } from './src/prerender/types'
 
 /**
  * The prerenderer (`src/prerender/`, which `polymorph prerender` runs) over
@@ -59,6 +59,18 @@ async function run(html: string): Promise<{ out: string; report: PrerenderEntry[
 /** The markup a prerendered element holds, without the attributes that keep what the page wrote. */
 const rendering = (out: string): string => out.replace(/ data-poly-authored="[^"]*"/g, '')
 
+/** Every element of markup as a browser parses it, in document order. */
+function* fragmentElements(html: string): Generator<Tree.Element> {
+  function* walk(nodes: readonly Tree.ChildNode[]): Generator<Tree.Element> {
+    for (const node of nodes) {
+      if (!('tagName' in node)) continue
+      yield node
+      yield* walk(node.childNodes)
+    }
+  }
+  yield* walk(parseFragment(html).childNodes)
+}
+
 /** The children the page wrote, as a prerendered element's attribute holds them. */
 function authored(out: string, tag: string): string {
   const fragment = parseFragment(out)
@@ -78,6 +90,8 @@ describe('the prerenderer', () => {
     const { out, report } = await run(page)
     expect(report).toEqual([{ kind: 'prerendered', tag: 'poly-card', line: 1 }])
     expect(out).toMatch(/^<poly-card data-poly-prerendered data-poly-authored="/)
+    // A comment marks the children as the member's rendering, for a morph that brings them again.
+    expect(out).toMatch(/^<poly-card [^>]*><!--poly-rendering--><div /)
     const drawn = rendering(out)
     expect(drawn).toContain('data-member="card"')
     expect(drawn).toContain('data-member="stack"')
@@ -105,6 +119,26 @@ describe('the prerenderer', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
+  it('gives fragments prerendered apart ids of their own, and the ids a caller starts', async () => {
+    const field = (label: string) =>
+      `<poly-form-field label="${label}"><poly-input></poly-input></poly-form-field>`
+    const ids = (out: string) =>
+      [...fragmentElements(out)].flatMap(({ attrs }) =>
+        attrs.filter(({ name }) => name === 'id').map(({ value }) => value),
+      )
+    const name = ids((await run(field('Name'))).out)
+    const email = ids((await run(field('Email'))).out)
+    expect(name.length).toBeGreaterThan(0)
+    expect(email.filter((id) => name.includes(id))).toEqual([])
+    // The same fragment placed twice in a page takes a prefix the server gives each.
+    const first = await prerender(field('Name'), { idPrefix: 'order-7-' })
+    const second = await prerender(field('Name'), { idPrefix: 'order-8-' })
+    expect(ids(first).every((id) => id.startsWith('order-7-'))).toBe(true)
+    expect(ids(second).filter((id) => ids(first).includes(id))).toEqual([])
+    expect(await prerender(first, { idPrefix: 'order-7-' })).toBe(first)
+    await expect(prerender(field('Name'), { idPrefix: 'two words' })).rejects.toThrow(/idPrefix/)
+  })
+
   it('renders a structural part’s root in its place, with the attributes it copies to it', async () => {
     const { out } = await run(`<poly-list label="Recent">
   <poly-list-item title="Invoices" data-testid="first"></poly-list-item>
@@ -117,6 +151,43 @@ describe('the prerenderer', () => {
     expect(drawn).toContain('Invoices')
     expect(drawn).toContain('Receipts')
     expect(drawn).not.toContain('poly-part')
+  })
+
+  it('writes text a page escaped as text, wherever its member draws it', async () => {
+    // A string the page's server escaped, in a prop its member writes into an attribute, holding
+    // the comment the prerenderer once marked a part's root with and the markup after it.
+    const text = '<!--poly-part:0--><x> <img src="x" onerror="alert(1)"> & <!--poly-part:1-->'
+    const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+    const { out } = await run(`<poly-stack gap="3">
+  <poly-input aria-label="Search" placeholder="${escaped}"></poly-input>
+  <poly-list label="Recent">
+    <poly-list-item title="Invoices" data-testid="first"></poly-list-item>
+    <poly-list-item title="Receipts" data-note='a"b <c> &amp; d'></poly-list-item>
+  </poly-list>
+</poly-stack>`)
+    const elements = [...fragmentElements(out)]
+    expect(
+      elements.filter((element) => element.tagName === 'img' || element.tagName === 'x'),
+    ).toEqual([])
+    const input = elements.find((element) => element.tagName === 'input')
+    expect(input?.attrs.find((attribute) => attribute.name === 'placeholder')?.value).toBe(text)
+    // The attributes a part copies to its root keep their quotes, brackets and ampersands.
+    const items = elements.filter((element) => element.tagName === 'li')
+    expect(
+      items.map((item) => item.attrs.find(({ name }) => name === 'data-testid')?.value),
+    ).toEqual(['first', undefined])
+    expect(items[1]?.attrs.find(({ name }) => name === 'data-note')?.value).toBe('a"b <c> & d')
+  })
+
+  it('writes no bracket inside the attributes of a start tag it writes', async () => {
+    const { out } = await run(
+      `<poly-card data-note="1 < 2 > 0"><poly-badge title='"x" <y>'>One</poly-badge></poly-card>`,
+    )
+    const start = out.slice(0, out.indexOf('>') + 1)
+    expect(start).toMatch(/^<poly-card [^<]*data-poly-authored="[^"<]*"[^<]*>$/)
+    expect(start).toContain('data-note="1 &lt; 2 &gt; 0"')
+    const card = [...fragmentElements(out)][0]
+    expect(card?.attrs.find(({ name }) => name === 'data-note')?.value).toBe('1 < 2 > 0')
   })
 
   it('renders the tab a set of tabs opens on, inside the tabs', async () => {

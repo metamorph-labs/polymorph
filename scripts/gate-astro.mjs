@@ -22,12 +22,20 @@
  *    script runs, stays under `SHIFT_BOUND`.
  *
  * Astro and its React integration are not dependencies of this repository.
- * They are pinned in the fixture's own `package.json` and installed from the
- * npm registry into `scripts/astro-app/dist/deps/` with npm, once for each
- * set of pins; a registry that cannot be reached fails the check, and says
- * so. React is this repository's, linked in place of the copy npm installs
- * as the integration's peer, so the integration, the members and the
- * libraries the members are built on import one React. Everything else is
+ * They are pinned in the fixture's own `package.json`. What the site installs
+ * from the npm registry (those two and the theme's font packages) is listed
+ * with every version it resolves to in `scripts/astro-app/npm/`, a manifest
+ * and its `package-lock.json`, and installed from them into
+ * `scripts/astro-app/dist/deps/` with `npm ci --ignore-scripts`, once for each
+ * lockfile: no version floats and no package's install script runs, since
+ * `pnpm publish:packages` runs this check on a machine signed in to npm. The
+ * lockfile names only packages from the registry, each by version and
+ * integrity, so it holds until a pin changes; a site that wants other
+ * packages than the manifest lists fails the check and names the command
+ * that writes the lockfile again. A registry that cannot be reached fails
+ * the check, and says so. React is this repository's, linked in place of the
+ * copy npm installs as the integration's peer, so the integration, the
+ * members and the libraries the members are built on import one React. Everything else is
  * assembled as `packages/cli/consumer-app.ts` assembles an app: each of our
  * packages as npm would publish it, from its `dist`, and every other
  * dependency linked. The theme is the one `polymorph add theme:plain`
@@ -69,6 +77,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const FIXTURE = join(ROOT, 'scripts/astro-app')
 const APP = join(FIXTURE, 'dist/app')
 const DEPS = join(FIXTURE, 'dist/deps')
+/** The site's dependencies from the npm registry, with the lockfile `npm ci` installs them from. */
+const LOCKED = join(FIXTURE, 'npm')
 const CLI = join(ROOT, 'packages/cli/bin/polymorph.js')
 const ENV = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', POLYMORPH_REPOSITORY: ROOT }
 
@@ -147,7 +157,7 @@ function assemble() {
   const staged = mkdtempSync(join(tmpdir(), 'polymorph-astro-'))
   try {
     for (const entry of readdirSync(FIXTURE)) {
-      if (entry === 'dist' || entry === 'README.md' || entry === 'node_modules') continue
+      if (['dist', 'npm', 'README.md', 'node_modules'].includes(entry)) continue
       cpSync(join(FIXTURE, entry), join(staged, entry), { recursive: true })
     }
     const added = run(process.execPath, [CLI, 'add', 'theme:plain'], staged)
@@ -162,38 +172,56 @@ function assemble() {
 
 /**
  * The site's dependencies that are neither ours nor shared, installed from the
- * npm registry at the fixture's pins into `dist/deps`. The install is kept
- * while the pins are the same. The shared packages npm installed as peers are
- * then links to this repository's copies.
+ * npm registry into `dist/deps` by `npm ci` from the manifest and lockfile in
+ * `scripts/astro-app/npm/`, with no install script run. The install is kept
+ * while the lockfile is the same. The shared packages npm installed as peers
+ * are then links to this repository's copies.
  */
 function installDependencies() {
   const manifest = JSON.parse(readFileSync(join(APP, 'package.json'), 'utf8'))
-  const dependencies = Object.fromEntries(
-    Object.entries({ ...manifest.dependencies, ...manifest.devDependencies }).filter(
-      ([name]) => !name.startsWith('@polymorph/') && !SHARED.includes(name),
+  const wanted = Object.fromEntries(
+    Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })
+      .filter(([name]) => !name.startsWith('@polymorph/') && !SHARED.includes(name))
+      .sort(([one], [other]) => one.localeCompare(other)),
+  )
+  const lockedManifest = JSON.parse(readFileSync(join(LOCKED, 'package.json'), 'utf8'))
+  const locked = Object.fromEntries(
+    Object.entries(lockedManifest.dependencies ?? {}).sort(([one], [other]) =>
+      one.localeCompare(other),
     ),
   )
-  const wanted = `${JSON.stringify({ name: 'polymorph-astro-deps', private: true, dependencies }, null, 2)}\n`
-  const record = join(DEPS, 'package.json')
+  if (JSON.stringify(wanted) !== JSON.stringify(locked)) {
+    fail(
+      'the site installs other packages from the npm registry than scripts/astro-app/npm/package.json ' +
+        `lists.\n  the site:     ${JSON.stringify(wanted)}\n  the manifest: ${JSON.stringify(locked)}\n` +
+        'Write the site’s list into that manifest, then write its lockfile again with:\n' +
+        '  cd scripts/astro-app/npm && npm install --package-lock-only --ignore-scripts',
+    )
+  }
+  const lockfile = readFileSync(join(LOCKED, 'package-lock.json'), 'utf8')
   const installed = join(DEPS, 'node_modules/.polymorph-installed')
-  if (!existsSync(installed) || readFileSync(installed, 'utf8') !== wanted) {
-    say(`installing ${Object.keys(dependencies).join(', ')} from the npm registry`)
+  if (!existsSync(installed) || readFileSync(installed, 'utf8') !== lockfile) {
+    say(
+      `installing ${Object.keys(wanted).join(', ')} from the npm registry, as the lockfile pins them`,
+    )
     rmSync(DEPS, { recursive: true, force: true })
     mkdirSync(DEPS, { recursive: true })
-    writeFileSync(record, wanted)
+    cpSync(join(LOCKED, 'package.json'), join(DEPS, 'package.json'))
+    cpSync(join(LOCKED, 'package-lock.json'), join(DEPS, 'package-lock.json'))
     const npm = run(
       'npm',
-      ['install', '--no-audit', '--no-fund', '--no-package-lock', '--loglevel=error'],
+      ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--loglevel=error'],
       DEPS,
     )
     if (npm.code !== 0) {
       fail(
         'npm could not install the site’s dependencies from the registry. The check needs ' +
-          `registry.npmjs.org (or the registry npm is configured with) to install ${Object.keys(dependencies).join(', ')}.\n` +
+          `registry.npmjs.org (or the registry npm is configured with) to install ${Object.keys(wanted).join(', ')}, ` +
+          'and a lockfile in scripts/astro-app/npm that matches its manifest.\n' +
           lastLines(npm.output),
       )
     }
-    writeFileSync(installed, wanted)
+    writeFileSync(installed, lockfile)
   }
   for (const name of SHARED) {
     const own = realpathSync(join(ROOT, 'packages/react-ui/node_modules', name))

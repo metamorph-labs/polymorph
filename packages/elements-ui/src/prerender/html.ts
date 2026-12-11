@@ -68,11 +68,19 @@ export function* descendants(node: Parent): Generator<Element> {
   }
 }
 
-/** Text as an attribute's value holds it, in double quotes. */
+/**
+ * Text as an attribute's value holds it, in double quotes. Brackets and
+ * single quotes are written as references too, though a browser reads them
+ * as text inside the quotes, so a reader that scans the markup for a tag
+ * finds none inside a value.
+ */
 export const escapeAttribute = (value: string): string =>
   value
     .replace(/&/g, '&amp;')
     .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
     .replace(/\u00a0/g, '&nbsp;')
 
 /** An element's start tag with its attributes; an attribute with no value is written bare. */

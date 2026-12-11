@@ -1593,7 +1593,8 @@ const html = await prerender(page, { report: (entry) => log(entry) })
 It renders each element's Solid member on the server, reading the element's attributes, JSON and
 slotted children as the element reads them, with the members inside it rendered in its slots. The
 element keeps its attributes and gains `data-poly-prerendered`; its children become the member's
-rendering, and the children the page wrote move into its `data-poly-authored` attribute. An
+rendering, after a `<!--poly-rendering-->` comment that marks them as one, and the children the
+page wrote move into its `data-poly-authored` attribute. An
 attribute the member takes off the element (`id`, `title`, an `aria-*` prop) is kept as
 `data-poly-held-<name>`. The rest of the page is written back as it was, and prerendering a
 prerendered page writes the same page.
@@ -1618,11 +1619,35 @@ finds them the same ([verification.md](verification.md#the-static-page-check)).
   its tag or its `id` runs after that, or listens on the document. An element inside another keeps
   its tag, marked `data-poly-prerendered`, when its own `hidden`, `class`, `style`, `dir` or `lang`
   decides how it draws.
+- **Ids.** The ids the members generate (a field's, and the label's `for` that names it) start with
+  `poly-` and a hash of what the page wrote, so two different fragments prerendered apart and placed
+  in one page do not share an id, and a page prerendered again keeps its ids. A server that places
+  the same fragment more than once in a page passes each an `idPrefix` of its own
+  (`prerender(fragment, { idPrefix: 'order-7-' })`): a letter, then letters, digits, `-` and `_`.
+  Once an element renders, its member's ids are the browser's.
+- **What a reader does before the script runs.** When the element renders, its member's rendering
+  takes what the reader did to the server's: the text in a text field or a text area, a checkbox
+  or a radio checked or cleared, the options chosen in a `<select>`, the element that has the focus,
+  and the selection in a text field. Each control is matched by its `name` (a checkbox's or a
+  radio's with its `value`) when one control alone in the member's rendering has it, and otherwise
+  by its place among the rendering's controls, and only to a control of the same kind. A field takes
+  its text through an `input` event, and a `change` event when the reader has left it; a checkbox or
+  a radio is clicked; a select takes `input` and `change`. The member reads them as a person's
+  input, so it reports the change (`poly-change`), and a value the page set on the element follows
+  it. A file chosen in a file input, a hidden input, an IME composition in progress and the scroll
+  position are not carried. A Checkbox, a Select or a Switch draws no native control, so a reader
+  changes nothing in one before the script runs.
 - **What a server cannot know.** A property set from script, a listener added by a script (as
-  against `listens`), a value a reader types before the script runs, and what a member measures in
-  the browser (the line under a selected tab, a chart's size) apply when the member renders.
-- **A snapshot.** `restore()` puts the server's markup back, so a Turbo or htmx snapshot of a
-  prerendered page is the prerendered page.
+  against `listens`), and what a member measures in the browser (the line under a selected tab, a
+  chart's size) apply when the member renders.
+- **A snapshot or a morph.** `restore()` puts the server's markup back, so a Turbo or htmx snapshot
+  of a prerendered page is the prerendered page. A morph (Turbo's, idiomorph's) that gives an
+  element that has rendered the server's rendering again leaves the `<!--poly-rendering-->`
+  comment first, and the element renders its member again from `data-poly-authored`, as the morph
+  left it. A swap that gives it other children, with no such comment first, is the page's content:
+  the member renders from it. A morph that does not leave the comment first is not told apart from
+  a change to the member's own nodes; a page whose morphs do that replaces the element whole
+  (`hx-swap="outerHTML"`) or keeps it out of the morph (`data-turbo-permanent`).
 
 ### Events and listeners
 

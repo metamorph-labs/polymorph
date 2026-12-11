@@ -10,7 +10,8 @@ import {
   type Node,
   type Page,
 } from './html'
-import { renderElement } from './render'
+import { renderElement, writtenOf } from './render'
+import type { PrerenderOptions } from './types'
 
 /**
  * `polymorph prerender` on a server: a page with no build, with each
@@ -21,40 +22,10 @@ import { renderElement } from './render'
  * package load.
  */
 
-/** What the prerenderer reports about a page, one entry at a time. */
-export type PrerenderEntry =
-  | {
-      /** The element holds its member's rendering. */
-      readonly kind: 'prerendered'
-      readonly tag: string
-      readonly line: number
-    }
-  | {
-      /** The element stays as the page wrote it and renders as it does on any page. */
-      readonly kind: 'left'
-      readonly tag: string
-      readonly line: number
-      readonly reason: string
-    }
-  | {
-      /** The page wrote something no element reads: the element stays as the page wrote it. */
-      readonly kind: 'fault'
-      readonly tag: string
-      readonly line: number
-      readonly message: string
-    }
-  | {
-      /** A member's own warning as it rendered, or what the page lacks to paint the rendering themed. */
-      readonly kind: 'warning'
-      readonly tag?: string
-      readonly line?: number
-      readonly message: string
-    }
+export type { PrerenderEntry, PrerenderOptions } from './types'
 
-export interface PrerenderOptions {
-  /** Called with each entry of the report, in the page's order. */
-  readonly report?: (entry: PrerenderEntry) => void
-}
+/** What an id prefix may hold, so an id stays one word in `for` and in an `aria-labelledby` list. */
+const ID_PREFIX = /^[A-Za-z][\w-]*$/
 
 /** The outermost `poly-*` elements of a page, in document order; a template's content is left out. */
 function outermost(node: Page['root'] | Element, out: Element[] = []): Element[] {
@@ -127,6 +98,48 @@ function themeWarnings(root: Page['root']): string[] {
 }
 
 /**
+ * What a page wrote, as the same text whether or not it was prerendered: the
+ * page outside its outermost elements, which prerendering leaves as it was,
+ * and each element's tag, attributes by name and children as the page wrote
+ * them (`writtenOf`).
+ */
+function written(html: string, elements: readonly Element[]): string {
+  const parts: string[] = []
+  let from = 0
+  for (const element of elements) {
+    const span = sourceSpan(element)
+    const { written: page, authored } = writtenOf(element)
+    const attributes = page.attributes
+      .map(({ name, value }) => `${name}=${value}`)
+      .sort()
+      .join('\u0001')
+    if (span !== null) {
+      parts.push(html.slice(from, span.start))
+      from = span.end
+    }
+    parts.push(`${page.tag}\u0001${attributes}\u0001${authored}`)
+  }
+  parts.push(html.slice(from))
+  return parts.join('\u0000')
+}
+
+/** A hash of a text as a short word: 53 bits (cyrb53), in base 36. Not for secrets. */
+function hash(text: string): string {
+  let first = 0xdeadbeef
+  let second = 0x41c6ce57
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index)
+    first = Math.imul(first ^ code, 2654435761)
+    second = Math.imul(second ^ code, 1597334677)
+  }
+  first = Math.imul(first ^ (first >>> 16), 2246822507)
+  first ^= Math.imul(second ^ (second >>> 13), 3266489909)
+  second = Math.imul(second ^ (second >>> 16), 2246822507)
+  second ^= Math.imul(first ^ (first >>> 13), 3266489909)
+  return (4294967296 * (2097151 & second) + (first >>> 0)).toString(36)
+}
+
+/**
  * Writes each `poly-*` element's rendering into a page with no build. The
  * page is a whole document or a fragment; everything but the elements it
  * renders is returned as it was. An element that renders nothing before the
@@ -136,8 +149,14 @@ function themeWarnings(root: Page['root']): string[] {
  */
 export async function prerender(html: string, options: PrerenderOptions = {}): Promise<string> {
   const report = options.report ?? (() => {})
+  if (options.idPrefix !== undefined && !ID_PREFIX.test(options.idPrefix)) {
+    throw new TypeError(
+      `prerender: the idPrefix "${options.idPrefix}" is not one: it starts with a letter and holds only letters, digits, - and _`,
+    )
+  }
   const page = parsePage(html)
   const elements = outermost(page.root)
+  const prefix = options.idPrefix ?? `poly-${hash(written(html, elements))}-`
   let out = ''
   let from = 0
   let rendered = 0
@@ -145,7 +164,7 @@ export async function prerender(html: string, options: PrerenderOptions = {}): P
     const tag = element.tagName
     const line = lineOf(element)
     const span = sourceSpan(element)
-    const outcome = renderElement(element, index)
+    const outcome = renderElement(element, `${prefix}${index}-`)
     for (const warning of outcome.kind === 'fault' ? [] : outcome.warnings) {
       report({ kind: 'warning', tag, line, message: warning })
     }

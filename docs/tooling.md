@@ -1009,6 +1009,7 @@ path in the project, and the file written is the emitter's, byte for byte. A spe
 npx -y @metamorph-labs/polymorph@latest prerender public/index.html            # the page on stdout, the report on stderr
 npx -y @metamorph-labs/polymorph@latest prerender public/*.html --write        # each page over itself
 npx -y @metamorph-labs/polymorph@latest prerender pages/*.html --out dist      # each page at its path below dist/
+npx -y @metamorph-labs/polymorph@latest prerender pages/*.html --dry-run       # the report alone, no page written
 ```
 
 `prerender` writes into a page with no build the rendering of each `poly-*` element it holds, so
@@ -1018,13 +1019,16 @@ elements' prerenderer, a server build of the Solid members and the elements' def
 `pnpm --filter @polymorph/elements-ui build` writes to `dist/prerender/prerender.js`; the registry
 names the path (`vendor.frameworks.elements.noBuild.prerender`), the CLI loads it from the checkout
 or from the published tools, which ship it, and a checkout that has not built it is told the
-command. The published tools export the same function as `prerender(html, { report })` from
-`@metamorph-labs/polymorph/prerender`, for a server that writes each response.
+command. The published tools export the same function as `prerender(html, { report, idPrefix })`
+from `@metamorph-labs/polymorph/prerender`, for a server that writes each response.
 
 It prints one line for each element it leaves as written and each warning, then a count for the
-page. It exits 1 when a page writes a tag no element defines or an attribute its prop cannot read,
-and still writes the page, with those elements as written; 2 for a command line it cannot read or
-a page that is not there. `packages/cli/src/prerender.test.ts` holds the verb,
+page. `--dry-run` prints the same report and writes no page. With `--out`, a page outside the
+directory it runs in is written by its file name alone, and two pages written to one file, or a
+page written over another page of the run, are refused before anything is written. It exits 1 when
+a page writes a tag no element defines or an attribute its prop cannot read, and still writes the
+page, with those elements as written; 2 for a command line it cannot read, a flag the verb does not
+take, pages that collide, or a page that is not there. `packages/cli/src/prerender.test.ts` holds the verb,
 `packages/elements-ui/prerender.test.ts` what the prerenderer writes, and the static-page check
 what a browser does with it ([verification.md](verification.md#the-static-page-check)).
 

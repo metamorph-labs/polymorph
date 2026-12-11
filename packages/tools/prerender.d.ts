@@ -36,6 +36,14 @@ export type PrerenderEntry =
 export interface PrerenderOptions {
   /** Called with each entry of the report. */
   readonly report?: (entry: PrerenderEntry) => void
+  /**
+   * The start of every id the page's members generate: a letter, then
+   * letters, digits, `-` and `_`. Without it the ids start with `poly-` and a
+   * hash of what the page wrote, so two different fragments prerendered apart
+   * give different ids. A server that places the same fragment more than once
+   * in a page gives each a prefix of its own.
+   */
+  readonly idPrefix?: string
 }
 
 /**

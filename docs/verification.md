@@ -38,7 +38,7 @@ Terms used on this page:
 | `pnpm layout` | no page of the built workbench has a layout fault: every member's gallery, the Relay screens and the sample pages, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
 | `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship), several at once, each after the builds it reads (`scripts/build-packages.mjs`, `scripts/build-packages/steps.ts`) | yes |
 | `pnpm size` | what a consumer ships stays under its budget | yes |
-| `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, with the same boxes before and after its script ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
+| `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, with the same boxes before and after its script and what a reader typed before it kept ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
 | `pnpm gate:next` | a Next.js App Router application built from the published builds, on Turbopack, on webpack and on the development server: the members' stylesheets reach each page, the pages hydrate, the theme installs, and the red rules run ([The Next.js gate](#the-nextjs-gate)) | yes, on the builds `pnpm build:packages` made |
 | `pnpm gate:astro` | an Astro site with the React integration built from the published builds: the static members' stylesheets reach the page, the page reads with scripting off, the island hydrates with no error and no member moves ([The Astro gate](#the-astro-gate)) | yes, last, on the builds `pnpm build:packages` made; it installs Astro from the npm registry |
 | `pnpm gate:ios` | the SwiftUI members: contracts, example screens, native laws, `swift build`, the package added by URL, `swift test`, the red rules for app code, the simulator type check, the accessibility audit on an iPhone simulator, and the starter app built and tested there ([The iOS gate](#the-ios-gate)) | no: its own gate, which needs Xcode, and an iOS simulator runtime for the audit |
@@ -593,8 +593,8 @@ runs it on Firefox and WebKit.
 a test in a vitest project, because each runs production builds, which use every core. A vitest
 project runs beside the browser projects, whose tests wait on timers. As the last steps they run
 alone, one after the other, on the builds `pnpm build:packages` has just made. The Astro check
-installs Astro and `@astrojs/react` from the npm registry the first time its pins are new, so a
-gate with new pins needs the network.
+installs Astro and `@astrojs/react` from the npm registry the first time its lockfile is new, so a
+gate with a new lockfile needs the network.
 
 The gates run on the Node version in `.node-version` (24), which is also the `engines` floor in
 `package.json`.
@@ -985,10 +985,15 @@ writes after the test projects have run. On each engine it checks:
   warned, and on Chromium the `layout-shift` entries sum to 0. Then a Button presses, an Input
   takes typing, an Accordion opens an item and Tabs show the tab chosen, and on the static page the
   Dialog opens from its trigger;
+- the prerendered `nested.html` again, typed into while `polymorph.js` is held back: a reader
+  types into the Name and Email fields and selects in Name; once the elements have rendered, each
+  field holds what was typed, Name keeps the focus and the selection the engine kept, and its
+  `<poly-input>` reports the text as its `value`;
 - no page logs an error or fails a request.
 
-`pnpm gate:no-build prerendered` runs the prerendered stage alone. It reads the prerenderer from
-`packages/elements-ui/dist/prerender/`, which the elements' build writes beside `dist/cdn/`.
+`pnpm gate:no-build prerendered` runs the prerendered stage alone, and `pnpm gate:no-build typed`
+the typing stage. Both read the prerenderer from `packages/elements-ui/dist/prerender/`, which the
+elements' build writes beside `dist/cdn/`.
 
 ```sh
 pnpm gate:no-build                          # builds the two elements packages, then all three engines
@@ -1084,8 +1089,17 @@ pnpm gate:astro --no-build   # on the builds already in each package's dist/
 Next.js gate assembles its application: the theme installed by `polymorph add theme:plain` on a
 copy, our packages from their `dist`, and React from this repository's install. Astro and
 `@astrojs/react` are not dependencies of this repository. They are pinned in the fixture's
-`package.json` and installed from the npm registry with npm into `scripts/astro-app/dist/deps/`,
-once for each set of pins, so the first run needs the network and fails, saying so, without it.
+`package.json`. What the site installs from the npm registry (those two and the theme's font
+packages) is listed in `scripts/astro-app/npm/package.json`, with every version it resolves to in
+the `package-lock.json` beside it, and installed with `npm ci --ignore-scripts` into
+`scripts/astro-app/dist/deps/`, once for each lockfile. No version floats and no package's install
+script runs, because `pnpm publish:packages` runs the check on a machine signed in to npm. The
+lockfile names only packages from the registry, by version and integrity, and nothing a build
+writes, so it holds until a pin changes. A site that wants other packages than that manifest
+lists fails the check, which prints the command that writes the lockfile again
+(`npm install --package-lock-only --ignore-scripts` in `scripts/astro-app/npm/`), and
+`scripts/astro-app/npm/lockfile.test.ts` holds the manifest to the fixture's pins and the lockfile
+to the manifest. The first run needs the network and fails, saying so, without it.
 
 It runs `astro build`, serves the files it wrote, and checks in Chromium:
 
