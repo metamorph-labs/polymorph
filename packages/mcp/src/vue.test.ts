@@ -293,7 +293,7 @@ describe('installing Vue members', () => {
 })
 
 describe('the wiring', () => {
-  it('declares `framework` on the eight tools that take it', async () => {
+  it('declares `framework` on the nine tools that take it', async () => {
     const [near, far] = InMemoryTransport.createLinkedPair()
     const server = createServer({ registry, root: ROOT, project: project().project })
     const client = new Client({ name: 'vue', version: '0' })
@@ -307,6 +307,7 @@ describe('the wiring', () => {
       'emit_screen',
       'fix',
       'fix_file',
+      'get_component',
       'get_install_plan',
       'get_system_card',
       'install',

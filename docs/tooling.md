@@ -308,7 +308,7 @@ Start
 Look up
   polymorph card                      Print the system card: every member, the tokens, the red rules and the ladder.
   polymorph search [query]            Find members by name, purpose, prop or variant; with no query, list them all.
-  polymorph component <name>          Print one member: its props, its lawful cells, its states and what it depends on.
+  polymorph component <name...>       Print a member, or several: its props, its lawful cells, its states and what it depends on.
   polymorph axes                      Print the theme axes, the systems and palettes, the colour roles and the scales.
   polymorph plan <item...>            Print what `add` would copy and install, and write nothing.
 
@@ -361,7 +361,8 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | `--viewports <list>` | `render` | `phone`, `desktop` or `phone,desktop`. Default both |
 | `--framework <name>` | `init`, `add`, `check` | `react` (default), `vue`, `svelte`, `solid` or `angular`: an app in that framework, or that vocabulary's components ([frameworks.md](frameworks.md)). Once an install has a manifest, `add` plans in the framework it records and refuses a different one. `check` reads every file in it instead of inferring each file's |
 | `--framework <name>` | `card`, `search`, `plan`, `validate`, `fix`, `emit` | The tool's `framework` argument |
-| `--framework <name>` | `component` | Narrows the reading's frameworks to one. The JSON answer lists every framework |
+| `--framework <name>` | `component` | The tool's `framework`: the member as that framework reads it. Default the project's, or `react` |
+| `--full` | `component` | The registry's whole entry, every framework and the repository's paths |
 | `--platform <name>` | `card`, `search` | `web` (default), `ios` or `android` |
 | `--runtime` | `card` | The run-time card a product puts in its model's system prompt, in place of the system card, with its length in characters on stderr. `--framework` is `react` (default) or `elements` |
 | `--members <list>`, `--addresses <policy>` | `card --runtime` | The members the product allows, comma-separated, and `allowed` (default) or `refused`: the tool's `members` and `addresses` |
@@ -916,6 +917,7 @@ polymorph card --framework vue              # the system card for a Vue app
 polymorph card --runtime --members Stack,Card,Text > card.md   # a run-time card; its length on stderr
 polymorph search date picker --limit 5      # the query is every word after the verb
 polymorph component Button                  # a wrong name gets suggestions, and exits 1
+polymorph component Button Dialog --framework vue   # two members as a Vue app reads them
 polymorph axes --properties                 # the axes, systems, palettes, roles and scales
 polymorph plan button theme:pastel          # what `add` would copy; writes nothing
 ```
@@ -924,7 +926,8 @@ polymorph plan button theme:pastel          # what `add` would copy; writes noth
 
 `component` prints, under `## Types`, the fields of each data type the member's props name and of
 the types those name: a prop typed `PromptTrigger[]` is written from the fields of `PromptTrigger`.
-The tool's answer holds them as `types`.
+The tool's answer holds them as `types`. Several members are printed one after another, and their
+types once, after them. `search` says when nothing matched, and lists the nearest names under it.
 
 ### Checking: `validate` and `render`
 
@@ -1033,6 +1036,16 @@ agent as tools. It runs over **stdio only**: no port, no auth, nothing to host. 
 builds the registry at startup from the checkout that contains it. The published package reads the
 registry of its release, which it ships.
 
+A client reads the instructions and the whole tool list before its first call, in every session.
+The instructions say once how each framework reads a prop and how a tool that reads code tells its
+framework, and no description repeats it; `packages/mcp/src/server.test.ts` holds the two to a
+ceiling in characters. The server answers `initialize` and `tools/list` without loading the red
+rules, TypeScript, Prettier or a member's source: each tool loads its modules the first time it is
+called (`packages/mcp/src/thin-front.test.ts` reads the imports, and
+`packages/tools/packaging.test.ts` the modules the installed bin loads). `polymorph-mcp` starts
+sooner than `polymorph mcp`, which loads the CLI first, so the plugin starts the bin. Every answer
+is JSON with no indentation.
+
 Some tools read and some write, and each declares which in its annotations. A client shows these
 annotations to the person deciding whether to approve a call.
 
@@ -1042,8 +1055,8 @@ Marked `readOnlyHint`. None writes a file.
 
 | Tool | What it answers |
 | --- | --- |
-| `search_components` | Finds members by name, purpose, prop or variant, ranked; an empty query lists the catalogue. A query of several words is read as a name with its words joined (`date picker` is `DatePicker`), as a phrase, and word by word, and the best reading ranks it. Word by word, a member is found when one of the words is in its name or when every word is in its name or its purpose, and one that answers some of the words ranks below one that answers all of them. Filters: `tier`, `origin`, `platform` (leaves out the members absent there; default `web`), `framework` (leaves out the members with no shell in that framework; default `react`), `limit`. Each hit says what it matched on. |
-| `get_component` | One member: props with printed types, lawful variant × tone cells, states, `data-*` attributes, dependencies. `source: true` adds the source, stylesheet and states fixture. A wrong name gets suggestions (`Modal` → `Dialog`). |
+| `search_components` | Finds members by name, by another name the alias table `design/aliases.json` gives them (what other systems call a member: `modal`, `wizard`, `sidebar`, `profile picture`), by purpose, prop, tier or variant, ranked: a name, then another name, then a word at the start of a word in the purpose, then a word inside one. An empty query lists the catalogue. A query of several words is read as a name with its words joined (`date picker` is `DatePicker`), as another name (`key value`), and word by word, and the best reading ranks it. Word by word, a member is found when one of the words is its name or another name, or when every word is in its names or its purpose, and one that answers some of the words ranks below one that answers all of them. Filters: `tier`, `origin`, `platform` (leaves out the members absent there; default `web`), `framework` (leaves out the members with no shell in that framework; default `react`), `limit`. Each hit says what it matched on (`name`, `` alias `wizard` ``, `purpose`, …). A query that matches nothing is answered with up to three members whose names are nearest it, each with `matched` `nearest name`, by the near answer the spec check's faults give (`nearest` in `@polymorph/spec`). |
+| `get_component` | One member as one framework reads it: props with printed types, the fields of each data type a prop names (`types`), lawful variant × tone cells, states, `data-*` attributes, the framework's entry in `frameworks` and its `dependencies` (members and packages). `framework` names the framework; omitted, it is the one the project's install manifest records or whose vocabulary its `package.json` depends on, and React's in a server with no project. The repository's paths (`files`, `spec`, each framework's sources and file closure), the tokens and selectors the member's recipe reads and its spec's prop order are left out, because a project has none of them; `full: true` answers with the registry's whole entry instead. `names` reads several members in one answer, `{ components, types }`, each data type once, with any name that is no member in `unknown`. `source: true` adds the member's own files in that framework: the member, its recipe and its states fixture. A wrong name gets suggestions (`Modal` → `Dialog`). |
 | `get_install_plan` | What `polymorph add <items>` would copy: the file closure, packages and ranges, fonts. Takes the same items as `add`, and an optional `dir` and `framework` (`vue`, `svelte`, `solid` or `angular` plans that vocabulary's components, and `elements` plans no member and one theme sheet; omitted, the project manifest's framework, and a different one is refused). Writes nothing. |
 | `get_system_card` | The system card. The tool the server's instructions say to call first. `platform` (default `web`) renders it for one platform: absent members left out, adapted ones with how they render. `framework` (`vue`, `svelte`, `solid`, `angular` or `elements`) renders it for an app in that framework. `runtime: true` gives the run-time card instead, the text `runtimeCard` from `@polymorph/screen/card` returns, for `framework` `react` or `elements`, the `members` a product allows and its `addresses` (`allowed` or `refused`); `packages/mcp/src/verbs.test.ts` holds the two equal. |
 | `get_theme_axes` | The axes and their values, the systems and palettes, the colour roles, the roles a palette may pin to an exact colour (`pinRoles`) and the scales. `customProperties: true` adds every `--pm-*` property; `tokenValues: true` adds each system's token values. |
@@ -1059,7 +1072,11 @@ emitted code has only warnings and returns them in `warnings`. Each diagnostic c
 `severity`, `error` or `warning`, as ESLint's result gives it.
 
 Each violation `validate` and `fix` return carries its answer as data, beside the `message`, the
-`law` and the `climb` (the ladder rungs that answer the rule). `fix` is the rule's own rewrite
+`law` and the `climb` (the ladder rungs that answer the rule, each `{ rung, name }`). The answer's
+`ladder` describes each rung its reports name once, `{ rung, name, summary, declaredAs }`, in the
+ladder's order, so twenty reports that name rung 4 carry its description once. A reader that reads
+only `climb[].rung` and `climb[].name`, as the CLI's reading does, reads the answer as it read one
+that repeated the description in each report. `fix` is the rule's own rewrite
 when the violation has exactly one: `{ range, text }`, the edit `eslint --fix` makes, as a range
 of the submitted code and the text that replaces it. It is `null` when the answer is a decision.
 `alternatives` lists the lawful answers the message names, in its order, each as
