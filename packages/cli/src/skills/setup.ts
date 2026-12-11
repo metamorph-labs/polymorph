@@ -76,6 +76,13 @@ such a project (\`--force\` writes it all the same, with a warning).
 | SvelteKit | \`@polymorph/svelte-ui\` | nothing: the Svelte members render on the server but do not hydrate, so a route that holds them sets \`export const ssr = false\` |
 | A server that writes HTML itself (Rails, Django, Laravel), htmx, Turbo, a static page | the elements | each element's written content as plain HTML, or its rendering once prerendered |
 
+On Astro, a member with no directive brings its stylesheet only if the server build bundles the
+\`@polymorph\` packages without Node's \`node\` condition: \`astro.config.mjs\` sets
+\`vite.environments\` for \`ssr\` and \`prerender\` to \`resolve: { noExternal: [/^@polymorph\\//],
+conditions: ['module', 'development|production'] }\`. The layout imports the theme module
+\`polymorph add\` writes and inlines its pre-paint script first in \`<head>\`
+(\`docs/consuming.md\`, "An Astro site").
+
 The elements are for a page with no build and for HTML another system writes. A page among them
 that must read before its script runs is prerendered: each element's member is rendered into the
 page, and the element renders in place when the script arrives, with no layout shift.
