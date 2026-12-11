@@ -69,9 +69,11 @@
 
 /* Hover on a chip that is off: the ghost wash and Button outline's stronger border. It never
    previews the on state. */
-.toggle:hover:not([data-state='on'], [data-disabled]) {
-  background: var(--pm-bg-subtle);
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .toggle:hover:not([data-state='on'], [data-disabled]) {
+    background: var(--pm-bg-subtle);
+    border-color: var(--pm-border-strong);
+  }
 }
 
 /* On: the selection treatment. Hover changes nothing, because the chip is already chosen. */

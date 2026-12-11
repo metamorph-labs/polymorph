@@ -110,10 +110,12 @@ button.event {
 /* The neutral wash has no hover step, so a neutral event under the pointer takes the accent
    wash, which shows where the pointer is, as a Calendar day does. A toned event keeps its
    tone's colours and takes its tone's hover step, below. */
-a.event:not([data-tone]):hover,
-button.event:not([data-tone]):hover {
-  color: var(--pm-accent-text);
-  background: var(--pm-accent-subtle);
+@media (hover: hover) {
+  a.event:not([data-tone]):hover,
+  button.event:not([data-tone]):hover {
+    color: var(--pm-accent-text);
+    background: var(--pm-accent-subtle);
+  }
 }
 
 a.event:not([data-tone]):active,
@@ -183,39 +185,64 @@ button.event:not([data-tone]):active {
   color: inherit;
 }
 
-a.event[data-tone='accent']:hover,
-button.event[data-tone='accent']:hover,
 a.event[data-tone='accent']:active,
 button.event[data-tone='accent']:active {
   background: var(--pm-accent-subtle-hover);
 }
 
-a.event[data-tone='info']:hover,
-button.event[data-tone='info']:hover,
+@media (hover: hover) {
+  a.event[data-tone='accent']:hover,
+  button.event[data-tone='accent']:hover {
+    background: var(--pm-accent-subtle-hover);
+  }
+}
+
 a.event[data-tone='info']:active,
 button.event[data-tone='info']:active {
   background: var(--pm-info-subtle-hover);
 }
 
-a.event[data-tone='success']:hover,
-button.event[data-tone='success']:hover,
+@media (hover: hover) {
+  a.event[data-tone='info']:hover,
+  button.event[data-tone='info']:hover {
+    background: var(--pm-info-subtle-hover);
+  }
+}
+
 a.event[data-tone='success']:active,
 button.event[data-tone='success']:active {
   background: var(--pm-success-subtle-hover);
 }
 
-a.event[data-tone='warning']:hover,
-button.event[data-tone='warning']:hover,
+@media (hover: hover) {
+  a.event[data-tone='success']:hover,
+  button.event[data-tone='success']:hover {
+    background: var(--pm-success-subtle-hover);
+  }
+}
+
 a.event[data-tone='warning']:active,
 button.event[data-tone='warning']:active {
   background: var(--pm-warning-subtle-hover);
 }
 
-a.event[data-tone='danger']:hover,
-button.event[data-tone='danger']:hover,
+@media (hover: hover) {
+  a.event[data-tone='warning']:hover,
+  button.event[data-tone='warning']:hover {
+    background: var(--pm-warning-subtle-hover);
+  }
+}
+
 a.event[data-tone='danger']:active,
 button.event[data-tone='danger']:active {
   background: var(--pm-danger-subtle-hover);
+}
+
+@media (hover: hover) {
+  a.event[data-tone='danger']:hover,
+  button.event[data-tone='danger']:hover {
+    background: var(--pm-danger-subtle-hover);
+  }
 }
 
 /* Lanes: a day's events of the month, and the week's events of a whole day, one per row. An
@@ -315,9 +342,14 @@ button.event[data-tone='danger']:active {
   content: '';
 }
 
-.cell:has(> .day:hover),
 .cell:has(> .day:active) {
   background: var(--pm-bg-subtle);
+}
+
+@media (hover: hover) {
+  .cell:has(> .day:hover) {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* The shared mark's tokens on the cell's edge, drawn inside it, because the cells touch. */
@@ -422,9 +454,14 @@ button.heading {
   cursor: pointer;
 }
 
-button.heading:hover,
 button.heading:active {
   background: var(--pm-bg-subtle);
+}
+
+@media (hover: hover) {
+  button.heading:hover {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 .weekday {

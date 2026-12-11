@@ -123,17 +123,19 @@
   background: var(--pm-border-subtle);
 }
 
-.circle:hover:not([data-disabled], [data-state='checked']) {
-  background: var(--pm-bg-subtle);
-  border-color: var(--pm-border-strong);
-}
+@media (hover: hover) {
+  .circle:hover:not([data-disabled], [data-state='checked']) {
+    background: var(--pm-bg-subtle);
+    border-color: var(--pm-border-strong);
+  }
 
-.circle[data-state='checked']:hover:not([data-disabled]) {
-  border-color: var(--pm-accent-bg-hover);
-}
+  .circle[data-state='checked']:hover:not([data-disabled]) {
+    border-color: var(--pm-accent-bg-hover);
+  }
 
-.circle[data-state='checked']:hover:not([data-disabled]) .dot {
-  background: var(--pm-accent-bg-hover);
+  .circle[data-state='checked']:hover:not([data-disabled]) .dot {
+    background: var(--pm-accent-bg-hover);
+  }
 }
 
 .group[data-disabled] .row,

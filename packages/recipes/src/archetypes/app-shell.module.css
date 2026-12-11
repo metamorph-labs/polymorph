@@ -317,13 +317,15 @@
    reason: if hover restyled the current row, the current location would
    flicker with the pointer. The hover uses `bg.surface` because the rail
    itself is `bg.subtle`. */
-.navItem:hover:not([data-current]) {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-surface);
-}
+@media (hover: hover) {
+  .navItem:hover:not([data-current]) {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-surface);
+  }
 
-.navItem:hover:not([data-current]) .navGlyph {
-  color: var(--pm-text-secondary);
+  .navItem:hover:not([data-current]) .navGlyph {
+    color: var(--pm-text-secondary);
+  }
 }
 
 /* The current item is the selection fill, so the focus mark lies inside the fill with a gap, in
@@ -622,8 +624,10 @@
   content: '';
 }
 
-.resize:hover::before {
-  background: var(--pm-border-strong);
+@media (hover: hover) {
+  .resize:hover::before {
+    background: var(--pm-border-strong);
+  }
 }
 
 .resize:focus-visible::before,
@@ -899,8 +903,10 @@
 
   /* The bar is on `bg.surface`, the rail's hover fill, so hover steps to
      `bg.subtle`, as along the top. */
-  .shell[data-bar] > .sidebar .navItem:hover:not([data-current]) {
-    background: var(--pm-bg-subtle);
+  @media (hover: hover) {
+    .shell[data-bar] > .sidebar .navItem:hover:not([data-current]) {
+      background: var(--pm-bg-subtle);
+    }
   }
 }
 
@@ -1157,8 +1163,10 @@
 
   /* The bar is on `bg.surface`, which is the rail's hover fill, so hover steps
      to `bg.subtle` here, as SectionNav's does on its page. */
-  .shell[data-navigation='top'] > .sidebar .navItem:hover:not([data-current]) {
-    background: var(--pm-bg-subtle);
+  @media (hover: hover) {
+    .shell[data-navigation='top'] > .sidebar .navItem:hover:not([data-current]) {
+      background: var(--pm-bg-subtle);
+    }
   }
 
   /* A group's items join the row. The overline is removed, as in the collapsed

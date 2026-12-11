@@ -190,8 +190,10 @@
   cursor: pointer;
 }
 
-.step[data-interactive] .control:hover .label {
-  color: var(--pm-accent-text);
+@media (hover: hover) {
+  .step[data-interactive] .control:hover .label {
+    color: var(--pm-accent-text);
+  }
 }
 
 /* `stepper.indicator`: `spring-pop` on the newly completed step. The CSS version

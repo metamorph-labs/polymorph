@@ -124,15 +124,17 @@
   border-color: var(--pm-border-subtle);
 }
 
-.box:hover:not([data-disabled], [data-state='checked'], [data-state='indeterminate']) {
-  background: var(--pm-bg-subtle);
-  border-color: var(--pm-border-strong);
-}
+@media (hover: hover) {
+  .box:hover:not([data-disabled], [data-state='checked'], [data-state='indeterminate']) {
+    background: var(--pm-bg-subtle);
+    border-color: var(--pm-border-strong);
+  }
 
-.box[data-state='checked']:hover:not([data-disabled], [data-invalid]),
-.box[data-state='indeterminate']:hover:not([data-disabled], [data-invalid]) {
-  background: var(--pm-accent-bg-hover);
-  border-color: var(--pm-accent-bg-hover);
+  .box[data-state='checked']:hover:not([data-disabled], [data-invalid]),
+  .box[data-state='indeterminate']:hover:not([data-disabled], [data-invalid]) {
+    background: var(--pm-accent-bg-hover);
+    border-color: var(--pm-accent-bg-hover);
+  }
 }
 
 .box[data-disabled] .indicator {

@@ -109,9 +109,11 @@
   }
 }
 
-.clear:hover {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .clear:hover {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* sizes — the conventions' size system -------------------------------------- */
@@ -164,8 +166,10 @@
   border-color: var(--pm-border-strong);
 }
 
-.field:hover:not([data-disabled], [data-invalid]) {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .field:hover:not([data-disabled], [data-invalid]) {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 /* popup --------------------------------------------------------------------- */
@@ -306,15 +310,17 @@
 /* This deliberately replaces `calendar.md`'s accent-wash hover *inside this member* with the ghost
    wash, so the accent wash only ever means in the range. Hover on an in-range middle day changes
    nothing, because it is already in the range. */
-.day:hover:not(
-    [data-range-start],
-    [data-range-middle],
-    [data-range-end],
-    [data-unavailable],
-    [data-disabled]
-  ) {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .day:hover:not(
+      [data-range-start],
+      [data-range-middle],
+      [data-range-end],
+      [data-unavailable],
+      [data-disabled]
+    ) {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* Button's ghost/neutral press cell. The accent steps were dropped along with the accent hover.
@@ -364,9 +370,11 @@
 }
 
 /* Selection has its own hover step (Table's law, as in `calendar.md`). */
-.day[data-range-start]:hover,
-.day[data-range-end]:hover {
-  background: var(--pm-selection-bg-hover);
+@media (hover: hover) {
+  .day[data-range-start]:hover,
+  .day[data-range-end]:hover {
+    background: var(--pm-selection-bg-hover);
+  }
 }
 
 /* An endpoint is a solid fill, so the focus mark lies inside the fill with a gap, in its text

@@ -154,14 +154,18 @@
   background: var(--pm-selection-surface);
 }
 
-.item[data-selected] > .row:hover {
-  background: var(--pm-selection-surface-hover);
+@media (hover: hover) {
+  .item[data-selected] > .row:hover {
+    background: var(--pm-selection-surface-hover);
+  }
 }
 
 /* After selection and excluding it, because the state the reader chose wins
    over the pointer position. A disabled row and a busy row show no hover. */
-.item:not([data-selected], [data-disabled]) > .row:hover:not([data-busy]) {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .item:not([data-selected], [data-disabled]) > .row:hover:not([data-busy]) {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* Fixture box for the spec's long labels at a narrow width: narrower than a

@@ -63,12 +63,14 @@
 
 /* states -------------------------------------------------------------------- */
 
-.trigger:hover {
-  color: var(--pm-accent-text);
-}
+@media (hover: hover) {
+  .trigger:hover {
+    color: var(--pm-accent-text);
+  }
 
-.trigger:hover .chevron {
-  color: var(--pm-text-secondary);
+  .trigger:hover .chevron {
+    color: var(--pm-text-secondary);
+  }
 }
 
 .trigger[data-state='open'] .chevron {

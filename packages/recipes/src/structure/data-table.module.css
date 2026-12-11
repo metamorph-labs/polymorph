@@ -283,8 +283,10 @@ button > .content[data-width='fill'] {
   transition: background-color var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
 }
 
-.resize:hover::before {
-  background: var(--pm-border-strong);
+@media (hover: hover) {
+  .resize:hover::before {
+    background: var(--pm-border-strong);
+  }
 }
 
 .resize:focus-visible::before,

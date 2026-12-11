@@ -104,8 +104,10 @@
   cursor: not-allowed;
 }
 
-.trigger:hover:not([data-disabled]) {
-  color: var(--pm-text-primary);
+@media (hover: hover) {
+  .trigger:hover:not([data-disabled]) {
+    color: var(--pm-text-primary);
+  }
 }
 
 .trigger[data-disabled] .glyph {

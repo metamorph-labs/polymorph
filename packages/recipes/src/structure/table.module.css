@@ -214,9 +214,14 @@
 }
 
 .sortButton:focus-visible .sortIcon,
-.header[data-sortable]:hover .sortIcon,
 .sortIcon[data-active] {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .header[data-sortable]:hover .sortIcon {
+    opacity: 1;
+  }
 }
 
 /* numeric — figures that line up in a column ---------------------------------
@@ -257,22 +262,28 @@ tbody:has(+ .foot) .row:last-child .cell {
   border-block-end: 0;
 }
 
-.row[data-interactive][data-selected]:hover .cell {
-  background: var(--pm-selection-surface-hover);
+@media (hover: hover) {
+  .row[data-interactive][data-selected]:hover .cell {
+    background: var(--pm-selection-surface-hover);
+  }
 }
 
 .sortIcon[data-active] {
   color: var(--pm-accent-text);
 }
 
-.header[data-sortable]:hover .sortButton {
-  color: var(--pm-text-primary);
+@media (hover: hover) {
+  .header[data-sortable]:hover .sortButton {
+    color: var(--pm-text-primary);
+  }
 }
 
 /* After selection and excluding it, because the state the reader chose wins over
    the pointer position. */
-.row[data-interactive]:hover:not([data-selected]) .cell {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .row[data-interactive]:hover:not([data-selected]) .cell {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* sticky header — the border-bottom carries the edge, and the fill has to be

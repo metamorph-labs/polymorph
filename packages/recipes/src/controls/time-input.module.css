@@ -135,6 +135,8 @@
 
 /* Invalid is excluded rather than overridden, so the error border stays on hover. This is
    the same selector as Input's. */
-.field:hover:not([data-disabled], [data-readonly], [data-invalid]) {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .field:hover:not([data-disabled], [data-readonly], [data-invalid]) {
+    border-color: var(--pm-border-strong);
+  }
 }

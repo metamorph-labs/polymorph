@@ -129,8 +129,10 @@
 
 /* Only the selection treatment's ghost wash. Border and elevation do not change. Hover on a
    *selected* card changes nothing, because there is nothing to preview. */
-.option:hover:not([data-state='checked'], [data-disabled]) {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .option:hover:not([data-state='checked'], [data-disabled]) {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* Label, description and icon colours do not change. The selection indicators (wash, border

@@ -93,8 +93,10 @@
   content: '';
 }
 
-.divider:hover::before {
-  background: var(--pm-border-strong);
+@media (hover: hover) {
+  .divider:hover::before {
+    background: var(--pm-border-strong);
+  }
 }
 
 /* While held or focused, the line takes the accent and grows to 2px, because

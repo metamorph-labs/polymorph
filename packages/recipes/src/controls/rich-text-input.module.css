@@ -438,8 +438,10 @@
 
 /* Hover moves the border one step, as in Input. The selector excludes the
    states it must not overwrite instead of relying on their specificity. */
-.root:not([data-disabled], [data-readonly], [data-invalid]) .frame:hover {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .root:not([data-disabled], [data-readonly], [data-invalid]) .frame:hover {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 /* The focus mark on the frame while the surface inside it has focus: the

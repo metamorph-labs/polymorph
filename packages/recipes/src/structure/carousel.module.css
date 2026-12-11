@@ -78,8 +78,10 @@
   content: '';
 }
 
-.dot:hover {
-  background: var(--pm-border-strong);
+@media (hover: hover) {
+  .dot:hover {
+    background: var(--pm-border-strong);
+  }
 }
 
 /* The current position: a wider accent pill. The negative margin takes the

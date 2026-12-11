@@ -195,8 +195,10 @@
   background: var(--pm-selection-surface);
 }
 
-.event[data-interactive][data-current]:hover {
-  background: var(--pm-selection-surface-hover);
+@media (hover: hover) {
+  .event[data-interactive][data-current]:hover {
+    background: var(--pm-selection-surface-hover);
+  }
 }
 
 .event[data-interactive][data-current]:active {
@@ -206,8 +208,10 @@
 /* After selection and excluding it, because the state the reader chose wins
    over the pointer position. A press shows the same fill, for a touch that
    has no hover. */
-.event[data-interactive]:hover:not([data-current]) {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .event[data-interactive]:hover:not([data-current]) {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 .event[data-interactive]:active:not([data-current]) {

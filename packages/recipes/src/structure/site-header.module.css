@@ -157,11 +157,17 @@
 
 /* Hover steps to `bg.subtle`, because the bar is on `bg.surface` (AppShell's row).
    An open group's button keeps that fill while its panel shows. */
-.link:hover:not([aria-current]),
-.trigger:hover:not([aria-current]),
 .trigger[aria-expanded='true']:not([aria-current]) {
   color: var(--pm-text-primary);
   background: var(--pm-bg-subtle);
+}
+
+@media (hover: hover) {
+  .link:hover:not([aria-current]),
+  .trigger:hover:not([aria-current]) {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 .trigger[aria-expanded='true'] .chevron {
@@ -259,8 +265,10 @@
   color: var(--pm-text-secondary);
 }
 
-.entry:hover:not([aria-current]) {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .entry:hover:not([aria-current]) {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* On the selection fill only `selection.text` is held, so the description takes

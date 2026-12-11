@@ -108,9 +108,11 @@
   cursor: not-allowed;
 }
 
-.handle:not(:disabled):hover {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .handle:not(:disabled):hover {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* The handle of the held row says the row is held, in the accent, which a press on it ends. */

@@ -133,9 +133,14 @@
    error. As in Input, the error border stays on hover. It also stays while dragging,
    because the drag still shows through scale and glow. This is the last state rule, so
    specificity increases down the file. */
-.root:not([data-invalid], [data-disabled]) .thumb:hover,
 .root:not([data-invalid], [data-disabled]) .thumb[data-state='dragging'] {
   border-color: var(--pm-accent-bg);
+}
+
+@media (hover: hover) {
+  .root:not([data-invalid], [data-disabled]) .thumb:hover {
+    border-color: var(--pm-accent-bg);
+  }
 }
 
 /* motion projections ------------------------------------------------------- */

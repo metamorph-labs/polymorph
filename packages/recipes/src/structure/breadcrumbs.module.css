@@ -109,16 +109,25 @@
 
 /* Colour and underline, so the affordance does not depend on seeing the
    difference between two greys. This is Link's rule. */
-.crumb:hover {
-  color: var(--pm-text-primary);
-  text-decoration-line: underline;
+@media (hover: hover) {
+  .crumb:hover {
+    color: var(--pm-text-primary);
+    text-decoration-line: underline;
+  }
 }
 
 /* After hover, so it wins. The current page is a location, not a link, so it has
    no underline, no hover colour and no pointer cursor. */
-.crumb[aria-current='page'],
-.crumb[aria-current='page']:hover {
+.crumb[aria-current='page'] {
   color: var(--pm-text-primary);
   text-decoration-line: none;
   cursor: default;
+}
+
+@media (hover: hover) {
+  .crumb[aria-current='page']:hover {
+    color: var(--pm-text-primary);
+    text-decoration-line: none;
+    cursor: default;
+  }
 }

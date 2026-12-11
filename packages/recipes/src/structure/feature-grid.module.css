@@ -158,8 +158,10 @@
   border-radius: var(--pm-radius-sm);
 }
 
-.link:hover {
-  text-decoration-line: underline;
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-line: underline;
+  }
 }
 
 /* The sentence or two: the body step, one step quieter in colour than the title. */

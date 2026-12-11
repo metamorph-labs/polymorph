@@ -92,6 +92,12 @@ function nearestSentence(near) {
 function tokenAdvice(offender, property, values) {
   const { text, reason } = offender
   const lower = property.toLowerCase()
+  if (reason.includes('system colour')) {
+    return [
+      'Outside forced colours, read a colour role.',
+      'Inside `@media (forced-colors: active)` a system colour is the answer.',
+    ]
+  }
   // A shadow's parts are not tokens; the whole shadow is one.
   if (/shadow$/.test(lower)) {
     return ['Read a whole `var(--pm-shadow-*)` or `var(--pm-glow-*)` step, not its parts.']
@@ -152,7 +158,8 @@ const tokenValuesOnlyRule = (primary, secondary) => (root, result) => {
     if (!isGovernedProperty(decl.prop)) return
 
     const valueOffset = valueIndex(decl)
-    for (const offender of findRawValues(decl.value, decl.prop)) {
+    const where = { forcedColors: inForcedColors(decl) }
+    for (const offender of findRawValues(decl.value, decl.prop, where)) {
       utils.report({
         result,
         ruleName: tokenValuesOnly,
@@ -888,6 +895,347 @@ noRootFontSizeRule.ruleName = noRootFontSize
 noRootFontSizeRule.messages = noRootFontSizeMessages
 
 /* -------------------------------------------------------------------------- */
+/* A recipe's hover applies only on a device that hovers                       */
+/* -------------------------------------------------------------------------- */
+
+const guardedHover = 'polymorph/guarded-hover'
+
+const guardedHoverMessages = utils.ruleMessages(guardedHover, {
+  rejected: (selector) =>
+    fit(
+      `Unexpected "${quoted(selector)}" outside \`@media (hover: hover)\`: a touch screen keeps it after a tap.`,
+      ['Move the rule inside the guard where it stands; `:active` stays outside.'],
+    ),
+})
+
+/** `:hover` in a selector, as a pseudo-class and not as part of a longer name. */
+const HOVER = /:hover(?![\w-])/i
+
+/** The guard's query: one condition, the device's primary pointer hovers. */
+const HOVER_GUARD = /^\(\s*hover\s*:\s*hover\s*\)$/i
+
+/** Whether `node` is the guard. */
+function isHoverGuard(node) {
+  return (
+    node?.type === 'atrule' &&
+    node.name.toLowerCase() === 'media' &&
+    HOVER_GUARD.test(node.params.trim())
+  )
+}
+
+/** Whether `node` sits inside the guard, at any depth. */
+function inHoverGuard(node) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (isHoverGuard(parent)) return true
+  }
+  return false
+}
+
+/**
+ * Moves a rule into the guard where it stands, so the cascade keeps its order.
+ * The selectors without `:hover` stay outside as a rule of their own, in the
+ * same place. A rule that follows a guard joins it, so adjacent hover rules
+ * share one `@media` and cost its bytes once.
+ */
+function guardHover(rule) {
+  const hovering = rule.selectors.filter((selector) => HOVER.test(selector))
+  const resting = rule.selectors.filter((selector) => !HOVER.test(selector))
+  let target = rule
+  if (resting.length > 0) {
+    target = rule.clone({ selectors: hovering })
+    rule.selectors = resting
+    rule.after(target)
+  }
+  const before = target.prev()
+  if (isHoverGuard(before)) {
+    before.append(target)
+    return
+  }
+  target.before({ name: 'media', params: '(hover: hover)' })
+  target.prev().append(target)
+}
+
+/**
+ * A `:hover` selector in a recipe outside `@media (hover: hover)`.
+ *
+ * iOS Safari and Android Chrome match `:hover` on the element a finger tapped
+ * and keep matching it until the next tap lands elsewhere. A tapped Switch,
+ * Button or row keeps its hover fill after the finger lifts, and on a toggle
+ * that reads as "still chosen". The guard limits hover to a device whose
+ * primary pointer hovers. A press (`:active`) and a pressed state stay outside
+ * it, so a touch still shows the press.
+ *
+ * The fix moves the rule into the guard where it stands and splits off the
+ * selectors that do not hover, so no rule changes its place in the cascade.
+ */
+const guardedHoverRule = (primary) => (root, result) => {
+  if (!utils.validateOptions(result, guardedHover, { actual: primary, possible: [true] })) return
+
+  root.walkRules((rule) => {
+    const selector = rule.selectors.find((candidate) => HOVER.test(candidate))
+    if (!selector || inHoverGuard(rule)) return
+    utils.report({
+      result,
+      ruleName: guardedHover,
+      node: rule,
+      word: selector,
+      message: guardedHoverMessages.rejected(selector),
+      fix: () => guardHover(rule),
+    })
+  })
+}
+
+guardedHoverRule.ruleName = guardedHover
+guardedHoverRule.messages = guardedHoverMessages
+guardedHoverRule.meta = { fixable: true }
+
+/* -------------------------------------------------------------------------- */
+/* A state drawn only in colour has a forced-colours answer                     */
+/* -------------------------------------------------------------------------- */
+
+const forcedColorsStates = 'polymorph/forced-colors-states'
+
+const forcedColorsMessages = utils.ruleMessages(forcedColorsStates, {
+  rejected: (selector, part) =>
+    fit(`Unexpected "${quoted(selector)}": forced colours erase its state's paint.`, [
+      `Compose conventions/forced.module.css on ${part ? `\`.${part}\`` : 'the part'}, or restate it in a \`forced-colors\` block.`,
+    ]),
+})
+
+/**
+ * The attributes that say a part is in a state a reader must see: highlighted,
+ * selected, current, chosen, pressed, checked, today, or an end or the middle
+ * of a chosen range. A value the attribute takes at rest (`aria-pressed`
+ * bare, `aria-selected='false'`, `data-state='unchecked'`) is not a state.
+ */
+const STATE_ATTRIBUTE = /\[\s*([a-z-]+)\s*(?:([~|^$*]?=)\s*(['"]?)([^'"\]]*)\3\s*)?(?:\s[is])?\]/gi
+
+/** Each state attribute, with the values that name the state (`null`: bare or any value). */
+const STATE_VALUES = {
+  'data-highlighted': null,
+  'data-selected': null,
+  'data-current': null,
+  'data-today': null,
+  'data-range-start': null,
+  'data-range-end': null,
+  'data-range-middle': null,
+  'data-reacted': null,
+  'aria-current': null,
+  'aria-selected': ['true'],
+  'aria-pressed': ['true', 'mixed'],
+  'aria-checked': ['true', 'mixed'],
+  'data-state': ['checked', 'on', 'active', 'indeterminate'],
+}
+
+/** The pseudo-classes that say a native control is chosen. */
+const STATE_PSEUDO = /:(checked|indeterminate)(?![\w-])/gi
+
+/**
+ * Properties forced colours replace: a colour becomes a system colour, a
+ * background colour becomes Canvas, and a gradient and a shadow are dropped.
+ */
+const PAINT =
+  /^(color|background(-color|-image)?|box-shadow|text-shadow|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?-color|outline-color|fill|stroke|text-decoration-color|caret-color|accent-color|column-rule-color)$/
+
+/** The paint that draws a shape rather than letters. */
+const SHAPE_PAINT = /^(background(-color|-image)?|box-shadow|border(-[a-z]+)*-color)$/
+
+/**
+ * Declarations that draw nothing a reader sees, so they decide nothing here:
+ * a custom property, a composition, the cursor, motion, and a removed outline.
+ */
+function drawsNothing(decl) {
+  const property = decl.prop.toLowerCase()
+  if (property.startsWith('--') || property === 'composes') return true
+  if (/^(cursor|pointer-events|will-change|outline-offset)$/.test(property)) return true
+  if (/^(transition|animation)(-|$)/.test(property)) return true
+  return property === 'outline' && /^(none|0)$/i.test(decl.value.trim())
+}
+
+/**
+ * Splits a selector into its compounds at the combinators outside brackets,
+ * parentheses and quotes.
+ */
+function compoundsOf(selector) {
+  const out = []
+  let depth = 0
+  let quote = ''
+  let current = ''
+  for (const character of selector) {
+    if (quote) {
+      if (character === quote) quote = ''
+    } else if (character === "'" || character === '"') quote = character
+    else if (character === '(' || character === '[') depth += 1
+    else if (character === ')' || character === ']') depth -= 1
+    else if (depth === 0 && /[\s>+~]/.test(character)) {
+      if (current.trim() !== '') out.push(current.trim())
+      current = ''
+      continue
+    }
+    current += character
+  }
+  if (current.trim() !== '') out.push(current.trim())
+  return out
+}
+
+/** `text` with every `:not(…)` removed, its parentheses balanced. */
+function withoutNegations(text) {
+  let out = text
+  for (let at = out.search(/:not\(/i); at !== -1; at = out.search(/:not\(/i)) {
+    let depth = 0
+    let end = at + 4
+    for (; end < out.length; end += 1) {
+      if (out[end] === '(') depth += 1
+      if (out[end] === ')') depth -= 1
+      if (depth === 0) break
+    }
+    out = out.slice(0, at) + out.slice(end + 1)
+  }
+  return out
+}
+
+/** The states a compound selects, as keys (`data-state=checked`, `:checked`), outside `:not()`. */
+function statesIn(compound) {
+  const text = withoutNegations(compound)
+  const keys = new Set()
+  for (const [, rawName, operator, , rawValue] of text.matchAll(STATE_ATTRIBUTE)) {
+    const name = rawName.toLowerCase()
+    if (!(name in STATE_VALUES)) continue
+    const values = STATE_VALUES[name]
+    const value = (rawValue ?? '').toLowerCase()
+    if (values === null) {
+      if (name === 'aria-current' && operator === '=' && value === 'false') continue
+      keys.add(name)
+      continue
+    }
+    if (operator === '=' && values.includes(value)) keys.add(`${name}=${value}`)
+  }
+  for (const [, pseudo] of text.matchAll(STATE_PSEUDO)) keys.add(`:${pseudo.toLowerCase()}`)
+  return keys
+}
+
+/** The compound's own classes, not those inside a pseudo-class's argument. */
+function classesOf(compound) {
+  const own = compound.replace(/\((?:[^()]|\([^()]*\))*\)/g, '()')
+  return [...own.matchAll(/\.([a-zA-Z_][\w-]*)/g)].map((match) => match[1])
+}
+
+/** Whether `node` sits inside `@media (forced-colors: active)`. */
+function inForcedColors(node) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (
+      parent.type === 'atrule' &&
+      parent.name.toLowerCase() === 'media' &&
+      /\(\s*forced-colors\s*:\s*active\s*\)/i.test(parent.params)
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+/** Where the forced-colours convention lives, as a `composes` names it. */
+const FORCED_CONVENTION = /\bfrom\s+(['"])[^'"]*conventions\/forced\.module\.css\1/
+
+/**
+ * A state drawn by paint alone, with no answer for forced colours.
+ *
+ * A Windows contrast theme (forced colours) replaces every colour with a
+ * system colour, every background colour with Canvas, and drops gradients
+ * and shadows. A state a recipe draws only that way is gone: the highlighted
+ * option in a list, a chosen segment, a checked box's fill, a progress bar's
+ * value. A keyboard user cannot see which option Enter will choose.
+ *
+ * A rule is reported when one of its selectors names a state (the attributes
+ * in `STATE_VALUES`, `:checked`, `:indeterminate`) and its declarations are
+ * all paint. The state is on the part the rule styles, or on an ancestor
+ * when the rule fills or shades a shape. It is answered when, in the same
+ * file:
+ *
+ * - a class of the part composes a class of `conventions/forced.module.css`,
+ *   the convention for each kind of state;
+ * - a rule inside `@media (forced-colors: active)` restates the state on one
+ *   of the part's classes; or
+ * - another rule draws the same state on the same part with something forced
+ *   colours keep (a transform, an outline, a weight, a visibility), so the
+ *   state survives without its paint.
+ */
+const forcedColorsStatesRule = (primary) => (root, result) => {
+  if (!utils.validateOptions(result, forcedColorsStates, { actual: primary, possible: [true] }))
+    return
+
+  const convention = new Set()
+  const restated = []
+  const drawnOtherwise = new Set()
+  const candidates = []
+
+  root.walkRules((rule) => {
+    const decls = rule.nodes.filter((node) => node.type === 'decl')
+    const composes = decls.find((decl) => decl.prop.toLowerCase() === 'composes')
+    if (composes && FORCED_CONVENTION.test(composes.value)) {
+      for (const selector of rule.selectors) {
+        for (const name of classesOf(selector)) convention.add(name)
+      }
+    }
+
+    if (inForcedColors(rule)) {
+      for (const selector of rule.selectors) {
+        for (const compound of compoundsOf(selector)) {
+          const classes = classesOf(compound)
+          for (const key of statesIn(compound)) restated.push({ key, classes })
+        }
+      }
+      return
+    }
+
+    const drawing = decls.filter((decl) => !drawsNothing(decl))
+    if (drawing.length === 0) return
+    const paint = drawing.filter((decl) => PAINT.test(decl.prop.toLowerCase()))
+    const paintOnly = paint.length === drawing.length
+    const shape = paint.some((decl) => SHAPE_PAINT.test(decl.prop.toLowerCase()))
+
+    for (const selector of rule.selectors) {
+      const compounds = compoundsOf(selector)
+      compounds.forEach((compound, index) => {
+        const keys = statesIn(compound)
+        if (keys.size === 0) return
+        const classes = classesOf(compound)
+        if (!paintOnly) {
+          for (const key of keys) for (const name of classes) drawnOtherwise.add(`${name}|${key}`)
+          return
+        }
+        if (index !== compounds.length - 1 && !shape) return
+        candidates.push({ rule, selector, keys, classes })
+      })
+    }
+  })
+
+  const reported = new Set()
+  for (const { rule, selector, keys, classes } of candidates) {
+    if (classes.some((name) => convention.has(name))) continue
+    const answered = [...keys].every(
+      (key) =>
+        classes.some((name) => drawnOtherwise.has(`${name}|${key}`)) ||
+        restated.some(
+          (entry) => entry.key === key && entry.classes.some((name) => classes.includes(name)),
+        ),
+    )
+    if (answered || reported.has(`${rule.source?.start?.line}|${selector}`)) continue
+    reported.add(`${rule.source?.start?.line}|${selector}`)
+    utils.report({
+      result,
+      ruleName: forcedColorsStates,
+      node: rule,
+      word: selector,
+      message: forcedColorsMessages.rejected(selector, classes[0]),
+    })
+  }
+}
+
+forcedColorsStatesRule.ruleName = forcedColorsStates
+forcedColorsStatesRule.messages = forcedColorsMessages
+
+/* -------------------------------------------------------------------------- */
 
 export const RULE_NAMES = {
   tokenValuesOnly,
@@ -900,6 +1248,8 @@ export const RULE_NAMES = {
   noAppThemeSelectors,
   noAppMemberSelectors,
   noRootFontSize,
+  guardedHover,
+  forcedColorsStates,
 }
 
 /**
@@ -930,4 +1280,6 @@ export default [
   createPlugin(noAppThemeSelectors, noAppThemeSelectorsRule),
   createPlugin(noAppMemberSelectors, noAppMemberSelectorsRule),
   createPlugin(noRootFontSize, noRootFontSizeRule),
+  createPlugin(guardedHover, guardedHoverRule),
+  createPlugin(forcedColorsStates, forcedColorsStatesRule),
 ]

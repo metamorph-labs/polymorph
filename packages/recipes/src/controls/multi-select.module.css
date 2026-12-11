@@ -109,8 +109,10 @@
   content: '';
 }
 
-.remove:hover {
-  color: var(--pm-danger-text);
+@media (hover: hover) {
+  .remove:hover {
+    color: var(--pm-danger-text);
+  }
 }
 
 /* During keyboard navigation, the chip that holds focus shows it on its border. */
@@ -278,8 +280,10 @@
   border-color: var(--pm-border-strong);
 }
 
-.field:hover:not([data-disabled], [data-invalid]) {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .field:hover:not([data-disabled], [data-invalid]) {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 .field[data-state='open'] .chevron {
