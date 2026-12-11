@@ -154,6 +154,14 @@ enum PMStrings {
       comment: "Said before a line of a pricing plan that the plan does not include.")
   }
 
+  /// PricingTable's `currentLabel`: the current plan's badge and its disabled action
+  /// (`design/components/pricing-table.md`).
+  static var currentPlan: String {
+    String(
+      localized: "Current plan",
+      comment: "Marks the pricing plan the customer is on, and labels its action, which cannot be pressed.")
+  }
+
   /// CodeBlock's `label`: the name of a block whose code scrolls sideways
   /// (`design/components/code-block.md`).
   static var codeBlock: String {

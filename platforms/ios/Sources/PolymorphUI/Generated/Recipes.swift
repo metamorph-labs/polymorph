@@ -92,6 +92,10 @@ enum PMRecipe {
   /// `structure/hero.module.css`.
   static let heroNarrowBelow: CGFloat = 26 * PMGeometry.rem
 
+  /// The width from which a Hero that opens at the start sets its media beside its text. 48rem,
+  /// from `structure/hero.module.css`.
+  static let heroMediaBesideFrom: CGFloat = 48 * PMGeometry.rem
+
   /// The widest a Breadcrumbs crumb's label is drawn before it ends in an ellipsis. In multiples of
   /// `space.10`: 2, from `structure/breadcrumbs.module.css`.
   static let crumbMeasure: CGFloat = 2

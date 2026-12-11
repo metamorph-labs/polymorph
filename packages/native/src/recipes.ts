@@ -252,6 +252,13 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The width below which a Hero's title takes the `display.md` step.",
   },
   {
+    name: 'heroMediaBesideFrom',
+    recipes: ['structure/hero.module.css'],
+    pattern: /@container \(width >= (\d+)rem\) \{\s*\.hero\[data-align='start'\] > \.text \{/,
+    unit: 'rem',
+    doc: 'The width from which a Hero that opens at the start sets its media beside its text.',
+  },
+  {
     name: 'crumbMeasure',
     recipes: ['structure/breadcrumbs.module.css'],
     pattern: new RegExp(String.raw`\.crumb \{[^}]*?max-inline-size: ${spaceTen}`),

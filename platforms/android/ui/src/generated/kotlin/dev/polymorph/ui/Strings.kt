@@ -87,6 +87,11 @@ data class PMStrings(
      */
     val detailsFor: (rowName: String) -> String = { rowName -> "Details for ${rowName}" },
     /**
+     * List.Item's `actionsLabel`: what a long press on the named row opens, its menu of actions
+     * (`design/components/list.md`).
+     */
+    val moreActionsFor: (title: String) -> String = { title -> "More actions for ${title}" },
+    /**
      * A column sorted ascending, its header's state: the web's `aria-sort`
      * (`design/components/table.md`).
      */
@@ -119,6 +124,11 @@ data class PMStrings(
      * (`design/components/pricing-table.md`).
      */
     val notIncluded: String = "Not included",
+    /**
+     * PricingTable's `currentLabel`: the current plan's badge and its disabled action
+     * (`design/components/pricing-table.md`).
+     */
+    val currentPlan: String = "Current plan",
     /**
      * CodeBlock's `label`: the name of a block whose code scrolls sideways
      * (`design/components/code-block.md`).
