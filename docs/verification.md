@@ -799,16 +799,17 @@ for the simulator's tests.
 | --- | --- |
 | Web and engines gates in different worktrees | up to `GATE_TURN_SLOTS` (2 unless set) at once; one more waits for a slot |
 | Two web or engines gates in one worktree | one after the other: each takes its worktree's lock, since they would write the same `dist/` |
-| The iOS gate | one at a time, beside the web and engines gates; it writes no web build |
-| The Android gate | one at a time, beside the web, engines and iOS gates |
+| The iOS gate | one at a time, beside the web and engines gates of other worktrees; it waits for one in its own worktree, since both run `packages/cli/starter-ios.test.ts`, which writes its app to a directory named for the worktree |
+| The Android gate | one at a time, beside every other gate, its own worktree's included: its starter test writes to a directory of its own, and Gradle locks what it shares |
 
 The kind is read from the command (`gate:ios`, `gate:android`, `gate:engines` or `--engines`;
 anything else is a web gate) unless `--kind` names it. A lock is a directory made with `mkdir`, with
 its holder's pid in `owner.json`; a lock whose holder has exited is taken over. The locks live in
 `GATE_TURN_DIR`, or in a directory per user under the system's temp dir. `GATE_TURN_POLL_MS` sets
 how often a waiting gate looks again (5 seconds). The laws in `scripts/gate-turn/lock.test.ts`
-fill two slots and hold a third gate back, take over a lock whose holder has exited, and run two
-gates in one worktree one after the other.
+fill two slots and hold a third gate back, take over a lock whose holder has exited, run two
+gates in one worktree one after the other, and hold the iOS gate back while a web gate runs in its
+worktree.
 
 ## Hosted CI
 

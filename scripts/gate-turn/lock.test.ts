@@ -104,11 +104,25 @@ describe('the locks', () => {
     const locks = join(scratch, 'locks')
     await acquire(locks, holder('a', 'web', join(scratch, 'a')), wait)
     await acquire(locks, holder('b', 'web', join(scratch, 'b')), wait)
-    const ios = acquire(locks, holder('c', 'ios', join(scratch, 'a')), wait)
+    const ios = acquire(locks, holder('c', 'ios', join(scratch, 'c')), wait)
     expect(await settlesWithin(ios, 1_000)).toBe(true)
-    expect((await ios).held).toEqual(['ios'])
-    const second = acquire(locks, holder('d', 'ios', join(scratch, 'b')), wait)
+    expect((await ios).held).toEqual([worktreeLock(join(scratch, 'c')), 'ios'])
+    const android = acquire(locks, holder('d', 'android', join(scratch, 'a')), wait)
+    expect(await settlesWithin(android, 1_000)).toBe(true)
+    expect((await android).held).toEqual(['android'])
+    const second = acquire(locks, holder('e', 'ios', join(scratch, 'd')), wait)
     expect(await settlesWithin(second, 200)).toBe(false)
+  })
+
+  it('hold the iOS gate back while a web gate runs in its worktree', async () => {
+    const locks = join(scratch, 'locks')
+    const tree = join(scratch, 'tree')
+    mkdirSync(tree)
+    const web = await acquire(locks, holder('a', 'web', tree), wait)
+    const ios = acquire(locks, holder('b', 'ios', tree), wait)
+    expect(await settlesWithin(ios, 200)).toBe(false)
+    releaseTurn(locks, web, process.pid)
+    expect(await settlesWithin(ios, 1_000)).toBe(true)
   })
 
   it('are taken over when their holder has exited', () => {

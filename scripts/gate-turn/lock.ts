@@ -20,8 +20,10 @@ import { join } from 'node:path'
  *
  * - The web and engines gates share `GATE_TURN_SLOTS` slots (2 unless set): `slot-1`, `slot-2`.
  * - The iOS gate and the Android gate each have one lock of their own: `ios`, `android`.
- * - The web and engines gates also take their worktree's lock, so two of them never build into one
- *   worktree's `dist/` at once. The native gates write no web build, so they do not take it.
+ * - The web, engines and iOS gates also take their worktree's lock. Two web or engines gates would
+ *   build into one worktree's `dist/` at once. The iOS gate and the web gate's `logic` project both
+ *   run `packages/cli/starter-ios.test.ts`, which writes its app to a directory named for the
+ *   worktree. The Android gate writes nothing a web gate writes, so it does not take the lock.
  */
 
 export type Kind = 'web' | 'engines' | 'ios' | 'android'
@@ -69,6 +71,11 @@ export function worktreeLock(dir: string): string {
     // A path that is not there yet is named as given.
   }
   return `worktree-${createHash('sha1').update(path).digest('hex').slice(0, 12)}`
+}
+
+/** Whether a gate of a kind takes its worktree's lock. */
+export function holdsWorktree(kind: Kind): boolean {
+  return kind !== 'android'
 }
 
 /** The locks a gate of a kind can take for its turn: any one slot, or its platform's lock. */
@@ -164,14 +171,14 @@ export interface Wait {
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 /**
- * Waits for a gate's turn and takes it: its worktree's lock first, for a web or engines gate, then
- * a slot or its platform's lock. Every gate takes its locks in that order, so two never wait on
- * each other.
+ * Waits for a gate's turn and takes it: its worktree's lock first, for every gate but the Android
+ * gate, then a slot or its platform's lock. Every gate takes its locks in that order, so two never
+ * wait on each other.
  */
 export async function acquire(root: string, holder: Holder, wait: Wait): Promise<Turn> {
   const held: string[] = []
   const steps: string[][] = []
-  if (holder.kind === 'web' || holder.kind === 'engines') steps.push([worktreeLock(holder.dir)])
+  if (holdsWorktree(holder.kind)) steps.push([worktreeLock(holder.dir)])
   steps.push(turnLocks(holder.kind, wait.slots))
   for (const candidates of steps) {
     let reported = ''

@@ -11,7 +11,9 @@
  *
  * - Web and engines gates share `GATE_TURN_SLOTS` slots (2 unless set), and each takes its
  *   worktree's lock, so two never build into one worktree's `dist/` at once.
- * - The iOS gate and the Android gate each run one at a time, beside the web gates.
+ * - The iOS gate and the Android gate each run one at a time, beside the web gates. The iOS gate
+ *   takes its worktree's lock too: it and the web gate's `logic` project both run the iOS starter's
+ *   test, which writes to a directory named for the worktree.
  * - The kind is read from the command unless `--kind` names it: `gate:ios`, `gate:android`, and
  *   `gate:engines` or `--engines`; anything else is a web gate.
  * - `GATE_TURN_DIR` names the directory the locks live in; the default is one per user under the
