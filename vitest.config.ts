@@ -662,6 +662,9 @@ export default defineConfig({
             ...PRODUCT_APPS.map((name) => `apps/${name}/src/**/*.test.ts`),
             // The agent eval's harness, run against its scripted model.
             'eval/*.test.ts',
+            // The gate's own tooling: the plan of `pnpm gate:affected`, the load-failure
+            // finder and the hosted workflow.
+            'scripts/**/*.test.ts',
             // The native contracts and the laws over the SwiftUI members. They
             // read the registry and Swift sources as text; `swift test` renders.
             'packages/native/src/**/*.test.ts',

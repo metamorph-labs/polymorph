@@ -26,10 +26,15 @@
  * go to stderr only. The exit code is the first failing project's. All projects
  * always run, so errors in a later project are reported alongside the first
  * instead of being hidden by it.
+ *
+ * `node scripts/typecheck.mjs [project…]` checks only the named projects, each
+ * named by its tsconfig path as `projects` lists it. `pnpm gate:affected` runs
+ * it so, with the projects a change can reach. The module exports `projects`,
+ * and checks nothing when another module imports it.
  */
 
 import { spawn } from 'node:child_process'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, realpathSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -98,7 +103,7 @@ const appProjects = readdirSync(join(root, 'apps'), { withFileTypes: true })
   .sort()
 
 /** Declaration order. Output is flushed in this order, and the exit code follows it. */
-const projects = [
+export const projects = [
   'tsconfig.json',
   'packages/theme/tsconfig.json',
   'packages/engine/tsconfig.json',
@@ -141,6 +146,7 @@ const projects = [
   'packages/elements-ui/tsconfig.node.json',
   ...appProjects,
   'eval/tsconfig.json',
+  'scripts/tsconfig.json',
 ]
 
 /**
@@ -173,9 +179,6 @@ const rank = (project) => {
   const index = hint.indexOf(project)
   return index === -1 ? hint.length : index
 }
-const startOrder = projects
-  .map((_, index) => index)
-  .sort((a, b) => rank(projects[a]) - rank(projects[b]))
 
 const check = (project) =>
   new Promise((done) => {
@@ -195,35 +198,61 @@ const check = (project) =>
     })
   })
 
-const results = []
-let flushedTo = 0
+/** Checks `selected`, a subset of `projects` in declaration order, and sets the exit code. */
+async function typecheck(selected) {
+  const startOrder = selected
+    .map((_, index) => index)
+    .sort((a, b) => rank(selected[a]) - rank(selected[b]))
+  const results = []
+  let flushedTo = 0
 
-/** Flush every finished project whose predecessors (in declaration order) are flushed. */
-const flush = () => {
-  while (flushedTo < projects.length && results[flushedTo] !== undefined) {
-    const { code, signal, stdout, stderr, seconds } = results[flushedTo]
-    for (const chunk of stdout) process.stdout.write(chunk)
-    for (const chunk of stderr) process.stderr.write(chunk)
-    const verdict = code === 0 ? 'ok' : `failed (${signal ?? `exit ${code}`})`
-    process.stderr.write(`typecheck: ${projects[flushedTo]} — ${verdict}, ${seconds.toFixed(1)}s\n`)
-    flushedTo += 1
+  /** Flush every finished project whose predecessors (in declaration order) are flushed. */
+  const flush = () => {
+    while (flushedTo < selected.length && results[flushedTo] !== undefined) {
+      const { code, signal, stdout, stderr, seconds } = results[flushedTo]
+      for (const chunk of stdout) process.stdout.write(chunk)
+      for (const chunk of stderr) process.stderr.write(chunk)
+      const verdict = code === 0 ? 'ok' : `failed (${signal ?? `exit ${code}`})`
+      process.stderr.write(
+        `typecheck: ${selected[flushedTo]} — ${verdict}, ${seconds.toFixed(1)}s\n`,
+      )
+      flushedTo += 1
+    }
   }
+
+  const wallStart = Date.now()
+  const queue = startOrder.values()
+  const worker = async () => {
+    // Workers share one iterator, so each next() hands out the next unstarted project.
+    for (const index of queue) {
+      results[index] = await check(selected[index])
+      flush()
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(selected.length, availableParallelism()) }, worker),
+  )
+
+  const firstFailure = results.find(({ code }) => code !== 0)
+  const wall = ((Date.now() - wallStart) / 1000).toFixed(1)
+  process.stderr.write(
+    `typecheck: ${selected.length} projects in ${wall}s${firstFailure ? ' — FAILED' : ''}\n`,
+  )
+  process.exitCode = firstFailure ? firstFailure.code : 0
 }
 
-const wallStart = Date.now()
-const queue = startOrder.values()
-const worker = async () => {
-  // Workers share one iterator, so each next() hands out the next unstarted project.
-  for (const index of queue) {
-    results[index] = await check(projects[index])
-    flush()
-  }
-}
-await Promise.all(Array.from({ length: Math.min(projects.length, availableParallelism()) }, worker))
+/** Whether node runs this file as its program, rather than another module importing it. */
+const main =
+  process.argv[1] !== undefined && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
 
-const firstFailure = results.find(({ code }) => code !== 0)
-const wall = ((Date.now() - wallStart) / 1000).toFixed(1)
-process.stderr.write(
-  `typecheck: ${projects.length} projects in ${wall}s${firstFailure ? ' — FAILED' : ''}\n`,
-)
-process.exitCode = firstFailure ? firstFailure.code : 0
+if (main) {
+  const named = process.argv.slice(2)
+  const unknown = named.filter((project) => !projects.includes(project))
+  if (unknown.length > 0) {
+    process.stderr.write(`typecheck: no project ${unknown.join(', ')} — see \`projects\`\n`)
+    process.exit(1)
+  }
+  await typecheck(
+    named.length > 0 ? projects.filter((project) => named.includes(project)) : projects,
+  )
+}

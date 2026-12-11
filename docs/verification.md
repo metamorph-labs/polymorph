@@ -2,7 +2,8 @@
 
 Every claim polymorph makes should be checkable by running a command. This page describes the
 checks: the gates (`pnpm gate` for the web, `pnpm gate:engines` for the web on Firefox and WebKit,
-`pnpm gate:ios`, `pnpm gate:android`), the test projects, the laws, the lint gate, the type check,
+`pnpm gate:ios`, `pnpm gate:android`), `pnpm gate:affected`, which runs the share of them a change
+reaches, the record of tests that fail only under load, the hosted workflow, the test projects, the laws, the lint gate, the type check,
 the exception inventory, the layout scan, the size budgets, `pnpm proof`, which runs the ten product guarantees
 against this repository and takes screenshots of the result, and `pnpm eval`, which measures how a
 real model gets on when it builds screens with the system, through the system's tools or in a
@@ -40,6 +41,8 @@ Terms used on this page:
 | `pnpm gate:ios` | the SwiftUI members: contracts, example screens, native laws, `swift build`, the package added by URL, `swift test`, the red rules for app code, the simulator type check, the accessibility audit on an iPhone simulator, and the starter app built and tested there ([The iOS gate](#the-ios-gate)) | no: its own gate, which needs Xcode, and an iOS simulator runtime for the audit |
 | `pnpm gate:android` | the Compose members: contracts, example screens, Kotlin laws, the JVM build and harness, the red rules for app code, the Android library, and the accessibility audit under Robolectric ([The Android gate](#the-android-gate)) | no: its own gate, which needs a JDK, and an Android SDK for the Android library and the audit |
 | `pnpm gate:engines` | the browser projects again, on Firefox and on WebKit ([The engines gate](#the-engines-gate)) | no: its own gate, which needs Playwright's builds of Firefox and WebKit |
+| `pnpm gate:affected` | the steps of `pnpm gate` a change can reach, in the gate's order, each with the reason it runs or is left out, and the engines, iOS and Android gates it owes ([The affected gate](#the-affected-gate)) | no: the day-to-day check, which runs a share of it |
+| `pnpm flaky` | which tests a gate log names fail by themselves and which fail only under load, kept in `scripts/flaky/known.json` ([Failures under load](#failures-under-load)) | no, run by hand on a log; no gate reads its list |
 | `pnpm proof` | the ten guarantees, run and captured as screenshots | no, run by hand |
 | `pnpm eval` | how often a model given a brief and the system's tools produces a lawful screen, how often a coding harness in an app the tools set up leaves a lawful project that builds and meets the brief, and at what cost | no, run by hand before a release |
 
@@ -49,7 +52,7 @@ Terms used on this page:
 
 | Project | Environment | Root | Picks up |
 | --- | --- | --- | --- |
-| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}`, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts` |
+| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}`, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts`, `scripts/**/*.test.ts` (the plan of `pnpm gate:affected`, the load-failure finder and the hosted workflow) |
 | `core` | Chromium, through Playwright | `packages/react` | `packages/{engine,react}/src/**/*.test.{ts,tsx}`, the run-time renderer's tests (`packages/react/src/screen/`) among them |
 | `ui` | Chromium, through Playwright | `packages/react-ui` | `src/**/*.test.{ts,tsx}`, with `src/test-setup.ts`. Includes the behaviour conformance law (`src/conformance.test.tsx`), which runs every statement in every spec's `contract` fence against the React shell; [conformance.md](conformance.md) has the grammar, the runner, each shell's adapter and the ledgers |
 | `vue` | Chromium, through Playwright | `packages/vue-ui` | `src/**/*.test.ts`, with `src/test-setup.ts`: the Vue shell's laws over the generated members (completeness, identity, axe), its behaviour conformance law (`src/conformance.test.ts`), which runs every contract statement of every member the Vue shell ships through the Vue adapter, with the React law's runner and locators, and is shown a false statement of every kind, and the members' behaviour tests beside them (`src/<tier>/<member>.test.ts`) for what the contract grammar cannot state ([shells.md](shells.md)) |
@@ -515,8 +518,8 @@ demos, so the gate checks the site with the pictures.
 
 ## The full gate
 
-There is no hosted CI that checks a change. A change is checked on the machine where it is made,
-and a release cannot skip the check: `pnpm publish:packages` runs the gate before it uploads, and
+The hosted workflow is written and switched off ([Hosted CI](#hosted-ci)), so no hosted run checks a
+change. A change is checked on the machine where it is made, and a release cannot skip the check: `pnpm publish:packages` runs the gate before it uploads, and
 the publish workflow uploads to npmjs.com only a tag whose message records that the gate passed on
 its commit (CONTRIBUTING.md).
 Each platform has its own gate, and a change runs the gate for what it touches. `pnpm gate` is the
@@ -555,6 +558,184 @@ pnpm exec playwright install firefox webkit    # pnpm gate:engines, and pnpm gat
 ```
 
 On a fresh Linux machine add `--with-deps`, which installs the browsers' system libraries.
+
+## The affected gate
+
+```sh
+pnpm gate:affected                  # the plan for the change against the merge base with main, then the run
+pnpm gate:affected --plan           # the plan with a reason for every step, and nothing run
+pnpm gate:affected --json           # the plan as JSON
+pnpm gate:affected --base <ref>     # the change against another commit
+pnpm gate:affected --plan --files design/components/button.md docs/theming.md   # a plan for named paths
+pnpm gate:affected --engines        # also the Firefox and WebKit twins of the browser projects it runs
+pnpm gate:affected --native         # also the iOS and Android gates it owes
+```
+
+`pnpm gate:affected` is the day-to-day check. It runs the steps of `pnpm gate` that a change can
+reach, in the gate's order, stops at the first that fails, and ends with a table of every step: run,
+passed, failed or left out, the reason, and the time it took. The change is every difference
+between the working tree and its base, committed or not, and every untracked file git does not
+ignore. Vitest reads `VITEST_MAX_WORKERS`, so the variable bounds its test runs as it bounds the
+gate's.
+
+Before a merge, a change whose plan is the full gate runs `pnpm gate`, and one whose plan owes the
+engines gate, the iOS gate or the Android gate runs that gate. The full gates are the release check:
+`pnpm publish:packages` runs them before it uploads.
+
+### How the plan is made
+
+The planner (`scripts/affected/plan.ts`) is a pure function of the changed paths and the facts of
+the tree, which `scripts/affected/facts.ts` reads from the files that own them: the workspace's
+packages and their edges from each `package.json`, the test projects and the measured packages from
+`vitest.config.ts`, the typecheck projects from `scripts/typecheck.mjs`, the gate's steps and the
+packages' build order from the root `package.json`, the size fixtures from `scripts/size/` and what
+the Next.js gate installs from `scripts/next-app/package.json`. No list is copied, so a project, a
+package or a gate step added to its file is in the next plan.
+
+A step runs unless the plan can show that nothing it reads changed:
+
+- **Reach.** A changed file of a package changes that package. A package that imports a changed one
+  at run time (`dependencies`, `peerDependencies`) changes too, and so on down the graph. A package
+  that names a changed one only in its `devDependencies` has its tests and its typecheck run, and
+  what imports it does not change. A development dependency a package's own source imports, not
+  only its tests, is bundled into its build (the screen's registry and spec, the tools' CLI and
+  server, the Angular members' recipes), so that edge carries a change of source too.
+- **Files outside the packages** are mapped onto the packages that read them: `design/` onto the
+  theme, the engine and the registry by the part each reads, `docs/*.md` onto the docs site, and
+  `docs/rules.md` onto the registry as well, which parses the ladder. Such a file changes what the
+  package reads, not the modules another package bundles from it.
+- **Tests and fixtures.** A changed test file runs by itself in its project, with the package's
+  typecheck. A changed file in a package's `fixtures/` runs the browser tests that import it, and
+  the `logic` project, whose tests read fixtures by path.
+- **The `logic` project** runs whole for almost every change: its laws read the whole tree, the
+  plan-reference law every text file, so it never runs in part. It is left out only when every
+  changed path is one nothing reads: the logo files and an agent's local settings in `.claude/`.
+- **Coverage** runs, as the `logic` project's one run, when a measured package changed, or a package
+  one imports, or something one reads as data: `design/`, `docs/rules.md`, the React members and
+  their recipes, the elements' definitions, the member descriptions, the native sources and the eval.
+  A change only to a product app's screens or to a guide leaves it out; the measured packages read
+  those only through laws that walk the whole tree, and the full gate measures them before a
+  release.
+- **Lint** runs each tool over the whole tree when a linter's configuration, the lint runner or
+  `@polymorph/rules` (by its own change or through the engine and theme whose token values its rules
+  read) changed. Otherwise it reads the changed files, and the whole package of a changed stylesheet
+  or template, which a rule reads beside the file it lints.
+- **Builds and stages.** An application builds when it changed or imports what did; the site check
+  runs when the docs site does and the layout scan when the workbench does. A size fixture is
+  measured when a package it imports changed or imports what did, the static-page check when the
+  elements vocabulary did, and the Next.js gate when a package its application installs did, or the
+  CLI's code that assembles it. `pnpm build:packages` builds each published package that changed,
+  what those steps measure, and everything each of those imports, so a fresh checkout has every
+  build the steps read.
+- **The native gates** are owed for a change under `platforms/`, to `Package.swift` or
+  `jitpack.yml`, to their scripts and audits, to `packages/native` or to `packages/cli`, whose
+  starters only a native gate builds. Every file the native generators write is committed and held
+  fresh by a law in the `logic` project, so a change to what they read arrives with the regenerated
+  files under `platforms/`.
+- **The engines gate** is owed, as `AGENTS.md` says, for a change to a member, a recipe, a
+  foundation (the engine and the theme with them) or a browser test. `--engines` runs the twins of
+  the browser projects the plan runs.
+- **What governs everything.** The root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`,
+  `vitest.config.ts`, `tsconfig.base.json`, `.node-version`, `.npmrc` and `.gitignore` make the
+  plan the full gate. So does a path no rule names, and a script in `scripts/` no rule names.
+
+The laws in `scripts/affected/plan.test.ts` hold the planner to a table of changes (a guide, one
+app screen, a recipe, a React member, a description, the engine, a SwiftUI member, a spec,
+`vitest.config.ts`, a folder no rule names), to the full gate for the union of every tracked file
+and for the union of every file but the governing ones, and to a named rule for every tracked file.
+A file added where no rule reaches fails the last law until a rule names it.
+
+`--only <step,…>` runs only the named steps and `--shard <i/n>` one share of the browser projects'
+files, which is how the hosted workflow splits a plan across its jobs.
+
+## Failures under load
+
+```sh
+pnpm flaky gate.log                   # rerun each failed test the log names by itself, three times
+pnpm flaky report.json --engine webkit   # the same from a vitest JSON report of the WebKit twins
+pnpm flaky gate.log --times 5         # five runs each
+pnpm flaky gate.log --dry-run         # print the runs, change nothing
+pnpm flaky --report                   # the list
+```
+
+A test that fails in a full gate and passes alone failed under load: a timeout that holds on an
+idle machine, or a read that races a commit only when the machine is slow. `pnpm flaky` reads the
+failed tests from a gate log (the ` FAIL  |<project>| <file> > … > <test>` lines) or from a report
+written by `vitest run --reporter=json`, and runs each by itself, one run at a time, with
+`vitest run --project <project> <file> -t <test>`. One that fails in any run alone is recorded as
+`real`; one that passes every run is recorded as `load`. A test no run finds, renamed or removed
+since, is reported and not kept.
+
+The record is `scripts/flaky/known.json`: each test's file, name and project, its verdict, the day
+it was last seen and how many runs named it, and what makes it fail when someone has looked. It is
+a list of tests to fix, not a quarantine. No gate reads it, no test is skipped or retried because it
+is on it, and a law (`scripts/flaky/flaky.test.ts`) fails if a file outside the finder names it. A
+test leaves the list when it is fixed.
+
+## Gates side by side
+
+Two worktrees can run their gates at the same time. Neither shares a port, a directory or a lock
+with the other:
+
+- Every server a gate starts listens on a port the system picks: the site check, the layout scan,
+  the static-page check, the CLI's scratch test and the eval's. The Next.js gate asks for a free
+  port and starts `next start` on it; when another process takes the port first, Next.js exits with
+  `EADDRINUSE` and the gate starts it again on another, and an answer counts only while the gate's
+  own server is running. Vitest's browser mode starts at a fixed port and takes the next one when it
+  is in use.
+- Everything a gate writes is inside the worktree: `dist/` of each package and application,
+  `coverage/`, the Next.js application in `scripts/next-app/dist/`, and the caches under
+  `node_modules/.cache/` (ESLint's, the typecheck's build information, the server-render tests'
+  Vite caches). Temporary directories are made with `mkdtemp`, or named for the worktree, as the
+  iOS starter test's is, or for the process, as the install tests' paths outside the project are.
+- The iOS audit and the starter check each create a simulator named for their process and delete
+  it afterwards, and build into their own derived data. The Android publish check uses a Maven
+  repository of its own, and the Android audit runs under Robolectric, with no emulator.
+- The shared caches (the pnpm store, Playwright's browsers, `~/.gradle`, SwiftPM's and Xcode's
+  module caches) are read, or written under their own locks. No gate installs packages or writes to
+  the repository's git.
+
+The dist lock (`packages/conformance/dist-lock.ts`, a `.dist-lock` file in the package) serialises
+the tests that build or read one package's `dist/` within a worktree: the packaging laws, `polymorph
+init` and the scratch app. It is never shared between worktrees.
+
+What still cannot run at once:
+
+- **Two gates in one worktree.** They write the same `dist/`, `coverage/` and
+  `scripts/next-app/dist/`, and `pnpm build:packages`, the static-page check's build and the Next.js
+  gate build without the dist lock.
+- **More gates than the machine holds.** A web gate at two workers runs a Chromium per worker
+  beside a Vite server per project, and the engines gate lets each engine's run grow to an 8 GB
+  heap.
+  Every gate on one machine shares its cores and memory, and a test's timeout that holds alone can
+  fail under that load (see [Failures under load](#failures-under-load)).
+
+## Hosted CI
+
+`.github/workflows/ci.yml` runs the gates on GitHub-hosted runners. It is written and switched off:
+every job runs only when the repository variable `POLYMORPH_CI` is `on`.
+
+| Job | Runner | A push to `main` runs | A pull request runs |
+| --- | --- | --- | --- |
+| `plan` | Ubuntu | `pnpm gate:affected --jobs --full` | `pnpm gate:affected --jobs` against the base branch, which decides the jobs below |
+| `typecheck` | Ubuntu | `pnpm typecheck` | the planned projects |
+| `lint` | Ubuntu | `pnpm lint`, `pnpm inventory` | the planned files |
+| `logic` | Ubuntu | `pnpm test:coverage` | the `logic` project, measured when the plan asks for coverage |
+| `browser`, one job per share | Ubuntu, Chromium | `pnpm test --project '!logic' --shard <i>/<n>` | the planned browser projects, one share each |
+| `apps` | Ubuntu, Chromium | `pnpm build`, `pnpm site --no-build`, `pnpm layout` | the planned builds and stages |
+| `packages` | Ubuntu, Chromium | `pnpm build:packages`, `pnpm size`, `pnpm gate:no-build --no-build chromium`, `pnpm gate:next --no-build` | the planned builds and stages |
+| `engines`, one job per engine and share | Ubuntu, Firefox or WebKit | `pnpm gate:engines <engine> --shard <i>/<n>`, and `pnpm gate:no-build <engine>` on the first share | the twins of the planned browser projects, when the plan owes the engines gate |
+| `ios` | macOS, Xcode 26 | `pnpm gate:ios` | the same, when the plan owes it |
+| `android` | Ubuntu, JDK 17, Android SDK | `pnpm gate:android` | the same, when the plan owes it |
+
+A job a pull request does not need is not started. A new push to the same pull request or branch
+cancels the run before it. The workflow reads the repository only (`contents: read`), and caches
+the pnpm store, Playwright's browsers and Gradle's caches. Its actions are pinned by major version,
+as the publish workflow's are.
+
+A law (`scripts/ci/workflow.test.ts`) reads the workflow with a reader of the YAML it is written in
+(`scripts/ci/yaml.ts`) and holds every job to the switch, every step of the `gate` script to a job,
+each planned job to its entry in the plan, and every action to a major version.
 
 ## The engines gate
 

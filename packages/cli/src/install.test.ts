@@ -539,7 +539,8 @@ describe('the install stays inside the repository', () => {
   })
 
   it('refuses an absolute directory', () => {
-    const escape = resolve(tmpdir(), 'polymorph-absolute-escape')
+    // Named for this process, so a run in another checkout never sees what this one wrote.
+    const escape = resolve(tmpdir(), `polymorph-absolute-escape-${process.pid}`)
     expect(polymorph(['add', 'button', '--dir', escape]).code).toBe(1)
     expect(existsSync(escape)).toBe(false)
   })
@@ -594,7 +595,7 @@ describe('the install stays inside the repository', () => {
   })
 
   it('refuses an absolute file key too', () => {
-    tampered(resolve(tmpdir(), 'polymorph-absolute-victim.txt'))
+    tampered(resolve(tmpdir(), `polymorph-absolute-victim-${process.pid}.txt`))
     expect(() => readManifest(app)).toThrow('must stay inside your repository')
   })
 

@@ -23,7 +23,11 @@
  * `node scripts/gate-engines.mjs [engine…] [vitest argument…]`: an engine's
  * name runs that engine alone, and every other argument goes to vitest, so
  * `pnpm gate:engines webkit packages/vue-ui/src/overlays` runs one directory
- * on one engine, and no static-page check.
+ * on one engine, and no static-page check. `--project <name>` names a Chromium
+ * project, and runs its twin on each engine in place of every twin, so
+ * `pnpm gate:engines --project ui --project mail` runs `ui-firefox`,
+ * `mail-firefox`, `ui-webkit` and `mail-webkit`. `pnpm gate:affected --engines`
+ * runs the twins of the projects a change reaches so.
  */
 
 import { spawn } from 'node:child_process'
@@ -43,7 +47,21 @@ const engines = [
 
 const args = process.argv.slice(2)
 const named = args.filter((arg) => engines.some(({ name }) => name === arg))
-const passed = args.filter((arg) => !named.includes(arg))
+/** The Chromium projects named with `--project`, whose twins run in place of every twin. */
+const bases = []
+const passed = []
+for (let index = 0; index < args.length; index += 1) {
+  const arg = args[index]
+  if (named.includes(arg)) continue
+  if (arg === '--project' && index + 1 < args.length) {
+    bases.push(args[index + 1])
+    index += 1
+  } else if (arg.startsWith('--project=')) {
+    bases.push(arg.slice('--project='.length))
+  } else {
+    passed.push(arg)
+  }
+}
 const selected = named.length > 0 ? engines.filter(({ name }) => named.includes(name)) : engines
 
 /** Whether Playwright's build of the engine is on this machine. */
@@ -79,7 +97,11 @@ const run = ({ name }) =>
     const start = Date.now()
     const child = spawn(
       join(root, 'node_modules', '.bin', 'vitest'),
-      ['run', '--project', `*-${name}`, ...passed],
+      [
+        'run',
+        ...(bases.length > 0 ? bases : ['*']).flatMap((base) => ['--project', `${base}-${name}`]),
+        ...passed,
+      ],
       {
         cwd: root,
         stdio: 'inherit',
@@ -106,7 +128,7 @@ for (const engine of selected) {
 }
 
 // The static-page check, on the same engines, unless vitest was given a subset to run.
-if (passed.length === 0) {
+if (passed.length === 0 && bases.length === 0) {
   const start = Date.now()
   const names = selected.map(({ name }) => name)
   const code = await new Promise((done) => {

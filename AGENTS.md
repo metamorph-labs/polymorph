@@ -51,6 +51,8 @@ pnpm gate:android            # the Android gate: contracts, examples, Kotlin law
 pnpm gate:engines            # the Firefox and WebKit gate: the browser projects and the static-page check again, on both engines
 pnpm gate:next               # the Next.js gate by itself: an App Router app built from the published builds (--no-build, or a stage)
 pnpm gate:no-build           # the static-page check: the elements' no-build files on a plain page, three engines (--no-build, or an engine)
+pnpm gate:affected           # the steps of the gate a change reaches, each with why (--plan; --engines, --native for the gates it owes; --base <ref>)
+pnpm flaky <log>             # rerun a gate log's failed tests alone; record those that fail only under load (--report)
 pnpm inventory               # declared exceptions; non-zero on an undeclared one
 pnpm registry                # regenerate registry/ and the system card
 pnpm sync                    # run every generator below in order, then say what is still yours to write (--list; --from <script>)
@@ -72,7 +74,11 @@ pnpm dev / pnpm dev:docs     # the workbench / the docs site
 pnpm site                    # the docs site as static HTML for a static host; fails on a page error or a dead link (--no-build)
 ```
 
-A change is done when the gate for what it touches passes. `pnpm gate` is the web gate:
+A change is done when the gate for what it touches passes. Day to day that check is
+`pnpm gate:affected`: it runs the steps of `pnpm gate` the change can reach from its merge base
+with `main`, and names each step it leaves out and why. Before a merge, a change whose plan is
+the full gate runs `pnpm gate`, and one whose plan owes the engines, iOS or Android gate runs it
+(`--engines`, `--native`). The full gates are the release check. `pnpm gate` is the web gate:
 typecheck, lint, inventory, the suite, coverage, the apps' builds, the docs site written as
 static pages, which fails on a page error or a dead link, the layout scan of the workbench's pages, the packages' builds, the size budgets, the static-page check, which loads the
 elements' no-build files into a page served as plain files on Chromium, and the Next.js gate,
@@ -80,8 +86,9 @@ which builds an App Router application from the published React builds. A change
 the iOS contracts are generated from also needs `pnpm gate:ios`, and one to `platforms/android`
 or the Kotlin contracts `pnpm gate:android`. A change to a member, a recipe, a foundation or a
 browser test also needs `pnpm gate:engines`, which repeats the browser projects, and the
-static-page check, on Firefox and WebKit. There is no hosted CI that checks a change, so these are the check; the one workflow
-uploads a tagged release to npmjs.com. Browser tests need
+static-page check, on Firefox and WebKit. The hosted workflow that runs these gates
+(`.github/workflows/ci.yml`) is switched off, so they run on a machine; the other workflow uploads
+a tagged release to npmjs.com. Browser tests need
 `pnpm exec playwright install chromium` once, and the engines gate
 `pnpm exec playwright install firefox webkit`.
 
