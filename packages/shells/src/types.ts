@@ -123,10 +123,8 @@ export const FOUNDATION_TYPES = new Set([
   'RichTextSuggestionKey',
   // What SortableList's engine reports after each step (`attachSortable`).
   'SortableStep',
-  // What Board's engine reports after each step (`attachBoard`), and what a drop commits.
+  // What Board's engine reports after each step (`attachBoard`).
   'BoardStep',
-  'BoardMove',
-  'BoardValue',
   // What RichTextContent draws for a document (`richTextDrawing`).
   'RichTextDrawnBlock',
   'RichTextDrawnInline',

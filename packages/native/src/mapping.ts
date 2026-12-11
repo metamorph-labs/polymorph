@@ -293,6 +293,90 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       },
     ],
   },
+  BoardColumn: {
+    fields: [
+      {
+        name: 'id',
+        type: 'string',
+        doc: 'The column’s stable id, unique on the board and never a card’s id.',
+      },
+      { name: 'title', type: 'string' },
+      { name: 'items', type: 'BoardItem[]', doc: 'The cards it starts with, in order.' },
+      { name: 'trailing', type: 'ReactNode', optional: true },
+      {
+        name: 'disabled',
+        type: 'boolean',
+        optional: true,
+        doc: 'No card enters the column, leaves it or moves in it.',
+      },
+    ],
+  },
+  BoardItem: {
+    fields: [
+      {
+        name: 'id',
+        type: 'string',
+        doc: 'The card’s stable id, unique on the board, which the value is written in.',
+      },
+      { name: 'title', type: 'string' },
+      { name: 'description', type: 'string', optional: true },
+      { name: 'meta', type: 'string', optional: true, doc: 'Formatted by the app.' },
+      { name: 'leading', type: 'ReactNode', optional: true },
+      { name: 'trailing', type: 'ReactNode', optional: true },
+      {
+        name: 'disabled',
+        type: 'boolean',
+        optional: true,
+        doc: 'The card cannot be moved; it moves only as the cards around it do.',
+      },
+    ],
+  },
+  BoardMessages: {
+    fields: [
+      {
+        name: 'handle',
+        type: '(title: string) => string',
+        doc: 'A card’s handle, from its title.',
+      },
+      { name: 'instructions', type: 'string' },
+      { name: 'moveUp', type: 'string' },
+      { name: 'moveDown', type: 'string' },
+      { name: 'movePrevious', type: 'string' },
+      { name: 'moveNext', type: 'string' },
+      { name: 'empty', type: 'string', doc: 'What a column with no card shows.' },
+      { name: 'count', type: '(count: number) => string' },
+      {
+        name: 'lifted',
+        type: '(title: string, column: string, position: number, count: number) => string',
+      },
+      {
+        name: 'moved',
+        type: '(title: string, column: string, position: number, count: number) => string',
+      },
+      {
+        name: 'dropped',
+        type: '(title: string, column: string, position: number, count: number) => string',
+      },
+      {
+        name: 'cancelled',
+        type: '(title: string, column: string, position: number, count: number) => string',
+      },
+    ],
+  },
+  BoardMove: {
+    fields: [
+      { name: 'id', type: 'string', doc: 'The card that moved.' },
+      { name: 'from', type: '{ column: string; index: number }', doc: 'Where it was.' },
+      { name: 'to', type: '{ column: string; index: number }', doc: 'Where it is now.' },
+    ],
+  },
+  BoardPlace: {
+    native: 'Where a card is, in `BoardMove`, which the web types inline.',
+    fields: [
+      { name: 'column', type: 'string' },
+      { name: 'index', type: 'number', doc: 'Counted from 0.' },
+    ],
+  },
   BreadcrumbItem: {
     fields: [
       { name: 'label', type: 'string' },

@@ -127,6 +127,15 @@ export { default as BarChart } from './charts/BarChart.vue'
 export type { BarChartProps } from './charts/BarChart.vue'
 export { default as Bespoke } from './exceptions/Bespoke.vue'
 export type { BespokeProps } from './exceptions/Bespoke.vue'
+export { default as Board } from './controls/Board.vue'
+export type {
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
+} from './controls/Board.vue'
 export { default as Breadcrumbs } from './structure/Breadcrumbs.vue'
 export type { BreadcrumbItem, BreadcrumbsProps } from './structure/Breadcrumbs.vue'
 export { default as Button } from './controls/Button.vue'

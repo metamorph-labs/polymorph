@@ -6,7 +6,6 @@ import {
   blockScroller,
   capturePointer,
   edgeSpeed,
-  EDGE,
   MOST_PER_FRAME,
   reflowSpring,
   shownBand,
@@ -370,7 +369,8 @@ export function attachBoard(
       }
       slot.style.blockSize = `${height}px`
       const top = `0px ${landing(held, to) + lane.list.offsetTop + lane.list.clientTop}px`
-      if (slot.hasAttribute('data-visible')) void animateProperty(slot, 'translate', top, transition)
+      if (slot.hasAttribute('data-visible'))
+        void animateProperty(slot, 'translate', top, transition)
       else {
         void animateProperty(slot, 'translate', top, { duration: 0 })
         slot.setAttribute('data-visible', '')
@@ -673,9 +673,10 @@ export function attachBoard(
    * card's own column.
    */
   function drag() {
-    if (hold === null || hold.pointer === null) return
+    if (hold === null) return
     const held = hold
     const { pointer, height } = held
+    if (pointer === null) return
     const left = pointer.x - pointer.gripX
     const top = pointer.y - pointer.gripY
     const over = laneAt(held, pointer.x, pointer.y)
@@ -951,7 +952,9 @@ export function moveBoardCard(board: HTMLElement | null | undefined, ids: readon
   if (run === undefined) throw new Error('The board takes no moves yet.')
   const [card, target] = ids
   if (ids.length !== 2 || card === undefined || target === undefined || card === target) {
-    throw new Error('Give two ids: the card to move, and the card whose place it takes or a column.')
+    throw new Error(
+      'Give two ids: the card to move, and the card whose place it takes or a column.',
+    )
   }
   const lanes = lanesOf(board)
   const from = lanes.findIndex((lane) => lane.cards.some((entry) => idOf(entry) === card))
@@ -990,13 +993,11 @@ export function moveBoardCard(board: HTMLElement | null | undefined, ids: readon
  * `items` hold it, after the placed ones, in the order of its items. Without `value`, every item
  * is where its column's `items` put it.
  */
-export function boardPlacement<
-  Item extends { id: string },
-  Column extends { id: string; items: readonly Item[] },
->(
+export function boardPlacement<Column extends { id: string; items: readonly { id: string }[] }>(
   columns: readonly Column[],
   value: Readonly<Record<string, readonly string[]>> | null | undefined,
-): { column: Column; items: Item[] }[] {
+): { column: Column; items: Column['items'][number][] }[] {
+  type Item = Column['items'][number]
   const byId = new Map<string, Item>()
   for (const column of columns) {
     for (const item of column.items) if (!byId.has(item.id)) byId.set(item.id, item)

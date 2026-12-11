@@ -567,10 +567,11 @@ export const WORDS = {
   },
   board: {
     title: 'Board',
-    description: 'One project’s issues by status. Move a card from its menu.',
+    description:
+      'One project’s issues by status. Drag a card to another column, or move it from its menu.',
     project: 'Project',
+    label: (project: string) => `${project} issues by status`,
     column: (status: string, count: number) => `${status}, ${issues(count)}`,
-    empty: 'Nothing here',
     emptyTitle: 'This project has no issues yet',
     emptyBody: 'The board fills in as soon as the first issue is written.',
     emptyAction: 'Write the first issue',
@@ -580,7 +581,9 @@ export const WORDS = {
     notFoundBody: 'Choose a project to see its board.',
     cardLabel: (id: string, title: string) => `${id}: ${title}`,
     addTo: (status: string) => `New issue in ${status}`,
-    more: (count: number) => `${count} more in Issues`,
+    more: (status: string, count: number) => `${count} more in ${status}, in Issues`,
+    facts: (priority: string, due: string | null) =>
+      due === null ? `Priority: ${priority}` : `Priority: ${priority} · Due: ${due}`,
     finished: 'Finished lately',
     actionsFor: (id: string) => `Actions for ${id}`,
   },

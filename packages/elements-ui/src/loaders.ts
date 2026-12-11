@@ -114,6 +114,7 @@ export const LOADERS: Readonly<Record<string, () => Promise<unknown>>> = {
   'poly-list': () => import('./structure/List'),
   'poly-list-item': () => import('./structure/ListItem'),
   'poly-sortable-list': () => import('./controls/SortableList'),
+  'poly-board': () => import('./controls/Board'),
   'poly-virtual-list': () => import('./structure/VirtualList'),
   'poly-tree': () => import('./structure/Tree'),
   'poly-comment-thread': () => import('./structure/CommentThread'),

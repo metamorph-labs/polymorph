@@ -35,6 +35,15 @@ export type { LawfulVariants, ToneOf, VariantOf } from '@polymorph/react'
 
 export { AvatarButton } from './controls/AvatarButton'
 export type { AvatarButtonProps } from './controls/AvatarButton'
+export { Board } from './controls/Board'
+export type {
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
+} from './controls/Board'
 export { Button, BUTTON_GRID } from './controls/Button'
 export type { ButtonAppearance, ButtonCount, ButtonGrid, ButtonProps } from './controls/Button'
 export { Calendar } from './controls/Calendar'

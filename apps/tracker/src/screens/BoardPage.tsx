@@ -3,6 +3,7 @@ import { useState } from 'react'
 import {
   Avatar,
   Badge,
+  Board,
   Button,
   Card,
   ContextMenu,
@@ -17,10 +18,15 @@ import {
   Stack,
   Switch,
   Text,
+  type BoardColumn,
+  type BoardItem,
+  type BoardMove,
 } from '@polymorph/react-ui'
 
-import { STATUS_LABEL } from '../data/labels'
+import { PRIORITY_LABEL, STATUS_LABEL } from '../data/labels'
 import { OPEN_STATUSES, PRIORITIES, type Issue, type Status } from '../data/types'
+import { dueText } from '../format'
+import { isOpen } from '../logic/issues'
 import { navigate, paths } from '../router'
 import { DueBadge, issueEntries, PriorityBadge, showIssues } from '../shell/parts'
 import { useUi } from '../shell/ui'
@@ -36,8 +42,10 @@ export interface BoardPageProps {
 }
 
 /**
- * One project's open work in a column for each status. A card moves from its menu, from the
- * context menu, or with the status shortcut while focus is on it.
+ * One project's open work in a column for each status. A card moves to another column by a drag
+ * of its handle, by the keys on its handle, from its menu, or with the status shortcut while focus
+ * is in it. A column keeps its cards in order of priority until a person puts them in another
+ * order, which lasts while the page is open.
  */
 export function BoardPage({ projectId }: BoardPageProps) {
   const app = useApp()
@@ -46,6 +54,8 @@ export function BoardPage({ projectId }: BoardPageProps) {
   const words = WORDS.board
   const loaded = useLoaded('board')
   const [showDone, setShowDone] = useState(false)
+  // The order a person gave each column's cards by moving them; the issues hold no order.
+  const [ranked, setRanked] = useState<Readonly<Record<string, readonly string[]>>>({})
   const fallback =
     data.projects.find((project) => project.memberIds.includes(me.id)) ?? data.projects[0]
   const project = projectId === null ? fallback : app.project(projectId)
@@ -114,44 +124,70 @@ export function BoardPage({ projectId }: BoardPageProps) {
     )
   }
 
-  const column = (status: Status, list: Issue[]) => (
-    <Stack key={status} gap={3} as="section">
-      <Inline gap={2} align="center" justify="between">
-        <Inline gap={2} align="center">
-          <Heading level={2} size="md">
-            {STATUS_LABEL[status]}
-          </Heading>
-          <Badge variant="outline">{String(list.length)}</Badge>
-        </Inline>
-        <Button
-          variant="ghost"
-          tone="neutral"
-          size="sm"
-          iconOnly
-          icon="add"
-          label={words.addTo(STATUS_LABEL[status])}
-          onClick={() => ui.create('blank', { projectId: project.id, status })}
+  /** A card on the board: the facts a person reads at a glance, and the issue's menu. */
+  const boardItem = (issue: Issue): BoardItem => {
+    const assignee = person(issue.assigneeId)
+    return {
+      id: issue.id,
+      title: issue.title,
+      description: words.facts(
+        PRIORITY_LABEL[issue.priority],
+        issue.due === null ? null : dueText(issue.due, data.today, isOpen(issue)),
+      ),
+      meta: issue.id,
+      ...(assignee === undefined ? {} : { leading: <Avatar name={assignee.name} size="sm" /> }),
+      trailing: (
+        <Menu
+          align="end"
+          trigger={
+            <Button
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              iconOnly
+              icon="overflow"
+              label={words.actionsFor(issue.id)}
+            />
+          }
+          items={issueEntries(app, ui, [issue.id], () => navigate(paths.issue(issue.id)))}
         />
-      </Inline>
-      {list.length === 0 ? (
-        <Text size="sm" tone="secondary">
-          {words.empty}
-        </Text>
-      ) : (
-        list.slice(0, COLUMN_LIMIT).map(card)
-      )}
-      {list.length > COLUMN_LIMIT ? (
-        <Button
-          variant="ghost"
-          tone="neutral"
-          size="sm"
-          trailingIcon="forward"
-          label={words.more(list.length - COLUMN_LIMIT)}
-          onClick={() => showIssues(app, { projectId: project.id, status })}
-        />
-      ) : null}
-    </Stack>
+      ),
+    }
+  }
+
+  // Each column's cards: the ones a person ordered first, in that order, then the rest by
+  // priority.
+  const shown = (status: Status) => inStatus(status).slice(0, COLUMN_LIMIT)
+  const columns: BoardColumn[] = OPEN_STATUSES.map((status) => ({
+    id: status,
+    title: STATUS_LABEL[status],
+    items: shown(status).map(boardItem),
+    trailing: (
+      <Button
+        variant="ghost"
+        tone="neutral"
+        size="sm"
+        iconOnly
+        icon="add"
+        label={words.addTo(STATUS_LABEL[status])}
+        onClick={() => ui.create('blank', { projectId: project.id, status })}
+      />
+    ),
+  }))
+  const value = Object.fromEntries(
+    OPEN_STATUSES.map((status) => {
+      const ids = shown(status).map((issue) => issue.id)
+      const kept = (ranked[status] ?? []).filter((id) => ids.includes(id))
+      return [status, [...kept, ...ids.filter((id) => !kept.includes(id))]]
+    }),
   )
+  const moved = (next: Record<string, string[]>, move: BoardMove) => {
+    setRanked(next)
+    const status = OPEN_STATUSES.find((entry) => entry === move.to.column)
+    if (status === undefined || move.from.column === move.to.column) return
+    app.edit([move.id], { status }, WORDS.said.status([move.id], STATUS_LABEL[status]))
+  }
+  const overflowing = OPEN_STATUSES.filter((status) => inStatus(status).length > COLUMN_LIMIT)
 
   return (
     <ListPage
@@ -185,9 +221,29 @@ export function BoardPage({ projectId }: BoardPageProps) {
     >
       {loaded ? (
         <Stack gap={7}>
-          <Grid columns={4} gap={5} align="start">
-            {OPEN_STATUSES.map((status) => column(status, inStatus(status)))}
-          </Grid>
+          <Stack gap={3}>
+            <Board
+              label={words.label(project.name)}
+              columns={columns}
+              value={value}
+              onChange={moved}
+            />
+            {overflowing.length === 0 ? null : (
+              <Inline gap={2} wrap>
+                {overflowing.map((status) => (
+                  <Button
+                    key={status}
+                    variant="ghost"
+                    tone="neutral"
+                    size="sm"
+                    trailingIcon="forward"
+                    label={words.more(STATUS_LABEL[status], inStatus(status).length - COLUMN_LIMIT)}
+                    onClick={() => showIssues(app, { projectId: project.id, status })}
+                  />
+                ))}
+              </Inline>
+            )}
+          </Stack>
           {showDone ? (
             <Stack gap={3} as="section">
               <Inline gap={2} align="center">
