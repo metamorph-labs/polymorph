@@ -292,9 +292,86 @@ function noBuild(all: boolean): UserConfig {
   }
 }
 
+/** Every CSS module class a script names: `_button_17bu6_17`, alone or in a list that composes several. */
+const moduleClasses = (code: string): Set<string> =>
+  new Set(
+    [...code.matchAll(/(?<![\w-])_[A-Za-z][\w-]*?_[\w-]{5}_\d+(?![\w-])/g)].map(([name]) => name),
+  )
+
+/**
+ * Checks that the prerenderer names each recipe's classes as `polymorph-all.js`
+ * names them, which holds as long as both builds read the recipes through the
+ * same transform: a server writes the classes the browser writes, which
+ * `polymorph.css` draws.
+ */
+function prerenderClasses(): Plugin {
+  return {
+    name: 'polymorph:prerender-classes',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const browser = moduleClasses(readFileSync(path(`${CDN}/polymorph-all.js`), 'utf8'))
+      const named = new Set<string>()
+      for (const output of Object.values(bundle)) {
+        if (output.type === 'chunk') for (const name of moduleClasses(output.code)) named.add(name)
+      }
+      if (named.size === 0) throw new Error('elements: the prerenderer names no recipe class')
+      const missing = [...named].filter((name) => !browser.has(name))
+      if (missing.length > 0) {
+        throw new Error(
+          `elements: the prerenderer names classes polymorph-all.js does not: ${missing.slice(0, 10).join(', ')}`,
+        )
+      }
+    },
+  }
+}
+
+/**
+ * The prerenderer (`src/prerender/`): one module a server runs, which renders
+ * each `poly-*` element of a page with no build into the page
+ * (`polymorph prerender`). It reads the same definition modules a page loads,
+ * with `@polymorph/elements` resolved to a stand-in whose `define` records
+ * each definition and its Solid member (`src/prerender/foundation.ts`), and it
+ * renders the members with Solid's server build. Everything is bundled, the
+ * HTML parser included, so the tools package ships the one file. The recipes
+ * are read through the reach-through transform, so a member names the classes
+ * a browser names, which the build checks. It reads
+ * `process.env.NODE_ENV` as `development`, as the no-build files do, so the
+ * report carries the members' warnings. The elements vocabulary does not
+ * publish it (`files`).
+ */
+function prerenderer(): UserConfig {
+  return {
+    define: { 'process.env.NODE_ENV': JSON.stringify('development') },
+    plugins: [
+      reachThroughPlugin(),
+      solid({ hot: false, ssr: true, solid: { hydratable: false } }),
+      prerenderClasses(),
+    ],
+    resolve: {
+      dedupe: ['solid-js'],
+      alias: [
+        { find: /^@polymorph\/elements$/, replacement: path('./src/prerender/foundation.ts') },
+      ],
+    },
+    ssr: { noExternal: true },
+    build: {
+      ssr: path('./src/prerender/index.ts'),
+      outDir: 'dist/prerender',
+      emptyOutDir: true,
+      sourcemap: false,
+      target: 'node24',
+      minify: true,
+      rollupOptions: {
+        output: { format: 'es', entryFileNames: 'prerender.js', codeSplitting: false },
+      },
+    },
+  }
+}
+
 /**
  * The published build of the elements vocabulary: `pnpm --filter
- * @polymorph/elements-ui build`, in three modes.
+ * @polymorph/elements-ui build`, in four modes.
  *
  * - The default mode writes the modules a bundler reads to `dist/`, one per
  *   source module: the index, which defines every element, each element's
@@ -317,10 +394,14 @@ function noBuild(all: boolean): UserConfig {
  *   `prepaint.js`.
  * - `--mode cdn-all` adds `polymorph-all.js`, every element in one file, to
  *   `dist/cdn/`.
+ * - `--mode prerender` writes the prerenderer a server runs to
+ *   `dist/prerender/prerender.js` (`prerenderer`), after `--mode cdn-all`,
+ *   whose class names it checks its own against.
  */
 export default defineConfig(({ mode }) => {
   if (mode === 'cdn') return noBuild(false)
   if (mode === 'cdn-all') return noBuild(true)
+  if (mode === 'prerender') return prerenderer()
   return {
     plugins: [reachThroughPlugin(), solid({ hot: false }), injectCssImports(), foundationFirst()],
     resolve: { dedupe: ['solid-js'] },

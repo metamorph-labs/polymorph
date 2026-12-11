@@ -95,7 +95,8 @@ export interface Registry {
      * vocabulary and every package its members import, read from its own
      * manifests. A member's own files are in its `frameworks.<framework>.shell`.
      * The elements also name the files a page with no build loads them from
-     * (`noBuild`), which `polymorph init --framework elements` copies.
+     * (`noBuild`), which `polymorph init --framework elements` copies, and the
+     * prerenderer `polymorph prerender` runs.
      */
     frameworks: Record<
       MappedFramework,
@@ -103,7 +104,7 @@ export interface Registry {
         root: string
         support: string[]
         packages: Record<string, string>
-        noBuild?: { dir: string; build: string }
+        noBuild?: { dir: string; build: string; prerender: string }
       }
     >
   }

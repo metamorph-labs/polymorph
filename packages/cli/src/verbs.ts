@@ -436,6 +436,23 @@ export const VERBS: readonly Verb[] = [
     needs: null,
   },
   {
+    name: 'prerender',
+    group: 'write',
+    summary:
+      'Write each poly-* element’s rendering into a page with no build, so it reads before polymorph.js runs.',
+    usage: 'polymorph prerender <page.html...> [--out <dir> | --write]',
+    flags: [
+      {
+        name: 'out',
+        value: 'dir',
+        summary: 'write each page into this directory, at its path from here',
+      },
+      { name: 'write', summary: 'write each page over itself' },
+    ],
+    tools: [],
+    needs: null,
+  },
+  {
     name: 'fix',
     group: 'write',
     summary: 'Rewrite what has exactly one lawful rewrite in a file, and report the rest.',

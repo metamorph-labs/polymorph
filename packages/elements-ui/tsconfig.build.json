@@ -14,8 +14,9 @@
     "incremental": false,
     "tsBuildInfoFile": null
   },
-  // The laws, the fixtures, the galleries, the mount helper, the bridge's tests and the
-  // no-build entries are test tooling or another build's input, not the published surface.
+  // The laws, the fixtures, the galleries, the mount helper, the bridge's tests, the
+  // no-build entries and the prerenderer are test tooling or another build's input, not the
+  // published surface.
   "exclude": [
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
@@ -26,6 +27,7 @@
     "src/conformance/**",
     "src/bridge/**",
     "src/parity/**",
-    "src/cdn/**"
+    "src/cdn/**",
+    "src/prerender/**"
   ]
 }
