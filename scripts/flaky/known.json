@@ -9,6 +9,22 @@
     "cause": "No wait on time is left: it already fills its fields. One test runs an incident's whole life with an axe audit of the page, which on Firefox under the engines gate can pass fifteen seconds. Not reproduced."
   },
   {
+    "project": "tracker-firefox",
+    "file": "apps/tracker/src/screens/IssuesPage.test.tsx",
+    "test": "Issues > changes the status of every ticked issue, and undoes it",
+    "verdict": "load",
+    "lastSeen": "2026-12-11",
+    "timesSeen": 1
+  },
+  {
+    "project": "angular-firefox",
+    "file": "packages/angular-ui/src/controls/machine-words.test.ts",
+    "test": "Angular — the words a machine wrote, in the member’s own > speaks MultiSelect’s highlighted chosen option by its label alone, never “, selected”",
+    "verdict": "load",
+    "lastSeen": "2026-12-11",
+    "timesSeen": 1
+  },
+  {
     "project": "angular",
     "file": "packages/angular-ui/src/controls/tree-select.test.ts",
     "test": "Angular TreeSelect — Tree's keys, open branches and focus as levels arrive > finds the branches as the last change left them when the application stops holding them",
@@ -52,5 +68,13 @@
     "lastSeen": "2026-12-09",
     "timesSeen": 1,
     "cause": "Unchanged. The law dispatches `waiting` on a real video and waits one second (vi.waitFor's default) for the status; the recording's own events can clear the wait first, or the draw can take longer than a second. Not reproduced in two contention runs."
+  },
+  {
+    "project": "elements-firefox",
+    "file": "packages/elements-ui/src/screen/guards.test.ts",
+    "test": "an address a screen may not hold > is set nowhere, from a nested list, a plain object or a structured object in a list",
+    "verdict": "load",
+    "lastSeen": "2026-12-11",
+    "timesSeen": 1
   }
 ]
