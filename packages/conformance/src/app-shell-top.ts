@@ -136,6 +136,9 @@ export function appShellTopLaw({ shell, adapter }: AppShellTopLaw): void {
       )
       await vi.waitFor(() => expect(root.hasAttribute('data-drawer')).toBe(true))
       await vi.waitFor(() => expect(document.activeElement).toBe(nav))
+      // The drawer slides in. WebKit reads a running transform at the moment of each read, so
+      // two boxes read during the slide are two points of it.
+      await vi.waitFor(() => expect(nav.getAnimations()).toHaveLength(0))
 
       // Down the drawer, as in the rail.
       const [first, second] = [...nav.querySelectorAll<HTMLElement>('a[href], button')].filter(
