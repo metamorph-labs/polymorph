@@ -30,14 +30,29 @@ import { checkCode, CODE_LAWS } from '@polymorph/spec'
  *    disagree.
  *  - `message`: the same answers in a sentence, under 200 characters.
  *  - `climb`: every rung that answers the rule, for when none of the named
- *    alternatives fits.
+ *    alternatives fits, by number and name.
+ *
+ * **Each rung is described once per answer.** A rung's summary and the code
+ * that declares it are the same for every violation that names the rung, and
+ * an answer with twenty violations would repeat them twenty times. So a
+ * violation's `climb` names each rung by its number and name, and the answer's
+ * `ladder` (`ladderOf`) describes every rung its reports name, once. An agent
+ * or a front that reads only `climb[].rung` and `climb[].name`, as the CLI's
+ * reading does, reads this answer as it read the one before `ladder`.
  */
 
+/** A rung of the exception ladder, described: what it is and the code that declares it. */
 export interface Rung {
   rung: number
   name: string
   summary: string
   declaredAs: string | null
+}
+
+/** A rung as a violation names it. The answer's `ladder` describes it. */
+export interface NamedRung {
+  rung: number
+  name: string
 }
 
 export type { Alternative, DiagnosticFix }
@@ -50,10 +65,11 @@ export interface Violation extends Diagnostic {
   /** What the rule is for, from the registry's law catalogue. */
   law: string
   /**
-   * The lawful ways to do this anyway, highest rung first. Empty means no
-   * exception exists, not that none was found.
+   * The lawful ways to do this anyway, lowest rung first, each described in
+   * the answer's `ladder`. Empty means no exception exists, not that none was
+   * found.
    */
-  climb: Rung[]
+  climb: NamedRung[]
 }
 
 /**
@@ -82,9 +98,21 @@ export function withClimb(registry: Registry, diagnostics: Diagnostic[]): Violat
       law: law?.summary ?? '',
       climb: (law?.climb ?? [])
         .map((rung) => rungs.get(rung))
-        .filter((rung): rung is Rung => rung !== undefined),
+        .filter((rung): rung is Rung => rung !== undefined)
+        .map(({ rung, name }) => ({ rung, name })),
     }
   })
+}
+
+/**
+ * Every rung the reports' `climb` names, described once, in the ladder's
+ * order: the `ladder` of an answer that holds those reports.
+ */
+export function ladderOf(registry: Registry, reports: readonly { climb: NamedRung[] }[]): Rung[] {
+  const named = new Set(reports.flatMap((report) => report.climb.map(({ rung }) => rung)))
+  return registry.exceptions.ladder
+    .filter((rung) => named.has(rung.rung))
+    .map(({ rung, name, summary, declaredAs }) => ({ rung, name, summary, declaredAs }))
 }
 
 /**

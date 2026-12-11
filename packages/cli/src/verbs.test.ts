@@ -146,7 +146,7 @@ describe('a command line a verb cannot read', () => {
       [['card', '--frameworks', 'vue'], 'it takes no flag "--frameworks"'],
       [['card', '--framework'], '`--framework` needs a value'],
       [['card', '--json=yes'], '`--json` takes no value'],
-      [['component'], 'name one member'],
+      [['component'], 'name a member, or several'],
       [['search', '--limit', 'ten'], '`--limit` is a count'],
       [['plan'], 'name at least one'],
       [['validate'], 'name a file'],

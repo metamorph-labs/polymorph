@@ -25,6 +25,7 @@ import {
   getSystemCard,
   getThemeAxes,
   IGNORED,
+  NoComponentNamedError,
   PROJECTIONS,
   proposeTheme,
   searchComponents,
@@ -113,6 +114,26 @@ describe('search_components', () => {
   })
 })
 
+describe('a search that matches nothing', () => {
+  it('answers with the nearest names, each saying so', () => {
+    // An empty answer tells an agent the system has no such member, and it
+    // builds one. A misspelt name is answered with the names nearest it.
+    const hits = searchComponents(context, { query: 'Datpicker' })
+    expect(hits.map((hit) => hit.name)).toContain('DatePicker')
+    expect(hits.every((hit) => hit.matched === 'nearest name')).toBe(true)
+    expect(hits.length).toBeLessThanOrEqual(3)
+  })
+
+  it('offers only a member the filters keep', () => {
+    const hits = searchComponents(context, { query: 'Datpicker', tier: 'layout' })
+    expect(hits.every((hit) => hit.tier === 'layout')).toBe(true)
+  })
+
+  it('answers nothing when no name is near', () => {
+    expect(searchComponents(context, { query: 'qqqqqqqqqqqq' })).toEqual([])
+  })
+})
+
 describe('get_component', () => {
   it('answers with the fields of each data type a prop names, and the types those name', () => {
     const { types } = getComponent(context, { name: 'PromptInput' })
@@ -183,16 +204,65 @@ describe('get_component', () => {
 
   it('answers the industry word with the component the system has', () => {
     // No edit distance finds this case: an agent asks for `Modal` because that
-    // is the common name. The suggestion comes from search, which reads
-    // purposes, and Dialog's starts "Modal interruption".
+    // is the common name. The alias table (`design/aliases.json`) says what
+    // other systems call each member, and search reads purposes, where
+    // Dialog's starts "Modal interruption".
     expect(() => getComponent(context, { name: 'Modal' })).toThrow('"Dialog"')
+    expect(() => getComponent(context, { name: 'Snackbar' })).toThrow('"Toast"')
+    // A word no table and no purpose has is still told there is no such member.
+    expect(() => getComponent(context, { name: 'Zzyzx' })).toThrow('no component called')
+  })
 
-    // The limit of that approach: a synonym that no purpose uses gets no
-    // suggestion. `Snackbar` appears nowhere in the vocabulary's own prose, so
-    // the correct answer is "no component called Snackbar". Adding the word to a
-    // docstring to make this line pass would describe the system to the test
-    // instead of to a reader.
-    expect(() => getComponent(context, { name: 'Snackbar' })).toThrow('no component called')
+  it('answers as one framework reads the member, with no path of this repository', () => {
+    const { component } = getComponent(context, { name: 'Button' })
+    const fields = Object.keys(component)
+    for (const field of ['files', 'spec', 'tokens', 'requiredSelectors', 'specOrder']) {
+      expect(fields, field).not.toContain(field)
+    }
+    // No server is started with a project here, so the reading is React's.
+    expect(Object.keys(component.frameworks)).toEqual(['react'])
+    expect(JSON.stringify(component)).not.toMatch(/packages\/[a-z-]+\/src\//)
+    expect(component.dependencies.packages).toEqual(['@polymorph/react'])
+
+    const vue = getComponent(context, { name: 'Button', framework: 'vue' }).component
+    expect(Object.keys(vue.frameworks)).toEqual(['vue'])
+    expect(vue.dependencies.packages).toEqual(['@polymorph/vue'])
+    // What the member is does not change with the framework.
+    expect(vue.props).toEqual(component.props)
+
+    // The whole entry is there when asked for.
+    const full = getComponent(context, { name: 'Button', full: true }).component
+    expect(full).toBe(registry.components.find((entry) => entry.name === 'Button'))
+  })
+
+  it('reads the member in the project’s framework when none is named', () => {
+    const project = mkdtempSync(resolve(tmpdir(), 'polymorph-component-'))
+    try {
+      writeFileSync(
+        resolve(project, 'package.json'),
+        JSON.stringify({ dependencies: { '@polymorph/svelte-ui': '^1.0.0' } }),
+      )
+      const { component } = getComponent({ ...context, project }, { name: 'Button' })
+      expect(Object.keys(component.frameworks)).toEqual(['svelte'])
+    } finally {
+      rmSync(project, { recursive: true, force: true })
+    }
+  })
+
+  it('reads several members in one answer, each data type once', () => {
+    const answer = getComponent(context, { names: ['PromptInput', 'button', 'Modal'] })
+    expect(answer.components.map((component) => component.name)).toEqual(['PromptInput', 'Button'])
+    const names = answer.types.map((type) => type.name)
+    expect(names).toContain('PromptTrigger')
+    expect(new Set(names).size).toBe(names.length)
+    // A name that is no member is said, with the member it may mean, and the
+    // rest are answered.
+    expect(answer.unknown).toHaveLength(1)
+    expect(answer.unknown?.[0]).toContain('"Dialog"')
+  })
+
+  it('refuses a call that names no member', () => {
+    expect(() => getComponent(context, {})).toThrow(NoComponentNamedError)
   })
 })
 
@@ -387,7 +457,26 @@ describe('validate', () => {
     // variant probably exists, then a token patch, then a declared zone.
     expect(violation?.climb.map((rung) => rung.rung)).toEqual([1, 3, 4])
     expect(violation?.climb[0]?.name).toContain('Variant')
-    expect(violation?.climb[2]?.declaredAs).toBe('Bespoke | ThirdParty')
+    // What each rung is and the code that declares it is said once, in the
+    // answer's `ladder`, however many reports name the rung.
+    expect(answer.ladder?.find((rung) => rung.rung === 4)?.declaredAs).toBe('Bespoke | ThirdParty')
+  })
+
+  it('describes each rung its reports name once, in the ladder’s order', async () => {
+    const answer = await validate(context, {
+      code: readFileSync(resolve(ROOT, 'packages/rules/fixtures/app-violations.tsx'), 'utf8'),
+      filename: 'apps/app/src/Screen.tsx',
+    })
+    const reports = [...(answer.violations ?? []), ...(answer.warnings ?? [])]
+    const named = [...new Set(reports.flatMap((report) => report.climb.map(({ rung }) => rung)))]
+    expect(answer.ladder?.map(({ rung }) => rung)).toEqual(named.sort((a, b) => a - b))
+    for (const rung of answer.ladder ?? []) {
+      expect(registry.exceptions.ladder).toContainEqual(rung)
+    }
+    // A violation names a rung; it does not repeat what the ladder says of it.
+    for (const report of reports) {
+      for (const rung of report.climb) expect(Object.keys(rung)).toEqual(['rung', 'name'])
+    }
   })
 
   it('has a rung for every violation it can report on a screen', async () => {

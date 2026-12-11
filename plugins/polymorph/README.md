@@ -29,13 +29,13 @@ The skills and the server run the published tools of release 1.0.24, the npm pac
 
 ```sh
 npx -y @metamorph-labs/polymorph@1.0.24 card --framework react
-npx -y @metamorph-labs/polymorph@1.0.24 mcp --read-only
+npx -y --package @metamorph-labs/polymorph@1.0.24 polymorph-mcp --read-only
 ```
 
-The first run downloads the package and its dependencies from npmjs.com with `npx`, which can
-take longer than a client waits for a server to start. Run the first command once with `--help`
-to have the package ready; Claude Code also waits longer when `MCP_TIMEOUT` is set, in
-milliseconds. A client on native Windows that cannot start `npx` runs it as `cmd /c npx` with
+The first run downloads the package and its dependencies from npmjs.com with `npx`, about
+170 MB in some 3,000 files, which can take longer than a client waits for a server to start. Run
+the first command once with `--help` to have the package ready, since both commands use the same
+copy; Claude Code also waits longer when `MCP_TIMEOUT` is set, in milliseconds. A client on native Windows that cannot start `npx` runs it as `cmd /c npx` with
 the same arguments. The server starts with `--read-only`: it reads the vocabulary, validates code and screen specs, draws
 screens and proposes themes, and writes no file. The skills write through the CLI, in the project
 the shell is in. Drawing a screen needs a Chromium that Playwright downloads; when it is missing,

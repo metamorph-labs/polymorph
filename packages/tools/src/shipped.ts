@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 
-import { publishedTools, TOOLS_NAME, type InitPrograms } from '@polymorph/cli'
 import type { BrowserSetup, ToolContext } from '@polymorph/mcp'
 import type { Registry } from '@polymorph/registry'
 
@@ -34,22 +33,6 @@ export function shippedRegistry(): Registry {
 export const SCREEN_PAGE = resolve(SOURCE, 'screen')
 
 /**
- * What `polymorph init` and `agents` wire a project to. The CLI and the MCP
- * server are this release run with `npx`, a command any machine runs, so the
- * agent files name no path. An app `init` writes lists the release as a dev
- * dependency, so `npx` runs that copy. The screen emitter runs once, while
- * `init` runs, so it is this copy's, by its path.
- */
-export function shippedPrograms(registry: Registry): InitPrograms {
-  const polymorph = publishedTools(registry)
-  return {
-    mcp: { command: polymorph.command, args: [...polymorph.args, 'mcp'] },
-    emit: { command: process.execPath, args: [resolve(SOURCE, 'emit.js')] },
-    polymorph,
-  }
-}
-
-/**
  * What `render_screen` tells a person to run when its browser is missing.
  * Playwright is an optional dependency of this package, and its browsers live
  * in a cache every copy of one Playwright version shares, so the command names
@@ -58,20 +41,23 @@ export function shippedPrograms(registry: Registry): InitPrograms {
  */
 export function shippedBrowserSetup(): BrowserSetup {
   const require = createRequire(import.meta.url)
+  // The package's own manifest names it, so this module needs nothing from the
+  // CLI, whose modules the server does not load before its first call.
+  const own = JSON.parse(readFileSync(resolve(SOURCE, '../package.json'), 'utf8')) as {
+    name: string
+    optionalDependencies?: Record<string, string>
+  }
   let version: string
   try {
     const manifest = require.resolve('playwright/package.json')
     version = (JSON.parse(readFileSync(manifest, 'utf8')) as { version: string }).version
   } catch {
-    const own = JSON.parse(readFileSync(resolve(SOURCE, '../package.json'), 'utf8')) as {
-      optionalDependencies?: Record<string, string>
-    }
     version = own.optionalDependencies?.['playwright'] ?? 'latest'
   }
   const download = `npx -y playwright@${version} install chromium`
   return {
     playwright:
-      `Install ${TOOLS_NAME} again without leaving out its optional dependencies ` +
+      `Install ${own.name} again without leaving out its optional dependencies ` +
       `(no \`--omit=optional\`), then run \`${download}\`.`,
     chromium: `Run \`${download}\`.`,
   }

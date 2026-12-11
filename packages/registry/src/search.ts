@@ -53,9 +53,14 @@ export interface SearchHit {
   /**
    * What the query matched: `name`, another name the alias table gives the
    * member (`alias \`modal\``), `purpose`, a prop, the tier or a variant.
+   * A front that answers a query matching nothing with the nearest names
+   * marks those hits `NEAREST_NAME`.
    */
   matched: string
 }
+
+/** The `matched` of a hit offered because its name is nearest a query that matched nothing. */
+export const NEAREST_NAME = 'nearest name'
 
 /** A word with its case and separators taken out, as the alias table is read. */
 const fold = (word: string): string => word.replace(/[^a-z0-9]/gi, '').toLowerCase()

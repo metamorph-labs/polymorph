@@ -335,11 +335,11 @@ async function search(verb: Verb, asked: Asked): Promise<Outcome> {
 
 async function component(verb: Verb, asked: Asked): Promise<Outcome> {
   const { cli, args, json, ask } = asked
-  if (args.positionals.length !== 1) throw new UsageError(verb, 'name one member')
+  if (args.positionals.length === 0) throw new UsageError(verb, 'name a member, or several')
   const framework = args.values.get('framework')
-  // The tool answers for every framework, and the flag narrows the reading, so
-  // the verb checks the name. It answers an unknown one as `card` does, where
-  // the tool refuses it: a refusal, with exit code 1.
+  // The tool's schema names the frameworks, and a call outside it is a usage
+  // error of the protocol. The verb answers an unknown one as `card` does: a
+  // refusal, with exit code 1.
   if (framework !== undefined && !(FRAMEWORKS as readonly string[]).includes(framework)) {
     say(
       asked.cli,
@@ -349,9 +349,12 @@ async function component(verb: Verb, asked: Asked): Promise<Outcome> {
     )
     return { code: 1 }
   }
+  const [first] = args.positionals
   const answer = await ask('get_component', {
-    name: args.positionals[0],
+    ...(args.positionals.length === 1 ? { name: first } : { names: args.positionals }),
+    ...(framework === undefined ? {} : { framework }),
     ...(args.switches.has('source') ? { source: true } : {}),
+    ...(args.switches.has('full') ? { full: true } : {}),
   })
   if (answer.isError) return refused(asked, answer)
   if (json) printJson(cli, answer.value)
