@@ -25,17 +25,48 @@ export interface Declaration {
   written: string
 }
 
+/**
+ * A decision a declaration makes that no layout prop carries, by the answer it
+ * has: a member's prop (`colour`, `size`, `truncate`, `scroll`), a member that
+ * makes it (`sticky`, `measure`), a layout prop that makes it another way
+ * (`grow`, `align`, `fill`), or none, so a zone (`tracks`, `other`).
+ */
+export type NeedKind =
+  | 'colour'
+  | 'size'
+  | 'weight'
+  | 'type'
+  | 'align'
+  | 'truncate'
+  | 'scroll'
+  | 'grow'
+  | 'sticky'
+  | 'measure'
+  | 'fill'
+  | 'tracks'
+  | 'motion'
+  | 'other'
+
+/** One need, with the declarations that state it, as written. */
+export interface Need {
+  kind: NeedKind
+  written: string[]
+  /** The member and prop that make it, as a code span, where the declaration's value says which. */
+  answer?: string
+}
+
 export interface LayoutReading {
   /** The members and props that replace the declarations, as code spans. */
   replacement: string | null
   /** The declarations the replacement carries, as written. */
   carried: string[]
-  /** A margin's space step, `…` when it is not one, or `null` with no margin. */
+  /**
+   * A margin's space step, `…` when it is not one, `auto` when it centres the
+   * box, `0` when it is none, or `null` with no margin.
+   */
   margin: string | null
-  /** Declarations no layout prop carries, as written. */
-  unmapped: string[]
-  /** What kind of decision the first unmapped declaration is. */
-  unmappedKind: 'colour' | 'type' | 'motion' | 'other' | null
+  /** Each decision no layout prop carries, in the order the declarations make them. */
+  needs: Need[]
 }
 
 const ALIGN: Record<string, string> = {
@@ -45,6 +76,7 @@ const ALIGN: Record<string, string> = {
   end: 'end',
   'flex-end': 'end',
   stretch: 'stretch',
+  baseline: 'baseline',
 }
 
 const JUSTIFY: Record<string, string> = {
@@ -63,8 +95,53 @@ export const GRID_COLUMNS = [1, 2, 3, 4, 6, 12]
 const SURFACE = /^(border(-[a-z]+)*|box-shadow|background(-color)?|outline)$/
 
 const COLOUR = /^(color|fill|stroke|accent-color|caret-color)$/
-const TYPE = /^(font(-[a-z]+)?|line-height|letter-spacing|text-[a-z-]+|white-space)$/
-const MOTION = /^(transition|animation)(-[a-z-]+)?$|^transform$/
+const TYPE = /^(font(-[a-z]+)?|line-height|letter-spacing|word-spacing|text-[a-z-]+)$/
+const MOTION = /^(transition|animation)(-[a-z-]+)?$/
+/** A cut line: what `Text`'s `lines` draws. */
+const TRUNCATE = /^(text-overflow|(-webkit-)?line-clamp)$/
+/** A box's offset from where the flow puts it. */
+const OFFSET = /^(top|right|bottom|left|inset(-[a-z-]+)?|z-index)$/
+/** A box's own width or height: no token is one. */
+export const BOX_SIZE =
+  /^(min-|max-)?(width|height|block-size|inline-size)$|^(flex-basis|column-width)$/
+
+/**
+ * The member a type step belongs to. Text has two sizes; the larger steps are
+ * headings, and the largest are an opener's title.
+ */
+export const TYPE_MEMBERS: Record<string, string> = {
+  'text-xs': '`<Text size="sm">`',
+  'text-sm': '`<Text size="sm">`',
+  'text-md': '`<Text>`',
+  'text-lg': '`<Heading level={3}>`',
+  'text-xl': '`<Heading level={2}>`',
+  'text-2xl': '`<PageHeader title="…">`',
+  'text-3xl': '`<PageHeader title="…">`',
+  'display-sm': '`<Hero title="…">`',
+  'display-md': '`<Hero title="…">`',
+  'display-lg': '`<Hero title="…">`',
+}
+
+/** The members a type size is nearest to, one or two on a tie, as code spans. */
+export function typeMembers(
+  value: string | number | null,
+  values: TokenValues | undefined,
+): string[] {
+  if (value === null) return []
+  const near = nearestLength(value, values, 'font-size')
+  const memberOf = (name: string | undefined) => {
+    const step = name === undefined ? null : /^--pm-(text|display)-([a-z0-9]+)-size$/.exec(name)
+    return step ? TYPE_MEMBERS[`${step[1]}-${step[2]}`] : undefined
+  }
+  return [
+    ...new Set(
+      [memberOf(near?.name), memberOf(near?.also?.name)].filter((name) => name !== undefined),
+    ),
+  ]
+}
+
+/** The answer for a type size: the member its step belongs to, or the two that set type. */
+export const TYPE_ANSWER = '`<Text size="sm">` or `<Heading level={3}>`'
 
 /**
  * The space step a length is, as the number a layout prop takes, or `…`. A
@@ -83,14 +160,22 @@ function parts(value: string | number | null): (string | number | null)[] {
   return value.trim().split(/\s+/)
 }
 
+/** The layout primitives, each with the props it takes that a declaration can set. */
+export type LayoutMember = 'Stack' | 'Inline' | 'Grid'
+
+/**
+ * The layout primitive and props the declarations are, and what they decide
+ * that no layout prop carries. `member` is the primitive the declarations are
+ * written on, when they are written on one; otherwise their flow picks it.
+ */
 export function readLayout(
   declarations: readonly Declaration[],
   values: TokenValues | undefined,
+  member?: LayoutMember,
 ): LayoutReading {
   const props = new Map<string, string>()
   const carried: string[] = []
-  const unmapped: string[] = []
-  let unmappedKind: LayoutReading['unmappedKind'] = null
+  const needs: Need[] = []
   let margin: string | null = null
   let flow: 'row' | 'column' | 'grid' | null = null
   let surface = false
@@ -99,21 +184,36 @@ export function readLayout(
     carried.push(declaration.written)
     if (prop !== undefined && value !== undefined && !props.has(prop)) props.set(prop, value)
   }
+  const need = (declaration: Declaration, kind: NeedKind, answer?: string) => {
+    const found = needs.find((entry) => entry.kind === kind)
+    if (found === undefined) needs.push({ kind, written: [declaration.written], answer })
+    else if (!found.written.includes(declaration.written)) found.written.push(declaration.written)
+  }
+  const text = (value: string | number | null) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value
+  // A line cut short is a decision of its own, of which `overflow: hidden` is a part.
+  const cut = declarations.some(
+    ({ property, value }) =>
+      TRUNCATE.test(property) || (property === 'white-space' && text(value) === 'nowrap'),
+  )
+  const sticky = declarations.some(
+    ({ property, value }) => property === 'position' && text(value) === 'sticky',
+  )
 
   for (const declaration of declarations) {
     const { property, value } = declaration
-    const text = typeof value === 'string' ? value.trim().toLowerCase() : value
+    const lower = text(value)
 
-    if (property === 'display' && (text === 'flex' || text === 'inline-flex')) {
+    if (property === 'display' && (lower === 'flex' || lower === 'inline-flex')) {
       flow ??= 'row'
       carry(declaration)
-    } else if (property === 'display' && (text === 'grid' || text === 'inline-grid')) {
+    } else if (property === 'display' && (lower === 'grid' || lower === 'inline-grid')) {
       flow = 'grid'
       carry(declaration)
-    } else if (property === 'flex-direction' && typeof text === 'string') {
-      flow = text.startsWith('column') ? 'column' : 'row'
+    } else if (property === 'flex-direction' && typeof lower === 'string') {
+      flow = lower.startsWith('column') ? 'column' : 'row'
       carry(declaration)
-    } else if (property === 'flex-wrap' && text === 'wrap') {
+    } else if (property === 'flex-wrap' && lower === 'wrap') {
       carry(declaration, 'wrap', '')
     } else if (/^(row-|column-)?gap$/.test(property)) {
       carry(declaration, 'gap', `{${stepOf(value, values)}}`)
@@ -129,64 +229,121 @@ export function readLayout(
       carry(declaration, 'px', `{${stepOf(value, values)}}`)
     } else if (/^padding-(block|top|bottom)/.test(property)) {
       carry(declaration, 'py', `{${stepOf(value, values)}}`)
-    } else if (property === 'align-items' && typeof text === 'string' && ALIGN[text]) {
-      carry(declaration, 'align', `"${ALIGN[text]}"`)
-    } else if (property === 'justify-content' && typeof text === 'string' && JUSTIFY[text]) {
-      carry(declaration, 'justify', `"${JUSTIFY[text]}"`)
+    } else if (property === 'align-items' && typeof lower === 'string' && ALIGN[lower]) {
+      carry(declaration, 'align', `"${ALIGN[lower]}"`)
+    } else if (property === 'justify-content' && typeof lower === 'string' && JUSTIFY[lower]) {
+      carry(declaration, 'justify', `"${JUSTIFY[lower]}"`)
     } else if (property === 'grid-template-columns') {
-      const count = typeof text === 'string' ? /^repeat\(\s*(\d+)\s*,/.exec(text)?.[1] : undefined
+      const count = equalTracks(lower)
       flow = 'grid'
-      carry(
-        declaration,
-        'columns',
-        `{${count && GRID_COLUMNS.includes(Number(count)) ? count : '…'}}`,
-      )
+      if (count === null && typeof lower === 'string') need(declaration, 'tracks')
+      else
+        carry(
+          declaration,
+          'columns',
+          `{${count !== null && GRID_COLUMNS.includes(count) ? count : '…'}}`,
+        )
     } else if (/^margin/.test(property)) {
-      margin = stepOf(parts(value)[0] ?? null, values)
+      const sides = parts(value).map(text)
+      margin = sides.includes('auto')
+        ? 'auto'
+        : sides.every((side) => side === 0 || side === '0' || side === '0px')
+          ? '0'
+          : stepOf(
+              parts(value).find((side) => text(side) !== '0' && text(side) !== 0) ?? null,
+              values,
+            )
       carried.push(declaration.written)
     } else if (SURFACE.test(property)) {
       surface = true
       carry(declaration)
+    } else if (COLOUR.test(property)) {
+      need(declaration, 'colour')
+    } else if (property === 'font-size') {
+      const members = typeMembers(value, values)
+      need(declaration, 'size', members.length > 0 ? either(members) : undefined)
+    } else if (property === 'font-weight') {
+      need(declaration, 'weight')
+    } else if (property === 'text-align') {
+      need(declaration, 'align', typeof lower === 'string' ? lower : undefined)
+    } else if (
+      TRUNCATE.test(property) ||
+      (property === 'white-space' && lower === 'nowrap') ||
+      (cut && /^overflow(-x)?$/.test(property) && lower === 'hidden')
+    ) {
+      const clamp = /line-clamp$/.test(property) ? Number(lower) : 1
+      need(
+        declaration,
+        'truncate',
+        `\`<Text lines={${Number.isInteger(clamp) && clamp > 0 ? clamp : 1}}>\``,
+      )
+    } else if (TYPE.test(property)) {
+      need(declaration, 'type')
+    } else if (
+      /^overflow(-[xy]|-inline|-block)?$/.test(property) &&
+      /^(auto|scroll)$/.test(String(lower))
+    ) {
+      need(declaration, 'scroll')
+    } else if (
+      /^flex(-grow)?$/.test(property) &&
+      lower !== 'none' &&
+      lower !== 0 &&
+      lower !== '0'
+    ) {
+      need(declaration, 'grow')
+    } else if (sticky && (property === 'position' || OFFSET.test(property))) {
+      need(declaration, 'sticky')
+    } else if (/^max-(width|inline-size)$/.test(property)) {
+      need(declaration, 'measure')
+    } else if (/^(width|inline-size)$/.test(property) && lower === '100%') {
+      need(declaration, 'fill')
+    } else if (MOTION.test(property)) {
+      need(declaration, 'motion')
     } else {
-      unmapped.push(declaration.written)
-      unmappedKind ??= COLOUR.test(property)
-        ? 'colour'
-        : TYPE.test(property)
-          ? 'type'
-          : MOTION.test(property)
-            ? 'motion'
-            : 'other'
+      need(declaration, 'other')
     }
   }
 
-  const member = flow === 'grid' ? 'Grid' : flow === 'row' ? 'Inline' : 'Stack'
-  // `wrap` is Inline's, `columns` Grid's, and `align` and `justify` are not
-  // Grid's: its tracks place the cells (`design/components/grid.md`).
-  const own = (prop: string) =>
-    (prop !== 'wrap' || member === 'Inline') &&
-    (prop !== 'columns' || member === 'Grid') &&
-    ((prop !== 'justify' && prop !== 'align') || member !== 'Grid')
+  const primitive: LayoutMember =
+    member ?? (flow === 'grid' ? 'Grid' : flow === 'row' ? 'Inline' : 'Stack')
+  // `wrap` and `baseline` are Inline's, `columns` Grid's, and `justify` is
+  // not Grid's: its tracks place the cells (`design/components/grid.md`).
+  const own = (prop: string, value: string) =>
+    (prop !== 'wrap' || primitive === 'Inline') &&
+    (prop !== 'columns' || primitive === 'Grid') &&
+    (prop !== 'justify' || primitive !== 'Grid') &&
+    (prop !== 'align' || value !== '"baseline"' || primitive === 'Inline')
   // A card's padding is the theme's inset, so the card carries it unasked.
   const kept = [...props].filter(
-    ([prop]) => own(prop) && !(surface && ['p', 'px', 'py'].includes(prop)),
+    ([prop, value]) => own(prop, value) && !(surface && ['p', 'px', 'py'].includes(prop)),
   )
   const attributes = kept.map(([prop, value]) => (value === '' ? ` ${prop}` : ` ${prop}=${value}`))
-  const primitive =
-    flow !== null || kept.length > 0 ? `\`<${member}${attributes.join('')}>\`` : null
+  const layout =
+    flow !== null || kept.length > 0 ? `\`<${primitive}${attributes.join('')}>\`` : null
 
   const replacement = surface
-    ? primitive === null
+    ? layout === null
       ? '`<Card>`'
-      : `\`<Card>\` around ${primitive}`
-    : primitive
+      : `\`<Card>\` around ${layout}`
+    : layout
 
-  return { replacement, carried, margin, unmapped, unmappedKind }
+  return { replacement, carried, margin, needs }
+}
+
+/** The number of equal tracks a `grid-template-columns` is, or `null`: `repeat(3, 1fr)`, `1fr 1fr`. */
+function equalTracks(value: string | number | null): number | null {
+  if (typeof value !== 'string') return null
+  const repeat = /^repeat\(\s*(\d+)\s*,\s*(?:1fr|minmax\(0,\s*1fr\))\s*\)$/.exec(value)
+  if (repeat) return Number(repeat[1])
+  const tracks = value.split(/\s+/)
+  return tracks.every((track) => track === '1fr') ? tracks.length : null
 }
 
 /**
  * The keys each member's `patch` takes: `LayoutPatch` on the three layout primitives and
- * `CardPatch` on `Card` (`docs/rules.md`, rung 3). `packages/registry/src/patch.test.ts` holds
- * the members to the ones whose props include `patch`.
+ * `CardPatch` on `Card` (`docs/rules.md`, rung 3). A layout primitive takes the same keys as its
+ * own props, which answer at rung 1, so only `Card`'s are answered with its patch.
+ * `packages/registry/src/patch.test.ts` holds the members to the ones whose props include `patch`.
  */
 export const PATCH_KEYS: Readonly<Record<string, readonly string[]>> = {
   Stack: ['gap', 'p', 'px', 'py'],
@@ -251,31 +408,127 @@ export function patchOf(
   }
 }
 
-/** A margin's answer, as one sentence, or `''` when the declarations set none. */
+/**
+ * A margin's answer, as one sentence, or `''` when the declarations set none. A
+ * member sets no space around itself: the space between members is the `gap`
+ * of the `Stack`, `Inline` or `Grid` that holds them, as the spec checker
+ * answers a margin prop. An `auto` margin centres the box, which the parent's
+ * `align` does, and a margin of 0 is what a member has already.
+ */
 export function marginAdvice(reading: LayoutReading): string {
-  return reading.margin === null
-    ? ''
-    : `A margin is the parent's spacing: \`<Stack gap={${reading.margin}}>\` around it.`
+  switch (reading.margin) {
+    case null:
+      return ''
+    case 'auto':
+      return 'An `auto` margin centres it: `<Stack align="center">` around it does (rung 1).'
+    case '0':
+      return 'A member sets no margin, so a margin of 0 can go.'
+    default:
+      return (
+        "A margin is the parent's gap: " +
+        `\`<Stack gap={${reading.margin}}>\` or \`<Inline gap={${reading.margin}}>\` around it (rung 1).`
+      )
+  }
 }
 
-/** What the declarations a layout prop cannot carry belong to, as one sentence. */
-export function unmappedAdvice(reading: LayoutReading): string {
-  const [first, second, ...rest] = reading.unmapped.map((written) => `\`${written}\``)
+/** `` `a` ``, `` `a` and `b` ``, `` `a`, `b` and more ``. */
+function named(written: readonly string[]): string {
+  const [first, second, ...rest] = written.map((name) => `\`${name}\``)
   if (first === undefined) return ''
-  const named =
-    rest.length > 0
-      ? `${first}, ${second} and more`
-      : either([first, ...(second ? [second] : [])], 'and')
-  switch (reading.unmappedKind) {
+  if (rest.length > 0) return `${first}, ${second} and more`
+  return either([first, ...(second ? [second] : [])], 'and')
+}
+
+/**
+ * The need a raw length's property states, where it is not a space step, a
+ * radius, a size, a border or a type size, which have answers of their own:
+ * part of a type step, a grid track, an offset or a readable width. `null` for
+ * a property whose length is a space step.
+ */
+export function lengthNeed(property: string | undefined): NeedKind | null {
+  if (property === undefined) return null
+  if (/^(line-height|letter-spacing|word-spacing|text-indent)$/.test(property)) return 'type'
+  if (/^grid-(template|auto)-(columns|rows)$/.test(property)) return 'tracks'
+  if (/^max-(width|inline-size)$/.test(property)) return 'measure'
+  if (OFFSET.test(property) || /^(transform|translate)$/.test(property)) return 'other'
+  return null
+}
+
+/**
+ * The props that set a member's look, as the member is written with them. A
+ * class or a style on the member is answered with these, because the member
+ * takes no other. `answers.test.ts` holds each prop to the member's own.
+ */
+export const MEMBER_LOOKS: Readonly<Record<string, string>> = {
+  Text: '`<Text size="…" tone="…" lines={…}>`',
+  Heading: '`<Heading level={…} size="…">`',
+  Button: '`<Button variant="…" tone="…" size="…">`',
+  Link: '`<Link variant="…" tone="…" size="…">`',
+  Badge: '`<Badge tone="…" variant="…">`',
+  Alert: '`<Alert tone="…">`',
+  Avatar: '`<Avatar size="…">`',
+  Icon: '`<Icon size="…">`',
+  Input: '`<Input size="…">`',
+  Select: '`<Select size="…">`',
+  Separator: '`<Separator orientation="…">`',
+  Hero: '`<Hero align="…">`',
+}
+
+/** The answer to one need, as one sentence. */
+export function needSentence(need: Need): string {
+  const what = named(need.written)
+  const many = need.written.length > 1
+  switch (need.kind) {
     case 'colour':
-      return `${named}: a member's \`tone="…"\` or \`variant="…"\` sets colour (rung 1).`
+      return `${what}: \`<Text tone="secondary">\` and a control's \`tone="…"\` set colour (rung 1).`
+    case 'size':
+      return `${what}: ${need.answer ?? TYPE_ANSWER} sets that type step (rung 1).`
+    case 'weight':
+      return `${what}: emphasis is \`<strong>\` inside \`<Text>\`, and a title is \`<Heading level={…}>\` (rung 1).`
     case 'type':
-      return `${named}: \`<Text size="sm">\` or \`<Heading level={3}>\` sets type (rung 1).`
+      return `${what} ${many ? 'are' : 'is'} part of the type step, which ${TYPE_ANSWER} sets whole (rung 1).`
+    case 'align':
+      if (need.answer === 'center' || need.answer === 'end' || need.answer === 'right') {
+        const align = need.answer === 'center' ? 'center' : 'end'
+        return (
+          `${what} has no member prop: \`<Stack align="${align}">\` moves the block (rung 1), ` +
+          `and aligned lines go in a ${ZONE} zone (rung 4).`
+        )
+      }
+      return `${what}: a member's text starts at the start edge already, so it can go.`
+    case 'truncate':
+      return `${what}: ${need.answer ?? '`<Text lines={1}>`'} cuts the text with an ellipsis (rung 1).`
+    case 'scroll':
+      return `${what}: \`<ScrollArea label="…">\` scrolls what overflows the box it is given (rung 1).`
+    case 'grow':
+      return `${what}: \`<Inline justify="between">\` spaces a row's children to its ends (rung 1).`
+    case 'sticky':
+      return (
+        `${what}: \`<SiteHeader sticky>\`, \`<Table stickyHeader>\` and ` +
+        `\`<DetailPage stickyAside>\` stay in view (rung 1).`
+      )
+    case 'measure':
+      return (
+        `${what}: a page archetype (\`<FormPage>\`, \`<DetailPage>\`) or ` +
+        `\`<AppShell contentLayout="page">\` sets a readable width (rung 1).`
+      )
+    case 'fill':
+      return `${what}: \`<Stack>\` stretches its children to its width already (rung 1).`
+    case 'tracks':
+      return `${what}: \`<Grid columns={…}>\` draws equal tracks, so unequal ones go in a ${ZONE} zone (rung 4).`
     case 'motion':
-      return `${named}: motion is the member's own, so compose the member or use a ${ZONE} zone.`
+      return `${what}: motion is the member's own, so compose the member or use a ${ZONE} zone.`
     default:
-      return `${named} has no member prop, so it belongs in a ${ZONE} zone (rung 4).`
+      return (
+        `${what} ${many ? 'have' : 'has'} no member prop: write ${many ? 'them' : 'it'} as ` +
+        `\`style\` inside a ${ZONE} zone (rung 4).`
+      )
   }
+}
+
+/** The answers to what the declarations decide that no layout prop carries, one sentence each. */
+export function needAdvice(reading: LayoutReading): string[] {
+  return reading.needs.map(needSentence)
 }
 
 /* -------------------------------------------------------------------------- */
@@ -325,18 +578,36 @@ export function classDeclarations(classes: string): Declaration[] {
     else if (name === 'flex-wrap') add('flex-wrap', 'wrap')
     else if (/^grid-cols-\d+$/.test(name))
       add('grid-template-columns', `repeat(${name.slice(10)}, 1fr)`)
-    else if (/^items-(start|center|end|stretch)$/.test(name)) add('align-items', name.slice(6))
+    else if (/^items-(start|center|end|stretch|baseline)$/.test(name))
+      add('align-items', name.slice(6))
     else if (/^justify-(start|center|end|between)$/.test(name)) {
       const value = name.slice(8)
       add('justify-content', value === 'between' ? 'space-between' : value)
     } else if (/^(border|rounded|shadow|card|panel|bg)(-|$)/.test(name)) add('border', null)
+    else if (/^text-(left|center|right|justify|start|end)$/.test(name))
+      add('text-align', name.slice(5))
+    else if (name === 'truncate') add('text-overflow', 'ellipsis')
+    else if (/^line-clamp-\d+$/.test(name)) add('line-clamp', name.slice(11))
     else if (
-      /^(text-(xs|sm|base|lg|[2-9]?xl|left|center|right|justify)|font-[a-z]+|leading-|tracking-)/.test(
-        name,
-      )
+      /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/.test(name)
     )
-      add('font-size', null)
+      add('font-weight', null)
+    else if (/^(text-(xs|sm|base|lg|[2-9]?xl)|font-[a-z]+)$/.test(name)) add('font-size', null)
+    else if (/^leading-/.test(name)) add('line-height', null)
+    else if (/^tracking-/.test(name)) add('letter-spacing', null)
     else if (/^text-[a-z]+(-\d+)?$/.test(name)) add('color', null)
+    else if (/^overflow(-[xy])?-(auto|scroll|hidden)$/.test(name))
+      add(name.replace(/-(auto|scroll|hidden)$/, ''), name.slice(name.lastIndexOf('-') + 1))
+    else if (/^(static|relative|absolute|fixed|sticky)$/.test(name)) add('position', name)
+    else if (/^-?(top|right|bottom|left|inset(-[xy])?)-/.test(name))
+      add(name.replace(/^-/, '').replace(/-.*$/, ''), null)
+    else if (/^z-/.test(name)) add('z-index', null)
+    else if (name === 'w-full') add('width', '100%')
+    else if (/^max-w-/.test(name)) add('max-width', null)
+    else if (/^(min-)?[wh]-/.test(name))
+      add(name.startsWith('h') || name.startsWith('min-h') ? 'height' : 'width', null)
+    else if (name === 'flex-1' || name === 'grow' || name === 'flex-grow') add('flex', 1)
+    else if (/^-?m[xytrbl]?-auto$/.test(name)) add('margin', 'auto')
     else {
       const spacing = SPACING_CLASS.find(([pattern]) => pattern.test(name))
       if (spacing) {

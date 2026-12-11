@@ -111,8 +111,7 @@ tester.run('no-raw-styles in an Angular template', noRawStyles, {
           data: {
             prop: 'class',
             component: 'pm-button',
-            advice:
-              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<pm-bespoke reason="…">` zone (rung 4).',
+            advice: 'Its look is `<pm-button variant="…" tone="…" size="…">` (rung 1).',
           },
         },
       ],
@@ -143,7 +142,7 @@ tester.run('no-raw-styles in an Angular template', noRawStyles, {
           data: {
             prop: '[class.wide]',
             component: 'pm-button',
-            advice: 'Set its `variant="…"` or `tone="…"` (rung 1).',
+            advice: 'Its look is `<pm-button variant="…" tone="…" size="…">` (rung 1).',
           },
         },
         {
@@ -151,8 +150,7 @@ tester.run('no-raw-styles in an Angular template', noRawStyles, {
           data: {
             prop: '[ngStyle]',
             component: 'pm-button',
-            advice:
-              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<pm-bespoke reason="…">` zone (rung 4).',
+            advice: 'Its look is `<pm-button variant="…" tone="…" size="…">` (rung 1).',
           },
         },
       ],
@@ -168,7 +166,7 @@ tester.run('no-raw-styles in an Angular template', noRawStyles, {
             prop: 'class',
             component: 'tr',
             advice:
-              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<pm-bespoke reason="…">` zone (rung 4).',
+              'Its own props set its look (rung 1). Other looks go in a `<pm-bespoke reason="…">` zone (rung 4).',
           },
         },
       ],

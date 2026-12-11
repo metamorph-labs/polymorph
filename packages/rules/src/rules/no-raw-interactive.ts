@@ -409,6 +409,17 @@ function readsValue(identifier: AstNode, name: string): boolean {
   return (outer['property'] as { name?: string }).name === 'value' && name !== 'value'
 }
 
+/** Where an option goes: the options of the member that lists them. */
+const OPTION_ADVICE = '`<Select options={…}>` or `<Combobox options={…}>` (rung 1).'
+
+/** `Textarea`, and how its change handler is called, which differs from the element's. */
+const TEXTAREA_ADVICE =
+  'Use `<Textarea>` (rung 1); its `onChange` receives the value first, then the event.'
+
+/** Angular's `(change)` output carries the value alone, as `$event`. */
+const ANGULAR_TEXTAREA_ADVICE =
+  'Use `<Textarea>` (rung 1); its `onChange` gives the value as `$event`.'
+
 export const noRawInteractive: Rule.RuleModule = {
   meta: {
     type: 'problem',
@@ -430,12 +441,10 @@ export const noRawInteractive: Rule.RuleModule = {
       rawButton: 'Unexpected <button>. {{advice}}',
       rawInput: 'Unexpected <input{{typed}}>. {{advice}}',
       rawSelect: 'Unexpected <select>. {{advice}}',
+      // The answers are data, so a template file's report writes them in its syntax.
       rawOption:
-        'Unexpected <{{element}}>. Options are data, not elements: pass them as ' +
-        '`<Select options={…}>` or `<Combobox options={…}>` (rung 1).',
-      rawTextarea:
-        'Unexpected <textarea>. Use `<Textarea>` (rung 1); its `onChange` receives the value ' +
-        'first, then the event.',
+        'Unexpected <{{element}}>. Options are data, not elements: pass them as {{advice}}',
+      rawTextarea: 'Unexpected <textarea>. {{advice}}',
       rawElement:
         'Unexpected <{{element}}>. Use the vocabulary control (rung 1): it carries every state, ' +
         `its keyboard path and its motion.`,
@@ -1014,9 +1023,13 @@ export const noRawInteractive: Rule.RuleModule = {
               },
             })
           } else if (name === 'option' || name === 'optgroup') {
-            vueReport({ node, messageId: 'rawOption', data: { element: name } })
+            vueReport({
+              node,
+              messageId: 'rawOption',
+              data: { element: name, advice: OPTION_ADVICE },
+            })
           } else if (name === 'textarea') {
-            vueReport({ node, messageId: 'rawTextarea' })
+            vueReport({ node, messageId: 'rawTextarea', data: { advice: TEXTAREA_ADVICE } })
           } else {
             vueReport({ node, messageId: 'rawElement', data: { element: name } })
           }
@@ -1129,9 +1142,17 @@ export const noRawInteractive: Rule.RuleModule = {
               },
             })
           } else if (name === 'option' || name === 'optgroup') {
-            angularReport({ loc, messageId: 'rawOption', data: { element: name } })
+            angularReport({
+              loc,
+              messageId: 'rawOption',
+              data: { element: name, advice: OPTION_ADVICE },
+            })
           } else if (name === 'textarea') {
-            angularReport({ loc, messageId: 'rawTextarea' })
+            angularReport({
+              loc,
+              messageId: 'rawTextarea',
+              data: { advice: ANGULAR_TEXTAREA_ADVICE },
+            })
           } else {
             angularReport({ loc, messageId: 'rawElement', data: { element: name } })
           }
@@ -1184,9 +1205,13 @@ export const noRawInteractive: Rule.RuleModule = {
               },
             })
           } else if (name === 'option' || name === 'optgroup') {
-            context.report({ node, messageId: 'rawOption', data: { element: name } })
+            context.report({
+              node,
+              messageId: 'rawOption',
+              data: { element: name, advice: OPTION_ADVICE },
+            })
           } else if (name === 'textarea') {
-            context.report({ node, messageId: 'rawTextarea' })
+            context.report({ node, messageId: 'rawTextarea', data: { advice: TEXTAREA_ADVICE } })
           } else {
             context.report({ node, messageId: 'rawElement', data: { element: name } })
           }
@@ -1233,9 +1258,12 @@ export const noRawInteractive: Rule.RuleModule = {
           } else if (name === 'select') {
             report({ messageId: 'rawSelect', data: { advice: selectAdvice(node, opening) } }, null)
           } else if (name === 'option' || name === 'optgroup') {
-            report({ messageId: 'rawOption', data: { element: name } }, null)
+            report({ messageId: 'rawOption', data: { element: name, advice: OPTION_ADVICE } }, null)
           } else if (name === 'textarea') {
-            report({ messageId: 'rawTextarea' }, textareaFix(node))
+            report(
+              { messageId: 'rawTextarea', data: { advice: TEXTAREA_ADVICE } },
+              textareaFix(node),
+            )
           } else {
             report({ messageId: 'rawElement', data: { element: name } }, null)
           }

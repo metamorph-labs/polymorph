@@ -502,6 +502,30 @@ function readAttributes(text: string): { attributes: WrittenAttribute[]; rest: s
   }
 }
 
+/**
+ * The parts drawn on an element of their own, by the element: a list's item,
+ * a table's section, row and cell. Each must be a direct child of its parent's
+ * element, so Angular writes it as that element with the part's attribute,
+ * `<tr pmTableRow>`. `answers.test.ts` holds the table to the selectors the
+ * Angular vocabulary declares.
+ */
+export const ANGULAR_HOST_PARTS: Readonly<Record<string, string>> = {
+  'List.Item': 'li',
+  'CommentThread.Comment': 'li',
+  'Table.Head': 'thead',
+  'Table.Body': 'tbody',
+  'Table.Foot': 'tfoot',
+  'Table.Row': 'tr',
+  'Table.Header': 'th',
+  'Table.Cell': 'td',
+}
+
+/** A member's element in a template: `pm-button`, or a part's own element, `tr pmTableRow`. */
+export function angularTag(member: string): string {
+  const host = ANGULAR_HOST_PARTS[member]
+  return host === undefined ? angularSelector(member) : `${host} pm${member.replace(/\./g, '')}`
+}
+
 /** One code span in a template's syntax. */
 function spanSyntax(span: string): string {
   const member = /^<([A-Z][\w.]*)/.exec(span)
@@ -510,8 +534,10 @@ function spanSyntax(span: string): string {
     const read = readAttributes(span.slice(member[0].length))
     if (read === null) return span
     const written = read.attributes.map((attribute) => ` ${templateAttribute(attribute)}`)
-    return `<${angularSelector(name)}${written.join('')}${read.rest}`
+    return `<${angularTag(name)}${written.join('')}${read.rest}`
   }
+  // An event prop alone: `onChange` is the `(change)` output.
+  if (/^on[A-Z]\w*$/.test(span)) return `(${span.charAt(2).toLowerCase()}${span.slice(3)})`
   // A prop alone: `gap={4}`, `onClick={save}`.
   const prop = /^([A-Za-z][\w-]*)=\{/.exec(span)
   if (prop !== null) {

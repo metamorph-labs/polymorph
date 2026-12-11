@@ -283,6 +283,9 @@ const JSX_PROP = /(?<![\w.:@-])([A-Za-z][\w-]*)=\{/g
  */
 export function templateSyntax(text: string): string {
   return text.replace(/`[^`]*`/g, (span) => {
+    // An event prop alone: `onChange` is the `@change` listener.
+    const event = /^`on([A-Z]\w*)`$/.exec(span)?.[1]
+    if (event !== undefined) return `\`@${event.charAt(0).toLowerCase()}${event.slice(1)}\``
     let written = ''
     let from = 0
     JSX_PROP.lastIndex = 0

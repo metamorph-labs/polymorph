@@ -59,8 +59,10 @@ describe('no-token-declarations', () => {
         '`<ToneScope value="inverse">` (rung 2).',
     )
     expect(text).toContain("a colour is the palette's")
-    expect(space).toContain('`<DensityScope value="compact">` on a subtree (rung 2)')
-    expect(space).toContain('`<Stack patch={…}>` on one (rung 3)')
+    // One layout's spacing is its own props (rung 1), below the scope and the patch.
+    expect(space).toContain('One layout takes `<Stack gap={…} p={…}>` (rung 1)')
+    expect(space).toContain('a subtree `<DensityScope value="compact">` (rung 2)')
+    expect(space).not.toContain('patch')
     expect(radius).toContain('`<Card patch={…}>` (rung 3)')
     expect(shadow).toContain("its value is the system's (docs/theming.md)")
   })

@@ -80,8 +80,10 @@ Common cases:
 
 - A colour, length or style on a member: find the prop that decides it with `component <Name>`,
   such as `Button`'s `variant` and `tone` or
-  `Stack`'s `gap`. A spacing the scale lacks for one instance is a
-  `patch` (rung 3). A one-off illustration is a `Bespoke` zone (rung 4).
+  `Stack`'s `gap`, `p` and `align`. A
+  margin is the `gap` of the `Stack` or `Inline` around the
+  member. One card's inset or radius is `Card`'s `patch` (rung 3). A
+  one-off illustration is a `Bespoke` zone (rung 4).
 - A raw control, or a click handler on a plain element: the member that is that control, such as
   `Button`, `Checkbox`, `Select`, `Input` and `Textarea`.
   `search` finds it by what it does.

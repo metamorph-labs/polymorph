@@ -14,7 +14,7 @@ import {
   THIRD_PARTY_ELEMENT,
   thirdPartySpan,
 } from './jsx'
-import { marginAdvice, readLayout, unmappedAdvice, type Declaration } from './layout'
+import { marginAdvice, needAdvice, readLayout, type Declaration, type NeedKind } from './layout'
 import { isStylesheet, pathOf } from './specifier'
 import { reportedMarkup, withMarkup, type SvelteStyleElement } from './svelte'
 import { reported, reporterFor, topLevelBlocks, vueLiteral, type VueText } from './vue'
@@ -97,6 +97,9 @@ export function readStylesheet(css: string): StylesheetReading {
   }
   return { declarations, keyframes }
 }
+
+/** The needs whose answer is a zone: what no member makes. */
+const ZONED: ReadonlySet<NeedKind> = new Set(['other', 'motion', 'tracks'])
 
 export const noAppCss: Rule.RuleModule = {
   meta: {
@@ -186,8 +189,8 @@ export const noAppCss: Rule.RuleModule = {
       // A breakpoint is the member's: members follow the width themselves, and take none.
       if (/@(?:media|container)\b[^{]*\b(?:width|height|inline-size|block-size)\b/i.test(css)) {
         return fit(head, [
-          "Its breakpoints are the members' own (docs/layout.md): `<Grid columns={…}>` and " +
-            '`<Inline wrap>` adapt to their container (rung 1).',
+          "Its breakpoints are the members' own (docs/layout.md): `<Grid columns={…}>`, " +
+            '`<Inline wrap>`, `<FilterBar fold="narrow">` (rung 1).',
         ])
       }
       if (keyframes) {
@@ -201,16 +204,14 @@ export const noAppCss: Rule.RuleModule = {
 
       const reading = readLayout(declarations, options.values)
       const margin = marginAdvice(reading)
-      const rest = reading.unmappedKind === 'other' || reading.unmappedKind === 'motion'
+      const needs = needAdvice(reading)
+      // A rule no member makes stays: the file cannot go, and its spacing is said after.
+      const rest = reading.needs.some((need) => ZONED.has(need.kind))
       if (reading.replacement === null || rest) {
-        const [first, second] = reading.unmapped.map((property) => `\`${property}\``)
-        const named = second ? `${first} and ${second}` : first
         // A file whose only rule says nothing on its own (`flex-wrap`) gives
         // no specific answer, so the general one stands.
         const specific = [
-          rest
-            ? `${named} ${second ? 'have' : 'has'} no member prop: write ${second ? 'them' : 'it'} as \`style\` inside a ${ZONE} zone (rung 4).`
-            : unmappedAdvice(reading),
+          ...needs,
           reading.replacement === null ? '' : `The spacing is ${reading.replacement}.`,
           margin,
         ].filter((sentence) => sentence !== '')
@@ -218,7 +219,7 @@ export const noAppCss: Rule.RuleModule = {
       }
       return fit(head, [
         `Its rules are ${reading.replacement} (rung 1), so the ${what} can go.`,
-        unmappedAdvice(reading),
+        ...needs,
         margin,
       ])
     }
