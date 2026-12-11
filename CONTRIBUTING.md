@@ -38,7 +38,7 @@ vocabulary. Setup and commands are in [README.md](README.md). The model is in
    `pnpm gate:engines` as well as `pnpm gate`
    ([docs/verification.md](docs/verification.md#the-engines-gate)). A
    size ceiling in `scripts/size/budgets.json` carries headroom and changes only with its reason
-   in the same commit, written by `pnpm size --rebase`. `pnpm size --why` shows which package the
+   in the file, written by `pnpm size --rebase --reason "<why>"`. `pnpm size --why` shows which package the
    bytes came from
    ([docs/verification.md](docs/verification.md#size-budgets)).
 5. **Record public changes.** If you change a package's public surface (its `exports`, a

@@ -29,8 +29,9 @@
  * production code. Each carries headroom above what its fixture measures
  * (`scripts/size/headroom.mjs`), so an ordinary change does not fail it. With
  * `--rebase` the run writes every measured fixture's ceilings from its size by
- * that rule and fails only on the agent bridge. Change a ceiling only with the
- * reason in the same commit.
+ * that rule. A ceiling that rises needs `--reason "<why>"`, which the file keeps
+ * on the fixture, and a rise of more than a tenth needs the fixture named; a
+ * rise without them fails the run and writes nothing.
  *
  * A fixture also fails when it ships the agent bridge (`@polymorph/engine/agent`)
  * without importing it, and when it imports it and the bridge's marker is not
@@ -63,7 +64,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const FIXTURES = resolve(ROOT, 'scripts/size')
 const why = process.argv.includes('--why')
 const rebase = process.argv.includes('--rebase')
-const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'))
+const reasonAt = process.argv.indexOf('--reason')
+const only = process.argv
+  .slice(2)
+  .filter((arg, index) => !arg.startsWith('--') && index + 2 !== reasonAt + 1)
 const budgets = JSON.parse(readFileSync(resolve(FIXTURES, 'budgets.json'), 'utf8'))
 
 const dist = (path) => resolve(ROOT, 'packages', path)
@@ -517,16 +521,17 @@ for (const fixture of fixtures) {
 }
 
 if (rebase) {
-  const next = rebased(budgets, measuredSizes)
-  for (const fixture of fixtures) {
-    const [was, now] = [budgets[fixture], next[fixture]]
-    if (was.js !== now.js || was.css !== now.css) {
-      console.log(
-        `size: ${basename(fixture)} ceilings js ${was.js} → ${now.js} kB, css ${was.css} → ${now.css} kB`,
-      )
-    }
+  const reason = reasonAt === -1 ? '' : (process.argv[reasonAt + 1] ?? '')
+  const result = rebased(budgets, measuredSizes, { reason, named: only })
+  for (const rise of result.rises) {
+    console.log(`size: ${rise.fixture} ${rise.kind} ceiling ${rise.from} → ${rise.to} kB`)
   }
-  writeFileSync(resolve(FIXTURES, 'budgets.json'), `${JSON.stringify(next, null, 2)}\n`)
+  if (result.faults.length > 0) {
+    for (const fault of result.faults) console.error(`size: ${fault}`)
+    console.error('size: budgets.json is unchanged')
+    process.exit(1)
+  }
+  writeFileSync(resolve(FIXTURES, 'budgets.json'), `${JSON.stringify(result.budgets, null, 2)}\n`)
 }
 
 if (over > 0) {

@@ -226,8 +226,10 @@ a tagged release to npmjs.com. Browser tests need
   ceiling sits 3% above what its fixture measured, and at least half a kilobyte, rounded up to a
   whole kilobyte (`scripts/size/headroom.mjs`), so an ordinary change passes and a heavy
   dependency does not. Over budget means something heavy may have reached a consumer's bundle:
-  find it with `pnpm size --why`. When the growth is what the change is for, `pnpm size --rebase`
-  writes the ceilings from the measurement, and the commit states the reason.
+  find it with `pnpm size --why`. When the growth is what the change is for,
+  `pnpm size --rebase --reason "<why>"` writes the ceilings from the measurement and keeps the
+  reason on the fixture. It refuses a rise with no reason, and a rise of more than a tenth unless
+  the fixture is named.
 - **Wiring lists.** A new member must appear in four hand-written lists, in the three platform
   files (`design/platforms/{web,ios,android}.json`), in every framework map
   (`design/frameworks/{vue,svelte,solid,angular,elements}.json`) and, while it has no SwiftUI or Compose

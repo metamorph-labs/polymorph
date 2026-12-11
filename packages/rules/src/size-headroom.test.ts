@@ -21,13 +21,15 @@ import {
 const ROOT = resolve(import.meta.dirname, '../../..')
 const budgets = JSON.parse(
   readFileSync(resolve(ROOT, 'scripts/size/budgets.json'), 'utf8'),
-) as Record<string, { js: number; css: number }>
+) as Record<string, { js: number; css: number; reason?: string }>
 
 const ceiling = ceilingFor as (bytes: number) => number
+type Budgets = Record<string, { js: number; css: number; reason?: string }>
 const rebase = rebased as (
-  budgets: Record<string, { js: number; css: number }>,
+  budgets: Budgets,
   measured: Record<string, { js: number; css: number }>,
-) => Record<string, { js: number; css: number }>
+  options?: { reason?: string; named?: string[] },
+) => { budgets: Budgets; rises: { fixture: string; kind: string }[]; faults: string[] }
 
 describe('the headroom of a size ceiling', () => {
   it('leaves the stated share above a large size', () => {
@@ -53,16 +55,57 @@ describe('the headroom of a size ceiling', () => {
   })
 
   it('rebases the measured fixtures and keeps the rest, in the order of the file', () => {
-    const before = { first: { js: 10, css: 1 }, second: { js: 50, css: 7 } }
+    const before = { first: { js: 10, css: 1 }, second: { js: 70, css: 9, reason: 'a table' } }
     const after = rebase(before, { second: { js: 60_000, css: 7_000 } })
-    expect(Object.keys(after)).toEqual(['first', 'second'])
-    expect(after.first).toEqual({ js: 10, css: 1 })
-    expect(after.second).toEqual({ js: ceiling(60_000), css: ceiling(7_000) })
+    expect(after.faults).toEqual([])
+    expect(after.rises).toEqual([])
+    expect(Object.keys(after.budgets)).toEqual(['first', 'second'])
+    expect(after.budgets.first).toEqual({ js: 10, css: 1 })
+    // A ceiling that falls keeps the reason its last rise was given.
+    expect(after.budgets.second).toEqual({
+      js: ceiling(60_000),
+      css: ceiling(7_000),
+      reason: 'a table',
+    })
+  })
+
+  it('refuses a rise with no reason, and writes nothing', () => {
+    const before = { one: { js: 50, css: 7 } }
+    const after = rebase(before, { one: { js: 52_000, css: 6_000 } })
+    expect(after.faults).toHaveLength(1)
+    expect(after.faults[0]).toMatch(/one js would rise from 50 to 53 kB.*--reason/)
+    expect(after.budgets).toBe(before)
+    expect(
+      rebase(before, { one: { js: 52_000, css: 6_000 } }, { reason: '  ' }).faults,
+    ).toHaveLength(1)
+  })
+
+  it('stores the reason of a rise on the fixture', () => {
+    const before = { one: { js: 50, css: 7, reason: 'an older rise' } }
+    const after = rebase(before, { one: { js: 52_000, css: 6_000 } }, { reason: 'the swipe tray' })
+    expect(after.faults).toEqual([])
+    expect(after.rises).toEqual([{ fixture: 'one', kind: 'js', from: 50, to: 53 }])
+    expect(after.budgets.one).toEqual({ js: 53, css: 7, reason: 'the swipe tray' })
+  })
+
+  it('refuses a rise of more than a tenth unless the fixture is named', () => {
+    const before = { one: { js: 50, css: 7 } }
+    const measured = { one: { js: 60_000, css: 6_000 } }
+    const unnamed = rebase(before, measured, { reason: 'a new member' })
+    expect(unnamed.faults[0]).toMatch(/more than 10%: name the fixture/)
+    expect(unnamed.budgets).toBe(before)
+    const named = rebase(before, measured, { reason: 'a new member', named: ['one'] })
+    expect(named.faults).toEqual([])
+    expect(named.budgets.one?.js).toBe(ceiling(60_000))
   })
 
   it('holds every ceiling in the file as a whole number of kilobytes', () => {
     for (const [fixture, budget] of Object.entries(budgets)) {
-      expect(Object.keys(budget), fixture).toEqual(['js', 'css'])
+      expect(Object.keys(budget).slice(0, 2), fixture).toEqual(['js', 'css'])
+      expect(
+        Object.keys(budget).filter((key) => !['js', 'css', 'reason'].includes(key)),
+        fixture,
+      ).toEqual([])
       expect(Number.isInteger(budget.js) && budget.js > 0, `${fixture} js`).toBe(true)
       expect(Number.isInteger(budget.css) && budget.css > 0, `${fixture} css`).toBe(true)
     }

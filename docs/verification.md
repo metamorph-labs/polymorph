@@ -403,7 +403,7 @@ undeclared exception is a `polymorph/` rule disabled by a comment outside any `<
 pnpm build:packages && pnpm size   # size measures the builds, so build them first
 pnpm size --why                    # also attribute each fixture's JavaScript to its packages
 pnpm size button dialog            # only the named fixtures
-pnpm size --rebase                 # write each measured fixture's ceilings from its size
+pnpm size --rebase --reason "…"    # write each measured fixture's ceilings from its size
 ```
 
 `pnpm size` (`scripts/size.mjs`) builds each fixture app in `scripts/size/` the way a consumer's
@@ -416,9 +416,11 @@ A ceiling carries headroom: it is what the fixture measured plus 3%, and at leas
 rounded up to a whole kilobyte (`scripts/size/headroom.mjs`). The headroom lets a change that
 adds a few bytes pass, so a failure means a change added a share of the fixture. Read
 `pnpm size --why` first. When the growth is what the change is for, `pnpm size --rebase` writes
-the ceilings of every fixture it measured from their sizes, lower ones included, and the commit
-that carries the new file states the reason. With `--rebase` the run fails only on the agent
-bridge. An elements
+the ceilings of every fixture it measured from their sizes, lower ones included. A ceiling that
+rises needs `--reason "<why it grew>"`, which `budgets.json` keeps on the fixture's entry, and the
+run prints each rise. A rise of more than a tenth of a ceiling also needs the fixture named on the
+command line (`pnpm size --rebase dialog --reason "…"`). A rise that lacks either fails the run and
+leaves the file as it was. An elements
 fixture (`elements-*.html`) is a page with no build, so nothing builds it: it is measured from
 `packages/elements-ui/dist/cdn/` as a browser fetches it, each file gzipped on its own: the scripts
 it names and every module they import, the chunk of each `poly-*` tag it writes, and the
