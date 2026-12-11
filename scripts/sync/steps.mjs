@@ -123,7 +123,7 @@ export function advice({ changed, placeholders, card, pending }) {
     owed.push({
       what: 'a look at the size budgets',
       why: 'a published package changed, and `pnpm sync` builds nothing',
-      how: 'pnpm build:packages && pnpm size; a ceiling moves only with its reason in the commit',
+      how: 'pnpm build:packages && pnpm size; a ceiling rises only by `pnpm size --rebase --reason "<why>"`',
     })
   }
 
