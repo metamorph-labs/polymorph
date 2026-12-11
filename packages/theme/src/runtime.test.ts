@@ -8,6 +8,7 @@
  * nothing, which is worse than failing.
  */
 
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
@@ -25,6 +26,7 @@ import {
   installThemeCSS,
   PREPAINT_SCRIPT,
   prepaintScript,
+  prepaintScriptHash,
   readMode,
   SERVER_MODE,
   setDensityDefault,
@@ -321,6 +323,62 @@ describe('appendThemeCSS', () => {
     const base = document.getElementById('pm-themes')
     expect(base?.nextSibling).toBe(document.querySelector('style[data-pm-pairing]'))
     expect(document.head.lastChild).toBe(appStyles)
+  })
+})
+
+describe('a nonce on the sheets', () => {
+  const EAGER = '[data-system="pastel"][data-palette="amethyst"] { --pm-bg-app: #eee; }'
+  const BLOCK = '[data-system="pastel"][data-palette="petrol"] { --pm-bg-app: #fff; }'
+  const eager = () => document.getElementById('pm-themes')
+  const pairing = () => document.querySelector('style[data-pm-pairing]')
+
+  /** The element Vite writes into `<head>` when its `html.cspNonce` is set. */
+  const viteMeta = (nonce: string) => {
+    const meta = document.createElement('meta')
+    meta.setAttribute('property', 'csp-nonce')
+    meta.setAttribute('nonce', nonce)
+    document.head.append(meta)
+  }
+
+  it('writes the nonce it is given on each sheet', () => {
+    installThemeCSS(EAGER, { nonce: 'n0nce' })
+    appendThemeCSS(BLOCK, 'pastel/petrol', { nonce: 'n0nce' })
+
+    expect(eager()?.getAttribute('nonce')).toBe('n0nce')
+    expect(pairing()?.getAttribute('nonce')).toBe('n0nce')
+  })
+
+  it('takes the nonce of the page’s csp-nonce meta when it is given none', () => {
+    viteMeta('fr0m-meta')
+    installThemeCSS(EAGER)
+    appendThemeCSS(BLOCK, 'pastel/petrol')
+
+    expect(eager()?.getAttribute('nonce')).toBe('fr0m-meta')
+    expect(pairing()?.getAttribute('nonce')).toBe('fr0m-meta')
+  })
+
+  it('prefers the nonce it is given to the meta’s', () => {
+    viteMeta('fr0m-meta')
+    installThemeCSS(EAGER, { nonce: 'g1ven' })
+
+    expect(eager()?.getAttribute('nonce')).toBe('g1ven')
+  })
+
+  it('writes no nonce on a page that has none', () => {
+    installThemeCSS(EAGER)
+    appendThemeCSS(BLOCK, 'pastel/petrol')
+
+    expect(eager()?.hasAttribute('nonce')).toBe(false)
+    expect(pairing()?.hasAttribute('nonce')).toBe(false)
+  })
+
+  it('keeps the nonce a sheet was written with when its text is replaced', () => {
+    installThemeCSS(EAGER, { nonce: 'f1rst' })
+    installThemeCSS(BLOCK, { nonce: 's3cond' })
+
+    expect(document.querySelectorAll('#pm-themes')).toHaveLength(1)
+    expect(eager()?.getAttribute('nonce')).toBe('f1rst')
+    expect(eager()?.textContent).toBe(BLOCK)
   })
 })
 
@@ -1121,6 +1179,38 @@ describe('a named storage', () => {
       )
     }
     expect(() => prepaintScript({ storage: 'demo-2' })).not.toThrow()
+  })
+})
+
+describe('prepaintScriptHash', () => {
+  /** The hash source a policy lists for `script`: its UTF-8 bytes' SHA-256, in base64. */
+  const sourceOf = (script: string) =>
+    `'sha256-${createHash('sha256').update(script, 'utf8').digest('base64')}'`
+
+  it('is the hash of the script prepaintScript builds from the same options, byte for byte', () => {
+    const cases = [
+      {},
+      { storage: 'cairn' },
+      { modes: houseModes(), system: 'plain' },
+      { modes: houseModes(), system: 'plain', storage: 'demo-2' },
+      // A name outside ASCII is hashed as its UTF-8 bytes, as a browser hashes the script.
+      { modes: { café: 'dark' as const, 'Ünter <b>': 'light' as const }, system: 'café' },
+    ]
+    for (const options of cases) {
+      expect(prepaintScriptHash(options)).toBe(sourceOf(prepaintScript(options)))
+    }
+    expect(prepaintScriptHash()).toBe(sourceOf(PREPAINT_SCRIPT))
+  })
+
+  it('changes with any byte of the script', () => {
+    const plain = prepaintScriptHash()
+    expect(prepaintScriptHash({ storage: 'cairn' })).not.toBe(plain)
+    expect(prepaintScriptHash({ modes: { terminal: 'dark' } })).not.toBe(plain)
+    expect(prepaintScriptHash({ modes: { pastel: 'system' } })).toBe(plain)
+  })
+
+  it('is a source a policy reads: quoted, the algorithm, and 44 characters of base64', () => {
+    expect(prepaintScriptHash()).toMatch(/^'sha256-[A-Za-z0-9+/]{43}='$/)
   })
 })
 

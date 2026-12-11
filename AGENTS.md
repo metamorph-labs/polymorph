@@ -250,6 +250,7 @@ uploads a tagged release to npmjs.com. Browser tests need
 | How do I add a component? | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Which test project or gate runs this file? | [docs/verification.md](docs/verification.md), `vitest.config.ts` |
 | How does another repo use this? | [docs/consuming.md](docs/consuming.md) |
+| What does a strict Content Security Policy need, and what does it refuse? | [docs/content-security-policy.md](docs/content-security-policy.md) |
 | How does a React prop read in Vue, Svelte, Solid, Angular or as an element? | [docs/frameworks.md](docs/frameworks.md) |
 | How is a Vue, Svelte, Solid or Angular member, or an element, generated? | [docs/shells.md](docs/shells.md) |
 | How does a page with no build use the elements? | [docs/consuming.md](docs/consuming.md#a-page-with-no-build) |

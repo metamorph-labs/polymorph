@@ -1,5 +1,6 @@
 import type { Density, MotionTemperament } from './axes'
 import { cssVarName, DATA_ATTRS, MORE_CONTRAST_QUERY } from './css-vars'
+import { sha256Base64 } from './sha256'
 
 export { cssVarName, DATA_ATTRS, MORE_CONTRAST_QUERY }
 import type { Mode, ModePreference } from './theme'
@@ -78,6 +79,44 @@ function apply(attr: string, value: string | null): void {
 const STYLE_ID = 'pm-themes'
 const PAIRING_ATTR = 'data-pm-pairing'
 
+/** How `installThemeCSS` and `appendThemeCSS` write their `<style>`. */
+export interface ThemeStyleOptions {
+  /**
+   * The nonce a Content Security Policy's `style-src` allows, which the
+   * `<style>` carries so a policy without `'unsafe-inline'` applies it. When
+   * none is given, the nonce of `<meta property="csp-nonce">` is used, the
+   * element Vite writes when its `html.cspNonce` is set
+   * (`docs/content-security-policy.md`). With neither, the `<style>` has no
+   * nonce.
+   */
+  readonly nonce?: string
+}
+
+/**
+ * The nonce a `<style>` the runtime writes carries: the one given, else the
+ * page's `<meta property="csp-nonce">`. A browser empties a nonce attribute
+ * on a page whose policy came in a header and keeps the value in the element's
+ * `nonce` property, so the property is read first, as Vite's own client reads
+ * it.
+ */
+function styleNonce(options: ThemeStyleOptions): string | undefined {
+  if (options.nonce !== undefined) return options.nonce
+  const meta = document.querySelector('meta[property="csp-nonce"]')
+  if (!(meta instanceof HTMLMetaElement)) return undefined
+  return meta.nonce || meta.getAttribute('nonce') || undefined
+}
+
+/**
+ * A `<style>` for a sheet. The nonce is written as the attribute, which sets
+ * the value a policy checks in every engine, as Vite's client writes it.
+ */
+function themeStyle(options: ThemeStyleOptions): HTMLStyleElement {
+  const style = document.createElement('style')
+  const nonce = styleNonce(options)
+  if (nonce !== undefined) style.setAttribute('nonce', nonce)
+  return style
+}
+
 /**
  * Puts the emitted sheet in `<head>` as one `<style>`, replacing any previous
  * one. An app never imports a library stylesheet, which lets `no-app-css` have
@@ -85,11 +124,15 @@ const PAIRING_ATTR = 'data-pm-pairing'
  *
  * This is the **eager** sheet: every system with its default palette, at
  * module load. `appendThemeCSS` adds cross-pairings.
+ *
+ * A page whose policy allows no inline style gives the `<style>` a nonce
+ * (`options.nonce`, or the page's `<meta property="csp-nonce">`). A sheet
+ * already on the page keeps the nonce it was written with.
  */
-export function installThemeCSS(css: string): void {
+export function installThemeCSS(css: string, options: ThemeStyleOptions = {}): void {
   if (typeof document === 'undefined') return
   const existing = document.getElementById(STYLE_ID)
-  const style = existing instanceof HTMLStyleElement ? existing : document.createElement('style')
+  const style = existing instanceof HTMLStyleElement ? existing : themeStyle(options)
   style.id = STYLE_ID
   style.textContent = css
   if (!existing) document.head.prepend(style)
@@ -116,7 +159,8 @@ export function hasPairingCSS(pairId: string): boolean {
  * and installs each block once.
  *
  * To skip the derivation too, call `hasPairingCSS` first. An already installed
- * id is a no-op either way.
+ * id is a no-op either way. The `<style>` takes a nonce as `installThemeCSS`'s
+ * does.
  *
  * The block goes directly after the eager sheet, not at the end of `<head>`.
  * Every block is in the cascade layer `polymorph-base`, so application CSS
@@ -124,11 +168,11 @@ export function hasPairingCSS(pairId: string): boolean {
  * layer before any layer an application's stylesheet names, and a pairing kept
  * beside it stays in the order the blocks were written for.
  */
-export function appendThemeCSS(css: string, pairId: string): void {
+export function appendThemeCSS(css: string, pairId: string, options: ThemeStyleOptions = {}): void {
   if (typeof document === 'undefined') return
   if (pairingStyle(pairId) !== null) return
 
-  const style = document.createElement('style')
+  const style = themeStyle(options)
   style.setAttribute(PAIRING_ATTR, pairId)
   style.textContent = css
 
@@ -613,6 +657,21 @@ export function prepaintScript(options: PrepaintOptions = {}): string {
     `n=${worn},M=${literal(Object.fromEntries(fixed))},`,
     scope,
   )
+}
+
+/**
+ * The hash source a Content Security Policy's `script-src` allows the
+ * pre-paint script by: `'sha256-…'`, quotes included, for the script
+ * `prepaintScript` builds from the same options. A page that inlines the
+ * script and allows no inline script lists it, and a page whose options change
+ * lists the new hash, because one byte more is another script
+ * (`docs/content-security-policy.md`).
+ *
+ * The digest is computed here with no dependency, so it is the same on a
+ * server, in a build and in a page.
+ */
+export function prepaintScriptHash(options: PrepaintOptions = {}): string {
+  return `'sha256-${sha256Base64(prepaintScript(options))}'`
 }
 
 /** True when the OS prefers dark. For toolbars showing "system (dark)". */

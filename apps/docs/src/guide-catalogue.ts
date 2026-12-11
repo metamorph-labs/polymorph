@@ -84,6 +84,13 @@ export const GUIDES: readonly Guide[] = [
       'Not on React? See how each prop reads in Vue, Svelte, Solid, Angular and custom elements, and which components you get.',
   },
   {
+    slug: 'content-security-policy',
+    title: 'Content Security Policy',
+    group: 'start',
+    description:
+      'Serve your app under a strict Content Security Policy: what each directive needs, policies you can copy, and the few things a strict policy still blocks.',
+  },
+  {
     slug: 'theming',
     title: 'Theming',
     group: 'design',
