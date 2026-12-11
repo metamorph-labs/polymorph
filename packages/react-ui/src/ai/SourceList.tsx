@@ -1,4 +1,4 @@
-import { Icon, memberAttr } from '@polymorph/react'
+import { contentAddress, Icon, memberAttr, sourceDomain } from '@polymorph/react'
 
 import styles from '@polymorph/recipes/ai/source-list.module.css'
 import type { CitationSource } from './sources'
@@ -18,6 +18,12 @@ import type { CitationSource } from './sources'
  *
  * An empty list renders nothing (Timeline's rule). A heading over an empty
  * list would announce sources that do not exist.
+ *
+ * A source's address is content a third party can steer, so it passes the
+ * engine's rule for an address from content (`contentAddress`): a refused one
+ * draws the title as text, as a source with no address does. The domain is the
+ * application's when it agrees with where the link goes, else the link's own
+ * host (`sourceDomain`).
  *
  * No `'use client'` directive, because a list of links needs no browser code.
  */
@@ -42,42 +48,45 @@ export function SourceList({ sources, label }: SourceListProps) {
       </span>
 
       <ol className={styles.list}>
-        {sources.map((source, position) => (
-          // Position is the key, because citations point at the number and a
-          // source list is passed whole and never reordered in place.
-          <li key={position} className={styles.item}>
-            {/* Hidden from assistive technology, because an ordered list
+        {sources.map((source, position) => {
+          const href = contentAddress(source.href)
+          const domain = sourceDomain(source.href, source.domain)
+          return (
+            // Position is the key, because citations point at the number and a
+            // source list is passed whole and never reordered in place.
+            <li key={position} className={styles.item}>
+              {/* Hidden from assistive technology, because an ordered list
                 already announces its numbers and the visible digit would
                 repeat it. */}
-            <span className={styles.index} aria-hidden="true">
-              {position + 1}
-            </span>
-            <span className={styles.body}>
-              {/* A plain `<a>` instead of Link, because Link's external style
+              <span className={styles.index} aria-hidden="true">
+                {position + 1}
+              </span>
+              <span className={styles.body}>
+                {/* A plain `<a>` instead of Link, because Link's external style
                   is `nowrap`. That suits a word in a sentence but not a
                   sentence-length title, which must wrap on a phone or it
                   widens the thread. Link's external behaviour is kept in full:
                   a new tab, the safe `rel`, and the glyph after the text. */}
-              {source.href === undefined ? (
-                // A source with no address: its title as text, with no link and no glyph.
-                <span className={styles.title}>{source.title}</span>
-              ) : (
-                <a className={styles.title} href={source.href} target="_blank" rel="noreferrer">
-                  {source.title}
-                  <span className={styles.glyph}>
-                    <Icon name="open-external" size="sm" />
-                  </span>
-                </a>
-              )}
-              {source.domain === undefined ? null : (
-                <span className={styles.domain}>{source.domain}</span>
-              )}
-              {source.snippet === undefined ? null : (
-                <span className={styles.snippet}>{source.snippet}</span>
-              )}
-            </span>
-          </li>
-        ))}
+                {href === null ? (
+                  // A source with no address, or one content may not hold: its title as text,
+                  // with no link and no glyph.
+                  <span className={styles.title}>{source.title}</span>
+                ) : (
+                  <a className={styles.title} href={href} target="_blank" rel="noreferrer">
+                    {source.title}
+                    <span className={styles.glyph}>
+                      <Icon name="open-external" size="sm" />
+                    </span>
+                  </a>
+                )}
+                {domain === undefined ? null : <span className={styles.domain}>{domain}</span>}
+                {source.snippet === undefined ? null : (
+                  <span className={styles.snippet}>{source.snippet}</span>
+                )}
+              </span>
+            </li>
+          )
+        })}
       </ol>
     </section>
   )

@@ -82,6 +82,7 @@ export type BehaviourStatement = Said &
         state: string
       }
     | { kind: 'attr'; part: string; attribute: string; value: string | null; state: string }
+    | { kind: 'absent'; part: string; state: string }
   )
 
 /* -------------------------------------------------------------------------- */
@@ -695,6 +696,8 @@ class Run {
         return this.announces(statement, statement.channel, statement.says)
       case 'attr':
         return this.attr(statement, statement.part, statement.attribute, statement.value)
+      case 'absent':
+        return this.absent(statement, statement.part)
     }
   }
 
@@ -901,6 +904,18 @@ class Run {
     if (value !== null && actual !== value) {
       throw new Divergence(`${describe(element)} has ${attribute}="${actual}"`)
     }
+  }
+
+  /**
+   * The member is drawn, its root in the document, and once the entry has
+   * settled no element is the part. A refusal holds only where the member
+   * draws: an entry that drew nothing would hold any `absent` statement.
+   */
+  private async absent(statement: BehaviourStatement, part: string) {
+    await this.mountWhere(statement, () => this.present('root'))
+    await settle()
+    const found = this.all(part)[0]
+    if (found !== undefined) throw new Divergence(`${describe(found)} is the part "${part}"`)
   }
 
   /* ----------------------------------------------------------------------- */

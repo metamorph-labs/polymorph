@@ -66,6 +66,19 @@ export const states: ComponentStates = {
         ),
     },
     {
+      name: 'a refused address — the number alone, as text',
+      render: (overrides = {}) =>
+        h(Citation, {
+          index: 1,
+          source: {
+            title: 'Retry policy',
+            href: 'javascript:alert(document.cookie)',
+            domain: 'docs.example.org',
+          },
+          ...overrides,
+        }),
+    },
+    {
       name: 'a two-digit mark — the same square, wider',
       render: () =>
         h(

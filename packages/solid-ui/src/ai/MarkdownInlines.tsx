@@ -7,7 +7,15 @@
  */
 import { type JSX } from 'solid-js'
 
-import { Each, claimSlot, inlineText, scope, type MarkdownInline } from '@polymorph/solid'
+import {
+  Each,
+  claimSlot,
+  inlineText,
+  markdownImageShown,
+  scope,
+  type MarkdownImages,
+  type MarkdownInline,
+} from '@polymorph/solid'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import Citation from './Citation'
 import Code from '../structure/Code'
@@ -17,6 +25,10 @@ import type { CitationSource } from './SourceList'
 export interface MarkdownInlinesProps {
   nodes: MarkdownInline[]
   sources: CitationSource[]
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
 }
 
 /** Markdown.Inlines: a block’s inline nodes, each as the member or element that draws its kind. */
@@ -33,15 +45,27 @@ export default function MarkdownInlines(given: MarkdownInlinesProps): JSX.Elemen
               <Code>{node.text}</Code>
             ) : node.kind === 'strong' ? (
               <strong>
-                <MarkdownInlines nodes={node.children} sources={props.sources} />
+                <MarkdownInlines
+                  nodes={node.children}
+                  sources={props.sources}
+                  images={props.images}
+                />
               </strong>
             ) : node.kind === 'em' ? (
               <em>
-                <MarkdownInlines nodes={node.children} sources={props.sources} />
+                <MarkdownInlines
+                  nodes={node.children}
+                  sources={props.sources}
+                  images={props.images}
+                />
               </em>
             ) : node.kind === 'strike' ? (
               <s>
-                <MarkdownInlines nodes={node.children} sources={props.sources} />
+                <MarkdownInlines
+                  nodes={node.children}
+                  sources={props.sources}
+                  images={props.images}
+                />
               </s>
             ) : node.kind === 'break' ? (
               <br />
@@ -49,14 +73,17 @@ export default function MarkdownInlines(given: MarkdownInlinesProps): JSX.Elemen
               <Link href={node.href} external={/^(https?:|mailto:|\/\/)/i.test(node.href)}>
                 {inlineText(node.children)}
               </Link>
-            ) : node.kind === 'image' ? (
+            ) : node.kind === 'image' && markdownImageShown(node.src, props.images) ? (
               <img
                 class={styles.image}
                 src={node.src}
                 alt={node.alt}
                 loading="lazy"
+                referrerpolicy="no-referrer"
                 draggable="false"
               />
+            ) : node.kind === 'image' ? (
+              node.alt
             ) : node.kind === 'citation' && props.sources[node.index - 1] !== undefined ? (
               <Citation index={node.index} source={props.sources[node.index - 1]!} />
             ) : node.kind === 'citation' ? (

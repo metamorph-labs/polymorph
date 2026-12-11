@@ -12,7 +12,11 @@
 // the focus ring. A press opens `source.href` through the composition's
 // `LocalUriHandler`, so the app decides where it goes; a handler that cannot
 // open it leaves the mark doing nothing. Given `onNavigate`, a press calls it
-// with `source.href` in place of the handler, so the app's router takes it.
+// with `source.href` in place of the handler, so the app's router takes it. A
+// source comes from a retrieval step or a tool result, which text a third
+// party wrote can steer, so its `href` follows the engine's rule for an
+// address from content (`PMContentAddress`): a refused one draws the mark as a
+// source with no address does, and never reaches `onNavigate`.
 //
 // The mark's touch area is a slot the hit target square (`pmHitTarget`), the
 // mark at its start and centred on it, so a line that centres the slot on its
@@ -79,9 +83,10 @@ object PMCitation : PMCitationRendering {
         )
         val line = theme.text.xs.lineBox.dp
         val shape = theme.rounded(theme.radius.detail)
-        // A source with no address is text: nothing opens. Given `onNavigate`, the app's router
-        // takes the address in place of the handler (`citation.md` Routing).
-        val open: (() -> Unit)? = props.source.href?.let { href ->
+        // A source with no address, or one content may not hold, is text: nothing opens. Given
+        // `onNavigate`, the app's router takes the address in place of the handler
+        // (`citation.md` Routing).
+        val open: (() -> Unit)? = PMContentAddress.check(props.source.href)?.let { href ->
             {
                 val route = props.onNavigate
                 if (route != null) route(href) else runCatching { uri.openUri(href) }
@@ -167,6 +172,9 @@ object CitationStates : PMStates {
             },
             PMStateEntry("two digits — the same square, wider", expect = mapOf("index" to "11", "label" to "11. Designing retries")) {
                 After { PMCitation(index = 11.0, source = blog) }
+            },
+            PMStateEntry("a refused address — the number alone, as text", expect = mapOf("index" to "1", "label" to "1. Retry policy")) {
+                PMCitation(index = 1.0, source = PMCitationSource(title = "Retry policy", href = "javascript:alert(document.cookie)"))
             },
         )
 }

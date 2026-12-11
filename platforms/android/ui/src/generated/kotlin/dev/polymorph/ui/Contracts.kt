@@ -4450,6 +4450,12 @@ data class PMMarkdownProps(
      * the nth source (without them, `[n]` stays text).
      */
     val sources: List<PMCitationSource>? = null,
+    /**
+     * Which pictures it draws: every one (`allowed`, the default), none (`refused`), or those whose
+     * host is in the list, such as `['images.example.org']`. A picture it does not draw is its
+     * alternative text, and is never requested.
+     */
+    val images: PMMarkdownImages? = null,
     /** The markdown source received so far. */
     val children: String,
 )
@@ -9151,6 +9157,19 @@ data class PMLogViewMessages(
     /** Read before an error line. */
     val error: String,
 )
+
+/**
+ * The web's `MarkdownImages`: `'allowed'`, `'refused'`, `readonly string[]`, one case each
+ * (`UNIONS` in `packages/native/src/mapping.ts`).
+ */
+sealed interface PMMarkdownImages {
+    /** Every picture the text names. */
+    data object Allowed : PMMarkdownImages
+    /** No picture: each is its alternative text. */
+    data object Refused : PMMarkdownImages
+    /** The pictures whose host is one of these, as a URL parser writes a host. */
+    data class Hosts(val value: List<String>) : PMMarkdownImages
+}
 
 /**
  * The web's `MenuCheckboxEntry`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).

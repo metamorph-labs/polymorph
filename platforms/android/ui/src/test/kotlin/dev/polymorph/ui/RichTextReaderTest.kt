@@ -472,10 +472,11 @@ class RichTextReaderTest {
     }
 
     @Test
-    fun keepsTheTargetAsABrowserReadsIt() {
-        assertEquals("https://a.example/x", PMRichTextReader.href("  https://a.example/x\n"))
-        assertEquals("https://a.example/x", PMRichTextReader.href("https://a.exa\tmple/x"))
-        assertEquals("/issues/1", PMRichTextReader.href("\u0001/issues/1"))
+    fun stripsTheSpacesAtItsEndsAndRefusesATargetThatHoldsAControlCharacter() {
+        assertEquals("https://a.example/x", PMRichTextReader.href("  https://a.example/x  "))
+        for (href in listOf("  https://a.example/x\n", "https://a.exa\tmple/x", "\u0001/issues/1")) {
+            assertNull(PMRichTextReader.href(href), href)
+        }
     }
 
     @Test

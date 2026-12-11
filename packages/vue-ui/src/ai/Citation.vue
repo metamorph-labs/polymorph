@@ -8,7 +8,7 @@
  */
 import { computed } from 'vue'
 
-import { useListening } from '@polymorph/vue'
+import { contentAddress, sourceDomain, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/ai/citation.module.css'
 import HoverCard from '../overlays/HoverCard.vue'
 import type { CitationSource } from './SourceList.vue'
@@ -29,6 +29,8 @@ defineOptions({ name: 'Citation', inheritAttrs: false })
 const props = defineProps<CitationProps>()
 const emit = defineEmits<{ navigate: [href: string] }>()
 const listening = useListening()
+const href = computed(() => contentAddress(props.source.href))
+const domain = computed(() => sourceDomain(props.source.href, props.source.domain))
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
@@ -42,12 +44,12 @@ const navigatesHere = computed(
 const route = computed(() => (event: MouseEvent): void => {
   if (!listening.navigate || !navigatesHere.value(event)) return
   event.preventDefault()
-  emit('navigate', props.source.href ?? '')
+  emit('navigate', href.value ?? '')
 })
 </script>
 
 <template>
-  <span v-if="source.href === undefined" :class="styles.mark" data-member="citation">
+  <span v-if="href === null" :class="styles.mark" data-member="citation">
     {{ index }}
   </span>
   <HoverCard v-else>
@@ -55,7 +57,7 @@ const route = computed(() => (event: MouseEvent): void => {
       <!-- mark -->
       <a
         :class="styles.mark"
-        :href="source.href"
+        :href="href"
         :target="!listening.navigate ? '_blank' : undefined"
         :rel="!listening.navigate ? 'noreferrer' : undefined"
         :aria-label="`${index}. ${source.title}`"
@@ -71,8 +73,8 @@ const route = computed(() => (event: MouseEvent): void => {
         <span :class="styles.previewTitle">
           {{ source.title }}
         </span>
-        <span v-if="source.domain !== undefined" :class="styles.previewDomain">
-          {{ source.domain }}
+        <span v-if="domain !== undefined" :class="styles.previewDomain">
+          {{ domain }}
         </span>
         <span v-if="source.snippet !== undefined" :class="styles.previewSnippet">
           {{ source.snippet }}

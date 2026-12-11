@@ -14,6 +14,7 @@ import {
   markdownShallowestHeading,
   parseMarkdown,
   useMember,
+  type MarkdownImages,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import { MarkdownBlocks, type MarkdownBlocksProps } from './MarkdownBlocks'
@@ -29,6 +30,10 @@ export interface MarkdownBodyProps {
   size: 'sm' | 'md'
   sources: CitationSource[]
   streaming: boolean
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
 }
 
 /** Markdown.Body: the parsed reply and its caret. */
@@ -44,13 +49,14 @@ export interface MarkdownBodyProps {
 [size]="e2()"
 [sources]="e3()"
 [shallowest]="e4()"
-[caret]="e5()"
+[images]="e5()"
+[caret]="e6()"
 ></pm-markdown-blocks>
-@if (e6()) {<pm-text
-[size]="e7()"
+@if (e7()) {<pm-text
+[size]="e8()"
 ><!-- caret -->
 <span
-[attr.class]="e8()"
+[attr.class]="e9()"
 aria-hidden="true"
 ></span></pm-text>}`,
 })
@@ -62,6 +68,10 @@ export class MarkdownBody {
   readonly size = input.required<MarkdownBodyProps['size']>()
   readonly sources = input.required<MarkdownBodyProps['sources']>()
   readonly streaming = input.required<MarkdownBodyProps['streaming']>()
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  readonly images = input.required<MarkdownBodyProps['images']>()
   protected readonly $ = useMember({
     events: [],
     props: {
@@ -69,11 +79,12 @@ export class MarkdownBody {
       size: () => this.size(),
       sources: () => this.sources(),
       streaming: () => this.streaming(),
+      images: () => this.images(),
     },
   })
   protected readonly $p = this.$.props
   protected readonly blocks = derived(() =>
-    parseMarkdown(this.$p.source, { citations: this.$p.sources.length }),
+    parseMarkdown(this.$p.source, { citations: this.$p.sources.length, reuse: true }),
   )
   protected readonly shallowest = derived(() => markdownShallowestHeading(this.blocks.value))
 
@@ -93,20 +104,24 @@ export class MarkdownBody {
     return this.shallowest.value
   }
 
-  protected e5(): MarkdownBlocksProps['caret'] {
+  protected e5(): MarkdownBlocksProps['images'] {
+    return this.$p.images
+  }
+
+  protected e6(): MarkdownBlocksProps['caret'] {
     return this.$p.streaming
   }
 
-  protected e6() {
+  protected e7() {
     return this.$p.streaming && !markdownEndsInProse(this.blocks.value)
   }
 
-  protected e7(): TextProps['size'] {
+  protected e8(): TextProps['size'] {
     if (!(this.$p.streaming && !markdownEndsInProse(this.blocks.value))) return undefined as never
     return this.$p.size
   }
 
-  protected e8() {
+  protected e9() {
     if (!(this.$p.streaming && !markdownEndsInProse(this.blocks.value))) return undefined as never
     return styles.caret
   }

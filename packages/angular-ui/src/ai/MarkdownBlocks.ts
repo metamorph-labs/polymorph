@@ -14,6 +14,7 @@ import {
   useMember,
   type Each,
   type MarkdownBlock,
+  type MarkdownImages,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import { CodeBlock, type CodeBlockProps } from '../structure/CodeBlock'
@@ -38,6 +39,10 @@ export interface MarkdownBlocksProps {
    * The shallowest heading depth in the reply, which is level 2.
    */
   shallowest: number
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
   /**
    * Whether the caret ends the last block.
    */
@@ -69,76 +74,82 @@ export interface MarkdownBlocksProps {
 ><pm-markdown-inlines
 [nodes]="e5(block)"
 [sources]="e6(block)"
+[images]="e7(block)"
 ></pm-markdown-inlines>
-@if (e7(block, index)) {<!-- caret -->
+@if (e8(block, index)) {<!-- caret -->
 <span
-[attr.class]="e8(block, index)"
+[attr.class]="e9(block, index)"
 aria-hidden="true"
-></span>}</pm-text>} @else if (e9(block)) {<pm-heading
-[level]="e10(block)"
->{{ e11(block) }}</pm-heading>} @else if (e12(block)) {<pm-code-block
-[copyable]="e13(block)"
-[language]="e14(block)"
->{{ e15(block) }}</pm-code-block>} @else if (e16(block)) {<!-- quote -->
+></span>}</pm-text>} @else if (e10(block)) {<pm-heading
+[level]="e11(block)"
+>{{ e12(block) }}</pm-heading>} @else if (e13(block)) {<pm-code-block
+[copyable]="e14(block)"
+[language]="e15(block)"
+>{{ e16(block) }}</pm-code-block>} @else if (e17(block)) {<!-- quote -->
 <blockquote
-[attr.class]="e17(block)"
+[attr.class]="e18(block)"
 ><pm-markdown-blocks
-[blocks]="e18(block)"
-[size]="e19(block)"
-[sources]="e20(block)"
-[shallowest]="e21(block)"
-[caret]="e22(block, index)"
-></pm-markdown-blocks></blockquote>} @else if (e23(block)) {@switch (e34(block)) {
+[blocks]="e19(block)"
+[size]="e20(block)"
+[sources]="e21(block)"
+[shallowest]="e22(block)"
+[images]="e23(block)"
+[caret]="e24(block, index)"
+></pm-markdown-blocks></blockquote>} @else if (e25(block)) {@switch (e37(block)) {
 @case ('ol') {<!-- list -->
 <ol
-[attr.class]="e24(block)"
-[attr.start]="e25(block)"
->@for (item of e26(block); track e27($index); let position = $index) {<!-- item -->
+[attr.class]="e26(block)"
+[attr.start]="e27(block)"
+>@for (item of e28(block); track e29($index); let position = $index) {<!-- item -->
 <li
-[attr.class]="e28(block)"
+[attr.class]="e30(block)"
 ><pm-markdown-blocks
-[blocks]="e29(block, item)"
-[size]="e30(block)"
-[sources]="e31(block)"
-[shallowest]="e32(block)"
-[caret]="e33(block, index, position)"
+[blocks]="e31(block, item)"
+[size]="e32(block)"
+[sources]="e33(block)"
+[shallowest]="e34(block)"
+[images]="e35(block)"
+[caret]="e36(block, index, position)"
 ></pm-markdown-blocks></li>}</ol>}
 @default {<!-- list -->
 <ul
-[attr.class]="e24(block)"
-[attr.start]="e25(block)"
->@for (item of e26(block); track e27($index); let position = $index) {<!-- item -->
+[attr.class]="e26(block)"
+[attr.start]="e27(block)"
+>@for (item of e28(block); track e29($index); let position = $index) {<!-- item -->
 <li
-[attr.class]="e28(block)"
+[attr.class]="e30(block)"
 ><pm-markdown-blocks
-[blocks]="e29(block, item)"
-[size]="e30(block)"
-[sources]="e31(block)"
-[shallowest]="e32(block)"
-[caret]="e33(block, index, position)"
+[blocks]="e31(block, item)"
+[size]="e32(block)"
+[sources]="e33(block)"
+[shallowest]="e34(block)"
+[images]="e35(block)"
+[caret]="e36(block, index, position)"
 ></pm-markdown-blocks></li>}</ul>}
-}} @else if (e35(block)) {<pm-table><thead
+}} @else if (e38(block)) {<pm-table><thead
 pmTableHead
 ><tr
 pmTableRow
->@for (head of e36(block); track e37($index); let column = $index) {<th
+>@for (head of e39(block); track e40($index); let column = $index) {<th
 pmTableHeader
-[numeric]="e38(block, column)"
+[numeric]="e41(block, column)"
 ><pm-markdown-inlines
-[nodes]="e39(block, head)"
-[sources]="e40(block)"
+[nodes]="e42(block, head)"
+[sources]="e43(block)"
+[images]="e44(block)"
 ></pm-markdown-inlines></th>}</tr></thead>
 <tbody
 pmTableBody
->@for (row of e41(block); track e42($index); let line = $index) {<tr
+>@for (row of e45(block); track e46($index); let line = $index) {<tr
 pmTableRow
->@for (value of e43(block, row); track e44($index); let column = $index) {<td
+>@for (value of e47(block, row); track e48($index); let column = $index) {<td
 pmTableCell
-[numeric]="e45(block, column)"
+[numeric]="e49(block, column)"
 ><pm-markdown-inlines
-[nodes]="e46(block, value)"
-[sources]="e40(block)"
-></pm-markdown-inlines></td>}</tr>}</tbody></pm-table>} @else if (e47(block)) {<pm-separator></pm-separator>}}`,
+[nodes]="e50(block, value)"
+[sources]="e43(block)"
+[images]="e44(block)"
+></pm-markdown-inlines></td>}</tr>}</tbody></pm-table>} @else if (e51(block)) {<pm-separator></pm-separator>}}`,
 })
 export class MarkdownBlocks {
   readonly blocks = input.required<MarkdownBlocksProps['blocks']>()
@@ -148,6 +159,10 @@ export class MarkdownBlocks {
    * The shallowest heading depth in the reply, which is level 2.
    */
   readonly shallowest = input.required<MarkdownBlocksProps['shallowest']>()
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  readonly images = input.required<MarkdownBlocksProps['images']>()
   /**
    * Whether the caret ends the last block.
    */
@@ -159,6 +174,7 @@ export class MarkdownBlocks {
       size: () => this.size(),
       sources: () => this.sources(),
       shallowest: () => this.shallowest(),
+      images: () => this.images(),
       caret: () => this.caret(),
     },
   })
@@ -191,69 +207,74 @@ export class MarkdownBlocks {
     return this.$p.sources
   }
 
-  protected e7(block: Each<ReturnType<MarkdownBlocks['e1']>>, index: number) {
+  protected e7(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownInlinesProps['images'] {
+    if (!(block.kind === 'paragraph')) return undefined as never
+    return this.$p.images
+  }
+
+  protected e8(block: Each<ReturnType<MarkdownBlocks['e1']>>, index: number) {
     if (!(block.kind === 'paragraph')) return undefined as never
     return this.$p.caret && index === this.$p.blocks.length - 1
   }
 
-  protected e8(block: Each<ReturnType<MarkdownBlocks['e1']>>, index: number) {
+  protected e9(block: Each<ReturnType<MarkdownBlocks['e1']>>, index: number) {
     if (!(block.kind === 'paragraph')) return undefined as never
     if (!(this.$p.caret && index === this.$p.blocks.length - 1)) return undefined as never
     return styles.caret
   }
 
-  protected e9(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e10(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     return block.kind === 'heading'
   }
 
-  protected e10(block: Each<ReturnType<MarkdownBlocks['e1']>>): HeadingProps['level'] {
+  protected e11(block: Each<ReturnType<MarkdownBlocks['e1']>>): HeadingProps['level'] {
     if (block.kind === 'paragraph') return undefined as never
     if (!(block.kind === 'heading')) return undefined as never
     return markdownHeadingLevel(block.depth, this.$p.shallowest)
   }
 
-  protected e11(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e12(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (!(block.kind === 'heading')) return undefined as never
     return inlineText(block.children)
   }
 
-  protected e12(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e13(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     return block.kind === 'code'
   }
 
-  protected e13(block: Each<ReturnType<MarkdownBlocks['e1']>>): CodeBlockProps['copyable'] {
+  protected e14(block: Each<ReturnType<MarkdownBlocks['e1']>>): CodeBlockProps['copyable'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (!(block.kind === 'code')) return undefined as never
     return block.closed
   }
 
-  protected e14(block: Each<ReturnType<MarkdownBlocks['e1']>>): CodeBlockProps['language'] {
+  protected e15(block: Each<ReturnType<MarkdownBlocks['e1']>>): CodeBlockProps['language'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (!(block.kind === 'code')) return undefined as never
     return block.lang === '' ? undefined : block.lang
   }
 
-  protected e15(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e16(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (!(block.kind === 'code')) return undefined as never
     return block.text
   }
 
-  protected e16(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e17(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
     return block.kind === 'quote'
   }
 
-  protected e17(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e18(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -261,7 +282,7 @@ export class MarkdownBlocks {
     return styles.quote
   }
 
-  protected e18(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['blocks'] {
+  protected e19(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['blocks'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -269,7 +290,7 @@ export class MarkdownBlocks {
     return block.children
   }
 
-  protected e19(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['size'] {
+  protected e20(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['size'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -277,7 +298,7 @@ export class MarkdownBlocks {
     return this.$p.size
   }
 
-  protected e20(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['sources'] {
+  protected e21(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['sources'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -285,7 +306,7 @@ export class MarkdownBlocks {
     return this.$p.sources
   }
 
-  protected e21(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['shallowest'] {
+  protected e22(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['shallowest'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -293,7 +314,15 @@ export class MarkdownBlocks {
     return this.$p.shallowest
   }
 
-  protected e22(
+  protected e23(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['images'] {
+    if (block.kind === 'paragraph') return undefined as never
+    if (block.kind === 'heading') return undefined as never
+    if (block.kind === 'code') return undefined as never
+    if (!(block.kind === 'quote')) return undefined as never
+    return this.$p.images
+  }
+
+  protected e24(
     block: Each<ReturnType<MarkdownBlocks['e1']>>,
     index: number,
   ): MarkdownBlocksProps['caret'] {
@@ -304,7 +333,7 @@ export class MarkdownBlocks {
     return this.$p.caret && index === this.$p.blocks.length - 1
   }
 
-  protected e23(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e25(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -312,7 +341,7 @@ export class MarkdownBlocks {
     return block.kind === 'list'
   }
 
-  protected e24(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e26(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -321,7 +350,7 @@ export class MarkdownBlocks {
     return styles.list
   }
 
-  protected e25(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e27(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -330,7 +359,7 @@ export class MarkdownBlocks {
     return block.ordered && block.start !== 1 ? block.start : undefined
   }
 
-  e26(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  e28(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -339,11 +368,11 @@ export class MarkdownBlocks {
     return block.items
   }
 
-  protected e27(position: number) {
+  protected e29(position: number) {
     return position
   }
 
-  protected e28(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e30(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -352,9 +381,9 @@ export class MarkdownBlocks {
     return styles.item
   }
 
-  protected e29(
+  protected e31(
     block: Each<ReturnType<MarkdownBlocks['e1']>>,
-    item: Each<ReturnType<MarkdownBlocks['e26']>>,
+    item: Each<ReturnType<MarkdownBlocks['e28']>>,
   ): MarkdownBlocksProps['blocks'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
@@ -364,7 +393,7 @@ export class MarkdownBlocks {
     return item
   }
 
-  protected e30(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['size'] {
+  protected e32(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['size'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -373,7 +402,7 @@ export class MarkdownBlocks {
     return this.$p.size
   }
 
-  protected e31(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['sources'] {
+  protected e33(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['sources'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -382,7 +411,7 @@ export class MarkdownBlocks {
     return this.$p.sources
   }
 
-  protected e32(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['shallowest'] {
+  protected e34(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['shallowest'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -391,7 +420,16 @@ export class MarkdownBlocks {
     return this.$p.shallowest
   }
 
-  protected e33(
+  protected e35(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownBlocksProps['images'] {
+    if (block.kind === 'paragraph') return undefined as never
+    if (block.kind === 'heading') return undefined as never
+    if (block.kind === 'code') return undefined as never
+    if (block.kind === 'quote') return undefined as never
+    if (!(block.kind === 'list')) return undefined as never
+    return this.$p.images
+  }
+
+  protected e36(
     block: Each<ReturnType<MarkdownBlocks['e1']>>,
     index: number,
     position: number,
@@ -406,7 +444,7 @@ export class MarkdownBlocks {
     )
   }
 
-  protected e34(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e37(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -415,7 +453,7 @@ export class MarkdownBlocks {
     return block.ordered ? 'ol' : 'ul'
   }
 
-  protected e35(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e38(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -424,7 +462,7 @@ export class MarkdownBlocks {
     return block.kind === 'table'
   }
 
-  e36(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  e39(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -434,11 +472,11 @@ export class MarkdownBlocks {
     return block.header
   }
 
-  protected e37(column: number) {
+  protected e40(column: number) {
     return column
   }
 
-  protected e38(
+  protected e41(
     block: Each<ReturnType<MarkdownBlocks['e1']>>,
     column: number,
   ): TableHeaderProps['numeric'] {
@@ -451,9 +489,9 @@ export class MarkdownBlocks {
     return block.align[column] === 'end'
   }
 
-  protected e39(
+  protected e42(
     block: Each<ReturnType<MarkdownBlocks['e1']>>,
-    head: Each<ReturnType<MarkdownBlocks['e36']>>,
+    head: Each<ReturnType<MarkdownBlocks['e39']>>,
   ): MarkdownInlinesProps['nodes'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
@@ -464,7 +502,7 @@ export class MarkdownBlocks {
     return head
   }
 
-  protected e40(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownInlinesProps['sources'] {
+  protected e43(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownInlinesProps['sources'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -474,7 +512,17 @@ export class MarkdownBlocks {
     return this.$p.sources
   }
 
-  e41(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e44(block: Each<ReturnType<MarkdownBlocks['e1']>>): MarkdownInlinesProps['images'] {
+    if (block.kind === 'paragraph') return undefined as never
+    if (block.kind === 'heading') return undefined as never
+    if (block.kind === 'code') return undefined as never
+    if (block.kind === 'quote') return undefined as never
+    if (block.kind === 'list') return undefined as never
+    if (!(block.kind === 'table')) return undefined as never
+    return this.$p.images
+  }
+
+  e45(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -484,11 +532,11 @@ export class MarkdownBlocks {
     return block.rows
   }
 
-  protected e42(line: number) {
+  protected e46(line: number) {
     return line
   }
 
-  e43(block: Each<ReturnType<MarkdownBlocks['e1']>>, row: Each<ReturnType<MarkdownBlocks['e41']>>) {
+  e47(block: Each<ReturnType<MarkdownBlocks['e1']>>, row: Each<ReturnType<MarkdownBlocks['e45']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never
@@ -498,11 +546,11 @@ export class MarkdownBlocks {
     return row
   }
 
-  protected e44(column: number) {
+  protected e48(column: number) {
     return column
   }
 
-  protected e45(
+  protected e49(
     block: Each<ReturnType<MarkdownBlocks['e1']>>,
     column: number,
   ): TableCellProps['numeric'] {
@@ -515,9 +563,9 @@ export class MarkdownBlocks {
     return block.align[column] === 'end'
   }
 
-  protected e46(
+  protected e50(
     block: Each<ReturnType<MarkdownBlocks['e1']>>,
-    value: Each<ReturnType<MarkdownBlocks['e43']>>,
+    value: Each<ReturnType<MarkdownBlocks['e47']>>,
   ): MarkdownInlinesProps['nodes'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
@@ -528,7 +576,7 @@ export class MarkdownBlocks {
     return value
   }
 
-  protected e47(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
+  protected e51(block: Each<ReturnType<MarkdownBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'code') return undefined as never

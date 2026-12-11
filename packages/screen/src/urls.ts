@@ -5,11 +5,18 @@ import { ADDRESS_KEYS, ADDRESS_SCHEMES } from '@polymorph/registry/runtime-membe
  *
  * A document a model writes reaches a page as data, and a string at a prop
  * that takes an address becomes a link the reader follows or a file the page
- * loads. `javascript:` runs code there, and `data:` and `vbscript:` carry
- * code or content the host did not choose. So an address is relative, a
- * fragment, or one of four schemes, and any other is a fault whose value is
- * not passed. A host that refuses addresses (`addresses: 'refused'`) is given
- * none at all: every value at an address key is a fault (`refusedAddress`).
+ * loads. So an address follows the engine's rule for an address from content
+ * (`contentAddress`, `packages/engine/src/address.ts`), which Markdown's
+ * links, a cited source's link and a rich-text document's links follow too:
+ * one of four schemes, or a path inside the application (`/x`, `./x`, `../x`),
+ * a query or a fragment. Any other address is a fault whose value is not
+ * passed. A host that refuses addresses (`addresses: 'refused'`) is given none
+ * at all: every value at an address key is a fault (`refusedAddress`).
+ *
+ * This package depends on no other at run time, so it holds a copy of the
+ * engine's rule that also says why an address is refused. The law in
+ * `urls.test.ts` runs both over the engine's table of cases
+ * (`packages/engine/src/address-cases.ts`), so the copy cannot drift.
  *
  * The keys and the schemes are the registry's
  * (`@polymorph/registry/runtime-members`), which the run-time card reads too,
@@ -28,9 +35,8 @@ export { ADDRESS_KEYS, ADDRESS_SCHEMES }
  */
 const ADDRESS_LIST_KEYS: ReadonlySet<string> = new Set(['srcSet'])
 
-/** The last C0 control character's code. A URL parser strips these and the space from an address's ends. */
+/** The last C0 control character's code, and DEL's. */
 const LAST_CONTROL = 0x1f
-const SPACE = 0x20
 const DELETE = 0x7f
 
 /** Whether the text holds a C0 control character or DEL anywhere. */
@@ -42,17 +48,26 @@ function holdsControl(text: string): boolean {
   return false
 }
 
-/** The text without what a URL parser strips from either end of an address: C0 controls and the space. */
-function stripped(text: string): string {
+/**
+ * The text without the spaces at its ends, which a URL parser strips. A loop, because a
+ * regular expression anchored at the end walks a long run of spaces once for each of them.
+ */
+function unspaced(text: string): string {
   let start = 0
   let end = text.length
-  while (start < end && text.charCodeAt(start) <= SPACE) start += 1
-  while (end > start && text.charCodeAt(end - 1) <= SPACE) end -= 1
+  while (start < end && text[start] === ' ') start += 1
+  while (end > start && text[end - 1] === ' ') end -= 1
   return text.slice(start, end)
 }
 
 /** A scheme, as a URL parser reads one at the start of an address. */
 const SCHEME = /^([a-zA-Z][a-zA-Z0-9+.-]*):/
+
+/** A path inside the application: `/x` (not `//x` or `/\x`), `./x`, `../x`, `?x` or `#x`. */
+const RELATIVE = /^(?:\/(?![/\\])|\.\.?\/|\?|#)/
+
+/** `//x`, `/\x`, `\\x` or `\/x`: another host, as a browser reads the address. */
+const ANOTHER_HOST = /^[/\\]{2}/
 
 /**
  * Why a text is not an address a screen may hold, as the end of a sentence,
@@ -61,32 +76,59 @@ const SCHEME = /^([a-zA-Z][a-zA-Z0-9+.-]*):/
  * A parser removes tabs and line breaks from inside an address and strips
  * controls and spaces from its ends, so `java\tscript:` is `javascript:`
  * where it is followed. An address that holds a control character is refused
- * whole, and a scheme is read after the ends are stripped. A colon after a
- * `/`, `?` or `#` names no scheme: `/a:b` and `#x:y` are relative.
+ * whole, and a scheme is read after the spaces at the ends are stripped. A
+ * colon after a `/`, `?` or `#` names no scheme: `/a:b` and `#x:y` are paths.
  */
 export function addressFault(text: string): string | null {
   if (holdsControl(text)) return 'holds a control character, which hides what the address names'
-  const scheme = SCHEME.exec(stripped(text))?.[1]
-  if (scheme === undefined) return null
-  if (ADDRESS_SCHEMES.includes(`${scheme.toLowerCase()}:`)) return null
-  return `names the scheme \`${scheme.toLowerCase()}:\``
+  const address = unspaced(text)
+  if (address === '') return 'is empty'
+  const scheme = SCHEME.exec(address)?.[1]
+  if (scheme !== undefined) {
+    if (ADDRESS_SCHEMES.includes(`${scheme.toLowerCase()}:`)) return null
+    return `names the scheme \`${scheme.toLowerCase()}:\``
+  }
+  if (ANOTHER_HOST.test(address)) {
+    return 'starts with two slashes or backslashes, which a browser reads as another host'
+  }
+  if (RELATIVE.test(address)) return null
+  return 'is a bare name, which a browser resolves against the page and a reader takes for a host'
 }
+
+/** A width or a density after a candidate's address: `640w`, `2x`, `1.5x`. */
+const DESCRIPTOR = /^\d+(?:\.\d+)?[wxh]$/
 
 /**
  * Why a list of addresses is not one a screen may hold, or `null` when it is one.
  *
  * A browser reads a candidate's address from the first character after spaces and commas up to
- * the next space, so each run of text between spaces is read as an address with its leading
- * commas removed. A width or a density (`640w`, `2x`) names no scheme and passes as a relative
- * address does.
+ * the next space. Commas that end the address end the candidate; otherwise its descriptors run to
+ * the next comma. Each address follows `addressFault`, and each descriptor is a width or a
+ * density, so no text after an address is read as anything else.
  */
 export function addressListFault(text: string): string | null {
   if (holdsControl(text)) return 'holds a control character, which hides what the address names'
-  for (const run of text.split(' ')) {
-    const why = addressFault(run.replace(/^,+/, ''))
+  let at = 0
+  for (;;) {
+    while (at < text.length && (text[at] === ' ' || text[at] === ',')) at += 1
+    if (at >= text.length) return null
+    let end = at
+    while (end < text.length && text[end] !== ' ') end += 1
+    let last = end
+    while (last > at && text[last - 1] === ',') last -= 1
+    const why = addressFault(text.slice(at, last))
     if (why !== null) return why
+    at = end
+    if (last < end) continue
+    const comma = text.indexOf(',', at)
+    const close = comma === -1 ? text.length : comma
+    for (const descriptor of text.slice(at, close).split(' ')) {
+      if (descriptor !== '' && !DESCRIPTOR.test(descriptor)) {
+        return `holds \`${descriptor}\` where a width or a density goes`
+      }
+    }
+    at = close
   }
-  return null
 }
 
 /** The fault's message, in the validator's voice: what was written, why it is refused, and what is lawful. */
@@ -94,8 +136,9 @@ export function addressMessage(text: string, why: string): string {
   const shown = JSON.stringify(text.length <= 60 ? text : `${text.slice(0, 57)}…`)
   const schemes = ADDRESS_SCHEMES.map((scheme) => `\`${scheme}\``)
   return (
-    `${shown} is not an address a screen may hold: it ${why} — an address is relative, a ` +
-    `fragment (\`#id\`), or ${schemes.slice(0, -1).join(', ')} or ${schemes.at(-1) ?? ''}`
+    `${shown} is not an address a screen may hold: it ${why} — an address is a path that ` +
+    `starts with \`/\`, \`./\` or \`../\`, a query (\`?x\`), a fragment (\`#id\`), or ` +
+    `${schemes.slice(0, -1).join(', ')} or ${schemes.at(-1) ?? ''}`
   )
 }
 

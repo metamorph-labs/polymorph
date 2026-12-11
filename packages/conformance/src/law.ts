@@ -104,6 +104,7 @@ export const FALSE_STATEMENTS: readonly (readonly [
   ['Dialog', 'role panel menu when open md', /has the role dialog/],
   ['Dialog', 'name panel from description when open md', /is named "/],
   ['Dialog', 'attr panel aria-modal=false when open md', /has aria-modal="true"/],
+  ['Dialog', 'absent panel when open md', /is the part "panel"/],
   ['Dialog', 'announces live:assertive when open md', /nothing in the member matches/],
   ['Combobox', 'announces live:polite "Nothing at all" when loading', /no live:polite region/],
   ['Dialog', 'focus on-open close when with a form', /outside the part "close"/],

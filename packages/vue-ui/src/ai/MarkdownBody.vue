@@ -8,7 +8,12 @@
  */
 import { computed } from 'vue'
 
-import { markdownEndsInProse, markdownShallowestHeading, parseMarkdown } from '@polymorph/vue'
+import {
+  markdownEndsInProse,
+  markdownShallowestHeading,
+  parseMarkdown,
+  type MarkdownImages,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import MarkdownBlocks from './MarkdownBlocks.vue'
 import Text from '../structure/Text.vue'
@@ -22,12 +27,18 @@ export interface MarkdownBodyProps {
   size: 'sm' | 'md'
   sources: CitationSource[]
   streaming: boolean
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
 }
 
 defineOptions({ name: 'MarkdownBody', inheritAttrs: false })
 
 const props = defineProps<MarkdownBodyProps>()
-const blocks = computed(() => parseMarkdown(props.source, { citations: props.sources.length }))
+const blocks = computed(() =>
+  parseMarkdown(props.source, { citations: props.sources.length, reuse: true }),
+)
 const shallowest = computed(() => markdownShallowestHeading(blocks.value))
 </script>
 
@@ -37,6 +48,7 @@ const shallowest = computed(() => markdownShallowestHeading(blocks.value))
     :size="size"
     :sources="sources"
     :shallowest="shallowest"
+    :images="images"
     :caret="streaming"
   />
   <Text v-if="streaming && !markdownEndsInProse(blocks)" :size="size">

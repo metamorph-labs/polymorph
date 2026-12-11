@@ -121,6 +121,7 @@ function partsOf(statement: Contract): string[] {
     case 'role':
     case 'name':
     case 'attr':
+    case 'absent':
       return [statement.part]
     case 'key':
       return statement.on ? [statement.on] : []

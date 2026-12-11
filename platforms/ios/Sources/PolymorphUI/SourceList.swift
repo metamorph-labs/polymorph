@@ -22,8 +22,12 @@
 // environment's `openURL` (the system's browser, or the app's own routing; a
 // phone has no new tab to open), and its press area is the whole row, at least
 // the hit target tall, rather than a title-high strip that a finger cannot
-// reliably hit. A source with no `href`, or one that is not a URL, draws the title as text, with no
-// glyph. The glyph follows the title's last word, a narrow no-break space
+// reliably hit. A source with no `href`, one whose `href` content may not hold (the engine's
+// rule, `PMContentAddress`), or one that is not a URL, draws the title as text, with no
+// glyph. A source comes from a retrieval step or a tool result, which text a third party wrote
+// can steer, so the domain shown is the source's only where it is the link's host or a parent
+// of it, and the link's own host otherwise (`sourceDomain`).
+// The glyph follows the title's last word, a narrow no-break space
 // after it, as a run of the title's text (`Text.pmIcon`), so it wraps with
 // that word and never floats beside a title that takes two lines.
 //
@@ -82,13 +86,18 @@ private struct PMSourceRow: View {
   let source: PMCitationSource
 
   var body: some View {
-    if let href = source.href, let url = URL(string: href) {
+    if let url = PMSourceRow.destination(source) {
       Link(destination: url) { PMSourceRowContent(index: index, source: source) }
         .buttonStyle(PMSourceRowStyle())
     } else {
       PMSourceRowContent(index: index, source: source)
         .accessibilityElement(children: .combine)
     }
+  }
+
+  /// Where the row's link goes: the source's `href` when content may hold it and it is a URL.
+  static func destination(_ source: PMCitationSource) -> URL? {
+    PMContentAddress.check(source.href).flatMap { URL(string: $0) }
   }
 }
 
@@ -102,7 +111,7 @@ private struct PMSourceRowContent: View {
   var body: some View {
     let colors = theme.colors
     let space = theme.defaultDensity.space
-    let linked = source.href.flatMap { URL(string: $0) } != nil
+    let linked = PMSourceRow.destination(source) != nil
 
     HStack(alignment: .firstTextBaseline, spacing: space.s3) {
       // Citation's mark, without its link and its states.
@@ -123,7 +132,7 @@ private struct PMSourceRowContent: View {
         title(linked: linked)
           .pmTextStyle(theme.text.sm)
           .foregroundStyle((linked ? colors.accentText : colors.textPrimary).color)
-        if let domain = source.domain {
+        if let domain = PMContentAddress.sourceDomain(href: source.href, domain: source.domain) {
           Text(domain)
             .pmTextStyle(theme.text.xs)
             .foregroundStyle(colors.textMuted.color)
@@ -223,6 +232,23 @@ public struct SourceListStates: PMStates {
       PMStateEntry("one source", expect: ["label": "Sources"]) {
         PMSourceList(
           props: PMSourceListProps(sources: Array(Self.sources.prefix(1)), label: "Sources"))
+      },
+      PMStateEntry(
+        "a refused address and a domain that disagrees — a title as text, the host the link opens",
+        expect: ["label": "Sources"]
+      ) {
+        PMSourceList(
+          props: PMSourceListProps(
+            sources: [
+              CitationStates.retry,
+              PMCitationSource(
+                title: "Retry policy", href: "javascript:alert(document.cookie)",
+                domain: "docs.example.org"),
+              PMCitationSource(
+                title: "Delivery guide", href: "https://elsewhere.example.net/guide",
+                domain: "docs.example.org"),
+            ],
+            label: "Sources"))
       },
       PMStateEntry(
         "empty — a reply with no sources says nothing about sources", expect: ["hidden": "true"]

@@ -15,8 +15,10 @@
 // as Link does, or, given `onNavigate`, calls it with `href` in its place, so
 // the app's router takes a source inside the app (`citation.md` Routing). The
 // spoken name is "{index}. {title}", so a list of marks is not a list of bare
-// numbers. An `href` that is not a URL draws the mark alone, because a link
-// that cannot be followed is not drawn as one.
+// numbers. An `href` content may not hold (the engine's rule, `PMContentAddress`),
+// or that is not a URL, draws the mark alone, because a link that cannot be
+// followed is not drawn as one, and a source a third party steered never
+// reaches `onNavigate`.
 //
 // A view cannot flow inside a wrapped paragraph, so a mark sits after a
 // sentence in a row; a reply's prose with its marks is Markdown's, which
@@ -38,7 +40,7 @@ public struct PMCitation: PMCitationRendering {
     let name = "\(number). \(props.source.title)"
 
     Group {
-      if let href = props.source.href, let url = URL(string: href) {
+      if let href = PMContentAddress.check(props.source.href), let url = URL(string: href) {
         Link(destination: url) { Text(number) }
           .buttonStyle(PMCitationMarkStyle())
           .accessibilityLabel(Text(name))
@@ -133,6 +135,15 @@ public struct CitationStates: PMStates {
       ) {
         CitationAfter(
           sentence: "Eleven sources in, the mark still reads as one.", marks: [(11, Self.bare)])
+      },
+      PMStateEntry(
+        "a refused address — the number alone, as text", expect: ["label": "1. Retry policy"]
+      ) {
+        CitationAfter(
+          sentence: "A source whose address a reply may not link to draws its number alone.",
+          marks: [
+            (1, PMCitationSource(title: "Retry policy", href: "javascript:alert(document.cookie)"))
+          ])
       },
       PMStateEntry("an href that is not a URL — the mark alone", expect: ["label": "3. Notes"]) {
         CitationAfter(

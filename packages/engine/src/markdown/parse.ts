@@ -22,6 +22,8 @@
  * that is what models mean by it.
  */
 
+import { contentAddress } from '../address'
+
 export type MarkdownInline =
   | { kind: 'text'; text: string }
   | { kind: 'code'; text: string }
@@ -52,6 +54,15 @@ export type MarkdownBlock =
 export interface MarkdownParseOptions {
   /** The number of sources the member holds, where `[n]` is a citation only when `1 ≤ n ≤ citations`. */
   citations?: number
+  /**
+   * Whether the parse may reuse the blocks an earlier parse with `reuse`
+   * closed, when this text extends that one's, and keep its own closed blocks
+   * for the next. A renderer sets it, so a reply that arrives in pieces is
+   * parsed in its open tail only, and each closed block keeps its identity from
+   * one parse to the next. The result equals a parse without it. Its closed
+   * blocks are shared with later results, so a caller must not change them.
+   */
+  reuse?: boolean
 }
 
 /* -------------------------------------------------------------------------- */
@@ -68,10 +79,90 @@ const TABLE_DELIMITER = /^[ \t]*\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[
 const BLANK = /^[ \t]*$/
 
 export function parseMarkdown(source: string, options: MarkdownParseOptions = {}): MarkdownBlock[] {
-  return parseBlocks(source.replace(/\r\n?/g, '\n').split('\n'), options)
+  const text = source.replace(/\r\n?/g, '\n')
+  if (options.reuse !== true) return parseBlocks(text.split('\n'), options)
+  return parseExtending(text, options)
 }
 
-function parseBlocks(lines: string[], options: MarkdownParseOptions): MarkdownBlock[] {
+/* -------------------------------------------------------------------------- */
+/* Reuse while a reply arrives                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * A parse kept for the next one: its text, and the blocks before its last
+ * safe cut, which no text after the cut can change.
+ */
+interface KeptParse {
+  text: string
+  citations: number
+  /** Where the open tail starts in `text`, at the start of a line. */
+  cut: number
+  /** The blocks before `cut`. */
+  closed: MarkdownBlock[]
+}
+
+/**
+ * The parses kept, the latest first. A few, because a page can stream more
+ * than one reply at once (a thought and its answer), and a kept parse is
+ * dropped once a later one extends it.
+ */
+const KEPT: KeptParse[] = []
+const KEPT_MOST = 8
+
+/**
+ * A parse that reuses the closed blocks of the longest kept parse whose text
+ * this text extends, and parses only the rest.
+ *
+ * A safe cut is the start of a line that begins a top-level block, follows a
+ * blank line, starts with no space and is not a list item, and is followed by
+ * a line break, so more text cannot change it. Each construct looks at most
+ * one line past a blank line before it ends (a list continues when the next
+ * line is an item or indented), and nothing reads back across a blank line, so
+ * the blocks before such a line are final and the text from it parses as it
+ * would inside the whole. A text with no such line (one long list, one open
+ * fence) is parsed whole, as without reuse.
+ */
+function parseExtending(text: string, options: MarkdownParseOptions): MarkdownBlock[] {
+  const citations = options.citations ?? 0
+  let base: KeptParse | undefined
+  for (const kept of KEPT) {
+    if (kept.citations !== citations || !text.startsWith(kept.text)) continue
+    if (base === undefined || kept.cut > base.cut) base = kept
+  }
+  const from = base?.cut ?? 0
+  const lines = text.slice(from).split('\n')
+  const starts = new Map<number, number>()
+  const tail = parseBlocks(lines, options, starts)
+
+  // The latest safe cut in the tail, if any is past its first line.
+  let cutLine = 0
+  for (const line of starts.keys()) {
+    if (line <= cutLine || line >= lines.length - 1) continue
+    const opening = lines[line] as string
+    if (BLANK.test(lines[line - 1] as string) && /^\S/.test(opening) && !LIST_ITEM.test(opening)) {
+      cutLine = line
+    }
+  }
+  const closedHere = cutLine === 0 ? 0 : (starts.get(cutLine) as number)
+  let cut = from
+  for (let line = 0; line < cutLine; line += 1) cut += (lines[line] as string).length + 1
+
+  const closed = [...(base?.closed ?? []), ...tail.slice(0, closedHere)]
+  if (base !== undefined) KEPT.splice(KEPT.indexOf(base), 1)
+  KEPT.unshift({ text, citations, cut, closed })
+  KEPT.length = Math.min(KEPT.length, KEPT_MOST)
+  return [...closed, ...tail.slice(closedHere)]
+}
+
+/**
+ * The blocks of `lines`. With `starts`, records each line that begins a block
+ * while no paragraph is open, with the number of blocks before it.
+ */
+function parseBlocks(
+  lines: string[],
+  options: MarkdownParseOptions,
+  starts?: Map<number, number>,
+): MarkdownBlock[] {
   const blocks: MarkdownBlock[] = []
   let paragraph: string[] = []
 
@@ -90,6 +181,8 @@ function parseBlocks(lines: string[], options: MarkdownParseOptions): MarkdownBl
       at += 1
       continue
     }
+
+    if (starts !== undefined && paragraph.length === 0) starts.set(at, blocks.length)
 
     const fence = FENCE.exec(line)
     if (fence) {
@@ -330,35 +423,14 @@ const ENTITIES: Record<string, string> = {
 const BARE_URL = /^https?:\/\/[^\s<>()]+(?:\([^\s<>()]*\)[^\s<>()]*)*/
 
 /**
- * A link target as a browser reads its scheme: every control character
- * removed, then the ends trimmed. The rich-text document's links are checked
- * on the same text (`../rich-text/href.ts`).
- *
- * Control characters are removed one at a time, because a browser still reads
- * `javascript:` with a tab inside it as `javascript:`. The trim comes after the
- * removal, because a browser also drops a leading space that a control
- * character hid from the trim: `\u0001 javascript:` is `javascript:` to it. A
- * filter is used instead of a regex over the control range, because lint
- * rejects that regex.
+ * Returns the target if a link or a picture may point at it, or `null`: the
+ * engine's rule for an address from content (`contentAddress`,
+ * `../address.ts`), which a rich-text document's links and a cited source's
+ * link follow too. A refused link renders as its label, and a refused picture
+ * as the characters that wrote it.
  */
-export function cleanHref(raw: string): string {
-  return Array.from(raw)
-    .filter((character) => {
-      const code = character.charCodeAt(0)
-      return code > 0x1f && code !== 0x7f
-    })
-    .join('')
-    .trim()
-}
-
-/** Returns the target if a link may point at it, or `null`. A rejected link renders as text. */
 export function safeHref(raw: string): string | null {
-  const href = cleanHref(raw)
-  if (href === '') return null
-  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href)
-  if (scheme === null) return href
-  const name = (scheme[1] as string).toLowerCase()
-  return name === 'http' || name === 'https' || name === 'mailto' ? href : null
+  return contentAddress(raw)
 }
 
 export function parseInlines(text: string, options: MarkdownParseOptions = {}): MarkdownInline[] {
@@ -431,9 +503,12 @@ export function parseInlines(text: string, options: MarkdownParseOptions = {}): 
       const image = readBracketed(text, at + 1)
       if (image) {
         const src = safeHref(image.target)
-        flush()
-        if (src !== null) nodes.push({ kind: 'image', alt: image.label, src })
-        else buffer += text.slice(at, image.end)
+        // A picture whose address content may not hold is its alternative text, as a refused
+        // link is its label.
+        if (src !== null) {
+          flush()
+          nodes.push({ kind: 'image', alt: image.label, src })
+        } else buffer += image.label
         at = image.end
         continue
       }
@@ -689,6 +764,44 @@ export function markdownShallowestHeading(blocks: readonly MarkdownBlock[]): num
 export function markdownHeadingLevel(depth: number, shallowest: number): 2 | 3 | 4 {
   const level = 2 + depth - shallowest
   return level >= 4 ? 4 : level === 3 ? 3 : 2
+}
+
+/**
+ * Which pictures a Markdown draws (its `images` prop): every one (`allowed`,
+ * the default), none (`refused`), or those whose address names one of the
+ * listed hosts.
+ */
+export type MarkdownImages = 'allowed' | 'refused' | readonly string[]
+
+/** A host as a URL parser writes it, lower case and encoded, or `null`. */
+function pictureHost(address: string): string | null {
+  try {
+    const url = new URL(address)
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+    return url.hostname.replace(/\.$/, '')
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Whether a picture at `src`, an address the parser already passed, is drawn
+ * under `images`. A picture is fetched as soon as it is drawn, with no press,
+ * so a reply a third party steered could name a picture whose address carries
+ * what the reader said. A refused picture is drawn as its alternative text and
+ * is never requested.
+ *
+ * With a list, a picture is drawn when its address is absolute, `http:` or
+ * `https:`, and its host is one of the list's, compared exactly, as a URL
+ * parser writes a host (`Images.Example.org` is `images.example.org`); a
+ * subdomain of a listed host is not listed. A relative address names no host,
+ * so a list refuses it.
+ */
+export function markdownImageShown(src: string, images: MarkdownImages = 'allowed'): boolean {
+  if (images === 'allowed') return true
+  if (images === 'refused') return false
+  const host = pictureHost(src)
+  return host !== null && images.some((listed) => pictureHost(`https://${listed.trim()}`) === host)
 }
 
 /**

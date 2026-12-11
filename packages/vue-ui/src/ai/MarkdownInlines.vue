@@ -7,7 +7,12 @@
  * run `pnpm shells`.
  */
 
-import { inlineText, type MarkdownInline } from '@polymorph/vue'
+import {
+  inlineText,
+  markdownImageShown,
+  type MarkdownImages,
+  type MarkdownInline,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import Citation from './Citation.vue'
 import Code from '../structure/Code.vue'
@@ -17,6 +22,10 @@ import type { CitationSource } from './SourceList.vue'
 export interface MarkdownInlinesProps {
   nodes: MarkdownInline[]
   sources: CitationSource[]
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
 }
 
 defineOptions({ name: 'MarkdownInlines', inheritAttrs: false })
@@ -31,13 +40,13 @@ defineProps<MarkdownInlinesProps>()
       {{ node.text }}
     </Code>
     <strong v-else-if="node.kind === 'strong'">
-      <MarkdownInlines :nodes="node.children" :sources="sources" />
+      <MarkdownInlines :nodes="node.children" :sources="sources" :images="images" />
     </strong>
     <em v-else-if="node.kind === 'em'">
-      <MarkdownInlines :nodes="node.children" :sources="sources" />
+      <MarkdownInlines :nodes="node.children" :sources="sources" :images="images" />
     </em>
     <s v-else-if="node.kind === 'strike'">
-      <MarkdownInlines :nodes="node.children" :sources="sources" />
+      <MarkdownInlines :nodes="node.children" :sources="sources" :images="images" />
     </s>
     <br v-else-if="node.kind === 'break'" />
     <Link
@@ -49,13 +58,15 @@ defineProps<MarkdownInlinesProps>()
     </Link>
     <!-- image -->
     <img
-      v-else-if="node.kind === 'image'"
+      v-else-if="node.kind === 'image' && markdownImageShown(node.src, images)"
       :class="styles.image"
       :src="node.src"
       :alt="node.alt"
       loading="lazy"
+      referrerpolicy="no-referrer"
       draggable="false"
     />
+    <template v-else-if="node.kind === 'image'">{{ node.alt }}</template>
     <Citation
       v-else-if="node.kind === 'citation' && sources[node.index - 1] !== undefined"
       :index="node.index"

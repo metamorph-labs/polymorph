@@ -173,6 +173,9 @@ export type { VideoKeyAction } from './conventions/video'
 export { avatarTone, initialsOf } from './conventions/avatar'
 export type { AvatarTone } from './conventions/avatar'
 
+/* Which addresses content may put in a link or a picture, and the domain a cited source shows. */
+export { CONTENT_ADDRESS_SCHEMES, contentAddress, sourceDomain } from './address'
+
 export { COLOR_INPUT_REST } from './conventions/color-input'
 
 export {

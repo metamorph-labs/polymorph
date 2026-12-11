@@ -8,7 +8,7 @@
  */
 import { type Snippet } from 'svelte'
 
-import { SlotText, joinSlot } from '@polymorph/svelte'
+import { SlotText, joinSlot, type MarkdownImages } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import MarkdownBody from './MarkdownBody.svelte'
 import Skeleton from '../structure/Skeleton.svelte'
@@ -21,6 +21,12 @@ export interface MarkdownProps {
    * The markdown source received so far.
    */
   children: Snippet
+  /**
+   * Which pictures it draws: every one (`allowed`, the default), none (`refused`), or those
+   * whose host is in the list, such as `['images.example.org']`. A picture it does not draw is
+   * its alternative text, and is never requested.
+   */
+  images?: MarkdownImages
   /**
    * The body text step (Text's `sm` or `md`), which does not change the heading scale.
    */
@@ -39,7 +45,13 @@ export interface MarkdownProps {
 </script>
 
 <script lang="ts">
-let { children, size = 'md', sources = (() => [])(), streaming = false }: MarkdownProps = $props()
+let {
+  children,
+  images = 'allowed',
+  size = 'md',
+  sources = (() => [])(),
+  streaming = false,
+}: MarkdownProps = $props()
 const joined = joinSlot(undefined, () => ({ size: size }))
 const childrenText = new SlotText(() => children)
 </script>
@@ -56,7 +68,7 @@ const childrenText = new SlotText(() => children)
     >{#if streaming && childrenText.current.trim() === ''
       }<Skeleton shape="text" textStep={size} width={9}
     />{:else
-      }<MarkdownBody source={childrenText.current} {size} {sources} {streaming}
+      }<MarkdownBody source={childrenText.current} {size} {sources} {streaming} {images}
     />{/if
   }</div
 >{/if

@@ -46,6 +46,7 @@ export const STATEMENT_KINDS = [
   'dismiss',
   'announces',
   'attr',
+  'absent',
 ] as const
 export type StatementKind = (typeof STATEMENT_KINDS)[number]
 
@@ -313,6 +314,17 @@ export interface AttrContract extends Statement {
   state: string
 }
 
+/**
+ * `absent <part> when <state>`: in that state, the member is drawn and draws no
+ * element of the part. A refusal is behaviour: Markdown with pictures refused
+ * draws no picture.
+ */
+export interface AbsentContract extends Statement {
+  kind: 'absent'
+  part: string
+  state: string
+}
+
 /** One statement of a member's behaviour contract. */
 export type Contract =
   | RoleContract
@@ -324,6 +336,7 @@ export type Contract =
   | DismissContract
   | AnnouncesContract
   | AttrContract
+  | AbsentContract
 
 /* -------------------------------------------------------------------------- */
 /* Parsing                                                                    */
@@ -387,8 +400,8 @@ function attribute(token: string | undefined): { attribute: string; value: strin
  * Parses one statement. Throws `ContractSyntaxError` with the rule it broke.
  *
  * `when <state>` takes the rest of the line, because entry names are
- * sentences. It is optional everywhere except `announces` and `attr`, whose
- * claims are about one state.
+ * sentences. It is optional everywhere except `announces`, `attr` and
+ * `absent`, whose claims are about one state.
  */
 export function parseStatement(line: string): Contract {
   const text = line.trim().replace(/\s+/g, ' ')
@@ -483,6 +496,11 @@ export function parseStatement(line: string): Contract {
       arity(tokens, [3], 'attr <part> <attribute>[=<value>] when <state>')
       if (state === undefined) throw new ContractSyntaxError('`attr` needs `when <state>`')
       return { kind, part: part(tokens[1]), ...attribute(tokens[2]), text, state }
+    }
+    case 'absent': {
+      arity(tokens, [2], 'absent <part> when <state>')
+      if (state === undefined) throw new ContractSyntaxError('`absent` needs `when <state>`')
+      return { kind, part: part(tokens[1]), text, state }
     }
   }
 }
@@ -841,6 +859,7 @@ export const CONTRACT_SHAPE: Shape = union(
       text: TEXT,
       state: STATE,
     }),
+    obj({ kind: str({ enum: ['absent'] }), part: PART_FIELD, text: TEXT, state: STATE }),
   ],
   {
     description:

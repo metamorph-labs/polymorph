@@ -14,6 +14,7 @@ import {
   markdownShallowestHeading,
   parseMarkdown,
   scope,
+  type MarkdownImages,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import MarkdownBlocks from './MarkdownBlocks'
@@ -28,6 +29,10 @@ export interface MarkdownBodyProps {
   size: 'sm' | 'md'
   sources: CitationSource[]
   streaming: boolean
+  /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
 }
 
 /** Markdown.Body: the parsed reply and its caret. */
@@ -35,7 +40,7 @@ export default function MarkdownBody(given: MarkdownBodyProps): JSX.Element {
   const props = claimSlot(given)
   return scope(() => {
     const blocks = createDerived(() =>
-      parseMarkdown(props.source, { citations: props.sources.length }),
+      parseMarkdown(props.source, { citations: props.sources.length, reuse: true }),
     )
     const shallowest = createDerived(() => markdownShallowestHeading(blocks.value))
     return (
@@ -45,6 +50,7 @@ export default function MarkdownBody(given: MarkdownBodyProps): JSX.Element {
           size={props.size}
           sources={props.sources}
           shallowest={shallowest.value}
+          images={props.images}
           caret={props.streaming}
         />
         {props.streaming && !markdownEndsInProse(blocks.value) ? (

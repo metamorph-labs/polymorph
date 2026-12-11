@@ -91,8 +91,9 @@ on the data, and the tier's laws hold them (What it does not check, below).
 | `announces busy` / `live:polite` / `live:assertive` | in the state, the member carries that channel |
 | `announces live:polite "<message>"` (or `live:assertive`) | in the state, a region of that channel says the message |
 | `attr <part> <attribute>[=<value>]` | in the state, the part carries the attribute |
+| `absent <part>` | in the state, the member is drawn and no element is the part |
 
-Any statement may end with `when <state>`, and `announces` and `attr` must. The state is the rest
+Any statement may end with `when <state>`, and `announces`, `attr` and `absent` must. The state is the rest
 of the line after the first ` when ` outside the quoted message, because fixture entry names are
 sentences.
 
@@ -174,6 +175,7 @@ the contract's first `opens` key names another part (DatePicker opens from a seg
 | `announces live:assertive` | an element of the member carries `aria-live="assertive"`, or `role="alert"` without it |
 | `announces … "<message>"` | one of those elements contains the message's words |
 | `attr` | the first element of the part carries the attribute, with the value when one is given |
+| `absent` | the member's root is in the document and, once the entry has settled, no element is the part. A refusal holds only where the member draws, so an entry that drew nothing fails |
 
 The elements of the member are the element the entry rendered into, every element carrying the
 member's `data-member`, the panel, and everything inside them. A region anywhere else on the
