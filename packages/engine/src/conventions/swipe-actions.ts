@@ -120,10 +120,12 @@ interface Press {
  * Without a row, or where there is no document (a server render), it does nothing.
  */
 export function attachSwipeActions(
-  row: HTMLElement | null | undefined,
+  element: HTMLElement | null | undefined,
   actions: SwipeActionsRow,
 ): () => void {
-  if (!row || typeof document === 'undefined') return () => {}
+  if (!element || typeof document === 'undefined') return () => {}
+  // Bound once, so the functions below read it as an element.
+  const row: HTMLElement = element
   const doc = row.ownerDocument
   rows.set(row, actions)
 
