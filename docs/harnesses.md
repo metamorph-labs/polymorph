@@ -220,15 +220,35 @@ Code's MCP guide gives `npx` as the command with no Windows form.
 
 `npx` resolves the tools from the project's `node_modules` when the project lists them, as an app
 `init` writes does, and starts at once. Elsewhere it downloads the package and its dependencies the
-first time, which can take longer than a client waits for a server to start: a page with no build,
-which has no `package.json`, a project that does not list the tools, and the plugin. Run the
-command once before a client starts the server, so the download is done:
+first time: for a page with no build, which has no `package.json`, for a project that does not list
+the tools, and for the plugin. The download is about 170 MB on disk in some 12,000 files from
+about 300 packages, measured for the published 1.0.22, and it can take longer than a client waits
+for a server to start.
+
+Once the package is on disk, the server answers `initialize` in about a tenth of a second on an
+Apple M4 Max, because it loads only what lists its tools: ESLint, the framework parsers,
+TypeScript, Prettier, Stylelint, Playwright and the members' sources are loaded by the first tool
+call that needs them (`packages/tools/packaging.test.ts`). The install still holds all of them, because
+`validate`, `fix`, `render_screen`, `add` and the other verbs read code in every framework with no
+network.
+
+`npx` keeps one copy for each way a package is named, so `@<version>` and `@^<version>` are two
+copies. Run the command once with the package named as the entry names it, before a client starts
+the server, so the download is done. The plugin names its release exactly:
 
 ```sh
-npx -y @metamorph-labs/polymorph@^<version> --help
+npx -y @metamorph-labs/polymorph@<version> --help
 ```
 
-Claude Code also waits longer for a server when `MCP_TIMEOUT` is set, in milliseconds.
+A project's MCP entry names a range, so for it the command is
+`npx -y @metamorph-labs/polymorph@^<version> --help`. `<version>` is the release the plugin's README
+or the entry names. Claude Code also waits longer for a server when `MCP_TIMEOUT` is set, in
+milliseconds.
+
+The plugin starts its server with
+`npx -y --package @metamorph-labs/polymorph@<version> polymorph-mcp --read-only`, the server's own
+bin, which loads less before it answers than `polymorph mcp`. Both name the package the same way,
+so they use the same copy.
 
 ## How to check it works
 

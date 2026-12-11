@@ -33,7 +33,7 @@ npx -y --package @metamorph-labs/polymorph@1.0.24 polymorph-mcp --read-only
 ```
 
 The first run downloads the package and its dependencies from npmjs.com with `npx`, about
-170 MB in some 12,000 files, which can take longer than a client waits for a server to start. Run
+170 MB on disk in some 12,000 files, which can take longer than a client waits for a server to start. Run
 the first command once with `--help` to have the package ready, since both commands use the same
 copy; Claude Code also waits longer when `MCP_TIMEOUT` is set, in milliseconds. A client on native Windows that cannot start `npx` runs it as `cmd /c npx` with
 the same arguments. The server starts with `--read-only`: it reads the vocabulary, validates code and screen specs, draws
