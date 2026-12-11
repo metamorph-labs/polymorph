@@ -75,6 +75,7 @@
     "build": "NODE_ENV=production vite build && tsc -p tsconfig.build.json && node scripts/emit-types.mjs"
   },
   "publishConfig": {
+    "types": "./dist/types/index.d.ts",
     "access": "restricted",
     "exports": {
       ".": {

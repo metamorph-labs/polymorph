@@ -86,6 +86,7 @@
     }
   },
   "publishConfig": {
+    "types": "./dist/types/index.d.ts",
     "access": "restricted",
     "exports": {
       ".": {

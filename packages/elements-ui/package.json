@@ -95,6 +95,7 @@
     "vite-plugin-solid": "^2.11.14"
   },
   "publishConfig": {
+    "types": "./dist/types/index.d.ts",
     "access": "restricted",
     "exports": {
       ".": {

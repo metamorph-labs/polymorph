@@ -33,6 +33,7 @@
     "build": "node ../angular/scripts/package.mjs"
   },
   "publishConfig": {
+    "types": "./dist/index.d.ts",
     "access": "restricted",
     "exports": {
       ".": {

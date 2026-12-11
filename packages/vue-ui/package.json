@@ -35,6 +35,7 @@
     "build": "NODE_ENV=production vite build --config vite.build.config.ts && vue-tsc -p tsconfig.build.json"
   },
   "publishConfig": {
+    "types": "./dist/types/index.d.ts",
     "access": "restricted",
     "exports": {
       ".": {

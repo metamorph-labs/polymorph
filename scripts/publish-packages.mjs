@@ -228,6 +228,8 @@ function check(directory, manifest, { build = true } = {}) {
   }
   walk(manifest.exports)
   walk(manifest.bin)
+  // The top-level `types` is what a registry's page and an older resolver read.
+  walk(manifest.types)
   // A pattern target (`./src/*.module.css`) is checked by the directory its
   // `*` expands under.
   const missing = targets.filter((target) => !existsSync(resolve(directory, target.split('*')[0])))

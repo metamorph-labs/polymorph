@@ -55,6 +55,7 @@
   },
   "license": "MIT",
   "publishConfig": {
+    "types": "./dist/index.d.ts",
     "access": "restricted",
     "exports": {
       ".": {

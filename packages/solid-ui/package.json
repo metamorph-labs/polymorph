@@ -45,6 +45,7 @@
     "build": "NODE_ENV=production vite build --config vite.build.config.ts && NODE_ENV=production vite build --config vite.build.config.ts --mode server && tsc -p tsconfig.build.json && tsc -p tsconfig.source.json && node ../solid/scripts/source.mjs ."
   },
   "publishConfig": {
+    "types": "./dist/types/index.d.ts",
     "access": "restricted",
     "exports": {
       ".": {
