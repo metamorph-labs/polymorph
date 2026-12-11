@@ -289,6 +289,9 @@ export { devWarning } from './conventions/dev'
    which no renderer writes to an attribute. */
 export { copyText } from './conventions/clipboard'
 export { holdsSecret, SECRET_AUTOCOMPLETE, secretField, writeSecret } from './conventions/secret'
+// The SVG attributes whose DOM name is not their React name in lower case, which the Svelte and
+// Angular normalisers read for a machine's props.
+export { SVG_ATTRIBUTES, svgAttributeName } from './conventions/svg-attributes'
 
 export { followHighlight, returnFocus, roveRadio } from './conventions/roving'
 

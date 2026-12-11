@@ -36,7 +36,7 @@ import {
   key,
   machineSource,
   presenceEntries,
-  presenceExpressions,
+  scriptExpressions,
   relativeFile,
   renderedChildren,
   RENDERS_KEYS,
@@ -566,26 +566,7 @@ export function renderVueMember(
       return null
     })
 
-  const scriptSources: Expr[] = [
-    ...Object.values(shell.derived ?? {}),
-    ...Object.values(shell.state ?? {}),
-    ...Object.values(shell.machine?.context ?? {}),
-    ...Object.values(shell.machine?.events ?? {}).map((event) =>
-      'emit' in event ? `emit('${event.emit}', ${event.payload})` : event.run,
-    ),
-    ...Object.values(shell.presence ?? {}).flatMap(presenceExpressions),
-    ...Object.values(shell.listPresence ?? {}).flatMap((list) => [list.of, list.key]),
-    ...Object.values(shell.statics ?? {}),
-    ...(shell.effects ?? []).flatMap((effect) => [
-      effect.run,
-      ...(effect.watch === undefined ? [] : [effect.watch]),
-      ...(effect.resize ?? []),
-      ...(effect.mutation ?? []),
-      ...(effect.delay === undefined ? [] : [effect.delay]),
-      ...(effect.release === undefined ? [] : [effect.release]),
-    ]),
-    ...Object.values(shell.provide ?? {}),
-  ]
+  const scriptSources: Expr[] = scriptExpressions(shell)
   const templateSources = templateExpressions(template)
   const scriptNames = new Set(scriptSources.flatMap((expr) => [...freeNames(expr)]))
   const templateNames = new Set(templateSources.flatMap((expr) => [...freeNames(expr)]))
