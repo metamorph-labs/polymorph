@@ -12,12 +12,14 @@ import { Avatar } from '../structure/Avatar'
 import { Badge } from '../structure/Badge'
 import { Board, type BoardProps } from './Board'
 import { Button, type ButtonProps } from './Button'
+import { Inline, type InlineProps } from '../layout/Inline'
+import { Menu, type MenuProps } from '../overlays/Menu'
 
 /** Board's entries, the one `entry` names. */
 @Component({
   selector: 'pm-board-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [Avatar, Badge, Board, Button, Overrides],
+  imports: [Avatar, Badge, Board, Button, Inline, Menu, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-board
@@ -51,77 +53,132 @@ label="Support rota"
 [columns]="e2(t1, t2, t3, t4, t5, t6)"
 [pmOverrides]="overrides()"
 ></pm-board>}
-@case (2) {<pm-board
-label="Launch checklist"
-[columns]="e3()"
-[pmOverrides]="overrides()"
-></pm-board>}
-@case (3) {<ng-template #t7><pm-button
-variant="ghost"
-tone="neutral"
-size="sm"
-[iconOnly]="e4()"
-icon="add"
-label="Add a card to To do"
-></pm-button></ng-template>
-<ng-template #t8><pm-button
+@case (2) {<ng-template #t7><pm-inline
+[gap]="e3()"
+align="center"
+><pm-badge
+tone="danger"
+>Urgent</pm-badge>
+<pm-menu
+align="end"
+[items]="e4()"
+><ng-container ngProjectAs="[slot=trigger]"><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
 [iconOnly]="e5()"
-icon="add"
-label="Add a card to In progress"
-></pm-button></ng-template>
-<ng-template #t9><pm-button
+icon="overflow"
+label="Actions for APP-12"
+></pm-button></ng-container></pm-menu></pm-inline></ng-template>
+<ng-template #t8><pm-inline
+[gap]="e6()"
+align="center"
+><pm-badge
+tone="neutral"
+>Medium</pm-badge>
+<pm-menu
+align="end"
+[items]="e7()"
+><ng-container ngProjectAs="[slot=trigger]"><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e6()"
+[iconOnly]="e8()"
+icon="overflow"
+label="Actions for APP-15"
+></pm-button></ng-container></pm-menu></pm-inline></ng-template>
+<ng-template #t9><pm-avatar
+name="Carmen Ruiz"
+size="sm"
+></pm-avatar></ng-template>
+<ng-template #t10><pm-menu
+align="end"
+[items]="e9()"
+><ng-container ngProjectAs="[slot=trigger]"><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e10()"
+icon="overflow"
+label="Actions for APP-9"
+></pm-button></ng-container></pm-menu></ng-template>
+<pm-board
+label="Issues by status"
+[columns]="e11(t7, t8, t9, t10)"
+(navigate)="e12()($event)"
+[pmOverrides]="overrides()"
+></pm-board>}
+@case (3) {<pm-board
+label="Launch checklist"
+[columns]="e13()"
+[pmOverrides]="overrides()"
+></pm-board>}
+@case (4) {<ng-template #t11><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e14()"
+icon="add"
+label="Add a card to To do"
+></pm-button></ng-template>
+<ng-template #t12><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e15()"
+icon="add"
+label="Add a card to In progress"
+></pm-button></ng-template>
+<ng-template #t13><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e16()"
 icon="add"
 label="Add a card to Done"
 ></pm-button></ng-template>
 <pm-board
 label="Team board"
-[columns]="e7(t7, t8, t9)"
-[pmOverrides]="overrides()"
-></pm-board>}
-@case (4) {<pm-board
-label="Trip plan"
-[columns]="e8()"
-orientation="vertical"
+[columns]="e17(t11, t12, t13)"
 [pmOverrides]="overrides()"
 ></pm-board>}
 @case (5) {<pm-board
-label="Sprint 14, Done closed"
-[columns]="e9()"
+label="Trip plan"
+[columns]="e18()"
+orientation="vertical"
 [pmOverrides]="overrides()"
 ></pm-board>}
 @case (6) {<pm-board
-label="Sprint 14"
-[columns]="e10()"
-[disabled]="e11()"
+label="Sprint 14, Done closed"
+[columns]="e19()"
 [pmOverrides]="overrides()"
 ></pm-board>}
 @case (7) {<pm-board
 label="Sprint 14"
-[columns]="e12()"
-[value]="e13()"
-(change)="e14()($event)"
+[columns]="e20()"
+[disabled]="e21()"
 [pmOverrides]="overrides()"
 ></pm-board>}
 @case (8) {<pm-board
-label="Release board"
-[columns]="e15()"
+label="Sprint 14"
+[columns]="e22()"
+[value]="e23()"
+(change)="e24()($event)"
 [pmOverrides]="overrides()"
 ></pm-board>}
 @case (9) {<pm-board
-label="Exports"
-[columns]="e16()"
+label="Release board"
+[columns]="e25()"
 [pmOverrides]="overrides()"
 ></pm-board>}
 @case (10) {<pm-board
+label="Exports"
+[columns]="e26()"
+[pmOverrides]="overrides()"
+></pm-board>}
+@case (11) {<pm-board
 label="Sprint 14"
-[columns]="e17()"
+[columns]="e27()"
 [pmOverrides]="overrides()"
 ></pm-board>}
 }`,
@@ -132,7 +189,7 @@ export class BoardStates {
 
   constructor() {
     pressOnce(() =>
-      this.entry() === 8
+      this.entry() === 9
         ? '[aria-label="Release board"] [data-board-item="copy"] [data-board-part="handle"]'
         : undefined,
     )
@@ -233,7 +290,101 @@ export class BoardStates {
     ]
   }
 
-  protected e3(): BoardProps['columns'] {
+  protected e3(): InlineProps['gap'] {
+    return 2
+  }
+
+  protected e4(): MenuProps['items'] {
+    return [
+      { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+      { label: 'Archive', icon: 'archive', onSelect: () => {} },
+    ]
+  }
+
+  protected e5(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e6(): InlineProps['gap'] {
+    return 2
+  }
+
+  protected e7(): MenuProps['items'] {
+    return [
+      { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+      { label: 'Archive', icon: 'archive', onSelect: () => {} },
+    ]
+  }
+
+  protected e8(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e9(): MenuProps['items'] {
+    return [
+      { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+      { label: 'Archive', icon: 'archive', onSelect: () => {} },
+    ]
+  }
+
+  protected e10(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e11(
+    t7: TemplateRef<unknown>,
+    t8: TemplateRef<unknown>,
+    t9: TemplateRef<unknown>,
+    t10: TemplateRef<unknown>,
+  ): BoardProps['columns'] {
+    return [
+      {
+        id: 'todo',
+        title: 'To do',
+        items: [
+          {
+            id: 'login',
+            title: 'Fix the sign-in loop for people with a company account',
+            href: '#login',
+            description: 'APP-12',
+            trailing: t7 as TemplateRef<never>,
+          },
+          {
+            id: 'copy',
+            title: 'Review the onboarding copy',
+            href: '#copy',
+            description: 'APP-15',
+            trailing: t8 as TemplateRef<never>,
+          },
+        ],
+      },
+      {
+        id: 'doing',
+        title: 'In progress',
+        items: [
+          {
+            id: 'billing',
+            title: 'Move the billing export',
+            href: '#billing',
+            description: 'APP-9',
+            leading: t9 as TemplateRef<never>,
+            trailing: t10 as TemplateRef<never>,
+          },
+        ],
+      },
+      {
+        id: 'review',
+        title: 'In review',
+        items: [{ id: 'audit', title: 'Audit the admin roles', onSelect: () => {} }],
+      },
+    ]
+  }
+
+  protected e12() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e13(): BoardProps['columns'] {
     return [
       {
         id: 'open',
@@ -256,22 +407,22 @@ export class BoardStates {
     ]
   }
 
-  protected e4(): ButtonProps['iconOnly'] {
+  protected e14(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e5(): ButtonProps['iconOnly'] {
+  protected e15(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e6(): ButtonProps['iconOnly'] {
+  protected e16(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e7(
-    t7: TemplateRef<unknown>,
-    t8: TemplateRef<unknown>,
-    t9: TemplateRef<unknown>,
+  protected e17(
+    t11: TemplateRef<unknown>,
+    t12: TemplateRef<unknown>,
+    t13: TemplateRef<unknown>,
   ): BoardProps['columns'] {
     return [
       {
@@ -282,13 +433,13 @@ export class BoardStates {
           { id: 'copy', title: 'Review the onboarding copy' },
           { id: 'invoice', title: 'Send invoices in the customer’s currency' },
         ],
-        trailing: t7 as TemplateRef<never>,
+        trailing: t11 as TemplateRef<never>,
       },
       {
         id: 'doing',
         title: 'In progress',
         items: [{ id: 'billing', title: 'Move the billing export' }],
-        trailing: t8 as TemplateRef<never>,
+        trailing: t12 as TemplateRef<never>,
       },
       {
         id: 'done',
@@ -297,12 +448,12 @@ export class BoardStates {
           { id: 'dark', title: 'Dark mode for the reports' },
           { id: 'audit', title: 'Audit the admin roles' },
         ],
-        trailing: t9 as TemplateRef<never>,
+        trailing: t13 as TemplateRef<never>,
       },
     ]
   }
 
-  protected e8(): BoardProps['columns'] {
+  protected e18(): BoardProps['columns'] {
     return [
       {
         id: 'planned',
@@ -324,7 +475,7 @@ export class BoardStates {
     ]
   }
 
-  protected e9(): BoardProps['columns'] {
+  protected e19(): BoardProps['columns'] {
     return [
       {
         id: 'backlog',
@@ -360,7 +511,7 @@ export class BoardStates {
     ]
   }
 
-  protected e10(): BoardProps['columns'] {
+  protected e20(): BoardProps['columns'] {
     return [
       {
         id: 'backlog',
@@ -395,11 +546,11 @@ export class BoardStates {
     ]
   }
 
-  protected e11(): BoardProps['disabled'] {
+  protected e21(): BoardProps['disabled'] {
     return true
   }
 
-  protected e12(): BoardProps['columns'] {
+  protected e22(): BoardProps['columns'] {
     return [
       {
         id: 'backlog',
@@ -434,15 +585,15 @@ export class BoardStates {
     ]
   }
 
-  protected e13(): BoardProps['value'] {
+  protected e23(): BoardProps['value'] {
     return { todo: ['copy', 'login'], doing: ['invoice', 'billing'] }
   }
 
-  protected e14() {
+  protected e24() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 
-  protected e15(): BoardProps['columns'] {
+  protected e25(): BoardProps['columns'] {
     return [
       {
         id: 'backlog',
@@ -477,7 +628,7 @@ export class BoardStates {
     ]
   }
 
-  protected e16(): BoardProps['columns'] {
+  protected e26(): BoardProps['columns'] {
     return [
       {
         id: 'queued',
@@ -496,7 +647,7 @@ export class BoardStates {
     ]
   }
 
-  protected e17(): BoardProps['columns'] {
+  protected e27(): BoardProps['columns'] {
     return []
   }
 }
@@ -507,6 +658,7 @@ export const states: ComponentStates = {
   entries: [
     { name: 'default — a kanban board of four columns' },
     { name: 'cards with more — a description, a meta, a leading Avatar and a trailing Badge' },
+    { name: 'cards that open — each title opens the card, with its Badge and its Menu at the end' },
     { name: 'an empty column — it shows where a card can land' },
     { name: 'a column with an action — an add Button at each header’s end' },
     {

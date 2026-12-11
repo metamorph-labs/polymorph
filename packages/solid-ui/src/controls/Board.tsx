@@ -13,13 +13,17 @@ import {
   Each,
   Icon,
   agentMember,
+  appNavigation,
   attachBoard,
   boardPlacement,
+  chooseBoardCard,
   claimSlot,
+  classes,
   createCell,
   createDerived,
   createKept,
   elementRef,
+  itemOf,
   moveBoardCard,
   scope,
   watchEffect,
@@ -34,6 +38,8 @@ export interface BoardItem {
   title: string
   description?: string
   meta?: string
+  href?: string
+  onSelect?: () => void
   leading?: JSX.Element
   trailing?: JSX.Element
   disabled?: boolean
@@ -108,6 +114,11 @@ export interface BoardProps {
    */
   onChange?: (value: Record<string, string[]>, move: BoardMove) => void
   /**
+   * The app's router, for the cards with an `href`, as on Link (`link.md` §Routing): a click
+   * that would navigate this tab calls it in place of the browser.
+   */
+  onNavigate?: (href: string) => void
+  /**
    * Columns side by side, or stacked. A board narrower than `36rem` stacks them either way.
    */
   orientation?: 'horizontal' | 'vertical'
@@ -170,6 +181,29 @@ export default function Board(given: BoardProps): JSX.Element {
           ),
     )
     const instructionsId = createDerived(() => `${uid}-instructions`)
+    const navigatesHere = createDerived(
+      () =>
+        (event: MouseEvent): boolean =>
+          !event.defaultPrevented &&
+          event.button === 0 &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.shiftKey &&
+          !event.altKey,
+    )
+    const openCard = createDerived(() => (event: MouseEvent, item: BoardItem): void => {
+      item.onSelect?.()
+      const href = item.href
+      if (href === undefined || !navigatesHere.value(event)) return
+      if (props.onNavigate !== undefined) {
+        event.preventDefault()
+        props.onNavigate?.(href)
+        return
+      }
+      if (appNavigation() === undefined) return
+      event.preventDefault()
+      appNavigation()?.(href)
+    })
     const commit = createDerived(() => (next: Record<string, string[]>, change: BoardMove) => {
       own.value = next
       props.onChange?.(next, change)
@@ -227,9 +261,25 @@ export default function Board(given: BoardProps): JSX.Element {
               ...(entry.column.disabled === true ? { disabled: true } : {}),
             })),
           ],
+          cards: placed.value.flatMap((entry) =>
+            entry.items
+              .filter((item) => item.href !== undefined || item.onSelect !== undefined)
+              .map((item) => ({ id: item.id, label: item.title })),
+          ),
           disabled: props.disabled,
         }),
-        actions: { move: { argument: 'ids', run: (value) => moveBoardCard(board.value, value) } },
+        actions: {
+          move: {
+            argument: 'ids',
+            among: 'places',
+            run: (value) => moveBoardCard(board.value, value),
+          },
+          choose: {
+            argument: 'id',
+            among: 'cards',
+            run: (value) => chooseBoardCard(board.value, value),
+          },
+        },
       })
       release2 = () => {
         ran()
@@ -292,6 +342,11 @@ export default function Board(given: BoardProps): JSX.Element {
                                 ? ''
                                 : undefined
                             }
+                            data-interactive={
+                              item.href !== undefined || item.onSelect !== undefined
+                                ? ''
+                                : undefined
+                            }
                             data-lifted={item.id === heldId.value ? '' : undefined}
                             data-dragging={
                               item.id === heldId.value && step.value.dragging ? '' : undefined
@@ -316,7 +371,30 @@ export default function Board(given: BoardProps): JSX.Element {
                               <span class={styles.leading}>{item.leading}</span>
                             ) : null}
                             <span class={styles.text}>
-                              <span class={styles.title}>{item.title}</span>
+                              {item.href !== undefined ? (
+                                <a
+                                  class={classes(styles.title, styles.primary)}
+                                  href={item.href}
+                                  draggable="false"
+                                  data-board-part="title"
+                                  onclick={($event: MouseEvent) =>
+                                    openCard.value($event, itemOf(item))
+                                  }
+                                >
+                                  {item.title}
+                                </a>
+                              ) : item.onSelect !== undefined ? (
+                                <button
+                                  class={classes(styles.title, styles.primary)}
+                                  type="button"
+                                  data-board-part="title"
+                                  onclick={() => item.onSelect?.()}
+                                >
+                                  {item.title}
+                                </button>
+                              ) : (
+                                <span class={styles.title}>{item.title}</span>
+                              )}
                               {item.description !== undefined ? (
                                 <span class={styles.description}>{item.description}</span>
                               ) : null}

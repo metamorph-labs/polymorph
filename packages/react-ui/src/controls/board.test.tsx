@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -20,8 +20,10 @@ import { Button } from './Button'
  * card and focus leaving the board drop it; the live region says each step with the column; the
  * arrows across columns follow the reading direction; the moved card's handle keeps focus;
  * a caller that keeps its value sees the cards go back; the board stacks in a narrow container;
- * a drag near the board's edge scrolls it sideways; and an agent reads the board and moves a
- * card.
+ * a drag near the board's edge scrolls it sideways; a card with an `href` or an `onSelect` opens
+ * by a press anywhere on it but its handle and its trailing control, and by Enter on its title,
+ * and a press on the title that moves does not open it; and an agent reads the board, moves a
+ * card and opens one.
  *
  * Pointer drags are dispatched as pointer events in steps, each at a point computed from the
  * cards' boxes, and every assertion waits for the settled state rather than for time.
@@ -557,6 +559,106 @@ describe('cards that cannot move', () => {
   })
 })
 
+/** Columns whose cards open: two links, one with a trailing control, and one button. */
+function opening(onSelect = vi.fn(), onArchive = vi.fn()): BoardColumn[] {
+  return [
+    {
+      id: 'todo',
+      title: 'To do',
+      items: [
+        {
+          id: 'login',
+          title: 'Fix the sign-in loop',
+          href: '/issues/login',
+          trailing: <Button label="Archive" onClick={onArchive} />,
+        },
+        { id: 'copy', title: 'Review the copy', href: '/issues/copy' },
+      ],
+    },
+    {
+      id: 'doing',
+      title: 'In progress',
+      items: [
+        { id: 'billing', title: 'Move the billing export', onSelect },
+        { id: 'invoice', title: 'Send the invoices' },
+      ],
+    },
+  ]
+}
+
+describe('cards that open', () => {
+  it('draws the title as a link whose target covers the card, and a press on the card opens it', async () => {
+    const onNavigate = vi.fn()
+    mount({ columns: opening(), onNavigate })
+    const link = within(card('copy')).getByRole('link', { name: 'Review the copy' })
+    expect(link.getAttribute('href')).toBe('/issues/copy')
+    expect(link.getAttribute('draggable')).toBe('false')
+    expect(card('copy').hasAttribute('data-interactive')).toBe(true)
+
+    // A press in the card's padding at its end, away from the title's text.
+    const box = card('copy').getBoundingClientRect()
+    await userEvent.click(card('copy'), {
+      position: { x: box.width - 4, y: box.height - 4 },
+    })
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith('/issues/copy')
+  })
+
+  it('draws the title of a card with only onSelect as a button, which Enter and a press pick', async () => {
+    const onSelect = vi.fn()
+    mount({ columns: opening(onSelect) })
+    const button = within(card('billing')).getByRole('button', { name: 'Move the billing export' })
+    button.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    await userEvent.click(card('billing'))
+    expect(onSelect).toHaveBeenCalledTimes(2)
+  })
+
+  it('opens a link from the keyboard, after the handle in the tab order', async () => {
+    const onNavigate = vi.fn()
+    mount({ columns: opening(), onNavigate })
+    handle('Review the copy').focus()
+    await userEvent.tab()
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Review the copy' }))
+    await userEvent.keyboard('{Enter}')
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith('/issues/copy')
+  })
+
+  it('draws a card with neither as text, which takes no press', () => {
+    mount({ columns: opening() })
+    expect(card('invoice').hasAttribute('data-interactive')).toBe(false)
+    expect(within(card('invoice')).queryByRole('link')).toBeNull()
+    expect(within(card('invoice')).getAllByRole('button')).toEqual([handle('Send the invoices')])
+  })
+
+  it('leaves the handle and the trailing control their own presses', async () => {
+    const onNavigate = vi.fn()
+    const onArchive = vi.fn()
+    mount({ columns: opening(vi.fn(), onArchive), onNavigate })
+    await userEvent.click(screen.getByRole('button', { name: 'Archive' }))
+    expect(onArchive).toHaveBeenCalledTimes(1)
+    await userEvent.click(handle('Fix the sign-in loop'))
+    await vi.waitFor(() =>
+      expect(handle('Fix the sign-in loop').getAttribute('aria-pressed')).toBe('true'),
+    )
+    await userEvent.keyboard('{Escape}')
+    expect(onNavigate).not.toHaveBeenCalled()
+  })
+
+  it('does not open a card whose title a pointer pressed and moved, and lifts nothing', () => {
+    const onNavigate = vi.fn()
+    mount({ columns: opening(), onNavigate })
+    const link = screen.getByRole('link', { name: 'Review the copy' })
+    const { x, y } = middle(link)
+    pointer('pointerdown', link, x, y)
+    pointer('pointermove', link, x + 40, y + 20)
+    pointer('pointerup', link, x + 40, y + 20)
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+    expect(onNavigate).not.toHaveBeenCalled()
+    expect(document.querySelector('[data-lifted]')).toBeNull()
+  })
+})
+
 describe('the layout', () => {
   it('draws the columns side by side, and stacks them in a narrow container', () => {
     const { unmount } = mount()
@@ -656,9 +758,13 @@ describe('the agent', () => {
             { id: 'doing', label: 'In progress' },
             { id: 'done', label: 'Done' },
           ],
+          cards: [],
           disabled: false,
         },
-        actions: [{ name: 'move', argument: 'ids' }],
+        actions: [
+          { name: 'move', argument: 'ids', among: 'places' },
+          { name: 'choose', argument: 'id', among: 'cards' },
+        ],
       })
       const moved = await bridge.act([
         { id: board?.id ?? '', action: 'move', value: ['copy', 'billing'] },
@@ -674,6 +780,33 @@ describe('the agent', () => {
       ])
       expect(ended.results[0]).toMatchObject({ ok: true })
       await vi.waitFor(() => expect(drawn().done).toEqual(['login']))
+    } finally {
+      bridge.dispose()
+    }
+  })
+
+  it('lists the cards that open, and opens one as a press on its title does', async () => {
+    const onNavigate = vi.fn()
+    const onSelect = vi.fn()
+    const bridge = createAgentBridge()
+    try {
+      render(<Board label="Sprint 14" columns={opening(onSelect)} onNavigate={onNavigate} />)
+      const [board] = bridge.snapshot().members
+      expect(board?.state?.cards).toEqual([
+        { id: 'login', label: 'Fix the sign-in loop' },
+        { id: 'copy', label: 'Review the copy' },
+        { id: 'billing', label: 'Move the billing export' },
+      ])
+      const opened = await bridge.act([{ id: board?.id ?? '', action: 'choose', value: 'copy' }])
+      expect(opened.results[0]).toMatchObject({ ok: true })
+      expect(onNavigate).toHaveBeenCalledExactlyOnceWith('/issues/copy')
+      const picked = await bridge.act([{ id: board?.id ?? '', action: 'choose', value: 'billing' }])
+      expect(picked.results[0]).toMatchObject({ ok: true })
+      expect(onSelect).toHaveBeenCalledTimes(1)
+      const refused = await bridge.act([
+        { id: board?.id ?? '', action: 'choose', value: 'invoice' },
+      ])
+      expect(refused.results[0]).toMatchObject({ ok: false })
     } finally {
       bridge.dispose()
     }

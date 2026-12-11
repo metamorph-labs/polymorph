@@ -2,6 +2,7 @@
 
 import { animateProperty } from '../motion/animate'
 import type { Transition } from '../motion/patterns'
+import { agentPress } from './agent'
 import {
   blockScroller,
   capturePointer,
@@ -33,6 +34,11 @@ import {
  *   once, which is the single-pointer path WCAG 2.5.7 asks for. A press on the handle again, or
  *   anywhere outside the held card, drops it, and so does focus leaving the board.
  *
+ * A card that opens has a title that takes its press, which is never a drag. A pointer that
+ * presses the title and moves more than `SLOP` before it lets go is not a press either: its click
+ * is stopped before the card's own handlers, so a person who tries to move a card by its body
+ * does not open it.
+ *
  * Nothing in the document moves while a card is held. The cards are drawn where they will land
  * with `translate`, so focus stays on the handle and the member draws nothing per step; the
  * column the card would land in is given room at its end. A drop reports the board once,
@@ -53,6 +59,8 @@ import {
  * - `data-board-item` on each card, a direct child of its list, holds the card's id;
  * - `data-board-part="handle"` on the card's handle, a `<button>`, `disabled` for a card that
  *   cannot move;
+ * - `data-board-part="title"` on the link or the button that opens a card, which a card that
+ *   only reads does not have;
  * - `data-board-part="slot"` on each column's slot, a direct child of the column;
  * - `data-board-part="up"`, `"down"`, `"previous"` and `"next"` around the held card's Buttons.
  *
@@ -119,6 +127,7 @@ const UP = '[data-board-part="up"]'
 const DOWN = '[data-board-part="down"]'
 const PREVIOUS = '[data-board-part="previous"]'
 const NEXT = '[data-board-part="next"]'
+const TITLE = '[data-board-part="title"]'
 
 const childrenWith = (parent: Element, attribute: string): HTMLElement[] =>
   Array.from(parent.children).filter(
@@ -254,6 +263,8 @@ export function attachBoard(
   let dragged = false
   /** The press outside the held card that dropped it, which starts nothing else. */
   let spent: Event | null = null
+  /** A pointer pressed on a card's title, and whether it has moved past `SLOP` since. */
+  let titled: { pointerId: number; x: number; y: number; moved: boolean } | null = null
   /** Where each card was on screen when a commit left it, by id, until the member draws it. */
   let first: Map<string, { x: number; y: number }> | null = null
   /** The card whose handle had focus when a commit left it, which a redraw may take away. */
@@ -753,6 +764,11 @@ export function attachBoard(
 
   function pointerdown(event: PointerEvent) {
     dragged = false
+    const pressed = event.target instanceof Element ? event.target.closest(TITLE) : null
+    titled =
+      pressed !== null && board?.contains(pressed) === true
+        ? { pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false }
+        : null
     if (spent === event) return
     if (hold !== null || !event.isPrimary || event.button !== 0) return
     const target = event.target instanceof Element ? event.target : null
@@ -765,6 +781,9 @@ export function attachBoard(
   }
 
   function pointermove(event: PointerEvent) {
+    if (titled !== null && event.pointerId === titled.pointerId && !titled.moved) {
+      titled.moved = Math.hypot(event.clientX - titled.x, event.clientY - titled.y) >= SLOP
+    }
     if (press === null || event.pointerId !== press.pointerId) return
     if (hold === null) {
       if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < SLOP) return
@@ -807,6 +826,21 @@ export function attachBoard(
   }
 
   /* Presses and keys --------------------------------------------------------- */
+
+  /**
+   * The click a moved press on a card's title ends with, stopped before it reaches the title, so
+   * neither the card's handlers nor the browser's navigation take it. A click from a key or from
+   * assistive technology carries no pointer, so it always reaches the title.
+   */
+  function titleClick(event: MouseEvent) {
+    const moved = titled?.moved === true
+    titled = null
+    if (!moved || event.detail === 0) return
+    const target = event.target instanceof Element ? event.target.closest(TITLE) : null
+    if (target === null || !board?.contains(target)) return
+    event.preventDefault()
+    event.stopPropagation()
+  }
 
   function click(event: MouseEvent) {
     const target = event.target instanceof Element ? event.target : null
@@ -913,6 +947,7 @@ export function attachBoard(
   board.addEventListener('pointerup', pointerup)
   board.addEventListener('pointercancel', pointerup)
   board.addEventListener('click', click)
+  board.addEventListener('click', titleClick, true)
   board.addEventListener('keydown', keydown)
   board.addEventListener('focusout', focusout)
 
@@ -957,6 +992,7 @@ export function attachBoard(
     board.removeEventListener('pointerup', pointerup)
     board.removeEventListener('pointercancel', pointerup)
     board.removeEventListener('click', click)
+    board.removeEventListener('click', titleClick, true)
     board.removeEventListener('keydown', keydown)
     board.removeEventListener('focusout', focusout)
   }
@@ -1007,6 +1043,23 @@ export function moveBoardCard(board: HTMLElement | null | undefined, ids: readon
     from: { column: source.id, index: fromIndex },
     to: { column: lane.id, index },
   })
+}
+
+/**
+ * An agent's press on a card that opens: the card's link or button, pressed with its own
+ * `click()`, so the card's `onSelect` runs and the application's router or the browser takes a
+ * link, as they take a person's press. It throws for an id that names no card, or a card that only
+ * reads, with why, and the bridge reports the step as failed.
+ */
+export function chooseBoardCard(board: HTMLElement | null | undefined, id: string): void {
+  if (!board) throw new Error('The board is not drawn.')
+  const card = Array.from(board.querySelectorAll(`[${ITEM}]`)).find((entry) => idOf(entry) === id)
+  if (card === undefined) throw new Error(`"${id}" names no card of the board.`)
+  const title = card.querySelector(TITLE)
+  if (!(title instanceof HTMLAnchorElement) && !(title instanceof HTMLButtonElement)) {
+    throw new Error(`"${id}" is a card that only reads, so it does not open.`)
+  }
+  agentPress(title)
 }
 
 /**

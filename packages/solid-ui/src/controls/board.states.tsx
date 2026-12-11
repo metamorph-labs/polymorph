@@ -12,6 +12,8 @@ import Avatar from '../structure/Avatar'
 import Badge from '../structure/Badge'
 import Board from './Board'
 import Button from './Button'
+import Inline from '../layout/Inline'
+import Menu from '../overlays/Menu'
 
 export const states: ComponentStates = {
   component: 'Board',
@@ -112,6 +114,117 @@ export const states: ComponentStates = {
               ],
             },
           ]}
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'cards that open — each title opens the card, with its Badge and its Menu at the end',
+      render: (overrides = {}) => (
+        <Board
+          label="Issues by status"
+          columns={[
+            {
+              id: 'todo',
+              title: 'To do',
+              items: [
+                {
+                  id: 'login',
+                  title: 'Fix the sign-in loop for people with a company account',
+                  href: '#login',
+                  description: 'APP-12',
+                  trailing: (
+                    <Inline gap={2} align="center">
+                      <Badge tone="danger">Urgent</Badge>
+                      <Menu
+                        align="end"
+                        items={[
+                          { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+                          { label: 'Archive', icon: 'archive', onSelect: () => {} },
+                        ]}
+                        trigger={
+                          <Button
+                            variant="ghost"
+                            tone="neutral"
+                            size="sm"
+                            iconOnly={true}
+                            icon="overflow"
+                            label="Actions for APP-12"
+                          />
+                        }
+                      />
+                    </Inline>
+                  ),
+                },
+                {
+                  id: 'copy',
+                  title: 'Review the onboarding copy',
+                  href: '#copy',
+                  description: 'APP-15',
+                  trailing: (
+                    <Inline gap={2} align="center">
+                      <Badge tone="neutral">Medium</Badge>
+                      <Menu
+                        align="end"
+                        items={[
+                          { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+                          { label: 'Archive', icon: 'archive', onSelect: () => {} },
+                        ]}
+                        trigger={
+                          <Button
+                            variant="ghost"
+                            tone="neutral"
+                            size="sm"
+                            iconOnly={true}
+                            icon="overflow"
+                            label="Actions for APP-15"
+                          />
+                        }
+                      />
+                    </Inline>
+                  ),
+                },
+              ],
+            },
+            {
+              id: 'doing',
+              title: 'In progress',
+              items: [
+                {
+                  id: 'billing',
+                  title: 'Move the billing export',
+                  href: '#billing',
+                  description: 'APP-9',
+                  leading: <Avatar name="Carmen Ruiz" size="sm" />,
+                  trailing: (
+                    <Menu
+                      align="end"
+                      items={[
+                        { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+                        { label: 'Archive', icon: 'archive', onSelect: () => {} },
+                      ]}
+                      trigger={
+                        <Button
+                          variant="ghost"
+                          tone="neutral"
+                          size="sm"
+                          iconOnly={true}
+                          icon="overflow"
+                          label="Actions for APP-9"
+                        />
+                      }
+                    />
+                  ),
+                },
+              ],
+            },
+            {
+              id: 'review',
+              title: 'In review',
+              items: [{ id: 'audit', title: 'Audit the admin roles', onSelect: () => {} }],
+            },
+          ]}
+          onNavigate={() => {}}
           {...overrides}
         />
       ),

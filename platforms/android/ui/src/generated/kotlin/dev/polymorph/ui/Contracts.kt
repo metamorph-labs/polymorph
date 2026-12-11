@@ -1071,6 +1071,11 @@ data class PMBoardProps(
     val value: Map<String, List<String>>? = null,
     /** Called with where every card is, and the move, when a move changes it. */
     val onChange: ((Map<String, List<String>>, PMBoardMove) -> Unit)? = null,
+    /**
+     * The app's router, for the cards with an `href`, as on Link (`link.md` §Routing): a click that
+     * would navigate this tab calls it in place of the browser.
+     */
+    val onNavigate: ((String) -> Unit)? = null,
     /** Columns side by side, or stacked. A board narrower than `36rem` stacks them either way. */
     val orientation: PMBoardOrientation? = null,
     /** The element of the columns' titles. */
@@ -8183,6 +8188,10 @@ data class PMBoardItem(
     val description: String? = null,
     /** Formatted by the app. */
     val meta: String? = null,
+    /** The card opens a page: a tap opens it, and a router takes it through `onNavigate`. */
+    val href: String? = null,
+    /** The card is picked: a tap calls it, and with an `href` it is called beside the route. */
+    val onSelect: (() -> Unit)? = null,
     val leading: PMContent? = null,
     val trailing: PMContent? = null,
     /** The card cannot be moved; it moves only as the cards around it do. */

@@ -321,6 +321,18 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'title', type: 'string' },
       { name: 'description', type: 'string', optional: true },
       { name: 'meta', type: 'string', optional: true, doc: 'Formatted by the app.' },
+      {
+        name: 'href',
+        type: 'string',
+        optional: true,
+        doc: 'The card opens a page: a tap opens it, and a router takes it through `onNavigate`.',
+      },
+      {
+        name: 'onSelect',
+        type: '() => void',
+        optional: true,
+        doc: 'The card is picked: a tap calls it, and with an `href` it is called beside the route.',
+      },
       { name: 'leading', type: 'ReactNode', optional: true },
       { name: 'trailing', type: 'ReactNode', optional: true },
       {

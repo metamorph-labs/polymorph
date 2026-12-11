@@ -26,14 +26,24 @@ arrows move it in its column and to the columns beside it, Space or Enter drops,
 back) or by a press on its handle and then on the four Buttons the held card draws. Each way ends
 in one `onChange(value, move)` on the drop, with every column's card ids and the card's column
 and index before and after. A column can be closed to every card, and a card can be fixed.
-`orientation="vertical"` stacks the columns, and a board narrower than `36rem` stacks them
-whatever its orientation. An agent reads the columns and their cards and moves a card to another
-card's place or to a column's end.
+
+A card opens as a List item does: with an `href` its title is a link, and with an `onSelect`
+alone a button, whose target covers the card but its handle and its trailing part. A drag starts
+only on the handle, and a press on the title that moves does not open the card. The board's
+`onNavigate` takes the cards' links, as Breadcrumbs' does. A card's `trailing` part can be an
+`Inline` of a few members, such as its Badges and a Menu of its commands.
+
+The columns share the board's width equally, each at least 224 pixels wide at the standard
+density, so four fit beside each other in an AppShell at 1280 pixels; below that the board
+scrolls sideways. `orientation="vertical"` stacks the columns, and a board narrower than `36rem`
+stacks them whatever its orientation. An agent reads the columns and their cards, moves a card
+to another card's place or to a column's end, and opens a card.
 
 It renders in React, Vue, Svelte, Solid, Angular and as `<poly-board>`. Angular's `change`
 output carries the value alone, as every Angular output carries a callback's first argument.
 
-The engine exports `attachBoard`, `moveBoardCard`, `boardPlacement` and `BOARD_REST`, with the
+The engine exports `attachBoard`, `moveBoardCard`, `chooseBoardCard`, `boardPlacement` and
+`BOARD_REST`, with the
 types `BoardStep`, `BoardMove`, `BoardPhase` and `BoardValue`, which each foundation re-exports.
 SortableList's convention now shares its drag measures with Board's, and behaves as before.
 

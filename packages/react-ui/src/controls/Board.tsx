@@ -6,6 +6,7 @@ import {
   attachBoard,
   BOARD_REST,
   boardPlacement,
+  chooseBoardCard,
   dataAttrs,
   dataFlag,
   Icon,
@@ -16,6 +17,7 @@ import {
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/board.module.css'
 import { Button } from './Button'
+import { routeClick } from './navigate'
 
 /**
  * Named columns of cards a person moves within and between columns
@@ -33,6 +35,12 @@ import { Button } from './Button'
  * draws, which needs no drag. The moves are the engine's (`attachBoard`), which every renderer
  * shares. Nothing in the document moves while a card is held, so this component draws only what
  * the engine reports: which card is held, and what the live region says.
+ *
+ * A card with an `href` or an `onSelect` opens, as a List item does: its title is the link or
+ * the button, stretched over the card, and the handle and the trailing part are drawn above it
+ * and keep their own presses. A drag starts only on the handle, so a press on the title is never
+ * a drag, and a pointer that moves past the slop on the title does not open the card: the engine
+ * stops that click before the card's own handler.
  */
 
 export interface BoardItem {
@@ -44,9 +52,21 @@ export interface BoardItem {
   description?: string
   /** A short trailing fact the application has already formatted: a date, a count. */
   meta?: string
-  /** One mark before the text: an Avatar, an Icon or an Image. */
+  /** The card opens a page: the title is a link whose target covers the card. */
+  href?: string
+  /**
+   * The card is picked. Without an `href` the title is a button whose target covers the card.
+   * With one it is also called on every click of the link, one that opens a new tab included, so
+   * a router uses the board's `onNavigate` there.
+   */
+  onSelect?: () => void
+  /** One mark before the text: an Avatar, an Icon or an Image. Not a control. */
   leading?: ReactNode
-  /** One governed member after the text: a Badge, a Button, a Menu or a Switch. */
+  /**
+   * One governed member after the text: a Badge, a Button, a Menu, a Switch, or an Inline of a
+   * few of them. A control takes its own press. A press on anything else in it is a press on
+   * the card.
+   */
   trailing?: ReactNode
   /** The card cannot be moved: its handle is disabled, and it moves only as the cards around it do. */
   disabled?: boolean
@@ -119,6 +139,11 @@ export interface BoardProps {
   value?: Readonly<Record<string, readonly string[]>>
   /** Called with where every card is, and the move, when a move changes it. */
   onChange?: (value: Record<string, string[]>, move: BoardMove) => void
+  /**
+   * The app's router, for the cards with an `href`, as on Link (`link.md` §Routing): a click that
+   * would navigate this tab calls it in place of the browser.
+   */
+  onNavigate?: (href: string) => void
   /** Columns side by side, or stacked. A board narrower than `36rem` stacks them either way. */
   orientation?: 'horizontal' | 'vertical'
   /** The element of the columns' titles. */
@@ -154,6 +179,7 @@ export function Board({
   columns,
   value,
   onChange,
+  onNavigate,
   orientation = 'horizontal',
   headingLevel = 2,
   disabled = false,
@@ -190,7 +216,8 @@ export function Board({
 
   // The spec's `agent` fence. The columns are read in the order they are drawn, each with its
   // cards; the places are every card and then every column, which `move` names; and `move` goes
-  // through the engine, which commits as a drop does.
+  // through the engine, which commits as a drop does. The cards that open are those with a link
+  // or a button, and `choose` presses it, as a person's press does.
   useAgentMember({
     member: 'Board',
     element: () => rootRef.current,
@@ -219,10 +246,24 @@ export function Board({
           ...(entry.column.disabled === true ? { disabled: true } : {}),
         })),
       ],
+      cards: placed.flatMap((entry) =>
+        entry.items
+          .filter((item) => item.href !== undefined || item.onSelect !== undefined)
+          .map((item) => ({ id: item.id, label: item.title })),
+      ),
       disabled,
     }),
     actions: {
-      move: { argument: 'ids', run: (ids) => moveBoardCard(boardRef.current, ids) },
+      move: {
+        argument: 'ids',
+        among: 'places',
+        run: (ids) => moveBoardCard(boardRef.current, ids),
+      },
+      choose: {
+        argument: 'id',
+        among: 'cards',
+        run: (id) => chooseBoardCard(boardRef.current, id),
+      },
     },
   })
 
@@ -292,12 +333,14 @@ export function Board({
                 {items.map((item) => {
                   const held = item.id === heldId
                   const fixed = closed || item.disabled === true
+                  const opens = item.href !== undefined || item.onSelect !== undefined
                   return (
                     <li
                       key={item.id}
                       className={styles.item}
                       data-board-item={item.id}
                       {...dataAttrs({ disabled: fixed })}
+                      {...dataFlag('interactive', opens)}
                       {...dataFlag('lifted', held)}
                       {...dataFlag('dragging', held && step.dragging)}
                     >
@@ -316,7 +359,7 @@ export function Board({
                         <span className={styles.leading}>{item.leading}</span>
                       )}
                       <span className={styles.text}>
-                        <span className={styles.title}>{item.title}</span>
+                        <CardTitle item={item} onNavigate={onNavigate} />
                         {item.description === undefined ? null : (
                           <span className={styles.description}>{item.description}</span>
                         )}
@@ -400,4 +443,49 @@ export function Board({
       </span>
     </div>
   )
+}
+
+/**
+ * The card's title: the one element that takes the card's press, whose `::after` covers the
+ * card, or its text where the card only reads. The browser does not drag the link: a drag on a
+ * board moves a card, and only from its handle.
+ */
+function CardTitle({
+  item,
+  onNavigate,
+}: {
+  item: BoardItem
+  onNavigate: ((href: string) => void) | undefined
+}) {
+  const { href, onSelect, title } = item
+  if (href !== undefined) {
+    const route = routeClick(href, onNavigate)
+    return (
+      <a
+        className={`${styles.title} ${styles.primary}`}
+        href={href}
+        draggable={false}
+        data-board-part="title"
+        onClick={(event) => {
+          onSelect?.()
+          route(event)
+        }}
+      >
+        {title}
+      </a>
+    )
+  }
+  if (onSelect !== undefined) {
+    return (
+      <button
+        type="button"
+        className={`${styles.title} ${styles.primary}`}
+        data-board-part="title"
+        onClick={onSelect}
+      >
+        {title}
+      </button>
+    )
+  }
+  return <span className={styles.title}>{title}</span>
 }
