@@ -67,12 +67,17 @@ export const CHART_TIER = ['packages/react-ui/src/charts/**']
  *    named glyph. This is the chart tier's reason too.
  *  - `SignaturePad.tsx` draws the ink: outlines computed from the strokes a
  *    person drew, not a named glyph. This is the chart tier's reason too.
+ *  - `draw.tsx` is the icon gateway's own drawing: the `<svg>` around a role's
+ *    elements, which `GlyphSvg` and `LateGlyph` both draw with. It is apart from
+ *    the glyph map so that the map's module is the table alone, which a build
+ *    reads and replaces (`@polymorph/engine/vite`). It imports no glyph set.
  *
  * As with the chart tier, this is `drawIn`, not `allowIn`. Only the
  * inline-`<svg>` clause is lifted. No file here may import a glyph set.
  */
 export const SYMBOL_DRAWERS = [
   'packages/react/src/icon/BrandMark.tsx',
+  'packages/react/src/icon/draw.tsx',
   'packages/react-ui/src/structure/QRCode.tsx',
   'packages/react-ui/src/structure/Progress.tsx',
   'packages/react-ui/src/controls/SignaturePad.tsx',

@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi, type MockInstance } from 'vitest'
 
-import { defineIcons, type IconDrawing } from '@polymorph/engine'
+import { defineIcons, leftOutIcons, type IconDrawing } from '@polymorph/engine'
 import { installTestTheme, resetIcons } from '@polymorph/engine/testing'
 
 /**
@@ -21,6 +21,11 @@ export interface BrandIconLaw {
   mount(name: string): Promise<void>
   /** Whether an Icon drawn before `defineIcons` draws the set's drawing when it is called. */
   readonly redraws?: boolean
+  /**
+   * Whether the gateway draws a role a build left out of its table once the drawing is fetched
+   * (`leftOutIcons`). It is `false` for a shell no build prunes the table of.
+   */
+  readonly leftOut?: boolean
 }
 
 /** The damson example's trash can, drawn for the `delete` role (`design/examples/damson`). */
@@ -76,7 +81,12 @@ const frames = () =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
   )
 
-export function brandIconLaw({ shell, mount, redraws = false }: BrandIconLaw): void {
+export function brandIconLaw({
+  shell,
+  mount,
+  redraws = false,
+  leftOut = true,
+}: BrandIconLaw): void {
   describe(`${shell} Icon — a product's brand set`, () => {
     beforeAll(installTestTheme)
 
@@ -126,6 +136,39 @@ export function brandIconLaw({ shell, mount, redraws = false }: BrandIconLaw): v
         expect(svg.childElementCount).toBe(0)
         defineIcons({ 'damson-late': DAMSON })
         await vi.waitFor(() => expect(draws(svg, DAMSON)).toBe(true))
+      })
+    }
+
+    if (leftOut) {
+      it('draws a role the build left out of its table once the drawing is fetched', async () => {
+        warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        let fetches = 0
+        leftOutIcons(() => {
+          fetches += 1
+          return Promise.resolve({ 'left-out': TRASH, 'left-out-too': DAMSON })
+        })
+        await mount('left-out')
+        await mount('left-out-too')
+        const first = await drawn('left-out')
+        const second = await drawn('left-out-too')
+        await vi.waitFor(() => expect(draws(first, TRASH)).toBe(true))
+        await vi.waitFor(() => expect(draws(second, DAMSON)).toBe(true))
+        expect(first.getAttribute('viewBox')).toBe('0 0 24 24')
+        expect(first.getAttribute('aria-hidden')).toBe('true')
+        expect(fetches).toBe(1)
+      })
+
+      it('draws a role the table holds at once, and fetches nothing for it', async () => {
+        let fetches = 0
+        leftOutIcons(() => {
+          fetches += 1
+          return Promise.resolve({})
+        })
+        await mount('search')
+        const svg = await drawn('search')
+        expect(svg.childElementCount).toBeGreaterThan(0)
+        await frames()
+        expect(fetches).toBe(0)
       })
     }
   })

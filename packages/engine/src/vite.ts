@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import {
   admitTheme,
@@ -10,6 +11,58 @@ import {
 import type { Plugin } from 'vite'
 
 import { compileIcons, iconFaultLines, iconsModule, iconsTypes } from './icon/compile'
+import {
+  canNameRole,
+  ELEMENTS_MODULE,
+  glyphTable,
+  keptToken,
+  leftOutToken,
+  namedRoles,
+  withDrawings,
+} from './icon/named'
+import { ICON_ROLES } from './icon/roles'
+
+/** The modules of a chunk the bundler rendered, as `renderChunk` lists them. */
+interface RenderedModules {
+  modules: Readonly<Record<string, { renderedLength: number }>>
+}
+
+/** The chunk of the house drawings a build left out of a glyph table, by the table's number. */
+const LEFT_OUT = 'virtual:polymorph/icons-left-out/'
+
+/**
+ * Every role's drawing in a glyph table module, read by running the module. It is data: a
+ * foundation's table is the drawings themselves, or names it imports from the icon set's data
+ * package, which `resolve` finds from the module. `null` where the module does not load.
+ */
+async function drawingsOf(
+  code: string,
+  resolve: (specifier: string) => Promise<string | null>,
+): Promise<Record<string, unknown> | null> {
+  try {
+    const specifiers = [...code.matchAll(/\bfrom\s*(["'])([^"']+)\1/g)].map((match) => match[2])
+    let module = code
+    for (const specifier of new Set(specifiers)) {
+      const file = await resolve(specifier as string)
+      if (file === null) return null
+      const url = pathToFileURL(file.replace(/\?.*$/, '')).href
+      module = module.replaceAll(
+        new RegExp(
+          `(\\bfrom\\s*)(["'])${(specifier as string).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\2`,
+          'g',
+        ),
+        (_, from: string) => `${from}${JSON.stringify(url)}`,
+      )
+    }
+    const loaded = (await import(
+      /* @vite-ignore */ `data:text/javascript;base64,${Buffer.from(module).toString('base64')}`
+    )) as Record<string, unknown>
+    const table = loaded['GLYPHS'] ?? loaded['ICON_MAP']
+    return typeof table === 'object' && table !== null ? (table as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
 
 /**
  * `@polymorph/engine/vite`: themes compiled at build time.
@@ -81,6 +134,14 @@ export interface PolymorphThemeOptions {
    * each the path of an SVG file beside it (`docs/consuming.md`, bringing your own icons).
    */
   icons?: string
+  /**
+   * Which house drawings a build puts in the page's glyph table. `'named'` (the default) keeps
+   * the roles the application's modules name as strings and writes the others into a chunk the
+   * page fetches the first time it draws one, so a role that arrives as data draws a moment
+   * late. `'all'` keeps every drawing in the table, for an application that draws roles a server
+   * sends. A server's build and the dev server always hold them all.
+   */
+  houseIcons?: 'named' | 'all'
 }
 
 const THEME = 'virtual:polymorph/theme'
@@ -285,6 +346,25 @@ function themeModule(compiled: Compiled, storage: string | undefined, icons: boo
 /** Compile system and palette documents into CSS at build time. */
 export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
   let root = '.'
+  /** Whether this build keeps only the drawings the application names (`houseIcons`). */
+  let prunes = false
+  /** Each glyph table the build has read: its module and every role's drawing. */
+  const tables: { id: string; drawings: Record<string, unknown> }[] = []
+  /** The roles each module names, by the module's id. */
+  const namedIn = new Map<string, Set<string>>()
+  const read = namedRoles(ICON_ROLES)
+  /** The roles the modules that survive in the build name, or `null` where every drawing is kept. */
+  const namedBy = (chunks: Readonly<Record<string, RenderedModules>>): Set<string> | null => {
+    const named = new Set<string>()
+    for (const chunk of Object.values(chunks)) {
+      for (const [id, module] of Object.entries(chunk.modules)) {
+        if (module.renderedLength === 0) continue
+        if (ELEMENTS_MODULE.test(id)) return null
+        for (const role of namedIn.get(id) ?? []) named.add(role)
+      }
+    }
+    return named
+  }
   let compiled: Compiled | null = null
   let icons: CompiledBrandIcons | null = null
   const current = () => (compiled ??= compile(root, options))
@@ -311,6 +391,9 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
 
     configResolved(config) {
       root = config.root
+      // A server's build draws whatever a request asks for, and the dev server builds nothing.
+      prunes =
+        options.houseIcons !== 'all' && config.command === 'build' && config.build.ssr === false
     },
 
     buildStart() {
@@ -342,6 +425,7 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
     },
 
     resolveId(id) {
+      if (id.startsWith(LEFT_OUT)) return `\0${id}`
       if (id === THEME) return THEME_ID
       if (id === ICONS) return ICONS_ID
       if (id === THEME_CSS) return THEME_CSS_ID
@@ -352,6 +436,10 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
 
     load(id) {
       if (!id.includes('polymorph')) return null
+      if (id.startsWith(`\0${LEFT_OUT}`)) {
+        const table = Number(id.slice(LEFT_OUT.length + 1))
+        return `export default /*#__PURE__*/ JSON.parse(${JSON.stringify(leftOutToken(table))})\n`
+      }
       if (id === ICONS_ID) {
         const brand = currentIcons()
         for (const file of brand.files) this.addWatchFile(file)
@@ -371,6 +459,51 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
         return theme.others.get(key) ?? ''
       }
       return null
+    },
+
+    transform: {
+      // After every other plugin, so a module is the JavaScript its framework compiled it to.
+      order: 'post',
+      async handler(code, id, transformOptions) {
+        if (!prunes || transformOptions?.ssr === true || id.startsWith('\0')) return null
+        const name = glyphTable(id, code)
+        if (name === null) {
+          if (canNameRole(id) && !/\.(?:css|scss|sass|less|styl)(?:\?|$)/.test(id)) {
+            namedIn.set(id, read(code))
+          }
+          return null
+        }
+        const drawings = await drawingsOf(code, (specifier) =>
+          this.resolve(specifier, id).then((resolved) => resolved?.id ?? null),
+        )
+        // A table the build cannot read stays whole.
+        if (drawings === null) return null
+        const table =
+          tables.findIndex((known) => known.id === id) + 1 || tables.push({ id, drawings })
+        if (tables[table - 1]) tables[table - 1] = { id, drawings }
+        return {
+          code:
+            `import { leftOutIcons } from '@polymorph/engine'\n` +
+            `leftOutIcons(() => import(${JSON.stringify(`${LEFT_OUT}${table}`)}).then((module) => module.default))\n` +
+            `export const ${name} = /*#__PURE__*/ JSON.parse(${JSON.stringify(keptToken(table))})\n`,
+          map: null,
+        }
+      },
+    },
+
+    renderChunk(code, _chunk, _options, meta) {
+      if (tables.length === 0 || !code.includes('__POLYMORPH_ICONS_')) return null
+      const named = namedBy(meta.chunks)
+      let replaced = code
+      tables.forEach(({ drawings }, index) => {
+        replaced = withDrawings(
+          replaced,
+          index + 1,
+          drawings,
+          named ?? new Set(Object.keys(drawings)),
+        )
+      })
+      return { code: replaced, map: null }
     },
 
     transformIndexHtml(html) {

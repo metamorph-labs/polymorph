@@ -1,10 +1,10 @@
-import { h, type FunctionalComponent } from 'vue'
+import { h, shallowRef, type FunctionalComponent } from 'vue'
 
 import {
-  brandIcon,
   devWarning,
+  iconDrawing,
   sayUnknownGlyph,
-  type HouseIconRole,
+  subscribeIcons,
   type IconRole,
 } from '@polymorph/engine'
 
@@ -16,6 +16,16 @@ import { GLYPHS } from './glyphs'
  * package compiles with no ambient environment types.
  */
 declare const process: { env: { NODE_ENV?: string } }
+
+/**
+ * How many times the icon set has changed: a brand set registered (`defineIcons`), or the
+ * drawings a build left out of the table fetched (`leftOutIcons`). Every glyph reads it as it
+ * draws, so a glyph drawn before its drawing arrived draws again when it does.
+ */
+const iconSets = shallowRef(0)
+subscribeIcons(() => {
+  iconSets.value += 1
+})
 
 /**
  * What `Glyph` takes: the role to draw, and any attribute for the `<svg>`
@@ -36,9 +46,9 @@ export interface GlyphProps {
  * `design/icons.json`'s roles through the engine's role data, so no icon
  * library runs in the application and a remapped role changes no member. The
  * presentation attributes are the fallback; the Icon recipe's tokens override
- * width, height and stroke width. It reads the brand set as it draws, so the set
- * is registered before the app mounts, as the Vite plugin's theme module and the
- * module `polymorph icons` writes both do as they load.
+ * width, height and stroke width. A build may keep in the table only the roles
+ * the application names (`@polymorph/engine/vite`); a role it left out draws
+ * when its drawing has been fetched.
  *
  * A name that is not a role reaches it only around the types. It draws the
  * `<svg>` with nothing in it rather than throwing, which would take the page
@@ -48,6 +58,8 @@ export interface GlyphProps {
  */
 export const Glyph: FunctionalComponent<GlyphProps> = ({ glyph }, { attrs }) => {
   if (process.env.NODE_ENV !== 'production') sayUnknownGlyph(glyph, GLYPHS, devWarning)
+  // Read so the glyph draws again when the icon set changes.
+  void iconSets.value
   return h(
     'svg',
     {
@@ -63,9 +75,7 @@ export const Glyph: FunctionalComponent<GlyphProps> = ({ glyph }, { attrs }) => 
       focusable: 'false',
       ...attrs,
     },
-    (brandIcon(glyph) ?? (Object.hasOwn(GLYPHS, glyph) ? GLYPHS[glyph as HouseIconRole] : [])).map(
-      ([tag, attributes]) => h(tag, attributes),
-    ),
+    iconDrawing(glyph, GLYPHS).map(([tag, attributes]) => h(tag, attributes)),
   )
 }
 

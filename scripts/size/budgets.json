@@ -86,5 +86,21 @@
   "solid-screen": {
     "js": 46,
     "css": 8
+  },
+  "icons": {
+    "js": 999,
+    "css": 99
+  },
+  "vue-icons": {
+    "js": 999,
+    "css": 99
+  },
+  "svelte-icons": {
+    "js": 999,
+    "css": 99
+  },
+  "solid-icons": {
+    "js": 999,
+    "css": 99
   }
 }

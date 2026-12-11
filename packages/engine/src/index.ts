@@ -573,7 +573,14 @@ export { ICON_ROLE_META, ICON_ROLES, ICON_SET, isIconRole, sayUnknownIconRole } 
 export type { HouseIconRole, IconGroup, IconRole, IconRoleMeta } from './icon/roles'
 /* The brand icon set a product declares: drawings for house roles and names of its own, which
    every foundation's glyph gateway draws before its own table (`design/icons.md`). */
-export { brandIcon, defineIcons, subscribeIcons } from './icon/brand'
+export {
+  brandIcon,
+  defineIcons,
+  iconDrawing,
+  iconsLeftOut,
+  leftOutIcons,
+  subscribeIcons,
+} from './icon/brand'
 export type { BrandIconName, BrandIcons, IconDrawing } from './icon/brand'
 /* What each foundation's glyph gateway says of a name its glyph table lacks. It reads no role
    data, so a page that draws an icon does not ship `design/icons.json`. */

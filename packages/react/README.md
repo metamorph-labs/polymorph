@@ -28,9 +28,9 @@ It contains:
   agent registry while it is mounted, with the states and actions its spec's `agent` fence
   declares, and its functions always call the latest render's closures.
 - **The icon gateway.** `Icon` takes a semantic role from the engine's closed enum and renders
-  `GlyphSvg`. `src/icon/map.tsx` holds the role → glyph assignment and `GlyphSvg`, which draws a
-  glyph's SVG elements from the data-only `lucide` package. That file and its test are the only
-  files allowed to import the icon set, so no icon library runs in the application. `BrandMark`
+  `GlyphSvg`. `src/icon/map.tsx` holds the role → glyph assignment, from the data-only `lucide`
+  package, and `src/icon/GlyphSvg.tsx` draws a glyph's SVG elements from it. The map and its test
+  are the only files allowed to import the icon set, so no icon library runs in the application. `BrandMark`
   draws the few third-party marks (`google`, `microsoft`, `github`) from the engine's brand data
   (`BRAND_DRAWINGS`), which every other framework's foundation draws in its own `BrandMark`.
 - **The motion presence components** (`@polymorph/react/motion`): `MotionSurface`, `MotionPresence`

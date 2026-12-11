@@ -74,11 +74,64 @@ export function subscribeIcons(listener: () => void): () => void {
   }
 }
 
+/** The drawing of a name nothing draws: an `<svg>` with nothing in it. */
+const NONE: IconDrawing = []
+
+/** The house drawings a build left out of a foundation's table, once they have been fetched. */
+const LEFT_OUT = new Map<string, IconDrawing>()
+let fetchLeftOut: (() => Promise<Readonly<Record<string, IconDrawing>>>) | undefined
+let fetching = false
+
+/**
+ * Says how to fetch the house drawings a build left out of a foundation's table.
+ *
+ * The Vite plugin keeps in a page's table the roles the application's code names, and writes the
+ * others into a chunk of their own (`@polymorph/engine/vite`). The table's module calls this as
+ * it loads. Without the call every role is in the table, and nothing is ever fetched.
+ */
+export function leftOutIcons(fetch: () => Promise<Readonly<Record<string, IconDrawing>>>): void {
+  fetchLeftOut = fetch
+}
+
+/** Whether a build left house drawings out of this page's table, so a name not found may arrive. */
+export function iconsLeftOut(): boolean {
+  return fetchLeftOut !== undefined
+}
+
+/**
+ * The drawing a gateway draws for `name`: the brand set's, else `table`'s, the foundation's own.
+ *
+ * A name neither holds draws nothing. Where the build left drawings out, the first such name
+ * fetches them, once, and every subscriber hears when they arrive, so a gateway that subscribes
+ * draws the glyph then. That happens only for a role no module of the application names as a
+ * string: one that arrives as data while the page runs.
+ */
+export function iconDrawing<Drawing>(
+  name: string,
+  table: Readonly<Record<string, Drawing>>,
+): Drawing | IconDrawing {
+  const drawing =
+    DRAWINGS.get(name) ?? (Object.hasOwn(table, name) ? table[name] : LEFT_OUT.get(name))
+  if (drawing !== undefined) return drawing
+  if (fetchLeftOut !== undefined && !fetching) {
+    fetching = true
+    void fetchLeftOut().then((icons) => {
+      for (const [role, left] of Object.entries(icons)) LEFT_OUT.set(role, left)
+      for (const listener of [...LISTENERS]) listener()
+    })
+  }
+  return NONE
+}
+
 /**
  * Empties the brand set and tells every subscriber, so a test that registered drawings leaves
- * none for the next. It is exported from `@polymorph/engine/testing` only.
+ * none for the next. It forgets the drawings a build left out as well. It is exported from
+ * `@polymorph/engine/testing` only.
  */
 export function resetIcons(): void {
   DRAWINGS.clear()
+  LEFT_OUT.clear()
+  fetchLeftOut = undefined
+  fetching = false
   for (const listener of [...LISTENERS]) listener()
 }

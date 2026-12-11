@@ -38,7 +38,15 @@
  * a motion pattern: the motion data reached the page whole. It draws nothing
  * that animates (`STILL`) and its JavaScript holds the motion engine.
  */
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { basename, dirname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -62,6 +70,12 @@ const why = process.argv.includes('--why')
  * its bytes in the minified bundle and its share of the gzipped size.
  */
 const modules = process.argv.includes('--modules')
+/**
+ * With `--emit=<dir>`, each bundled fixture named is also written to `<dir>/<fixture>/` as a
+ * page a server can serve: its files and an `index.html` that loads them. The static-page check
+ * opens the icon fixtures that way (`scripts/gate-no-build.mjs`).
+ */
+const emit = process.argv.find((arg) => arg.startsWith('--emit='))?.slice('--emit='.length)
 const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'))
 const budgets = JSON.parse(readFileSync(resolve(FIXTURES, 'budgets.json'), 'utf8'))
 
@@ -144,6 +158,25 @@ const alias = [
   { find: /^react(\/.*)?$/, replacement: `${packageDir('react')}$1` },
 ]
 
+/** Writes a bundled fixture's files to `dir`, with a page that loads its stylesheets and its entry. */
+function written(dir, files) {
+  for (const file of files) {
+    const path = resolve(dir, file.fileName)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, file.type === 'chunk' ? file.code : file.source)
+  }
+  const sheets = files.filter((file) => file.type === 'asset' && file.fileName.endsWith('.css'))
+  const entries = files.filter((file) => file.type === 'chunk' && file.isEntry)
+  writeFileSync(
+    resolve(dir, 'index.html'),
+    '<!doctype html><html lang="en"><head><meta charset="UTF-8" /><title>A built page</title>' +
+      sheets.map((file) => `<link rel="stylesheet" href="/${file.fileName}" />`).join('') +
+      '</head><body><div id="root"></div>' +
+      entries.map((file) => `<script type="module" src="/${file.fileName}"></script>`).join('') +
+      '</body></html>\n',
+  )
+}
+
 /** A fixture's entry: `<name>.tsx`, or `<name>.ts` for a fixture with no JSX. */
 const fixtureFile = (fixture) => {
   const tsx = resolve(FIXTURES, `${fixture}.tsx`)
@@ -195,16 +228,24 @@ async function bundle(fixture, minify, sourcemap = false) {
     },
   })
   const files = (Array.isArray(output) ? output : [output]).flatMap((result) => result.output)
-  const js = files
-    .filter((file) => file.type === 'chunk')
-    .map((file) => file.code)
-    .join('\n')
+  // What the page fetches as it loads: its entry and every chunk that imports statically from
+  // there. A chunk only a dynamic import names is fetched when the page asks, and is not counted.
+  const byName = new Map(
+    files.filter((file) => file.type === 'chunk').map((file) => [file.fileName, file]),
+  )
+  const loaded = new Set()
+  const reach = (chunk) => {
+    if (chunk === undefined || loaded.has(chunk)) return
+    loaded.add(chunk)
+    for (const name of chunk.imports) reach(byName.get(name))
+  }
+  for (const chunk of byName.values()) if (chunk.isEntry) reach(chunk)
+  const js = [...loaded].map((file) => file.code).join('\n')
   const css = files
     .filter((file) => file.type === 'asset' && file.fileName.endsWith('.css'))
     .map((file) => String(file.source))
     .join('\n')
-  const chunks = files.filter((file) => file.type === 'chunk')
-  return { js, css, chunks }
+  return { js, css, chunks: [...loaded], files }
 }
 
 /**
@@ -288,6 +329,16 @@ const MOTION_MARKER = 'dialog.scrim'
  * (`packages/engine/motion-runtime-data.ts`).
  */
 const MOTION_PROSE = 'scaleFromFormula'
+
+/**
+ * A string only one house drawing holds, which a minifier keeps: part of the `delivery` role's
+ * truck, a role no fixture names. The engine's Vite plugin keeps in a page's glyph table the roles
+ * the page's modules name (`packages/engine/src/icon/named.ts`), so no fixture built with it
+ * loads this drawing. An Angular application is built without the plugin, and a page with no
+ * build fetches a table for whatever its markup names, so those hold it.
+ */
+const UNDRAWN_GLYPH = 'M19 18h2a1 1 0 0 0 1-1v-3.65'
+const holdsEveryGlyph = (fixture) => fixture.startsWith('angular-') || isElements(fixture)
 
 /**
  * The fixtures that draw nothing that animates: a Button, or a page of its own. None ships the
@@ -559,6 +610,7 @@ let over = 0
 for (const fixture of fixtures) {
   const measured = isElements(fixture) ? measureElements(fixture) : null
   const built = measured === null ? await bundle(fixture, true) : null
+  if (emit !== undefined && built !== null) written(resolve(emit, fixture), built.files)
   const size =
     built === null
       ? { js: measured.js, css: measured.css }
@@ -573,13 +625,15 @@ for (const fixture of fixtures) {
   const twice = sheets.flatMap(repeated)
   const prose = js.includes(MOTION_PROSE)
   const moves = STILL.has(fixture) && js.includes(MOTION_MARKER)
+  const undrawn = !holdsEveryGlyph(fixture) && js.includes(UNDRAWN_GLYPH)
   const fails =
     size.js > budget.js * 1024 ||
     size.css > budget.css * 1024 ||
     marked !== bridged ||
     twice.length > 0 ||
     prose ||
-    moves
+    moves ||
+    undrawn
   if (fails) over += 1
   console.log(
     `${fails ? '✗' : '✓'} ${basename(fixture).padEnd(14)} js ${kb(size.js).padStart(9)} / ${budget.js} kB` +
@@ -595,6 +649,9 @@ for (const fixture of fixtures) {
   }
   if (prose) {
     console.error(`    ships the motion patterns' prose (${MOTION_PROSE}), which no page reads`)
+  }
+  if (undrawn) {
+    console.error(`    ships the drawing of an icon role it never names (delivery)`)
   }
   if (moves) {
     console.error(`    draws nothing that animates, and ships the motion engine (${MOTION_MARKER})`)

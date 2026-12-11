@@ -48,6 +48,13 @@
  *    system opens dark, shows Dark in its ModeSwitch with either script, and a
  *    page wearing `plain` shows System and follows the device when it turns
  *    dark; a press stores the choice, and the next load shows it;
+ *  - a page that links `polymorph-base.css` in place of `polymorph.css` fetches the stylesheets
+ *    of the members it draws, and every element computes the style it computes with the whole
+ *    stylesheet;
+ *  - a page a bundler built with the engine's Vite plugin, from the published builds of the
+ *    React, Vue, Svelte and Solid foundations (`scripts/size/*icons*`), draws an icon its code
+ *    names from its own script, and draws one whose role arrives in the address after fetching
+ *    the drawings the build left out; this stage needs `pnpm build:packages`;
  *  - no page logs an error.
  *
  * `node scripts/gate-no-build.mjs [engine…] [stage…] [--no-build]`: an
@@ -61,8 +68,9 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
 import { dirname, extname, join, normalize, resolve } from 'node:path'
 import { fileURLToPath, URL, URLSearchParams } from 'node:url'
 
@@ -92,6 +100,7 @@ const STAGE_NAMES = [
   'screen',
   'mode',
   'sheets',
+  'icons',
 ]
 
 const args = process.argv.slice(2)
@@ -1436,6 +1445,101 @@ async function sheets(run, context) {
   }
 }
 
+/** The fixtures that draw one icon their code names and one whose role arrives in the address. */
+const ICON_PAGES = ['icons', 'vue-icons', 'svelte-icons', 'solid-icons']
+
+/** The icon fixtures as pages, built once with the size check's own build: a directory for each. */
+let iconPages = null
+function builtIconPages() {
+  if (iconPages !== null) return iconPages
+  const dir = mkdtempSync(join(tmpdir(), 'polymorph-icons-'))
+  process.on('exit', () => rmSync(dir, { recursive: true, force: true }))
+  const built = spawnSync(
+    process.execPath,
+    [join(ROOT, 'scripts/size.mjs'), ...ICON_PAGES, `--emit=${dir}`],
+    { cwd: ROOT, encoding: 'utf8' },
+  )
+  if (built.status !== 0) {
+    throw new Error(
+      `the icon fixtures did not build (run \`pnpm build:packages\`): ${built.stdout}${built.stderr}`.split(
+        '\n',
+      )[0],
+    )
+  }
+  iconPages = dir
+  return dir
+}
+
+/** Serves `root` as plain files until the returned function is called. */
+async function serving(root) {
+  const files = createServer((request, response) => {
+    const url = new URL(request.url ?? '/', 'http://localhost')
+    const file = fileUnder(root, url.pathname === '/' ? 'index.html' : url.pathname.slice(1))
+    if (file === null) {
+      response.writeHead(404, { 'content-type': 'text/plain' })
+      response.end('not found')
+      return
+    }
+    response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })
+    response.end(readFileSync(file))
+  })
+  await new Promise((listening) => files.listen(0, '127.0.0.1', listening))
+  return {
+    origin: `http://127.0.0.1:${files.address().port}`,
+    close: () => new Promise((closed) => files.close(closed)),
+  }
+}
+
+/**
+ * A page a bundler built with the engine's Vite plugin. Its glyph table holds the roles its
+ * code names, and the others are a chunk it fetches the first time it draws one.
+ */
+async function icons(run, context) {
+  const pages = builtIconPages()
+  for (const fixture of ICON_PAGES) {
+    const { origin: built, close } = await serving(join(pages, fixture))
+    try {
+      /** The page drawing `role` as its second icon: the scripts it fetched and each icon's element count. */
+      const drawn = async (role) => {
+        const page = await run.page(context)
+        const scripts = []
+        page.on('request', (request) => {
+          if (request.url().endsWith('.js')) scripts.push(request.url())
+        })
+        await page.goto(`${built}/?role=${role}`, { waitUntil: 'load' })
+        const parts = (label) =>
+          page.evaluate(
+            (label) =>
+              document.querySelector(`svg[aria-label="${label}"]`)?.childElementCount ?? -1,
+            label,
+          )
+        await page.waitForSelector('svg[aria-label="Named"]')
+        const named = await parts('Named')
+        const late = await until(async () => (await parts('Late')) > 0).then(
+          () => parts('Late'),
+          () => parts('Late'),
+        )
+        await page.close()
+        return { scripts, named, late }
+      }
+      const kept = await drawn('search')
+      run.check(
+        `icons (${fixture}): a role the code names draws from the page's own script`,
+        kept.named > 0 && kept.late > 0 && kept.scripts.length === 1,
+        `${kept.named} and ${kept.late} element(s), ${kept.scripts.length} script(s)`,
+      )
+      const left = await drawn('delivery')
+      run.check(
+        `icons (${fixture}): a role that arrives as data draws once its drawing is fetched`,
+        left.named > 0 && left.late > 0 && left.scripts.length === 2,
+        `${left.named} and ${left.late} element(s), ${left.scripts.length} script(s)`,
+      )
+    } finally {
+      await close()
+    }
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* The run                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -1459,6 +1563,7 @@ for (const engine of selected) {
       screen,
       mode,
       sheets,
+      icons,
     ]
     for (const stage of stages.filter(
       ({ name }) => stagesNamed.length === 0 || stagesNamed.includes(name),

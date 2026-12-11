@@ -2,11 +2,10 @@ import { createEffect, createSignal, For, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 
 import {
-  brandIcon,
   devWarning,
+  iconDrawing,
   sayUnknownGlyph,
   subscribeIcons,
-  type HouseIconRole,
   type IconRole,
 } from '@polymorph/engine'
 
@@ -27,10 +26,11 @@ declare const process: { env: { NODE_ENV?: string } }
 export const UNFOCUSABLE: Readonly<Record<string, string>> = { focusable: 'false' }
 
 /**
- * How many brand sets have arrived (`defineIcons`). Every glyph reads it, so a
- * glyph drawn before its page's brand set arrived draws again when it does: an
- * element on a page with no build renders when its script loads, which may be
- * before the page's own script registers the set.
+ * How many times the icon set has changed: a brand set registered (`defineIcons`),
+ * or the drawings a build left out of the table fetched (`leftOutIcons`). Every
+ * glyph reads it, so a glyph drawn before its drawing arrived draws again when
+ * it does: an element on a page with no build renders when its script loads,
+ * which may be before the page's own script registers the set.
  */
 const [brandSets, setBrandSets] = createSignal(0)
 subscribeIcons(() => setBrandSets((count) => count + 1))
@@ -66,10 +66,7 @@ export function Glyph(props: GlyphProps): JSX.Element {
     createEffect(() => sayUnknownGlyph(own.glyph, GLYPHS, devWarning))
   const elements = () => {
     brandSets()
-    return (
-      brandIcon(own.glyph) ??
-      (Object.hasOwn(GLYPHS, own.glyph) ? GLYPHS[own.glyph as HouseIconRole] : [])
-    )
+    return iconDrawing(own.glyph, GLYPHS)
   }
   return (
     <svg

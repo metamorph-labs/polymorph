@@ -504,7 +504,7 @@ import { Button, Stack, PageHeader } from '@polymorph/react-ui'
 | `@polymorph/react/motion` | the React presence components and the motion bindings members are written with — for member internals, not application code ([motion.md](motion.md)) |
 | `@polymorph/react/screen` | the run-time renderer: `ScreenView`, which draws a screen a model writes, or its answer as text while it streams, with the members you pass (`import * as members from '@polymorph/react-ui'`). Off the root, so an application that draws no such screen does not ship it ([run-time-screens.md](run-time-screens.md)) |
 | `@polymorph/screen/card`, `@polymorph/screen/check`, `@polymorph/screen/partial` | the run-time card a model's system prompt holds, `checkScreen` for its answer, and `parsePartial` for the answer while it streams, with no framework in them; install `@polymorph/screen` to import them ([run-time-screens.md](run-time-screens.md#reference)) |
-| `@polymorph/engine/vite` | `polymorphTheme`, the Vite plugin that compiles themes at build time, and a brand's icon declaration with `icons` (`vite` is an optional peer, `>=6`) |
+| `@polymorph/engine/vite` | `polymorphTheme`, the Vite plugin that compiles themes at build time, and a brand's icon declaration with `icons`, and keeps in a page's glyph table the roles its code names ([The icons a page ships](#the-icons-a-page-ships)) (`vite` is an optional peer, `>=6`) |
 | `@polymorph/engine/vite-env` | types only: `virtual:polymorph/theme` (`catalogue`, `defaultSystem`, `ensurePairing`) and `virtual:polymorph/icons`, referenced once from a `.d.ts` |
 | `@polymorph/engine/icons` | `compileIcons`, the compiler the Vite plugin and `polymorph icons` run on a brand's icon declaration, for a build of another kind. No DOM, so it runs in Node |
 | `@polymorph/engine/testing` | `installTestTheme`, `fixedWidthHost` — a real theme under a component test; `measureLayout` — the layout faults of the page a test rendered ([Testing your screens](#testing-your-screens)); `resetIcons` — empties the brand icon set a test registered |
@@ -760,6 +760,35 @@ same step, so no element draws before the set is held. A page that keeps its own
 `polymorph.js` and loads the module after it still draws the brand's icons, because an element
 draws again when the set arrives; until it arrives, an icon of the brand's own draws nothing, and
 the console says its name is not a role.
+
+## The icons a page ships
+
+A foundation holds a drawing for every house icon role, and a member looks a role up by its
+name, so a bundler alone cannot tell which drawings a page draws. `polymorphTheme` can, in an
+application's build with Vite and the React, Vue, Svelte or Solid packages. It reads each module
+that stays in the build for the roles it names as strings (`<Icon name="delete" />`,
+`icon: 'search'`, a JSON document of navigation entries), keeps those drawings in the page's
+script, and writes the others into a chunk of their own. A page that draws a Button and a Dialog
+then ships four drawings in place of all of them, about 5 kB less after compression.
+
+The reading errs towards keeping a drawing. A role is named wherever its name is a whole string
+in a module of the application or of a member, and wherever a part of it up to a hyphen is
+(`` `sort-${order}` `` keeps `sort-asc` and `sort-desc`). Modules of the frameworks' runtimes are
+not read.
+
+A role no module names is one that arrives as data while the page runs: a server sends
+`"delivery"` and the page draws it. The first such role fetches the chunk, once, and the icon
+draws when it arrives, a moment after the rest of the page. An application whose icons mostly
+arrive that way, or that renders them on a server and hydrates, keeps every drawing in the
+script:
+
+```ts
+polymorphTheme({ systems: […], palettes: […], houseIcons: 'all' })
+```
+
+A server's build and the dev server always hold every drawing. So does a build that bundles
+the custom elements, whose pages name roles in markup that no module holds. An Angular
+application and a Next.js application are built without the plugin, and ship every drawing.
 
 ## Right-to-left
 
