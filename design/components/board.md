@@ -71,6 +71,7 @@ interface BoardMessages {
   moveDown: string // the one that moves it one place down; default "Move down"
   movePrevious: string // the one that moves it to the column before; default "Move to the previous column"
   moveNext: string // the one that moves it to the column after; default "Move to the next column"
+  moveTo: (column: string) => string // the move to a named column, which a phone's menu and a screen reader's actions offer; default "Move to {column}"
   empty: string // the line a column with no card shows; default "No cards"
   count: (count: number) => string // the count beside a column's title; default "{count}"
   lifted: (title: string, column: string, position: number, count: number) => string // said when a card is lifted
@@ -228,6 +229,10 @@ so its spring and its handle's focus follow its id.
   pair within one; stacked, the outer pair turns to point up and down, chevrons beside the inner
   pair's arrows.
 
+  The web draws no move to a named column, so it never says `messages.moveTo`. The key is in
+  `BoardMessages` because the phones' menus and screen readers' actions name each column
+  (On iOS and Android below), and one `messages` serves every platform.
+
 A card that cannot move keeps its handle, disabled, so the cards stay aligned; the held card
 passes it, and it moves only as the cards around it do. Every card of a column no card enters
 cannot move, and the column is passed over by the keys and the Buttons and lands nothing under
@@ -277,11 +282,12 @@ scrolling sideways.
   column's `ForEach` takes the card between its cards by `onInsert`, which moves the cards aside;
   the column's header, the room around its list and its empty line take it at the column's end, by
   `dropDestination`. A board takes only a card it lifted, so a card dropped on another board on the
-  same screen goes back to where it was. Each column is a list
-  of its own because one `List` with a `Section` per column does not move a row from one section
-  to another, and a `ForEach`'s `dropDestination` takes no drop beside `onMove`. The card's
-  context menu and VoiceOver's custom actions offer Move up, Move down and Move to {column}. Each
-  column's title is a heading at `headingLevel` for VoiceOver.
+  same screen goes back to where it was. Each column is a list of its own because one `List` with
+  a `Section` per column does not move a row from one section to another, and a `ForEach`'s
+  `dropDestination` takes no drop beside `onMove`. The card's context menu and VoiceOver's custom
+  actions offer Move up, Move down and Move to {column}, named by `messages.moveUp`,
+  `messages.moveDown` and `messages.moveTo`. Each column's title is a heading at `headingLevel`
+  for VoiceOver.
 - **Android.** One `LazyColumn` whose columns are sections of a fixed header row and their cards.
   Side by side, which also needs the board to be at least `36rem` wide, the columns are a `Row`
   that scrolls sideways in a board that scrolls up and down, because a `LazyRow` drops a column
@@ -289,9 +295,9 @@ scrolling sideways.
   with the pointer input SortableList's rendering uses, so the drag goes on across the headers
   and the columns: `dragAndDropSource` and `dragAndDropTarget` carry a drag between apps, and do
   not move a lazy list's rows aside as a card passes them. A tap on the handle, or a long press
-  on the card, opens the card's moves as a menu, Move up, Move down and Move to {column}, which
-  TalkBack offers as the card's custom actions; `messages.handle` names the long press. A drag's
-  drop says `moved` too.
+  on the card, opens the card's moves as a menu, Move up, Move down and Move to {column}, named by
+  `messages.moveUp`, `messages.moveDown` and `messages.moveTo`, which TalkBack offers as the
+  card's custom actions; `messages.handle` names the long press. A drag's drop says `moved` too.
 
 On both, a screen reader moves a card with its actions, each of which says `moved`, so no card is
 lifted, dropped or put back, and the instructions have no phone form, nor the handle's name on

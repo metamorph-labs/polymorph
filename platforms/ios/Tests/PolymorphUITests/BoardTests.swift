@@ -330,16 +330,22 @@
       XCTAssertEqual(try root(scene).attributes["order"], held)
     }
 
-    /// The moves take their words from `messages`; Move to names the column.
+    /// The moves take their words from `messages`, Move to with the column's
+    /// title, and from the string catalog without it.
     func testTheMovesTakeTheirWordsFromMessages() throws {
       var messages = Self.messages
       messages.moveUp = "Up"
       messages.moveDown = "Down"
+      messages.moveTo = { "To \($0)" }
       let scene = board(messages: messages)
       defer { scene.close() }
       XCTAssertEqual(
-        try names(of: "Copy", in: scene),
-        ["Down", "Move to In progress", "Move to In review", "Up"])
+        try names(of: "Copy", in: scene), ["Down", "To In progress", "To In review", "Up"])
+      let plain = board()
+      defer { plain.close() }
+      XCTAssertEqual(
+        try names(of: "Copy", in: plain),
+        ["Move down", "Move to In progress", "Move to In review", "Move up"])
     }
 
     // MARK: A card that opens
@@ -396,7 +402,8 @@
 
     private static let messages = PMBoardMessages(
       handle: { "Move \($0)" }, instructions: "", moveUp: "Move up", moveDown: "Move down",
-      movePrevious: "", moveNext: "", empty: "No cards", count: { "\(Int($0))" },
+      movePrevious: "", moveNext: "", moveTo: { "Move to \($0)" }, empty: "No cards",
+      count: { "\(Int($0))" },
       lifted: { _, _, _, _ in "" }, moved: { _, _, _, _ in "" }, dropped: { _, _, _, _ in "" },
       cancelled: { _, _, _, _ in "" })
 

@@ -221,6 +221,7 @@ class BoardBehaviourTest {
             moveDown = "Nach unten",
             movePrevious = "",
             moveNext = "",
+            moveTo = { column -> "Nach $column" },
             empty = "Keine Karten",
             count = { count -> "${count.toInt()} Karten" },
             lifted = { _, _, _, _ -> "" },
@@ -230,7 +231,10 @@ class BoardBehaviourTest {
         )
         setContent { Scene { PMBoard(label = "Sprint 14", columns = sprint, messages = messages) } }
         waitForIdle()
-        assertEquals("Nach oben", actions("Review the onboarding copy").first())
+        assertEquals(
+            listOf("Nach oben", "Nach unten", "Nach Backlog", "Nach In progress", "Nach Done"),
+            actions("Review the onboarding copy"),
+        )
         assertEquals("Review the onboarding copy verschieben", face("Review the onboarding copy").fetchSemanticsNode().config[SemanticsActions.OnLongClick].label)
         onNode(hasText("3 Karten"), useUnmergedTree = true).assertExists()
         act("Review the onboarding copy", "Nach unten")

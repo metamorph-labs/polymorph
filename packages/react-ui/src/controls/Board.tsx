@@ -109,6 +109,11 @@ export interface BoardMessages {
   movePrevious: string
   /** The held card's Button that moves it to the column after; default "Move to the next column". */
   moveNext: string
+  /**
+   * The move to a named column, which a phone's menu and a screen reader's actions offer; default
+   * "Move to {column}". The web draws no such move, so it never says this.
+   */
+  moveTo: (column: string) => string
   /** What a column with no card shows; default "No cards". */
   empty: string
   /** The count beside a column's title. */
@@ -162,6 +167,7 @@ const DEFAULT_MESSAGES: BoardMessages = {
   moveDown: 'Move down',
   movePrevious: 'Move to the previous column',
   moveNext: 'Move to the next column',
+  moveTo: (column) => `Move to ${column}`,
   empty: 'No cards',
   count: (count) => `${count}`,
   lifted: (title, column, position, count) =>

@@ -355,6 +355,11 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'moveDown', type: 'string' },
       { name: 'movePrevious', type: 'string' },
       { name: 'moveNext', type: 'string' },
+      {
+        name: 'moveTo',
+        type: '(column: string) => string',
+        doc: 'The move to another column, from its title.',
+      },
       { name: 'empty', type: 'string', doc: 'What a column with no card shows.' },
       { name: 'count', type: '(count: number) => string' },
       {

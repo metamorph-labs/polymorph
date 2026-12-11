@@ -51,6 +51,7 @@ The native contracts declare `PMBoardProps`, in Swift with `PMBoardRendering` an
 On iOS, `PMBoard` draws each column as a `List` in edit mode, where a card reorders by the
 system's reorder control and moves to another column by the system's drag, and its context menu
 and VoiceOver offer Move up, Move down and Move to each column. The drag needs no type declared in
-the app's `Info.plist`, no other app reads it, and a board takes only its own cards.
+the app's `Info.plist`, no other app reads it, and a board takes only its own cards. `messages.moveTo`
+words the move to a named column on both phones; the web draws no such move.
 
 Compose draws Board on Android, as stacked sections of one list on a phone and as columns side by side from `PMGeometry.expandedWidth` (840dp), with a drag on a card's handle and a menu of moves that a tap on the handle or a long press on the card opens and TalkBack offers as the card's actions.

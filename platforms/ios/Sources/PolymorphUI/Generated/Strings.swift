@@ -376,8 +376,8 @@ enum PMStrings {
     String(localized: "Move down", comment: "Moves a card of a board one place down in its column.")
   }
 
-  /// The action that moves a Board's card to another column, named by the column's title
-  /// (`design/components/board.md`).
+  /// Board's `messages.moveTo`: the action that moves a card to another column, named by the
+  /// column's title (`design/components/board.md`).
   static func boardMoveTo(column: String) -> String {
     String(
       localized: "Move to \(column)",

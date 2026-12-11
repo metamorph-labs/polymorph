@@ -533,7 +533,8 @@ public struct PMBoard: PMBoardRendering {
     where other.column.id != lane.column.id && accepts(other.column, disabled: disabled) {
       found.append(
         PMBoardOption(
-          label: PMStrings.boardMoveTo(column: other.column.title), icon: nil,
+          label: messages?.moveTo(other.column.title)
+            ?? PMStrings.boardMoveTo(column: other.column.title), icon: nil,
           column: other.column.id, index: min(index, other.items.count)))
     }
     return found

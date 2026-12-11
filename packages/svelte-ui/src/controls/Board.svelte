@@ -66,6 +66,8 @@ export interface BoardMessages {
   movePrevious: string
   /** The held card's Button that moves it to the column after. */
   moveNext: string
+  /** The move to a named column, which a phone's menu offers; the web draws none. */
+  moveTo: (column: string) => string
   /** What a column with no card shows. */
   empty: string
   /** The count beside a column's title. */
@@ -137,6 +139,7 @@ let {
     moveDown: 'Move down',
     movePrevious: 'Move to the previous column',
     moveNext: 'Move to the next column',
+    moveTo: (column: string) => `Move to ${column}`,
     empty: 'No cards',
     count: (count: number) => `${count}`,
     lifted: (title: string, column: string, position: number, count: number) =>
