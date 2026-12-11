@@ -1,6 +1,6 @@
-import type { OutputEmitterRef } from '@angular/core'
+import { Component, signal } from '@angular/core'
 
-import { audioPlayerLaw } from '@polymorph/conformance/audio-player'
+import { audioPlayerLaw, type AudioPlayerLawProps } from '@polymorph/conformance/audio-player'
 
 import { mountComponent } from '../mount'
 import { AudioPlayer } from './AudioPlayer'
@@ -8,20 +8,46 @@ import { AudioPlayer } from './AudioPlayer'
 /**
  * What an AudioPlayer does with a real recording, in the Angular shell
  * (`design/components/audio-player.md`, Behaviour), as
- * `@polymorph/conformance/audio-player` states it for every web shell. The
- * law's handlers are the component's outputs, so the test subscribes to them.
+ * `@polymorph/conformance/audio-player` states it for every web shell.
  */
+
+/**
+ * The application around the player: it holds the props the law passes and binds the player's
+ * outputs in its template, as a caller's template would, so an output the player sends while it
+ * mounts, such as the report of a move the first `position` asks for, reaches the law.
+ */
+@Component({
+  selector: 'test-held-audio-player',
+  imports: [AudioPlayer],
+  template: `@if (law(); as law) {
+    <pm-audio-player
+      [src]="law.src"
+      [label]="law.label"
+      [duration]="law.duration"
+      [position]="law.position"
+      (play)="law.onPlay?.()"
+      (ended)="law.onEnded?.()"
+      (positionChange)="law.onPositionChange?.($event)"
+    />
+  }`,
+})
+class Held {
+  readonly law = signal<AudioPlayerLawProps | undefined>(undefined)
+}
+
 audioPlayerLaw({
   shell: 'Angular',
-  async mount({ onPlay, onEnded, onPositionChange, ...inputs }) {
-    const { ref } = await mountComponent(AudioPlayer, { ...inputs })
-    const player = ref.instance as {
-      onPlay: OutputEmitterRef<void>
-      onEnded: OutputEmitterRef<void>
-      onPositionChange: OutputEmitterRef<number>
+  async mount(props) {
+    const { ref } = await mountComponent(Held)
+    const held = ref.instance as Held
+    held.law.set(props)
+    ref.changeDetectorRef.detectChanges()
+    await new Promise<void>((settle) => requestAnimationFrame(() => settle()))
+    return {
+      set(next) {
+        held.law.update((law) => (law === undefined ? law : { ...law, ...next }))
+        ref.changeDetectorRef.detectChanges()
+      },
     }
-    if (onPlay !== undefined) player.onPlay.subscribe(onPlay)
-    if (onEnded !== undefined) player.onEnded.subscribe(onEnded)
-    if (onPositionChange !== undefined) player.onPositionChange.subscribe(onPositionChange)
   },
 })

@@ -923,8 +923,12 @@ public struct PMAudioPlayerProps {
   /// The recording played to its end.
   public var onEnded: (@MainActor () -> Void)?
   /// The position the player shows changed, in whole seconds: as the recording plays, as a person
-  /// moves the scrubber, and at its end, where it is the length.
+  /// moves the scrubber, when `position` moves it, and at its end, where it is the length.
   public var onPositionChange: (@MainActor (Double) -> Void)?
+  /// Moves the recording to this many seconds when it changes to a second other than the one the
+  /// player shows: a press on a transcript's line or a chapter. Held within the recording, and
+  /// applied once the file's length is known. It neither starts nor pauses the recording.
+  public var position: Double?
 
   public init(
     src: String,
@@ -934,7 +938,8 @@ public struct PMAudioPlayerProps {
     messages: PMAudioPlayerMessages? = nil,
     onPlay: (@MainActor () -> Void)? = nil,
     onEnded: (@MainActor () -> Void)? = nil,
-    onPositionChange: (@MainActor (Double) -> Void)? = nil
+    onPositionChange: (@MainActor (Double) -> Void)? = nil,
+    position: Double? = nil
   ) {
     self.src = src
     self.label = label
@@ -944,6 +949,7 @@ public struct PMAudioPlayerProps {
     self.onPlay = onPlay
     self.onEnded = onEnded
     self.onPositionChange = onPositionChange
+    self.position = position
   }
 }
 
@@ -4828,10 +4834,21 @@ public enum PMGridColumns: Int, CaseIterable, Sendable {
   case columns12 = 12
 }
 
+/// `Grid.minColumns`: one of 1, 2, 3, 4.
+public enum PMGridMinColumns: Int, CaseIterable, Sendable {
+  case minColumns1 = 1
+  case minColumns2 = 2
+  case minColumns3 = 3
+  case minColumns4 = 4
+}
+
 /// Grid's props (`design/components/grid.md`): Equal-track grid for card fields, stat rows and form
 /// pairs.
 public struct PMGridProps {
   public var columns: PMGridColumns?
+  /// The fewest columns the grid draws, however narrow its container: thumbnails two or three
+  /// across on a phone. Never more than `columns`. Default 1, the ladder alone.
+  public var minColumns: PMGridMinColumns?
   public var gap: PMSpaceStep?
   public var p: PMSpaceStep?
   public var px: PMSpaceStep?
@@ -4843,6 +4860,7 @@ public struct PMGridProps {
 
   public init(
     columns: PMGridColumns? = nil,
+    minColumns: PMGridMinColumns? = nil,
     gap: PMSpaceStep? = nil,
     p: PMSpaceStep? = nil,
     px: PMSpaceStep? = nil,
@@ -4853,6 +4871,7 @@ public struct PMGridProps {
     children: PMContent? = nil
   ) {
     self.columns = columns
+    self.minColumns = minColumns
     self.gap = gap
     self.p = p
     self.px = px
@@ -4990,17 +5009,22 @@ public struct PMHeroProps {
   /// Buttons; the page's primary action goes here when a Hero opens the page.
   public var actions: PMContent?
   public var align: PMHeroAlign?
+  /// The page's picture: an Image, or a VideoPlayer. Beside the text in a Hero at least `48rem`
+  /// wide that opens at the start, under the actions otherwise.
+  public var media: PMContent?
 
   public init(
     title: String,
     lede: String? = nil,
     actions: PMContent? = nil,
-    align: PMHeroAlign? = nil
+    align: PMHeroAlign? = nil,
+    media: PMContent? = nil
   ) {
     self.title = title
     self.lede = lede
     self.actions = actions
     self.align = align
+    self.media = media
   }
 }
 
@@ -6899,6 +6923,9 @@ public struct PMNumberInputProps {
   public var name: String?
   /// The steppers' names in the host's words.
   public var messages: PMNumberInputMessages?
+  /// A BCP 47 tag (`en-US`): the locale the field writes and reads its number in, its grouping,
+  /// decimal mark and digits. Defaults to the app's, as on the charts and DatePicker.
+  public var locale: String?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
@@ -6925,6 +6952,7 @@ public struct PMNumberInputProps {
     id: String? = nil,
     name: String? = nil,
     messages: PMNumberInputMessages? = nil,
+    locale: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -6949,6 +6977,7 @@ public struct PMNumberInputProps {
     self.id = id
     self.name = name
     self.messages = messages
+    self.locale = locale
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -6977,6 +7006,7 @@ public struct PMNumberInputProps {
     id: String? = nil,
     name: String? = nil,
     messages: PMNumberInputMessages? = nil,
+    locale: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -7001,6 +7031,7 @@ public struct PMNumberInputProps {
     self.id = id
     self.name = name
     self.messages = messages
+    self.locale = locale
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -7456,6 +7487,8 @@ public struct PMPricingTableProps {
   public var headingLevel: PMPricingTableHeadingLevel?
   /// What a screen reader hears before a line a plan lacks; default "Not included".
   public var excludedLabel: String?
+  /// The current plan's badge and its disabled action; default "Current plan".
+  public var currentLabel: String?
   /// The app's router, for every action with an `href`, as on Link (`link.md` §Routing): a click
   /// that would navigate this tab calls it in place of the browser.
   public var onNavigate: (@MainActor (String) -> Void)?
@@ -7465,12 +7498,14 @@ public struct PMPricingTableProps {
     label: String,
     headingLevel: PMPricingTableHeadingLevel? = nil,
     excludedLabel: String? = nil,
+    currentLabel: String? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil
   ) {
     self.plans = plans
     self.label = label
     self.headingLevel = headingLevel
     self.excludedLabel = excludedLabel
+    self.currentLabel = currentLabel
     self.onNavigate = onNavigate
   }
 }
@@ -8441,6 +8476,10 @@ public struct PMSearchInputProps {
   public var shortcut: String?
   /// The clear button's accessible name, passed to Input. Defaults to `Clear`.
   public var clearLabel: String?
+  /// Input's passthrough: the field takes focus when it mounts. For a surface the user has just
+  /// opened, such as a search page that stands in for a command palette. Never to take focus when a
+  /// page loads.
+  public var autoFocus: Bool?
   /// Required unless a FormField supplies a label. Search boxes rarely have visible labels.
   public var ariaLabel: String?
   public var ariaDescribedby: String?
@@ -8459,6 +8498,7 @@ public struct PMSearchInputProps {
     disabled: Bool? = nil,
     shortcut: String? = nil,
     clearLabel: String? = nil,
+    autoFocus: Bool? = nil,
     ariaLabel: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
@@ -8473,6 +8513,7 @@ public struct PMSearchInputProps {
     self.disabled = disabled
     self.shortcut = shortcut
     self.clearLabel = clearLabel
+    self.autoFocus = autoFocus
     self.ariaLabel = ariaLabel
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
@@ -13866,6 +13907,8 @@ public struct PMPricingPlan {
   /// The plan the product recommends, at most one.
   public var featured: Bool?
   public var badge: String?
+  /// The plan the customer is on, at most one: a `currentLabel` Badge and a disabled action.
+  public var current: Bool?
 
   public init(
     id: String,
@@ -13876,7 +13919,8 @@ public struct PMPricingPlan {
     features: [PMPricingFeature]? = nil,
     action: PMPricingAction? = nil,
     featured: Bool? = nil,
-    badge: String? = nil
+    badge: String? = nil,
+    current: Bool? = nil
   ) {
     self.id = id
     self.name = name
@@ -13887,6 +13931,7 @@ public struct PMPricingPlan {
     self.action = action
     self.featured = featured
     self.badge = badge
+    self.current = current
   }
 }
 

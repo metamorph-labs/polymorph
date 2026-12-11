@@ -14,7 +14,7 @@ import { harness } from '@polymorph/conformance/harness'
 import { errorSummaryLaw } from '@polymorph/conformance/error-summary'
 import { focusAfterRemovalLaw } from '@polymorph/conformance/focus-after-removal'
 import { otpPasteLaw } from '@polymorph/conformance/otp-input'
-import { numberPasteLaw } from '@polymorph/conformance/number-input'
+import { numberLocaleLaw, numberPasteLaw } from '@polymorph/conformance/number-input'
 import { settingsRowNamesLaw } from '@polymorph/conformance/settings-row'
 import { listPressLaw } from '@polymorph/conformance/list-press'
 import { formPageSubmitLaw } from '@polymorph/conformance/form-page-submit'
@@ -22,6 +22,10 @@ import { sliderWidthLaw } from '@polymorph/conformance/slider-width'
 import { dataTableColumnsLaw } from '@polymorph/conformance/data-table-columns'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
 import { dateFieldPressLaw } from '@polymorph/conformance/date-field-press'
+import { searchFocusLaw } from '@polymorph/conformance/search-input-focus'
+import { heroMediaLaw } from '@polymorph/conformance/hero-media'
+import { pricingCurrentLaw } from '@polymorph/conformance/pricing-current'
+import { gridFloorLaw } from '@polymorph/conformance/grid-floor'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { gallerySlug } from '@polymorph/react'
@@ -467,6 +471,36 @@ authPageLaw('React', reactAdapter)
  * The generated shells run the same law through `conformanceLaw`.
  */
 dateFieldPressLaw('React', reactAdapter)
+
+/**
+ * SearchInput's `autoFocus` (`@polymorph/conformance/search-input-focus`). The generated shells
+ * run the same law through `conformanceLaw`.
+ */
+searchFocusLaw('React', reactAdapter)
+
+/**
+ * NumberInput's `locale` (`@polymorph/conformance/number-input`). The generated shells run the
+ * same law through `conformanceLaw`.
+ */
+numberLocaleLaw('React', reactAdapter)
+
+/**
+ * Where a Hero's media sits (`@polymorph/conformance/hero-media`). The generated shells run the
+ * same law through `conformanceLaw`.
+ */
+heroMediaLaw('React', reactAdapter)
+
+/**
+ * PricingTable's current plan (`@polymorph/conformance/pricing-current`). The generated shells
+ * run the same law through `conformanceLaw`.
+ */
+pricingCurrentLaw('React', reactAdapter)
+
+/**
+ * Grid's `minColumns` (`@polymorph/conformance/grid-floor`). The generated shells run the same law
+ * through `conformanceLaw`.
+ */
+gridFloorLaw('React', reactAdapter)
 
 describe('the runner’s statements are the registry’s', () => {
   it('takes every statement the grammar can write', () => {

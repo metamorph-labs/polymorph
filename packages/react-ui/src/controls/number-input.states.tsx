@@ -11,6 +11,9 @@ import { NumberInput } from './NumberInput'
  * `expect`, which reads only the root.
  */
 
+/** A deal's value in whole US dollars, as a sales product writes it. */
+const DEAL = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 } as const
+
 export const states: ComponentStates = {
   component: 'NumberInput',
 
@@ -61,6 +64,28 @@ export const states: ComponentStates = {
       name: 'percent',
       render: () => (
         <NumberInput defaultValue={0.9} format={{ style: 'percent' }} aria-label="CSAT target" />
+      ),
+    },
+    {
+      // A deal's value in a product that sells in US dollars: the field writes it as the product
+      // does, whatever the page's or the browser's language.
+      name: 'locale — en-US, the product’s own',
+      render: () => (
+        <NumberInput defaultValue={184000} format={DEAL} locale="en-US" aria-label="Deal value" />
+      ),
+    },
+    {
+      // The same figure in German: a point between thousands, the symbol after the number.
+      name: 'locale — de-DE',
+      render: () => (
+        <NumberInput defaultValue={184000} format={DEAL} locale="de-DE" aria-label="Deal value" />
+      ),
+    },
+    {
+      // The same figure in Indian English: the thousands, then groups of two (lakhs).
+      name: 'locale — en-IN',
+      render: () => (
+        <NumberInput defaultValue={184000} format={DEAL} locale="en-IN" aria-label="Deal value" />
       ),
     },
     {

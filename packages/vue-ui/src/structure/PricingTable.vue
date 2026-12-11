@@ -37,9 +37,14 @@ export interface PricingPlan {
   action?: PricingAction
   featured?: boolean
   badge?: string
+  current?: boolean
 }
 
 export interface PricingTableProps {
+  /**
+   * The current plan's badge and its disabled action; default "Current plan".
+   */
+  currentLabel?: string
   /**
    * What a screen reader hears before a line a plan lacks; default "Not included".
    */
@@ -61,6 +66,7 @@ export interface PricingTableProps {
 defineOptions({ name: 'PricingTable', inheritAttrs: false })
 
 const props = withDefaults(defineProps<PricingTableProps>(), {
+  currentLabel: 'Current plan',
   excludedLabel: 'Not included',
   headingLevel: 2,
 })
@@ -175,12 +181,19 @@ const effect2 = () => {
   const ran = agentMember({
     member: 'PricingTable',
     element: () =>
-      props.plans.some((planEntry) => planEntry.action !== undefined) ? list.value : null,
+      props.plans.some((planEntry) => planEntry.current === true || planEntry.action !== undefined)
+        ? list.value
+        : null,
     state: () => ({
       plans: props.plans
-        .filter((planEntry) => planEntry.action !== undefined)
-        .map((planEntry) => ({ id: planEntry.id, label: planEntry.action?.label ?? '' })),
+        .filter((planEntry) => planEntry.current === true || planEntry.action !== undefined)
+        .map((planEntry) =>
+          planEntry.current === true
+            ? { id: planEntry.id, label: props.currentLabel, disabled: true }
+            : { id: planEntry.id, label: planEntry.action?.label ?? '' },
+        ),
       featured: props.plans.find((planEntry) => planEntry.featured === true)?.id ?? null,
+      current: props.plans.find((planEntry) => planEntry.current === true)?.id ?? null,
     }),
     actions: {
       choose: {
@@ -190,7 +203,8 @@ const effect2 = () => {
             const planAt = props.plans.findIndex(
               (planEntry) => planEntry.id === value && planEntry.action !== undefined,
             )
-            if (planAt < 0) throw new Error('No plan with an action has the id "' + value + '".')
+            if (planAt < 0 || props.plans[planAt]?.current === true)
+              throw new Error('No plan a person can start has the id "' + value + '".')
             agentPress(list.value?.children[planAt]?.querySelector('a, button') ?? null)
           })(),
       },
@@ -217,7 +231,11 @@ onBeforeUnmount(() => release2?.())
   >
     <template v-for="plan in plans" :key="plan.id">
       <!-- plan -->
-      <li :class="styles.plan" :data-featured="plan.featured === true ? '' : undefined">
+      <li
+        :class="styles.plan"
+        :data-featured="plan.featured === true ? '' : undefined"
+        :data-current="plan.current === true ? '' : undefined"
+      >
         <!-- head -->
         <div :class="styles.head">
           <!-- name -->
@@ -227,7 +245,10 @@ onBeforeUnmount(() => release2?.())
           >
             {{ plan.name }}
           </component>
-          <template v-if="plan.badge !== undefined">
+          <Badge v-if="plan.current === true" variant="soft" tone="success">
+            {{ currentLabel }}
+          </Badge>
+          <template v-else-if="plan.badge !== undefined">
             <Badge v-if="plan.featured === true" variant="solid" tone="accent">
               {{ plan.badge }}
             </Badge>
@@ -274,7 +295,26 @@ onBeforeUnmount(() => release2?.())
           </template>
         </ul>
         <!-- action -->
-        <div v-if="plan.action !== undefined" :class="styles.action">
+        <div v-if="plan.current === true" :class="styles.action">
+          <Button
+            v-if="plan.featured === true"
+            variant="solid"
+            tone="accent"
+            size="lg"
+            :label="currentLabel"
+            :disabled="true"
+          />
+          <Button
+            v-else
+            variant="outline"
+            tone="neutral"
+            size="lg"
+            :label="currentLabel"
+            :disabled="true"
+          />
+        </div>
+        <!-- action -->
+        <div v-else-if="plan.action !== undefined" :class="styles.action">
           <Button
             v-if="plan.action?.href === undefined && plan.featured === true"
             variant="solid"

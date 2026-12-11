@@ -56,6 +56,11 @@ export interface NumberInputProps {
   format?: NumberFormat
   id?: string
   invalid?: boolean
+  /**
+   * A BCP 47 tag (`en-US`): the locale the field writes and reads its number in, its grouping,
+   * decimal mark and digits. Defaults to the app's, as on the charts and DatePicker.
+   */
+  locale?: string
   max?: number
   /**
    * The steppers' names in the host's words.
@@ -109,6 +114,7 @@ let {
   format,
   id: idOwn,
   invalid: invalidOwn = false,
+  locale,
   max,
   messages,
   min,
@@ -159,7 +165,7 @@ let first = $state(value ?? defaultValue ?? null)
 let control = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const say = $derived({ increment: 'increment value', decrement: 'decrease value', ...messages })
-const language = $derived(browserLanguage ?? 'en-US')
+const language = $derived(locale ?? browserLanguage ?? 'en-US')
 const formatting = $derived(format ?? {})
 const takeFigure = $derived((event: Event): void => {
   const field = event.target

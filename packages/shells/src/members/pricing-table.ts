@@ -61,6 +61,12 @@ const PLANS = [
   },
 ]
 
+/** The customer is on Free, and the product recommends Team. */
+const ON_FREE = PLANS.map((plan) => (plan.id === 'free' ? { ...plan, current: true } : plan))
+
+/** The customer is on Team, the plan the product recommends. */
+const ON_TEAM = PLANS.map((plan) => (plan.id === 'team' ? { ...plan, current: true } : plan))
+
 /** The same plans with actions that open pages. */
 const LINKED = PLANS.map((plan) => ({
   ...plan,
@@ -178,13 +184,30 @@ const buttonAction = (look: { variant: string; tone: string }): Node =>
   )
 
 /**
+ * The current plan's action: a disabled Button that says `currentLabel`, in the plan's look, so
+ * it cannot start the plan the customer holds and the rows still line up.
+ */
+const currentAction = (look: { variant: string; tone: string }): Node =>
+  member('Button', {
+    variant: lit(look.variant),
+    tone: lit(look.tone),
+    size: lit('lg'),
+    label: 'currentLabel',
+    disabled: 'true',
+  })
+
+/** A plan a person can press, as an expression over `planEntry`: one with an action, or the current plan. */
+const PRESSABLE = '(planEntry.current === true || planEntry.action !== undefined)'
+
+/**
  * PricingTable (`design/components/pricing-table.md`): a product's plans side by
  * side, each read down, whose prices, feature lists and actions line up across
  * the plans through a subgrid. A price is a figure, fitted as Stat's value is.
  * The featured plan has an accent edge, a solid action and its badge. Each
  * plan's action is a Button, or a Link drawn as one with `href`; the table
- * withholds them from an agent and lists its plans in their place. An empty
- * table renders nothing.
+ * withholds them from an agent and lists its plans in their place. The
+ * current plan's badge says `currentLabel` in place of its own, and its action
+ * is a disabled Button with those words. An empty table renders nothing.
  */
 export default describeMember({
   member: 'PricingTable',
@@ -195,9 +218,13 @@ export default describeMember({
     PricingFeature: '{ label: string; included?: boolean }',
     PricingAction: '{ label: string; href?: string; onSelect?: () => void }',
     PricingPlan:
-      '{ id: string; name: string; price: string; period?: string; description?: string; features?: PricingFeature[]; action?: PricingAction; featured?: boolean; badge?: string }',
+      '{ id: string; name: string; price: string; period?: string; description?: string; features?: PricingFeature[]; action?: PricingAction; featured?: boolean; badge?: string; current?: boolean }',
   },
-  defaults: { headingLevel: '2', excludedLabel: lit('Not included') },
+  defaults: {
+    headingLevel: '2',
+    excludedLabel: lit('Not included'),
+    currentLabel: lit('Current plan'),
+  },
   derived: {
     ...FIGURE_DERIVED,
     // Each price is a figure on Stat's ladder (`../figure.ts`): fitted when it is drawn, and
@@ -207,22 +234,24 @@ export default describeMember({
   },
   effects: [{ watch: '[list, plans]', run: 'observePrices(list)', release: 'ran()' }],
   // The spec's `agent` fence. A choice is a plan with an action, by the plan's own id, labelled
-  // by its action's words, the name a person reads on the control it presses. `choose` presses the plan's Button or Link, which the table withholds. Its
-  // element is the list only while a plan has an action.
+  // by its action's words, the name a person reads on the control it presses. The current plan is
+  // a choice too, disabled and labelled `currentLabel`, as its Button is. `choose` presses the
+  // plan's Button or Link, which the table withholds. Its element is the list only while a plan
+  // is a choice.
   agent: {
     on: 'list',
-    element: 'plans.some((planEntry) => planEntry.action !== undefined) ? list : null',
+    element: `plans.some((planEntry) => ${PRESSABLE}) ? list : null`,
     state: {
-      plans:
-        "plans.filter((planEntry) => planEntry.action !== undefined).map((planEntry) => ({ id: planEntry.id, label: planEntry.action?.label ?? '' }))",
+      plans: `plans.filter((planEntry) => ${PRESSABLE}).map((planEntry) => planEntry.current === true ? { id: planEntry.id, label: currentLabel, disabled: true } : { id: planEntry.id, label: planEntry.action?.label ?? '' })`,
       featured: 'plans.find((planEntry) => planEntry.featured === true)?.id ?? null',
+      current: 'plans.find((planEntry) => planEntry.current === true)?.id ?? null',
     },
     actions: {
       choose: {
         argument: 'id',
         run: `(() => {
           const planAt = plans.findIndex((planEntry) => planEntry.id === value && planEntry.action !== undefined)
-          if (planAt < 0) throw new Error('No plan with an action has the id "' + value + '".')
+          if (planAt < 0 || plans[planAt]?.current === true) throw new Error('No plan a person can start has the id "' + value + '".')
           agentPress(list?.children[planAt]?.querySelector('a, button') ?? null)
         })()`,
       },
@@ -250,7 +279,10 @@ export default describeMember({
             {
               part: 'plan',
               class: ['plan'],
-              attrs: { 'data-featured': flag('plan.featured === true') },
+              attrs: {
+                'data-featured': flag('plan.featured === true'),
+                'data-current': flag('plan.current === true'),
+              },
             },
             [
               el('div', { part: 'head', class: ['head'] }, [
@@ -260,25 +292,37 @@ export default describeMember({
                   { part: 'name', class: ['name'] },
                   [text('plan.name')],
                 ),
-                cond('plan.badge !== undefined', [
-                  cond(
-                    'plan.featured === true',
-                    [
-                      member(
-                        'Badge',
-                        { variant: lit('solid'), tone: lit('accent') },
-                        { slots: { default: [text('plan.badge')] } },
-                      ),
-                    ],
-                    [
-                      member(
-                        'Badge',
-                        { variant: lit('soft'), tone: lit('neutral') },
-                        { slots: { default: [text('plan.badge')] } },
-                      ),
-                    ],
-                  ),
-                ]),
+                // The current plan's badge says so, in place of the plan's own words.
+                cond(
+                  'plan.current === true',
+                  [
+                    member(
+                      'Badge',
+                      { variant: lit('soft'), tone: lit('success') },
+                      { slots: { default: [text('currentLabel')] } },
+                    ),
+                  ],
+                  'plan.badge !== undefined',
+                  [
+                    cond(
+                      'plan.featured === true',
+                      [
+                        member(
+                          'Badge',
+                          { variant: lit('solid'), tone: lit('accent') },
+                          { slots: { default: [text('plan.badge')] } },
+                        ),
+                      ],
+                      [
+                        member(
+                          'Badge',
+                          { variant: lit('soft'), tone: lit('neutral') },
+                          { slots: { default: [text('plan.badge')] } },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ]),
               cond('plan.description !== undefined', [
                 el('p', { part: 'description', class: ['description'] }, [
@@ -330,20 +374,34 @@ export default describeMember({
                   ),
                 ]),
               ]),
-              cond('plan.action !== undefined', [
-                el('div', { part: 'action', class: ['action'] }, [
-                  // The featured plan's action is solid; every other plan's is outlined.
-                  cond(
-                    'plan.action?.href === undefined && plan.featured === true',
-                    [buttonAction({ variant: 'solid', tone: 'accent' })],
-                    'plan.action?.href === undefined',
-                    [buttonAction({ variant: 'outline', tone: 'neutral' })],
-                    'plan.featured === true',
-                    [linkAction({ buttonVariant: 'solid', tone: 'accent' })],
-                    [linkAction({ buttonVariant: 'outline', tone: 'neutral' })],
-                  ),
-                ]),
-              ]),
+              cond(
+                // The plan the customer holds cannot be started again: a disabled Button says why.
+                'plan.current === true',
+                [
+                  el('div', { part: 'action', class: ['action'] }, [
+                    cond(
+                      'plan.featured === true',
+                      [currentAction({ variant: 'solid', tone: 'accent' })],
+                      [currentAction({ variant: 'outline', tone: 'neutral' })],
+                    ),
+                  ]),
+                ],
+                'plan.action !== undefined',
+                [
+                  el('div', { part: 'action', class: ['action'] }, [
+                    // The featured plan's action is solid; every other plan's is outlined.
+                    cond(
+                      'plan.action?.href === undefined && plan.featured === true',
+                      [buttonAction({ variant: 'solid', tone: 'accent' })],
+                      'plan.action?.href === undefined',
+                      [buttonAction({ variant: 'outline', tone: 'neutral' })],
+                      'plan.featured === true',
+                      [linkAction({ buttonVariant: 'solid', tone: 'accent' })],
+                      [linkAction({ buttonVariant: 'outline', tone: 'neutral' })],
+                    ),
+                  ]),
+                ],
+              ),
             ],
           ),
         ]),
@@ -384,6 +442,16 @@ export default describeMember({
     {
       name: 'names at level 3',
       props: { plans: PLANS, label: 'Plans', headingLevel: 3 },
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'the current plan, beside the featured one',
+      props: { plans: ON_FREE, label: 'Plans' },
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'the current plan is the featured one',
+      props: { plans: ON_TEAM, label: 'Plans' },
       expect: { 'data-columns': '3' },
     },
     {

@@ -286,7 +286,13 @@ export type { FormPageProps } from './archetypes/FormPage.vue'
 export { default as FunnelChart } from './charts/FunnelChart.vue'
 export type { FunnelChartProps } from './charts/FunnelChart.vue'
 export { default as Grid } from './layout/Grid.vue'
-export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid.vue'
+export type {
+  GridAlign,
+  GridColumns,
+  GridElement,
+  GridMinColumns,
+  GridProps,
+} from './layout/Grid.vue'
 export { default as Heading } from './structure/Heading.vue'
 export type { HeadingLevel, HeadingProps, HeadingSize } from './structure/Heading.vue'
 export { default as Heatmap } from './charts/Heatmap.vue'

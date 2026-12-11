@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState, type FocusEvent, type MouseEvent } from 'react'
-import { useButton, useLocale, useNumberField } from 'react-aria'
+import { I18nProvider, useButton, useLocale, useNumberField } from 'react-aria'
 import { useNumberFieldState } from 'react-stately'
 
 import {
@@ -62,7 +62,7 @@ export interface NumberFormat extends Omit<ValueFormat, 'style' | 'granularity'>
 
 /**
  * The steppers' names, the localization seam. Partial: an omitted name keeps React Aria's, which
- * React Aria says in the page's locale with the field's label after it ("Increase Seats").
+ * React Aria says in the field's locale with the field's label after it ("Increase Seats").
  */
 export interface NumberInputMessages {
   /** The step-up button's name. */
@@ -107,6 +107,11 @@ export interface NumberInputProps {
   name?: string
   /** The steppers' names in the host's words. */
   messages?: NumberInputMessages
+  /**
+   * A BCP 47 tag (`en-US`): the locale the field writes and reads its number in, its grouping,
+   * decimal mark and digits. Defaults to the app's, as on the charts and DatePicker.
+   */
+  locale?: string
   /** Wired by FormField; set directly only when there is no visible label. */
   'aria-label'?: string
   'aria-labelledby'?: string
@@ -140,7 +145,23 @@ function intlOptions(format: NumberFormat | undefined): Intl.NumberFormatOptions
   }
 }
 
-export function NumberInput({
+/**
+ * `locale` is a provider, as on DatePicker and Calendar. React Aria's number field reads the
+ * locale from context for the text it writes, the keyboard it asks for and the value it
+ * announces, so a locale passed only to the field's state would read typed text in one locale and
+ * write it in another. The wrapper adds no element, so the root is still the field.
+ */
+export function NumberInput(props: NumberInputProps) {
+  const { locale: appLocale } = useLocale()
+
+  return (
+    <I18nProvider locale={props.locale ?? appLocale}>
+      <NumberField {...props} />
+    </I18nProvider>
+  )
+}
+
+function NumberField({
   value,
   defaultValue,
   onChange,
@@ -216,7 +237,7 @@ export function NumberInput({
         : (event: FocusEvent<Element>) => onFocus(event as FocusEvent<HTMLInputElement>),
     /* Disables the wheel. The spec names this prop so the choice is documented. */
     isWheelDisabled: true,
-    /* A host's names only: absent, React Aria names each stepper in the page's locale. */
+    /* A host's names only: absent, React Aria names each stepper in the field's locale. */
     incrementAriaLabel: messages?.increment,
     decrementAriaLabel: messages?.decrement,
     'aria-label': ariaLabel,

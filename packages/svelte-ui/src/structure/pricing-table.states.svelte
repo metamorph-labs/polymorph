@@ -27,7 +27,17 @@ export const states: ComponentStates = {
     },
     { name: 'long copy', render: entry6, expect: { 'data-columns': '2' } },
     { name: 'names at level 3', render: entry7, expect: { 'data-columns': '3' } },
-    { name: 'empty — the page leaves the section out', render: entry8, rendersNothing: true },
+    {
+      name: 'the current plan, beside the featured one',
+      render: entry8,
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'the current plan is the featured one',
+      render: entry9,
+      expect: { 'data-columns': '3' },
+    },
+    { name: 'empty — the page leaves the section out', render: entry10, rendersNothing: true },
   ],
 }
 </script>
@@ -39,4 +49,6 @@ export const states: ComponentStates = {
 {#snippet entry5(overrides: Overrides)}<PricingTable plans={[{ id: 'basic', name: 'Basic', price: '$5' }, { id: 'plus', name: 'Plus', price: '$9', period: 'per month', features: [{ label: 'Everything in Basic' }, { label: 'Exports' }], action: { label: 'Choose Plus', onSelect: () => {} } }]} label="Plans" {...overrides} />{/snippet}
 {#snippet entry6(overrides: Overrides)}<PricingTable plans={[{ id: 'starter', name: 'Starter', price: '$9', period: 'per month', features: [{ label: 'Five projects' }], action: { label: 'Start', onSelect: () => {} } }, { id: 'professional', name: 'Professional services and consulting partnership', price: '¥1,234,567,890', period: 'per seat per month, billed yearly, before the tax your country charges', description: 'For an agency that builds for several clients at once and needs every one of them kept apart.', features: [{ label: 'Unlimited client workspaces, each with its own members, its own billing and its own audit log' }, { label: 'Supercalifragilisticexpialidociously-long-feature-name' }], action: { label: 'Talk to the partnerships team', onSelect: () => {} }, featured: true, badge: 'Recommended for agencies' }]} label="Plans" {...overrides} />{/snippet}
 {#snippet entry7(overrides: Overrides)}<PricingTable plans={[{ id: 'free', name: 'Free', price: '$0', period: 'for ever', description: 'For one person trying it out.', features: [{ label: 'Three projects' }, { label: 'Community support' }, { label: 'Single sign-on', included: false }], action: { label: 'Start for free', onSelect: () => {} } }, { id: 'team', name: 'Team', price: '$12', period: 'per seat per month', description: 'For a team that ships together.', features: [{ label: 'Unlimited projects' }, { label: 'Priority support' }, { label: 'Version history for a year' }, { label: 'Single sign-on', included: false }], action: { label: 'Start a trial', onSelect: () => {} }, featured: true, badge: 'Most popular' }, { id: 'enterprise', name: 'Enterprise', price: 'Custom', description: 'For an organisation with its own rules.', features: [{ label: 'Everything in Team' }, { label: 'Single sign-on' }, { label: 'A named account manager' }], action: { label: 'Contact sales', onSelect: () => {} } }]} label="Plans" headingLevel={3} {...overrides} />{/snippet}
-{#snippet entry8(overrides: Overrides)}<PricingTable plans={[]} label="Plans" {...overrides} />{/snippet}
+{#snippet entry8(overrides: Overrides)}<PricingTable plans={[{ id: 'free', name: 'Free', price: '$0', period: 'for ever', description: 'For one person trying it out.', features: [{ label: 'Three projects' }, { label: 'Community support' }, { label: 'Single sign-on', included: false }], action: { label: 'Start for free', onSelect: () => {} }, current: true }, { id: 'team', name: 'Team', price: '$12', period: 'per seat per month', description: 'For a team that ships together.', features: [{ label: 'Unlimited projects' }, { label: 'Priority support' }, { label: 'Version history for a year' }, { label: 'Single sign-on', included: false }], action: { label: 'Start a trial', onSelect: () => {} }, featured: true, badge: 'Most popular' }, { id: 'enterprise', name: 'Enterprise', price: 'Custom', description: 'For an organisation with its own rules.', features: [{ label: 'Everything in Team' }, { label: 'Single sign-on' }, { label: 'A named account manager' }], action: { label: 'Contact sales', onSelect: () => {} } }]} label="Plans" {...overrides} />{/snippet}
+{#snippet entry9(overrides: Overrides)}<PricingTable plans={[{ id: 'free', name: 'Free', price: '$0', period: 'for ever', description: 'For one person trying it out.', features: [{ label: 'Three projects' }, { label: 'Community support' }, { label: 'Single sign-on', included: false }], action: { label: 'Start for free', onSelect: () => {} } }, { id: 'team', name: 'Team', price: '$12', period: 'per seat per month', description: 'For a team that ships together.', features: [{ label: 'Unlimited projects' }, { label: 'Priority support' }, { label: 'Version history for a year' }, { label: 'Single sign-on', included: false }], action: { label: 'Start a trial', onSelect: () => {} }, featured: true, badge: 'Most popular', current: true }, { id: 'enterprise', name: 'Enterprise', price: 'Custom', description: 'For an organisation with its own rules.', features: [{ label: 'Everything in Team' }, { label: 'Single sign-on' }, { label: 'A named account manager' }], action: { label: 'Contact sales', onSelect: () => {} } }]} label="Plans" {...overrides} />{/snippet}
+{#snippet entry10(overrides: Overrides)}<PricingTable plans={[]} label="Plans" {...overrides} />{/snippet}

@@ -62,6 +62,12 @@ export interface AudioPlayerProps {
    */
   messages?: AudioPlayerMessages
   /**
+   * Moves the recording to this many seconds when it changes to a second other than the one the
+   * player shows: a press on a transcript's line or a chapter. Held within the recording, and
+   * applied once the file's length is known. It neither starts nor pauses the recording.
+   */
+  position?: number
+  /**
    * The recording's URL. An empty string is the failed state: there is nothing to load.
    */
   src: string
@@ -186,6 +192,12 @@ export class AudioPlayer {
     },
   )
   /**
+   * Moves the recording to this many seconds when it changes to a second other than the one the
+   * player shows: a press on a transcript's line or a chapter. Held within the recording, and
+   * applied once the file's length is known. It neither starts nor pauses the recording.
+   */
+  readonly position = input<AudioPlayerProps['position']>(undefined)
+  /**
    * The recording's URL. An empty string is the failed state: there is nothing to load.
    */
   readonly src = input.required<AudioPlayerProps['src']>()
@@ -199,7 +211,7 @@ export class AudioPlayer {
   readonly onPlay = output<void>({ alias: 'play' })
   /**
    * The position the player shows changed, in whole seconds: as the recording plays, as a person
-   * moves the scrubber, and at its end, where it is the length.
+   * moves the scrubber, when `position` moves it, and at its end, where it is the length.
    */
   readonly onPositionChange = output<number>({ alias: 'positionChange' })
   protected readonly $ = useMember({
@@ -209,6 +221,7 @@ export class AudioPlayer {
       label: () => this.label(),
       locale: () => this.locale(),
       messages: () => this.messages(),
+      position: () => this.position(),
       src: () => this.src(),
     },
   })
@@ -221,6 +234,7 @@ export class AudioPlayer {
   protected readonly failed = cell(() => null as string | null)
   protected readonly scrub = cell(() => null as number | null)
   protected readonly reported = cell(() => 0)
+  protected readonly move = cell(() => null as [string, number] | null)
   protected readonly audio = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
   protected readonly known = derived(
@@ -237,7 +251,7 @@ export class AudioPlayer {
     () => this.$p.src === '' || this.failed.value === this.$p.src,
   )
   protected readonly seekable = derived(() => !this.failing.value && this.total.value >= 1)
-  protected readonly position = derived(() =>
+  protected readonly shown = derived(() =>
     this.finished.value
       ? this.total.value
       : Math.min(this.scrub.value ?? this.elapsed.value, this.total.value),
@@ -274,11 +288,45 @@ export class AudioPlayer {
     this.elapsed.value = 0
     this.fileLength.value = null
     this.scrub.value = null
+    if (this.move.value !== null && this.move.value[0] !== this.$p.src) this.move.value = null
     if (this.failed.value !== this.$p.src) this.failed.value = null
     const element = this.audio.value as HTMLAudioElement | null | undefined
     if (element == null) return
     if (element.error !== null) this.failed.value = this.$p.src
-    else if (element.readyState >= 1) this.learn.value()
+    else if (element.readyState >= 1) {
+      this.learn.value()
+      this.take.value()
+    }
+  })
+  protected readonly ask = derived(() => (): void => {
+    if (
+      this.$p.position === undefined ||
+      !Number.isFinite(this.$p.position) ||
+      Math.floor(this.$p.position) === this.shown.value
+    )
+      return
+    this.move.value = [this.$p.src, this.$p.position]
+    this.take.value()
+  })
+  protected readonly take = derived(() => (): void => {
+    const element = this.audio.value as HTMLAudioElement | null | undefined
+    if (
+      element == null ||
+      this.move.value === null ||
+      this.move.value[0] !== this.$p.src ||
+      element.readyState < 1
+    )
+      return
+    const end =
+      this.known.value ??
+      (Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null)
+    if (end === null) return
+    const seconds = Math.min(Math.max(this.move.value[1], 0), end)
+    this.move.value = null
+    this.scrub.value = null
+    this.finished.value = false
+    this.elapsed.value = Math.floor(seconds)
+    element.currentTime = seconds
   })
   protected readonly toggle = derived(() => (): void => {
     const element = this.audio.value as HTMLAudioElement | null | undefined
@@ -321,7 +369,7 @@ export class AudioPlayer {
     const element = this.audio.value as HTMLAudioElement | null | undefined
     if (element != null) this.elapsed.value = Math.floor(element.currentTime)
   })
-  private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     watchEffect(
@@ -330,12 +378,17 @@ export class AudioPlayer {
       true,
     )
     watchEffect(
-      () => this.position.value,
+      () => this.shown.value,
       () => this.effect2(),
       false,
     )
-    inject(DestroyRef).onDestroy(() => this.release3?.())
-    mountEffect(() => this.effect3())
+    watchEffect(
+      () => this.$p.position,
+      () => this.effect3(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -361,12 +414,12 @@ export class AudioPlayer {
 
   protected h1(): void {
     if (!(this.$p.src !== '')) return
-    this.learn.value()
+    void (this.learn.value(), this.take.value())
   }
 
   protected h2(): void {
     if (!(this.$p.src !== '')) return
-    this.learn.value()
+    void (this.learn.value(), this.take.value())
   }
 
   protected h3(): void {
@@ -469,7 +522,7 @@ export class AudioPlayer {
 
   protected e21(): SliderProps['value'] {
     if (this.failing.value) return undefined as never
-    return this.seekable.value ? this.position.value : 0
+    return this.seekable.value ? this.shown.value : 0
   }
 
   protected e22(): SliderProps['disabled'] {
@@ -502,7 +555,7 @@ export class AudioPlayer {
 
   protected e25() {
     if (this.failing.value) return undefined as never
-    return clockTime(this.position.value, this.$p.locale)
+    return clockTime(this.shown.value, this.$p.locale)
   }
 
   protected e26() {
@@ -534,27 +587,31 @@ export class AudioPlayer {
 
   private effect2(): void {
     void (
-      this.position.value !== this.reported.value &&
-      ((this.reported.value = this.position.value),
-      this.$.emit(this.onPositionChange, 'onPositionChange', this.position.value))
+      this.shown.value !== this.reported.value &&
+      ((this.reported.value = this.shown.value),
+      this.$.emit(this.onPositionChange, 'onPositionChange', this.shown.value))
     )
   }
 
   private effect3(): void {
-    this.release3?.()
+    this.ask.value()
+  }
+
+  private effect4(): void {
+    this.release4?.()
     const ran = agentMember({
       member: 'AudioPlayer',
       element: () => this.root.value,
       state: () => ({
         playing: this.playing.value,
         failed: this.failing.value,
-        position: this.position.value,
+        position: this.shown.value,
         duration: this.total.value,
       }),
       actions: {},
       withholds: () => this.root.value,
     })
-    this.release3 = () => {
+    this.release4 = () => {
       ran()
     }
   }

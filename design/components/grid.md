@@ -9,6 +9,7 @@ breakpoint props on each instance.
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `columns` | `1 \| 2 \| 3 \| 4 \| 6 \| 12` | `2` | the **ceiling**, not a guarantee *(container-first: N where the container has room, `ceil(N/2)` in the middle band, 1 below it; the table under "Responsive law")* |
+| `minColumns` | `1 \| 2 \| 3 \| 4` | `1` | the **floor**: the fewest columns the grid draws, however narrow its container, so a grid of thumbnails stays two or three across on a phone. The cells grow narrower to fit. Never above `columns`: a floor above the ceiling is the ceiling. `1` is the ladder alone (§The floor) |
 | `gap` / `p` / `px` / `py` / `patch` | as Stack | `gap` also sets row gap | |
 | `as` | `'div' \| 'section' \| 'ul'` | `'div'` | |
 
@@ -56,6 +57,39 @@ per-instance changes. Archetypes may set a *region's* count. The Dashboard stat 
 its own stylesheet: N from `52rem` and two below it (`dashboard.md`), because a stat's figure
 steps down to fit a half-width card.
 
+## The floor
+
+`minColumns` is for cells that are tiles of one size and still read when small: thumbnails of
+pictures, of albums, of files. A media product shows two or three to a row on a phone, where the
+ladder alone would show one large picture to a row. The floor changes the two narrow bands and
+nothing else:
+
+| Container width | Columns |
+| --- | --- |
+| ≥ `44rem` | N |
+| `28rem`–`44rem` | the larger of `ceil(N/2)` and the floor |
+| < `28rem` | the floor |
+
+The floor is held at `columns` at most, so `columns={3} minColumns={4}` draws three. Every floor
+divides twelve, so the mechanism (above) gives each cell `12 / count` tracks as the ladder does.
+At a floor of three in a phone's `24rem`, each cell is about a third of the width less the gaps:
+the author chooses a floor whose cells still hold their content, and a cell's content is the
+cell owner's to fit, as at every width (`minmax(0, 1fr)`, above).
+
+A grid with a floor of two or more keeps every cell in its track in every band: the middle
+band's rule that gives a last cell alone on its row the whole row does not apply, because a tile
+across the row is a different size from the tiles above it.
+
+`data-min-columns` carries the floor in use, written only when it is two or more.
+
+**On iOS and Android** the floor is the same prop with the same rule, applied to the width the
+Grid is offered: SwiftUI's `PMGridLayout` takes it as its `floor`, which Dashboard's stat row
+already sets to two, and Compose's Grid takes the same floor in its column count. At every text
+size the floor holds, because it is the author's count of tiles. A lazily drawn grid of many
+thumbnails is still a Grid with `minColumns` on the web; a native app that draws hundreds of
+thumbnails in a `LazyVGrid` or a `LazyVerticalGrid` gives it at least the floor's number of
+columns of equal width, `space` apart.
+
 ## States
 
 | Entry | Render | Expect |
@@ -63,12 +97,15 @@ steps down to fit a half-width card.
 | 2/3/4 columns | six Cards | cells per row *(measured from the boxes, not from `grid-template-columns`, because the template is twelve tracks at every count and the visible row is what matters)* |
 | gapped | `gap={5}` | both axes |
 | twelve-col | `columns={12}` | — |
+| a floor of two | `columns={4} minColumns={2}`, five cells | `data-min-columns="2"`; two across below `44rem`, the fifth cell in its track |
+| a floor of three | `columns={6} minColumns={3}`, six cells | `data-min-columns="3"`; three across below `44rem` |
 | patched | `patch={{ gap: 2 }}` | inventory rung 3 |
 
 `requiredSelectors`: —.
 
 `layout.test.tsx` asserts the ceiling ladder at three container widths for all six counts,
-plus the identity above (`12/N` spans = `repeat(N, …)` geometry at full width). A fixture
+plus the identity above (`12/N` spans = `repeat(N, …)` geometry at full width). The floor is held
+in every web renderer by `gridFloorLaw` (`packages/conformance/src/grid-floor.ts`). A fixture
 cannot show a width it was not given, so the container widths are covered by the tests.
 
 Everything else: exactly `stack.md`.

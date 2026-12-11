@@ -282,6 +282,112 @@ export const states: ComponentStates = {
       expect: { 'data-columns': '3' },
     },
     {
+      name: 'the current plan, beside the featured one',
+      html: `<poly-pricing-table label="Plans"></poly-pricing-table>`,
+      subject: 'poly-pricing-table',
+      setup: (find) => {
+        const e0 = find('poly-pricing-table', 0)
+        e0.plans = [
+          {
+            id: 'free',
+            name: 'Free',
+            price: '$0',
+            period: 'for ever',
+            description: 'For one person trying it out.',
+            features: [
+              { label: 'Three projects' },
+              { label: 'Community support' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start for free', onSelect: () => {} },
+            current: true,
+          },
+          {
+            id: 'team',
+            name: 'Team',
+            price: '$12',
+            period: 'per seat per month',
+            description: 'For a team that ships together.',
+            features: [
+              { label: 'Unlimited projects' },
+              { label: 'Priority support' },
+              { label: 'Version history for a year' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start a trial', onSelect: () => {} },
+            featured: true,
+            badge: 'Most popular',
+          },
+          {
+            id: 'enterprise',
+            name: 'Enterprise',
+            price: 'Custom',
+            description: 'For an organisation with its own rules.',
+            features: [
+              { label: 'Everything in Team' },
+              { label: 'Single sign-on' },
+              { label: 'A named account manager' },
+            ],
+            action: { label: 'Contact sales', onSelect: () => {} },
+          },
+        ]
+      },
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'the current plan is the featured one',
+      html: `<poly-pricing-table label="Plans"></poly-pricing-table>`,
+      subject: 'poly-pricing-table',
+      setup: (find) => {
+        const e0 = find('poly-pricing-table', 0)
+        e0.plans = [
+          {
+            id: 'free',
+            name: 'Free',
+            price: '$0',
+            period: 'for ever',
+            description: 'For one person trying it out.',
+            features: [
+              { label: 'Three projects' },
+              { label: 'Community support' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start for free', onSelect: () => {} },
+          },
+          {
+            id: 'team',
+            name: 'Team',
+            price: '$12',
+            period: 'per seat per month',
+            description: 'For a team that ships together.',
+            features: [
+              { label: 'Unlimited projects' },
+              { label: 'Priority support' },
+              { label: 'Version history for a year' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start a trial', onSelect: () => {} },
+            featured: true,
+            badge: 'Most popular',
+            current: true,
+          },
+          {
+            id: 'enterprise',
+            name: 'Enterprise',
+            price: 'Custom',
+            description: 'For an organisation with its own rules.',
+            features: [
+              { label: 'Everything in Team' },
+              { label: 'Single sign-on' },
+              { label: 'A named account manager' },
+            ],
+            action: { label: 'Contact sales', onSelect: () => {} },
+          },
+        ]
+      },
+      expect: { 'data-columns': '3' },
+    },
+    {
       name: 'empty — the page leaves the section out',
       html: `<poly-pricing-table plans='[]' label="Plans"></poly-pricing-table>`,
       subject: 'poly-pricing-table',

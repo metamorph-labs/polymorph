@@ -23,12 +23,19 @@ export type GridColumns = NonNullable<GridProps['columns']>
 
 export type GridElement = NonNullable<GridProps['as']>
 
+export type GridMinColumns = NonNullable<GridProps['minColumns']>
+
 export interface GridProps {
   align?: 'stretch' | 'start' | 'center' | 'end'
   as?: 'div' | 'section' | 'ul'
   children?: Snippet
   columns?: 1 | 2 | 3 | 4 | 6 | 12
   gap?: SpaceStep
+  /**
+   * The fewest columns the grid draws, however narrow its container: thumbnails two or three
+   * across on a phone. Never more than `columns`. Default 1, the ladder alone.
+   */
+  minColumns?: 1 | 2 | 3 | 4
   p?: SpaceStep
   patch?: LayoutPatch
   px?: SpaceStep
@@ -43,12 +50,14 @@ let {
   children,
   columns = 2,
   gap,
+  minColumns = 1,
   p,
   patch,
   px,
   py,
 }: GridProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const floor = $derived(Math.min(minColumns, columns))
 </script>
 
 {@render joined.start?.()
@@ -58,6 +67,7 @@ const joined = joinSlot(undefined, () => ({}))
     {...attributes(spacingAttrs({ gap, p, px, py, patch }))}
     class={[styles.layout, styles.grid]}
     data-columns={String(columns)}
+    data-min-columns={floor > 1 ? String(floor) : undefined}
     data-align={align}
     data-member="grid"
     >{@render children?.()

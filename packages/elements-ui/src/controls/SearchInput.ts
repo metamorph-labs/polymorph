@@ -15,6 +15,7 @@ export const definition: ElementDefinition = {
     'aria-describedby': 'string',
     'aria-label': 'string',
     'aria-labelledby': 'string',
+    autoFocus: 'boolean',
     clearLabel: 'string',
     defaultValue: 'string',
     disabled: 'boolean',
@@ -36,6 +37,7 @@ export type PolySearchInputElement = MemberElement<
   | 'aria-describedby'
   | 'aria-label'
   | 'aria-labelledby'
+  | 'autoFocus'
   | 'clearLabel'
   | 'defaultValue'
   | 'disabled'

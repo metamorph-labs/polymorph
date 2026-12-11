@@ -37,6 +37,12 @@ export interface SearchInputProps {
    */
   'aria-labelledby'?: string
   /**
+   * Input's passthrough: the field takes focus when it mounts. For a surface the user has just
+   * opened, such as a search page that stands in for a command palette. Never to take focus when
+   * a page loads.
+   */
+  autoFocus?: boolean
+  /**
    * The clear button's accessible name, passed to Input. Defaults to `Clear`.
    */
   clearLabel?: string
@@ -74,21 +80,22 @@ type="search"
 icon="search"
 [clearable]="e3()"
 [clearLabel]="e4()"
-[size]="e5()"
-[disabled]="e6()"
-[value]="e7()"
-[defaultValue]="e8()"
-[placeholder]="e9()"
-[aria-label]="e10()"
-[aria-labelledby]="e11()"
-[aria-describedby]="e12()"
-[id]="e13()"
-[name]="e14()"
+[autoFocus]="e5()"
+[size]="e6()"
+[disabled]="e7()"
+[value]="e8()"
+[defaultValue]="e9()"
+[placeholder]="e10()"
+[aria-label]="e11()"
+[aria-labelledby]="e12()"
+[aria-describedby]="e13()"
+[id]="e14()"
+[name]="e15()"
 (change)="h3($event)"
->@if (e17()) {<ng-container ngProjectAs="[slot=trailing]"><span
-[attr.class]="e15()"
+>@if (e18()) {<ng-container ngProjectAs="[slot=trailing]"><span
+[attr.class]="e16()"
 aria-hidden="true"
-><pm-kbd>{{ e16() }}</pm-kbd></span></ng-container>}</pm-input></span>`,
+><pm-kbd>{{ e17() }}</pm-kbd></span></ng-container>}</pm-input></span>`,
 })
 export class SearchInput {
   readonly ariaDescribedby = input<SearchInputProps['aria-describedby']>(undefined, {
@@ -104,6 +111,17 @@ export class SearchInput {
    */
   readonly ariaLabelledby = input<SearchInputProps['aria-labelledby']>(undefined, {
     alias: 'aria-labelledby',
+  })
+  /**
+   * Input's passthrough: the field takes focus when it mounts. For a surface the user has just
+   * opened, such as a search page that stands in for a command palette. Never to take focus when
+   * a page loads.
+   */
+  readonly autoFocus = input<
+    Exclude<SearchInputProps['autoFocus'], undefined>,
+    SearchInputProps['autoFocus']
+  >(false, {
+    transform: (value: SearchInputProps['autoFocus']) => (value === undefined ? false : value),
   })
   /**
    * The clear button's accessible name, passed to Input. Defaults to `Clear`.
@@ -142,6 +160,7 @@ export class SearchInput {
       'aria-describedby': () => this.ariaDescribedby(),
       'aria-label': () => this.ariaLabel(),
       'aria-labelledby': () => this.ariaLabelledby(),
+      autoFocus: () => this.autoFocus(),
       clearLabel: () => this.clearLabel(),
       defaultValue: () => this.defaultValue(),
       disabled: () => this.disabled(),
@@ -206,43 +225,47 @@ export class SearchInput {
     return this.$p.clearLabel
   }
 
-  protected e5(): InputProps['size'] {
+  protected e5(): InputProps['autoFocus'] {
+    return this.$p.autoFocus
+  }
+
+  protected e6(): InputProps['size'] {
     return this.$p.size
   }
 
-  protected e6(): InputProps['disabled'] {
+  protected e7(): InputProps['disabled'] {
     return this.isDisabled.value
   }
 
-  protected e7(): InputProps['value'] {
+  protected e8(): InputProps['value'] {
     return this.$p.value
   }
 
-  protected e8(): InputProps['defaultValue'] {
+  protected e9(): InputProps['defaultValue'] {
     return this.$p.defaultValue
   }
 
-  protected e9(): InputProps['placeholder'] {
+  protected e10(): InputProps['placeholder'] {
     return this.$p.placeholder
   }
 
-  protected e10(): InputProps['aria-label'] {
+  protected e11(): InputProps['aria-label'] {
     return this.$p['aria-label']
   }
 
-  protected e11(): InputProps['aria-labelledby'] {
+  protected e12(): InputProps['aria-labelledby'] {
     return this.$p['aria-labelledby']
   }
 
-  protected e12(): InputProps['aria-describedby'] {
+  protected e13(): InputProps['aria-describedby'] {
     return this.$p['aria-describedby']
   }
 
-  protected e13(): InputProps['id'] {
+  protected e14(): InputProps['id'] {
     return this.$p.id
   }
 
-  protected e14(): InputProps['name'] {
+  protected e15(): InputProps['name'] {
     return this.$p.name
   }
 
@@ -250,15 +273,15 @@ export class SearchInput {
     void ((this.mirror.value = $event), this.$.emit(this.onChange, 'onChange', $event))
   }
 
-  protected e15() {
+  protected e16() {
     return styles.hint
   }
 
-  protected e16() {
+  protected e17() {
     return this.$p.shortcut
   }
 
-  protected e17() {
+  protected e18() {
     return this.holdsShortcut.value
   }
 

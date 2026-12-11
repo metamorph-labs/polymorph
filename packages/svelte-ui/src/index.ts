@@ -299,7 +299,13 @@ export type { FormPageProps } from './archetypes/FormPage.svelte'
 export { default as FunnelChart } from './charts/FunnelChart.svelte'
 export type { FunnelChartProps } from './charts/FunnelChart.svelte'
 export { default as Grid } from './layout/Grid.svelte'
-export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid.svelte'
+export type {
+  GridAlign,
+  GridColumns,
+  GridElement,
+  GridMinColumns,
+  GridProps,
+} from './layout/Grid.svelte'
 export { default as Heading } from './structure/Heading.svelte'
 export type { HeadingLevel, HeadingProps, HeadingSize } from './structure/Heading.svelte'
 export { default as Heatmap } from './charts/Heatmap.svelte'

@@ -65,6 +65,11 @@ export interface PricingPlan {
   featured?: boolean
   /** A word or two beside the name: "Most popular". The featured plan's says why it is. */
   badge?: string
+  /**
+   * The plan the customer is on, at most one: its badge says `currentLabel` in place of `badge`,
+   * and its action is a disabled Button with the same words, whatever `action` holds.
+   */
+  current?: boolean
 }
 
 export interface PricingTableProps {
@@ -76,6 +81,8 @@ export interface PricingTableProps {
   headingLevel?: PricingTableHeadingLevel
   /** What a screen reader hears before a line a plan lacks; default "Not included". */
   excludedLabel?: string
+  /** The current plan's badge and its disabled action; default "Current plan". */
+  currentLabel?: string
   /**
    * The app's router, for every action with an `href`, as on Link (`link.md` §Routing): a click
    * that would navigate this tab calls it in place of the browser.
@@ -96,33 +103,48 @@ const PRICE_LADDER = ['3xl', '2xl', 'xl', 'lg'] as const
 const FEATURED_LOOK = { variant: 'solid', tone: 'accent' } as const
 const LOOK = { variant: 'outline', tone: 'neutral' } as const
 
+/** The current plan's badge: a state of the customer's, apart from the product's own words. */
+const CURRENT_BADGE = { variant: 'soft', tone: 'success' } as const
+
+/** A plan a person can press: one with an action, or the current plan, whose action is disabled. */
+const pressable = (plan: PricingPlan) => plan.current === true || plan.action !== undefined
+
 export function PricingTable({
   plans,
   label,
   headingLevel = 2,
   excludedLabel = 'Not included',
+  currentLabel = 'Current plan',
   onNavigate,
 }: PricingTableProps) {
   // The spec's `agent` fence. A choice is a plan with an action, by the plan's own id, labelled
-  // by its action's words, which are the name a person reads on the control it presses.
+  // by its action's words, which are the name a person reads on the control it presses. The
+  // current plan is a choice too, disabled and labelled `currentLabel`, as its Button is.
   // `choose` presses the plan's Button or Link, which the table withholds, so the routing seam,
   // `onSelect` or the browser takes it as a person's press.
   const list = useRef<HTMLUListElement>(null)
   useAgentMember({
     member: 'PricingTable',
-    element: () => (plans.some((plan) => plan.action !== undefined) ? list.current : null),
+    element: () => (plans.some(pressable) ? list.current : null),
     state: () => ({
       plans: plans
-        .filter((plan) => plan.action !== undefined)
-        .map((plan) => ({ id: plan.id, label: plan.action?.label ?? '' })),
+        .filter(pressable)
+        .map((plan) =>
+          plan.current === true
+            ? { id: plan.id, label: currentLabel, disabled: true }
+            : { id: plan.id, label: plan.action?.label ?? '' },
+        ),
       featured: plans.find((plan) => plan.featured === true)?.id ?? null,
+      current: plans.find((plan) => plan.current === true)?.id ?? null,
     }),
     actions: {
       choose: {
         argument: 'id',
         run: (id) => {
           const at = plans.findIndex((plan) => plan.id === id && plan.action !== undefined)
-          if (at < 0) throw new Error(`No plan with an action has the id "${id}".`)
+          if (at < 0 || plans[at]?.current === true) {
+            throw new Error(`No plan a person can start has the id "${id}".`)
+          }
           agentPress(list.current?.children[at]?.querySelector<HTMLElement>('a, button') ?? null)
         },
       },
@@ -158,12 +180,24 @@ export function PricingTable({
     >
       {plans.map((plan) => {
         const featured = plan.featured === true
+        const current = plan.current === true
         const features = plan.features ?? []
         return (
-          <li key={plan.id} className={styles.plan} {...dataFlag('featured', featured)}>
+          <li
+            key={plan.id}
+            className={styles.plan}
+            {...dataFlag('featured', featured)}
+            {...dataFlag('current', current)}
+          >
             <div className={styles.head}>
               <Name className={styles.name}>{plan.name}</Name>
-              {plan.badge === undefined ? null : (
+              {/* The current plan's badge says so, in place of the plan's own words: to the
+                  customer on it, which plan they hold matters more than why it is offered. */}
+              {current ? (
+                <Badge variant={CURRENT_BADGE.variant} tone={CURRENT_BADGE.tone}>
+                  {currentLabel}
+                </Badge>
+              ) : plan.badge === undefined ? null : (
                 <Badge variant={featured ? 'solid' : 'soft'} tone={featured ? 'accent' : 'neutral'}>
                   {plan.badge}
                 </Badge>
@@ -206,7 +240,19 @@ export function PricingTable({
               </ul>
             )}
 
-            {plan.action === undefined ? null : (
+            {current ? (
+              // The plan the customer holds cannot be started again, so its action is a
+              // disabled Button that says why, whatever `action` holds, and the rows still line
+              // up with the plans beside it.
+              <div className={styles.action}>
+                <Button
+                  {...(featured ? FEATURED_LOOK : LOOK)}
+                  size="lg"
+                  label={currentLabel}
+                  disabled
+                />
+              </div>
+            ) : plan.action === undefined ? null : (
               <div className={styles.action}>
                 {plan.action.href === undefined ? (
                   <Button

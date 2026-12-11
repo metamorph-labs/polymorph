@@ -21,9 +21,13 @@ import { dateFieldPressLaw } from './date-field-press'
 import { errorSummaryLaw } from './error-summary'
 import { focusAfterRemovalLaw } from './focus-after-removal'
 import { formPageSubmitLaw } from './form-page-submit'
+import { gridFloorLaw } from './grid-floor'
+import { heroMediaLaw } from './hero-media'
 import { listPressLaw } from './list-press'
-import { numberPasteLaw } from './number-input'
+import { numberLocaleLaw, numberPasteLaw } from './number-input'
 import { otpPasteLaw } from './otp-input'
+import { pricingCurrentLaw } from './pricing-current'
+import { searchFocusLaw } from './search-input-focus'
 import { settingsRowNamesLaw } from './settings-row'
 import { sliderWidthLaw } from './slider-width'
 import {
@@ -354,6 +358,11 @@ export function conformanceLaw({ shell, adapter, galleries, ledger, specs }: She
   dataTableColumnsLaw(shell, adapter)
   authPageLaw(shell, adapter)
   dateFieldPressLaw(shell, adapter)
+  searchFocusLaw(shell, adapter)
+  numberLocaleLaw(shell, adapter)
+  heroMediaLaw(shell, adapter)
+  pricingCurrentLaw(shell, adapter)
+  gridFloorLaw(shell, adapter)
 }
 
 /** The statements of `FALSE_STATEMENTS` a contract fence writes. */

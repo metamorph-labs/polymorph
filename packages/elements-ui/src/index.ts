@@ -584,6 +584,7 @@ export type {
   GridAlign,
   GridColumns,
   GridElement,
+  GridMinColumns,
   GridProps,
   HeaderProps,
   HeadingLevel,

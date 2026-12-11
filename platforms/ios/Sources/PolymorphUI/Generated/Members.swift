@@ -383,7 +383,8 @@ extension PMAudioPlayer {
     messages: PMAudioPlayerMessages? = nil,
     onPlay: (@MainActor () -> Void)? = nil,
     onEnded: (@MainActor () -> Void)? = nil,
-    onPositionChange: (@MainActor (Double) -> Void)? = nil
+    onPositionChange: (@MainActor (Double) -> Void)? = nil,
+    position: Double? = nil
   ) {
     self.init(props: PMAudioPlayerProps(
       src: src,
@@ -393,7 +394,8 @@ extension PMAudioPlayer {
       messages: messages,
       onPlay: onPlay,
       onEnded: onEnded,
-      onPositionChange: onPositionChange
+      onPositionChange: onPositionChange,
+      position: position
     ))
   }
 }
@@ -2382,6 +2384,7 @@ extension PMGrid {
   /// Grid from its props, its content as a view builder, last: the fields of `PMGridProps`.
   public init<Content: View>(
     columns: PMGridColumns? = nil,
+    minColumns: PMGridMinColumns? = nil,
     gap: PMSpaceStep? = nil,
     p: PMSpaceStep? = nil,
     px: PMSpaceStep? = nil,
@@ -2393,6 +2396,7 @@ extension PMGrid {
   ) {
     self.init(props: PMGridProps(
       columns: columns,
+      minColumns: minColumns,
       gap: gap,
       p: p,
       px: px,
@@ -2407,6 +2411,7 @@ extension PMGrid {
   /// Grid from its props, and no content: the fields of `PMGridProps`.
   public init(
     columns: PMGridColumns? = nil,
+    minColumns: PMGridMinColumns? = nil,
     gap: PMSpaceStep? = nil,
     p: PMSpaceStep? = nil,
     px: PMSpaceStep? = nil,
@@ -2417,6 +2422,7 @@ extension PMGrid {
   ) {
     self.init(props: PMGridProps(
       columns: columns,
+      minColumns: minColumns,
       gap: gap,
       p: p,
       px: px,
@@ -2473,13 +2479,20 @@ extension PMHeatmap {
 
 extension PMHero {
   /// Hero from its props, as arguments: the fields of `PMHeroProps`.
-  public init<ActionsContent: View>(
+  public init<ActionsContent: View, MediaContent: View>(
     title: String,
     lede: String? = nil,
     @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
-    align: PMHeroAlign? = nil
+    align: PMHeroAlign? = nil,
+    @ViewBuilder media: () -> MediaContent = { EmptyView() }
   ) {
-    self.init(props: PMHeroProps(title: title, lede: lede, actions: pmSlot(actions), align: align))
+    self.init(props: PMHeroProps(
+      title: title,
+      lede: lede,
+      actions: pmSlot(actions),
+      align: align,
+      media: pmSlot(media)
+    ))
   }
 }
 
@@ -3410,6 +3423,7 @@ extension PMNumberInput {
     id: String? = nil,
     name: String? = nil,
     messages: PMNumberInputMessages? = nil,
+    locale: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -3434,6 +3448,7 @@ extension PMNumberInput {
       id: id,
       name: name,
       messages: messages,
+      locale: locale,
       ariaDescribedby: ariaDescribedby,
       ariaLabel: ariaLabel,
       ariaLabelledby: ariaLabelledby,
@@ -3464,6 +3479,7 @@ extension PMNumberInput {
     id: String? = nil,
     name: String? = nil,
     messages: PMNumberInputMessages? = nil,
+    locale: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -3489,6 +3505,7 @@ extension PMNumberInput {
       id: id,
       name: name,
       messages: messages,
+      locale: locale,
       ariaDescribedby: ariaDescribedby,
       ariaLabel: ariaLabel,
       ariaLabelledby: ariaLabelledby,
@@ -3707,6 +3724,7 @@ extension PMPricingTable {
     label: String,
     headingLevel: PMPricingTableHeadingLevel? = nil,
     excludedLabel: String? = nil,
+    currentLabel: String? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil
   ) {
     self.init(props: PMPricingTableProps(
@@ -3714,6 +3732,7 @@ extension PMPricingTable {
       label: label,
       headingLevel: headingLevel,
       excludedLabel: excludedLabel,
+      currentLabel: currentLabel,
       onNavigate: onNavigate
     ))
   }
@@ -4173,6 +4192,7 @@ extension PMSearchInput {
     disabled: Bool? = nil,
     shortcut: String? = nil,
     clearLabel: String? = nil,
+    autoFocus: Bool? = nil,
     ariaLabel: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
@@ -4188,6 +4208,7 @@ extension PMSearchInput {
       disabled: disabled,
       shortcut: shortcut,
       clearLabel: clearLabel,
+      autoFocus: autoFocus,
       ariaLabel: ariaLabel,
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby,

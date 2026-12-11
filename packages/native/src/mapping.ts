@@ -1686,6 +1686,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         doc: 'The plan the product recommends, at most one.',
       },
       { name: 'badge', type: 'string', optional: true },
+      {
+        name: 'current',
+        type: 'boolean',
+        optional: true,
+        doc: 'The plan the customer is on, at most one: a `currentLabel` Badge and a disabled action.',
+      },
     ],
   },
   PromptAttachment: {

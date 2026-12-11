@@ -46,6 +46,12 @@ export interface AudioPlayerProps {
    */
   messages?: AudioPlayerMessages
   /**
+   * Moves the recording to this many seconds when it changes to a second other than the one the
+   * player shows: a press on a transcript's line or a chapter. Held within the recording, and
+   * applied once the file's length is known. It neither starts nor pauses the recording.
+   */
+  position?: number
+  /**
    * The recording's URL. An empty string is the failed state: there is nothing to load.
    */
   src: string
@@ -71,6 +77,7 @@ const fileLength = ref(null as number | null)
 const failed = ref(null as string | null)
 const scrub = ref(null as number | null)
 const reported = ref(0)
+const move = ref(null as [string, number] | null)
 const audio = useTemplateRef<HTMLElement>('audio')
 const root = useTemplateRef<HTMLElement>('root')
 const known = computed(
@@ -83,7 +90,7 @@ const known = computed(
 const total = computed(() => (known.value === null ? 0 : Math.floor(known.value)))
 const failing = computed(() => props.src === '' || failed.value === props.src)
 const seekable = computed(() => !failing.value && total.value >= 1)
-const position = computed(() =>
+const shown = computed(() =>
   finished.value ? total.value : Math.min(scrub.value ?? elapsed.value, total.value),
 )
 const status = computed(() =>
@@ -112,11 +119,45 @@ const settle = computed(() => (): void => {
   elapsed.value = 0
   fileLength.value = null
   scrub.value = null
+  if (move.value !== null && move.value[0] !== props.src) move.value = null
   if (failed.value !== props.src) failed.value = null
   const element = audio.value as HTMLAudioElement | null | undefined
   if (element == null) return
   if (element.error !== null) failed.value = props.src
-  else if (element.readyState >= 1) learn.value()
+  else if (element.readyState >= 1) {
+    learn.value()
+    take.value()
+  }
+})
+const ask = computed(() => (): void => {
+  if (
+    props.position === undefined ||
+    !Number.isFinite(props.position) ||
+    Math.floor(props.position) === shown.value
+  )
+    return
+  move.value = [props.src, props.position]
+  take.value()
+})
+const take = computed(() => (): void => {
+  const element = audio.value as HTMLAudioElement | null | undefined
+  if (
+    element == null ||
+    move.value === null ||
+    move.value[0] !== props.src ||
+    element.readyState < 1
+  )
+    return
+  const end =
+    known.value ??
+    (Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null)
+  if (end === null) return
+  const seconds = Math.min(Math.max(move.value[1], 0), end)
+  move.value = null
+  scrub.value = null
+  finished.value = false
+  elapsed.value = Math.floor(seconds)
+  element.currentTime = seconds
 })
 const toggle = computed(() => (): void => {
   const element = audio.value as HTMLAudioElement | null | undefined
@@ -165,31 +206,36 @@ const effect1 = () => {
 onMounted(effect1)
 watch(() => props.src, effect1, { flush: 'post' })
 const effect2 = () => {
-  position.value !== reported.value &&
-    ((reported.value = position.value), emit('positionChange', position.value))
+  shown.value !== reported.value &&
+    ((reported.value = shown.value), emit('positionChange', shown.value))
 }
-watch(() => position.value, effect2, { flush: 'post' })
-let release3: (() => void) | undefined
+watch(() => shown.value, effect2, { flush: 'post' })
 const effect3 = () => {
-  release3?.()
+  ask.value()
+}
+onMounted(effect3)
+watch(() => props.position, effect3, { flush: 'post' })
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = agentMember({
     member: 'AudioPlayer',
     element: () => root.value,
     state: () => ({
       playing: playing.value,
       failed: failing.value,
-      position: position.value,
+      position: shown.value,
       duration: total.value,
     }),
     actions: {},
     withholds: () => root.value,
   })
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-onMounted(effect3)
-onBeforeUnmount(() => release3?.())
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -207,8 +253,8 @@ onBeforeUnmount(() => release3?.())
       ref="audio"
       preload="metadata"
       :src="src"
-      @loadedmetadata="learn()"
-      @durationchange="learn()"
+      @loadedmetadata="(learn(), take())"
+      @durationchange="(learn(), take())"
       @timeupdate="ticked()"
       @play="started()"
       @pause="playing = false"
@@ -242,7 +288,7 @@ onBeforeUnmount(() => release3?.())
           :min="0"
           :max="seekable ? total : 1"
           :step="1"
-          :value="seekable ? position : 0"
+          :value="seekable ? shown : 0"
           :disabled="!seekable"
           :formatValue="spoken"
           @change="
@@ -256,7 +302,7 @@ onBeforeUnmount(() => release3?.())
       <!-- time -->
       <span :class="styles.time" data-audio-player-part="time" aria-hidden="true">
         <span>
-          {{ clockTime(position, locale) }}
+          {{ clockTime(shown, locale) }}
         </span>
         <template v-if="known !== null">
           <span :class="styles.divider">

@@ -21,7 +21,14 @@ beforeAll(installTestTheme)
 audioPlayerLaw({
   shell: 'React',
   async mount(props) {
-    render(<AudioPlayer {...props} />)
+    let held = props
+    const { rerender } = render(<AudioPlayer {...held} />)
+    return {
+      set(next) {
+        held = { ...held, ...next }
+        rerender(<AudioPlayer {...held} />)
+      },
+    }
   },
 })
 
