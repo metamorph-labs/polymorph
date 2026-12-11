@@ -38,7 +38,7 @@ Terms used on this page:
 | `pnpm layout` | no page of the built workbench has a layout fault: every member's gallery, the Relay screens and the sample pages, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
 | `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship), several at once, each after the builds it reads (`scripts/build-packages.mjs`, `scripts/build-packages/steps.ts`) | yes |
 | `pnpm size` | what a consumer ships stays under its budget | yes |
-| `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, with the same boxes before and after its script and what a reader typed before it kept ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
+| `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, linking `polymorph.css` or `polymorph-base.css`, with the same boxes before and after its script and what a reader typed before it kept ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
 | `pnpm gate:next` | a Next.js App Router application built from the published builds, on Turbopack, on webpack and on the development server: the members' stylesheets reach each page, the pages hydrate, the theme installs, and the red rules run ([The Next.js gate](#the-nextjs-gate)) | yes, on the builds `pnpm build:packages` made |
 | `pnpm gate:astro` | an Astro site with the React integration built from the published builds: the static members' stylesheets reach the page, the page reads with scripting off, the island hydrates with no error and no member moves ([The Astro gate](#the-astro-gate)) | yes, last, on the builds `pnpm build:packages` made; it installs Astro from the npm registry |
 | `pnpm gate:ios` | the SwiftUI members: contracts, example screens, native laws, `swift build`, the package added by URL, `swift test`, the red rules for app code, the simulator type check, the accessibility audit on an iPhone simulator, and the starter app built and tested there ([The iOS gate](#the-ios-gate)) | no: its own gate, which needs Xcode, and an iOS simulator runtime for the audit |
@@ -1007,14 +1007,20 @@ writes after the test projects have run. On each engine it checks:
   warned, and on Chromium the `layout-shift` entries sum to 0. Then a Button presses, an Input
   takes typing, an Accordion opens an item and Tabs show the tab chosen, and on the static page the
   Dialog opens from its trigger;
+- the same two pages with `polymorph-base.css` linked in place of `polymorph.css`, prerendered,
+  which links the stylesheets of their prerendered members after it: with scripting off, every
+  element computes the style it computes on the prerendered page that links `polymorph.css`; then
+  each of the checks above, and no stylesheet is linked twice or fetched twice and `polymorph.css`
+  is not fetched;
 - the prerendered `nested.html` again, typed into while `polymorph.js` is held back: a reader
   types into the Name and Email fields and selects in Name; once the elements have rendered, each
   field holds what was typed, Name keeps the focus and the selection the engine kept, and its
   `<poly-input>` reports the text as its `value`;
 - no page logs an error or fails a request.
 
-`pnpm gate:no-build prerendered` runs the prerendered stage alone, and `pnpm gate:no-build typed`
-the typing stage. Both read the prerenderer from `packages/elements-ui/dist/prerender/`, which the
+`pnpm gate:no-build prerendered` runs the prerendered stage alone, `pnpm gate:no-build
+prerenderedBase` the stage whose pages link `polymorph-base.css`, and `pnpm gate:no-build typed`
+the typing stage. They read the prerenderer from `packages/elements-ui/dist/prerender/`, which the
 elements' build writes beside `dist/cdn/`.
 
 ```sh

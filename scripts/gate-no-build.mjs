@@ -63,6 +63,11 @@
  *    `polymorph.js` runs to after the member has taken it over (and Chromium
  *    reports no layout shift), and the controls work; prerendering a
  *    prerendered page writes the same page;
+ *  - the same pages linking `polymorph-base.css` in place of `polymorph.css`,
+ *    prerendered with the stylesheets of their members linked after it: with
+ *    scripting off, every element computes the style it computes on the page
+ *    that links `polymorph.css`; with scripting on, the same as above, and no
+ *    stylesheet is linked or fetched twice;
  *  - a reader types into the fields of a prerendered page and selects in one
  *    while `polymorph.js` is held back: once the elements render, each field
  *    holds what was typed, the field keeps the focus and the selection, and
@@ -114,6 +119,7 @@ const STAGE_NAMES = [
   'sheets',
   'icons',
   'prerendered',
+  'prerenderedBase',
   'typed',
 ]
 
@@ -167,15 +173,24 @@ if (!existsSync(join(CDN, 'polymorph.js'))) {
 /** The prerenderer `polymorph prerender` runs, as the elements' build writes it. */
 const PRERENDERER = join(ROOT, 'packages/elements-ui/dist/prerender/prerender.js')
 
-/** The pages the `prerendered` stage serves at `/prerendered/`, prerendered once. */
+/**
+ * The pages the `prerendered` stage serves at `/prerendered/`, prerendered once, and the
+ * `prerenderedBase` stage at `/prerendered/base/`, linking `polymorph-base.css` in place of
+ * `polymorph.css` before they are prerendered.
+ */
 const PRERENDER_PAGES = ['index.html', 'nested.html']
 
-/** Each prerendered page by name: the page, the prerenderer's report, and whether a second run changed it. */
+/** The stylesheet the pages link, and the one the base pages link in its place. */
+const WHOLE_LINK = '/polymorph/polymorph.css'
+const BASE_LINK = '/polymorph/polymorph-base.css'
+
+/** Each prerendered page by its path below `/prerendered/`: the page, the prerenderer's report, and a second run's page. */
 const prerenderedPages = new Map()
 
 if (
   stagesNamed.length === 0 ||
   stagesNamed.includes('prerendered') ||
+  stagesNamed.includes('prerenderedBase') ||
   stagesNamed.includes('typed')
 ) {
   if (!existsSync(PRERENDERER)) {
@@ -185,11 +200,16 @@ if (
   }
   const { prerender } = await import(pathToFileURL(PRERENDERER).href)
   for (const name of PRERENDER_PAGES) {
-    const report = []
-    const html = await prerender(readFileSync(join(PAGES, name), 'utf8'), {
-      report: (entry) => report.push(entry),
-    })
-    prerenderedPages.set(name, { html, report, again: await prerender(html) })
+    const page = readFileSync(join(PAGES, name), 'utf8')
+    if (!page.includes(`href="${WHOLE_LINK}"`)) fail(`${name} links no ${WHOLE_LINK}`)
+    for (const [path, source] of [
+      [name, page],
+      [`base/${name}`, page.replace(`href="${WHOLE_LINK}"`, `href="${BASE_LINK}"`)],
+    ]) {
+      const report = []
+      const html = await prerender(source, { report: (entry) => report.push(entry) })
+      prerenderedPages.set(path, { html, report, again: await prerender(html) })
+    }
   }
 }
 
@@ -1557,169 +1577,293 @@ function watchPaints() {
 }
 
 /**
- * Resolves once the page's stylesheets and fonts have loaded, and the page has
- * had time to paint. It polls by time: a page with scripting off runs no
- * animation frame for a check to wait on.
+ * Resolves once the page's stylesheets and the fonts its text uses have
+ * loaded, and the page has had time to paint. It polls by time: a page with
+ * scripting off runs no animation frame for a check to wait on.
  */
 async function painted(page, hosts) {
   await page.waitForFunction(
-    (hosts) =>
-      document.querySelectorAll('[data-poly-authored]').length === hosts &&
-      [...document.styleSheets].filter((sheet) => sheet.href !== null).length === 2 &&
-      document.fonts.status === 'loaded',
+    (hosts) => {
+      // A stylesheet is in `document.styleSheets` once it has loaded, in every engine.
+      const links = document.querySelectorAll('link[rel~="stylesheet"]').length
+      return (
+        document.querySelectorAll('[data-poly-authored]').length === hosts &&
+        links >= 2 &&
+        [...document.styleSheets].filter((sheet) => sheet.href !== null).length === links &&
+        // Each face the page uses has loaded. `document.fonts.status` is not read: Firefox
+        // reports it loading until the document has loaded, which a held script holds back.
+        [...document.fonts].every((face) => face.status !== 'loading')
+      )
+    },
     hosts,
     { polling: 50 },
   )
   await page.waitForTimeout(200)
 }
 
-/** The pages `polymorph prerender` wrote: read with scripting off, then taken over by the elements. */
-async function prerendered(run, context) {
-  const browser = context.browser()
-  for (const [name, { html, report, again }] of prerenderedPages) {
-    const stage = `prerendered ${name}`
-    const hosts = report.filter(({ kind }) => kind === 'prerendered').length
-    const notes = report.filter(({ kind }) => kind !== 'prerendered')
-    run.check(
-      `${stage}: every element the page wrote is prerendered, with no fault or warning`,
-      notes.length === 0 && hosts > 0,
-      notes
-        .map((entry) => `${entry.tag ?? ''} ${entry.kind}: ${entry.reason ?? entry.message}`)
-        .join('; '),
-    )
-    run.check(`${stage}: prerendering the page again writes the same page`, again === html)
-
-    // Scripting off: what the page shows is the prerendered markup and the stylesheets.
-    const off = await browser.newContext({ javaScriptEnabled: false })
-    let still
-    try {
-      const page = await run.page(off)
-      await page.goto(`${origin}/prerendered/${name}`, { waitUntil: 'load' })
-      await painted(page, hosts)
-      still = await page.evaluate(drawn)
-      const empty = await page.evaluate(() =>
-        [...document.querySelectorAll('[data-poly-authored]')]
-          .filter((host) => {
-            const root = host.firstElementChild?.getBoundingClientRect()
-            return root === undefined || root.width === 0 || root.height === 0
-          })
-          .map((host) => host.localName),
-      )
-      run.check(
-        `${stage}: with scripting off, every element's rendering is in the page and drawn`,
-        empty.length === 0,
-        empty.join(', '),
-      )
-      const themed = await page.evaluate(
-        () =>
-          getComputedStyle(document.documentElement).getPropertyValue('--pm-accent-bg').trim() !==
-            '' &&
-          [...document.querySelectorAll('[data-member="button"][data-variant="solid"]')].every(
-            (button) => getComputedStyle(button).backgroundColor !== 'rgba(0, 0, 0, 0)',
-          ),
-      )
-      run.check(`${stage}: with scripting off, the rendering is themed`, themed)
-      await page.close()
-    } finally {
-      await off.close()
+/** Every element of the page's body with its computed style, but for the property that tells a chunk `polymorph.css` is linked. Run in the page. */
+function computedStyles() {
+  return [...document.querySelectorAll('body *')].map((element) => {
+    const style = getComputedStyle(element)
+    const values = {}
+    for (const property of style) {
+      if (property !== '--poly-recipes') values[property] = style.getPropertyValue(property)
     }
+    return { tag: element.localName, values }
+  })
+}
 
-    // Scripting on, with `polymorph.js` held back until the prerendered page has painted, in a
-    // context of its own: an earlier stage stores a mode in the shared one, and the page with
-    // scripting off is drawn in the mode the system opens in.
-    const on = await browser.newContext()
-    try {
-      const page = await run.page(on)
-      const warnings = []
-      page.on('console', (message) => {
-        if (message.type() === 'warning') warnings.push(message.text())
-      })
-      await page.addInitScript(watchPaints)
-      let release = () => {}
-      const held = new Promise((done) => {
-        release = done
-      })
-      await page.route(/\/polymorph\/polymorph\.js$/, async (route) => {
-        await held
-        await route.continue()
-      })
-      // A module script defers `load`, so the page is read as soon as it is parsed and styled.
-      await page.goto(`${origin}/prerendered/${name}`, { waitUntil: 'commit' })
-      await painted(page, hosts)
-      const before = await page.evaluate(drawn)
-      run.check(
-        `${stage}: before polymorph.js runs, the page draws as it does with scripting off`,
-        differences(still, before) === '',
-        differences(still, before),
-      )
-      release()
-      await settled(page)
-      await page.evaluate(async () => {
-        const frame = () => new Promise((done) => window.requestAnimationFrame(() => done()))
-        for (let count = 0; count < 10; count++) await frame()
-      })
-      const after = await page.evaluate(drawn)
-      run.check(
-        `${stage}: each member keeps its box and its styles once its element renders`,
-        differences(before, after) === '',
-        differences(before, after),
-      )
-      const empty = await page.evaluate(() => globalThis.emptyPaints)
-      run.check(`${stage}: no frame paints an element empty`, empty.length === 0, empty.join(', '))
-      const shifts = await page.evaluate(() => globalThis.layoutShifts)
-      if (shifts !== null) {
-        const score = shifts.reduce((sum, value) => sum + value, 0)
-        run.check(`${stage}: the browser reports no layout shift`, score === 0, `score ${score}`)
+/** The pages `polymorph prerender` wrote, linking `polymorph.css`: read with scripting off, then taken over by the elements. */
+async function prerendered(run, context) {
+  for (const name of PRERENDER_PAGES) await takeOver(run, context, name, `prerendered ${name}`)
+}
+
+/**
+ * The pages `polymorph prerender` wrote, linking `polymorph-base.css` and,
+ * after it, the stylesheets of their prerendered members: with scripting off,
+ * every element computes the style it computes on the page that links
+ * `polymorph.css`; then the takeover, as on that page, with no stylesheet
+ * linked or fetched twice.
+ */
+async function prerenderedBase(run, context) {
+  const browser = context.browser()
+  for (const name of PRERENDER_PAGES) {
+    const path = `base/${name}`
+    const stage = `prerendered base ${name}`
+    const { html, report } = prerenderedPages.get(path)
+    const hosts = report.filter(({ kind }) => kind === 'prerendered').length
+    const linked = [
+      ...html.matchAll(/<link rel="stylesheet" href="([^"]+)" data-polymorph="sheet">/g),
+    ].map(([, href]) => href)
+    run.check(
+      `${stage}: the page links its members' stylesheets after polymorph-base.css`,
+      linked.length > 0 &&
+        html.indexOf(`href="${BASE_LINK}"`) < html.indexOf(linked[0]) &&
+        linked.every(
+          (href) =>
+            href.startsWith('/polymorph/chunks/') &&
+            fileUnder(CDN, href.slice('/polymorph/'.length)) !== null,
+        ),
+      linked.join(', '),
+    )
+    /** The page at `at` with scripting off: every element's computed style. */
+    const off = async (at) => {
+      const own = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce' })
+      try {
+        const page = await run.page(own)
+        await page.goto(`${origin}/prerendered/${at}`, { waitUntil: 'load' })
+        await painted(page, hosts)
+        // An animation is compared at the same point on both pages: one that ends at its end,
+        // one that repeats without end (a spinner) at its start.
+        await page.evaluate(() => {
+          for (const animation of document.getAnimations()) {
+            if (animation.effect?.getComputedTiming().endTime === Infinity) {
+              animation.pause()
+              animation.currentTime = 0
+            } else animation.finish()
+          }
+        })
+        const styles = await page.evaluate(computedStyles)
+        await page.close()
+        return styles
+      } finally {
+        await own.close()
       }
-      run.check(`${stage}: no member warns`, warnings.length === 0, warnings.join('; '))
+    }
+    const whole = await off(name)
+    const split = await off(path)
+    run.check(
+      `${stage}: with scripting off, it holds the elements the page that links polymorph.css holds`,
+      whole.length === split.length && whole.every(({ tag }, index) => tag === split[index].tag),
+      `${whole.length} and ${split.length}`,
+    )
+    const differing = []
+    whole.forEach(({ tag, values }, index) => {
+      const other = split[index]?.values ?? {}
+      const first = Object.keys(values).find((property) => values[property] !== other[property])
+      if (first !== undefined)
+        differing.push(`<${tag}> ${first}: ${values[first]} and ${other[first]}`)
+    })
+    run.check(
+      `${stage}: with scripting off, every element computes the style it computes with polymorph.css`,
+      differing.length === 0,
+      `${differing.length} element(s), the first: ${differing.slice(0, 3).join('; ')}`,
+    )
+    await takeOver(run, context, path, stage, { sheets: true })
+  }
+}
 
-      if (name === 'nested.html') {
-        await page.getByRole('button', { name: 'Review' }).click()
-        run.check(
-          `${stage}: a Button presses once it renders`,
-          (await page.evaluate(() => globalThis.pressed)) === 1,
-        )
-        const field = page.getByRole('textbox', { name: 'Name' })
-        await field.pressSequentially('Ada')
-        run.check(`${stage}: an Input takes typing`, (await field.inputValue()) === 'Ada')
-        const question = page.getByRole('button', { name: 'When will my order arrive?' })
-        await question.click()
-        const answered = await page
-          .getByText('Two to four working days.')
-          .waitFor({ state: 'visible', timeout: 5_000 })
-          .then(
-            () => true,
-            () => false,
-          )
-        run.check(
-          `${stage}: an Accordion opens an item`,
-          answered && (await question.getAttribute('aria-expanded')) === 'true',
-        )
-        await page.getByRole('tab', { name: 'Solved' }).click()
-        const solved = await page
-          .getByText('Closed this month.')
-          .waitFor({ state: 'visible', timeout: 5_000 })
-          .then(
-            () => true,
-            () => false,
-          )
-        run.check(`${stage}: a Tabs shows the tab it is given`, solved)
-      } else {
-        await page.getByRole('button', { name: 'Open the dialog' }).click()
-        const dialog = page.getByRole('dialog', { name: 'Confirm the order' })
-        const opened = await dialog.waitFor({ state: 'visible', timeout: 5_000 }).then(
+/**
+ * One page `polymorph prerender` wrote, at `path` below `/prerendered/`: its
+ * report, a second run, the page with scripting off, then with `polymorph.js`
+ * held back and released, and its controls. With `sheets`, the page links
+ * `polymorph-base.css`, and no stylesheet is linked twice or fetched twice
+ * and `polymorph.css` is not fetched.
+ */
+async function takeOver(run, context, path, stage, { sheets = false } = {}) {
+  const browser = context.browser()
+  const name = path.split('/').at(-1)
+  const { html, report, again } = prerenderedPages.get(path)
+  const hosts = report.filter(({ kind }) => kind === 'prerendered').length
+  const notes = report.filter(({ kind }) => kind !== 'prerendered')
+  run.check(
+    `${stage}: every element the page wrote is prerendered, with no fault or warning`,
+    notes.length === 0 && hosts > 0,
+    notes
+      .map((entry) => `${entry.tag ?? ''} ${entry.kind}: ${entry.reason ?? entry.message}`)
+      .join('; '),
+  )
+  run.check(`${stage}: prerendering the page again writes the same page`, again === html)
+
+  // Scripting off: what the page shows is the prerendered markup and the stylesheets.
+  const off = await browser.newContext({ javaScriptEnabled: false })
+  let still
+  try {
+    const page = await run.page(off)
+    await page.goto(`${origin}/prerendered/${path}`, { waitUntil: 'load' })
+    await painted(page, hosts)
+    still = await page.evaluate(drawn)
+    const empty = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-poly-authored]')]
+        .filter((host) => {
+          const root = host.firstElementChild?.getBoundingClientRect()
+          return root === undefined || root.width === 0 || root.height === 0
+        })
+        .map((host) => host.localName),
+    )
+    run.check(
+      `${stage}: with scripting off, every element's rendering is in the page and drawn`,
+      empty.length === 0,
+      empty.join(', '),
+    )
+    const themed = await page.evaluate(
+      () =>
+        getComputedStyle(document.documentElement).getPropertyValue('--pm-accent-bg').trim() !==
+          '' &&
+        [...document.querySelectorAll('[data-member="button"][data-variant="solid"]')].every(
+          (button) => getComputedStyle(button).backgroundColor !== 'rgba(0, 0, 0, 0)',
+        ),
+    )
+    run.check(`${stage}: with scripting off, the rendering is themed`, themed)
+    await page.close()
+  } finally {
+    await off.close()
+  }
+
+  // Scripting on, with `polymorph.js` held back until the prerendered page has painted, in a
+  // context of its own: an earlier stage stores a mode in the shared one, and the page with
+  // scripting off is drawn in the mode the system opens in.
+  const on = await browser.newContext()
+  try {
+    const page = await run.page(on)
+    const warnings = []
+    page.on('console', (message) => {
+      if (message.type() === 'warning') warnings.push(message.text())
+    })
+    const fetched = []
+    page.on('request', (request) => {
+      if (request.url().endsWith('.css')) fetched.push(new URL(request.url()).pathname)
+    })
+    await page.addInitScript(watchPaints)
+    let release = () => {}
+    const held = new Promise((done) => {
+      release = done
+    })
+    await page.route(/\/polymorph\/polymorph\.js$/, async (route) => {
+      await held
+      await route.continue()
+    })
+    // A module script defers `load`, so the page is read as soon as it is parsed and styled.
+    await page.goto(`${origin}/prerendered/${path}`, { waitUntil: 'commit' })
+    await painted(page, hosts)
+    const before = await page.evaluate(drawn)
+    run.check(
+      `${stage}: before polymorph.js runs, the page draws as it does with scripting off`,
+      differences(still, before) === '',
+      differences(still, before),
+    )
+    release()
+    await settled(page)
+    await page.evaluate(async () => {
+      const frame = () => new Promise((done) => window.requestAnimationFrame(() => done()))
+      for (let count = 0; count < 10; count++) await frame()
+    })
+    const after = await page.evaluate(drawn)
+    run.check(
+      `${stage}: each member keeps its box and its styles once its element renders`,
+      differences(before, after) === '',
+      differences(before, after),
+    )
+    const empty = await page.evaluate(() => globalThis.emptyPaints)
+    run.check(`${stage}: no frame paints an element empty`, empty.length === 0, empty.join(', '))
+    const shifts = await page.evaluate(() => globalThis.layoutShifts)
+    if (shifts !== null) {
+      const score = shifts.reduce((sum, value) => sum + value, 0)
+      run.check(`${stage}: the browser reports no layout shift`, score === 0, `score ${score}`)
+    }
+    run.check(`${stage}: no member warns`, warnings.length === 0, warnings.join('; '))
+
+    if (name === 'nested.html') {
+      await page.getByRole('button', { name: 'Review' }).click()
+      run.check(
+        `${stage}: a Button presses once it renders`,
+        (await page.evaluate(() => globalThis.pressed)) === 1,
+      )
+      const field = page.getByRole('textbox', { name: 'Name' })
+      await field.pressSequentially('Ada')
+      run.check(`${stage}: an Input takes typing`, (await field.inputValue()) === 'Ada')
+      const question = page.getByRole('button', { name: 'When will my order arrive?' })
+      await question.click()
+      const answered = await page
+        .getByText('Two to four working days.')
+        .waitFor({ state: 'visible', timeout: 5_000 })
+        .then(
           () => true,
           () => false,
         )
-        run.check(`${stage}: a Dialog opens from its trigger`, opened)
-        const field = page.getByRole('textbox', { name: 'Name' })
-        if (opened) await page.keyboard.press('Escape')
-        await field.fill('Grace')
-        run.check(`${stage}: an Input takes text`, (await field.inputValue()) === 'Grace')
-      }
-    } finally {
-      await on.close()
+      run.check(
+        `${stage}: an Accordion opens an item`,
+        answered && (await question.getAttribute('aria-expanded')) === 'true',
+      )
+      await page.getByRole('tab', { name: 'Solved' }).click()
+      const solved = await page
+        .getByText('Closed this month.')
+        .waitFor({ state: 'visible', timeout: 5_000 })
+        .then(
+          () => true,
+          () => false,
+        )
+      run.check(`${stage}: a Tabs shows the tab it is given`, solved)
+    } else {
+      await page.getByRole('button', { name: 'Open the dialog' }).click()
+      const dialog = page.getByRole('dialog', { name: 'Confirm the order' })
+      const opened = await dialog.waitFor({ state: 'visible', timeout: 5_000 }).then(
+        () => true,
+        () => false,
+      )
+      run.check(`${stage}: a Dialog opens from its trigger`, opened)
+      const field = page.getByRole('textbox', { name: 'Name' })
+      if (opened) await page.keyboard.press('Escape')
+      await field.fill('Grace')
+      run.check(`${stage}: an Input takes text`, (await field.inputValue()) === 'Grace')
     }
+    if (sheets) {
+      const twice = fetched.filter((file, index) => fetched.indexOf(file) !== index)
+      run.check(
+        `${stage}: no stylesheet is fetched twice, and polymorph.css is not fetched`,
+        twice.length === 0 && !fetched.includes(WHOLE_LINK) && fetched.includes(BASE_LINK),
+        fetched.join(', '),
+      )
+      const doubled = await page.evaluate(() => {
+        const hrefs = [...document.querySelectorAll('link[rel~="stylesheet"]')].map(
+          (link) => link.href,
+        )
+        return hrefs.filter((href, index) => hrefs.indexOf(href) !== index)
+      })
+      run.check(`${stage}: no stylesheet is linked twice`, doubled.length === 0, doubled.join(', '))
+    }
+  } finally {
+    await on.close()
   }
 }
 
@@ -1909,6 +2053,7 @@ for (const engine of selected) {
       sheets,
       icons,
       prerendered,
+      prerenderedBase,
       typed,
     ]
     for (const stage of stages.filter(
