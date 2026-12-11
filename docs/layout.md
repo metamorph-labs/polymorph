@@ -530,8 +530,9 @@ The repository's own commands are tuned for repeat runs. The details are in
   for the Svelte packages and `ngc` for the Angular packages.
 - `pnpm lint` ([`scripts/lint.mjs`](../scripts/lint.mjs)) runs ESLint, Stylelint and
   Prettier concurrently. ESLint and Prettier use their caches under `node_modules/.cache/`.
-  ESLint's cache does not notice edits to a rule's implementation. After changing a rule
-  in `packages/rules/src`, delete `node_modules/.cache/eslint`.
+  ESLint's cache directory is named for a hash of the rules' sources, the design files they
+  read and the configuration, so an edit to a rule starts a cache of its own
+  ([verification.md](verification.md)).
 - `pnpm test` caps Vitest at half the machine's cores (`maxWorkers: '50%'` in
   [`vitest.config.ts`](../vitest.config.ts)), because more workers than that make the suite
   slower, not faster.

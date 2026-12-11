@@ -314,7 +314,11 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
     rule: 'the typecheck runner',
     effect: { typecheckAll: true },
   },
-  { match: /^scripts\/lint\.mjs$/, rule: 'the lint runner', effect: { lintAll: true } },
+  {
+    match: /^scripts\/(lint\.mjs$|lint\/)/,
+    rule: 'the lint runner',
+    effect: { lintAll: true, own: 'scripts', typecheck: ['scripts/tsconfig.json'] },
+  },
   {
     match: /^scripts\/gate-engines\.mjs$/,
     rule: 'the engines gate',

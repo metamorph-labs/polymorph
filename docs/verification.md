@@ -367,13 +367,18 @@ one fails. The exit code is that of the first failing tool.
 
 | Tool | Command it runs | Alias |
 | --- | --- | --- |
-| ESLint | `eslint . --cache` (cache in `node_modules/.cache/eslint/`) | `pnpm lint:js` |
+| ESLint | `eslint . --cache` (cache in `node_modules/.cache/eslint/<key>/`) | `pnpm lint:js` |
 | Stylelint | `stylelint '{packages,apps}/**/*.css'` | `pnpm lint:css` |
 | Prettier | `prettier --check . --cache` | `pnpm lint:format` |
 
-ESLint's cache invalidates on config and version changes, not on an edit to a rule's implementation
-in `packages/rules/src`. After changing a rule, run `rm -rf node_modules/.cache/eslint`. Markdown is
-excluded from Prettier (`.prettierignore`).
+ESLint keys a cached result by the file's text, its configuration and its version. The cache's
+directory, `<key>`, is a hash of what else a result depends on: the red rules' sources in
+`packages/rules/src`, the design files they read (the systems, palettes and the theme code the
+token values are composed by, `design/icons.json`, `design/motion/`), `eslint.config.ts` and the
+lockfile (`scripts/lint/cache-key.ts`), so an edit to a rule starts a cache of its own. A file a
+rule reads beside the one it lints, an Angular component's `templateUrl` or a stylesheet an app
+imports, is in no key: after an edit to only such a file, lint the file that reads it by name, or
+remove `node_modules/.cache/eslint`. Markdown is excluded from Prettier (`.prettierignore`).
 
 The red rules themselves are tested separately. `packages/rules/src/fixtures.test.ts` lints the
 deliberately unlawful screens and stylesheets in `packages/rules/fixtures/` under the real configs.
