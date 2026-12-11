@@ -34,8 +34,10 @@ describe('A patient record', () => {
     await userEvent.click(screen.getByRole('tab', { name: /Notes/ }))
     await userEvent.click(await screen.findByRole('button', { name: 'Add note' }))
     expect(await screen.findByText('Write the note first.')).toBeTruthy()
-    await userEvent.click(screen.getByRole('textbox', { name: /Add a note/ }))
-    await userEvent.keyboard('Prefers the ground floor room.')
+    await userEvent.fill(
+      screen.getByRole('textbox', { name: /Add a note/ }),
+      'Prefers the ground floor room.',
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Add note' }))
     const notes = screen.getByRole('list', { name: 'Notes on this patient' })
     expect(await within(notes).findByText('Prefers the ground floor room.')).toBeTruthy()
@@ -58,8 +60,7 @@ describe('A patient record', () => {
     expect(await screen.findByText("Sofia Colby's record is deleted")).toBeTruthy()
     expect(await screen.findByRole('heading', { name: 'Patients', level: 1 })).toBeTruthy()
     await userEvent.click(undoOf("Sofia Colby's record is deleted"))
-    await userEvent.click(screen.getByRole('searchbox'))
-    await userEvent.keyboard('Sofia Colby')
+    await userEvent.fill(await screen.findByRole('searchbox'), 'Sofia Colby')
     expect(await screen.findByRole('link', { name: 'Sofia Colby' })).toBeTruthy()
   })
 
