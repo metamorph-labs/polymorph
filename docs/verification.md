@@ -591,8 +591,8 @@ runs it on Firefox and WebKit.
 a test in a vitest project, because each runs production builds, which use every core. A vitest
 project runs beside the browser projects, whose tests wait on timers. As the last steps they run
 alone, one after the other, on the builds `pnpm build:packages` has just made. The Astro check
-installs Astro and `@astrojs/react` from the npm registry the first time its pins are new, so a
-gate with new pins needs the network.
+installs Astro and `@astrojs/react` from the npm registry the first time its lockfile is new, so a
+gate with a new lockfile needs the network.
 
 The gates run on the Node version in `.node-version` (24), which is also the `engines` floor in
 `package.json`.
@@ -1075,8 +1075,17 @@ pnpm gate:astro --no-build   # on the builds already in each package's dist/
 Next.js gate assembles its application: the theme installed by `polymorph add theme:plain` on a
 copy, our packages from their `dist`, and React from this repository's install. Astro and
 `@astrojs/react` are not dependencies of this repository. They are pinned in the fixture's
-`package.json` and installed from the npm registry with npm into `scripts/astro-app/dist/deps/`,
-once for each set of pins, so the first run needs the network and fails, saying so, without it.
+`package.json`. What the site installs from the npm registry (those two and the theme's font
+packages) is listed in `scripts/astro-app/npm/package.json`, with every version it resolves to in
+the `package-lock.json` beside it, and installed with `npm ci --ignore-scripts` into
+`scripts/astro-app/dist/deps/`, once for each lockfile. No version floats and no package's install
+script runs, because `pnpm publish:packages` runs the check on a machine signed in to npm. The
+lockfile names only packages from the registry, by version and integrity, and nothing a build
+writes, so it holds until a pin changes. A site that wants other packages than that manifest
+lists fails the check, which prints the command that writes the lockfile again
+(`npm install --package-lock-only --ignore-scripts` in `scripts/astro-app/npm/`), and
+`scripts/astro-app/npm/lockfile.test.ts` holds the manifest to the fixture's pins and the lockfile
+to the manifest. The first run needs the network and fails, saying so, without it.
 
 It runs `astro build`, serves the files it wrote, and checks in Chromium:
 
