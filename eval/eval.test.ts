@@ -1935,7 +1935,12 @@ describe('a signal to the eval', () => {
   }, 90_000)
 })
 
-describe('refusing to start', () => {
+/*
+ * Each refusal is a run of `node eval/run.mjs`, and a test here starts up to nine of them, one
+ * after another. A start takes a third of a second alone and several seconds while the rest of
+ * the suite runs, so the tests have a minute where the default is five seconds.
+ */
+describe('refusing to start', { timeout: 60_000 }, () => {
   const refusal = (args: string[], env: NodeJS.ProcessEnv = process.env) =>
     runner.run(args, env, true).then((ran) => (ran.code === 0 ? null : ran))
 
