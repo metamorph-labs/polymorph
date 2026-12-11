@@ -769,7 +769,8 @@ application's build with Vite and the React, Vue, Svelte or Solid packages. It r
 that stays in the build for the roles it names as strings (`<Icon name="delete" />`,
 `icon: 'search'`, a JSON document of navigation entries), keeps those drawings in the page's
 script, and writes the others into a chunk of their own. A page that draws a Button and a Dialog
-then ships four drawings in place of all of them, about 5 kB less after compression.
+then ships the few drawings its members name in place of all of them, about 5 kB less after
+compression.
 
 The reading errs towards keeping a drawing. A role is named wherever its name is a whole string
 in a module of the application or of a member, and wherever a part of it up to a hyphen is

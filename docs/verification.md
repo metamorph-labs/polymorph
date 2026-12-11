@@ -655,6 +655,15 @@ writes after the test projects have run. On each engine it checks:
   dark and its `<poly-mode-switch>` shows Dark, with either script; a page wearing `plain`, whose
   system follows the device, shows System and turns dark when the device does; a press stores the
   choice, and the next load shows it;
+- the page with `polymorph-base.css` linked in place of `polymorph.css`, its Dialog open, renders
+  the same elements, and each computes the style it computes with the whole stylesheet; it fetches
+  the stylesheets of the members it draws, each once, and none of a member it does not use, and the
+  page that links `polymorph.css` fetches no stylesheet of a chunk;
+- a page a bundler built with the engine's Vite plugin from the published React, Vue, Svelte and
+  Solid foundations (the `icons` fixtures of `scripts/size/`, which this stage builds with the size
+  check's own build, so it needs `pnpm build:packages`) draws an icon its code names from its one
+  script, and draws an icon whose role arrives in the address after fetching the chunk of drawings
+  the build left out;
 - no page logs an error or fails a request.
 
 ```sh

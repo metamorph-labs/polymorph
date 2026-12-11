@@ -15,11 +15,20 @@ declarations the Angular packages ship, one flat module per entry point (`dist/f
 definitions. It fails when a fixture ships more than
 its ceiling in `budgets.json`.
 
+A bundled fixture's JavaScript is what the page fetches as it loads: its entry and every chunk
+the entry imports statically. A chunk only a dynamic import names is fetched when the page asks
+for it and is not counted. The one such chunk is the drawings of the icon roles the page never
+names (`docs/consuming.md`, the icons a page ships).
+
 An elements fixture (`elements-*.html`) is a page with no build, so it is not built: `pnpm size`
 reads the files `@polymorph/elements-ui`'s build writes to `dist/cdn/` and measures what a browser
 fetches for the page, each file gzipped on its own because each is a request of its own: the
 scripts the page names and every module they import, the chunk the loader imports for each
-`poly-*` tag the page writes and what that imports, and the stylesheets it links.
+`poly-*` tag the page writes and what that imports, and the stylesheets it links. A page that links
+`polymorph-base.css` also fetches the stylesheet each of those chunks loads, which the measure
+reads from the chunk. `elements-button`, `elements-agent` and `elements-screen` link the base
+stylesheet, as the page `polymorph init --framework elements` writes does, and `elements-all` links
+`polymorph.css`, which a page that loads `polymorph-all.js` needs.
 
 | Fixture | What it measures |
 | --- | --- |
@@ -28,6 +37,7 @@ scripts the page names and every module they import, the chunk the loader import
 | `list-page` | an archetype with a table: the motion engine, presence and the layout members |
 | `dialog` | an overlay: the motion engine plus Radix's dialog behaviour |
 | `screen` | a small screen: three Badges, a Button and a Dialog with a description and a footer, in a Stack and an Inline. `vue-screen`, `svelte-screen` and `solid-screen` are the same screen in those frameworks, so the four compare |
+| `icons` | a React page that draws one icon its code names and one whose role arrives in the address, so no module names it. `vue-icons`, `svelte-icons` and `solid-icons` are the same page in those frameworks. The static-page check opens the four in a browser (`pnpm size <fixture> --emit=<dir>` writes one as a page) |
 | `many-members` | fourteen members that compose from the same conventions (focus, motion), kept in the bundle by a list: what a page with many members carries of each shared recipe |
 | `runtime-engine` | `@polymorph/engine` admitting a theme in the browser, with no React. This is the cost of runtime theming, which an application pays only if it uses it |
 | `vue-button` | Vue's runtime and one member from `@polymorph/vue-ui` (`vue-button.ts`, rendered with `h`), with the Vue foundation's icon gateway and the compiled theme |
@@ -56,7 +66,7 @@ step dispatches (`polymorph:agentchange`), which a minifier keeps. A page withou
 carries the registry in the engine's root, which a member that registers imports, and nothing of
 the bridge.
 
-Three more checks fail a fixture whatever its size.
+Four more checks fail a fixture whatever its size.
 
 - Its stylesheet states a rule twice. A recipe that composes from another
   (`composes: focusRing from '../conventions/focus.module.css'`) is compiled with the other's rules
@@ -75,6 +85,11 @@ Three more checks fail a fixture whatever its size.
   engine from such a page. A page with no build fetches whole chunks, so the check holds that the
   chunk every elements page fetches reads nothing of the motion engine: the Solid foundation's one
   convention that does (`useDeparture`) is a module of its own.
+- Its JavaScript holds the drawing of an icon role it never names. The engine's Vite plugin keeps
+  in a page's glyph table the roles the page's modules name
+  (`packages/engine/src/icon/named.ts`), so a fixture built with it does not load the `delivery`
+  role's truck. The Angular fixture is built without the plugin, and a page with no build fetches
+  a table for whatever its markup names, so the check leaves those out.
 
 `pnpm size --why` attributes each fixture's JavaScript to the packages it came from, and with
 `--modules` it lists a bundled fixture's largest modules, each with its bytes in the minified
