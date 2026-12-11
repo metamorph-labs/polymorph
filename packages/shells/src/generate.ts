@@ -17,6 +17,7 @@ import {
   typeOwners,
 } from './common'
 import type { MemberShell } from './dsl'
+import { formatKept } from './formatting'
 import { loadMembers, orderMembers } from './members'
 import {
   renderVueGalleries,
@@ -139,10 +140,11 @@ export function renderIconStylesheet(root: string): string {
   return `${header.join('\n')}\n${readFileSync(resolve(root, ICON_STYLESHEET), 'utf8')}`
 }
 
+/** Prettier by the file's path, kept between runs when the text is unchanged (`formatting.ts`). */
 async function format(root: string, path: string, text: string): Promise<string> {
   const file = resolve(root, path)
   const config = (await prettier.resolveConfig(file)) ?? {}
-  return prettier.format(text, { ...config, filepath: file })
+  return formatKept(root, `file ${path}`, text, { ...config, filepath: file })
 }
 
 /** Every description, in the registry's order. */

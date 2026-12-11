@@ -16,7 +16,8 @@ import {
   words,
   type MemberShell,
 } from './dsl'
-import { describedMembers, generateShells, SVELTE_TARGET } from './generate'
+import { describedMembers, SVELTE_TARGET } from './generate'
+import { generatedOnce } from './generated-once'
 import {
   renderSvelteMember,
   svelteContext,
@@ -42,7 +43,7 @@ let generated: Map<string, string>
 beforeAll(async () => {
   registry = loadRegistry(ROOT)
   members = await describedMembers(registry)
-  generated = await generateShells(ROOT, registry, members, [SVELTE_TARGET])
+  generated = await generatedOnce(ROOT, [SVELTE_TARGET])
 }, 120_000)
 
 describe('a prop, read for Svelte', () => {

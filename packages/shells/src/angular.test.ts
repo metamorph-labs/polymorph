@@ -1,7 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { loadRegistry } from '@polymorph/registry'
-
 import {
   angularInterface,
   angularSelector,
@@ -31,7 +29,8 @@ import {
   text,
   type MemberShell,
 } from './dsl'
-import { ANGULAR_TARGET, generateShells, typeOwners } from './generate'
+import { ANGULAR_TARGET, typeOwners } from './generate'
+import { generatedOnce } from './generated-once'
 
 /**
  * The Angular renderer's own checks: what it writes for each construct of the
@@ -317,8 +316,7 @@ describe('the Angular renderer writes a member whose React variants differ in th
       'Value | null',
     )
     expect(valueParameterType('CalendarDate', values)).toBe('CalendarDate')
-    const registry = loadRegistry(ROOT)
-    const files = await generateShells(ROOT, registry, undefined, [ANGULAR_TARGET])
+    const files = await generatedOnce(ROOT, [ANGULAR_TARGET])
     const source = [...files].find(([path]) => path.endsWith('/controls/DatePicker.ts'))?.[1] ?? ''
     expect(source).toContain(
       'export class DatePicker<\n  Value extends CalendarDate | CalendarDateTime = CalendarDate | CalendarDateTime,\n>',
@@ -533,8 +531,7 @@ describe('the Angular fixture renderer writes what an entry says', () => {
 
 describe('the Angular target', () => {
   it('declares every type once, in the component that owns it', { timeout: 120_000 }, async () => {
-    const registry = loadRegistry(ROOT)
-    const files = await generateShells(ROOT, registry, undefined, [ANGULAR_TARGET])
+    const files = await generatedOnce(ROOT, [ANGULAR_TARGET])
     const declarations = new Map<string, string[]>()
     for (const [path, source] of files) {
       if (path.endsWith('.states.ts')) continue

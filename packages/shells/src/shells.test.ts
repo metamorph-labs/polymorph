@@ -8,6 +8,7 @@ import { loadRegistry, type Registry } from '@polymorph/registry'
 
 import { rewrite } from './expr'
 import { generateShells, staleness, TARGETS, typeOwners } from './generate'
+import { generatedOnce } from './generated-once'
 import {
   describeMember,
   each,
@@ -69,15 +70,18 @@ let members: MemberShell[]
 
 /**
  * How long one generation of every target may take. Alone it takes under half
- * a minute. It formats every generated file, so beside the whole suite on a
- * machine in a low power mode it has taken more than two minutes.
+ * a minute when it formats every generated file, and a few seconds when
+ * Prettier's results for unchanged text are kept (`formatting.ts`). Beside the
+ * whole suite on a machine in a low power mode it has taken more than two
+ * minutes.
  */
 const GENERATION_TIMEOUT = 300_000
 
 beforeAll(async () => {
   registry = loadRegistry(ROOT)
   members = await describedMembers(registry)
-  generated = await generateShells(ROOT, registry, members)
+  // The generation the Svelte, Solid and Angular laws read too, when they run in this process.
+  generated = await generatedOnce(ROOT)
 }, GENERATION_TIMEOUT)
 
 describe('the generated shells are fresh', () => {
@@ -86,7 +90,8 @@ describe('the generated shells are fresh', () => {
     expect(faults, 'run `pnpm shells`').toEqual([])
   })
 
-  // Every target's files, formatted again: as long as the first generation, which `beforeAll` allows.
+  // A second generation, apart from the shared one: every file rendered again, and any text that
+  // differs from the first formatted again. It may take as long as the first, which `beforeAll` allows.
   it('come out the same twice', { timeout: GENERATION_TIMEOUT }, async () => {
     const again = await generateShells(ROOT, registry)
     expect([...again.entries()]).toEqual([...generated.entries()])

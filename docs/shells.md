@@ -275,6 +275,14 @@ fixtures' own statements.
 description. The output is deterministic and formatted with the repository's Prettier
 configuration. Every generated file says in its header that it is generated.
 
+Formatting is most of a generation's time, so Prettier's result for each file is kept in
+`node_modules/.cache/polymorph-prettier/` (`packages/shells/src/formatting.ts`), keyed by
+Prettier's version, the lockfile, the options and the text. A generation renders every file each
+time and formats again any text whose key differs. The freshness law (`shells.test.ts`) and the
+Svelte, Solid and Angular renderers' laws read one generation per test process
+(`generated-once.ts`), and the freshness law also generates every target a second time and
+compares the two.
+
 | File | What it is |
 | --- | --- |
 | `packages/vue-ui/src/<dir>/<Member>.vue` | the member: a `<script setup lang="ts">` component |
