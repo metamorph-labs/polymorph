@@ -88,6 +88,11 @@ export interface Facts {
   typecheck: string[]
   /** The packages `pnpm build:packages` builds, by name, in its order. */
   packageBuilds: string[]
+  /**
+   * The builds each build waits for, by name: a build reads their `dist/`, which no manifest
+   * says, so a package that is built brings them with it.
+   */
+  buildAfter: Record<string, readonly string[]>
   /** The fixtures of `pnpm size`, by name. */
   sizeFixtures: string[]
   /** The workspace packages each size fixture imports, by fixture. */
@@ -227,17 +232,30 @@ interface Effect {
 }
 
 /** The files that govern every step: the manifests, the lockfile, the shared configuration. */
-const GOVERNING = new Set([
+export const GOVERNING: ReadonlySet<string> = new Set([
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',
   'vitest.config.ts',
+  // A Vite plugin of the `angular` and `elements` projects, which `vitest.config.ts` imports. It
+  // transforms every module those projects load, and no test file imports it.
+  'packages/elements-ui/reach-through.ts',
   'tsconfig.base.json',
   '.node-version',
   '.npmrc',
   // What git leaves out is what every law that lists the repository's files reads.
   '.gitignore',
 ])
+
+/**
+ * The modules `vitest.config.ts` imports that change less than every step, each with what a
+ * change to it reaches. A module the configuration imports is in `GOVERNING`, in the
+ * whole-project table (`always-in-project.ts`) or here, and a law holds the three to its imports.
+ */
+export const CONFIG_PARTS: Readonly<Record<string, string>> = {
+  'scripts/logic-halves/unmeasured.ts':
+    'names which logic files run without coverage. The two halves together are the logic project whatever it says, so its rule runs that project and no browser project',
+}
 
 /** The linters' own configuration, which the root typecheck project also reads. */
 const LINT_CONFIG = new Set([
@@ -652,7 +670,7 @@ function closure(name: string, facts: Facts): Set<string> {
     const entry = byName.get(next)
     if (seen.has(next) || entry === undefined) continue
     seen.add(next)
-    queue.push(...entry.runtime, ...entry.bundled)
+    queue.push(...entry.runtime, ...entry.bundled, ...(facts.buildAfter[next] ?? []))
   }
   return seen
 }

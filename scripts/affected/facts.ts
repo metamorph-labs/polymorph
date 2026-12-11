@@ -337,6 +337,7 @@ export async function readFacts(root: string): Promise<Facts> {
     vitest: projects,
     typecheck: [...(typecheckProjects as string[])],
     packageBuilds: packageBuilds(),
+    buildAfter: Object.fromEntries(PACKAGE_BUILDS.map((build) => [build.name, build.after])),
     sizeImports: readSizeImports(root),
     sizeFixtures: Object.keys(
       readJson<Record<string, unknown>>(join(root, 'scripts', 'size', 'budgets.json')),

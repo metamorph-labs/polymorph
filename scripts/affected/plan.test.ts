@@ -9,11 +9,13 @@ import { SETUP_IMPORTS } from './always-in-project.ts'
 import { parseNameStatus } from './changes.ts'
 import { astroBuilds, gateSteps, packageBuilds, readFacts, ROOT } from './facts.ts'
 import {
+  CONFIG_PARTS,
   expandBraces,
   FALLBACK_RULES,
   fullPlan,
   GATE_STEPS,
   gateOrder,
+  GOVERNING,
   jobsOf,
   matchesGlobs,
   plan,
@@ -308,6 +310,43 @@ describe('the plan for one change', () => {
     const result = plan(modified('vitest.config.ts'), facts)
     expect(result.full).toBe(true)
     expect(steps(result)).toEqual(steps(fullPlan(facts)))
+  })
+
+  it('a Vite plugin `vitest.config.ts` imports governs every step', () => {
+    const result = plan(modified('packages/elements-ui/reach-through.ts'), facts)
+    expect(result.full).toBe(true)
+    expect(steps(result)).toEqual(steps(fullPlan(facts)))
+  })
+
+  it('every module `vitest.config.ts` imports governs, runs its projects whole, or is a named part', () => {
+    const source = readFileSync(join(ROOT, 'vitest.config.ts'), 'utf8')
+    const imported = [...source.matchAll(/from '(\.\.?\/[^']+)'/g)].map((match) => {
+      const path = (match[1] as string).replace(/^\.\//, '')
+      return ['', '.ts', '.mjs', '.js']
+        .map((end) => path + end)
+        .find((file) => tracked.includes(file))
+    })
+    expect(imported.length).toBeGreaterThan(0)
+    expect(imported).not.toContain(undefined)
+    const whole = facts.wholeProject.flatMap((entry) => entry.match)
+    const unnamed = (imported as string[]).filter(
+      (file) => !GOVERNING.has(file) && !matchesGlobs(file, whole) && !(file in CONFIG_PARTS),
+    )
+    expect(unnamed).toEqual([])
+    for (const file of Object.keys(CONFIG_PARTS)) expect(imported).toContain(file)
+  })
+
+  it('a change to the CLI alone builds the tools after the builds their build reads', () => {
+    const result = plan(modified('packages/cli/src/prerender.ts'), facts)
+    const built = result.stages.buildPackages
+    expect(built).toContain('@polymorph/tools')
+    for (const build of PACKAGE_BUILDS) {
+      if (!built.includes(build.name)) continue
+      expect(
+        build.after.filter((name) => !built.includes(name)),
+        build.name,
+      ).toEqual([])
+    }
   })
 
   it('a folder at the root no rule names runs the full gate', () => {
