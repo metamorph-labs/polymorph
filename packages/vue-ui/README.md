@@ -1,7 +1,6 @@
 # @metamorph-labs/polymorph-vue-ui
 
-Polymorph's components for Vue. Each one has closed props and takes its look only from the theme, so
-a screen is composed and never styled. Needs Vue 3.5 or a later 3.x.
+Polymorph's components for Vue. Each one takes its look from your theme, so a screen is composed and follows the theme when it changes. A screen that needs a one-off has a declared way to get it, from a variant to a `<Bespoke>` zone. Needs Vue 3.5 or a later 3.x.
 
 ```sh
 npm install @polymorph/engine@npm:@metamorph-labs/polymorph-engine \

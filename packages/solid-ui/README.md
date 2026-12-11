@@ -1,7 +1,6 @@
 # @metamorph-labs/polymorph-solid-ui
 
-Polymorph's components for Solid. Each one has closed props and takes its look only from the theme,
-so a screen is composed and never styled. Needs Solid 1.9 or a later 1.x. Solid 2 is not supported
+Polymorph's components for Solid. Each one takes its look from your theme, so a screen is composed and follows the theme when it changes. A screen that needs a one-off has a declared way to get it, from a variant to a `<Bespoke>` zone. Needs Solid 1.9 or a later 1.x. Solid 2 is not supported
 yet.
 
 ```sh

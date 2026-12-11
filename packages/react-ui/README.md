@@ -1,7 +1,8 @@
 # @metamorph-labs/polymorph-react-ui
 
-Polymorph's components for React. Each one has closed props and takes its look only from the theme,
-so a screen is composed and never styled. The package is compiled JavaScript with type declarations,
+Polymorph's components for React. Each one takes its look from your theme, so a screen is composed
+and follows the theme when it changes. A screen that needs a one-off has a declared way to get it,
+from a variant to a `<Bespoke>` zone. The package is compiled JavaScript with type declarations,
 and each component brings its own stylesheet. Needs React 19.
 
 ```sh

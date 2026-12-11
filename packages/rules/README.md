@@ -1,8 +1,10 @@
 # @metamorph-labs/polymorph-rules
 
-Polymorph's lint rules, the red rules: an ESLint plugin and a Stylelint plugin that stop application
-code from making design decisions, such as writing a colour, a length or a raw `<button>`. Each
-report names the lawful way to do what the code tried.
+Polymorph's lint rules, the red rules: an ESLint plugin and a Stylelint plugin that keep application
+code to the decisions your theme holds. A colour, a length or a raw `<button>` written in a screen
+would not follow the theme, so a rule reports it and names what to write instead. A one-off has a
+declared place: the exception ladder runs from a variant to a `<Bespoke>` zone where the rules step
+back. The rules come in two sets, so an app turns them on in stages.
 
 ```sh
 npm install --save-dev @polymorph/rules@npm:@metamorph-labs/polymorph-rules

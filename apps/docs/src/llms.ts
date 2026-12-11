@@ -59,8 +59,17 @@ export function llmsTxt(registry: Registry, origin = ''): string {
       'iOS and Android. Application code composes the components and binds content. The theme ' +
       'makes every style decision.',
     '',
+    '- The decisions are the product’s own, and Polymorph keeps code to them. The rules report a ' +
+      'value written in application code because it would not follow the theme when the theme ' +
+      'changes.',
     '- The vocabulary is closed. Application code renders the members the system card lists. It ' +
       'adds no stylesheet, style value, raw interactive element, icon import or motion of its own.',
+    '- A one-off has a declared place. The exception ladder runs from a variant the member ' +
+      'offers, through a scope and a `patch` of token steps, to a `<Bespoke>` zone where the ' +
+      'vocabulary rules are suspended; `<ThirdParty>` hosts another library’s component.',
+    '- Adoption is by parts. An existing app adds the packages beside what it has and turns the ' +
+      'rules on in two sets, and `polymorph add` copies a member’s source into the app’s own ' +
+      'repository.',
     '- A product’s own brand fits, and goes in its theme. A palette’s `pins` hold its exact ' +
       'colours for the page, the surfaces, the text, the borders and the accent, in light and ' +
       'in dark; the system holds its shape and type; an icon declaration holds its own icons, ' +

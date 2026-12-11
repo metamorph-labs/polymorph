@@ -4,12 +4,15 @@ A design system built as a **decision system**. Every design decision (a colour,
 step, a focus ring, how a dialog enters) is made once, in the place that owns it. It is
 referenced everywhere it applies, checked automatically, and safe to change.
 
-Application code composes a closed vocabulary of components and binds content to it. It
-cannot express a colour, a spacing value or an interaction mechanic, because those decisions
-are already owned elsewhere: a product's brand, its exact colours and its own icons included,
-is stated in its theme. A redesign is therefore an edit to a few JSON files, not a sweep
-across screens. An agent building UI with polymorph chooses from the vocabulary instead of
-inventing one.
+The decisions are the product's own. Its brand, its exact colours, its type, its shape and its
+icons are stated in its theme, and polymorph keeps every screen to them. Application code
+composes a vocabulary of components and binds content to it. It does not restate a colour, a
+spacing value or an interaction mechanic, because the theme already holds them. A redesign is
+therefore an edit to a few JSON files, not a sweep across screens. An agent building UI with
+polymorph chooses from the vocabulary instead of inventing one.
+
+A screen that needs something else has a declared way to get it, from a variant to a zone where
+the rules step back ([You decide, and it keeps the decision](#you-decide-and-it-keeps-the-decision)).
 
 The vocabulary is one set of members, each specified once in `design/`. On the web, React, Vue,
 Svelte, Solid and Angular draw it, and custom elements (`<poly-button>`) draw it on a page
@@ -32,6 +35,29 @@ export function Inbox({ onNewTicket }: { onNewTicket: () => void }) {
   )
 }
 ```
+
+## You decide, and it keeps the decision
+
+Polymorph enforces what a product has decided, and it has a declared way to do each thing a
+product needs beyond that.
+
+- **The decisions are yours.** A system and a palette you write, or one of the built-in ones,
+  state how the product looks. Pins hold exact brand colours, and an icon declaration holds your
+  own icons ([docs/theming.md](docs/theming.md)).
+- **The rules hold code to those decisions.** A rule reports a colour, a length or a raw control
+  written in application code, because that value would not follow the theme when the theme
+  changes. The report names what to write instead.
+- **A one-off has a place.** The [exception ladder](docs/rules.md#the-exception-ladder) has five
+  rungs: a variant the member offers, a density or tone scope on a subtree, a `patch` of token
+  steps on one instance, a `<Bespoke>` zone where the vocabulary rules are suspended, and
+  promotion of a recurring one-off into the vocabulary. `<ThirdParty>` hosts a component another
+  library draws. Exceptions are allowed; the inventory lists them so they stay visible.
+- **Adoption is by parts.** An existing app adds the packages beside what it has
+  ([docs/consuming.md](docs/consuming.md)). The rules come in two sets, `stageOneRules` and
+  `stageTwoRules`, and an app chooses the files each reads in its own ESLint configuration.
+- **The code can be yours.** `polymorph add` copies a member's source and recipe into your
+  repository, where you change it as you would any file. The tokens are CSS custom properties,
+  and the rules are a lint plugin an app can remove.
 
 ## Made with AI
 
@@ -84,9 +110,9 @@ it, lands only after the tests and lint rules for what it touches pass.
   generated from the registry, which is read from the same specs. The platform map
   (`design/platforms/`) says how each member renders on the web, iOS and Android, and the
   framework maps (`design/frameworks/`) say which members each generated web vocabulary ships.
-- **Red rules** (ESLint and Stylelint rules) stop application code from expressing a design
-  decision, in React and Solid TSX and in Vue, Svelte and Angular templates alike. They do not
-  read an HTML page. When a product
+- **Red rules** (ESLint and Stylelint rules) keep application code to the decisions the theme
+  holds, in React and Solid TSX and in Vue, Svelte and Angular templates alike. Each report names
+  what to write instead, and some fix themselves. They do not read an HTML page. When a product
   needs a one-off, the **exception ladder** gives it a declared, inventoried way to deviate.
 - **Laws** (tests) check every claim: contrast for every pairing, coherence of every system,
   every member's states rendered and axe-clean in every web framework, every spec's behaviour
