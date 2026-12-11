@@ -85,9 +85,7 @@ export async function compileRecipes(build, { recipes, outDir }) {
           assetFileNames: (asset) => {
             const original = asset.originalFileNames[0]
             const recipe =
-              original === undefined
-                ? null
-                : recipeOutput(resolve(RECIPES_SRC, '..', original))
+              original === undefined ? null : recipeOutput(resolve(RECIPES_SRC, '..', original))
             const name = recipe === null ? (asset.names[0] ?? '[name][extname]') : `${recipe}.css`
             return name.replace(/\.module\.css$/, '.css')
           },

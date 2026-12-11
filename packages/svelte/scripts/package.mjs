@@ -100,7 +100,9 @@ function compiled(from, specifier) {
   if (recipe === null) return specifier
   recipes.add(recipe[1])
   const out = join(DIST, relative(SRC, from))
-  const path = relative(dirname(out), join(RECIPES_OUT, `${recipe[1]}.js`)).split('\\').join('/')
+  const path = relative(dirname(out), join(RECIPES_OUT, `${recipe[1]}.js`))
+    .split('\\')
+    .join('/')
   return path.startsWith('.') ? path : `./${path}`
 }
 
@@ -141,7 +143,8 @@ for (const file of filesUnder(SRC).filter(shipped)) {
   }
 }
 
-if (recipes.size > 0) await compileRecipes(build, { recipes: [...recipes].sort(), outDir: RECIPES_OUT })
+if (recipes.size > 0)
+  await compileRecipes(build, { recipes: [...recipes].sort(), outDir: RECIPES_OUT })
 
 await emitDts({
   declarationDir: relative(process.cwd(), DIST),

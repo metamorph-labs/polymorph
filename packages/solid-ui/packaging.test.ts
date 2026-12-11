@@ -375,7 +375,9 @@ describe('the published build', () => {
       /from '\.\.\/\.\.\/controls\/button\.module\.js'/,
     )
     expect(
-      source.filter((path) => /@polymorph\/recipes\/[^'"]+\.module\.css/.test(readFileSync(path, 'utf8'))),
+      source.filter((path) =>
+        /@polymorph\/recipes\/[^'"]+\.module\.css/.test(readFileSync(path, 'utf8')),
+      ),
     ).toEqual([])
     // No test tooling ships: the fixtures, the galleries, the mount helper and the adapter.
     expect(source.filter((path) => /\.states\.|galleries|mount|conformance/.test(path))).toEqual([])

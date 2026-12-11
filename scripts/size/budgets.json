@@ -8,11 +8,11 @@
     "css": 7
   },
   "list-page": {
-    "js": 80,
+    "js": 79,
     "css": 9
   },
   "dialog": {
-    "js": 91,
+    "js": 89,
     "css": 7
   },
   "runtime-engine": {
@@ -40,51 +40,51 @@
     "css": 7
   },
   "elements-button": {
-    "js": 49,
+    "js": 44,
     "css": 61
   },
   "elements-all": {
-    "js": 685,
+    "js": 683,
     "css": 61
   },
   "elements-agent": {
-    "js": 51,
+    "js": 46,
     "css": 61
   },
   "elements-screen": {
-    "js": 99,
+    "js": 93,
     "css": 61
   },
   "svelte-floor": {
-    "js": 99,
-    "css": 99
+    "js": 9,
+    "css": 1
   },
   "svelte-dialog": {
-    "js": 99,
-    "css": 99
+    "js": 56,
+    "css": 7
   },
   "svelte-screen": {
-    "js": 99,
-    "css": 99
+    "js": 56,
+    "css": 8
   },
   "svelte-hand": {
-    "js": 99,
-    "css": 99
+    "js": 13,
+    "css": 1
   },
   "many-members": {
-    "js": 999,
-    "css": 999
+    "js": 174,
+    "css": 12
   },
   "screen": {
-    "js": 999,
-    "css": 999
+    "js": 90,
+    "css": 8
   },
   "vue-screen": {
-    "js": 999,
-    "css": 999
+    "js": 61,
+    "css": 8
   },
   "solid-screen": {
-    "js": 999,
-    "css": 999
+    "js": 46,
+    "css": 8
   }
 }

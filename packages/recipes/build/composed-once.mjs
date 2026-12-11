@@ -172,7 +172,9 @@ export function composedOnce() {
         if (chunk.type !== 'chunk' || chunk.facadeModuleId === null) continue
         const composed = reached.get(chunk.facadeModuleId.split('?')[0])
         if (composed === undefined || composed.length === 0 || !chunk.viteMetadata) continue
-        const first = composed.map((file) => sheets.get(file)).filter((sheet) => sheet !== undefined)
+        const first = composed
+          .map((file) => sheets.get(file))
+          .filter((sheet) => sheet !== undefined)
         const all = new Set([...first, ...chunk.viteMetadata.importedCss])
         chunk.viteMetadata.importedCss.clear()
         for (const sheet of all) chunk.viteMetadata.importedCss.add(sheet)
