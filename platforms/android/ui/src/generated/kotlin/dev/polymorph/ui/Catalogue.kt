@@ -90,7 +90,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "Lightbox", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "LineChart", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Link", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "List", status = PMPlatformStatus.Native),
+    PMCatalogueEntry(name = "List", status = PMPlatformStatus.Adapted, rendersAs = "a row's actions as a tray a swipe reveals on each edge, the first three enabled ones, and as a menu a long press opens that lists every action; no more control"),
     PMCatalogueEntry(name = "ListPage", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Listbox", status = PMPlatformStatus.Native, rendersAs = "a column of selectable rows, each with a check while chosen"),
     PMCatalogueEntry(name = "LogView", status = PMPlatformStatus.Native),

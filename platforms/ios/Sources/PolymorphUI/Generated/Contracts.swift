@@ -6053,7 +6053,8 @@ public protocol PMLinkRendering: View {
 // MARK: - List
 
 /// List's props (`design/components/list.md`): A column of items of one kind, each read, followed
-/// or picked.
+/// or picked. On iOS it is adapted: a row's actions as the platform's swipe actions, the first
+/// three enabled ones of each edge, and as a context menu that lists every action; no more control.
 public struct PMListProps {
   /// Names the list for a reader: "Notifications", not "List".
   public var label: String
