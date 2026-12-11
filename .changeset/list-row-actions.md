@@ -26,6 +26,7 @@ renders as it did. The engine exports the swipe as `attachSwipeActions`, with `s
 `listActions` and `runListAction`. An agent reads every row's actions in the List's `actions`
 state and runs one with `run`; a `danger` action asks a person first. On a page with no build,
 `<poly-list-item>`'s actions without an `onSelect` dispatch `poly-leading-actions-select` and
-`poly-trailing-actions-select`, because the row's own `onSelect` is `poly-select`. The Swift and
-Kotlin contracts carry the new props and `PMListItemAction`; the SwiftUI and Compose rows do not
-draw them yet.
+`poly-trailing-actions-select`, because the row's own `onSelect` is `poly-select`. On iOS the
+actions are the platform's swipe actions with a context menu and VoiceOver's actions, and on
+Android a swipe shows them, with a long-press menu and TalkBack's actions; neither runs an action
+on a full swipe.
