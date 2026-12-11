@@ -7,6 +7,8 @@ import '../archetypes/ListPage'
 import '../controls/Button'
 import '../overlays/Menu'
 import type { PolyPaginationElement } from '../structure/Pagination'
+import '../structure/List'
+import '../structure/ListItem'
 import '../structure/Pagination'
 import type { PolyTreeElement } from '../structure/Tree'
 import '../structure/Tree'
@@ -134,6 +136,38 @@ describe('a JSON item’s required callbacks', () => {
     })
     await userEvent.click(rename)
     await vi.waitFor(() => expect(chosen).toEqual(['rename']))
+    expect(heard).toEqual([])
+  })
+})
+
+describe('an item’s event whose name the member’s own event takes', () => {
+  it('takes the prop’s name: a list row’s action dispatches its own event, and the row’s select stays the row’s', async () => {
+    const { host } = await mount({
+      name: 'list actions',
+      html: `<poly-list label="Members"><poly-list-item title="Ada Okafor" trailing-actions='[{"id":"archive","label":"Archive"}]'></poly-list-item></poly-list>`,
+    })
+    // The item is a structural part: its `<li>` takes its place, and its events bubble from there.
+    const heard: string[] = []
+    const actions: unknown[] = []
+    host.addEventListener('poly-select', () => heard.push('select'))
+    host.addEventListener('poly-trailing-actions-select', (event) =>
+      actions.push((event as CustomEvent).detail),
+    )
+    const more = await vi.waitFor(() => {
+      const found = host.querySelector<HTMLElement>('[data-list-part="more"] button')
+      if (found === null) throw new Error('no menu control')
+      return found
+    })
+    expect(more.getAttribute('aria-label')).toBe('More actions for Ada Okafor')
+    await userEvent.click(more)
+    const archive = await vi.waitFor(() => {
+      const found = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')][0]
+      if (found === undefined) throw new Error('the menu did not open')
+      return found
+    })
+    await userEvent.click(archive)
+    await vi.waitFor(() => expect(actions).toHaveLength(1))
+    expect(actions[0]).toEqual({ item: { id: 'archive', label: 'Archive' }, index: 0 })
     expect(heard).toEqual([])
   })
 })

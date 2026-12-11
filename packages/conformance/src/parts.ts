@@ -465,9 +465,14 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     link: ':scope [data-member="list"] a',
     button: ':scope [data-member="list"] button',
     // The link or the button that takes an item's press. A trailing control is a member of its
-    // own, which carries `data-member`.
+    // own, which carries `data-member`, and a tray's button is an action's.
     title:
-      ':scope [data-member="list"] li a:not([data-member]), :scope [data-member="list"] li button:not([data-member])',
+      ':scope [data-member="list"] li a:not([data-member]), :scope [data-member="list"] li button:not([data-member]):not([data-swipe-tray] button)',
+    // The Button that opens a row's menu of actions, in the row's `more` box.
+    more: ':scope [data-member="list"] [data-list-part="more"] button',
+    // A tray of the buttons a swipe shows, and one of its buttons.
+    tray: ':scope [data-member="list"] [data-swipe-tray]',
+    action: ':scope [data-member="list"] [data-swipe-tray] button',
   },
   VirtualList: {
     list: ':scope [data-member="virtual-list"] ul',

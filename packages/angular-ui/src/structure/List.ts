@@ -16,11 +16,24 @@ import {
   chooseListItem,
   currentListItem,
   elementRef,
+  listActionMenus,
+  listActions,
   listItems,
   mountEffect,
+  runListAction,
   useMember,
+  type IconRole,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/structure/list.module.css'
+
+export interface ListItemAction {
+  id: string
+  label: string
+  icon?: IconRole
+  tone?: 'neutral' | 'danger'
+  disabled?: boolean
+  onSelect: () => void
+}
 
 /** A column of items of one kind, each read, followed or picked: the inputs it takes, by the React member's prop names. */
 export interface ListProps {
@@ -77,14 +90,22 @@ export class List {
       element: () => this.list.value,
       state: () => ({
         items: listItems(this.list.value, styles.primary),
+        actions: listActions(this.list.value),
         current: currentListItem(this.list.value, styles.primary),
       }),
       actions: {
         choose: {
           argument: 'id',
+          among: 'items',
           run: (value) => chooseListItem(this.list.value, styles.primary, value),
         },
+        run: {
+          argument: 'id',
+          among: 'actions',
+          run: (value) => runListAction(this.list.value, value),
+        },
       },
+      withholds: () => listActionMenus(this.list.value),
     })
     this.release1 = () => {
       ran()

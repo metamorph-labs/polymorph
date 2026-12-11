@@ -1408,7 +1408,10 @@ English defaults apply until a script sets one. A property is the prop's camel-c
 A JSON item that leaves out a callback its type requires is completed by the element: a Menu item
 with no `onSelect` dispatches `poly-select` on the Menu when it is chosen, with `detail`
 `{ item, index }` (and `value` where the member passes one, a checkbox entry's `checked`), so a
-Menu written in HTML works with a listener and no script per item.
+Menu written in HTML works with a listener and no script per item. Where the member's own event
+has that name, the item's event takes the prop's name too: List.Item's own `onSelect` is
+`poly-select`, so a `<poly-list-item>`'s `trailing-actions` dispatch
+`poly-trailing-actions-select`, with the action in `detail.item`.
 
 A node field of an object prop is a child with a dotted slot name: `slot="topbar.leading"` fills
 AppShell's `topbar.leading`.

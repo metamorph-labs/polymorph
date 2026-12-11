@@ -1304,6 +1304,20 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'error', type: 'string', doc: 'Read before an error line.' },
     ],
   },
+  ListItemAction: {
+    fields: [
+      {
+        name: 'id',
+        type: 'string',
+        doc: 'Stable across renders; an agent runs an action by its row and this id.',
+      },
+      { name: 'label', type: 'string' },
+      { name: 'icon', type: 'IconRole', optional: true },
+      { name: 'tone', type: "'neutral' | 'danger'", optional: true },
+      { name: 'disabled', type: 'boolean', optional: true },
+      { name: 'onSelect', type: '() => void' },
+    ],
+  },
   LightboxImage: {
     fields: [
       {

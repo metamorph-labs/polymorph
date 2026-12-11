@@ -4260,6 +4260,21 @@ data class PMListItemProps(
      * its own press. A press on anything else in it is a press on the row.
      */
     val trailing: PMContent? = null,
+    /**
+     * The actions at the row's start edge. A swipe toward the row's end shows them on a touch
+     * screen, and the row's menu lists them.
+     */
+    val leadingActions: List<PMListItemAction>? = null,
+    /**
+     * The actions at the row's end edge. A swipe toward the row's start shows them on a touch
+     * screen, and the row's menu lists them after the leading ones.
+     */
+    val trailingActions: List<PMListItemAction>? = null,
+    /**
+     * The accessible name of the control that opens the row's menu of actions, from the row's
+     * title.
+     */
+    val actionsLabel: ((String) -> String)? = null,
 )
 
 /**
@@ -9082,6 +9097,23 @@ data class PMLightboxMessages(
     val next: String,
     /** The position line, “2 of 5”; `position` counts from 1. */
     val position: (Double, Double) -> String,
+)
+
+/** `ListItemAction.tone`. */
+enum class PMListItemActionTone(val value: String) {
+    Neutral("neutral"),
+    Danger("danger"),
+}
+
+/** The web's `ListItemAction`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMListItemAction(
+    /** Stable across renders; an agent runs an action by its row and this id. */
+    val id: String,
+    val label: String,
+    val icon: PMIconRole? = null,
+    val tone: PMListItemActionTone? = null,
+    val disabled: Boolean? = null,
+    val onSelect: () -> Unit,
 )
 
 /** The web's `ListboxMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */

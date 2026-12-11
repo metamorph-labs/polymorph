@@ -6001,6 +6001,14 @@ public struct PMListItemProps {
   /// One governed member after the text: a Badge, a Button, a Menu or a Switch. A control takes its
   /// own press. A press on anything else in it is a press on the row.
   public var trailing: PMContent?
+  /// The actions at the row's start edge. A swipe toward the row's end shows them on a touch
+  /// screen, and the row's menu lists them.
+  public var leadingActions: [PMListItemAction]?
+  /// The actions at the row's end edge. A swipe toward the row's start shows them on a touch
+  /// screen, and the row's menu lists them after the leading ones.
+  public var trailingActions: [PMListItemAction]?
+  /// The accessible name of the control that opens the row's menu of actions, from the row's title.
+  public var actionsLabel: (@MainActor (String) -> String)?
 
   public init(
     title: String,
@@ -6011,7 +6019,10 @@ public struct PMListItemProps {
     onSelect: (@MainActor () -> Void)? = nil,
     current: Bool? = nil,
     leading: PMContent? = nil,
-    trailing: PMContent? = nil
+    trailing: PMContent? = nil,
+    leadingActions: [PMListItemAction]? = nil,
+    trailingActions: [PMListItemAction]? = nil,
+    actionsLabel: (@MainActor (String) -> String)? = nil
   ) {
     self.title = title
     self.description = description
@@ -6022,6 +6033,9 @@ public struct PMListItemProps {
     self.current = current
     self.leading = leading
     self.trailing = trailing
+    self.leadingActions = leadingActions
+    self.trailingActions = trailingActions
+    self.actionsLabel = actionsLabel
   }
 }
 
@@ -13230,6 +13244,39 @@ public struct PMLightboxMessages {
     self.previous = previous
     self.next = next
     self.position = position
+  }
+}
+
+/// `ListItemAction.tone`.
+public enum PMListItemActionTone: String, CaseIterable, Sendable {
+  case neutral
+  case danger
+}
+
+/// The web's `ListItemAction`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMListItemAction {
+  /// Stable across renders; an agent runs an action by its row and this id.
+  public var id: String
+  public var label: String
+  public var icon: PMIconRole?
+  public var tone: PMListItemActionTone?
+  public var disabled: Bool?
+  public var onSelect: @MainActor () -> Void
+
+  public init(
+    id: String,
+    label: String,
+    icon: PMIconRole? = nil,
+    tone: PMListItemActionTone? = nil,
+    disabled: Bool? = nil,
+    onSelect: @escaping @MainActor () -> Void
+  ) {
+    self.id = id
+    self.label = label
+    self.icon = icon
+    self.tone = tone
+    self.disabled = disabled
+    self.onSelect = onSelect
   }
 }
 

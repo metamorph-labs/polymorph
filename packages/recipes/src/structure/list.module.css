@@ -213,3 +213,93 @@
   outline: var(--pm-focus-width) solid var(--pm-border-focus-solid);
   outline-offset: calc(var(--pm-focus-width) * -1);
 }
+
+/* actions ------------------------------------------------------------------- */
+
+/* The box around the row's menu of actions, last in the end box. Positioned, and later in the
+   document than the title, so it is drawn above the row's target. It holds a control, so it
+   takes every press inside it, as a trailing box with a control does. */
+.more {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* A row with actions leaves the page its scroll and its zoom under a finger, and the browser
+   gives the row only the sideways moves, which the engine's swipe takes
+   (`packages/engine/src/conventions/swipe-actions.ts`). */
+.item[data-actions] {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* While a swipe shows a tray, the content that slides out and the tray's hidden part are cut at
+   the row's edge. */
+.item[data-swipe] {
+  overflow: clip;
+}
+
+/* A tray of one edge's buttons, the row's full height inside its rule. The engine moves it in
+   from its edge with `translate`. A closed tray is hidden, so it takes no press and no focus and
+   is out of the accessibility tree. The 1px gap shows the row behind as a hairline between two
+   fills. It comes after the row's content in the document and is positioned, so an open tray is
+   drawn above the row's target. */
+.tray {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  gap: 1px;
+  visibility: hidden;
+}
+
+.tray[data-swipe-tray='leading'] {
+  inset-inline-start: 0;
+}
+
+/* The first action is at the row's edge on both sides. */
+.tray[data-swipe-tray='trailing'] {
+  inset-inline-end: 0;
+  flex-direction: row-reverse;
+}
+
+.item[data-swipe='leading'] > .tray[data-swipe-tray='leading'] {
+  visibility: visible;
+}
+
+.item[data-swipe='trailing'] > .tray[data-swipe-tray='trailing'] {
+  visibility: visible;
+}
+
+/* A tray's button is a slab of the row: no border and no radius. A neutral action takes Badge's
+   solid neutral, the inverse surface, the strongest neutral fill the contrast law holds a text
+   role on, so it reads apart from the row. A danger action takes Button's solid danger. */
+.action {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-1);
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--pm-control-height-lg);
+  padding: 0 var(--pm-space-4);
+  margin: 0;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-inverse);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--pm-bg-inverse);
+  border: 0;
+  border-radius: 0;
+}
+
+.action[data-tone='danger'] {
+  color: var(--pm-danger-contrast);
+  background: var(--pm-danger-solid);
+}
+
+.action[data-tone='danger']:active {
+  background: var(--pm-danger-solid-active);
+}

@@ -1,4 +1,5 @@
 import { agentPress } from './agent'
+import { swipeActionsOf } from './swipe-actions'
 
 /**
  * What an agent picks in a List, and how it picks one, for every renderer's
@@ -98,4 +99,78 @@ export function chooseListItem(
   const match = found(list, target).find((item) => item.choice.id === id)
   if (match === undefined) throw new Error(`No item in the list has the id "${id}".`)
   agentPress(match.element)
+}
+
+/** One action an agent can run, as a `choices` state lists it. */
+export interface ListActionChoice {
+  readonly id: string
+  readonly label: string
+  readonly disabled?: true
+  readonly destructive?: true
+}
+
+interface FoundAction {
+  readonly choice: ListActionChoice
+  readonly run: (() => void) | undefined
+}
+
+/** Each action of each item of the list that has one, in document order, with its id. */
+function foundActions(list: Element | null | undefined): FoundAction[] {
+  if (!list) return []
+  const out: FoundAction[] = []
+  const taken = new Map<string, number>()
+  for (const row of Array.from(list.querySelectorAll('li'))) {
+    if (row.closest('ul, ol') !== list) continue
+    const held = swipeActionsOf(row)
+    if (held === undefined) continue
+    const title = words(held.title())
+    for (const action of [...(held.leading() ?? []), ...(held.trailing() ?? [])]) {
+      const path = `${title} / ${action.id}`
+      const seen = (taken.get(path) ?? 0) + 1
+      taken.set(path, seen)
+      out.push({
+        run: action.onSelect,
+        choice: {
+          id: seen === 1 ? path : `${path} (${seen})`,
+          label: action.label,
+          ...(action.disabled === true ? { disabled: true as const } : {}),
+          ...(action.tone === 'danger' ? { destructive: true as const } : {}),
+        },
+      })
+    }
+  }
+  return out
+}
+
+/**
+ * The actions an agent can run: each action of each item that has one, in document order, a
+ * row's leading actions before its trailing ones. An action's id is its item's title and its own
+ * `id` joined by ` / ` (`Ada Okafor / archive`), so an id names the same action in every
+ * renderer and still names it when items are added around it; a repeated id takes ` (2)`,
+ * ` (3)` after it. A disabled action is disabled, and a `danger`-toned one is destructive.
+ */
+export function listActions(list: Element | null | undefined): ListActionChoice[] {
+  return foundActions(list).map(({ choice }) => choice)
+}
+
+/**
+ * Runs the action an id names: its own `onSelect`, as a person's choice of its entry in the
+ * row's menu does, without opening the menu or a tray. Throws for an id that names no action.
+ */
+export function runListAction(list: Element | null | undefined, id: string): void {
+  const match = foundActions(list).find(({ choice }) => choice.id === id)
+  if (match === undefined) throw new Error(`No action in the list has the id "${id}".`)
+  match.run?.()
+}
+
+/**
+ * The boxes of the list's own rows that hold each row's menu of actions
+ * (`data-list-part="more"`), which the List withholds from an agent: the Menu and its Button
+ * there offer the actions `listActions` lists.
+ */
+export function listActionMenus(list: Element | null | undefined): Element[] {
+  if (!list) return []
+  return Array.from(list.querySelectorAll('[data-list-part="more"]')).filter(
+    (box) => box.closest('ul, ol') === list,
+  )
 }

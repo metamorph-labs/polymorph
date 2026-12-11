@@ -178,12 +178,26 @@ describe('a data prop’s type is read through the types it names', () => {
     expect(definition.fields).toEqual({ topbar: ['leading', 'trailing'] })
   })
 
-  it('refuses an item callback whose event is also the member’s own', () => {
+  it('names an item callback’s event after its prop where the member’s own event takes the callback’s', () => {
     const probe = component('Probe', [
       { name: 'items', type: 'Entry[]', optional: false },
       { name: 'onSelect', type: '((value: string) => void) | undefined', optional: true },
     ])
-    expect(() => elementShape(probe, {}, [], false, { types })).toThrow(/also Probe.onSelect/)
+    const { definition } = elementShape(probe, {}, [], false, { types })
+    expect(definition.events.onSelect?.type).toBe('poly-select')
+    expect(definition.callbacks?.items?.map((callback) => callback.type)).toEqual([
+      'poly-items-select',
+      'poly-items-select',
+    ])
+  })
+
+  it('refuses an item callback whose event is the member’s own under either name', () => {
+    const probe = component('Probe', [
+      { name: 'items', type: 'Entry[]', optional: false },
+      { name: 'onSelect', type: '((value: string) => void) | undefined', optional: true },
+      { name: 'onItemsSelect', type: '((value: string) => void) | undefined', optional: true },
+    ])
+    expect(() => elementShape(probe, {}, [], false, { types })).toThrow(/also Probe.onItemsSelect/)
   })
 })
 

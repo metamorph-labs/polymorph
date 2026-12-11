@@ -323,7 +323,7 @@ import ListRoot from './structure/List.vue'
 import ListItem from './structure/ListItem.vue'
 export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem.vue'
-export type { ListProps } from './structure/List.vue'
+export type { ListItemAction, ListProps } from './structure/List.vue'
 export { default as Listbox } from './controls/Listbox.vue'
 export type {
   ListboxMessages,

@@ -1332,8 +1332,10 @@ member last reported. Data whose type holds a function, such as a messages catal
 functions, is a property only; a catalogue whose formatters are all optional keeps its JSON
 attribute. A JSON item that leaves out a callback its type requires (a Menu item's `onSelect`) is
 completed with one that dispatches `poly-select` on the element, with `detail` `{ item, index }`
-and `value` where the member passes one; the renderer refuses an item callback whose event a member
-event also dispatches. A node field of an object prop is a dotted slot (`slot="topbar.leading"`).
+and `value` where the member passes one. Where a member event already dispatches that type, the
+item's event takes its prop's name before the callback's: List.Item's own `onSelect` is
+`poly-select`, so its `trailingActions` items dispatch `poly-trailing-actions-select`. The renderer
+refuses an item callback whose event a member event dispatches under both names. A node field of an object prop is a dotted slot (`slot="topbar.leading"`).
 A prop named as a method every element inherits (`HTMLElement`'s prototype chain in
 `lib.dom.d.ts`: Diff's `before` and `after`) has no property, so the method keeps working, and the
 element's type leaves it out; the renderer refuses one that is set from script only, and the

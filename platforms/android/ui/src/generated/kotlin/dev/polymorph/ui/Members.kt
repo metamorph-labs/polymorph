@@ -2126,8 +2126,11 @@ fun PMListItem(
     current: Boolean? = null,
     leading: PMContent? = null,
     trailing: PMContent? = null,
+    leadingActions: List<PMListItemAction>? = null,
+    trailingActions: List<PMListItemAction>? = null,
+    actionsLabel: ((String) -> String)? = null,
 ) {
-    PMList.RenderItem(PMListItemProps(title = title, description = description, meta = meta, href = href, onNavigate = onNavigate, onSelect = onSelect, current = current, leading = leading, trailing = trailing))
+    PMList.RenderItem(PMListItemProps(title = title, description = description, meta = meta, href = href, onNavigate = onNavigate, onSelect = onSelect, current = current, leading = leading, trailing = trailing, leadingActions = leadingActions, trailingActions = trailingActions, actionsLabel = actionsLabel))
 }
 
 /**

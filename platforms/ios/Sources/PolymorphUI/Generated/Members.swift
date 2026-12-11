@@ -2934,7 +2934,10 @@ extension PMList.Item {
     onSelect: (@MainActor () -> Void)? = nil,
     current: Bool? = nil,
     @ViewBuilder leading: () -> LeadingContent = { EmptyView() },
-    @ViewBuilder trailing: () -> TrailingContent = { EmptyView() }
+    @ViewBuilder trailing: () -> TrailingContent = { EmptyView() },
+    leadingActions: [PMListItemAction]? = nil,
+    trailingActions: [PMListItemAction]? = nil,
+    actionsLabel: (@MainActor (String) -> String)? = nil
   ) {
     self.init(props: PMListItemProps(
       title: title,
@@ -2945,7 +2948,10 @@ extension PMList.Item {
       onSelect: onSelect,
       current: current,
       leading: pmSlot(leading),
-      trailing: pmSlot(trailing)
+      trailing: pmSlot(trailing),
+      leadingActions: leadingActions,
+      trailingActions: trailingActions,
+      actionsLabel: actionsLabel
     ))
   }
 }

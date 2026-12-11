@@ -208,10 +208,17 @@ export const ENGINE_HELPERS: readonly string[] = [
   'railWidthForKey',
   // The application's navigation, which the application provider gives every member that routes.
   'appNavigation',
-  // What an agent picks in a List, read from the list in the document, and how.
+  // What an agent picks in a List, read from the list in the document, and how; the actions of
+  // its rows, how one runs, and the boxes of each row's menu of them, which the List withholds.
   'listItems',
   'currentListItem',
   'chooseListItem',
+  'listActions',
+  'runListAction',
+  'listActionMenus',
+  // A List row's touch swipe, which shows the first enabled actions of an edge in its tray.
+  'attachSwipeActions',
+  'swipeTrayActions',
   // SortableList's moves by a drag, the keys or a press, its order read through its rows, and the
   // move an agent asks for.
   'attachSortable',

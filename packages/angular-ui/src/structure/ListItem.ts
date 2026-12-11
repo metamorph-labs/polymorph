@@ -5,21 +5,37 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input, output } from '@angular/core'
+import { Component, DestroyRef, ViewEncapsulation, inject, input, output } from '@angular/core'
 
 import {
+  Icon,
   MEMBER_PROVIDERS,
   SlotOutlet,
   SlotTemplate,
   appNavigation,
+  attachSwipeActions,
   classes,
   derived,
+  elementRef,
+  hostRef,
+  swipeTrayActions,
   useMember,
+  watchEffect,
+  type Each,
+  type IconProps,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/structure/list.module.css'
+import { Button, type ButtonProps } from '../controls/Button'
+import { Menu, type MenuProps } from '../overlays/Menu'
+import type { ListItemAction } from './List'
 
 /** List.Item: one item: a title, with a leading mark, a description, a meta and a trailing control: the inputs it takes, by the React member's prop names. */
 export interface ListItemProps {
+  /**
+   * The accessible name of the control that opens the row's menu of actions, from the row's
+   * title.
+   */
+  actionsLabel?: (title: string) => string
   /**
    * The item whose page or detail is open. At most one per list. It has no effect on an item
    * that is only read, which has no link or button to say it to a screen reader.
@@ -34,6 +50,11 @@ export interface ListItemProps {
    */
   href?: string
   /**
+   * The actions at the row's start edge. A swipe toward the row's end shows them on a touch
+   * screen, and the row's menu lists them.
+   */
+  leadingActions?: ListItemAction[]
+  /**
    * A short trailing fact the application has already formatted: a time, a count.
    */
   meta?: string
@@ -41,6 +62,11 @@ export interface ListItemProps {
    * The item's name, and the accessible name of its link or button.
    */
   title: string
+  /**
+   * The actions at the row's end edge. A swipe toward the row's start shows them on a touch
+   * screen, and the row's menu lists them after the leading ones.
+   */
+  trailingActions?: ListItemAction[]
 }
 
 /** List.Item: one item: a title, with a leading mark, a description, a meta and a trailing control. */
@@ -51,45 +77,106 @@ export interface ListItemProps {
     '[attr.class]': 'e1()',
     '[attr.data-interactive]': 'e2()',
     '[attr.data-current]': 'e3()',
+    '[attr.data-actions]': 'e4()',
   },
   providers: [...MEMBER_PROVIDERS],
-  imports: [SlotOutlet, SlotTemplate],
+  imports: [SlotOutlet, SlotTemplate, Button, Icon, Menu],
   // prettier-ignore
   template: `<ng-template pmSlot="leading" [pmSlotOf]="$"><ng-content select="[slot=leading]" /></ng-template>
 <ng-template pmSlot="trailing" [pmSlotOf]="$"><ng-content select="[slot=trailing]" /></ng-template>
-@if (e4()) {<span
-[attr.class]="e5()"
+@if (e5()) {<span
+[attr.class]="e6()"
 ><ng-container [pmSlotOutlet]="'leading'" [pmSlotOf]="$" /></span>}
 <span
-[attr.class]="e6()"
->@if (e7()) {<!-- link -->
+[attr.class]="e7()"
+>@if (e8()) {<!-- link -->
 <a
-[attr.class]="e8()"
-[attr.href]="e9()"
-[attr.aria-current]="e10()"
+[attr.class]="e9()"
+[attr.href]="e10()"
+[attr.aria-current]="e11()"
 (click)="h1($event)"
->{{ e11() }}</a>} @else if (e12()) {<!-- button -->
+>{{ e12() }}</a>} @else if (e13()) {<!-- button -->
 <button
-[attr.class]="e13()"
+[attr.class]="e14()"
 type="button"
-[attr.aria-current]="e14()"
+[attr.aria-current]="e15()"
 (click)="h2()"
->{{ e15() }}</button>} @else {<span
-[attr.class]="e16()"
->{{ e17() }}</span>}
-@if (e18()) {<span
-[attr.class]="e19()"
->{{ e20() }}</span>}</span>
-@if (e21()) {<span
-[attr.class]="e22()"
->@if (e23()) {<span
-[attr.class]="e24()"
->{{ e25() }}</span>}
-@if (e26()) {<span
-[attr.class]="e27()"
-><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></span>}</span>}`,
+>{{ e16() }}</button>} @else {<span
+[attr.class]="e17()"
+>{{ e18() }}</span>}
+@if (e19()) {<span
+[attr.class]="e20()"
+>{{ e21() }}</span>}</span>
+@if (e22()) {<span
+[attr.class]="e23()"
+>@if (e24()) {<span
+[attr.class]="e25()"
+>{{ e26() }}</span>}
+@if (e27()) {<span
+[attr.class]="e28()"
+><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></span>}
+@if (e29()) {<!-- more -->
+<span
+[attr.class]="e30()"
+data-list-part="more"
+><pm-menu
+align="end"
+[items]="e31()"
+><ng-container ngProjectAs="[slot=trigger]"><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e32()"
+icon="overflow"
+[label]="e33()"
+></pm-button></ng-container></pm-menu></span>}</span>}
+@if (e34()) {<!-- tray -->
+<span
+[attr.class]="e35()"
+data-swipe-tray="leading"
+aria-hidden="true"
+>@for (action of e36(); track e37(action)) {<!-- action -->
+<button
+[attr.class]="e38()"
+type="button"
+tabindex="-1"
+[attr.data-tone]="e39(action)"
+(click)="h3(action)"
+>@if (e40(action)) {<pm-icon
+[name]="e41(action)"
+size="md"
+></pm-icon>}
+<span>{{ e42(action) }}</span></button>}</span>}
+@if (e43()) {<!-- tray -->
+<span
+[attr.class]="e44()"
+data-swipe-tray="trailing"
+aria-hidden="true"
+>@for (action of e45(); track e46(action)) {<!-- action -->
+<button
+[attr.class]="e47()"
+type="button"
+tabindex="-1"
+[attr.data-tone]="e48(action)"
+(click)="h4(action)"
+>@if (e49(action)) {<pm-icon
+[name]="e50(action)"
+size="md"
+></pm-icon>}
+<span>{{ e51(action) }}</span></button>}</span>}`,
 })
 export class ListItem {
+  /**
+   * The accessible name of the control that opens the row's menu of actions, from the row's
+   * title.
+   */
+  readonly actionsLabel = input<
+    Exclude<ListItemProps['actionsLabel'], undefined>,
+    ListItemProps['actionsLabel']
+  >((title: string) => `More actions for ${title}`, {
+    transform: (value: ListItemProps['actionsLabel']) =>
+      value === undefined ? (title: string) => `More actions for ${title}` : value,
+  })
   /**
    * The item whose page or detail is open. At most one per list. It has no effect on an item
    * that is only read, which has no link or button to say it to a screen reader.
@@ -107,6 +194,11 @@ export class ListItem {
    */
   readonly href = input<ListItemProps['href']>(undefined)
   /**
+   * The actions at the row's start edge. A swipe toward the row's end shows them on a touch
+   * screen, and the row's menu lists them.
+   */
+  readonly leadingActions = input<ListItemProps['leadingActions']>(undefined)
+  /**
    * A short trailing fact the application has already formatted: a time, a count.
    */
   readonly meta = input<ListItemProps['meta']>(undefined)
@@ -114,6 +206,11 @@ export class ListItem {
    * The item's name, and the accessible name of its link or button.
    */
   readonly title = input.required<ListItemProps['title']>()
+  /**
+   * The actions at the row's end edge. A swipe toward the row's start shows them on a touch
+   * screen, and the row's menu lists them after the leading ones.
+   */
+  readonly trailingActions = input<ListItemProps['trailingActions']>(undefined)
   /**
    * The app's router, on an item with an `href`, as on Link (`link.md` §Routing): a click that
    * would navigate this tab calls it in place of the browser.
@@ -129,14 +226,18 @@ export class ListItem {
     element: 'pmListItem',
     events: ['navigate', 'select'],
     props: {
+      actionsLabel: () => this.actionsLabel(),
       current: () => this.current(),
       description: () => this.description(),
       href: () => this.href(),
+      leadingActions: () => this.leadingActions(),
       meta: () => this.meta(),
       title: () => this.title(),
+      trailingActions: () => this.trailingActions(),
     },
   })
   protected readonly $p = this.$.props
+  protected readonly row = elementRef<HTMLElement>()
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
@@ -158,6 +259,26 @@ export class ListItem {
     event.preventDefault()
     appNavigation()?.(this.$p.href)
   })
+  protected readonly actions = derived(() => [
+    ...(this.$p.leadingActions ?? []),
+    ...(this.$p.trailingActions ?? []),
+  ])
+  protected readonly hasActions = derived(
+    () => (this.$p.leadingActions ?? []).length + (this.$p.trailingActions ?? []).length > 0,
+  )
+  protected readonly leadingTray = derived(() => swipeTrayActions(this.$p.leadingActions))
+  protected readonly trailingTray = derived(() => swipeTrayActions(this.$p.trailingActions))
+  private release1: (() => void) | undefined
+
+  constructor() {
+    hostRef(this.row)
+    inject(DestroyRef).onDestroy(() => this.release1?.())
+    watchEffect(
+      () => this.hasActions.value,
+      () => this.effect1(),
+      true,
+    )
+  }
 
   protected e1() {
     return styles.item
@@ -177,33 +298,37 @@ export class ListItem {
   }
 
   protected e4() {
-    return this.$.filled('leading')
+    return this.hasActions.value ? '' : undefined
   }
 
   protected e5() {
+    return this.$.filled('leading')
+  }
+
+  protected e6() {
     if (!this.$.filled('leading')) return undefined as never
     return styles.leading
   }
 
-  protected e6() {
+  protected e7() {
     return styles.text
   }
 
-  protected e7() {
-    return this.$p.href !== undefined
-  }
-
   protected e8() {
-    if (!(this.$p.href !== undefined)) return undefined as never
-    return classes(styles.title, styles.primary)
+    return this.$p.href !== undefined
   }
 
   protected e9() {
     if (!(this.$p.href !== undefined)) return undefined as never
-    return this.$p.href
+    return classes(styles.title, styles.primary)
   }
 
   protected e10() {
+    if (!(this.$p.href !== undefined)) return undefined as never
+    return this.$p.href
+  }
+
+  protected e11() {
     if (!(this.$p.href !== undefined)) return undefined as never
     return this.$p.current ? 'page' : undefined
   }
@@ -213,23 +338,23 @@ export class ListItem {
     void (this.$.emit(this.onSelect, 'onSelect'), this.route.value($event))
   }
 
-  protected e11() {
+  protected e12() {
     if (!(this.$p.href !== undefined)) return undefined as never
     return this.$p.title
   }
 
-  protected e12() {
+  protected e13() {
     if (this.$p.href !== undefined) return undefined as never
     return this.$.listening(this.onSelect, 'onSelect')
   }
 
-  protected e13() {
+  protected e14() {
     if (this.$p.href !== undefined) return undefined as never
     if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
     return classes(styles.title, styles.primary)
   }
 
-  protected e14() {
+  protected e15() {
     if (this.$p.href !== undefined) return undefined as never
     if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
     return this.$p.current ? 'true' : undefined
@@ -241,72 +366,222 @@ export class ListItem {
     this.$.emit(this.onSelect, 'onSelect')
   }
 
-  protected e15() {
+  protected e16() {
     if (this.$p.href !== undefined) return undefined as never
     if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
     return this.$p.title
   }
 
-  protected e16() {
+  protected e17() {
     if (this.$p.href !== undefined) return undefined as never
     if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
     return styles.title
   }
 
-  protected e17() {
+  protected e18() {
     if (this.$p.href !== undefined) return undefined as never
     if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
     return this.$p.title
   }
 
-  protected e18() {
-    return this.$p.description !== undefined
-  }
-
   protected e19() {
-    if (!(this.$p.description !== undefined)) return undefined as never
-    return styles.description
+    return this.$p.description !== undefined
   }
 
   protected e20() {
     if (!(this.$p.description !== undefined)) return undefined as never
-    return this.$p.description
+    return styles.description
   }
 
   protected e21() {
-    return this.$p.meta !== undefined || this.$.filled('trailing')
+    if (!(this.$p.description !== undefined)) return undefined as never
+    return this.$p.description
   }
 
   protected e22() {
-    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
-    return styles.end
+    return this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value
   }
 
   protected e23() {
-    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
-    return this.$p.meta !== undefined
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
+    return styles.end
   }
 
   protected e24() {
-    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
+    return this.$p.meta !== undefined
+  }
+
+  protected e25() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
     if (!(this.$p.meta !== undefined)) return undefined as never
     return styles.meta
   }
 
-  protected e25() {
-    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
+  protected e26() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
     if (!(this.$p.meta !== undefined)) return undefined as never
     return this.$p.meta
   }
 
-  protected e26() {
-    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
+  protected e27() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
     return this.$.filled('trailing')
   }
 
-  protected e27() {
-    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
+  protected e28() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
     if (!this.$.filled('trailing')) return undefined as never
     return styles.trailing
+  }
+
+  protected e29() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
+    return this.hasActions.value
+  }
+
+  protected e30() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
+    if (!this.hasActions.value) return undefined as never
+    return styles.more
+  }
+
+  protected e31(): MenuProps['items'] {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
+    if (!this.hasActions.value) return undefined as never
+    return this.actions.value
+  }
+
+  protected e32(): ButtonProps['iconOnly'] {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
+    if (!this.hasActions.value) return undefined as never
+    return true
+  }
+
+  protected e33(): ButtonProps['label'] {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing') || this.hasActions.value))
+      return undefined as never
+    if (!this.hasActions.value) return undefined as never
+    return this.$p.actionsLabel(this.$p.title)
+  }
+
+  protected e34() {
+    return this.leadingTray.value.length > 0
+  }
+
+  protected e35() {
+    if (!(this.leadingTray.value.length > 0)) return undefined as never
+    return styles.tray
+  }
+
+  e36() {
+    if (!(this.leadingTray.value.length > 0)) return undefined as never
+    return this.leadingTray.value
+  }
+
+  protected e37(action: Each<ReturnType<ListItem['e36']>>) {
+    return action.id
+  }
+
+  protected e38() {
+    if (!(this.leadingTray.value.length > 0)) return undefined as never
+    return styles.action
+  }
+
+  protected e39(action: Each<ReturnType<ListItem['e36']>>) {
+    if (!(this.leadingTray.value.length > 0)) return undefined as never
+    return action.tone ?? 'neutral'
+  }
+
+  protected h3(action: Each<ReturnType<ListItem['e36']>>): void {
+    if (!(this.leadingTray.value.length > 0)) return
+    action.onSelect()
+  }
+
+  protected e40(action: Each<ReturnType<ListItem['e36']>>) {
+    if (!(this.leadingTray.value.length > 0)) return undefined as never
+    return action.icon !== undefined
+  }
+
+  protected e41(action: Each<ReturnType<ListItem['e36']>>): IconProps['name'] {
+    if (!(this.leadingTray.value.length > 0)) return undefined as never
+    if (!(action.icon !== undefined)) return undefined as never
+    return action.icon
+  }
+
+  protected e42(action: Each<ReturnType<ListItem['e36']>>) {
+    if (!(this.leadingTray.value.length > 0)) return undefined as never
+    return action.label
+  }
+
+  protected e43() {
+    return this.trailingTray.value.length > 0
+  }
+
+  protected e44() {
+    if (!(this.trailingTray.value.length > 0)) return undefined as never
+    return styles.tray
+  }
+
+  e45() {
+    if (!(this.trailingTray.value.length > 0)) return undefined as never
+    return this.trailingTray.value
+  }
+
+  protected e46(action: Each<ReturnType<ListItem['e45']>>) {
+    return action.id
+  }
+
+  protected e47() {
+    if (!(this.trailingTray.value.length > 0)) return undefined as never
+    return styles.action
+  }
+
+  protected e48(action: Each<ReturnType<ListItem['e45']>>) {
+    if (!(this.trailingTray.value.length > 0)) return undefined as never
+    return action.tone ?? 'neutral'
+  }
+
+  protected h4(action: Each<ReturnType<ListItem['e45']>>): void {
+    if (!(this.trailingTray.value.length > 0)) return
+    action.onSelect()
+  }
+
+  protected e49(action: Each<ReturnType<ListItem['e45']>>) {
+    if (!(this.trailingTray.value.length > 0)) return undefined as never
+    return action.icon !== undefined
+  }
+
+  protected e50(action: Each<ReturnType<ListItem['e45']>>): IconProps['name'] {
+    if (!(this.trailingTray.value.length > 0)) return undefined as never
+    if (!(action.icon !== undefined)) return undefined as never
+    return action.icon
+  }
+
+  protected e51(action: Each<ReturnType<ListItem['e45']>>) {
+    if (!(this.trailingTray.value.length > 0)) return undefined as never
+    return action.label
+  }
+
+  private effect1(): void {
+    this.release1?.()
+    const ran = attachSwipeActions(this.hasActions.value ? this.row.value : null, {
+      title: () => this.$p.title,
+      leading: () => this.$p.leadingActions,
+      trailing: () => this.$p.trailingActions,
+    })
+    this.release1 = () => {
+      ran()
+    }
   }
 }
