@@ -1,8 +1,16 @@
 'use client'
 
 import { animateProperty } from '../motion/animate'
-import { readMotionEnvironment } from '../motion/environment'
-import { resolveBinding, type Transition } from '../motion/patterns'
+import type { Transition } from '../motion/patterns'
+import {
+  blockScroller,
+  capturePointer,
+  edgeSpeed,
+  MOST_PER_FRAME,
+  reflowSpring,
+  shownBand,
+  SLOP,
+} from './drag'
 
 /**
  * How a SortableList's rows are put in order, for every renderer's SortableList
@@ -74,21 +82,6 @@ export const SORTABLE_REST: SortableStep = {
   phase: null,
 }
 
-/**
- * How far, in CSS pixels, a pointer moves before a press becomes a drag. A hand's press drifts by
- * a pixel or two, and a press that drifted would otherwise drag the row instead of lifting it.
- * The same tolerance as AppShell's rail handle.
- */
-const SLOP = 4
-
-/**
- * The band, in CSS pixels, at the top and the bottom of the scrolling region in which a drag
- * scrolls it, and the most it scrolls in one frame, which it reaches at the region's edge. They
- * are tolerances of the hand, not design measures, and no theme tunes them.
- */
-const EDGE = 48
-const MOST_PER_FRAME = 16
-
 const HANDLE = '[data-sortable-list-part="handle"]'
 const UP = '[data-sortable-list-part="up"]'
 const DOWN = '[data-sortable-list-part="down"]'
@@ -107,26 +100,6 @@ const idOf = (row: Element) => row.getAttribute('data-sortable-item') ?? ''
 function movableHandle(row: Element): HTMLButtonElement | null {
   const handle = row.querySelector(HANDLE)
   return handle instanceof HTMLButtonElement && !handle.disabled ? handle : null
-}
-
-/** The nearest box that scrolls the list on the block axis, or the document's. */
-function scrollerOf(list: HTMLElement): HTMLElement {
-  for (let box = list.parentElement; box !== null; box = box.parentElement) {
-    const overflow = getComputedStyle(box).overflowY
-    if ((overflow === 'auto' || overflow === 'scroll') && box.scrollHeight > box.clientHeight) {
-      return box
-    }
-  }
-  return (list.ownerDocument.scrollingElement as HTMLElement | null) ?? list.ownerDocument.body
-}
-
-/** The part of the viewport the scroller shows, on the block axis. */
-function shownBand(scroller: HTMLElement): { top: number; bottom: number } {
-  const view = scroller.ownerDocument.defaultView
-  const height = view?.innerHeight ?? 0
-  if (scroller === scroller.ownerDocument.scrollingElement) return { top: 0, bottom: height }
-  const box = scroller.getBoundingClientRect()
-  return { top: Math.max(0, box.top), bottom: Math.min(height, box.bottom) }
 }
 
 /** A row held by a person, and the places the rows had when it was lifted. */
@@ -193,10 +166,7 @@ export function attachSortable(
   let scrolling = 0
   const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => replace())
 
-  const spring = (): Transition => {
-    const motion = resolveBinding('sortablelist.reflow', readMotionEnvironment(list))
-    return motion.kind === 'spring' ? motion.transition : { duration: 0 }
-  }
+  const spring = (): Transition => reflowSpring(list)
 
   /** Draws `row` moved by `y`, with a spring or at once. */
   const shift = (row: HTMLElement, y: number, transition: Transition) => {
@@ -297,7 +267,7 @@ export function attachSortable(
   /** Scrolls the region so the held row's landing place shows, at once. */
   function reveal(held: Hold) {
     const box = list as HTMLElement
-    const scroller = scrollerOf(box)
+    const scroller = blockScroller(box)
     const band = shownBand(scroller)
     const top = box.getBoundingClientRect().top + box.clientTop + landing(held, held.to)
     const bottom = top + (held.heights[held.from] as number)
@@ -458,15 +428,9 @@ export function attachSortable(
   function edgeScroll() {
     scrolling = 0
     if (hold === null || hold.pointer === null) return
-    const scroller = scrollerOf(list as HTMLElement)
+    const scroller = blockScroller(list as HTMLElement)
     const band = shownBand(scroller)
-    const y = hold.pointer.y
-    const speed =
-      y < band.top + EDGE
-        ? -Math.min(1, (band.top + EDGE - y) / EDGE)
-        : y > band.bottom - EDGE
-          ? Math.min(1, (y - (band.bottom - EDGE)) / EDGE)
-          : 0
+    const speed = edgeSpeed(hold.pointer.y, band.top, band.bottom)
     if (speed === 0) return
     const before = scroller.scrollTop
     scroller.scrollTop += speed * MOST_PER_FRAME
@@ -490,12 +454,7 @@ export function attachSortable(
     if (!(handle instanceof HTMLButtonElement) || !(row instanceof HTMLElement)) return
     if (row.parentElement !== list || movableHandle(row) !== handle) return
     press = { pointerId: event.pointerId, handle, row, x: event.clientX, y: event.clientY }
-    // A pointer that lifted before this ran cannot be captured; the press goes on either way.
-    try {
-      handle.setPointerCapture(event.pointerId)
-    } catch {
-      /* an inactive pointer: nothing to capture */
-    }
+    capturePointer(handle, event.pointerId)
   }
 
   function pointermove(event: PointerEvent) {

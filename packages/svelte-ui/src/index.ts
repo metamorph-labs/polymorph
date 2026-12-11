@@ -131,6 +131,15 @@ export { default as BarChart } from './charts/BarChart.svelte'
 export type { BarChartProps } from './charts/BarChart.svelte'
 export { default as Bespoke } from './exceptions/Bespoke.svelte'
 export type { BespokeProps } from './exceptions/Bespoke.svelte'
+export { default as Board } from './controls/Board.svelte'
+export type {
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
+} from './controls/Board.svelte'
 export { default as Breadcrumbs } from './structure/Breadcrumbs.svelte'
 export type { BreadcrumbItem, BreadcrumbsProps } from './structure/Breadcrumbs.svelte'
 export { default as Button } from './controls/Button.svelte'

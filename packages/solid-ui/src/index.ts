@@ -123,6 +123,15 @@ export { default as BarChart } from './charts/BarChart'
 export type { BarChartProps } from './charts/BarChart'
 export { default as Bespoke } from './exceptions/Bespoke'
 export type { BespokeProps } from './exceptions/Bespoke'
+export { default as Board } from './controls/Board'
+export type {
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
+} from './controls/Board'
 export { default as Breadcrumbs } from './structure/Breadcrumbs'
 export type { BreadcrumbItem, BreadcrumbsProps } from './structure/Breadcrumbs'
 export { default as Button } from './controls/Button'

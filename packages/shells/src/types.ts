@@ -123,6 +123,8 @@ export const FOUNDATION_TYPES = new Set([
   'RichTextSuggestionKey',
   // What SortableList's engine reports after each step (`attachSortable`).
   'SortableStep',
+  // What Board's engine reports after each step (`attachBoard`).
+  'BoardStep',
   // What RichTextContent draws for a document (`richTextDrawing`).
   'RichTextDrawnBlock',
   'RichTextDrawnInline',
@@ -225,6 +227,12 @@ export const ENGINE_HELPERS: readonly string[] = [
   'moveSortableRow',
   'sortableOrder',
   'SORTABLE_REST',
+  // Board's moves by a drag, the keys or a press, its cards read through their columns, and the
+  // move an agent asks for.
+  'attachBoard',
+  'moveBoardCard',
+  'boardPlacement',
+  'BOARD_REST',
   // What an agent opens and closes in a JsonTree, read from its toggles in the document, and how.
   'jsonTreeBranches',
   'jsonTreeExpanded',

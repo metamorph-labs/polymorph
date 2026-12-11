@@ -1426,6 +1426,70 @@ public protocol PMBespokeRendering: View {
   init(props: PMBespokeProps)
 }
 
+// MARK: - Board
+
+/// `Board.headingLevel`: one of 2, 3, 4.
+public enum PMBoardHeadingLevel: Int, CaseIterable, Sendable {
+  case headingLevel2 = 2
+  case headingLevel3 = 3
+  case headingLevel4 = 4
+}
+
+/// `Board.orientation`.
+public enum PMBoardOrientation: String, CaseIterable, Sendable {
+  case horizontal
+  case vertical
+}
+
+/// Board's props (`design/components/board.md`): Named columns of cards a person moves within and
+/// between columns.
+public struct PMBoardProps {
+  /// Names the board for a reader: "Sprint 14", not "Board".
+  public var label: String
+  /// The columns, in order, each with the cards it starts with.
+  public var columns: [PMBoardColumn]
+  /// Each column's card ids, in order; controlled when given. Without it the board holds where each
+  /// card is, starting from each column's `items`. An id no card has, or one already placed, is
+  /// passed over, and a card it does not place stays in its own column, after the placed ones.
+  public var value: [String: [String]]?
+  /// Called with where every card is, and the move, when a move changes it.
+  public var onChange: (@MainActor ([String: [String]], PMBoardMove) -> Void)?
+  /// Columns side by side, or stacked. A board narrower than `36rem` stacks them either way.
+  public var orientation: PMBoardOrientation?
+  /// The element of the columns' titles.
+  public var headingLevel: PMBoardHeadingLevel?
+  /// No card moves: every handle is disabled.
+  public var disabled: Bool?
+  /// The words the board says itself, for a host in another language.
+  public var messages: PMBoardMessages?
+
+  public init(
+    label: String,
+    columns: [PMBoardColumn],
+    value: [String: [String]]? = nil,
+    onChange: (@MainActor ([String: [String]], PMBoardMove) -> Void)? = nil,
+    orientation: PMBoardOrientation? = nil,
+    headingLevel: PMBoardHeadingLevel? = nil,
+    disabled: Bool? = nil,
+    messages: PMBoardMessages? = nil
+  ) {
+    self.label = label
+    self.columns = columns
+    self.value = value
+    self.onChange = onChange
+    self.orientation = orientation
+    self.headingLevel = headingLevel
+    self.disabled = disabled
+    self.messages = messages
+  }
+}
+
+/// A view that renders Board from its props. The member's file declares `PMBoard`, which conforms
+/// to it.
+public protocol PMBoardRendering: View {
+  init(props: PMBoardProps)
+}
+
 // MARK: - Breadcrumbs
 
 /// Breadcrumbs's props (`design/components/breadcrumbs.md`): Trail of links from the root to the
@@ -11526,6 +11590,146 @@ public struct PMAvatarMessages {
     self.away = away
     self.busy = busy
     self.offline = offline
+  }
+}
+
+/// The web's `BoardColumn`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMBoardColumn {
+  /// The column’s stable id, unique on the board and never a card’s id.
+  public var id: String
+  public var title: String
+  /// The cards it starts with, in order.
+  public var items: [PMBoardItem]
+  public var trailing: PMContent?
+  /// No card enters the column, leaves it or moves in it.
+  public var disabled: Bool?
+
+  public init(
+    id: String,
+    title: String,
+    items: [PMBoardItem],
+    trailing: PMContent? = nil,
+    disabled: Bool? = nil
+  ) {
+    self.id = id
+    self.title = title
+    self.items = items
+    self.trailing = trailing
+    self.disabled = disabled
+  }
+}
+
+/// The web's `BoardItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMBoardItem {
+  /// The card’s stable id, unique on the board, which the value is written in.
+  public var id: String
+  public var title: String
+  public var description: String?
+  /// Formatted by the app.
+  public var meta: String?
+  public var leading: PMContent?
+  public var trailing: PMContent?
+  /// The card cannot be moved; it moves only as the cards around it do.
+  public var disabled: Bool?
+
+  public init(
+    id: String,
+    title: String,
+    description: String? = nil,
+    meta: String? = nil,
+    leading: PMContent? = nil,
+    trailing: PMContent? = nil,
+    disabled: Bool? = nil
+  ) {
+    self.id = id
+    self.title = title
+    self.description = description
+    self.meta = meta
+    self.leading = leading
+    self.trailing = trailing
+    self.disabled = disabled
+  }
+}
+
+/// The web's `BoardMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMBoardMessages {
+  /// A card’s handle, from its title.
+  public var handle: @MainActor (String) -> String
+  public var instructions: String
+  public var moveUp: String
+  public var moveDown: String
+  public var movePrevious: String
+  public var moveNext: String
+  /// What a column with no card shows.
+  public var empty: String
+  public var count: @MainActor (Double) -> String
+  public var lifted: @MainActor (String, String, Double, Double) -> String
+  public var moved: @MainActor (String, String, Double, Double) -> String
+  public var dropped: @MainActor (String, String, Double, Double) -> String
+  public var cancelled: @MainActor (String, String, Double, Double) -> String
+
+  public init(
+    handle: @escaping @MainActor (String) -> String,
+    instructions: String,
+    moveUp: String,
+    moveDown: String,
+    movePrevious: String,
+    moveNext: String,
+    empty: String,
+    count: @escaping @MainActor (Double) -> String,
+    lifted: @escaping @MainActor (String, String, Double, Double) -> String,
+    moved: @escaping @MainActor (String, String, Double, Double) -> String,
+    dropped: @escaping @MainActor (String, String, Double, Double) -> String,
+    cancelled: @escaping @MainActor (String, String, Double, Double) -> String
+  ) {
+    self.handle = handle
+    self.instructions = instructions
+    self.moveUp = moveUp
+    self.moveDown = moveDown
+    self.movePrevious = movePrevious
+    self.moveNext = moveNext
+    self.empty = empty
+    self.count = count
+    self.lifted = lifted
+    self.moved = moved
+    self.dropped = dropped
+    self.cancelled = cancelled
+  }
+}
+
+/// The web's `BoardMove`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMBoardMove {
+  /// The card that moved.
+  public var id: String
+  /// Where it was.
+  public var from: PMBoardPlace
+  /// Where it is now.
+  public var to: PMBoardPlace
+
+  public init(
+    id: String,
+    from: PMBoardPlace,
+    to: PMBoardPlace
+  ) {
+    self.id = id
+    self.from = from
+    self.to = to
+  }
+}
+
+/// An object type the web writes inline, field for field (`SHAPES` in
+/// `packages/native/src/mapping.ts`). Where a card is, in `BoardMove`, which the web types inline.
+public struct PMBoardPlace {
+  public var column: String
+  /// Counted from 0.
+  public var index: Double
+
+  public init(
+    column: String,
+    index: Double
+  ) {
+    self.column = column
+    self.index = index
   }
 }
 

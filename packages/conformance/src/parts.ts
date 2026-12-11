@@ -541,6 +541,14 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     // contract checks on it.
     held: ':scope [data-member="sortable-list"] [data-lifted] [data-sortable-list-part="handle"]',
   },
+  Board: {
+    // The first column's list; every column's is a list named by its title.
+    list: ':scope [data-member="board"] ul',
+    handle: ':scope [data-member="board"] [data-board-part="handle"]',
+    // The handle of the held card, located by the card's flag and not by the `aria-pressed` the
+    // contract checks on it.
+    held: ':scope [data-member="board"] [data-lifted] [data-board-part="handle"]',
+  },
   AppShell: {
     // A NavItem: a link or a button in the shell's navigation that is no member's. The shell's
     // own toggle and the controls an app puts in the rail are members, which carry `data-member`.
@@ -870,6 +878,8 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   SplitPane: ['onRatioChange', 'onCommit'],
   // An arrow key on a handle at rest moves nothing, and a lift reports nothing until the drop.
   SortableList: ['onChange'],
+  // An arrow key on a handle at rest moves nothing, and a lift reports nothing until the drop.
+  Board: ['onChange'],
   // A press on the Button starts the recording, which the media element reports as `play`.
   AudioPlayer: ['onPlay'],
   // A press or a key on the toggle starts the video, which the media element reports as `play`.

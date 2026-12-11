@@ -1039,6 +1039,56 @@ fun interface PMBespokeRendering {
     fun Render(props: PMBespokeProps)
 }
 
+// Board
+
+/** `Board.headingLevel`: one of 2, 3, 4. */
+enum class PMBoardHeadingLevel(val value: Int) {
+    HeadingLevel2(2),
+    HeadingLevel3(3),
+    HeadingLevel4(4),
+}
+
+/** `Board.orientation`. */
+enum class PMBoardOrientation(val value: String) {
+    Horizontal("horizontal"),
+    Vertical("vertical"),
+}
+
+/**
+ * Board's props (`design/components/board.md`): Named columns of cards a person moves within and
+ * between columns.
+ */
+data class PMBoardProps(
+    /** Names the board for a reader: "Sprint 14", not "Board". */
+    val label: String,
+    /** The columns, in order, each with the cards it starts with. */
+    val columns: List<PMBoardColumn>,
+    /**
+     * Each column's card ids, in order; controlled when given. Without it the board holds where
+     * each card is, starting from each column's `items`. An id no card has, or one already placed,
+     * is passed over, and a card it does not place stays in its own column, after the placed ones.
+     */
+    val value: Map<String, List<String>>? = null,
+    /** Called with where every card is, and the move, when a move changes it. */
+    val onChange: ((Map<String, List<String>>, PMBoardMove) -> Unit)? = null,
+    /** Columns side by side, or stacked. A board narrower than `36rem` stacks them either way. */
+    val orientation: PMBoardOrientation? = null,
+    /** The element of the columns' titles. */
+    val headingLevel: PMBoardHeadingLevel? = null,
+    /** No card moves: every handle is disabled. */
+    val disabled: Boolean? = null,
+    /** The words the board says itself, for a host in another language. */
+    val messages: PMBoardMessages? = null,
+)
+
+/**
+ * Draws Board from its props. The member's file declares `PMBoard`, an object that implements it.
+ */
+fun interface PMBoardRendering {
+    @Composable
+    fun Render(props: PMBoardProps)
+}
+
 // Breadcrumbs
 
 /**
@@ -8111,6 +8161,70 @@ data class PMAvatarMessages(
     val busy: String,
     /** The status mark’s words while the person is offline. */
     val offline: String,
+)
+
+/** The web's `BoardColumn`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMBoardColumn(
+    /** The column’s stable id, unique on the board and never a card’s id. */
+    val id: String,
+    val title: String,
+    /** The cards it starts with, in order. */
+    val items: List<PMBoardItem>,
+    val trailing: PMContent? = null,
+    /** No card enters the column, leaves it or moves in it. */
+    val disabled: Boolean? = null,
+)
+
+/** The web's `BoardItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMBoardItem(
+    /** The card’s stable id, unique on the board, which the value is written in. */
+    val id: String,
+    val title: String,
+    val description: String? = null,
+    /** Formatted by the app. */
+    val meta: String? = null,
+    val leading: PMContent? = null,
+    val trailing: PMContent? = null,
+    /** The card cannot be moved; it moves only as the cards around it do. */
+    val disabled: Boolean? = null,
+)
+
+/** The web's `BoardMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMBoardMessages(
+    /** A card’s handle, from its title. */
+    val handle: (String) -> String,
+    val instructions: String,
+    val moveUp: String,
+    val moveDown: String,
+    val movePrevious: String,
+    val moveNext: String,
+    /** What a column with no card shows. */
+    val empty: String,
+    val count: (Double) -> String,
+    val lifted: (String, String, Double, Double) -> String,
+    val moved: (String, String, Double, Double) -> String,
+    val dropped: (String, String, Double, Double) -> String,
+    val cancelled: (String, String, Double, Double) -> String,
+)
+
+/** The web's `BoardMove`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMBoardMove(
+    /** The card that moved. */
+    val id: String,
+    /** Where it was. */
+    val from: PMBoardPlace,
+    /** Where it is now. */
+    val to: PMBoardPlace,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). Where a card is, in `BoardMove`, which the web types inline.
+ */
+data class PMBoardPlace(
+    val column: String,
+    /** Counted from 0. */
+    val index: Double,
 )
 
 /** The web's `BreadcrumbItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */

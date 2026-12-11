@@ -13,6 +13,11 @@ at once. There is no substrate and no drag library: the moves are the engine's
 (`attachSortable` in `@polymorph/engine`), which every renderer shares, and the HTML drag and
 drop API is not used, because it has no touch path and draws its own picture of the row.
 
+A row that moves to another list is a card on a Board (`board.md`): named columns, each a list,
+whose cards move within a column and between columns by the same three ways, through the same
+engine. A Board with one column is not offered, because one list is a SortableList, and a
+SortableList takes nothing from Board: its props, its keys and its rows stay as they are.
+
 ## Anatomy
 
 ```

@@ -121,6 +121,15 @@ export { BarChart } from './charts/BarChart'
 export type { BarChartProps } from './charts/BarChart'
 export { Bespoke } from './exceptions/Bespoke'
 export type { BespokeProps } from './exceptions/Bespoke'
+export { Board } from './controls/Board'
+export type {
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
+} from './controls/Board'
 export { Breadcrumbs } from './structure/Breadcrumbs'
 export type { BreadcrumbItem, BreadcrumbsProps } from './structure/Breadcrumbs'
 export { Button } from './controls/Button'

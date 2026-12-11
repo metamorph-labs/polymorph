@@ -49,6 +49,9 @@
     "Bespoke": {
       "status": "native"
     },
+    "Board": {
+      "status": "native"
+    },
     "Breadcrumbs": {
       "status": "native"
     },

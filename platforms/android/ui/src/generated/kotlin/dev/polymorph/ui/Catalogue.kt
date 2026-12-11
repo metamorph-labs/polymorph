@@ -25,6 +25,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "Banner", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "BarChart", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Bespoke", status = PMPlatformStatus.Native),
+    PMCatalogueEntry(name = "Board", status = PMPlatformStatus.Native, rendersAs = "one LazyColumn of sections, each a fixed header row and its column's cards, on a compact or medium window, and a LazyRow of the columns on an expanded one; the handle drags its card with the pointer input SortableList's rendering uses, because dragAndDropSource and dragAndDropTarget carry a drag between apps and do not move a lazy list's rows aside as a card passes, and TalkBack offers Move up, Move down and Move to each column as the card's actions"),
     PMCatalogueEntry(name = "Breadcrumbs", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Button", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Calendar", status = PMPlatformStatus.Native),

@@ -56,6 +56,7 @@ import reactionsCss from '@polymorph/recipes/controls/reactions.module.css?raw'
 import listboxCss from '@polymorph/recipes/controls/listbox.module.css?raw'
 import transferListCss from '@polymorph/recipes/controls/transfer-list.module.css?raw'
 import signaturePadCss from '@polymorph/recipes/controls/signature-pad.module.css?raw'
+import boardCss from '@polymorph/recipes/controls/board.module.css?raw'
 import commandCss from '@polymorph/recipes/overlays/command.module.css?raw'
 import dialogCss from '@polymorph/recipes/overlays/dialog.module.css?raw'
 import sheetCss from '@polymorph/recipes/overlays/sheet.module.css?raw'
@@ -350,6 +351,7 @@ const SOURCES: Record<string, string> = {
   'transfer-list.module.css': transferListCss,
   'signature-pad.module.css': signaturePadCss,
   'auto-height.module.css': autoHeightCss,
+  'board.module.css': boardCss,
 }
 
 /**
@@ -520,6 +522,7 @@ const STYLESHEET: Record<string, string> = {
   TransferList: 'transfer-list.module.css',
   SignaturePad: 'signature-pad.module.css',
   AutoHeight: 'auto-height.module.css',
+  Board: 'board.module.css',
 }
 
 const COMPOSES = /composes:\s*[\w\s]+?\s+from\s+['"]([^'"]+)['"]/g

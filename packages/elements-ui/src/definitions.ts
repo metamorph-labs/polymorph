@@ -2020,6 +2020,22 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     slots: [],
     controlled: { value: 'onChange' },
   },
+  'poly-board': {
+    tag: 'poly-board',
+    member: 'Board',
+    props: {
+      columns: 'json',
+      disabled: 'boolean',
+      headingLevel: 'number',
+      label: 'string',
+      messages: 'property',
+      orientation: 'string',
+      value: 'json',
+    },
+    events: { onChange: { type: 'poly-change' } },
+    slots: [],
+    controlled: { value: 'onChange' },
+  },
   'poly-virtual-list': {
     tag: 'poly-virtual-list',
     member: 'VirtualList',
