@@ -428,7 +428,7 @@ const ATTRIBUTE = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g
 
 /** The top-level elements of an SVG file, or the fault that says it is not well formed. */
 function parse(text: string): Element[] | string {
-  const file: Element = { name: '#document', attributes: [], children: [] }
+  const file: Element = { name: '#file', attributes: [], children: [] }
   const open: Element[] = [file]
   let at = 0
   while (at < text.length) {
