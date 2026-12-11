@@ -5,6 +5,28 @@ are derived and checked, how it reaches the page, and how to bring your own. Rea
 [concepts.md](concepts.md) first for the wider decision system. Motion is one of the axes below and
 is covered in [motion.md](motion.md). The chart palette is covered in [charts.md](charts.md).
 
+A product with a brand that exists already keeps it as it is. The palette's [pins](#pins) state
+the brand's exact colour for the page, the surfaces, the text, the borders and the accent, in
+light and in dark, and the engine derives only the roles the palette leaves unstated. The
+system holds the brand's fonts and shape, pill buttons included
+([Scale amendments](#scale-amendments-overrides)). The brand's own icons are an icon declaration
+([consuming.md](consuming.md#bringing-your-own-icons)). An agent given a brand's palette pins it,
+and does not approximate it with a hue:
+
+```json
+{
+  "name": "acme",
+  "accentHue": 338,
+  "neutralHue": 88,
+  "neutralTint": 0.012,
+  "chromaBudget": "medium",
+  "pins": {
+    "light": { "bg.app": "#f7f1e3", "text.primary": "#2b1b2e", "accent.bg": "#6b2d5c" },
+    "dark": { "bg.app": "#1e0f1f", "text.primary": "#f6ecdf" }
+  }
+}
+```
+
 ## The three nouns
 
 A theme is a **pairing** of two independent halves:
@@ -12,7 +34,7 @@ A theme is a **pairing** of two independent halves:
 | Noun | What it decides | Lives in |
 | --- | --- | --- |
 | **System** | Structure and presentation: the eight design axes, the font slots and presentation defaults | `design/systems/<name>.json` |
-| **Palette** | Colour inputs: accent, gradient and neutral hues, neutral tint, chroma budget | `design/palettes/<name>.json` |
+| **Palette** | Colour: the seeds every role is derived from (accent, gradient and neutral hues, neutral tint, chroma budget) and the `pins` that state a brand's exact colour for a role | `design/palettes/<name>.json` |
 | **Pairing** | One system × one palette: the unit that is resolved, emitted as CSS and applied to the DOM | `<html data-system="…" data-palette="…">` |
 
 **Any palette is lawful on any system.** The law suite resolves every system × palette combination
@@ -98,7 +120,7 @@ The schema is strict. It rejects an unknown key, and it rejects a colour seed in
 ### The eight axes
 
 The axes are the system's parameters. Every visible value is derived from them and the palette's
-seeds. No token sheet is written by hand (`packages/theme/src/derive.ts`,
+seeds, or stated by the palette's [pins](#pins). No token sheet is written by hand (`packages/theme/src/derive.ts`,
 `packages/theme/src/color/role-map.ts`).
 
 | Axis | Values | What it decides |
@@ -219,7 +241,7 @@ scale's law is checked against the merged result.
 | `type.titleWeight`, `type.displayWeight` | 300–700, in hundreds | each heading step's weight reads at Lc 75 at the size the merged ladder gives it; in this repository, the family that draws the weight ships it, below |
 | `hover` | `unfilled`: `wash` or `none` | a press and a toggle that is on keep their wash |
 | `numeric` | `align`: `end` or `start` | numeric columns keep tabular figures either way |
-| `assign` | radius classes `control`/`detail`/`surface`, shadow classes `seat`/`resting`/`transient`, inset classes `surface`/`pane`/`list` | each class points at an existing step |
+| `assign` | radius classes `control`/`detail`/`surface`, shadow classes `seat`/`resting`/`transient`, inset classes `surface`/`pane`/`list`. `"assign": { "radius": { "control": "pill" } }` draws every button and field as a pill | each class points at an existing step |
 | `exceptions` | one member re-points one class token to one step, with a `because` | one entry per member × family × class |
 
 Exceptions are emitted inside an `@scope` block that stops at any nested pairing, so a page's

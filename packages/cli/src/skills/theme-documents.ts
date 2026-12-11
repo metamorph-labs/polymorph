@@ -71,6 +71,16 @@ const OVERRIDES: [path: string, unit: string, changes: string][] = [
   ['type.titleWeight', '', 'the title steps, a font weight such as `600`'],
   ['type.displayWeight', '', 'the display steps, a font weight such as `600`'],
   ['radius.md', 'px', 'one corner step; `sm` and `lg` likewise'],
+  [
+    'assign.radius.control',
+    '',
+    'the corner step every control takes: buttons, fields, selects and toggles. `pill` draws them as pills; `surface` (cards, dialogs) and `detail` (badges, chips) are assigned likewise',
+  ],
+  [
+    'exceptions',
+    '',
+    'one member on another step than its class: `[{ "component": "button", "family": "radius", "class": "control", "step": "pill", "because": "the brand\'s buttons are capsules" }]` draws pill buttons and leaves fields alone',
+  ],
   ['space.5', 'px', 'one spacing step at standard density; steps 1 to 10 likewise'],
   ['controlHeight.md', 'px', 'one control height; `sm` and `lg` likewise'],
   ['focus.width', 'px', 'the focus ring'],
@@ -285,8 +295,8 @@ palette the app owns.
 
 ## Colour roles, the two modes and the chart colours
 
-A palette holds seeds, not colours. The engine derives every colour role (${all(roles.map((role) => `\`${role}\``))}) twice, once for light mode and once for dark, and holds every text and
-focus colour to its contrast floor in both. There is no dark palette and no colour field per role:
+A palette holds seeds, and the exact colours a brand states as \`pins\` (below). The engine derives every colour role the palette does not pin (${all(roles.map((role) => `\`${role}\``))}) twice, once for light mode and once for dark, and holds every text and
+focus colour to its contrast floor in both. There is no separate dark palette: a brand's dark colours are the same palette's \`pins.dark\`.
 \`axes --properties\` lists the \`--pm-*\` properties a theme emits, and no app sets one.
 
 The eight chart series colours rotate with \`accentHue\`, and a \`chromaBudget\` of \`none\` or
@@ -309,7 +319,9 @@ derives only what the brand did not state. Pins live in the palette's \`pins\`, 
 - A role left derived follows a pin: a wash is placed past the pinned surfaces, derived text is
   kept legible on a pinned page, and a derived label is chosen against a pinned fill. The status
   colours, the washes and the selection are never pinned.
-- A pinned surface does not move the other surfaces. Pin \`bg.app\`, \`bg.surface\`,
+- A pinned surface does not move the other surfaces: one left unpinned is lawful and is drawn
+  from \`neutralHue\` and \`neutralTint\`, so it sits beside the pin when those are read from
+  it. When the brand states its cards and dialogs too, pin \`bg.app\`, \`bg.surface\`,
   \`bg.raised\` and \`bg.overlay\` together, and in dark mode each lighter than the one under
   it.
 - A pinned pair under its floor is refused with the measured value and the pin named: body text
@@ -337,8 +349,9 @@ ${pretty(brand)}
   0.032 and 0.064 lower.
 - Pin \`accent.contrast\` when the brand states the label's colour. Unpinned, it is chosen against
   the pinned \`accent.bg\`.
-- Pin the same values in \`dark\`. The engine draws a hued accent fill the same in both modes, and a
-  mode with no pins draws the fill \`accentHue\` derives, not the brand's.
+- Pin the same values in \`dark\` when the brand has one fill for both modes, or the brand's dark
+  fill when it has its own. A mode with no pins draws the fill \`accentHue\` derives, not the
+  brand's.
 - Set \`accentHue\` to the colour's OKLCH hue in whole degrees, which
   \`${run} theme hue "#1F4FD8"\` prints: \`#1F4FD8\` is \`oklch(0.491 0.216 264.5)\`, and its
   \`accentHue\` is 265. \`accentHue\` colours what surrounds the button: the washes, links,

@@ -458,8 +458,9 @@ to no visibility law. A root font size below 100% takes text entry below 16px, a
 page when a field under 16px takes focus. A decision the derivation does not make belongs in the
 documents instead:
 
-- exact accent fills, their label and the focus colours are the palette's `pins`
-  ([theming.md](theming.md#pins));
+- a brand's exact colours are the palette's `pins`: the page and the surfaces, the text, the
+  borders, the accent fills and their label, the links and the focus colours, each in light and
+  in dark ([theming.md](theming.md#pins));
 - a scale step, a focus width, a focus ring moved outside the control, a field's focus kept inside
   its edge, outline and ghost Buttons
   without a hover wash, and one member's exception go in the system's `overrides`
@@ -474,7 +475,9 @@ to report ([concepts.md](concepts.md#how-the-system-changes)), not a
 stylesheet to write.
 
 A brand's own icons are a third document beside the two, which the same plugin compiles
-([Bringing your own icons](#bringing-your-own-icons)).
+([Bringing your own icons](#bringing-your-own-icons)). Between the three, a product with a brand
+that exists already keeps it as it is: no colour and no icon is approximated, and none is written
+in application code.
 
 ### 5. Compose
 

@@ -6,7 +6,8 @@ referenced everywhere it applies, checked automatically, and safe to change.
 
 Application code composes a closed vocabulary of components and binds content to it. It
 cannot express a colour, a spacing value or an interaction mechanic, because those decisions
-are already owned elsewhere. A redesign is therefore an edit to a few JSON files, not a sweep
+are already owned elsewhere: a product's brand, its exact colours and its own icons included,
+is stated in its theme. A redesign is therefore an edit to a few JSON files, not a sweep
 across screens. An agent building UI with polymorph chooses from the vocabulary instead of
 inventing one.
 
@@ -47,6 +48,30 @@ it, lands only after the tests and lint rules for what it touches pass.
   `--pm-*` CSS custom properties for the web, and Swift, Kotlin and Dart values for the native
   packages. Light and dark are derived, not authored twice. Any palette works on any system, and
   a product can bring its own.
+- **A brand keeps its own colours and icons.** A palette's `pins` state an exact colour for the
+  page, the surfaces, the text, the borders and the accent, in light and in dark, and the engine
+  derives only what the palette leaves unstated. An icon declaration gives the brand's own
+  drawing for an icon role and adds icon names of its own
+  ([docs/theming.md](docs/theming.md#pins),
+  [docs/consuming.md](docs/consuming.md#bringing-your-own-icons)):
+
+  ```json
+  {
+    "name": "acme",
+    "accentHue": 338,
+    "neutralHue": 88,
+    "neutralTint": 0.012,
+    "chromaBudget": "medium",
+    "pins": {
+      "light": { "bg.app": "#f7f1e3", "text.primary": "#2b1b2e", "accent.bg": "#6b2d5c" },
+      "dark": { "bg.app": "#1e0f1f", "text.primary": "#f6ecdf" }
+    }
+  }
+  ```
+
+  ```json
+  { "roles": { "delete": "icons/trash.svg" }, "icons": { "acme": "icons/acme.svg" } }
+  ```
 - **The vocabulary** is a closed set of members in seven tiers: structure, controls, overlays,
   layout, charts, the AI conversation tier and page archetypes. Every member has closed props,
   ships all of its states and transitions, and is styled only with tokens. `registry/system-card.md`

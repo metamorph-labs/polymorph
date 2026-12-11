@@ -145,7 +145,7 @@ export function TokensPage({ system }: { system: string }) {
       <Section
         id="colour"
         title="Colour"
-        lede="Components never use a raw colour. They ask for a role, like the main text colour or the fill for a primary button, and your theme decides what it is. Every text role is checked for contrast on each background it can sit on, in light and dark. The Lc number is the least contrast it must reach."
+        lede="Components never use a raw colour. They ask for a role, like the main text colour or the fill for a primary button, and your theme decides what it is. If your brand already has its colours, your palette pins them exactly, role by role. Every text role is checked for contrast on each background it can sit on, in light and dark. The Lc number is the least contrast it must reach."
       >
         <Stack gap={8}>
           <RoleGroup

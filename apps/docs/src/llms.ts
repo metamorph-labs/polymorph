@@ -61,6 +61,11 @@ export function llmsTxt(registry: Registry, origin = ''): string {
     '',
     '- The vocabulary is closed. Application code renders the members the system card lists. It ' +
       'adds no stylesheet, style value, raw interactive element, icon import or motion of its own.',
+    '- A product’s own brand fits, and goes in its theme. A palette’s `pins` hold its exact ' +
+      'colours for the page, the surfaces, the text, the borders and the accent, in light and ' +
+      'in dark; the system holds its shape and type; an icon declaration holds its own icons, ' +
+      'for the meanings Polymorph names and for names of its own. The system card and the ' +
+      'theming guide show each.',
     '- Screens are specs or TSX under the rules. A spec is JSON that `validate` checks and ' +
       '`emit_screen` compiles for the app’s framework, or to SwiftUI or Compose for a spec whose ' +
       'platform is `ios` or `android`. Hand-written code composes the same members under the ' +

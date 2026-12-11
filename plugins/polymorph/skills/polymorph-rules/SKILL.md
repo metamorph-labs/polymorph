@@ -81,8 +81,9 @@ Common cases:
   `Button`, `Checkbox`, `Select`, `Input` and `Textarea`.
   `search` finds it by what it does.
 - An icon set or an inline `<svg>`: `Icon` with a role from the card as its
-  `name`. A glyph no role names is a `Bespoke` zone until the vocabulary adds
-  a role.
+  `name`. A brand's own drawing of a role, and an icon no role names, is declared
+  in the app's icon declaration, which gives it a name `Icon` takes (the `polymorph-theme`
+  skill). It is not imported in a screen, and it needs nothing added to the vocabulary.
 - A chart library: the chart members. A chart they cannot draw goes in a `Bespoke` zone
   when the file draws it by hand, or in `ThirdParty` around a library that draws it.
 - A motion library: members animate their own states. Motion the vocabulary has no member for goes

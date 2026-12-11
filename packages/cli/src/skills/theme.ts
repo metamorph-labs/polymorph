@@ -46,6 +46,12 @@ palette is a **pairing**, chosen by \`data-system\` and \`data-palette\` on \`<h
 read every value from the theme as \`--pm-*\` tokens, so the look changes when the documents change
 and in no other way. Application code never writes a colour, a length, a font or a duration.
 
+A brand that exists already is kept as it is, on the web and in the iOS, Android and Flutter
+token sources. Its exact colours are the palette's \`pins\`: the page,
+the surfaces, the text, the borders and the accent, each in light and in dark (step 3). Its shape,
+such as pill buttons, and its fonts are the system's (step 4). Its own icons are an icon
+declaration (step 3). Pin what the brand states; do not approximate it with a hue.
+
 Every command in this skill starts with the same words, the polymorph tools run from a shell. An
 MCP server named \`polymorph\` gives the same answers through \`get_theme_axes\`, \`propose_theme\`
 and \`save_theme\`.
@@ -134,15 +140,21 @@ theme names a drawing for a role the brand redraws and for each icon of its own:
 { "roles": { "delete": "icons/trash.svg" }, "icons": { "damson": "icons/damson.svg" } }
 \`\`\`
 
-Name it in ${plugin} as \`icons: 'theme/icons.json'\`, or write the module an app without the
+Name it in ${plugin} as \`icons: 'src/theme/icons.json'\`, or write the module an app without the
 plugin imports before it renders, by a relative path:
 
-${commands(run, 'icons theme/icons.json --out src/brand-icons.ts')}
+${commands(run, 'icons src/theme/icons.json --out src/brand-icons.ts')}
 
-Each drawing is an SVG on the 24 grid that paints with \`currentColor\`; the command names a
-drawing it refuses and the fix. A member's \`icon\` then takes the role as before, or the brand's
-own name. On iOS and Android the app installs its own images for roles at its root, and a brand's
-own names are web only.
+Each path is an SVG file, relative to the declaration, on the 24 grid, painted with
+\`currentColor\` so it takes its text's colour and the theme's stroke and size. An outline icon
+states \`fill="none"\` and \`stroke="currentColor"\`, and a filled one \`fill="currentColor"\`; the command names
+a drawing it refuses and the fix. A role the declaration leaves out keeps Polymorph's drawing, so
+a brand redraws one icon or all of them. A page with no build loads the module that
+\`icons <declaration> --out <file>.js\` writes. A member's \`icon\` then takes the role as before, or the brand's
+own name. On iOS and Android the pinned colours and the shape arrive in the generated tokens,
+and the app installs its own images for icon roles at its root (the modifier pmBrandIcons in
+SwiftUI, ProvidePMBrandIcons in Compose). Icon names of the brand's own are drawn on the web
+only.
 
 ## 4. Edit a document by hand
 
@@ -159,7 +171,9 @@ values each takes.
 | The hue of the greys, when the brand has greys of its own or the accent must not tint them | the palette's \`neutralHue\`: set it on purpose, never leave it to the accent by accident |
 | Colours for a reader who asks for more contrast | a second palette, named by \`moreContrast\` |
 | Chart colours | the palette's \`accentHue\`: chart colours have no field |
-| Dark mode | nothing: every palette derives both modes (step 7) |
+| Pill buttons and fields | the system's \`overrides\`: \`{ "assign": { "radius": { "control": "pill" } } }\` |
+| Pill buttons alone, with fields left on the corner step | the system's \`overrides\`: \`{ "exceptions": [{ "component": "button", "family": "radius", "class": "control", "step": "pill", "because": "the brand's buttons are capsules" }] }\` |
+| Dark mode | a brand's own dark colours are \`pins.dark\`; with none stated, nothing: every palette derives both modes (step 7) |
 
 A brand colour gives the palette its \`accentHue\`. \`theme hue\` reads the colour in OKLCH, the
 space the engine derives every colour in, and prints the hue in whole degrees as \`accentHue\`
@@ -238,8 +252,9 @@ ${commands(run, 'theme propose "as shipped" --based-on journal/umber --save --di
 
 ## 7. Light and dark
 
-Every pairing has a light and a dark mode, both derived from the one palette, so there is no dark
-palette to write. The mode is \`data-mode\` on \`<html>\`, which the pre-paint script sets
+Every pairing has a light and a dark mode, both from the one palette, so there is no second
+palette to write. A brand's own dark colours are that palette's \`pins.dark\`, and a mode with no
+pins is derived. The mode is \`data-mode\` on \`<html>\`, which the pre-paint script sets
 before the first paint: to the reader's stored choice, or on a first visit to the system's
 \`defaultMode\`. \`light\` and \`dark\` open a first visit in that mode whatever the operating
 system's mode, and \`system\` follows the operating system's mode as it changes. Hydration applies

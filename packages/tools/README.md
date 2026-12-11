@@ -22,9 +22,14 @@ a first screen and an `AGENTS.md` for a coding agent, then installs it with the 
 ran the command. `--registry github` installs from GitHub Packages instead, which needs a token.
 `--no-install` writes the app and stops. `--dry-run` lists the files and writes nothing.
 
+A product with a brand of its own states it in the theme, and nothing is approximated: its exact
+colours are a palette's `pins` (the page, the surfaces, the text, the borders and the accent, in
+light and in dark), which `theme propose --pins <file>` writes and `theme validate` checks, and
+its own icons are an icon declaration that `icons <declaration> --out <file>` compiles.
+
 The other commands: `diff` (what you and the release have changed in the copied files), `update`
 (copy the release's changes where you have not edited), `theme validate | emit | schema` (check a
-system and palette you wrote), and `mcp` (the server, below). `polymorph --help` lists every
+system and palette you wrote), `icons` (check and compile a brand's icon declaration), and `mcp` (the server, below). `polymorph --help` lists every
 verb, and `polymorph <verb> --help` its flags.
 
 ## The MCP server

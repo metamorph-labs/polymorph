@@ -204,7 +204,10 @@ const INSTALL_FRAMEWORK_ARGUMENT = z
 const READ_INSTRUCTIONS =
   'Polymorph is a design system where style is not a call-site decision. Application code ' +
   'composes components and binds content. It may not express a colour, a spacing, a raw ' +
-  'interactive element or any motion. Call `get_system_card` first: it holds the whole ' +
+  'interactive element or any motion. A product’s own brand goes in its theme, not in ' +
+  'application code: a palette’s `pins` hold its exact colours for the page, surfaces, text, ' +
+  'borders and accent in each mode (`propose_theme` takes them), the system holds its shape ' +
+  'and type, and an icon declaration holds its own icons (`polymorph icons`). Call `get_system_card` first: it holds the whole ' +
   'vocabulary in one read. Call `search_components` with `platform` to find a member that ' +
   'exists on the platform you build for. Call `validate` on code or a screen spec before you ' +
   'return it. It returns the repository’s own lint diagnostics, and each one names its fix or ' +
@@ -352,7 +355,8 @@ export const TOOLS: readonly ToolEntry[] = [
       'The whole vocabulary compressed for a context window: every component with its purpose ' +
       'and lawful cells, the token and axis catalogue, the red rules and the exception ladder, ' +
       'and what each platform renders natively, adapts or lacks. Read this first — it is a few ' +
-      'thousand tokens and answers most questions outright. Pass `platform` for the vocabulary ' +
+      'thousand tokens and answers most questions outright, including how a brand’s exact ' +
+      'colours are pinned and its own icons declared. Pass `platform` for the vocabulary ' +
       'as it exists on one platform, and `framework` for a Vue, Svelte, Solid, Angular or ' +
       'elements app. Pass `runtime: true` for the run-time card instead: the text a product ' +
       'puts in its model’s system prompt for a screen the model writes while the product runs, ' +
@@ -432,7 +436,9 @@ export const TOOLS: readonly ToolEntry[] = [
       'against the vocabulary: does the component exist and render on the spec’s `platform`, ' +
       'does the prop exist, is the variant × tone cell lawful, is the exception declared at the ' +
       'right rung — and, with `framework`, does that framework’s vocabulary ship it. Use it ' +
-      'before handing anything back.',
+      'before handing anything back. A colour or an icon import it refuses in application code ' +
+      'has a lawful place: the palette’s `pins` for a brand’s colour, the icon declaration for ' +
+      'a brand’s icon.',
     inputSchema: {
       code: z
         .string()

@@ -262,7 +262,8 @@ Every change is made at the decision layer, never at call sites.
 
 | Change | What you edit | What propagates |
 | --- | --- | --- |
-| **Re-theme** | a system's axes or a palette's seeds | CSS is re-derived; zero application-code changes |
+| **Re-theme** | a system's axes, or a palette's seeds or pins | CSS is re-derived; zero application-code changes |
+| **Re-brand** | the palette's `pins`, the system's fonts and shape, the icon declaration | the brand's exact colours and its own icons reach every member; zero application-code changes |
 | **Pattern amendment** | a member or archetype | every consumer picks it up; vendored copies via `polymorph update` |
 | **Vocabulary change** | add, deprecate or delete a member | deprecation carries an owner and an end date; the old way is deleted, not left beside the new one |
 
@@ -349,8 +350,10 @@ These are the parts of the model that are hardest to get right. Changes here nee
 | **Pending list** | `packages/native/src/pending.ts` (iOS) and `kotlin-pending.ts` (Android): the members a platform map marks native or adapted that have no rendering there. Its length is pinned by the native conformance law. |
 | **Gate** | The check a change must pass on the machine where it is made, one per platform: `pnpm gate` (web), `pnpm gate:ios` and `pnpm gate:android`. The web has a second, `pnpm gate:engines`, which repeats its browser tests on Firefox and WebKit. See [verification.md](verification.md). |
 | **Archetype** | A member that is a whole-page anatomy (`ListPage`, `FormPage`, …). |
-| **System** | Every design decision other than the colour seeds: eight design axes, the font slots, defaults. A JSON document in `design/systems/`. |
-| **Palette** | The colour seeds a product uses. A JSON document in `design/palettes/`. |
+| **System** | Every design decision other than colour: eight design axes, the font slots, defaults. A JSON document in `design/systems/`. |
+| **Palette** | A product's colours: the seeds the engine derives every colour role from (accent hue, neutral hue and tint, chroma budget), and the `pins` that state a brand's exact colour for a role in a mode. A JSON document in `design/palettes/`. |
+| **Pin** | An exact colour a palette states for one colour role in one mode, which replaces the derived value. A brand's page, surfaces, text, borders and accent are pinned. See [theming.md](theming.md#pins). |
+| **Icon declaration** | A product's JSON document that names an SVG drawing for an icon role it redraws and for each icon name of its own. See [consuming.md](consuming.md#bringing-your-own-icons). |
 | **Pairing** | One system × one palette — the unit that resolves to tokens and is applied to the DOM (`data-system`, `data-palette`) or to a native app's root (`.pmTheme(_:)`, `ProvidePMTheme`). Informally, "a theme". |
 | **Axes** | The eight parameters a system sets (geometry, depth, density, …). See [theming.md](theming.md). |
 | **House system** | A system shipped in this repository's `design/systems/`. |
