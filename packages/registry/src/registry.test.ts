@@ -1011,14 +1011,16 @@ describe('the theme catalogue comes from the engine', () => {
     const byName = new Map(palettes.map((palette) => [palette.name, palette]))
     expect(byName.get('amethyst')?.gradientHue).toBe(265)
     expect('gradientHue' in (byName.get('petrol') ?? {})).toBe(false)
-    // `neutralHue` is optional. The palettes azure, cobalt, iris, ochre,
-    // verdigris and zinc set it, some on their accent's hue and some away from
-    // it. The rest omit it, which shows the key stays optional.
+    // `neutralHue` is optional. Every palette with a hue states it, some on
+    // their accent's hue and some away from it, so no shipped pairing draws
+    // neutrals nobody chose. `neutral` has no hue and no tint and omits it,
+    // which shows the key stays optional.
     expect(
-      palettes.filter((palette) => palette.neutralHue !== undefined).map((p) => p.name),
-    ).toEqual(['azure', 'cobalt', 'iris', 'ochre', 'verdigris', 'zinc'])
+      palettes.filter((palette) => palette.neutralHue === undefined).map((p) => p.name),
+    ).toEqual(['neutral'])
     expect(byName.get('azure')?.neutralHue).toBe(250)
-    expect('neutralHue' in (byName.get('petrol') ?? {})).toBe(false)
+    expect(byName.get('petrol')?.neutralHue).toBe(byName.get('petrol')?.accentHue)
+    expect('neutralHue' in (byName.get('neutral') ?? {})).toBe(false)
   })
 
   /**

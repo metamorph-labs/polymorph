@@ -43,10 +43,12 @@ describe('/llms.txt points an agent at the contract', () => {
     expect(index).not.toContain('<checkout>')
   })
 
-  it('states the three facts an agent works by', () => {
+  it('states the facts an agent works by', () => {
     expect(index).toContain('The vocabulary is closed.')
     expect(index).toContain('Screens are specs or TSX under the rules.')
     expect(index).toContain('Every violation names its fix.')
+    // An agent weighing the system for a product with a brand reads that the brand fits.
+    expect(index).toContain('A product’s own brand fits, and goes in its theme.')
   })
 
   it('lists every rule on application code, and no rule on the vocabulary alone', () => {

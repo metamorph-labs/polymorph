@@ -31,6 +31,8 @@ import {
   type Palette,
   type ResolvedTheme,
   type System,
+  GRADIENT_PINS,
+  PIN_ROLES,
 } from '@polymorph/theme'
 
 import { fontsFor, PREPAINT, type FontRequirement } from './install'
@@ -221,6 +223,11 @@ export const RENAMED: ThemeRenames = {
 export interface ThemeCatalogue {
   axes: { name: string; values: string[]; exposed: boolean }[]
   colorRoles: Record<string, string[]>
+  /**
+   * What a palette's `pins` may state an exact colour for, per mode: the colour
+   * roles in `PIN_ROLES` and the gradient stops in `GRADIENT_PINS`.
+   */
+  pinRoles: string[]
   scales: Record<string, string[]>
   standardDensity: StandardDensity
   customProperties: string[]
@@ -336,6 +343,8 @@ export function readTheme(root: string): ThemeCatalogue {
       // slot without reading the theme engine.
       chart: [...CHART_ROLES],
     },
+
+    pinRoles: [...PIN_ROLES, ...GRADIENT_PINS],
 
     scales: {
       space: SPACE_STEPS.map(String),

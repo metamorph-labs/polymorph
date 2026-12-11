@@ -1,4 +1,11 @@
-import { admitTheme, CHROMA_BUDGETS, MAX_NEUTRAL_TINT } from '@polymorph/theme'
+import {
+  admitTheme,
+  CHROMA_BUDGETS,
+  MAX_NEUTRAL_TINT,
+  oklchOf,
+  pinsSchema,
+  type Pins,
+} from '@polymorph/theme'
 import type { Registry, RegistryPalette, RegistrySystem } from '@polymorph/registry'
 
 /**
@@ -485,6 +492,12 @@ export function vocabulary(): string[] {
 export interface ProposeArgs {
   intent: string
   basedOn?: { system?: string; palette?: string }
+  /**
+   * A brand's exact colours, as a palette's `pins`: per mode, a colour for each
+   * role the brand states. They are written into the proposed palette as given,
+   * and the accent and neutral seeds are read from them (`seedFromPins`).
+   */
+  pins?: unknown
 }
 
 export interface RationaleEntry {
@@ -525,6 +538,11 @@ export interface ProposeAnswer {
   lawful: boolean
   /** Every reason this pair was refused, in the words of whatever refused it. */
   faults: string[]
+  /**
+   * What the pair does that its author may not have meant, such as neutrals
+   * that take the accent's hue because `neutralHue` is unset. Never a refusal.
+   */
+  warnings: string[]
 }
 
 function catalogueOf(registry: Registry): Catalogue {
@@ -679,6 +697,24 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     if (!canonical.includes(head)) canonical.push(head)
   }
 
+  // The brand's exact colours come last, so the seeds read from them are not
+  // moved by a word. Pins the schema refuses are written as given, and
+  // admission reports them.
+  const pins = args.pins === undefined ? undefined : pinsSchema.safeParse(args.pins)
+  if (pins?.success === true) {
+    const moves = seedFromPins(candidate, pins.data)
+    if (moves.length > 0) {
+      rationale.push({
+        word: 'pins',
+        why:
+          'The seeds are read from the pinned colours: the accent hue from the pinned fill, and ' +
+          'the neutral hue and tint from the pinned page. The roles that stay derived (the ' +
+          'washes, the link colour, the borders) then sit beside the brand’s own colours.',
+        moves,
+      })
+    }
+  }
+
   const name = proposalName(system.name, canonical)
 
   const systemDocument = {
@@ -702,9 +738,11 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     ...(candidate.neutralHue === undefined ? {} : { neutralHue: candidate.neutralHue }),
     neutralTint: candidate.neutralTint,
     chromaBudget: candidate.chromaBudget,
+    ...(args.pins === undefined ? {} : { pins: args.pins }),
   }
 
-  faults.push(...verdict(systemDocument, paletteDocument))
+  const judged = verdict(systemDocument, paletteDocument)
+  faults.push(...judged.faults)
 
   return {
     system: systemDocument,
@@ -715,7 +753,52 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     unread,
     lawful: faults.length === 0,
     faults,
+    warnings: judged.warnings,
   }
+}
+
+/** Under this chroma a pinned fill has no hue worth seeding the accent from. */
+const SEEDABLE_ACCENT_CHROMA = 0.02
+
+/**
+ * Reads the seeds a brand's pins imply, so the derived roles sit beside the
+ * pinned ones. The accent hue is the hue of the pinned `accent.bg`, light mode
+ * first. The neutral hue and tint are the hue and chroma of the pinned page
+ * (`bg.app`, or else `bg.surface`), light mode first: a cream page gives warm
+ * greys, and a grey page gives greys with no tint. Stating the neutral hue is
+ * also what keeps the neutrals from taking the accent's.
+ */
+function seedFromPins(candidate: Candidate, pins: Pins): Move[] {
+  const moves: Move[] = []
+  const move = (field: 'accentHue' | 'neutralHue' | 'neutralTint', to: number) => {
+    const from = candidate[field]
+    if (from === to) return
+    moves.push({
+      field: `palette.${field}`,
+      from: from === undefined ? 'unset' : String(from),
+      to: String(to),
+    })
+    candidate[field] = to
+  }
+
+  const fill = pins.light?.['accent.bg'] ?? pins.dark?.['accent.bg']
+  const accent = fill === undefined ? null : oklchOf(fill)
+  if (accent !== null && accent.h !== null && accent.c >= SEEDABLE_ACCENT_CHROMA) {
+    move('accentHue', Math.round(accent.h) % 360)
+  }
+
+  const page =
+    pins.light?.['bg.app'] ??
+    pins.light?.['bg.surface'] ??
+    pins.dark?.['bg.app'] ??
+    pins.dark?.['bg.surface']
+  const neutral = page === undefined ? null : oklchOf(page)
+  if (neutral !== null) {
+    const tint = Math.min(MAX_NEUTRAL_TINT, Number(neutral.c.toFixed(3)))
+    if (neutral.h !== null && tint > 0) move('neutralHue', Math.round(neutral.h) % 360)
+    move('neutralTint', tint)
+  }
+  return moves
 }
 
 /**
@@ -727,8 +810,13 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
  * name the offending document in the path. The rest are the laws' own
  * messages.
  */
-function verdict(systemDocument: unknown, paletteDocument: unknown): string[] {
-  return admitTheme({ system: systemDocument, palette: paletteDocument }).faults.map(
-    (fault) => fault.message,
-  )
+function verdict(
+  systemDocument: unknown,
+  paletteDocument: unknown,
+): { faults: string[]; warnings: string[] } {
+  const admission = admitTheme({ system: systemDocument, palette: paletteDocument })
+  return {
+    faults: admission.faults.map((fault) => fault.message),
+    warnings: admission.warnings.map((warning) => warning.message),
+  }
 }

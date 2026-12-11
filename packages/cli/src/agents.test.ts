@@ -746,7 +746,10 @@ describe('the always-loaded text', () => {
         options(framework, 'published', framework === 'elements' ? null : RULES_LINT),
       )
       const block = plan.steps.find((step) => step.path === 'AGENTS.md')?.piece ?? ''
-      expect(block.split('\n').length, framework).toBeLessThanOrEqual(45)
+      // One line of the ceiling is the brand's: an agent that reads only this block still learns
+      // that a brand's colours are pinned and its icons declared, and does not rule the system out.
+      expect(block.split('\n').length, framework).toBeLessThanOrEqual(46)
+      expect(block, framework).toContain('the palette’s `pins`')
       expect(block, framework).toContain('`polymorph/system-card.md`')
       for (const name of SKILL_NAMES) expect(block, framework).toContain(`\`${name}\``)
     }
@@ -776,7 +779,7 @@ describe('the always-loaded text', () => {
           (step) => step.path === 'AGENTS.md',
         )?.piece ?? ''
       const moving = block(true)
-      expect(moving.split('\n').length, framework).toBeLessThanOrEqual(45)
+      expect(moving.split('\n').length, framework).toBeLessThanOrEqual(46)
       // The red rules do not read a page with no build, so it names no list.
       if (framework === 'elements') {
         expect(moving).toBe(block(false))

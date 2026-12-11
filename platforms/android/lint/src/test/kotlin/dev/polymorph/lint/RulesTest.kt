@@ -112,6 +112,27 @@ class RulesTest : PolymorphTest() {
         assertEquals(emptyList<String>(), found(screen("""PMIcon(name = PMIconRole.Delete)""")))
     }
 
+    /** A brand's set at the app's root replaces roles' drawings: the members still draw by role. */
+    fun testABrandSetOfTheAppsOwnDrawingsIsLawful() {
+        assertEquals(
+            emptyList<String>(),
+            found(
+                screen(
+                    """
+                    ProvidePMBrandIcons(
+                        mapOf(
+                            PMIconRole.Delete to painterResource(R.drawable.brand_trash),
+                            PMIconRole.Rating to painterResource(R.drawable.brand_star),
+                        ),
+                        filled = mapOf(PMIconRole.Rating to painterResource(R.drawable.brand_star_fill)),
+                    ) { App() }
+                    """,
+                    imports = "import androidx.compose.ui.res.painterResource\n",
+                ),
+            ),
+        )
+    }
+
     // PolymorphNoExternalMotion and PolymorphNoExternalDataviz
 
     fun testComposesAnimationAndAChartLibraryAreRefused() {

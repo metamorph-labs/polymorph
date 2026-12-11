@@ -255,3 +255,8 @@ first value. The engine module that does this (`packages/engine/src/conventions/
 not fetch it: `button`, `dialog` and `elements-button` measure what they did. The rest of
 `elements-all`'s 3.5 kB is each member's own reset and the hidden inputs of the six members that
 gained a `name`.
+
+`runtime-engine`'s JavaScript ceiling is 56 kB and `elements-agent`'s 52 kB. The theme engine reads
+a palette's pins and checks each pinned pair against its contrast floor, and the page's
+`polymorph.js` exports `defineIcons` for a brand's icon set. Each fixture measures 0.2 kB above its
+ceiling before, with no new dependency.

@@ -19,12 +19,12 @@ nothing else, so an unusual pairing is permitted, just not chosen by default.
 | Palette    | Default of  | Values                                                        |
 | ---------- | ----------- | ------------------------------------------------------------- |
 | `neutral`  | plain       | accentHue 0 · neutralTint 0 · `none`                           |
-| `petrol`   | terminal    | accentHue 200 · neutralTint 0.006 · chromaBudget `high`        |
-| `amethyst` | pastel      | accentHue 298 · gradientHue 265 · neutralTint 0.02 · `medium`  |
-| `umber`    | journal     | accentHue 75 · neutralTint 0.008 · `ink`                       |
-| `carmine`  | press       | accentHue 356 · neutralTint 0.003 · `medium`                   |
-| `orchid`   | pop         | accentHue 335 · gradientHue 295 · neutralTint 0.014 · `high`   |
-| `ember`    | harbor      | accentHue 31 · neutralTint 0.019 · `low`                       |
+| `petrol`   | terminal    | accentHue 200 · neutralHue 200 · neutralTint 0.006 · chromaBudget `high` |
+| `amethyst` | pastel      | accentHue 298 · gradientHue 265 · neutralHue 298 · neutralTint 0.02 · `medium` |
+| `umber`    | journal     | accentHue 75 · neutralHue 75 · neutralTint 0.008 · `ink`       |
+| `carmine`  | press       | accentHue 356 · neutralHue 356 · neutralTint 0.003 · `medium`  |
+| `orchid`   | pop         | accentHue 335 · gradientHue 295 · neutralHue 335 · neutralTint 0.014 · `high` |
+| `ember`    | harbor      | accentHue 31 · neutralHue 31 · neutralTint 0.019 · `low`       |
 | `azure`    | pebble, desktop, glassmorphic | accentHue 250 · neutralHue 250 · neutralTint 0.004 · `high` |
 | `cobalt`   | flint       | accentHue 240 · neutralHue 240 · neutralTint 0.004 · `medium`  |
 | `verdigris`| dew         | accentHue 178 · neutralHue 80 · neutralTint 0.006 · `medium`   |
@@ -55,10 +55,12 @@ the *neutral* ramp's ends instead of from a hue, so the primary is ink. Its `acc
 present and inert, and its neutrals are a true grey. Status families keep their chroma
 floor, so status colours keep a minimum chroma instead of turning grey.
 
-**`neutralHue` is optional.** A palette that omits it takes the neutral ramp's hue from
-`accentHue`. `azure`, `cobalt`, `iris` and `zinc` set it equal to their accent. That states
-explicitly what other palettes get by default, so the greys lean the same way as the
-accent. `verdigris` and `ochre` set it *away* from the accent. `verdigris` is a 178° teal
+**`neutralHue` is optional, and every house palette with a hue states it.** A palette that
+omits it takes the neutral ramp's hue from `accentHue`, and admission warns where a reader
+sees that hue, because greys tinted with the accent are a decision and not a default
+(`docs/theming.md`). Most house palettes set it equal to their accent, which states that
+their greys lean the same way as the accent on purpose. `neutral` has no hue and no tint and
+omits it. `verdigris` and `ochre` set it *away* from the accent. `verdigris` is a 178° teal
 over 80° warm stone: a cool accent on warm neutrals, which is what the separate seed exists
 for. Its name is a pigment (the residue weather leaves on copper) and claims no system.
 `dew` is the system that declares it.

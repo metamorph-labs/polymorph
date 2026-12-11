@@ -14,6 +14,7 @@
  *    (`polymorph.css`'s rules for an element that has not rendered);
  *  - the members render from markup: attributes, slots, a table's parts,
  *    and an element added to a slot later, whose member's code was not loaded;
+ *  - a `<poly-icon>` draws a drawing the page registers with `defineIcons`;
  *  - a form around the elements posts their values;
  *  - a Dialog opens from its trigger and closes on Escape, three times;
  *  - an htmx-style swap of an element's children and of its outer HTML, and a
@@ -401,6 +402,26 @@ async function rendered(run, context) {
     'polymorph.js: loads no chunk of a member the page does not use',
     chunks.every((url) => !/\/(DataTable|LineChart|Calendar|Markdown)-/.test(url)),
     chunks.join(', '),
+  )
+  run.check(
+    'polymorph.js: exports defineIcons, and a <poly-icon> draws the drawing a page registers',
+    await page.evaluate(async () => {
+      const { defineIcons } = window.polymorphPage ?? {}
+      if (typeof defineIcons !== 'function') return false
+      defineIcons({ 'gate-mark': [['circle', { cx: 12, cy: 12, r: 4 }]] })
+      const icon = document.createElement('poly-icon')
+      icon.setAttribute('name', 'gate-mark')
+      document.body.append(icon)
+      for (let tries = 0; tries < 50; tries += 1) {
+        if (icon.querySelector('svg[data-icon="gate-mark"] circle[r="4"]') !== null) {
+          icon.remove()
+          return true
+        }
+        await new Promise((settle) => setTimeout(settle, 50))
+      }
+      icon.remove()
+      return false
+    }),
   )
   run.check(
     'render: the heading renders its text',

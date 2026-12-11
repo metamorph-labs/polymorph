@@ -218,8 +218,9 @@ export function SystemsPage({
               <Heading>Your brand on a house system</Heading>
               <Text tone="secondary">
                 You don't need a new system to carry your brand. Copy a house system, add your own
-                display font, and bring your palette. The theme engine turns your colours into a
-                full, contrast-checked theme.
+                display font, and bring your palette with your exact brand colours pinned. The theme
+                engine keeps the colours you give it, works out the rest to sit beside them, and
+                checks the whole theme for contrast. Your own icons come along too.
               </Text>
             </Stack>
             {tenants.map((entry) => (

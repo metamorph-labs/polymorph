@@ -554,6 +554,7 @@ private final class PMShellShownPages {
 /// showed, so each tab's navigation stack stays where the reader left it.
 private struct PMShellTabs<Page: View>: View {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmBrandIcons) private var brandIcons
   let destinations: [PMShellDestination]
   /// The shell's identity, which the tab bar's container carries as the
   /// content region does, so the frame is found from either.
@@ -600,7 +601,7 @@ private struct PMShellTabs<Page: View>: View {
     Label {
       Text(destination.label)
     } icon: {
-      if let icon = destination.icon { Image.pmIcon(icon) }
+      if let icon = destination.icon { Image.pmIcon(icon, brandIcons) }
     }
   }
 }

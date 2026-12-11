@@ -115,8 +115,13 @@ describe('the installer is a front, not a second source of truth', () => {
     // the guest verbs open only the consumer's own files, named on the command
     // line. `@polymorph/rules` is a dependency for `check`, the same way: its
     // verdict is the rules' own (`verify`), which the MCP front's `validate`
-    // also returns. `check` opens only the consumer's files.
+    // also returns. `check` opens only the consumer's files. `@polymorph/engine`
+    // is a dependency for `icons`, through its `icons` subpath alone: the brand
+    // icon compiler is the engine's own answer, which the engine's Vite plugin
+    // also runs, and `icons` opens only the declaration it is named and the SVG
+    // files that declaration names.
     expect(Object.keys(manifest.dependencies).sort()).toEqual([
+      '@polymorph/engine',
       '@polymorph/registry',
       '@polymorph/rules',
       '@polymorph/theme',

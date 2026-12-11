@@ -404,6 +404,21 @@ function platformLines(registry: Registry): string[] {
  * come from two families. A factoring with inaccurate terms is worse than the
  * long form.
  */
+/** Roles grouped by family, each family written once: `bg.{app, surface}, neutral.subtle`. */
+function byFamily(roles: readonly string[]): string {
+  const families = new Map<string, string[]>()
+  for (const role of roles) {
+    const dot = role.indexOf('.')
+    const family = role.slice(0, dot)
+    families.set(family, [...(families.get(family) ?? []), role.slice(dot + 1)])
+  }
+  return [...families]
+    .map(([family, names]) =>
+      names.length === 1 ? `${family}.${names[0]}` : `${family}.{${names.join(', ')}}`,
+    )
+    .join(', ')
+}
+
 export function factored(roles: string[]): string {
   const groups = new Map<string, string[]>()
   for (const role of roles) {
@@ -442,6 +457,9 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     'through component props, which are typed enums, so no value is off a scale.',
     'A value the theme does not derive goes in the system or palette document;',
     'app CSS declares no `--pm-*` property.',
+    '',
+    'A brand fits: its exact colours are the palette’s `pins`, its shape and type the system’s,',
+    'its own icons an icon declaration (Theme, below).',
     '',
     `Generated from source; prop types, anatomies, file paths and closures are in`,
     `the registry (\`${registry.schema}\`).`,
@@ -540,7 +558,8 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
   write(
     '## Icon roles',
     '',
-    'Closed enum of *meanings*, never glyph names. Sizes: ' + `${registry.icons.sizes.join(', ')}.`,
+    'Meanings, never glyph names; a brand redraws them and adds its own (Theme). Sizes: ' +
+      `${registry.icons.sizes.join(', ')}.`,
     '',
     registry.icons.roles.map((role) => role.name).join(', ') + '.',
     '',
@@ -548,9 +567,9 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     '',
     'A **system** is the structural personality: the eight axes below, four font',
     'slots (heading optional), presentation defaults. A **palette** is the colour voice: accent hue,',
-    'optional gradient partner, neutral tint, chroma budget. A **pairing** is one of',
-    'each, worn by the DOM (`data-system` + `data-palette`); every palette is lawful',
-    'on every system, and all else derives from the two.',
+    'optional gradient partner, neutral hue and tint, chroma budget, and any exact colours it',
+    '`pins`. A **pairing** is one of each, worn by the DOM (`data-system` + `data-palette`); every',
+    'palette is lawful on every system, and what a palette does not pin derives from the two.',
     '',
     '**Axes.**',
     '',
@@ -582,7 +601,20 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     )
   }
 
-  write('')
+  write(
+    '',
+    '**A brand’s own colours.** Pin them per mode; never approximate with a hue:',
+    '`"pins": { "light": { "bg.app": "#f7f1e3", "accent.bg": "#6b2d5c" }, "dark": { "bg.app": "#1e0f1f" } }`.',
+    `Pinnable: ${byFamily(registry.theme.pinRoles)}.`,
+    'A pinned pair under its contrast floor is refused, the pin named. Set `neutralHue` too: unset,',
+    'greys take the accent’s hue. Pill controls: the system’s',
+    '`"overrides": { "assign": { "radius": { "control": "pill" } } }`.',
+    '',
+    '**A brand’s own icons.** Declared, never imported:',
+    '`{ "roles": { "delete": "icons/trash.svg" }, "icons": { "acme": "icons/acme.svg" } }`, compiled by',
+    'the Vite plugin’s `icons` option or `polymorph icons`. `icon` props take the role or the name.',
+    '',
+  )
 
   write('## Token families', '', '**Colour roles.** Every fill, text and edge.', '')
   for (const [family, roles] of Object.entries(registry.theme.colorRoles)) {

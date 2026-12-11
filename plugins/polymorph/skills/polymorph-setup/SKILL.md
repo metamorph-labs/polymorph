@@ -33,13 +33,13 @@ An existing app takes one of two routes:
 ## A new app
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 init my-app
-npx -y @metamorph-labs/polymorph@1.0.23 init my-app --template app
-npx -y @metamorph-labs/polymorph@1.0.23 init my-app --framework vue
-npx -y @metamorph-labs/polymorph@1.0.23 init my-app --system plain --no-install
-npx -y @metamorph-labs/polymorph@1.0.23 init my-site --framework elements
-npx -y @metamorph-labs/polymorph@1.0.23 init my-app --platform ios --id com.example.myapp
-npx -y @metamorph-labs/polymorph@1.0.23 init my-app --platform android --id com.example.myapp
+npx -y @metamorph-labs/polymorph@1.0.24 init my-app
+npx -y @metamorph-labs/polymorph@1.0.24 init my-app --template app
+npx -y @metamorph-labs/polymorph@1.0.24 init my-app --framework vue
+npx -y @metamorph-labs/polymorph@1.0.24 init my-app --system plain --no-install
+npx -y @metamorph-labs/polymorph@1.0.24 init my-site --framework elements
+npx -y @metamorph-labs/polymorph@1.0.24 init my-app --platform ios --id com.example.myapp
+npx -y @metamorph-labs/polymorph@1.0.24 init my-app --platform android --id com.example.myapp
 ```
 
 `init` writes a new Vite app into an empty directory: the packages, a theme from a catalogue system
@@ -51,6 +51,10 @@ installs nothing. `--template app` writes a starter in place of the first screen
 framework but `elements`: an AppShell with a ListPage and a SettingsPage, the app's own router
 given once to `PageTransitions`, and a test that measures each page with `measureLayout`.
 Start there when the app has more than one page.
+
+The catalogue system is a starting point. A product with a brand of its own states it in the
+theme's two documents afterwards: its exact colours as the palette's `pins`, its shape and
+fonts in the system, and its own icons in an icon declaration (the `polymorph-theme` skill).
 
 `--platform ios` or `--platform android` writes a native app instead, from the platform's
 starter: an Xcode project and a Swift package, or a Gradle build with its wrapper, with AppShell,
@@ -90,8 +94,8 @@ that must read before its script runs is prerendered: each element's member is r
 page, and the element renders in place when the script arrives, with no layout shift.
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 prerender public/index.html --write
-npx -y @metamorph-labs/polymorph@1.0.23 prerender pages/*.html --out dist
+npx -y @metamorph-labs/polymorph@1.0.24 prerender public/index.html --write
+npx -y @metamorph-labs/polymorph@1.0.24 prerender pages/*.html --out dist
 ```
 
 It reports each element it leaves as written (a closed overlay at the page's top level,
@@ -103,10 +107,10 @@ prerendered page prerenders to itself.
 ## An existing app: vendoring
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 plan button dialog theme:pastel --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.23 add button dialog theme:pastel --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.23 diff
-npx -y @metamorph-labs/polymorph@1.0.23 update
+npx -y @metamorph-labs/polymorph@1.0.24 plan button dialog theme:pastel --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.24 add button dialog theme:pastel --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.24 diff
+npx -y @metamorph-labs/polymorph@1.0.24 update
 ```
 
 `<framework>` is the app's framework: the one `polymorph.json` records, or, in an app with no
@@ -144,9 +148,9 @@ remove when the app has wholly moved.
 ## The agent's files
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 agents
-npx -y @metamorph-labs/polymorph@1.0.23 agents --harness claude,codex
-npx -y @metamorph-labs/polymorph@1.0.23 agents --dry-run
+npx -y @metamorph-labs/polymorph@1.0.24 agents
+npx -y @metamorph-labs/polymorph@1.0.24 agents --harness claude,codex
+npx -y @metamorph-labs/polymorph@1.0.24 agents --dry-run
 ```
 
 `agents` writes what a coding agent reads in this repository: a marked block in `AGENTS.md` (and a
@@ -168,7 +172,7 @@ person to run once in their own shell: Codex reads `.codex/config.toml` only in 
 trusts, and the line gives the server to Codex in every project. The project's files are complete
 without it.
 
-Each MCP entry runs `npx -y @metamorph-labs/polymorph@1.0.23 mcp --project <path>`, which starts the server over stdio for the
+Each MCP entry runs `npx -y @metamorph-labs/polymorph@1.0.24 mcp --project <path>`, which starts the server over stdio for the
 harness's client. Run it by hand only to see that it starts. With `--read-only` in place of the
 project it offers no tool that writes a file.
 
@@ -183,8 +187,8 @@ members. In a packages project, raise the ranges of the `@polymorph/*` aliases a
 ## Check the setup
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 check src
-npx -y @metamorph-labs/polymorph@1.0.23 card --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.24 check src
+npx -y @metamorph-labs/polymorph@1.0.24 card --framework <framework>
 ```
 
 `check` runs the red rules over directories and files with no lint config and exits 1 on any

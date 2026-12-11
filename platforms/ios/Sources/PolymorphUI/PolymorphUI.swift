@@ -465,22 +465,101 @@ public struct PMFile: Hashable, Sendable {
 
 // MARK: - Icons
 
+/// A brand's own drawings of icon roles, which the icon gateway draws in place
+/// of each role's SF Symbol. Roles stay the interface: a member still names a
+/// role, and a role the set does not name draws its symbol. The environment's
+/// set is empty until the app installs one at its root with
+/// `.pmBrandIcons(_:filled:)`.
+///
+/// A drawing is an `Image` from the app's asset catalog. It is drawn as a
+/// template, in the foreground style of where it sits, and decorative, as the
+/// symbol is. In a view it is resizable and fitted to the frame the symbol
+/// takes at the icon's size. A custom symbol (a `.symbolset` the SF Symbols app
+/// makes from the brand's drawing) is drawn as an SF Symbol is everywhere,
+/// including in a run of text, where it takes the text's size. A plain image
+/// set is fitted to the same frame, so it is cropped to its ink as a symbol
+/// is; in a run of text and in a tab bar it keeps the size the asset gives it.
+///
+/// `filled` holds the filled drawing of a role a member draws filled as well
+/// as outlined: Rating's star, `.rating`. A filled drawing for a role
+/// `drawings` does not name is not drawn. Rating draws its own symbol for a
+/// role the set names without a filled drawing, so a filled mark and an empty
+/// one always differ in shape (`rating.md`).
+public struct PMBrandIcons: Equatable {
+  /// The drawing of each role the brand replaces.
+  public let drawings: [PMIconRole: Image]
+  /// The filled drawing of a role in `drawings` that a member draws filled.
+  public let filled: [PMIconRole: Image]
+
+  public init(_ drawings: [PMIconRole: Image] = [:], filled: [PMIconRole: Image] = [:]) {
+    self.drawings = drawings
+    self.filled = filled.filter { drawings[$0.key] != nil }
+  }
+
+  /// The drawing of `role`, or its filled drawing when `filled` is true and the
+  /// set has one, and `nil` when the set does not name the role.
+  func drawing(_ role: PMIconRole, filled wantsFilled: Bool = false) -> Image? {
+    guard let drawing = drawings[role] else { return nil }
+    return wantsFilled ? filled[role] ?? drawing : drawing
+  }
+
+  /// The set without `role` unless it holds both of the role's drawings, for a
+  /// member that draws the role outlined and filled.
+  func paired(_ role: PMIconRole) -> PMBrandIcons {
+    guard drawings[role] != nil, filled[role] == nil else { return self }
+    var drawings = drawings
+    drawings[role] = nil
+    return PMBrandIcons(drawings, filled: filled)
+  }
+}
+
+private struct PMBrandIconsKey: EnvironmentKey {
+  static let defaultValue = PMBrandIcons()
+}
+
+extension EnvironmentValues {
+  /// The brand's drawings the icon gateway draws in place of the roles' SF Symbols.
+  public var pmBrandIcons: PMBrandIcons {
+    get { self[PMBrandIconsKey.self] }
+    set { self[PMBrandIconsKey.self] = newValue }
+  }
+}
+
+extension View {
+  /// Draws `drawings` in place of the SF Symbols of the roles they name, and
+  /// `filled` as the filled forms of those roles, everywhere in the subtree.
+  /// An app sets it once at its root, beside `.pmTheme(_:)`.
+  public func pmBrandIcons(
+    _ drawings: [PMIconRole: Image], filled: [PMIconRole: Image] = [:]
+  ) -> some View {
+    environment(\.pmBrandIcons, PMBrandIcons(drawings, filled: filled))
+  }
+}
+
 /// The icon gateway: a role drawn as its SF Symbol (`systemName`, generated
-/// from each role's `ios` in `design/icons.json`), in a square box at the
-/// theme's icon size for `size`. An icon is decorative, because the text beside
-/// it carries the meaning, so it is hidden from accessibility. Members draw
-/// icons only through this view; the laws refuse `Image(systemName:)` in a
-/// member.
+/// from each role's `ios` in `design/icons.json`), or as the brand's drawing
+/// where the environment's `PMBrandIcons` names the role, in a square box at
+/// the theme's icon size for `size`. An icon is decorative, because the text
+/// beside it carries the meaning, so it is hidden from accessibility. Members
+/// draw icons only through this view; the laws refuse `Image(systemName:)` in
+/// a member.
 ///
 /// The icon sizes are boxes of lucide's 24-unit grid, whose glyphs keep 2
 /// units clear on every side. An SF Symbol fills the frame it is fitted to, so
 /// it is fitted to the same 20-unit live area inside the box: the box keeps
 /// the token's size in the layout, and the glyph draws as large as the web's.
+/// A brand's drawing is fitted to the same area.
+///
+/// A member that draws a role filled sets the `fill` symbol variant (Rating's
+/// star). The symbol takes the variant, and a brand's drawing is swapped for
+/// its filled drawing.
 ///
 /// It is `PMIconView`, not `PMIcon`, because `PMIcon` is the vocabulary member
 /// `Icon`, a view built from `PMIconProps` like every other member.
 public struct PMIconView: View {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmBrandIcons) private var brandIcons
+  @Environment(\.symbolVariants) private var variants
   /// How much Dynamic Type grows body text: 1 at the default size.
   @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
   public let role: PMIconRole
@@ -500,12 +579,23 @@ public struct PMIconView: View {
 
   public var body: some View {
     let box = theme.icon.size[size] * (scalesWithText ?? besideText ? textScale : 1)
-    Image(systemName: role.systemName)
-      .resizable()
-      .scaledToFit()
-      .padding(box * PMGeometry.iconClearance)
-      .frame(width: box, height: box)
-      .accessibilityHidden(true)
+    Group {
+      if let drawing = brandIcons.drawing(role, filled: variants.contains(.fill)) {
+        // The filled form is already chosen: a custom symbol takes no variant of its own.
+        drawing
+          .renderingMode(.template)
+          .resizable()
+          .scaledToFit()
+          .environment(\.symbolVariants, .none)
+      } else {
+        Image(systemName: role.systemName)
+          .resizable()
+          .scaledToFit()
+      }
+    }
+    .padding(box * PMGeometry.iconClearance)
+    .frame(width: box, height: box)
+    .accessibilityHidden(true)
   }
 }
 
@@ -524,21 +614,24 @@ extension EnvironmentValues {
 }
 
 extension Text {
-  /// An icon role as a run of text: its SF Symbol in the font of the text
-  /// around it, so it flows with the words and wraps with them, which a view
-  /// (`PMIconView`) cannot do inside a paragraph. It is decorative, as every
-  /// icon is: the run says nothing to assistive technology.
-  static func pmIcon(_ role: PMIconRole) -> Text {
-    Text(Image(systemName: role.systemName)).accessibilityLabel(Text(verbatim: ""))
+  /// An icon role as a run of text: its SF Symbol, or the brand's drawing in
+  /// `brandIcons`, in the font of the text around it, so it flows with the
+  /// words and wraps with them, which a view (`PMIconView`) cannot do inside a
+  /// paragraph. It is decorative, as every icon is: the run says nothing to
+  /// assistive technology.
+  static func pmIcon(_ role: PMIconRole, _ brandIcons: PMBrandIcons) -> Text {
+    Text(Image.pmIcon(role, brandIcons)).accessibilityLabel(Text(verbatim: ""))
   }
 }
 
 extension Image {
-  /// An icon role as the platform's image, for a system bar that draws only an
+  /// An icon role as the platform's image, its SF Symbol or the brand's
+  /// drawing in `brandIcons` as a template, for a system bar that draws only an
   /// `Image` beside its own label (a tab bar's item), where `PMIconView` would
-  /// not be drawn. The bar sizes and colours it.
-  static func pmIcon(_ role: PMIconRole) -> Image {
-    Image(systemName: role.systemName)
+  /// not be drawn, and for a run of text. The bar or the text sizes and
+  /// colours it.
+  static func pmIcon(_ role: PMIconRole, _ brandIcons: PMBrandIcons) -> Image {
+    brandIcons.drawing(role)?.renderingMode(.template) ?? Image(systemName: role.systemName)
   }
 }
 

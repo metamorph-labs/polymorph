@@ -481,6 +481,8 @@ function agentsText(
         (notes.props === '' ? '' : ` ${notes.props}`),
     ),
     bullet(`Application code may not contain ${notes.forbids}.`),
+    // One line: the block is held to a length, and the theme skill has the rest.
+    bullet('A brand’s exact colours are the palette’s `pins`, and its icons an icon declaration.'),
     bullet(
       'A need the vocabulary does not cover climbs the exception ladder from its first rung: ' +
         `${listed(ladder)}. Another library's component goes inside ${notes.boundary}, and ` +

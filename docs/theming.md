@@ -5,6 +5,28 @@ are derived and checked, how it reaches the page, and how to bring your own. Rea
 [concepts.md](concepts.md) first for the wider decision system. Motion is one of the axes below and
 is covered in [motion.md](motion.md). The chart palette is covered in [charts.md](charts.md).
 
+A product with a brand that exists already keeps it as it is. The palette's [pins](#pins) state
+the brand's exact colour for the page, the surfaces, the text, the borders and the accent, in
+light and in dark, and the engine derives only the roles the palette leaves unstated. The
+system holds the brand's fonts and shape, pill buttons included
+([Scale amendments](#scale-amendments-overrides)). The brand's own icons are an icon declaration
+([consuming.md](consuming.md#bringing-your-own-icons)). An agent given a brand's palette pins it,
+and does not approximate it with a hue:
+
+```json
+{
+  "name": "acme",
+  "accentHue": 338,
+  "neutralHue": 88,
+  "neutralTint": 0.012,
+  "chromaBudget": "medium",
+  "pins": {
+    "light": { "bg.app": "#f7f1e3", "text.primary": "#2b1b2e", "accent.bg": "#6b2d5c" },
+    "dark": { "bg.app": "#1e0f1f", "text.primary": "#f6ecdf" }
+  }
+}
+```
+
 ## The three nouns
 
 A theme is a **pairing** of two independent halves:
@@ -12,7 +34,7 @@ A theme is a **pairing** of two independent halves:
 | Noun | What it decides | Lives in |
 | --- | --- | --- |
 | **System** | Structure and presentation: the eight design axes, the font slots and presentation defaults | `design/systems/<name>.json` |
-| **Palette** | Colour inputs: accent, gradient and neutral hues, neutral tint, chroma budget | `design/palettes/<name>.json` |
+| **Palette** | Colour: the seeds every role is derived from (accent, gradient and neutral hues, neutral tint, chroma budget) and the `pins` that state a brand's exact colour for a role | `design/palettes/<name>.json` |
 | **Pairing** | One system × one palette: the unit that is resolved, emitted as CSS and applied to the DOM | `<html data-system="…" data-palette="…">` |
 
 **Any palette is lawful on any system.** The law suite resolves every system × palette combination
@@ -98,7 +120,7 @@ The schema is strict. It rejects an unknown key, and it rejects a colour seed in
 ### The eight axes
 
 The axes are the system's parameters. Every visible value is derived from them and the palette's
-seeds. No token sheet is written by hand (`packages/theme/src/derive.ts`,
+seeds, or stated by the palette's [pins](#pins). No token sheet is written by hand (`packages/theme/src/derive.ts`,
 `packages/theme/src/color/role-map.ts`).
 
 | Axis | Values | What it decides |
@@ -219,7 +241,7 @@ scale's law is checked against the merged result.
 | `type.titleWeight`, `type.displayWeight` | 300–700, in hundreds | each heading step's weight reads at Lc 75 at the size the merged ladder gives it; in this repository, the family that draws the weight ships it, below |
 | `hover` | `unfilled`: `wash` or `none` | a press and a toggle that is on keep their wash |
 | `numeric` | `align`: `end` or `start` | numeric columns keep tabular figures either way |
-| `assign` | radius classes `control`/`detail`/`surface`, shadow classes `seat`/`resting`/`transient`, inset classes `surface`/`pane`/`list` | each class points at an existing step |
+| `assign` | radius classes `control`/`detail`/`surface`, shadow classes `seat`/`resting`/`transient`, inset classes `surface`/`pane`/`list`. `"assign": { "radius": { "control": "pill" } }` draws every button and field as a pill | each class points at an existing step |
 | `exceptions` | one member re-points one class token to one step, with a `because` | one entry per member × family × class |
 
 Exceptions are emitted inside an `@scope` block that stops at any nested pairing, so a page's
@@ -334,49 +356,118 @@ Table and DataTable place their numeric headers and cells by it.
 | --- | --- |
 | `accentHue` | OKLCH hue angle, 0–360; `polymorph theme hue "#rrggbb"` gives a colour's, in whole degrees |
 | `gradientHue` | optional partner hue for the two gradient roles; absent, every gradient is a solid colour unless `pins` states where `accent.gradient` runs to |
-| `neutralHue` | optional hue of the neutral ramp; absent, the neutrals take `accentHue` |
+| `neutralHue` | optional hue of the neutral ramp; absent, the neutrals take `accentHue`, and validation warns where a reader sees that hue. See [Neutrals nobody chose](#neutrals-nobody-chose) |
 | `neutralTint` | OKLCH chroma mixed into the neutrals, 0–0.03 |
 | `chromaBudget` | `none` · `ink` · `low` · `medium` · `high` — the peak chroma of the accent |
-| `pins` | optional exact colours for the accent fills, their label, the focus pair and the colour the accent gradient runs to, per mode. See [Pins](#pins) |
+| `pins` | optional exact colours, per mode, for the page, the surfaces, the text, the neutral borders, the accent fills, their label, the link colour, the focus pair and the colour the accent gradient runs to. See [Pins](#pins) |
 | `moreContrast` | optional: the palette a reader who asks for more contrast gets instead. See [More contrast](#more-contrast) |
 | `chartCaps` | the measured chart-series cap per mode. It is a record, not an input. See [charts.md](charts.md) |
 
 ### Pins
 
-A brand that owns its primary button's exact colour states it in the palette, not in application
-CSS. `pins` replaces a derived value with an exact one, per mode:
+A brand that already has a palette states it in the palette document, not in application CSS and
+not as the nearest hue. `pins` replaces a derived value with an exact one, per mode:
 
 ```json
 "pins": {
-  "light": { "accent.bg": "#1a73e8", "accent.bgHover": "#1765cc", "accent.bgActive": "#185abc" },
-  "dark": { "border.focus": "rgb(138 180 248 / 0.5)", "border.focusSolid": "#8ab4f8" }
+  "light": { "bg.app": "#f7f1e3", "text.primary": "#2b1b2e", "accent.bg": "#6b2d5c" },
+  "dark": { "bg.app": "#1e0f1f", "border.default": "rgb(246 236 223 / 0.14)" }
 }
 ```
 
 | Role | Accepts |
 | --- | --- |
+| `bg.app`, `bg.subtle`, `bg.surface`, `bg.raised`, `bg.overlay`, `bg.inverse`, `neutral.subtle` | an opaque `#rrggbb` |
+| `text.primary`, `text.secondary`, `text.muted`, `text.disabled`, `text.inverse`, `accent.text` | an opaque `#rrggbb` |
+| `border.subtle`, `border.default`, `border.strong`, `border.field` | an opaque `#rrggbb`, or `rgb(r g b / a)` with an alpha to two decimals, as the derived dark borders are |
 | `accent.bg`, `accent.bgHover`, `accent.bgActive`, `accent.contrast`, `border.focusSolid` | an opaque `#rrggbb` |
 | `border.focus` | an opaque `#rrggbb`, or `rgb(r g b / a)` with an alpha to two decimals, as the derived ring is |
 | `accent.gradientTo` | an opaque `#rrggbb`. See [The gradient's second stop](#the-gradients-second-stop) |
 
-A fill, a gradient stop and a label are opaque because the contrast law measures a background as
-drawn. A mode the palette does not name keeps every derived value, and so does every role it does
-not pin. The stylesheet carries a pin exactly as stated (hex in lower case).
+`PIN_ROLES` and `GRADIENT_PINS` (`packages/theme/src/seeds.ts`) are the list, the palette's JSON
+Schema carries it, and `get_theme_axes` publishes it as `pinRoles`. A fill, a surface, a gradient
+stop and a label are opaque because the contrast law measures a background as drawn. A text colour
+is opaque because it is read on every surface. A mode the palette does not name keeps every derived
+value, and so does every role it does not pin. The stylesheet carries a pin exactly as stated (hex
+in lower case), and so do the token document and the SwiftUI, Compose and Flutter sources, which
+are written from the resolved colours.
 
-The pin is applied after the ramps are read and before the derived choices are made
-(`packages/theme/src/color/resolve.ts`). An unpinned `accent.contrast` is therefore chosen against
-the pinned `accent.bg`. The gradient's first stop is `accent.bg`, so it follows the pin too. The
-contrast law never moves a pin, and holds it to the same floors as a derived value: a pinned fill
-whose label measures under Lc 60 or under 4.5:1 by the WCAG ratio is refused with the measured
-value, and a pinned `border.focusSolid` is held to the focus floor, 3:1 by the WCAG ratio, and
-refused with the measured ratio. The admission report names the pin behind each fault, including the
-pinned fill a derived label was chosen against. Pin the whole family when you pin one fill: a light
-pinned `accent.bg` turns the derived label dark, and that label then fails on the derived hover and
-pressed fills.
+The status families, the accent washes, the selection roles, the glows and the scrim are not
+pinned. They carry meaning or mark a state, and each is placed against the surfaces as they are,
+pinned or derived.
 
-Pins are for the roles a brand states by value. The rest of the accent family (the washes, the
-link colour, the glow, the selection) stays derived from `accentHue`, so seed the hue near the
-pinned fill.
+**What follows a pin.** The pin is applied after the ramps are read and before the derived choices
+are made (`packages/theme/src/color/resolve.ts`), so a role the palette leaves derived is chosen
+against the pinned one:
+
+- An unpinned `accent.contrast` is chosen against the pinned `accent.bg`. The gradient's first stop
+  is `accent.bg`, so it follows the pin too.
+- Every wash (`accent.subtle`, `neutral.subtle`, each tone's `subtle`, the selection fills) is
+  placed past the surfaces it is drawn on, darker in light mode and lighter in dark mode. Where the
+  palette pins `bg.app`, `bg.surface`, `bg.raised` or `bg.overlay`, the wash is placed past the
+  pinned colour.
+- An unpinned text role or edge is measured on the pinned surface and nudged away from it, as it is
+  on a derived one.
+- The focus colour is the first candidate that passes on the surfaces as pinned.
+- `accent.underline` is a pinned `accent.text` at the underline's alpha.
+- The chart furniture and the glass pane are derived from `bg.surface` as resolved.
+
+A pinned surface does not move the other surfaces. Pin the surfaces a brand states together:
+`bg.app`, `bg.surface`, `bg.raised` and `bg.overlay`, and in dark mode each a step lighter than the
+one under it, because dark mode shows elevation as lightness.
+
+**A pin is held to the contrast law.** The law never moves a pin, and holds it to the same floors as
+a derived value. Admission refuses a failing pair with its measured value and names the pin behind
+it. This is the palette of the worked example below with `text.primary` pinned to `#b9aebb` in
+light mode:
+
+```text
+journal/damson (light): text.primary on bg.app reached Lc 33.8, floor is 75, and 1.90:1, floor is
+4.5:1. The palette pins text.primary and bg.app in light mode.
+```
+
+A pinned fill whose label measures under Lc 60 or under 4.5:1 by the WCAG ratio is refused, a pinned
+`border.focusSolid` is held to the focus floor, 3:1 by the WCAG ratio, a pinned `border.default` to
+the hairline floor in ΔL, and a pinned `border.field` to 3:1 on every surface and wash. The report
+also names the pinned fill a derived label was chosen against and the pinned surface a wash was
+placed past. Pin the whole family when you pin one fill: a light pinned `accent.bg` turns the
+derived label dark, and that label then fails on the derived hover and pressed fills.
+
+The rest of the accent family (the washes, the glow, the selection) stays derived from `accentHue`,
+and the unpinned neutrals from `neutralHue` and `neutralTint`. Seed each hue from the pinned colour
+it sits beside: `polymorph theme hue "#6b2d5c"` gives a colour's hue, and `propose_theme` given
+`pins` reads the accent hue from the pinned fill and the neutral hue and tint from the pinned page.
+
+#### A worked example: a cream page and a deep-plum dark mode
+
+`design/examples/damson/palette.json` is a brand that arrives with its colours decided: a cream
+page with plum ink in light mode, a deep-plum page with cream text in dark mode, and a plum button.
+The palette pins each stated colour in each mode and seeds the hues beside them (`accentHue` 338
+from the plum, `neutralHue` 88 from the cream):
+
+```json
+{
+  "name": "damson", "accentHue": 338, "neutralHue": 88, "neutralTint": 0.012,
+  "chromaBudget": "medium",
+  "pins": {
+    "light": {
+      "bg.app": "#f7f1e3", "bg.surface": "#fffaf0", "text.primary": "#2b1b2e",
+      "border.default": "#e2d6bf", "accent.bg": "#6b2d5c", "accent.contrast": "#fff8ec"
+    },
+    "dark": {
+      "bg.app": "#1e0f1f", "bg.surface": "#2b1830", "text.primary": "#f6ecdf",
+      "border.default": "rgb(246 236 223 / 0.14)", "accent.bg": "#e3b5d6",
+      "accent.contrast": "#2b1230"
+    }
+  }
+}
+```
+
+The file pins more roles than this excerpt shows. It is lawful on every house system:
+`polymorph theme validate design/systems/journal.json design/examples/damson/palette.json`.
+`packages/theme/src/brand-pins.test.ts` holds each pinned role to its exact value in both modes,
+in the stylesheet and in the native sources. The brand's icons are declared beside it
+(`design/examples/damson/icons.json`, [consuming.md](consuming.md)).
 
 #### The gradient's second stop
 
@@ -493,6 +584,17 @@ are a separate family, documented in [charts.md](charts.md).
   the primary colour is ink. Its fills invert with the mode: ink in light, near-white in dark.
   Gradients resolve to solid colours, except an accent gradient whose second stop the palette
   pins, and status colours keep their chroma.
+
+#### Neutrals nobody chose
+
+A palette that leaves `neutralHue` unset draws its page, surfaces, borders and text at the accent's hue: a plum accent gives lilac
+greys. Admission returns a warning for it (`warnings`, `admissionWarnings` in
+`packages/theme/src/admit.ts`) where a reader sees the hue: at a `neutralTint` of 0.005 or more
+(`VISIBLE_NEUTRAL_TINT`), or under a system whose `colorStrategy` is `tinted` with a budget that
+has chroma. The warning names `neutralHue` and `neutralTint` and the three answers: the hue of
+the brand's own greys, the accent's hue stated on purpose, or a tint of 0. A warning never
+refuses a pairing. `polymorph theme validate` prints it, and `propose_theme` and `save_theme`
+return it. Every house palette with a hue states `neutralHue`, so no house pairing is warned.
 
 ### The contrast law
 
@@ -1336,7 +1438,8 @@ package is shaped for SwiftUI, and the same document path reaches a different pl
 ## Bringing your own system and palette
 
 The catalogue in `design/` belongs to this repository. The engine works with any system and
-palette. A product with its own design writes the two JSON documents and admits them through the
+palette. A product that already has its colours pins them ([Pins](#pins)): the engine keeps a
+pinned colour exactly and derives only what the brand did not state. A product with its own design writes the two JSON documents and admits them through the
 same law checks a house pairing passes, without editing this repository. This usually happens in
 the build: list the files in `polymorphTheme({ systems, palettes })`, and every pairing is admitted
 when Vite builds. A fault fails the build ([consuming.md](consuming.md)). The same admission runs in
@@ -1357,7 +1460,8 @@ if (admission.lawful) {
 ```
 
 `admitTheme` (`packages/theme/src/admit.ts`) never throws. It returns `lawful`, `faults` (each with
-the `law` that failed and its message), `exemptions`, and whichever of these it got as far as
+the `law` that failed and its message), `warnings` (what a lawful pairing does that its author may
+not have meant, such as [neutrals nobody chose](#neutrals-nobody-chose)), `exemptions`, and whichever of these it got as far as
 producing: `system`, `palette`, `theme`, `resolved`, `css`, `fonts`. `admit.test.ts` admits a
 pairing that is in no shipped file, without reading anything in `design/`.
 
@@ -1397,7 +1501,7 @@ polymorph theme hue "#1F4FD8"                                           # a colo
 ```
 
 In this repository, run them as `pnpm polymorph theme …`. `validate` also lists the fonts to
-install, the chart cap, and a note when a guest name collides with a shipped one. `emit` output (and
+install, the chart cap, each warning, and a note when a guest name collides with a shipped one. `emit` output (and
 `pnpm emit:theme <system> <palette> [out.css]` for house pairings) is for handoff and inspection. It
 is not a way to install a theme. A product keeps the two documents and compiles them in its build
 (`@polymorph/engine/vite`) or its install (`polymorph add`, then `polymorph update` after an edit),
@@ -1461,17 +1565,17 @@ Seeds: accentHue · gradientHue · neutralHue · neutralTint · budget (— mean
 
 | Palette | Seeds | Default of | Character |
 | --- | --- | --- | --- |
-| `amethyst` | 298 · 265 · — · 0.02 · medium | pastel | violet with a blue-violet gradient partner, lavender greys |
+| `amethyst` | 298 · 265 · 298 · 0.02 · medium | pastel | violet with a blue-violet gradient partner, lavender greys |
 | `azure` | 250 · — · 250 · 0.004 · high | pebble, desktop, glassmorphic | a bright interface blue over cool, nearly pure greys |
-| `carmine` | 356 · — · — · 0.003 · medium | press | rose-wine on near-neutral paper |
+| `carmine` | 356 · — · 356 · 0.003 · medium | press | rose-wine on near-neutral paper |
 | `cobalt` | 240 · — · 240 · 0.004 · medium | flint | a quieter blue than azure |
-| `ember` | 31 · — · — · 0.019 · low | harbor | a muted brick orange over warm greys |
+| `ember` | 31 · — · 31 · 0.019 · low | harbor | a muted brick orange over warm greys |
 | `iris` | 291 · — · 291 · 0.008 · high | — | a deep violet with no gradient partner |
 | `neutral` | 0 · — · — · 0 · none | plain | achromatic: true greys, the accent is ink |
 | `ochre` | 50 · — · 85 · 0.01 · medium | — | burnt orange over warm stone greys |
-| `orchid` | 335 · 295 · — · 0.014 · high | pop | pink with a violet gradient partner |
-| `petrol` | 200 · — · — · 0.006 · high | terminal | electric cyan |
-| `umber` | 75 · — · — · 0.008 · ink | journal | an accent held to ink: a warm near-neutral |
+| `orchid` | 335 · 295 · 335 · 0.014 · high | pop | pink with a violet gradient partner |
+| `petrol` | 200 · — · 200 · 0.006 · high | terminal | electric cyan |
+| `umber` | 75 · — · 75 · 0.008 · ink | journal | an accent held to ink: a warm near-neutral |
 | `verdigris` | 178 · — · 80 · 0.006 · medium | dew | teal over warm stone greys |
 | `zinc` | 286 · — · 286 · 0.013 · none | — | achromatic with a faint cool lean |
 

@@ -46,6 +46,12 @@ palette is a **pairing**, chosen by \`data-system\` and \`data-palette\` on \`<h
 read every value from the theme as \`--pm-*\` tokens, so the look changes when the documents change
 and in no other way. Application code never writes a colour, a length, a font or a duration.
 
+A brand that exists already is kept as it is, on the web and in the iOS, Android and Flutter
+token sources. Its exact colours are the palette's \`pins\`: the page,
+the surfaces, the text, the borders and the accent, each in light and in dark (step 3). Its shape,
+such as pill buttons, and its fonts are the system's (step 4). Its own icons are an icon
+declaration (step 3). Pin what the brand states; do not approximate it with a hue.
+
 Every command in this skill starts with the same words, the polymorph tools run from a shell. An
 MCP server named \`polymorph\` gives the same answers through \`get_theme_axes\`, \`propose_theme\`
 and \`save_theme\`.
@@ -99,7 +105,25 @@ theme's laws. Each move is a proposal: check it against the axis's values in \`a
 - The starting pairing's own value may already be the answer. \`${DEFAULT_SYSTEM}\` has \`${held}\`
   geometry, one step under \`${roundest}\`.
 
-A typeface the app chooses and an exact colour are hand edits (step 4).
+A typeface the app chooses is a hand edit (step 4).
+
+**Given a brand's existing colours, pin them. Never approximate a stated colour with a hue.** Write
+the colours the brand states as a palette's \`pins\`, per mode, in a JSON file, and pass it:
+
+${commands(run, `theme propose "calmer, more editorial" --based-on ${basis} --pins brand-pins.json --save --dir design`)}
+
+\`\`\`json
+{
+  "light": { "bg.app": "#f7f1e3", "bg.surface": "#fffaf0", "text.primary": "#2b1b2e", "accent.bg": "#6b2d5c" },
+  "dark": { "bg.app": "#1e0f1f", "bg.surface": "#2b1830", "text.primary": "#f6ecdf", "accent.bg": "#e3b5d6" }
+}
+\`\`\`
+
+The palette carries each pin exactly, and the proposal reads the accent hue from the pinned fill and
+the neutral hue and tint from the pinned page, so the greys the brand did not state sit beside the
+ones it did. \`axes\` lists the roles a pin takes, and the reference has a brand's whole palette
+and what a refusal of a pin says. A \`warning\` in the answer is not a refusal: it names a field
+left unset and what that does.
 
 \`--based-on\` starts from a shipped pairing, such as ${pairings}; either half may be left out. It
 takes a shipped name, not the app's own document: a change to a document the app already has is a
@@ -108,6 +132,29 @@ hand edit. \`--save\` writes the two documents into
 \`--overwrite\` replaces files already saved under the same names. \`--save\` writes only in a
 project: a directory with a \`package.json\` or a \`polymorph.json\`. Then point the app at them: in an
 app \`init\` wrote, name the two files in ${plugin} in \`vite.config\`.
+
+A brand's own icons are declared, never imported in a screen. An icon declaration beside the
+theme names a drawing for a role the brand redraws and for each icon of its own:
+
+\`\`\`json
+{ "roles": { "delete": "icons/trash.svg" }, "icons": { "damson": "icons/damson.svg" } }
+\`\`\`
+
+Name it in ${plugin} as \`icons: 'src/theme/icons.json'\`, or write the module an app without the
+plugin imports before it renders, by a relative path:
+
+${commands(run, 'icons src/theme/icons.json --out src/brand-icons.ts')}
+
+Each path is an SVG file, relative to the declaration, on the 24 grid, painted with
+\`currentColor\` so it takes its text's colour and the theme's stroke and size. An outline icon
+states \`fill="none"\` and \`stroke="currentColor"\`, and a filled one \`fill="currentColor"\`; the command names
+a drawing it refuses and the fix. A role the declaration leaves out keeps Polymorph's drawing, so
+a brand redraws one icon or all of them. A page with no build loads the module that
+\`icons <declaration> --out <file>.js\` writes. A member's \`icon\` then takes the role as before, or the brand's
+own name. On iOS and Android the pinned colours and the shape arrive in the generated tokens,
+and the app installs its own images for icon roles at its root (the modifier pmBrandIcons in
+SwiftUI, ProvidePMBrandIcons in Compose). Icon names of the brand's own are drawn on the web
+only.
 
 ## 4. Edit a document by hand
 
@@ -120,10 +167,13 @@ values each takes.
 | Typefaces | the system's \`fonts\`: \`body\` draws text, \`heading\` the headings and titles from \`text.lg\` up (in \`body\` when the system has no \`heading\`), and \`display\` only ${f.m('Hero')}'s title |
 | Text sizes, heading weights, one radius, space or control height step | the system's \`overrides\` |
 | The accent hue, a gradient, the tint of the greys, how loud colour is | the palette's \`accentHue\`, \`gradientHue\`, \`neutralHue\`, \`neutralTint\`, \`chromaBudget\` |
-| The exact colour of the main button, its label or the focus ring | the palette's \`pins\`, per mode |
+| A brand's exact colours: the page, the surfaces, the text, the borders, the main button, its label, the links, the focus ring | the palette's \`pins\`, per mode |
+| The hue of the greys, when the brand has greys of its own or the accent must not tint them | the palette's \`neutralHue\`: set it on purpose, never leave it to the accent by accident |
 | Colours for a reader who asks for more contrast | a second palette, named by \`moreContrast\` |
 | Chart colours | the palette's \`accentHue\`: chart colours have no field |
-| Dark mode | nothing: every palette derives both modes (step 7) |
+| Pill buttons and fields | the system's \`overrides\`: \`{ "assign": { "radius": { "control": "pill" } } }\` |
+| Pill buttons alone, with fields left on the corner step | the system's \`overrides\`: \`{ "exceptions": [{ "component": "button", "family": "radius", "class": "control", "step": "pill", "because": "the brand's buttons are capsules" }] }\` |
+| Dark mode | a brand's own dark colours are \`pins.dark\`; with none stated, nothing: every palette derives both modes (step 7) |
 
 A brand colour gives the palette its \`accentHue\`. \`theme hue\` reads the colour in OKLCH, the
 space the engine derives every colour in, and prints the hue in whole degrees as \`accentHue\`
@@ -135,6 +185,13 @@ Quote the colour, because a shell reads \`#\` as the start of a comment. A grey 
 answer names no \`accentHue\` for it, and a palette whose \`chromaBudget\` is \`none\` draws its
 accent from the greys. The hue alone does not put the brand's colour on the main button, because
 the engine derives the fill's lightness and chroma: pin it (the reference has the whole palette).
+The same holds for a brand's page, text and borders: a hue and a tint give greys near them, and a
+pin gives the colour itself.
+
+A palette that leaves \`neutralHue\` unset draws its greys at the accent's hue, so a plum accent
+gives lilac greys. Given a brand, set \`neutralHue\` deliberately: the hue of the brand's page or
+greys (\`theme hue\` prints it), or the accent's hue when the tint is meant. \`theme validate\`
+prints a \`warning\` while it is unset and a reader would see the tint.
 
 A system or palette the app writes for itself, not from the catalogue, is a guest. It answers to
 the laws every shipped pairing answers to, and the reference lists them.
@@ -144,8 +201,9 @@ the laws every shipped pairing answers to, and the reference lists them.
 ${commands(run, 'theme validate src/theme/<system>.json src/theme/<palette>.json', 'theme emit src/theme/<system>.json src/theme/<palette>.json --out theme.css', 'theme schema system --out src/theme/system.schema.json')}
 
 \`theme validate\` admits a system and a palette under the laws every shipped pairing passes, in
-both modes. A lawful pair prints \`lawful\`, the chart cap, the font packages to install and the
-catalogue laws a guest is exempt from. Install each font package it names with the app's package
+both modes. A lawful pair prints \`lawful\`, the chart cap, the font packages to install, each
+\`warning\` and the catalogue laws a guest is exempt from. A warning does not refuse the pair; it
+names a field left unset and what that does, such as greys that take the accent's hue. Install each font package it names with the app's package
 manager: the build imports them. A third path is the more-contrast partner the palette names;
 without it, the partner is read from \`<name>.json\` beside the palette. \`theme emit\` prints the
 stylesheet the pair compiles to, or writes it with \`--out\`, to read or hand to someone. It is not
@@ -194,8 +252,9 @@ ${commands(run, 'theme propose "as shipped" --based-on journal/umber --save --di
 
 ## 7. Light and dark
 
-Every pairing has a light and a dark mode, both derived from the one palette, so there is no dark
-palette to write. The mode is \`data-mode\` on \`<html>\`, which the pre-paint script sets
+Every pairing has a light and a dark mode, both from the one palette, so there is no second
+palette to write. A brand's own dark colours are that palette's \`pins.dark\`, and a mode with no
+pins is derived. The mode is \`data-mode\` on \`<html>\`, which the pre-paint script sets
 before the first paint: to the reader's stored choice, or on a first visit to the system's
 \`defaultMode\`. \`light\` and \`dark\` open a first visit in that mode whatever the operating
 system's mode, and \`system\` follows the operating system's mode as it changes. Hydration applies

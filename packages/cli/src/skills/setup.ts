@@ -50,6 +50,10 @@ framework but \`elements\`: an AppShell with a ListPage and a SettingsPage, the 
 given once to \`PageTransitions\`, and a test that measures each page with \`measureLayout\`.
 Start there when the app has more than one page.
 
+The catalogue system is a starting point. A product with a brand of its own states it in the
+theme's two documents afterwards: its exact colours as the palette's \`pins\`, its shape and
+fonts in the system, and its own icons in an icon declaration (the \`polymorph-theme\` skill).
+
 \`--platform ios\` or \`--platform android\` writes a native app instead, from the platform's
 starter: an Xcode project and a Swift package, or a Gradle build with its wrapper, with AppShell,
 a list page, a settings page and tests. \`--name\` names the app (by default the directory's name

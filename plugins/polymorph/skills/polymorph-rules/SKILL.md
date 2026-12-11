@@ -18,7 +18,7 @@ named `polymorph` does the same jobs through `validate` and `fix`, given the fra
 ## 1. Read what the rule says
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 validate src/App.tsx --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.24 validate src/App.tsx --framework <framework>
 ```
 
 Each violation is a line with the file, the position, the rule and its message. Under it:
@@ -30,8 +30,8 @@ Each violation is a line with the file, the position, the rule and its message. 
 ## 2. Take the rewrite when there is one
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.23 fix src/App.tsx --dry-run --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.23 fix src/App.tsx --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.24 fix src/App.tsx --dry-run --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.24 fix src/App.tsx --framework <framework>
 ```
 
 The first prints the fixed code, and the second writes it. The project's own `eslint --fix`
@@ -81,8 +81,9 @@ Common cases:
   `Button`, `Checkbox`, `Select`, `Input` and `Textarea`.
   `search` finds it by what it does.
 - An icon set or an inline `<svg>`: `Icon` with a role from the card as its
-  `name`. A glyph no role names is a `Bespoke` zone until the vocabulary adds
-  a role.
+  `name`. A brand's own drawing of a role, and an icon no role names, is declared
+  in the app's icon declaration, which gives it a name `Icon` takes (the `polymorph-theme`
+  skill). It is not imported in a screen, and it needs nothing added to the vocabulary.
 - A chart library: the chart members. A chart they cannot draw goes in a `Bespoke` zone
   when the file draws it by hand, or in `ThirdParty` around a library that draws it.
 - A motion library: members animate their own states. Motion the vocabulary has no member for goes

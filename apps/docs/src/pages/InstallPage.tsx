@@ -228,7 +228,7 @@ export function InstallPage() {
         <Section
           id="your-theme"
           title="Make it look like yours"
-          lede="A theme is two small files. The system sets the shape of things, like corners, spacing, type and motion, and the palette sets the colours. Any system works with any palette."
+          lede="A theme is two small files. The system sets the shape of things, like corners, spacing, type and motion, and the palette sets the colours. Any system works with any palette. Already have a brand? Pin your exact colours in the palette and declare your own icons, and Polymorph keeps them just as you give them."
         >
           <Stack gap={6}>
             <CopyStep index={0} step={THEME_STEPS[0]!} />

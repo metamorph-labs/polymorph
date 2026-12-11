@@ -11,7 +11,7 @@
 // far the title wraps: pending `time` and skipped `remove` in `text.muted`,
 // running `loading` in `accent.text` on the spin loop, done `success` in
 // `success.text`, error `error` in `danger.text`. A new status fades the glyph
-// in over the control duration (`toolcall.status`). The title is `text.sm` in
+// in over the control duration (the `fade` pattern). The title is `text.sm` in
 // `text.primary`, the description `text.xs` in `text.secondary` `2dp` under
 // it; a pending or skipped step steps both down a role, to `text.secondary`
 // and `text.muted`. Right to left, the row mirrors.

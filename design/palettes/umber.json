@@ -1,6 +1,7 @@
 {
   "name": "umber",
   "accentHue": 75,
+  "neutralHue": 75,
   "neutralTint": 0.008,
   "chromaBudget": "ink",
   "chartCaps": {

@@ -434,7 +434,7 @@ describe('the published build', () => {
       }
     })
 
-    it('export restore, toast, loadAgentBridge and loadScreen from both scripts', () => {
+    it('export restore, toast, loadAgentBridge, loadScreen and defineIcons from both scripts', () => {
       for (const file of ['polymorph.js', 'polymorph-all.js']) {
         const exported = [...cdn(file).matchAll(/export\s*\{([^}]*)\}/g)].flatMap((match) =>
           (match[1] as string).split(',').map((binding) =>
@@ -444,7 +444,14 @@ describe('the published build', () => {
               .at(-1),
           ),
         )
-        expect(exported.sort(), file).toEqual(['loadAgentBridge', 'loadScreen', 'restore', 'toast'])
+        // `defineIcons` registers a brand's own drawings (`docs/consuming.md`, bringing your own icons).
+        expect(exported.sort(), file).toEqual([
+          'defineIcons',
+          'loadAgentBridge',
+          'loadScreen',
+          'restore',
+          'toast',
+        ])
       }
     })
 

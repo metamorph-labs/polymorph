@@ -7,7 +7,7 @@ const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 /**
  * The dist build for `@polymorph/engine` (`pnpm build:packages`).
  *
- * Thirteen entries, one per JS entry in the package's `exports` map. The root is
+ * Fourteen entries, one per JS entry in the package's `exports` map. The root is
  * the theme engine, the framework-free conventions, the agent registry and the
  * icon roles, and any web framework can import it. `motion` is the motion engine, for component
  * internals, and application code must not import it. `qr`, `charts`,
@@ -25,7 +25,8 @@ const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url))
  * the first call.
  * `runtime` is the theme's attribute setters without the engine. `vite` is the
  * build-time theme compiler, which a runtime bundler should never follow.
- * `testing` is for a consumer's test setup.
+ * `icons` is the brand icon declaration's compiler, which the `vite` entry and
+ * `polymorph icons` run at build time. `testing` is for a consumer's test setup.
  *
  * Which dependencies are external and which are bundled:
  *
@@ -63,6 +64,7 @@ export default defineConfig({
         webmcp: entry('./src/webmcp.ts'),
         testing: entry('./src/testing.ts'),
         runtime: entry('./src/runtime.ts'),
+        icons: entry('./src/icon/compile.ts'),
         vite: entry('./src/vite.ts'),
       },
       formats: ['es'],

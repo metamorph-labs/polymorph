@@ -1122,6 +1122,11 @@ const AGENT_FILES_LINE =
   '  AGENTS.md, the skills and the MCP entries tell an agent how to work; `polymorph agents` ' +
   'writes them again after an upgrade.'
 
+/** What `init` says about a brand: the catalogue theme it wrote is a start, and a brand replaces it exactly. */
+const BRAND_LINE =
+  '  A brand of your own goes in the theme: its exact colours as the palette’s `pins`, and its ' +
+  'own icons through `polymorph icons`.'
+
 /** One aligned row, as the other commands print them. */
 const row = (label: string, value: string) => `  ${label.padEnd(11)}${value}`
 
@@ -1294,6 +1299,7 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
     cli.out('Next: install, then start it.')
     cli.out(`  ${installLine(given, setup)} && ${dev}`)
     cli.out(AGENT_FILES_LINE)
+    cli.out(BRAND_LINE)
     return { code: 0 }
   }
 
@@ -1309,6 +1315,7 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
   cli.out('')
   cli.out(`Next: cd ${given} && ${dev}`)
   cli.out(AGENT_FILES_LINE)
+  cli.out(BRAND_LINE)
   return { code: 0 }
 }
 

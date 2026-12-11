@@ -1,5 +1,65 @@
 # @polymorph/cli
 
+## 1.0.24
+
+### Patch Changes
+
+- 843a2c8: A palette can pin a brand's exact colours beyond the accent family. `pins.light` and `pins.dark`
+  now also take the page and the surfaces (`bg.app`, `bg.subtle`, `bg.surface`, `bg.raised`,
+  `bg.overlay`, `bg.inverse`), the neutral wash (`neutral.subtle`), the text roles (`text.primary`,
+  `text.secondary`, `text.muted`, `text.disabled`, `text.inverse`), the link colour (`accent.text`)
+  and the neutral borders (`border.subtle`, `border.default`, `border.strong`, `border.field`, each
+  opaque or `rgb(r g b / a)`). A pin replaces the derived value exactly, in the stylesheet, the token
+  document and the SwiftUI, Compose and Flutter sources. A role left derived follows it: a wash is
+  placed past a pinned surface, derived text and edges are kept legible on it, and the link's
+  underline is a pinned link colour. The contrast law holds a pin as it holds a derived value, and
+  admission refuses a failing pair with its measured value and the pin named.
+
+  `get_theme_axes` lists the roles as `pinRoles`, and the registry carries them. `propose_theme`
+  takes `pins`, writes them into the palette as given, and reads the accent hue from the pinned fill
+  and the neutral hue and tint from the pinned page; `polymorph theme propose` takes them as
+  `--pins <file>`. The system card and the `polymorph-theme` skill say that a brand's existing
+  palette is pinned, not approximated. `design/examples/damson/palette.json` is the worked example: a
+  cream page and a deep-plum dark mode. The READMEs, the system card, the MCP server's texts, the
+  skills, the `AGENTS.md` block and `init`'s output state that a brand's colours are pinned and its
+  icons declared, and name the override that draws pill controls
+  (`overrides.assign.radius.control`) and the exception that draws pill buttons alone.
+
+- 843a2c8: An app brings its own icons on every web renderer without editing Polymorph. An icon declaration
+  (`{ "roles": { "delete": "icons/trash.svg" }, "icons": { "damson": "icons/damson.svg" } }`)
+  redraws house roles and adds names of the brand's own. The Vite plugin compiles it with
+  `polymorphTheme({ icons: 'design/icons.json' })` and writes `icons.d.ts`, which makes each own name
+  an `IconRole`. `polymorph icons <declaration> --out <file>` writes the same registration for an app
+  without the plugin, or for a page with no build, whose `polymorph.js` now exports `defineIcons`.
+  The compiler refuses a drawing off the 24 grid, painted with a colour, transformed, styled or
+  scripted, and names the file and the fix. A shape is painted as its file paints it, by SVG's
+  defaults: filled where the file names no `fill`, and stroked only where it gives a `stroke`, so an
+  outline icon states `fill="none"` and `stroke="currentColor"`. New: `defineIcons`, `brandIcon`, `subscribeIcons`,
+  `BrandIcons`, `IconDrawing`, `HouseIconRole` (`@polymorph/engine`), `resetIcons`
+  (`@polymorph/engine/testing`) and `@polymorph/engine/icons`. `polymorph/no-external-icons` names the
+  brand icon set as the answer for a meaning with no role, and allows `virtual:polymorph/*`. The
+  system card and the theme skill say that a brand's icons are declared. An app that declares nothing
+  draws what it drew before.
+- 843a2c8: Admission warns about neutrals nobody chose. A palette that leaves `neutralHue` unset draws its
+  page, surfaces, borders and text at the accent's hue, so a plum accent gives lilac greys.
+  `admitTheme` now returns `warnings`, and gives one that names `neutralHue` and `neutralTint` where
+  a reader sees the hue: at a `neutralTint` of 0.005 or more, or under a system that tints its
+  surfaces. A warning never refuses a pairing. `polymorph theme validate` prints it, and
+  `propose_theme` and `save_theme` return it as `warnings`. Stating `neutralHue`, the accent's own
+  hue included, answers it.
+
+  The shipped palettes `amethyst`, `carmine`, `ember`, `orchid`, `petrol` and `umber` now state
+  `neutralHue` as their accent hue. Every colour they resolve is unchanged.
+
+- Updated dependencies [843a2c8]
+- Updated dependencies [843a2c8]
+- Updated dependencies [843a2c8]
+- Updated dependencies [947fdf5]
+  - @polymorph/engine@1.0.24
+  - @polymorph/theme@1.0.24
+  - @polymorph/registry@1.0.24
+  - @polymorph/rules@1.0.24
+
 ## 1.0.23
 
 ### Patch Changes

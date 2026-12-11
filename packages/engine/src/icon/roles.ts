@@ -1,5 +1,6 @@
 import iconSet from '../../../../design/icons.json' with { type: 'json' }
 
+import type { BrandIconName } from './brand'
 import { sayUnknownGlyph } from './unknown'
 
 /**
@@ -10,6 +11,8 @@ import { sayUnknownGlyph } from './unknown'
  * Application code and vocabulary components reference meanings: `delete`,
  * `warning`, `expand`. Because the enum is closed, an invented icon name is a
  * type error instead of a broken render. That matters most for generated UI.
+ * A product's brand set widens it by the names it declares (`BrandIcons`,
+ * `./brand.ts`), and by no others.
  */
 
 export const ICON_SET = iconSet.set
@@ -23,9 +26,17 @@ export const ICON_SET = iconSet.set
  */
 const ROLES = iconSet.roles
 
-export const ICON_ROLES = Object.keys(ROLES) as IconRole[]
+/** The house roles, every one `design/icons.json` lists. A brand's own names are not among them. */
+export const ICON_ROLES = Object.keys(ROLES) as HouseIconRole[]
 
-export type IconRole = keyof typeof ROLES
+/** A role of the house set: a key of `design/icons.json`'s `roles`. */
+export type HouseIconRole = keyof typeof ROLES
+
+/**
+ * What an icon prop takes: a house role, or a name the product's brand set declares. With no
+ * brand set declared it is exactly the house roles.
+ */
+export type IconRole = HouseIconRole | BrandIconName
 
 export type IconGroup = 'action' | 'navigation' | 'status' | 'object' | 'form'
 
@@ -40,11 +51,12 @@ export interface IconRoleMeta {
  * Symbols name the native members draw it with (`packages/native`), which the
  * web does not read.
  */
-export const ICON_ROLE_META = ROLES as Record<IconRole, IconRoleMeta>
+export const ICON_ROLE_META = ROLES as Record<HouseIconRole, IconRoleMeta>
 
 const ROLE_SET: ReadonlySet<string> = new Set(ICON_ROLES)
 
-export function isIconRole(value: string): value is IconRole {
+/** Whether `value` is a house role. A brand's own name is not one. */
+export function isIconRole(value: string): value is HouseIconRole {
   return ROLE_SET.has(value)
 }
 

@@ -20,6 +20,8 @@ const STYLE = `
   .slot { display: inline-grid; font: 16px/20px sans-serif; white-space: nowrap }
   .slot > * { grid-area: 1 / 1 }
   .host { display: contents }
+  .turn { display: inline-block; animation: turn 1000ms linear infinite }
+  @keyframes turn { to { rotate: 1turn } }
 `
 
 beforeAll(() => {
@@ -336,5 +338,28 @@ describe('timing', () => {
     expect(resolved.exit).toEqual({ opacity: 0 })
     expect(timing(leave).duration).toBeGreaterThan(0)
     expect(timing(arrive).delay).toBeCloseTo(resolved.enterDelayMs, 5)
+  })
+
+  it('keeps a leaving spinner turning from where it was', async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const slot = document.createElement('span')
+    slot.className = 'slot'
+    const face = document.createElement('span')
+    face.innerHTML = '<span class="turn">o</span>'
+    slot.append(face)
+    document.body.append(slot)
+    const before = Number(document.timeline.currentTime)
+    swapContent(slot, 'running')
+    const after = Number(document.timeline.currentTime)
+    // The document's time moves on, so a copy that started anew would start later than `after`.
+    do await frame()
+    while (Number(document.timeline.currentTime) <= after)
+
+    face.textContent = 'Done'
+    swapContent(slot, 'done')
+    const turn = only((leaving(slot) as Element).querySelector('.turn') as Element)
+    // A browser rounds the times it reports, each in its own way, so the bounds allow 1ms.
+    expect(Number(turn.startTime)).toBeGreaterThanOrEqual(before - 1)
+    expect(Number(turn.startTime)).toBeLessThanOrEqual(after + 1)
   })
 })

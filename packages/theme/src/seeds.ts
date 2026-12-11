@@ -91,12 +91,17 @@ export const hueSchema = z.number().min(0).max(360)
 export const neutralTintSchema = z.number().min(0).max(MAX_NEUTRAL_TINT)
 
 /**
- * The roles a palette may pin to an exact colour: the accent fills, the label
- * on them, and the focus pair. A brand that owns its primary button's colour
- * states it here instead of in application CSS. A pin replaces the derived
- * value after derivation (`color/resolve.ts`), the contrast law never moves
- * it, and admission measures it like any derived value (`admit.ts`). The
+ * The roles a palette may pin to an exact colour. A brand that owns a colour
+ * states it here instead of in application CSS: the accent fills, the label on
+ * them, the link colour and the focus pair, and the page, the surfaces, the
+ * neutral wash, the text roles and the neutral borders. A pin replaces the
+ * derived value after derivation (`color/resolve.ts`), the contrast law never
+ * moves it, and admission measures it like any derived value (`admit.ts`). The
  * accent gradient's last stop is pinned in the same `pins` (`GRADIENT_PINS`).
+ *
+ * The status families, the accent washes, the selection roles, the glows and
+ * the scrim are not pinned. Each is derived from the palette's seeds and
+ * placed against the surfaces, pinned or derived, so it follows a pinned page.
  */
 export const PIN_ROLES = [
   'accent.bg',
@@ -105,6 +110,23 @@ export const PIN_ROLES = [
   'accent.contrast',
   'border.focus',
   'border.focusSolid',
+  'accent.text',
+  'bg.app',
+  'bg.subtle',
+  'bg.surface',
+  'bg.raised',
+  'bg.overlay',
+  'bg.inverse',
+  'neutral.subtle',
+  'text.primary',
+  'text.secondary',
+  'text.muted',
+  'text.disabled',
+  'text.inverse',
+  'border.subtle',
+  'border.default',
+  'border.strong',
+  'border.field',
 ] as const satisfies readonly ColorRole[]
 export type PinRole = (typeof PIN_ROLES)[number]
 
@@ -143,23 +165,50 @@ const opaquePinSchema = z
   .regex(OPAQUE_PIN, 'a pinned fill or label is an opaque #rrggbb colour')
 
 /**
+ * A surface is opaque for the same reason. A text colour is opaque because a
+ * person reads it on every surface, and an alpha would make it a different
+ * colour on each.
+ */
+const solidPinSchema = z
+  .string()
+  .regex(OPAQUE_PIN, 'a pinned surface or text colour is an opaque #rrggbb colour')
+
+/**
  * The ring may also be translucent, as the derived ring is, in the form the
  * engine emits. Two decimals of alpha are enough for a ring, and every native
  * emitter prints them exactly.
  */
-const ringPinSchema = z.string().refine((value) => {
+function isLineColor(value: string): boolean {
   if (OPAQUE_PIN.test(value)) return true
   const match = TRANSLUCENT_PIN.exec(value)
   return match !== null && [match[1], match[2], match[3]].every((channel) => Number(channel) <= 255)
-}, 'the pinned ring is #rrggbb, or rgb(r g b / a) with channels 0–255 and alpha below 1 to two decimals')
+}
+
+const ringPinSchema = z
+  .string()
+  .refine(
+    isLineColor,
+    'the pinned ring is #rrggbb, or rgb(r g b / a) with channels 0–255 and alpha below 1 to two decimals',
+  )
 
 /**
  * Whether a text is a colour as a palette writes one: `#rrggbb`, or the
  * ring's `rgb(r g b / a)`. The ring's schema is the widest a pin takes.
  */
 export function isPinColor(value: string): boolean {
-  return ringPinSchema.safeParse(value).success
+  return isLineColor(value)
 }
+
+/**
+ * A neutral border may be translucent too, as the derived dark borders are:
+ * white at an alpha, composited over whatever the line is drawn on.
+ */
+const linePinSchema = z
+  .string()
+  .refine(
+    isLineColor,
+    'a pinned border is #rrggbb, or rgb(r g b / a) with channels 0–255 and alpha below 1 to two decimals',
+  )
 
 export const modePinsSchema = z.strictObject({
   'accent.bg': opaquePinSchema.optional(),
@@ -168,6 +217,23 @@ export const modePinsSchema = z.strictObject({
   'accent.contrast': opaquePinSchema.optional(),
   'border.focus': ringPinSchema.optional(),
   'border.focusSolid': opaquePinSchema.optional(),
+  'accent.text': solidPinSchema.optional(),
+  'bg.app': solidPinSchema.optional(),
+  'bg.subtle': solidPinSchema.optional(),
+  'bg.surface': solidPinSchema.optional(),
+  'bg.raised': solidPinSchema.optional(),
+  'bg.overlay': solidPinSchema.optional(),
+  'bg.inverse': solidPinSchema.optional(),
+  'neutral.subtle': solidPinSchema.optional(),
+  'text.primary': solidPinSchema.optional(),
+  'text.secondary': solidPinSchema.optional(),
+  'text.muted': solidPinSchema.optional(),
+  'text.disabled': solidPinSchema.optional(),
+  'text.inverse': solidPinSchema.optional(),
+  'border.subtle': linePinSchema.optional(),
+  'border.default': linePinSchema.optional(),
+  'border.strong': linePinSchema.optional(),
+  'border.field': linePinSchema.optional(),
   'accent.gradientTo': opaquePinSchema.optional(),
 })
 export type ModePins = z.infer<typeof modePinsSchema>
@@ -246,6 +312,13 @@ export const STATUS_CHROMA_FLOOR = CHROMA_BUDGET_PEAK.low
 export function statusPeakOf(seeds: Seeds): number {
   return Math.max(CHROMA_BUDGET_PEAK[seeds.chromaBudget], STATUS_CHROMA_FLOOR)
 }
+
+/**
+ * The least `neutralTint` at which a reader sees the neutral ramp's hue: under
+ * it the page, the surfaces and the borders are grey to the eye whatever hue
+ * the ramp is drawn at.
+ */
+export const VISIBLE_NEUTRAL_TINT = 0.005
 
 /** The neutral ramp's hue: the seeded one, or else the accent's. */
 export function neutralHueOf(seeds: Seeds): number {

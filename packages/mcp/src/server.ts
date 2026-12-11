@@ -204,7 +204,10 @@ const INSTALL_FRAMEWORK_ARGUMENT = z
 const READ_INSTRUCTIONS =
   'Polymorph is a design system where style is not a call-site decision. Application code ' +
   'composes components and binds content. It may not express a colour, a spacing, a raw ' +
-  'interactive element or any motion. Call `get_system_card` first: it holds the whole ' +
+  'interactive element or any motion. A product’s own brand goes in its theme, not in ' +
+  'application code: a palette’s `pins` hold its exact colours for the page, surfaces, text, ' +
+  'borders and accent in each mode (`propose_theme` takes them), the system holds its shape ' +
+  'and type, and an icon declaration holds its own icons (`polymorph icons`). Call `get_system_card` first: it holds the whole ' +
   'vocabulary in one read. Call `search_components` with `platform` to find a member that ' +
   'exists on the platform you build for. Call `validate` on code or a screen spec before you ' +
   'return it. It returns the repository’s own lint diagnostics, and each one names its fix or ' +
@@ -352,7 +355,8 @@ export const TOOLS: readonly ToolEntry[] = [
       'The whole vocabulary compressed for a context window: every component with its purpose ' +
       'and lawful cells, the token and axis catalogue, the red rules and the exception ladder, ' +
       'and what each platform renders natively, adapts or lacks. Read this first — it is a few ' +
-      'thousand tokens and answers most questions outright. Pass `platform` for the vocabulary ' +
+      'thousand tokens and answers most questions outright, including how a brand’s exact ' +
+      'colours are pinned and its own icons declared. Pass `platform` for the vocabulary ' +
       'as it exists on one platform, and `framework` for a Vue, Svelte, Solid, Angular or ' +
       'elements app. Pass `runtime: true` for the run-time card instead: the text a product ' +
       'puts in its model’s system prompt for a screen the model writes while the product runs, ' +
@@ -401,7 +405,8 @@ export const TOOLS: readonly ToolEntry[] = [
     description:
       'The parameter space: the eight design axes and their values, which the emitter exposes ' +
       'to recipes, the shipped systems with their axis assignments and default palette, the ' +
-      'palettes with their colour seeds, the colour roles and the token scales. A theme is one ' +
+      'palettes with their colour seeds, the colour roles, the roles a palette may pin to a ' +
+      'brand’s exact colour (`pinRoles`) and the token scales. A theme is one ' +
       'system paired with one palette, and every palette is lawful on every system.',
     inputSchema: {
       customProperties: z
@@ -431,7 +436,9 @@ export const TOOLS: readonly ToolEntry[] = [
       'against the vocabulary: does the component exist and render on the spec’s `platform`, ' +
       'does the prop exist, is the variant × tone cell lawful, is the exception declared at the ' +
       'right rung — and, with `framework`, does that framework’s vocabulary ship it. Use it ' +
-      'before handing anything back.',
+      'before handing anything back. A colour or an icon import it refuses in application code ' +
+      'has a lawful place: the palette’s `pins` for a brand’s colour, the icon declaration for ' +
+      'a brand’s icon.',
     inputSchema: {
       code: z
         .string()
@@ -517,7 +524,9 @@ export const TOOLS: readonly ToolEntry[] = [
       'lists. Words it does not have come back in `unmapped` rather than being guessed at, and ' +
       'so do words of degree (slightly, very, less), which no move expresses, and an exact ' +
       'value the catalogue does not have, each with why in `unread`. It writes no files — land ' +
-      'a proposal with `save_theme`, or by pasting it into the workbench studio. The ' +
+      'a proposal with `save_theme`, or by pasting it into the workbench studio. Given a ' +
+      'brand’s existing colours, pass them as `pins`: they are kept exactly, never ' +
+      'approximated, and `warnings` says what a field left unset does. The ' +
       `vocabulary is: ${vocabulary().join(', ')}.`,
     inputSchema: {
       intent: z
@@ -536,6 +545,20 @@ export const TOOLS: readonly ToolEntry[] = [
         .describe(
           'Where to start. Omitted, the proposal starts from the first designed system in the ' +
             'catalogue and the palette it declares.',
+        ),
+      pins: z
+        .object({
+          light: z.record(z.string(), z.string()).optional(),
+          dark: z.record(z.string(), z.string()).optional(),
+        })
+        .optional()
+        .describe(
+          'A brand’s exact colours, per mode, as a palette’s `pins`: a role `get_theme_axes` ' +
+            'lists in `pinRoles`, and `#rrggbb` (a border or the ring may be `rgb(r g b / a)`). ' +
+            'For example `{ "light": { "bg.app": "#f7f1e3", "text.primary": "#2b1b2e", ' +
+            '"accent.bg": "#6b2d5c" } }`. The palette carries them as given, the accent and ' +
+            'neutral seeds are read from the pinned fill and page, and a pinned pair under its ' +
+            'contrast floor comes back in `faults` with the measured value.',
         ),
     },
     annotations: READS,

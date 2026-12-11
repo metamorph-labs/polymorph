@@ -7,14 +7,14 @@ render glyphs only through this component; the role enum and the icon set's rule
 ## Anatomy
 
 ```
-[<svg>] — the mapped lucide glyph's elements, drawn by GlyphSvg, normalized 24×24 viewBox
+[<svg>] — the brand set's drawing for the name, else the mapped lucide glyph's elements, drawn by GlyphSvg, normalized 24×24 viewBox
 ```
 
 ## API
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `name` | `IconRole` (closed enum from `icons.json`) | required | unknown name = type error |
+| `name` | `IconRole` (closed enum from `icons.json`, with the app's brand icon names) | required | unknown name = type error |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | `--pm-icon-size-*` |
 | `label` | `string` | — | meaningful icons only; renders `role="img"` + `aria-label`. Absent ⇒ `aria-hidden="true"` |
 
@@ -27,7 +27,7 @@ No `className`/`style` and no `color` prop. **Icons never set their own colour**
 | --- | --- |
 | width/height | `--pm-icon-size-sm\|md\|lg` (14/16/20 base, aligned to text line boxes) |
 | stroke | `stroke="currentColor"` · `stroke-width: var(--pm-icon-stroke-sm\|md\|lg, var(--pm-icon-stroke))`. Set per size and optically compensated, so every size looks as heavy as the md-tuned weight (pastel 1.25 · terminal 1.75, tuned in derivation; `icons.md` rule 4). The unsuffixed token is the md value and the fallback for a trailing theme sheet |
-| fill | none (lucide stroke set) |
+| fill | none on the `<svg>` (lucide stroke set); a brand drawing may fill a shape with `currentColor` (`icons.md` rule 6) |
 | alignment | `display: inline-block; vertical-align: text-bottom`, so it sits on the text baseline without extra wrappers · `flex: none`, so in a flex row it keeps its token size *(beside text that wraps, an icon that may shrink is squeezed to a few pixels and no longer reads as the same mark as the rows around it)* |
 | color | `currentColor`, always |
 
@@ -35,6 +35,8 @@ Implementation containment: `packages/react/src/icon/map.tsx` (with its test) is
 that may import the icon set, the data-only `lucide` package (lint-enforced by the
 `no-external-icons` red rule). The map is the transcription of `icons.json` and holds
 `GlyphSvg`, which draws a glyph's SVG elements; `Icon` names a role and renders `GlyphSvg`.
+`GlyphSvg` draws the app's brand set's drawing for a name first (`defineIcons`, `icons.md`), so
+a brand redraws a role or adds a name of its own with no change here.
 
 ## States
 

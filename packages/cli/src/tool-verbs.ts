@@ -759,9 +759,24 @@ async function propose(verb: Verb, asked: Asked): Promise<Outcome> {
   }
   const start = args.values.get('based-on')
 
+  const pinsPath = args.values.get('pins')
+  let pins: unknown
+  if (pinsPath !== undefined) {
+    try {
+      pins = JSON.parse(readFileSync(resolve(cli.root, pinsPath), 'utf8'))
+    } catch (error) {
+      throw new UsageError(
+        verb,
+        `\`--pins\` names a JSON file of colours per mode, and ${pinsPath} could not be read as one ` +
+          `(${error instanceof Error ? error.message : String(error)})`,
+      )
+    }
+  }
+
   const proposal = await ask('propose_theme', {
     intent,
     ...(start === undefined ? {} : { basedOn: basedOn(start) }),
+    ...(pins === undefined ? {} : { pins }),
   })
   if (proposal.isError) return refused(asked, proposal)
   const proposed = proposal.value as ProposalReading

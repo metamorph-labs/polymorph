@@ -68,6 +68,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const FIXTURE = join(ROOT, 'scripts/next-app')
 const APP = join(FIXTURE, 'dist/app')
 const CLI = join(ROOT, 'packages/cli/bin/polymorph.js')
+/** The icon declaration the application registers: a drawing for `search`, and a name of its own. */
+const BRAND_ICONS = join(ROOT, 'design/examples/damson/icons.json')
 const NEXT = join(APP, 'node_modules/next/dist/bin/next')
 const ENV = { ...process.env, NEXT_TELEMETRY_DISABLED: '1', POLYMORPH_REPOSITORY: ROOT }
 
@@ -160,6 +162,16 @@ function assemble() {
       process.stderr.write(
         `gate:next: polymorph add theme:plain failed\n${lastLines(added.output)}\n`,
       )
+      process.exit(1)
+    }
+    // The brand's icons, as an app with no Vite plugin registers them (`docs/consuming.md`).
+    const icons = run(
+      process.execPath,
+      [CLI, 'icons', BRAND_ICONS, '--out', 'src/brand-icons.ts'],
+      staged,
+    )
+    if (icons.code !== 0) {
+      process.stderr.write(`gate:next: polymorph icons failed\n${lastLines(icons.output)}\n`)
       process.exit(1)
     }
     rmSync(join(FIXTURE, 'dist'), { recursive: true, force: true })
@@ -630,7 +642,32 @@ async function drive(stage, origin, browser) {
     )
   }
 
+  /**
+   * The brand's drawings: `damson`, a name of the brand's own, in an Icon the server component
+   * renders, and the brand's `search` in a Button, a client member. The two are rendered by
+   * different copies of the engine on the server, which the root layout's import and the client
+   * component's import each register the set in.
+   */
+  const brandIcons = async (page) => ({
+    own: await page.locator('svg[aria-label="Damson"] path[d="M12 8V4.5"]').count(),
+    role: await page.getByRole('button', { name: 'Find' }).locator('svg circle[cx="13.5"]').count(),
+  })
+  await scenario('brand icons, server', '/', { scripts: false }, async (page, expect) => {
+    const drawn = await brandIcons(page)
+    expect('the server’s markup draws the brand’s own icon in a server component', drawn.own === 1)
+    expect(
+      'the server’s markup draws the brand’s drawing of a role in a client member',
+      drawn.role === 1,
+    )
+  })
+
   await scenario('home', '/', {}, async (page, expect) => {
+    const drawn = await brandIcons(page)
+    expect(
+      'the brand’s icons are drawn once the page has hydrated',
+      drawn.own === 1 && drawn.role === 1,
+      JSON.stringify(drawn),
+    )
     await page.getByRole('button', { name: 'Delete' }).click()
     const dialog = page.getByRole('dialog', { name: 'Delete ticket' })
     expect('Dialog opens from a trigger a server component passed', await settles(dialog))

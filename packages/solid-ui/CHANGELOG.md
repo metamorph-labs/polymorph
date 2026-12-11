@@ -1,5 +1,13 @@
 # @polymorph/solid-ui
 
+## 1.0.24
+
+### Patch Changes
+
+- Updated dependencies [843a2c8]
+  - @polymorph/solid@1.0.24
+  - @polymorph/recipes@1.0.24
+
 ## 1.0.23
 
 ### Patch Changes

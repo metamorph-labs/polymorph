@@ -251,7 +251,10 @@ describe('the tarball', () => {
 
   it('holds no file outside the declared set', () => {
     const source = new Set(shippedSource())
-    const BUNDLED = /^(?:packages\/(?:cli|mcp|spec|registry|theme|rules|tools)\/|design\/).*\.js$/
+    // The engine's icon modules are bundled for `polymorph icons`, which runs the brand icon
+    // compiler (`@polymorph/engine/icons`); no other module of the engine is.
+    const BUNDLED =
+      /^(?:packages\/(?:cli|mcp|spec|registry|theme|rules|tools|engine\/src\/icon)\/|design\/).*\.js$/
     const stray = listing()
       .map((entry) => entry.replace(/^package\//, ''))
       .filter((path) => {

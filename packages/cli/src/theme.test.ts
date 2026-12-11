@@ -85,6 +85,45 @@ describe('validate', () => {
     expect(text).toContain('catalogue law')
   })
 
+  it('warns that nobody chose the greys’ hue, and still exits 0', () => {
+    // The guest palette tints its greys and leaves `neutralHue` unset.
+    const unset = themed(['validate', 'system.json', 'palette.json'])
+    expect(unset.code).toBe(0)
+    const warning = unset.lines.find((line) => line.startsWith('  warning'))
+    expect(warning).toContain('leaves neutralHue unset')
+    expect(warning).toContain('accentHue 142')
+    expect(warning).toContain('neutralTint')
+
+    writeFileSync(
+      join(consumer, 'chosen.json'),
+      JSON.stringify({ ...GUEST_PALETTE, neutralHue: 95 }),
+    )
+    const chosen = themed(['validate', 'system.json', 'chosen.json'])
+    expect(chosen.code).toBe(0)
+    expect(chosen.lines.some((line) => line.includes('warning'))).toBe(false)
+  })
+
+  it('admits a brand’s pinned page and text, and refuses a pinned pair under its floor by name', () => {
+    const brand = {
+      ...GUEST_PALETTE,
+      neutralHue: 88,
+      pins: { light: { 'bg.app': '#f7f1e3', 'text.primary': '#2b1b2e' } },
+    }
+    writeFileSync(join(consumer, 'brand.json'), JSON.stringify(brand))
+    expect(themed(['validate', 'system.json', 'brand.json']).code).toBe(0)
+    expect(themed(['emit', 'system.json', 'brand.json']).lines.join('\n')).toContain(
+      '--pm-bg-app: #f7f1e3',
+    )
+
+    brand.pins.light['text.primary'] = '#b9aebb'
+    writeFileSync(join(consumer, 'pale.json'), JSON.stringify(brand))
+    const { code, lines } = themed(['validate', 'system.json', 'pale.json'])
+    expect(code).toBe(1)
+    const text = lines.join('\n')
+    expect(text).toMatch(/\[contrast\] .*text\.primary on bg\.app reached Lc \d+\.\d, floor is 75/)
+    expect(text).toContain('The palette pins text.primary and bg.app in light mode.')
+  })
+
   it('reports an unlawful pairing with the law named, and exits 1', () => {
     const { code, lines } = themed(['validate', 'system.json', 'broken.json'])
     expect(code).toBe(1)

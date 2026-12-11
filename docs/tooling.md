@@ -346,6 +346,7 @@ Themes
   polymorph theme emit <system.json> <palette.json> [partner.json]
   polymorph theme schema <system|palette>
   polymorph theme hue <colour>        Print a colour’s OKLCH lightness, chroma and hue, and the accentHue it gives a palette.
+  polymorph icons <declaration.json>  Check a brand’s icon declaration, and write the module that registers it with `--out`.
 
 Agents
   polymorph mcp                       Start the MCP server over stdio, for an agent’s client.
@@ -361,6 +362,9 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | `--dir <path>` | `add`, `plan` | Where vendored source lands. Default `src/polymorph`. Must stay inside the repository. |
 | `--dir <path>` | `theme propose --save` | The directory holding `systems/` and `palettes/`. Default `design`. |
 | `--out <path>` | `theme emit`, `theme schema` | Write to a file instead of stdout |
+| `--out <path>` | `icons` | Write the module that registers the brand's drawings, for an app the Vite plugin does not build ([consuming.md](consuming.md#bringing-your-own-icons)) |
+| `--format <ts\|js>` | `icons` | `ts`: the module and the types that make each of the brand's own names an `IconRole`. `js`: the module alone, for a page with no build. Default from the extension of `--out`: `.js` and `.mjs` are `js` |
+| `--from <module>` | `icons` | Where the module imports `defineIcons` from. Default `@polymorph/engine` for `ts`, `./polymorph.js` for `js` |
 | `--lint` | `theme emit` | Write the pairing's token values into `polymorph.eslint.mjs` and `polymorph.stylelint.mjs` at the project's root, where a report reads the nearest token from |
 | `--out <dir>` | `render` | Where the pictures are written. Default `<spec>.render/` beside the spec |
 | `--system <name>` | `init` | The catalogue system the app wears. Default `plain`; an unknown name lists the catalogue |
@@ -383,6 +387,7 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | `--filename <name>` | `validate -`, `fix -` | The name the text read from stdin is checked as |
 | `--surface <name>` | `validate`, `fix` | `application` (default) or `vocabulary` |
 | `--based-on <system>/<palette>` | `theme propose` | Where the proposal starts; either half may be left out |
+| `--pins <file>` | `theme propose` | A JSON file of a brand's exact colours per mode, as a palette's `pins`; the palette carries them as given |
 | `--save`, `--overwrite` | `theme propose` | Save the proposal; replace files already saved under its names |
 | `--project <path>`, `--read-only` | `mcp` | As for `polymorph-mcp`: the project the write tools write into, or none |
 | `--harness <list>` | `agents` | `claude`, `codex`, `cursor`, `generic` or `all`, comma-separated, added to the harnesses written before; with none and none written before, `claude,codex,cursor` |
@@ -808,6 +813,26 @@ tool, so no tool does its job.
 
 [theming.md](theming.md) covers bringing your own theme in full.
 
+### `icons`
+
+`icons <declaration.json>` reads a brand's icon declaration: a JSON document whose `roles` name an
+SVG file for each house role the brand draws its own way, and whose `icons` name one for each icon
+of the brand's own. It compiles each drawing with the compiler the Vite plugin runs
+(`@polymorph/engine/icons`), so a declaration that builds is one this verb accepts.
+
+```sh
+polymorph icons design/icons.json                                  # the report; exit 1 on a fault
+polymorph icons design/icons.json --out src/brand-icons.ts          # for an app with no Vite plugin
+polymorph icons design/icons.json --out public/polymorph/brand-icons.js   # for a page with no build
+```
+
+A fault names the file, what breaks `design/icons.md`'s rules in it, and the fix. Without `--out`
+the verb writes nothing. With it, it writes the module that registers the drawings as it loads.
+The TypeScript module also augments `BrandIcons`, so each of the brand's own names is an
+`IconRole`. The JavaScript module imports `defineIcons` from the `polymorph.js` beside it (`--from`
+names another). Like `theme`, it asks no MCP tool. [consuming.md](consuming.md#bringing-your-own-icons)
+covers bringing your own icons in full.
+
 ### `check`
 
 Runs the red rules over directories and files of another repository, with no ESLint or
@@ -1009,6 +1034,7 @@ what a browser does with it ([verification.md](verification.md#the-static-page-c
 polymorph theme propose "calmer, more editorial, warmer paper"
 polymorph theme propose "geometry=crisp denser" --based-on plain
 polymorph theme propose calm --based-on journal/umber --save --dir design
+polymorph theme propose calm --based-on journal --pins brand-pins.json --save --dir design
 ```
 
 The intent is every word after `propose`. A word in the table moves its axis one step along the
@@ -1068,10 +1094,10 @@ Marked `readOnlyHint`. None writes a file.
 | `get_component` | One member: props with printed types, lawful variant × tone cells, states, `data-*` attributes, dependencies. `source: true` adds the source, stylesheet and states fixture. A wrong name gets suggestions (`Modal` → `Dialog`). |
 | `get_install_plan` | What `polymorph add <items>` would copy: the file closure, packages and ranges, fonts. Takes the same items as `add`, and an optional `dir` and `framework` (`vue`, `svelte`, `solid` or `angular` plans that vocabulary's components, and `elements` plans no member and one theme sheet; omitted, the project manifest's framework, and a different one is refused). Writes nothing. |
 | `get_system_card` | The system card. The tool the server's instructions say to call first. `platform` (default `web`) renders it for one platform: absent members left out, adapted ones with how they render. `framework` (`vue`, `svelte`, `solid`, `angular` or `elements`) renders it for an app in that framework. `runtime: true` gives the run-time card instead, the text `runtimeCard` from `@polymorph/screen/card` returns, for `framework` `react` or `elements`, the `members` a product allows and its `addresses` (`allowed` or `refused`); `packages/mcp/src/verbs.test.ts` holds the two equal. |
-| `get_theme_axes` | The axes and their values, the systems and palettes, the colour roles and scales. `customProperties: true` adds every `--pm-*` property; `tokenValues: true` adds each system's token values. |
+| `get_theme_axes` | The axes and their values, the systems and palettes, the colour roles, the roles a palette may pin to an exact colour (`pinRoles`) and the scales. `customProperties: true` adds every `--pm-*` property; `tokenValues: true` adds each system's token values. |
 | `validate` | Submit `code` (TSX or CSS) and get the red-rule violations the repository's own lint run reports, with the same rules and the same lines, each with the ladder rungs that answer it. Code is parsed, never executed. Or submit `spec` (a screen spec, as the document itself or as its JSON text) and get it checked against the registry. Optional `filename` (where the code would live; `.css` routes to Stylelint, `.vue` to the Vue parser, `.svelte` to the Svelte parser, `.html` to Angular's template parser), `surface` (`application`, the default, or `vocabulary`) and `framework` (each checks a spec against that framework's vocabulary; `vue` lints unnamed markup with no block as a component's template, at the lines it was given, and code that opens with `<template>` or `<script>` is a single-file component either way; `svelte` lints unnamed code that opens with markup as a component; `solid` lints TSX as Solid's; `angular` lints unnamed TypeScript as a component module, its inline template included, and unnamed markup as a component's template; `elements` answers unnamed markup, and any `.html` file, with a `fatal` that says the red rules do not read HTML pages; otherwise TypeScript or CSS is linted as itself). Without `framework`, the project decides as it does for `fix`: TSX and a web spec are Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise, so the two tools read one fragment alike and `emit_screen` writes a spec this accepts. |
 | `fix` | Submit `code` (TSX, a Vue or Svelte component, an Angular module or template, or CSS, with the same optional `filename`, `surface` and `framework` as `validate`, read the same way) and get it back with every violation that has exactly one lawful rewrite already rewritten. Without `framework`, TSX is Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise. These are the rules' own fixes, the ones `eslint --fix` applies ([rules.md](rules.md#what-the-rules-fix) lists them). Whether the `<button>` fix applies is decided by the project rather than by a lint config (below). The answer contains the fixed `code`, `changed`, `fixed` (rule → how many of its reports the fixes resolved) and the remaining `violations`, which need a decision, each with its ladder rungs. A stylesheet comes back unchanged, because no CSS rule has a fix. Writes nothing. |
-| `propose_theme` | Turns an `intent` in plain words ("calmer, more editorial, warmer paper") into a complete candidate system and palette, resolved through the real engine, with a verdict (`lawful`, `faults`), a `rationale` per recognised word, and the words that moved nothing in `unmapped`. A word of the form `<axis>=<value>` sets an axis to one of the values `get_theme_axes` lists. A word of degree (slightly, very, less), which no move expresses, and an `<axis>=<value>` the catalogue does not have are in `unmapped` too, each with why in `unread`. Optional `basedOn: { system, palette }`. The recognised words are listed in the tool's description (`packages/mcp/src/propose.ts`). |
+| `propose_theme` | Turns an `intent` in plain words ("calmer, more editorial, warmer paper") into a complete candidate system and palette, resolved through the real engine, with a verdict (`lawful`, `faults`), its `warnings` (what a field left unset does, such as greys that take the accent's hue), a `rationale` per recognised word, and the words that moved nothing in `unmapped`. A word of the form `<axis>=<value>` sets an axis to one of the values `get_theme_axes` lists. A word of degree (slightly, very, less), which no move expresses, and an `<axis>=<value>` the catalogue does not have are in `unmapped` too, each with why in `unread`. Optional `basedOn: { system, palette }`. Optional `pins: { light, dark }` is a brand's exact colours per role ([theming.md](theming.md#pins)): the palette carries them as given, and the accent hue and the neutral hue and tint are read from the pinned fill and page. The recognised words are listed in the tool's description (`packages/mcp/src/propose.ts`). |
 | `render_screen` | Draws a screen `spec` in a real browser under a `system` (and optional `palette` and `mode`), at a phone and a desktop width, and returns the layout faults measured in the page as data, followed by one PNG for each view. `data` and `empty` fill the spec's inputs. Needs Playwright's Chromium. Writes nothing. [Seeing a screen](#seeing-a-screen-render_screen) covers it. |
 
 `validate`, `fix` and `fix_file` return a rule the groups report as a warning (the usage rules,
@@ -1212,7 +1238,7 @@ agent's own copy of that output could drift from the vocabulary.
 | --- | --- |
 | `emit_screen` | Takes `spec` (a screen spec, as an object or as JSON text, as `validate` takes it) and `path` (relative to the project). The framework is the `framework` argument or, without one, the path's extension: a `.tsx` file emits for Solid with `framework: "solid"` or in a package that depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, as `validate` checks a spec, and for React otherwise, a `.vue` or `.svelte` file for Vue or Svelte, and a `.ts` module an Angular standalone component. A spec whose platform is `ios` emits a `.swift` file and one for `android` a `.kt` file, and `framework` is refused for either; a Swift package, an Xcode project or a Gradle build with no `package.json` takes only its own platform's screens ([the project](#the-project)). Checks the spec exactly as `validate` does, a native spec against its platform's member package too; an unlawful spec writes nothing and returns its faults. A lawful one is compiled by the emitter (below), checked against the red rules (a native file against the native screen contract's law), and written, formatted with the Prettier config that applies to `path` (a native file as the emitter lays it out). The answer names the component (for SwiftUI the view, for Compose the composable), the `language` (`tsx`, `vue`, `svelte`, `angular`, `swift` or `kotlin`) and whether the file was `written`, `replaced` or `unchanged`, and adds a note when the package the file was written to does not depend on the framework's vocabulary (`@polymorph/react-ui`, `@polymorph/solid-ui`, …), which the file imports from. `framework: "elements"`, or a `.html` path in a project that uses the elements, is refused with the reason, because HTML has no way to bind a screen's callbacks and node renderers. |
 | `install` | `polymorph add <items>`, applied. It takes the same `items`, `dir` and `framework` as `get_install_plan` and does what that plan describes: it vendors the file closure, records it in the manifest, adds the packages to `package.json`, extends the lint configs, and for a theme adds the pre-paint script to `index.html` and one import to the app entry. The answer lists what was `written`, what `cameAlong`, the files it `kept` because they were the project's own, and the project files it `extended`. It does not run a package manager. In an elements install it vendors no member and says why, and writes a theme into the install's theme sheet. |
-| `save_theme` | Takes `system` and `palette` (the two documents `propose_theme` returns, as returned or edited since), an optional `dir` (default `design`) and `overwrite`. Admits the pair through the theme engine again. An unlawful pair writes nothing and returns the laws' messages. A lawful one is written as `<dir>/systems/<name>.json` and `<dir>/palettes/<name>.json`. The answer lists the font packages to install, the catalogue laws that did not run, and what to add to the build. |
+| `save_theme` | Takes `system` and `palette` (the two documents `propose_theme` returns, as returned or edited since), an optional `dir` (default `design`) and `overwrite`. Admits the pair through the theme engine again. An unlawful pair writes nothing and returns the laws' messages. A lawful one is written as `<dir>/systems/<name>.json` and `<dir>/palettes/<name>.json`. The answer lists the font packages to install, each warning, the catalogue laws that did not run, and what to add to the build. |
 | `fix_file` | Takes `path` (a TypeScript or JavaScript source file, a `.vue` or `.svelte` component, an Angular `.html` template, or a `.css` file, in the project), an optional `surface` and an optional `framework`. Without `framework`, the file and its package decide: a `.ts` module in a package that depends on `@polymorph/angular-ui`, or in a project whose manifest records Angular, is an Angular component, its inline template read; TSX is Solid's in a package that uses `@polymorph/solid-ui` and not `@polymorph/react-ui`. Applies `fix` to the file where it stands and writes it back when a fix changed it, so the code never passes through the conversation. The answer is `changed`, `fixed` and the remaining `violations`, without the code. A file that does not parse is left untouched. A stylesheet is also left untouched and only reported. |
 
 What the write tools do not do:

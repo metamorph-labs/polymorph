@@ -1,6 +1,14 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 import { afterAll, describe, expect, it } from 'vitest'
 
@@ -208,5 +216,69 @@ describe('a named storage', () => {
         `polymorph: storage ${JSON.stringify(storage)} is not a slug of lowercase letters, digits and hyphens`,
       )
     }
+  })
+})
+
+describe('a brand icon declaration', () => {
+  // The damson example's declaration and its drawings, copied beside the theme documents, as an
+  // app keeps them.
+  cpSync(resolve(import.meta.dirname, '../../design/examples/damson'), join(root, 'damson'), {
+    recursive: true,
+  })
+  const options: PolymorphThemeOptions = {
+    systems: ['system.json'],
+    palettes: ['tide.json', 'tide-strong.json'],
+    icons: 'damson/icons.json',
+  }
+
+  it('makes the theme module import the icons first, and serves their registration', () => {
+    const theme = loaded(options, '\0polymorph:theme')
+    expect(theme.split('\n')[0]).toBe('import "virtual:polymorph/icons"')
+    const icons = loaded(options, '\0polymorph:icons')
+    expect(icons).toContain('import { defineIcons } from "@polymorph/engine"')
+    expect(icons).toContain('"delete": [["path",{"d":"M4 7h16"}]')
+    expect(icons).toContain('"damson": [')
+    expect(icons).toContain('"fill":"currentColor","stroke":"none"')
+  })
+
+  it('resolves the virtual module', () => {
+    const plugin = polymorphTheme(options)
+    const resolveId = plugin.resolveId as unknown as (id: string) => string | null
+    expect(resolveId('virtual:polymorph/icons')).toBe('\0polymorph:icons')
+  })
+
+  it('writes icons.d.ts beside the declaration, and only when its text changes', () => {
+    loaded(options, '\0polymorph:icons')
+    const types = join(root, 'damson/icons.d.ts')
+    const text = readFileSync(types, 'utf8')
+    expect(text).toContain("declare module '@polymorph/engine' {")
+    expect(text).toContain('    damson: true')
+    const written = statSync(types).mtimeMs
+    loaded(options, '\0polymorph:icons')
+    expect(statSync(types).mtimeMs).toBe(written)
+  })
+
+  it('imports nothing for icons when no declaration is named', () => {
+    const theme = loaded(
+      { systems: ['system.json'], palettes: ['tide.json', 'tide-strong.json'] },
+      '\0polymorph:theme',
+    )
+    expect(theme).not.toContain('virtual:polymorph/icons')
+  })
+
+  it('fails the build with each fault, its file and its fix', () => {
+    mkdirSync(join(root, 'broken'), { recursive: true })
+    write('broken/icons.json', { roles: { trashcan: 'trash.svg' }, icons: { plum: 'plum.svg' } })
+    const plugin = polymorphTheme({ ...options, icons: 'broken/icons.json' })
+    ;(plugin.configResolved as (config: { root: string }) => void)({ root })
+    expect(() => (plugin.buildStart as unknown as () => void)()).toThrow(
+      [
+        'polymorph: the brand icons do not compile —',
+        '  broken/icons.json: roles.trashcan is not an icon role, so nothing would draw it. ' +
+          'Name a role the system card lists, or move it under "icons" as a name of the brand\'s own.',
+        '  broken/plum.svg: the file is missing, and icons.plum in broken/icons.json names it. ' +
+          'Add it, or correct the path, which is relative to the declaration.',
+      ].join('\n'),
+    )
   })
 })

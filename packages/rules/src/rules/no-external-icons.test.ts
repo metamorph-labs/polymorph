@@ -30,6 +30,14 @@ jsxRuleTester().run('no-external-icons', noExternalIcons, {
     },
     { filename: 'packages/react-ui/src/galleries.ts', code: `import x from './icon/icon.states'` },
     { filename: APP_FILE, code: `import { Icon } from '../icons/Icon'` },
+    // The brand icon set is the lawful home of a drawing: the module `polymorph icons --out`
+    // writes, imported by its path, and the modules the Vite plugin serves.
+    { filename: APP_FILE, code: `import './brand-icons'` },
+    { filename: APP_FILE, code: `import '../theme/brand-icons.js'` },
+    { filename: APP_FILE, code: `import 'virtual:polymorph/icons'` },
+    { filename: APP_FILE, code: `import { ensurePairing } from 'virtual:polymorph/theme'` },
+    // A brand's own name is drawn by the gateway like a role.
+    { filename: APP_FILE, code: `export const A = () => <Icon name="damson" label="Damson" />` },
   ],
 
   invalid: [
@@ -181,7 +189,7 @@ export const A = () => <RotateCw />`,
       output: null,
       errors: [error],
     },
-    // No role uses this glyph. The answer is a promotion: a new role.
+    // No role uses this glyph. The answer is the app's brand icon set, or a promotion.
     {
       filename: APP_FILE,
       code: `import { Rocket } from 'lucide-react'
@@ -358,9 +366,9 @@ jsxRuleTester().run('no-external-icons — drawIn', noExternalIcons, {
 
 /**
  * What the report says: the role each glyph is, or the nearest role by name,
- * and how to add one when there is none.
+ * and where a meaning with no role is drawn: the app's brand icon set.
  */
-const PROMOTE = "A meaning with no role becomes a new role in polymorph's icon set (rung 5)."
+const OWN_ICON = "A meaning with no role is declared in the app's brand icon set."
 
 jsxRuleTester().run('no-external-icons — what the report names', noExternalIcons, {
   valid: [],
@@ -404,7 +412,8 @@ export const A = () => <RotateCw />`,
         },
       ],
     },
-    // No role draws it and none is close by name: promotion, in one sentence.
+    // No role draws it and none is close by name: the brand icon set or a promotion, in one
+    // sentence.
     {
       filename: APP_FILE,
       code: `import { Rocket } from 'lucide-react'
@@ -414,12 +423,12 @@ export const A = () => <Rocket />`,
         {
           message:
             'Unexpected icon import `lucide-react`. `Rocket` has no role and none is close by ' +
-            "name, so it becomes a new role in polymorph's icon set (rung 5).",
+            "name: declare it in the app's brand icon set, or promote it (rung 5).",
         },
       ],
     },
-    // A long package and glyph name still keep the promotion, because it is
-    // part of the first sentence.
+    // A long package and glyph name still keep the answer, because it is part of the first
+    // sentence, and the message stays under the limit.
     {
       filename: APP_FILE,
       code: `import { faWheatAwnCircleExclamation } from '@fortawesome/free-solid-svg-icons'`,
@@ -428,8 +437,8 @@ export const A = () => <Rocket />`,
         {
           message:
             'Unexpected icon import `@fortawesome/free-solid-svg-icons`. ' +
-            '`faWheatAwnCircleExclamation` has no role and none is close by name, so it becomes ' +
-            "a new role in polymorph's icon set (rung 5).",
+            '`faWheatAwnCircleExclamation` has no role and none is close by name: declare it in ' +
+            "the app's brand icon set, or promote it (rung 5).",
         },
       ],
     },
@@ -442,7 +451,7 @@ export const A = () => <Rocket />`,
         {
           message:
             'Unexpected icon import `@fortawesome/free-solid-svg-icons`. `faTrashCan` reads as ' +
-            `\`<Icon name="delete" />\` (rung 1). ${PROMOTE}`,
+            `\`<Icon name="delete" />\` (rung 1). ${OWN_ICON}`,
         },
       ],
     },
@@ -453,7 +462,7 @@ export const A = () => <Rocket />`,
       output: null,
       errors: [
         {
-          message: `Unexpected icon import \`react-icons/fi\`. \`FiTrash\` reads as \`<Icon name="delete" />\` (rung 1). ${PROMOTE}`,
+          message: `Unexpected icon import \`react-icons/fi\`. \`FiTrash\` reads as \`<Icon name="delete" />\` (rung 1). ${OWN_ICON}`,
         },
       ],
     },
@@ -478,7 +487,7 @@ export const A = () => <Rocket />`,
         {
           message:
             'Unexpected icon import `@tabler/icons-react`. `IconX` reads as ' +
-            `\`<Icon name="close" />\` or \`<Icon name="clear" />\` (rung 1). ${PROMOTE}`,
+            `\`<Icon name="close" />\` or \`<Icon name="clear" />\` (rung 1). ${OWN_ICON}`,
         },
       ],
     },
@@ -502,7 +511,7 @@ export const A = () => <Rocket />`,
       errors: [
         {
           message:
-            `Unexpected inline <svg>. Draw a role with \`<Icon name="…" />\` (rung 1). ${PROMOTE} ` +
+            `Unexpected inline <svg>. Draw a role with \`<Icon name="…" />\` (rung 1). ${OWN_ICON} ` +
             'One-off art goes in a `<Bespoke reason="…">` zone.',
         },
       ],

@@ -11,6 +11,7 @@ import {
 // The engine, so `propose_theme`'s verdict is checked against a second run of
 // the laws instead of against itself.
 import {
+  admitTheme,
   auditCoherence,
   auditPairings,
   composeTheme,
@@ -291,6 +292,10 @@ describe('get_system_card and get_theme_axes', () => {
     expect(theme.systems.find((system) => system.name === 'pastel')?.defaultPalette).toBe(
       'amethyst',
     )
+    // What a palette may pin to a brand's exact colour.
+    expect(theme.pinRoles).toEqual(
+      expect.arrayContaining(['bg.app', 'text.primary', 'border.default', 'accent.bg']),
+    )
     expect(theme.customProperties).toBeUndefined()
 
     expect(getThemeAxes(context, { customProperties: true }).customProperties?.length).toBe(
@@ -556,6 +561,65 @@ describe('fix', () => {
 })
 
 describe('propose_theme', () => {
+  it('keeps a brand’s pins exactly, and reads the accent and neutral seeds from them', () => {
+    const pins = {
+      light: {
+        'bg.app': '#f7f1e3',
+        'bg.surface': '#fffaf0',
+        'text.primary': '#2b1b2e',
+        'accent.bg': '#6b2d5c',
+        'accent.bgHover': '#5c264f',
+        'accent.bgActive': '#4d1f42',
+        'accent.contrast': '#fff8ec',
+      },
+      dark: { 'bg.app': '#1e0f1f', 'bg.surface': '#2b1830', 'text.primary': '#f6ecdf' },
+    }
+    const answer = proposeTheme(context, { intent: 'calmer', basedOn: { system: 'journal' }, pins })
+    const palette = answer.palette as { pins: unknown; accentHue: number; neutralHue?: number }
+    expect(palette.pins).toEqual(pins)
+    // The plum fill's hue and the cream page's, in whole degrees.
+    expect(palette.accentHue).toBe(338)
+    expect(palette.neutralHue).toBe(88)
+    const entry = answer.rationale.find((item) => item.word === 'pins')
+    expect(entry?.moves.map((move) => move.field)).toEqual(
+      expect.arrayContaining(['palette.accentHue', 'palette.neutralHue', 'palette.neutralTint']),
+    )
+    expect(answer.faults).toEqual([])
+    expect(answer.warnings).toEqual([])
+  })
+
+  it('refuses a pinned pair under its floor with the measured value, and a role no palette pins', () => {
+    const pale = proposeTheme(context, {
+      intent: 'calmer',
+      basedOn: { system: 'journal' },
+      pins: { light: { 'bg.app': '#f7f1e3', 'text.primary': '#b9aebb' } },
+    })
+    expect(pale.lawful).toBe(false)
+    expect(pale.faults.join('\n')).toMatch(
+      /text\.primary on bg\.app reached Lc \d+\.\d, floor is 75/,
+    )
+
+    const unknown = proposeTheme(context, {
+      intent: 'calmer',
+      pins: { light: { 'danger.solid': '#aa0000' } },
+    })
+    expect(unknown.lawful).toBe(false)
+    expect(unknown.faults.join('\n')).toContain('palette.pins.light')
+  })
+
+  it('warns when a proposal’s greys take an accent hue nobody chose', () => {
+    // A guest palette is not in the catalogue, so the proposal is edited by hand: the tool
+    // reports what `save_theme` will, through the same admission.
+    const answer = proposeTheme(context, { intent: 'calmer', basedOn: { system: 'journal' } })
+    expect(answer.warnings).toEqual([])
+    const palette = { ...(answer.palette as object), neutralHue: undefined, neutralTint: 0.012 }
+    const admission = admitTheme({
+      system: answer.system,
+      palette: JSON.parse(JSON.stringify(palette)),
+    })
+    expect(admission.warnings[0]?.message).toContain('leaves neutralHue unset')
+  })
+
   it('maps intent words to axis and seed moves, and says which word did what', () => {
     // Based on a named system, not the catalogue's first. The default base is
     // alphabetical, and `dew` sorts first and already uses Fraunces. From there

@@ -76,8 +76,9 @@ Common cases:
   ${all(['Button', 'Checkbox', 'Select', 'Input', 'Textarea'].map((name) => f.m(name)))}.
   \`search\` finds it by what it does.
 - An icon set or an inline \`<svg>\`: ${f.m('Icon')} with a role from the card as its
-  ${f.roleProp('Icon')}. A glyph no role names is a ${f.m('Bespoke')} zone until the vocabulary adds
-  a role.
+  ${f.roleProp('Icon')}. A brand's own drawing of a role, and an icon no role names, is declared
+  in the app's icon declaration, which gives it a name ${f.m('Icon')} takes (the \`polymorph-theme\`
+  skill). It is not imported in a screen, and it needs nothing added to the vocabulary.
 - A chart library: the chart members. A chart they cannot draw goes in a ${f.m('Bespoke')} zone
   when the file draws it by hand, or in ${f.m('ThirdParty')} around a library that draws it.
 - A motion library: members animate their own states. Motion the vocabulary has no member for goes

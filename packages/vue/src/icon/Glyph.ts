@@ -1,6 +1,12 @@
 import { h, type FunctionalComponent } from 'vue'
 
-import { devWarning, sayUnknownGlyph, type IconRole } from '@polymorph/engine'
+import {
+  brandIcon,
+  devWarning,
+  sayUnknownGlyph,
+  type HouseIconRole,
+  type IconRole,
+} from '@polymorph/engine'
 
 import { GLYPHS } from './glyphs'
 
@@ -25,10 +31,14 @@ export interface GlyphProps {
  *
  * The Vue foundation's icon gateway, the counterpart of the React foundation's
  * `GlyphSvg`. A member names a role and this draws it. The drawing comes from
- * `glyphs.ts`, which `pnpm shells` writes from `design/icons.json`'s roles
- * through the engine's role data, so no icon library runs in the application
- * and a remapped role changes no member. The presentation attributes are the
- * fallback; the Icon recipe's tokens override width, height and stroke width.
+ * the product's brand set where it holds one for the name (`defineIcons`), and
+ * otherwise from `glyphs.ts`, which `pnpm shells` writes from
+ * `design/icons.json`'s roles through the engine's role data, so no icon
+ * library runs in the application and a remapped role changes no member. The
+ * presentation attributes are the fallback; the Icon recipe's tokens override
+ * width, height and stroke width. It reads the brand set as it draws, so the set
+ * is registered before the app mounts, as the Vite plugin's theme module and the
+ * module `polymorph icons` writes both do as they load.
  *
  * A name that is not a role reaches it only around the types. It draws the
  * `<svg>` with nothing in it rather than throwing, which would take the page
@@ -53,8 +63,8 @@ export const Glyph: FunctionalComponent<GlyphProps> = ({ glyph }, { attrs }) => 
       focusable: 'false',
       ...attrs,
     },
-    (Object.hasOwn(GLYPHS, glyph) ? GLYPHS[glyph] : []).map(([tag, attributes]) =>
-      h(tag, attributes),
+    (brandIcon(glyph) ?? (Object.hasOwn(GLYPHS, glyph) ? GLYPHS[glyph as HouseIconRole] : [])).map(
+      ([tag, attributes]) => h(tag, attributes),
     ),
   )
 }

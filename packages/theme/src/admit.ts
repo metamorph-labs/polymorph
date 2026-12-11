@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { GLASS_SURFACE_MIX } from './derive'
 import { auditCoherence, coherenceMessage } from './coherence'
 import { auditGlassPairings, auditGradientPairings, auditPairings } from './color/resolve'
+import { SURFACE_TINT_CHROMA } from './color/ramp'
 import { buildRoleMap } from './color/role-map'
 import { emitThemeCSS } from './emit'
 import { gradientPairingId, pairingId, pairingMeasure, textPairingMeasure } from './pairings'
@@ -13,6 +14,7 @@ import {
   FONT_ROLES,
   fontSlot,
   GRADIENT_STOP_PINS,
+  VISIBLE_NEUTRAL_TINT,
   type FontFamilies,
   type FontRole,
   type GradientPin,
@@ -84,9 +86,22 @@ export const ADMISSION_EXEMPTIONS: readonly string[] = [
     'hazard this seam cannot see.',
 ]
 
+/**
+ * Something a lawful pairing does that its author may not have meant. A warning
+ * never refuses a pairing: it names the field that decides the matter and what
+ * leaving it does.
+ */
+export interface AdmissionWarning {
+  /** The palette field the warning is about. */
+  about: 'neutralHue'
+  message: string
+}
+
 interface AdmissionBase {
   /** Every law that failed, in the order the laws run. Empty when `lawful`. */
   faults: AdmissionFault[]
+  /** What the pairing does that its author may not have meant. Never a refusal. */
+  warnings: AdmissionWarning[]
   /** The catalogue laws that deliberately did not run. See `ADMISSION_EXEMPTIONS`. */
   exemptions: readonly string[]
 }
@@ -215,8 +230,8 @@ export function auditResolvedTheme(theme: ResolvedTheme): AdmissionFault[] {
 
 /**
  * Names the pins behind a failing pairing: a pinned role in it, the pinned
- * fill a derived label in it was chosen against, or the pinned gradient stop
- * it failed at. The law never moves a pin, so the palette's author is the one
+ * fill a derived label in it was chosen against, the pinned surface a wash in
+ * it was placed past, or the pinned gradient stop it failed at. The law never moves a pin, so the palette's author is the one
  * who can fix the fault, and the report says which value to change.
  */
 function pinNote(
@@ -239,6 +254,14 @@ function pinNote(
   }
   for (const role of roles) {
     const source = roleMap[role]
+    if (pins[role] === undefined && source.kind === 'at') {
+      const past = source.past.filter((surface) => pins[surface] !== undefined)
+      if (past.length > 0) {
+        notes.push(
+          `${role} is placed past ${past.join(' and ')}, which the palette pins in ${mode} mode.`,
+        )
+      }
+    }
     if (pins[role] !== undefined || source.kind !== 'bestOn') continue
     if (pins[source.against] === undefined || roles.includes(source.against)) continue
     notes.push(
@@ -246,6 +269,37 @@ function pinNote(
     )
   }
   return notes.map((note) => ` ${note}`).join('')
+}
+
+/**
+ * The warnings a pairing earns. A palette that leaves `neutralHue` unset draws
+ * its neutrals at the accent's hue (`neutralHueOf`), which a brand with greys
+ * of its own does not mean: a plum accent gives lilac greys. The warning is
+ * given where a reader sees the hue: at a `neutralTint` of
+ * `VISIBLE_NEUTRAL_TINT` or more, or under a system that tints its surfaces
+ * with a budget that has chroma. A palette that states `neutralHue`, the
+ * accent's hue included, has decided, and is not warned.
+ */
+export function admissionWarnings(system: System, palette: Palette): AdmissionWarning[] {
+  if (palette.neutralHue !== undefined) return []
+  const tinted =
+    system.axes.colorStrategy === 'tinted' && SURFACE_TINT_CHROMA[palette.chromaBudget] > 0
+  if (palette.neutralTint < VISIBLE_NEUTRAL_TINT && !tinted) return []
+  const cause = tinted
+    ? `"${system.name}" tints its surfaces (colorStrategy tinted)`
+    : `neutralTint is ${palette.neutralTint}`
+  return [
+    {
+      about: 'neutralHue',
+      message:
+        `palette "${palette.name}" leaves neutralHue unset, so its neutrals (the page, the ` +
+        `surfaces, the borders and the text) take accentHue ${palette.accentHue}, and ${cause}, ` +
+        'so they are greys tinted with the accent. Set neutralHue to the hue of the brand’s own ' +
+        'greys (`polymorph theme hue "#rrggbb"` gives a colour’s), set it to ' +
+        `${palette.accentHue} to keep the accent’s tint on purpose, or set neutralTint to 0 ` +
+        'for greys with no hue.',
+    },
+  ]
 }
 
 export function admitTheme(input: AdmissionInput): Admission {
@@ -292,10 +346,16 @@ export function admitTheme(input: AdmissionInput): Admission {
     })
   }
 
+  const warnings =
+    systemResult.success && paletteResult.success
+      ? admissionWarnings(systemResult.data, paletteResult.data)
+      : []
+
   if (!systemResult.success || !paletteResult.success || faults.length > 0) {
     return {
       lawful: false,
       faults,
+      warnings,
       exemptions: ADMISSION_EXEMPTIONS,
       ...(systemResult.success ? { system: systemResult.data } : {}),
       ...(paletteResult.success ? { palette: paletteResult.data } : {}),
@@ -325,6 +385,7 @@ export function admitTheme(input: AdmissionInput): Admission {
     return {
       lawful: false,
       faults,
+      warnings,
       exemptions: ADMISSION_EXEMPTIONS,
       system,
       palette,
@@ -348,6 +409,7 @@ export function admitTheme(input: AdmissionInput): Admission {
     return {
       lawful: false,
       faults,
+      warnings,
       exemptions: ADMISSION_EXEMPTIONS,
       system,
       palette,
@@ -361,6 +423,7 @@ export function admitTheme(input: AdmissionInput): Admission {
   return {
     lawful: true,
     faults,
+    warnings,
     exemptions: ADMISSION_EXEMPTIONS,
     system,
     palette,

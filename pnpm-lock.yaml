@@ -1261,6 +1261,9 @@ importers:
 
   packages/cli:
     dependencies:
+      '@polymorph/engine':
+        specifier: workspace:*
+        version: link:../engine
       '@polymorph/registry':
         specifier: workspace:*
         version: link:../registry

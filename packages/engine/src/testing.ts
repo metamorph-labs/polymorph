@@ -14,6 +14,8 @@ import { agentEntries } from './conventions/agent'
 import amethyst from '../../../design/palettes/amethyst.json' with { type: 'json' }
 import pastel from '../../../design/systems/pastel.json' with { type: 'json' }
 
+/* Empties the brand icon set, so a test that registered drawings leaves none for the next. */
+export { resetIcons } from './icon/brand'
 export { focusAfter } from './testing/focus'
 export type { FocusAfterOptions } from './testing/focus'
 export { measureLayout } from './testing/measure'
