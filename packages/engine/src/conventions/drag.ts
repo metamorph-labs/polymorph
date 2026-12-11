@@ -9,11 +9,24 @@ import { resolveBinding, type Transition } from '../motion/patterns'
  */
 
 /**
- * How far, in CSS pixels, a pointer moves before a press becomes a drag. A hand's press drifts by
+ * How far, in CSS pixels, a mouse moves before a press becomes a drag. A hand's press drifts by
  * a pixel or two, and a press that drifted would otherwise drag the row instead of lifting it.
  * The same tolerance as AppShell's rail handle.
  */
 export const SLOP = 4
+
+/**
+ * How far, in CSS pixels, a finger or a pen moves before a press becomes a drag or a swipe. A tap
+ * on glass drifts further than a mouse's press, so a tap that drifted four pixels would
+ * otherwise be a drag. A List row's swipe (`swipe-actions.ts`) decides its axis at the same
+ * distance.
+ */
+export const TOUCH_SLOP = 8
+
+/** The slop of a pointer of `type`, a `PointerEvent`'s `pointerType`: a finger's and a pen's, or a mouse's. */
+export function slopOf(type: string): number {
+  return type === 'touch' || type === 'pen' ? TOUCH_SLOP : SLOP
+}
 
 /**
  * The band, in CSS pixels, at each edge of the scrolling region in which a drag scrolls it, and

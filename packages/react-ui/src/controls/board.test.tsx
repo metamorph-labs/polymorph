@@ -476,6 +476,25 @@ describe('a pointer drag', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  it('draws the dragged card inside a board side by side, which cuts off what passes its edges', async () => {
+    mount()
+    const board = column('todo').parentElement as HTMLElement
+    const outer = board.getBoundingClientRect()
+    const grip = handle('Move the billing export')
+    const from = middle(grip)
+    dragTo(grip, from.x, outer.top - 300)
+    await vi.waitFor(() => expect(card('billing').hasAttribute('data-dragging')).toBe(true))
+    expect(card('billing').getBoundingClientRect().top).toBeGreaterThan(outer.top - 0.5)
+
+    pointer('pointermove', grip, from.x, outer.bottom + 300)
+    const box = card('billing').getBoundingClientRect()
+    const shown = board.getBoundingClientRect().top + board.clientTop + board.clientHeight
+    expect(box.bottom).toBeLessThan(shown + 0.5)
+    // Nothing passes the board's box, so it has nothing to scroll up and down.
+    expect(board.scrollHeight).toBeLessThanOrEqual(board.clientHeight)
+    pointer('pointerup', grip, from.x, outer.bottom + 300)
+  })
+
   it('scrolls the board sideways when a drag nears its edge', async () => {
     const many: BoardColumn[] = Array.from({ length: 6 }, (_, index) => ({
       id: `column-${index}`,

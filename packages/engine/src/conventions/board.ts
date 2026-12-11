@@ -10,7 +10,7 @@ import {
   MOST_PER_FRAME,
   reflowSpring,
   shownBand,
-  SLOP,
+  slopOf,
 } from './drag'
 
 /**
@@ -20,11 +20,12 @@ import {
  * what to draw. It is SortableList's convention (`sortable.ts`) over several lists, and shares
  * its tolerances, its scrolling and its spring (`drag.ts`).
  *
- * - **A drag.** A pointer pressed on a card's handle and moved more than `SLOP` lifts the card.
- *   The card follows the pointer anywhere on the board, the cards of the column it is over make
- *   room, and the slot of that column shows where it will land. Over a column that takes no card
- *   it lands back where it started. Near an edge of the region that scrolls the board, on either
- *   axis, the region scrolls. Releasing the pointer drops it.
+ * - **A drag.** A pointer pressed on a card's handle and moved past its slop (`slopOf`: four
+ *   pixels for a mouse, eight for a finger or a pen) lifts the card. The card follows the pointer
+ *   anywhere on the board, the cards of the column it is over make room, and the slot of that
+ *   column shows where it will land. Over a column that takes no card it lands back where it
+ *   started. Near an edge of the region that scrolls the board, on either axis, the region
+ *   scrolls. Releasing the pointer drops it, and Escape puts it back wherever focus is.
  * - **The keys.** A press on the handle, which Space and Enter make on a `<button>`, lifts the
  *   card. ArrowUp and ArrowDown move it by one place, Home and End to the ends of its column,
  *   ArrowLeft and ArrowRight to the column before or after (by the reading direction) at the
@@ -35,9 +36,14 @@ import {
  *   anywhere outside the held card, drops it, and so does focus leaving the board.
  *
  * A card that opens has a title that takes its press, which is never a drag. A pointer that
- * presses the title and moves more than `SLOP` before it lets go is not a press either: its click
+ * presses the title and moves past its slop before it lets go is not a press either: its click
  * is stopped before the card's own handlers, so a person who tries to move a card by its body
  * does not open it.
+ *
+ * A board that scrolls sideways cuts off what passes its edges on both axes, because a box that
+ * scrolls on one axis clips on the other too. On such a board the dragged card is drawn inside
+ * the board's box: it follows the pointer up to the board's edges and stops there, so it is
+ * never cut off. A stacked board does not scroll, and the card follows the pointer past it.
  *
  * Nothing in the document moves while a card is held. The cards are drawn where they will land
  * with `translate`, so focus stays on the handle and the member draws nothing per step; the
@@ -218,6 +224,8 @@ interface Hold {
   room: number
   /** Whether the columns are stacked, one under another, rather than side by side. */
   stacked: boolean
+  /** Whether the board cuts off what passes its edges, so a dragged card is drawn inside it. */
+  clipped: boolean
   /** The drag, when a pointer holds the card. */
   pointer: {
     id: number
@@ -236,6 +244,8 @@ interface Press {
   card: HTMLElement
   x: number
   y: number
+  /** How far the pointer moves before the press is a drag (`slopOf`). */
+  slop: number
 }
 
 /** Each board's controller, so an agent's move reaches it from the board alone. */
@@ -263,8 +273,9 @@ export function attachBoard(
   let dragged = false
   /** The press outside the held card that dropped it, which starts nothing else. */
   let spent: Event | null = null
-  /** A pointer pressed on a card's title, and whether it has moved past `SLOP` since. */
-  let titled: { pointerId: number; x: number; y: number; moved: boolean } | null = null
+  /** A pointer pressed on a card's title, its slop, and whether it has moved past it since. */
+  let titled: { pointerId: number; x: number; y: number; slop: number; moved: boolean } | null =
+    null
   /** Where each card was on screen when a commit left it, by id, until the member draws it. */
   let first: Map<string, { x: number; y: number }> | null = null
   /** The card whose handle had focus when a commit left it, which a redraw may take away. */
@@ -456,6 +467,7 @@ export function attachBoard(
     lanes.forEach(measure)
     const index = (lanes[lane] as Lane).cards.indexOf(card)
     const tops = lanes.map((entry) => entry.column.getBoundingClientRect().top)
+    const overflow = getComputedStyle(board as HTMLElement)
     hold = {
       card,
       id: idOf(card),
@@ -466,10 +478,12 @@ export function attachBoard(
       aside: new Map(),
       room: -1,
       stacked: tops.some((top) => Math.abs(top - (tops[0] as number)) > 1),
+      clipped: overflow.overflowX !== 'visible' || overflow.overflowY !== 'visible',
       pointer,
     }
     sized?.observe(card)
     doc.addEventListener('pointerdown', outside, true)
+    doc.defaultView?.addEventListener('keydown', escaped, true)
     if (pointer !== null) doc.addEventListener('scroll', follow, true)
     step('lifted', true)
   }
@@ -511,13 +525,19 @@ export function attachBoard(
     else if (bottom > band.bottom) scroller.scrollTop += bottom - band.bottom
   }
 
-  /** Lets go of the held card: every listener and every mark the hold added goes. */
+  /**
+   * Lets go of the held card: every listener and every mark the hold added goes, and the press a
+   * drag began with, so a hold that ends before the pointer lifts is not lifted again by its next
+   * move.
+   */
   function release() {
     if (hold === null) return
     const held = hold
     sized?.unobserve(held.card)
     doc.removeEventListener('pointerdown', outside, true)
+    doc.defaultView?.removeEventListener('keydown', escaped, true)
     doc.removeEventListener('scroll', follow, true)
+    if (held.pointer !== null) letGo()
     cancelAnimationFrame(scrolling)
     scrolling = 0
     clearRoom(held)
@@ -652,6 +672,23 @@ export function attachBoard(
     })
   }
 
+  /**
+   * Puts the held card back where it started, says so, and commits nothing: the board changed
+   * under it, so the places it measured are gone.
+   */
+  function putBack() {
+    if (hold === null) return
+    const held = hold
+    const where = onScreen()
+    release()
+    held.to = held.from
+    step('cancelled', false)
+    hold = null
+    dropped = null
+    focused = null
+    settle(where)
+  }
+
   /** The member drew the board again: a move springs from where the cards were. */
   const redrawn = (records: MutationRecord[]) => {
     const lists = records.some(
@@ -661,16 +698,7 @@ export function attachBoard(
     )
     if (!lists) return
     if (hold !== null) {
-      // The cards changed under a held card, so the places it measured are gone.
-      const held = hold
-      const where = onScreen()
-      release()
-      held.to = held.from
-      step('cancelled', false)
-      hold = null
-      dropped = null
-      focused = null
-      settle(where)
+      putBack()
       return
     }
     if (first === null) return
@@ -711,8 +739,7 @@ export function attachBoard(
     const held = hold
     const { pointer, height } = held
     if (pointer === null) return
-    const left = pointer.x - pointer.gripX
-    const top = pointer.y - pointer.gripY
+    const { left, top } = drawnAt(held, pointer.x - pointer.gripX, pointer.y - pointer.gripY)
     const over = laneAt(held, pointer.x, pointer.y)
     let to: Place = held.from
     const lane = held.lanes[over]
@@ -731,6 +758,23 @@ export function attachBoard(
     }
     const home = laidOut(held)
     shift(held.card, left - home.x, top - home.y, { duration: 0 })
+  }
+
+  /**
+   * Where the dragged card is drawn for a pointer that puts its top left corner at `left` and
+   * `top`: there, or on a board that cuts off what passes its edges, the nearest place inside
+   * the board's box.
+   */
+  function drawnAt(held: Hold, left: number, top: number) {
+    if (!held.clipped) return { left, top }
+    const box = board as HTMLElement
+    const outer = box.getBoundingClientRect()
+    const x = outer.left + box.clientLeft
+    const y = outer.top + box.clientTop
+    return {
+      left: Math.max(x, Math.min(x + box.clientWidth - held.card.offsetWidth, left)),
+      top: Math.max(y, Math.min(y + box.clientHeight - held.height, top)),
+    }
   }
 
   /** Scrolls the board and the region around it while the pointer is near an edge. */
@@ -767,7 +811,13 @@ export function attachBoard(
     const pressed = event.target instanceof Element ? event.target.closest(TITLE) : null
     titled =
       pressed !== null && board?.contains(pressed) === true
-        ? { pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false }
+        ? {
+            pointerId: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            slop: slopOf(event.pointerType),
+            moved: false,
+          }
         : null
     if (spent === event) return
     if (hold !== null || !event.isPrimary || event.button !== 0) return
@@ -776,17 +826,24 @@ export function attachBoard(
     const card = handle?.closest(`[${ITEM}]`)
     if (!(handle instanceof HTMLButtonElement) || !(card instanceof HTMLElement)) return
     if (!board?.contains(card) || movableHandle(card) !== handle) return
-    press = { pointerId: event.pointerId, handle, card, x: event.clientX, y: event.clientY }
+    press = {
+      pointerId: event.pointerId,
+      handle,
+      card,
+      x: event.clientX,
+      y: event.clientY,
+      slop: slopOf(event.pointerType),
+    }
     capturePointer(handle, event.pointerId)
   }
 
   function pointermove(event: PointerEvent) {
     if (titled !== null && event.pointerId === titled.pointerId && !titled.moved) {
-      titled.moved = Math.hypot(event.clientX - titled.x, event.clientY - titled.y) >= SLOP
+      titled.moved = Math.hypot(event.clientX - titled.x, event.clientY - titled.y) >= titled.slop
     }
     if (press === null || event.pointerId !== press.pointerId) return
     if (hold === null) {
-      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < SLOP) return
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < press.slop) return
       const box = press.card.getBoundingClientRect()
       lift(press.card, {
         id: event.pointerId,
@@ -807,12 +864,21 @@ export function attachBoard(
 
   function pointerup(event: PointerEvent) {
     if (press === null || event.pointerId !== press.pointerId) return
-    const { handle } = press
-    press = null
-    if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId)
+    letGo()
     if (hold === null || hold.pointer === null) return
     if (event.type === 'pointercancel') cancel()
     else drop()
+  }
+
+  /**
+   * Forgets the press on a handle and gives its pointer back. The click a drag ends with stays
+   * the drag's, so a pointer that lets go on the handle after a hold ended lifts nothing.
+   */
+  function letGo() {
+    if (press === null) return
+    const { handle, pointerId } = press
+    press = null
+    if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId)
   }
 
   /** A press on the held card's handle or its Buttons is the card's; any other press drops it. */
@@ -901,14 +967,28 @@ export function attachBoard(
     moveAcross(by)
   }
 
+  /**
+   * Escape puts the held card back. It is heard on the window before the page's own listeners,
+   * so a dialog around the board does not also close on it. A drag hears it wherever focus is,
+   * because a mouse press does not focus a button in Safari. A card held by a press or the keys
+   * hears it from the board, where focus is, or from nowhere, where Safari leaves focus after a
+   * press; Escape in a field elsewhere on the page is that field's.
+   */
+  function escaped(event: KeyboardEvent) {
+    if (hold === null || event.key !== 'Escape') return
+    const target = event.target instanceof Node ? event.target : null
+    const ours =
+      target === null ||
+      target === doc.body ||
+      target === doc.documentElement ||
+      (board as HTMLElement).contains(target)
+    if (hold.pointer === null && !ours) return
+    event.preventDefault()
+    cancel()
+  }
+
   function keydown(event: KeyboardEvent) {
-    if (hold === null) return
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      cancel()
-      return
-    }
-    if (hold.pointer !== null) return
+    if (hold === null || hold.pointer !== null) return
     const target = event.target instanceof Node ? event.target : null
     if (target === null || !hold.card.contains(target)) return
     const { lane, index } = hold.to
@@ -954,15 +1034,7 @@ export function attachBoard(
   /* An agent ------------------------------------------------------------------ */
 
   controllers.set(board, (value, move) => {
-    if (hold !== null) {
-      const held = hold
-      const where = onScreen()
-      release()
-      hold = null
-      held.to = held.from
-      step('cancelled', false)
-      settle(where)
-    }
+    putBack()
     first = onScreen()
     focused = null
     dropped = null
@@ -983,6 +1055,7 @@ export function attachBoard(
         void animateProperty(card, 'translate', '0px 0px', { duration: 0 })
       hold = null
     }
+    letGo()
     cancelAnimationFrame(frame)
     controllers.delete(board)
     children?.disconnect()

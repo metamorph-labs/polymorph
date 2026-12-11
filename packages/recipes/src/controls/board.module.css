@@ -22,7 +22,9 @@
 
 /* The columns. Side by side they share the board's width and scroll sideways when they do not
    fit, so the page does not. The room at the end takes the held card's shadow and a scrollbar.
-   The columns do not scroll on their own, so a card that leaves its column is not cut off. */
+   The columns do not scroll on their own, so a card that leaves its column is not cut off. A
+   box that scrolls sideways cuts off what passes its edges up and down too, so the engine draws
+   a dragged card inside this box (`attachBoard`). */
 .board {
   display: flex;
   gap: var(--pm-space-5);
