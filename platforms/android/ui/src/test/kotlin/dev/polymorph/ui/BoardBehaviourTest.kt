@@ -335,6 +335,29 @@ class BoardBehaviourTest {
         assertEquals("backlog:search,export;todo:login,copy;doing:invoice,billing;done:dark,audit", order)
     }
 
+    /**
+     * A controlled board whose application refuses a move keeps drawing
+     * `value` and moves from it: the same move, made three times, is reported
+     * three times from where `value` puts the card, and the card offers the
+     * moves of that place after each.
+     */
+    @Test
+    fun aControlledBoardWhoseMoveIsRefusedMovesFromItsValue() = runDesktopComposeUiTest(360, 800) {
+        val seen = Seen()
+        val value = mapOf("todo" to listOf("login", "copy", "invoice"))
+        setContent { Scene { PMBoard(label = "Sprint 14", columns = sprint, value = value, onChange = seen.change) } }
+        waitForIdle()
+        val offered = listOf("Move down", "Move to Backlog", "Move to In progress", "Move to Done")
+        repeat(3) { time ->
+            assertEquals(offered, actions("Fix the sign-in loop"), "before move ${time + 1}")
+            act("Fix the sign-in loop", "Move down")
+            assertEquals("backlog:search,export;todo:login,copy,invoice;doing:billing;done:dark,audit", order, "after move ${time + 1}")
+        }
+        val refused = PMBoardMove("login", PMBoardPlace("todo", 0.0), PMBoardPlace("todo", 1.0))
+        assertEquals(listOf(refused, refused, refused), seen.moves)
+        assertEquals(offered, actions("Fix the sign-in loop"))
+    }
+
     /* Drags ---------------------------------------------------------------- */
 
     /** A drag on a handle moves the card within its column, reported once when it is let go. */
