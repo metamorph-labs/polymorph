@@ -4298,7 +4298,9 @@ fun interface PMLinkRendering {
 
 /**
  * List's props (`design/components/list.md`): A column of items of one kind, each read, followed or
- * picked.
+ * picked. On Android it is adapted: a row's actions as a tray a swipe reveals on each edge, the
+ * first three enabled ones, and as a menu a long press opens that lists every action; no more
+ * control.
  */
 data class PMListProps(
     /** Names the list for a reader: "Notifications", not "List". */

@@ -153,17 +153,21 @@ three buttons leave the row's content a third of its width.
 **On iOS** the actions are the platform's own swipe actions. `PMList.Item` is an `HStack` inside
 the `PMList`'s `VStack`, and SwiftUI's `swipeActions(edge:allowsFullSwipe:content:)` takes effect
 only on a row of a SwiftUI `List`. An item with an action therefore lives in a SwiftUI `List`:
-when one of its items has an action, which its items report through a preference, `PMList` draws
-its rows in a `List` with `.listStyle(.plain)`, each row, one with actions or not, with its own
-insets (`listRowInsets(EdgeInsets())`), its separator hidden (`listRowSeparator(.hidden)`,
-because the recipe's rule is the one drawn) and its background clear, and keeps its `VStack`
-otherwise. A swipe moves a row's rule with its content, as it moves the platform's own separator.
-A
-`List` takes the height it is offered rather than its rows' height, so the `VStack` stays in the
-layout, `.hidden()`, which draws nothing and leaves it out of the accessibility tree, and gives
-the `List` laid over it its size. The `List` does not scroll (`scrollDisabled`), so a `PMList`
-with actions sits in the screen's own scroll as one without them does. Where nothing scrolls the
-page, as in an image rendered of the member, the `VStack` is drawn.
+when one of its items has an action, `PMList` draws its rows in a `List` with
+`.listStyle(.plain)`, each row, one with actions or not, with its own insets
+(`listRowInsets(EdgeInsets())`), its separator hidden (`listRowSeparator(.hidden)`, because the
+recipe's rule is the one drawn) and its background clear, and keeps its `VStack` otherwise. A
+swipe moves a row's rule with its content, as it moves the platform's own separator. A `List`
+takes the height it is offered rather than its rows' height, so each row reports its height and
+the `List` takes their sum, as Board's columns do. From iOS 18 each item marks whether it has an
+action with a container value, which `PMList` reads from its subviews (`Group(subviews:)`) before
+it draws them, so each item is drawn once, and its `.task` and `.onAppear` run once. iOS 17 has
+no container values: there the items report it through a preference once laid out, and the
+`VStack` stays in the layout under the `List`, `.hidden()`, which draws nothing and leaves it out
+of the accessibility tree, to give it its size, so each item is drawn twice. The `List` does not
+scroll (`scrollDisabled`), so a `PMList` with actions sits in the screen's own scroll as one
+without them does. Where nothing scrolls the page, as in an image rendered of the member, the
+`VStack` is drawn.
 `swipeActions(edge: .leading, allowsFullSwipe: false)` holds the first three enabled leading
 actions and `edge: .trailing` the trailing ones, each a `Button` with its label and icon. iOS
 draws a swipe action's label white whatever its style says, so each fill must hold white text in
@@ -186,13 +190,16 @@ by its label, so the field is declared undrawn on iOS (`packages/native/src/undr
 
 **On Android** the actions follow Material's swipe-to-reveal pattern. Material 3's
 `SwipeToDismissBox` commits its action on a full swipe and has no open resting state, so it is not
-used: the row's content is moved with `Modifier.anchoredDraggable` between two anchors on each
-edge with actions, closed and open at the tray's width (`AnchoredDraggableState`, the platform's
-documented way to reveal actions), and the open edge's tray moves in from that edge beside the
-content, at the row's height, as the web's does. The tray is not drawn behind the content,
-because a List draws no surface of its own to cover it with. A release past half of the tray's
-width, or a fling toward it, settles open, and any other release closes, on the `list.swipe`
-spring. A tray holds the first three enabled actions of its edge, each a button with its icon
+used: the row's content is moved between two anchors on each edge with actions, closed and open
+at the tray's width (`AnchoredDraggableState`, the platform's documented way to reveal actions),
+and the open edge's tray moves in from that edge beside the content, at the row's height, as the
+web's does. The tray is not drawn behind the content, because a List draws no surface of its own
+to cover it with. A release past half of the tray's width, or a fling toward it, settles open,
+and any other release closes, on the `list.swipe` spring. The row takes a horizontal drag only
+where the content can move: a drag toward an edge with no enabled action is left to what holds
+the row, so a pager or a row that scrolls sideways still moves under it.
+`Modifier.anchoredDraggable` takes every horizontal drag past the touch slop, whether its anchors
+let the content move or not, so the row's own drag feeds the state instead. A tray holds the first three enabled actions of its edge, each a button with its icon
 above its label, filled as the web's tray buttons are, at least the 48dp hit target wide. A
 press elsewhere in the List, another row's swipe, a scroll that moves the row, or a press on its
 content closes it. TalkBack gets every action as one of the row's custom actions

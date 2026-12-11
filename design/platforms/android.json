@@ -268,7 +268,8 @@
       "status": "native"
     },
     "List": {
-      "status": "native"
+      "status": "adapted",
+      "as": "a row's actions as a tray a swipe reveals on each edge, the first three enabled ones, and as a menu a long press opens that lists every action; no more control"
     },
     "Listbox": {
       "status": "native",

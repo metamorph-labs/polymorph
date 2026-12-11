@@ -271,9 +271,13 @@ scrolling sideways.
   column's header; stacked, and side by side in a horizontal `ScrollView` in a regular window and
   a board at least `36rem` wide. A card reorders within its column by its `ForEach`'s `onMove` and
   the system's reorder control. A long press lifts it in the system's drag, by `draggable` with its
-  id as a `Transferable` of the board's own type, and another column's `ForEach` takes it between
-  its cards by `onInsert`, which moves the cards aside; the column's header, the room around its
-  list and its empty line take it at the column's end, by `dropDestination`. Each column is a list
+  id and the board's own mark as a `Transferable` that only the app's own process reads, so no
+  other app and no text field takes a card. Its type is the dynamic type of a MIME type of its
+  own, which conforms to data alone and needs no declaration in the app's `Info.plist`. Another
+  column's `ForEach` takes the card between its cards by `onInsert`, which moves the cards aside;
+  the column's header, the room around its list and its empty line take it at the column's end, by
+  `dropDestination`. A board takes only a card it lifted, so a card dropped on another board on the
+  same screen goes back to where it was. Each column is a list
   of its own because one `List` with a `Section` per column does not move a row from one section
   to another, and a `ForEach`'s `dropDestination` takes no drop beside `onMove`. The card's
   context menu and VoiceOver's custom actions offer Move up, Move down and Move to {column}. Each

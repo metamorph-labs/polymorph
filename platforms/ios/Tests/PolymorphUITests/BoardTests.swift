@@ -2,6 +2,7 @@
   import AppKit
   import PolymorphTokens
   import SwiftUI
+  import UniformTypeIdentifiers
   import XCTest
 
   @testable import PolymorphUI
@@ -187,6 +188,34 @@
         props: PMBoardProps(label: "Sprint 14", columns: Self.columns, messages: messages))
       XCTAssertEqual(
         said.said("Copy", column: "In progress", position: 2, count: 2), "Copy → In progress 2/2")
+    }
+
+    // MARK: The drag's payload
+
+    /// A dragged card carries the mark of the board that lifted it and its id,
+    /// through the item provider the system's drag carries, and a board takes
+    /// only its own: another board's card with the same id is refused. The
+    /// payload's type needs no declaration in an Info.plist, is data and not
+    /// text, and a payload without a board's mark is not read as a card.
+    func testADraggedCardCarriesItsBoardAndOnlyThatBoardTakesIt() async throws {
+      let board = UUID()
+      let other = UUID()
+      let provider = NSItemProvider()
+      provider.register(PMBoardCardDrag(board: board, id: "login"))
+      XCTAssertEqual(provider.registeredContentTypes, [.pmBoardCard])
+      let carried = try await withCheckedThrowingContinuation {
+        (done: CheckedContinuation<PMBoardCardDrag, Error>) in
+        _ = provider.loadTransferable(type: PMBoardCardDrag.self) { done.resume(with: $0) }
+      }
+      XCTAssertEqual(carried.board, board)
+      XCTAssertEqual(carried.id, "login")
+      XCTAssertEqual(PMBoard.taken(carried, by: board), "login")
+      XCTAssertNil(PMBoard.taken(carried, by: other), "a board took another board's card")
+      XCTAssertThrowsError(
+        try JSONDecoder().decode(PMBoardCardDrag.self, from: Data(#"{"id":"login"}"#.utf8)))
+      XCTAssertTrue(UTType.pmBoardCard.isDynamic, "the payload's type needs a declaration")
+      XCTAssertTrue(UTType.pmBoardCard.conforms(to: .data))
+      XCTAssertFalse(UTType.pmBoardCard.conforms(to: .text), "a text field takes a card as text")
     }
 
     // MARK: The moves without a drag

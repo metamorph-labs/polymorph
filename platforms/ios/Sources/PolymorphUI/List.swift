@@ -57,19 +57,24 @@
 // and `interactive`, `current` and `actions` where they hold.
 //
 // A row's actions (`list.md`, Actions on a row) are the platform's own swipe
-// actions, which SwiftUI draws only on a row of its `List`. An item with an
-// action reports it through a preference (`PMListActionsKey`), and the List
-// then draws its items in a SwiftUI `List` in the plain style: no row insets,
-// no separator of the list's own, no vertical content margin and no least row
-// height, so each row, one with actions or not, is the item as the column
-// draws it; a swipe moves the row's rule with its content, as it moves the
-// platform's own separator with its row. The column stays laid out under
-// that `List`, hidden from sight, from touches and from VoiceOver
-// (`hidden()`), and gives it its size: a SwiftUI `List` does not size to its
-// rows, and the column is the same items at the same width. The `List` does
-// not scroll, so a List with actions sits in the screen's scroll view as one
-// without does, and a vertical drag on it scrolls the screen. The rendering harness draws no scroll view's content,
-// so where scroll views are off (`pmPageScrolls`) the column is drawn.
+// actions, which SwiftUI draws only on a row of its `List`. When an item has
+// an action, the List draws its items in a SwiftUI `List` in the plain style:
+// no row insets, no separator of the list's own, no vertical content margin
+// and no least row height, so each row, one with actions or not, is the item
+// as the column draws it; a swipe moves the row's rule with its content, as it
+// moves the platform's own separator with its row. A SwiftUI `List` does not
+// size to its rows, so each row reports its height and the `List` takes their
+// sum, as Board's columns do. From iOS 18 each item marks whether it has an
+// action with a container value, which the List reads from its subviews
+// before it draws them (`Group(subviews:)`), so each item is drawn once, in
+// the column or in the `List`. Before iOS 18 the items report it through a
+// preference (`PMListActionsKey`) once laid out in the column, and the column
+// stays laid out under the `List`, hidden from sight, from touches and from
+// VoiceOver (`hidden()`), to give it its size, so there each item is drawn
+// twice. The `List` does not scroll, so a List with actions sits in the
+// screen's scroll view as one without does, and a vertical drag on it scrolls
+// the screen. The rendering harness draws no scroll view's content, so where
+// scroll views are off (`pmPageScrolls`) the column is drawn.
 //
 // Each edge's swipe holds its first three enabled actions, the first at the
 // row's edge, each a button with its label and its icon as the platform lays
@@ -99,8 +104,11 @@ import SwiftUI
 public struct PMList: PMListRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmPageScrolls) private var scrolls
-  /// Whether an item has an action, as the items report it.
+  /// Whether an item has an action, as the items report it after they are
+  /// laid out, before iOS 18.
   @State private var actions = false
+  /// Each row's height in the platform's list, by its subview's identity.
+  @State private var heights: [AnyHashable: CGFloat] = [:]
   private let props: PMListProps
 
   public init(props: PMListProps) {
@@ -108,10 +116,65 @@ public struct PMList: PMListRendering {
   }
 
   public var body: some View {
+    Group {
+      if #available(iOS 18, macOS 15, *) {
+        // The items say whether they have an action before they are drawn, so
+        // each is drawn once, in the column or in the platform's list.
+        Group(subviews: props.children) { items in
+          if scrolls && items.contains(where: { $0.containerValues.pmListActions }) {
+            platformList(items)
+          } else {
+            VStack(alignment: .leading, spacing: 0) {
+              items
+            }
+          }
+        }
+      } else {
+        measuredByColumn
+      }
+    }
+    .environment(\.pmListRuled, true)
+    // One rule's thickness up, under the clip, so the first item's rule is hidden.
+    .padding(.top, -PMRule.thickness)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .clipped()
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(Text(props.label))
+    .pmMember("List")
+  }
+
+  /// The platform's list of `items`, as tall as its rows: each row reports its
+  /// height, and a row not yet laid out counts as an interactive item's least
+  /// height, as Board's columns count their cards.
+  @available(iOS 18, macOS 15, *)
+  private func platformList(_ items: SubviewsCollection) -> some View {
+    let density = theme.defaultDensity
+    let least = max(density.controlHeight.lg, density.hitTarget)
+    let total = items.reduce(0) { $0 + (heights[AnyHashable($1.id)] ?? least) }
+    return List {
+      ForEach(items) { item in
+        item.onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+          heights[AnyHashable(item.id)] = $0
+        }
+      }
+    }
+    .listStyle(.plain)
+    .scrollContentBackground(.hidden)
+    .scrollDisabled(true)
+    .environment(\.defaultMinListRowHeight, 0)
+    .contentMargins(.vertical, 0, for: .scrollContent)
+    .frame(height: total)
+  }
+
+  /// Before iOS 18, which reads no container value, the items report whether
+  /// they have an action once laid out in the column, and the column stays
+  /// laid out under the platform's list to give it its size, so each item is
+  /// drawn twice.
+  private var measuredByColumn: some View {
     let column = VStack(alignment: .leading, spacing: 0) {
       props.children
     }
-    Group {
+    return Group {
       if actions && scrolls {
         // Under the platform's list the column only gives it its size: hidden,
         // it draws nothing, takes no touch and is out of the accessibility
@@ -133,15 +196,36 @@ public struct PMList: PMListRendering {
         column
       }
     }
-    .environment(\.pmListRuled, true)
-    // One rule's thickness up, under the clip, so the first item's rule is hidden.
-    .padding(.top, -PMRule.thickness)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .clipped()
     .onPreferenceChange(PMListActionsKey.self) { actions = $0 }
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(Text(props.label))
-    .pmMember("List")
+  }
+}
+
+@available(iOS 18, macOS 15, *)
+private struct PMListActionsValue: ContainerValueKey {
+  static let defaultValue = false
+}
+
+@available(iOS 18, macOS 15, *)
+extension ContainerValues {
+  /// Whether a List item has an action, read by the List before the item is drawn.
+  fileprivate var pmListActions: Bool {
+    get { self[PMListActionsValue.self] }
+    set { self[PMListActionsValue.self] = newValue }
+  }
+}
+
+/// A List item's mark that it has an action: a container value the List reads
+/// from iOS 18, and a preference the List reads once the item is laid out
+/// before it.
+private struct PMListActionsMark: ViewModifier {
+  let actions: Bool
+
+  func body(content: Content) -> some View {
+    if #available(iOS 18, macOS 15, *) {
+      content.containerValue(\.pmListActions, actions)
+    } else {
+      content.preference(key: PMListActionsKey.self, value: actions)
+    }
   }
 }
 
@@ -220,7 +304,7 @@ extension PMList {
       .listRowInsets(EdgeInsets())
       .listRowSeparator(.hidden)
       .listRowBackground(Color.clear)
-      .preference(key: PMListActionsKey.self, value: hasActions)
+      .modifier(PMListActionsMark(actions: hasActions))
     }
 
     /// Whether the row has an action at either edge, disabled or not.

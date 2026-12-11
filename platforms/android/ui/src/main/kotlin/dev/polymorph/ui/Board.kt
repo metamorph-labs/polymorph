@@ -1018,12 +1018,20 @@ private class PMBoardState(private val scope: CoroutineScope) {
         if (!side) reveal = id
     }
 
-    /** Writes `next` as where every card is, reports it with the move, and says where the card is. */
+    /**
+     * Reports `next` with the move and says where the card is. A board that
+     * holds where its cards are takes `next` as its own at once; a controlled
+     * one keeps drawing and moving from `value` until the application changes
+     * it, so a move the application refuses leaves every card where `value`
+     * puts it, however often it is made.
+     */
     private fun commit(id: String, next: Map<String, List<String>>, from: PMBoardSpot) {
         val to = pmBoardSpot(next, id) ?: return
         if (to == from) return
-        own = next
-        placed = next
+        if (props.value == null) {
+            own = next
+            placed = next
+        }
         props.onChange?.invoke(next, PMBoardMove(id, PMBoardPlace(from.column, from.index.toDouble()), PMBoardPlace(to.column, to.index.toDouble())))
         val title = item(id)?.title.orEmpty()
         val column = column(to.column)?.title.orEmpty()
