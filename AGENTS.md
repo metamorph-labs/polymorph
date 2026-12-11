@@ -44,6 +44,7 @@ pnpm typecheck               # all packages and apps
 pnpm lint                    # eslint (incl. red rules) + stylelint + prettier
 pnpm test                    # vitest: logic (node) + the browser projects (real chromium)
 pnpm exec vitest run <path>  # a subset — a file, a directory, or --project <name>
+pnpm which <path>            # the project that runs a file, the gates that cover it, and what writes it if it is generated
 pnpm test:coverage           # coverage thresholds; they only ever go up
 pnpm gate                    # the web gate: typecheck, lint, inventory, test, coverage, builds, the site, size, the static-page check, the Next.js gate
 pnpm gate:ios                # the iOS gate: contracts, examples, native laws, swift build/test, the package by URL, audit, the starter and the app init writes from it (Xcode)
@@ -71,7 +72,8 @@ pnpm dev / pnpm dev:docs     # the workbench / the docs site
 pnpm site                    # the docs site as static HTML for a static host; fails on a page error or a dead link (--no-build)
 ```
 
-A change is done when the gate for what it touches passes. `pnpm gate` is the web gate:
+A change is done when the gate for what it touches passes; `pnpm which <path>` names them for a
+file. `pnpm gate` is the web gate:
 typecheck, lint, inventory, the suite, coverage, the apps' builds, the docs site written as
 static pages, which fails on a page error or a dead link, the layout scan of the workbench's pages, the packages' builds, the size budgets, the static-page check, which loads the
 elements' no-build files into a page served as plain files on Chromium, and the Next.js gate,
@@ -89,6 +91,8 @@ GitHub Actions is off, so a release is uploaded by hand (CONTRIBUTING.md). Brows
 - **Read the system card.** `registry/system-card.md` (regenerate with `pnpm registry`) lists
   every member, its props, the token families, the rules, and what each framework and platform
   renders. Check whether what you need already exists before adding anything.
+  `pnpm polymorph component <Name>` (MCP `get_component`, `--framework vue` for another
+  framework) prints one member's prop types, parts and states, which the card leaves out.
 - **Read one member end to end** before writing one: its spec in `design/components/`, the
   React component, its `*.module.css` recipe in `packages/recipes/src`, its `*.states.tsx`
   states fixture, its test, its description in `packages/shells/src/members/`, and its SwiftUI
@@ -243,12 +247,12 @@ GitHub Actions is off, so a release is uploaded by hand (CONTRIBUTING.md). Brows
 
 | Question | Read |
 | --- | --- |
-| What does this component accept? | `registry/system-card.md`, then `design/components/<name>.md` |
+| What does this component accept? | `registry/system-card.md`, `pnpm polymorph component <Name>`, then `design/components/<name>.md` |
 | Which package owns this? | [docs/architecture.md](docs/architecture.md) |
 | How do themes work / how do I add a palette? | [docs/theming.md](docs/theming.md) |
 | Which rule is this and how do I satisfy it? | [docs/rules.md](docs/rules.md) |
 | How do I add a component? | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| Which test project or gate runs this file? | [docs/verification.md](docs/verification.md), `vitest.config.ts` |
+| Which test project or gate runs this file? | `pnpm which <path>`, then [docs/verification.md](docs/verification.md) |
 | How does another repo use this? | [docs/consuming.md](docs/consuming.md) |
 | What does a strict Content Security Policy need, and what does it refuse? | [docs/content-security-policy.md](docs/content-security-policy.md) |
 | How does a React prop read in Vue, Svelte, Solid, Angular or as an element? | [docs/frameworks.md](docs/frameworks.md) |
