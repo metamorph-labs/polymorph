@@ -147,7 +147,10 @@ lawful answers:
 - `fix`: a rewrite with exactly one lawful answer. The `fix` command below applies them.
 - `use`: the members, props or tokens the message names. A colour, size or spacing becomes a prop
   of a member, as `component` lists them. A clickable `<div>` becomes a `Button`. A
-  glyph from an icon set becomes `Icon` with a role as its `name`.
+  glyph from an icon set becomes `Icon` with a role as its `name`. A
+  brand's own colour or icon is not written in a screen: the colour is pinned in the palette and
+  the icon declared in the app's icon declaration (the `polymorph-theme` skill), and the screen
+  then names the role or the brand's own icon name.
 - `climb`: the rungs of the exception ladder that answer the rule. When no member, variant or prop
   fits, follow the `polymorph-rules` skill.
 

@@ -4,7 +4,10 @@ The React rendering of the **vocabulary**: the closed set of components that pol
 applications are built from. One component is a **member**. Every member has closed props (no
 `className`, no `style`), ships every state it can be in, and is styled only with `--pm-*` tokens,
 so an application composes members and binds content to them without making a single style
-decision of its own. What a member is, and the contract it keeps, is in
+decision of its own. A product's brand is stated in its theme and reaches every member: its exact
+colours as a palette's `pins`, and its own icons as an icon declaration, whose names every `icon`
+prop takes ([`docs/theming.md`](../../docs/theming.md#pins),
+[`docs/consuming.md`](../../docs/consuming.md#bringing-your-own-icons)). What a member is, and the contract it keeps, is in
 [`docs/concepts.md`](../../docs/concepts.md).
 
 This package is written by hand on React Aria and Radix. Vue, Svelte, Solid and Angular render the

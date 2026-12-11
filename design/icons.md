@@ -4,8 +4,9 @@
 `packages/react/src/icon/map.tsx` transcribes it to lucide's glyph data and draws a glyph with
 `GlyphSvg`. `<Icon>` (`packages/react/src/icon/Icon.tsx`) takes a role name and renders it.
 
-Icons are two owned decisions (`docs/theming.md`). The **set** is lucide: one grid, one
-stroke discipline, and importing another icon library is a violation. The **assignment** means
+Icons are two owned decisions (`docs/theming.md`). The **house set** is lucide: one grid, one
+stroke discipline. Importing an icon library in application code is a violation, and a brand's
+own drawings enter through its icon declaration, below. The **assignment** means
 application code and vocabulary components reference *meanings*, never glyph names.
 `<Icon name="delete" />` keeps working through a change of glyph, or of the whole set, with no
 call-site changes, and an invented icon name is a type error.

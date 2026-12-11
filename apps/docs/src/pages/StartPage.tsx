@@ -51,7 +51,7 @@ const MOVE_STOPS = [
   {
     title: 'Then, your design system',
     description:
-      'Your look, written as a Polymorph theme of your own, beside the old one. Where a value had to change, to keep text readable for instance, it tells you which and why.',
+      'Your look, written as a Polymorph theme of your own, beside the old one, with your exact colours and your own icons kept. Where a value had to change, to keep text readable for instance, it tells you which and why.',
   },
   {
     title: 'Then, one screen',

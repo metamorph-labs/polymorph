@@ -156,7 +156,9 @@ installed system can wear.
 \`polymorph theme\` takes your own two JSON documents by path instead — the
 same engine, the same laws, no catalogue: \`validate\` is the report,
 \`emit\` the sheet (--out file.css), \`schema\` the editor contract. \`hue\`
-reads a colour such as "#1F4FD8" in OKLCH, for a palette's accentHue.
+reads a colour such as "#1F4FD8" in OKLCH, for a palette's accentHue. A
+brand's exact colours are the palette's \`pins\`, per mode: the page, the
+surfaces, the text, the borders and the accent (\`theme propose --pins\`).
 
 \`polymorph icons\` checks a brand's icon declaration, the JSON document that
 names an SVG file for each house role it draws and each icon of its own, and
