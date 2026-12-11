@@ -2,7 +2,7 @@ import { createComponent, getOwner, type Owner } from 'solid-js'
 import { NoHydration, renderToString, resolveSSRNode } from 'solid-js/web'
 
 import { attributeOf, type Codec } from '@polymorph/elements/definition'
-import { AUTHORED, HELD, PRERENDERED } from '@polymorph/elements/prerendered'
+import { AUTHORED, HELD, PRERENDERED, RENDERING } from '@polymorph/elements/prerendered'
 import {
   complete,
   KEPT,
@@ -40,7 +40,7 @@ import { ELEMENTS, LEFT } from './members'
  * reads from its children, through the same reading (`@polymorph/elements/reading`).
  *
  * The element the page wrote keeps its tag and attributes, and its children
- * become its member's rendering. A `poly-*` element in one of its slots is
+ * become its member's rendering, after a comment that marks them as one. A `poly-*` element in one of its slots is
  * rendered where its member draws the slot, in the element's place; one that
  * is hidden, styled or sets a direction or a language keeps a tag around its
  * rendering that draws no box (`data-poly-prerendered`), as the element does
@@ -420,7 +420,9 @@ export function renderElement(element: Element, idPrefix: string): Outcome {
   ])
   return {
     kind: 'prerendered',
-    html: `${open}${html}</${written.tag}>`,
+    // The comment tells the server's rendering from children the page wrote, for an element a
+    // morph gives the rendering again once it has rendered (`rendering` in `prerendered.ts`).
+    html: `${open}<!--${RENDERING}-->${html}</${written.tag}>`,
     warnings: [...warnings, ...rendering.left],
   }
 }

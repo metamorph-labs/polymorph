@@ -1475,7 +1475,8 @@ const html = await prerender(page, { report: (entry) => log(entry) })
 It renders each element's Solid member on the server, reading the element's attributes, JSON and
 slotted children as the element reads them, with the members inside it rendered in its slots. The
 element keeps its attributes and gains `data-poly-prerendered`; its children become the member's
-rendering, and the children the page wrote move into its `data-poly-authored` attribute. An
+rendering, after a `<!--poly-rendering-->` comment that marks them as one, and the children the
+page wrote move into its `data-poly-authored` attribute. An
 attribute the member takes off the element (`id`, `title`, an `aria-*` prop) is kept as
 `data-poly-held-<name>`. The rest of the page is written back as it was, and prerendering a
 prerendered page writes the same page.
@@ -1521,8 +1522,14 @@ finds them the same ([verification.md](verification.md#the-static-page-check)).
 - **What a server cannot know.** A property set from script, a listener added by a script (as
   against `listens`), and what a member measures in the browser (the line under a selected tab, a
   chart's size) apply when the member renders.
-- **A snapshot.** `restore()` puts the server's markup back, so a Turbo or htmx snapshot of a
-  prerendered page is the prerendered page.
+- **A snapshot or a morph.** `restore()` puts the server's markup back, so a Turbo or htmx snapshot
+  of a prerendered page is the prerendered page. A morph (Turbo's, idiomorph's) that gives an
+  element that has rendered the server's rendering again leaves the `<!--poly-rendering-->`
+  comment first, and the element renders its member again from `data-poly-authored`, as the morph
+  left it. A swap that gives it other children, with no such comment first, is the page's content:
+  the member renders from it. A morph that does not leave the comment first is not told apart from
+  a change to the member's own nodes; a page whose morphs do that replaces the element whole
+  (`hx-swap="outerHTML"`) or keeps it out of the morph (`data-turbo-permanent`).
 
 ### Events and listeners
 

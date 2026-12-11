@@ -37,9 +37,12 @@ beforeAll(installTestTheme)
 /** Text as an attribute's value holds it. */
 const quoted = (html: string) => html.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 
-/** An element as the prerenderer writes it: the page's children in the attribute, the rendering inside. */
+/**
+ * An element as the prerenderer writes it: the page's children in the attribute, and the
+ * rendering inside, after the comment that marks it as one.
+ */
 const prerendered = (tag: string, attributes: string, authored: string, rendering: string) =>
-  `<${tag}${attributes} data-poly-prerendered data-poly-authored="${quoted(authored)}">${rendering}</${tag}>`
+  `<${tag}${attributes} data-poly-prerendered data-poly-authored="${quoted(authored)}"><!--poly-rendering-->${rendering}</${tag}>`
 
 /** The markup as a browser serialises it once it has parsed it. */
 function parsed(html: string): string {
@@ -239,6 +242,28 @@ describe('an element a server prerendered', () => {
     await new Promise((done) => requestAnimationFrame(done))
     expect(input.value).toBe('Ada Lovelace')
     expect(element?.value).toBe('Ada Lovelace')
+  })
+
+  it('renders from what the page wrote when a morph gives it the server’s rendering again', async () => {
+    const { host } = await mount({
+      name: 'morphed',
+      html: prerendered(
+        'poly-card',
+        '',
+        '<poly-badge>One</poly-badge>',
+        '<div data-server>One</div>',
+      ),
+    })
+    const card = host.querySelector('poly-card') as HTMLElement
+    expect(card.querySelector('[data-server]')).toBeNull()
+    // A morph (Turbo's, idiomorph's) makes the element's children the server's rendering again.
+    const server = document.createElement('div')
+    server.setAttribute('data-server', '')
+    server.textContent = 'One'
+    card.replaceChildren(document.createComment('poly-rendering'), server)
+    await vi.waitFor(() => expect(card.querySelector('[data-server]')).toBeNull())
+    expect(card.querySelectorAll('[data-member="card"]')).toHaveLength(1)
+    expect(card.querySelector('[data-member="badge"]')?.textContent).toBe('One')
   })
 
   it('renders from the children the page puts in it in place of the ones it wrote', async () => {

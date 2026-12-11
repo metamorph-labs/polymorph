@@ -90,6 +90,8 @@ describe('the prerenderer', () => {
     const { out, report } = await run(page)
     expect(report).toEqual([{ kind: 'prerendered', tag: 'poly-card', line: 1 }])
     expect(out).toMatch(/^<poly-card data-poly-prerendered data-poly-authored="/)
+    // A comment marks the children as the member's rendering, for a morph that brings them again.
+    expect(out).toMatch(/^<poly-card [^>]*><!--poly-rendering--><div /)
     const drawn = rendering(out)
     expect(drawn).toContain('data-member="card"')
     expect(drawn).toContain('data-member="stack"')

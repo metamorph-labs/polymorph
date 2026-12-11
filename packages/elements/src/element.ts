@@ -30,7 +30,7 @@ import {
   type PropertyName,
 } from './definition'
 import { ERROR_EVENT, PolymorphEvent } from './events'
-import { authored as authoredOf, held, inside } from './prerendered'
+import { authored as authoredOf, held, inside, rendering } from './prerendered'
 import { giveReaderInput, readerInput, type ReaderInput } from './takeover'
 import {
   complete,
@@ -96,7 +96,10 @@ import {
  *   frame paints between them; `restore` puts the server's markup back. The
  *   queue loads the code of the elements the attribute holds before it
  *   renders the element. What a reader typed, checked, chose or focused in the
- *   server's rendering is given to the member's (`takeover.ts`).
+ *   server's rendering is given to the member's (`takeover.ts`). New children
+ *   that start with the server's `poly-rendering` comment, which a morph of
+ *   the page leaves, are a rendering again, and the member renders from the
+ *   attribute; any other new children are the page's.
  * - **Order.** A connected element only schedules its render. A microtask
  *   later the queue renders the scheduled elements in document order, so an
  *   element renders before the elements inside it and adopts them, whatever
@@ -1249,7 +1252,9 @@ export class PolyElement extends Base {
     const [start, end] = markers
     if (start.parentNode !== this || end.parentNode !== this) {
       // The page replaced the element's children: the member renders again from the new ones.
-      this.#replaced = true
+      // New children that are a server's rendering (a morph of a page prerendered again) are not
+      // the page's: the member renders from what the page wrote, which the attribute holds.
+      this.#replaced = !rendering(this)
       const dispose = this.#dispose
       this.#dispose = null
       this.#childList?.disconnect()
