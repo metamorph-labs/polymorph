@@ -48,10 +48,10 @@ describe('Segments', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Save segment' }))
     expect(await screen.findByText('The segment cannot be saved yet')).toBeTruthy()
     expect(screen.getAllByText('Give the segment a name.').length).toBeGreaterThan(0)
-    await userEvent.type(screen.getByRole('textbox', { name: /Name/ }), 'On Business')
+    await userEvent.fill(screen.getByRole('textbox', { name: /Name/ }), 'On Business')
     await userEvent.click(screen.getByRole('button', { name: 'Save segment' }))
     const table = await screen.findByRole('grid', { name: 'Segments' })
-    expect(within(table).getByRole('link', { name: 'On Business' })).toBeTruthy()
+    expect(await within(table).findByRole('link', { name: 'On Business' })).toBeTruthy()
     expect(await audit()).toEqual([])
   })
 
