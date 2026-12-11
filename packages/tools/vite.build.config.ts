@@ -33,7 +33,9 @@ const BINS = new Set(['polymorph', 'polymorph-mcp'])
  * exports through the engine, which re-exports `@polymorph/theme` whole. The
  * rest of the engine is the browser half a product installs, which no tool
  * runs, so the engine is resolved to the theme. A rule that came to import
- * anything else from the engine fails this build.
+ * anything else from the engine fails this build. The one subpath a tool runs
+ * is `@polymorph/engine/icons`, the brand icon compiler `polymorph icons`
+ * calls, which resolves to its source and is bundled with its icon modules.
  *
  * **The output keeps the repository's paths.** Every other module is written
  * at its source path below `dist/` (`dist/packages/cli/src/cli.js`), and

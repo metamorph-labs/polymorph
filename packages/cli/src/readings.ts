@@ -326,7 +326,12 @@ export function componentLines(answer: ComponentReading, framework?: Framework):
 }
 
 /** What `get_theme_axes` answers: the catalogue, with its long parts only when asked for. */
-export type AxesReading = Omit<ThemeCatalogue, 'customProperties' | 'prepaint' | 'systems'> & {
+export type AxesReading = Omit<
+  ThemeCatalogue,
+  'customProperties' | 'prepaint' | 'systems' | 'pinRoles'
+> & {
+  /** Absent from a server older than this front. */
+  pinRoles?: string[]
   systems: (Omit<RegistrySystem, 'tokenValues'> & { tokenValues?: RegistrySystem['tokenValues'] })[]
   customProperties?: string[]
 }
@@ -359,6 +364,19 @@ export function axesLines(answer: AxesReading): string[] {
   lines.push('', '## Colour roles', '')
   for (const [group, roles] of Object.entries(answer.colorRoles)) {
     lines.push(`- ${group}: ${roles.join(', ')}`)
+  }
+
+  // A server older than this front answers without the list.
+  const pinRoles = answer.pinRoles ?? []
+  if (pinRoles.length > 0) {
+    lines.push(
+      '',
+      '## Pins',
+      '',
+      'A palette’s `pins.light` and `pins.dark` take a brand’s exact colour for each of these:',
+      '',
+      `- ${pinRoles.join(', ')}`,
+    )
   }
 
   lines.push('', '## Scales', '')
@@ -497,6 +515,8 @@ export interface ProposalReading {
   unread: { word: string; why: string }[]
   lawful: boolean
   faults: string[]
+  /** What the pair does that its author may not have meant. */
+  warnings?: string[]
 }
 
 /** The name a theme document carries, for a line that names it. */
@@ -522,12 +542,15 @@ export function proposalLines(answer: ProposalReading): string[] {
   for (const entry of answer.unread) lines.push(`  not read: ${entry.word} — ${entry.why}`)
   lines.push(answer.lawful ? 'Lawful.' : 'Not lawful:')
   for (const fault of answer.faults) lines.push(`  ${fault}`)
+  // A server older than this front answers without the field.
+  for (const warning of answer.warnings ?? []) lines.push(`  warning: ${warning}`)
   return lines
 }
 
 export interface SavedReading {
   saved: boolean
   faults: string[]
+  warnings?: string[]
   written: string[]
   unchanged: string[]
   existing: string[]
@@ -543,6 +566,7 @@ export function savedLines(answer: SavedReading): string[] {
   for (const path of answer.unchanged) lines.push(row('unchanged', path))
   for (const path of answer.existing) lines.push(row('kept yours', path))
   for (const fault of answer.faults) lines.push(`  ${fault}`)
+  for (const warning of answer.warnings ?? []) lines.push(`  warning: ${warning}`)
   if (answer.fonts.length > 0) {
     lines.push(row('fonts', answer.fonts.map((font) => font.package).join(', ')))
   }

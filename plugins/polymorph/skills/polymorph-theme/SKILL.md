@@ -73,7 +73,27 @@ theme's laws. Each move is a proposal: check it against the axis's values in `ax
 - The starting pairing's own value may already be the answer. `plain` has `soft`
   geometry, one step under `round`.
 
-A typeface the app chooses and an exact colour are hand edits (step 4).
+A typeface the app chooses is a hand edit (step 4).
+
+**Given a brand's existing colours, pin them. Never approximate a stated colour with a hue.** Write
+the colours the brand states as a palette's `pins`, per mode, in a JSON file, and pass it:
+
+```sh
+npx -y @metamorph-labs/polymorph@1.0.23 theme propose "calmer, more editorial" --based-on plain/neutral --pins brand-pins.json --save --dir design
+```
+
+```json
+{
+  "light": { "bg.app": "#f7f1e3", "bg.surface": "#fffaf0", "text.primary": "#2b1b2e", "accent.bg": "#6b2d5c" },
+  "dark": { "bg.app": "#1e0f1f", "bg.surface": "#2b1830", "text.primary": "#f6ecdf", "accent.bg": "#e3b5d6" }
+}
+```
+
+The palette carries each pin exactly, and the proposal reads the accent hue from the pinned fill and
+the neutral hue and tint from the pinned page, so the greys the brand did not state sit beside the
+ones it did. `axes` lists the roles a pin takes, and the reference has a brand's whole palette
+and what a refusal of a pin says. A `warning` in the answer is not a refusal: it names a field
+left unset and what that does.
 
 `--based-on` starts from a shipped pairing, such as `desktop/azure`, `dew/verdigris`, `flint/cobalt`; either half may be left out. It
 takes a shipped name, not the app's own document: a change to a document the app already has is a
@@ -82,6 +102,25 @@ hand edit. `--save` writes the two documents into
 `--overwrite` replaces files already saved under the same names. `--save` writes only in a
 project: a directory with a `package.json` or a `polymorph.json`. Then point the app at them: in an
 app `init` wrote, name the two files in `polymorphTheme` in `vite.config`.
+
+A brand's own icons are declared, never imported in a screen. An icon declaration beside the
+theme names a drawing for a role the brand redraws and for each icon of its own:
+
+```json
+{ "roles": { "delete": "icons/trash.svg" }, "icons": { "damson": "icons/damson.svg" } }
+```
+
+Name it in `polymorphTheme` as `icons: 'theme/icons.json'`, or write the module an app without the
+plugin imports before it renders, by a relative path:
+
+```sh
+npx -y @metamorph-labs/polymorph@1.0.23 icons theme/icons.json --out src/brand-icons.ts
+```
+
+Each drawing is an SVG on the 24 grid that paints with `currentColor`; the command names a
+drawing it refuses and the fix. A member's `icon` then takes the role as before, or the brand's
+own name. On iOS and Android the app installs its own images for roles at its root, and a brand's
+own names are web only.
 
 ## 4. Edit a document by hand
 
@@ -94,7 +133,8 @@ values each takes.
 | Typefaces | the system's `fonts`: `body` draws text, `heading` the headings and titles from `text.lg` up (in `body` when the system has no `heading`), and `display` only `Hero`'s title |
 | Text sizes, heading weights, one radius, space or control height step | the system's `overrides` |
 | The accent hue, a gradient, the tint of the greys, how loud colour is | the palette's `accentHue`, `gradientHue`, `neutralHue`, `neutralTint`, `chromaBudget` |
-| The exact colour of the main button, its label or the focus ring | the palette's `pins`, per mode |
+| A brand's exact colours: the page, the surfaces, the text, the borders, the main button, its label, the links, the focus ring | the palette's `pins`, per mode |
+| The hue of the greys, when the brand has greys of its own or the accent must not tint them | the palette's `neutralHue`: set it on purpose, never leave it to the accent by accident |
 | Colours for a reader who asks for more contrast | a second palette, named by `moreContrast` |
 | Chart colours | the palette's `accentHue`: chart colours have no field |
 | Dark mode | nothing: every palette derives both modes (step 7) |
@@ -111,6 +151,13 @@ Quote the colour, because a shell reads `#` as the start of a comment. A grey ha
 answer names no `accentHue` for it, and a palette whose `chromaBudget` is `none` draws its
 accent from the greys. The hue alone does not put the brand's colour on the main button, because
 the engine derives the fill's lightness and chroma: pin it (the reference has the whole palette).
+The same holds for a brand's page, text and borders: a hue and a tint give greys near them, and a
+pin gives the colour itself.
+
+A palette that leaves `neutralHue` unset draws its greys at the accent's hue, so a plum accent
+gives lilac greys. Given a brand, set `neutralHue` deliberately: the hue of the brand's page or
+greys (`theme hue` prints it), or the accent's hue when the tint is meant. `theme validate`
+prints a `warning` while it is unset and a reader would see the tint.
 
 A system or palette the app writes for itself, not from the catalogue, is a guest. It answers to
 the laws every shipped pairing answers to, and the reference lists them.
@@ -124,8 +171,9 @@ npx -y @metamorph-labs/polymorph@1.0.23 theme schema system --out src/theme/syst
 ```
 
 `theme validate` admits a system and a palette under the laws every shipped pairing passes, in
-both modes. A lawful pair prints `lawful`, the chart cap, the font packages to install and the
-catalogue laws a guest is exempt from. Install each font package it names with the app's package
+both modes. A lawful pair prints `lawful`, the chart cap, the font packages to install, each
+`warning` and the catalogue laws a guest is exempt from. A warning does not refuse the pair; it
+names a field left unset and what that does, such as greys that take the accent's hue. Install each font package it names with the app's package
 manager: the build imports them. A third path is the more-contrast partner the palette names;
 without it, the partner is read from `<name>.json` beside the palette. `theme emit` prints the
 stylesheet the pair compiles to, or writes it with `--out`, to read or hand to someone. It is not

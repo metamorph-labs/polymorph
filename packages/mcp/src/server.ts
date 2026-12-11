@@ -401,7 +401,8 @@ export const TOOLS: readonly ToolEntry[] = [
     description:
       'The parameter space: the eight design axes and their values, which the emitter exposes ' +
       'to recipes, the shipped systems with their axis assignments and default palette, the ' +
-      'palettes with their colour seeds, the colour roles and the token scales. A theme is one ' +
+      'palettes with their colour seeds, the colour roles, the roles a palette may pin to a ' +
+      'brand’s exact colour (`pinRoles`) and the token scales. A theme is one ' +
       'system paired with one palette, and every palette is lawful on every system.',
     inputSchema: {
       customProperties: z
@@ -517,7 +518,9 @@ export const TOOLS: readonly ToolEntry[] = [
       'lists. Words it does not have come back in `unmapped` rather than being guessed at, and ' +
       'so do words of degree (slightly, very, less), which no move expresses, and an exact ' +
       'value the catalogue does not have, each with why in `unread`. It writes no files — land ' +
-      'a proposal with `save_theme`, or by pasting it into the workbench studio. The ' +
+      'a proposal with `save_theme`, or by pasting it into the workbench studio. Given a ' +
+      'brand’s existing colours, pass them as `pins`: they are kept exactly, never ' +
+      'approximated, and `warnings` says what a field left unset does. The ' +
       `vocabulary is: ${vocabulary().join(', ')}.`,
     inputSchema: {
       intent: z
@@ -536,6 +539,20 @@ export const TOOLS: readonly ToolEntry[] = [
         .describe(
           'Where to start. Omitted, the proposal starts from the first designed system in the ' +
             'catalogue and the palette it declares.',
+        ),
+      pins: z
+        .object({
+          light: z.record(z.string(), z.string()).optional(),
+          dark: z.record(z.string(), z.string()).optional(),
+        })
+        .optional()
+        .describe(
+          'A brand’s exact colours, per mode, as a palette’s `pins`: a role `get_theme_axes` ' +
+            'lists in `pinRoles`, and `#rrggbb` (a border or the ring may be `rgb(r g b / a)`). ' +
+            'For example `{ "light": { "bg.app": "#f7f1e3", "text.primary": "#2b1b2e", ' +
+            '"accent.bg": "#6b2d5c" } }`. The palette carries them as given, the accent and ' +
+            'neutral seeds are read from the pinned fill and page, and a pinned pair under its ' +
+            'contrast floor comes back in `faults` with the measured value.',
         ),
     },
     annotations: READS,

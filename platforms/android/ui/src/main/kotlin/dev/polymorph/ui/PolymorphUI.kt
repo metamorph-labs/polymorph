@@ -891,21 +891,88 @@ val PMLoadStatus.kind: String
 /* Icons -------------------------------------------------------------------- */
 
 /**
+ * A brand's own drawings of icon roles, which the icon gateway draws in place
+ * of each role's Material glyph. Roles stay the interface: a member still names
+ * a role, and a role the set does not name draws its glyph. The composition's
+ * set is empty until the app provides one at its root (`ProvidePMBrandIcons`).
+ *
+ * A drawing is a `Painter`: `painterResource(R.drawable.brand_trash)` for a
+ * vector drawable in the app's resources, or `rememberVectorPainter` of an
+ * `ImageVector`. It is drawn tinted with the content colour of where it sits,
+ * fitted to the icon's box as the Material glyph is, and exposes nothing to
+ * accessibility. The box is the 24-unit grid with 2 units clear on every side,
+ * so a vector drawable imported from the brand's 24-unit drawing draws as
+ * large as the web's.
+ *
+ * `filled` holds the filled drawing of a role a member draws filled as well as
+ * outlined: Rating's star, `PMIconRole.Rating`. A filled drawing for a role
+ * `drawings` does not name is not drawn. Rating draws its own glyph for a role
+ * the set names without a filled drawing, so a filled mark and an empty one
+ * always differ in shape (`rating.md`).
+ */
+@Immutable
+class PMBrandIcons(
+    drawings: Map<PMIconRole, Painter> = emptyMap(),
+    filled: Map<PMIconRole, Painter> = emptyMap(),
+) {
+    /** The drawing of each role the brand replaces. */
+    val drawings: Map<PMIconRole, Painter> = drawings.toMap()
+
+    /** The filled drawing of a role in `drawings` that a member draws filled. */
+    val filled: Map<PMIconRole, Painter> = filled.filterKeys { it in drawings }
+
+    /**
+     * The drawing of `role`, or its filled drawing when `filled` is true and
+     * the set has one, and null when the set does not name the role.
+     */
+    internal fun drawing(role: PMIconRole, filled: Boolean = false): Painter? {
+        val drawing = drawings[role] ?: return null
+        return if (filled) this.filled[role] ?: drawing else drawing
+    }
+
+    /**
+     * The set without `role` unless it holds both of the role's drawings, for a
+     * member that draws the role outlined and filled.
+     */
+    internal fun paired(role: PMIconRole): PMBrandIcons =
+        if (role in drawings && role !in filled) PMBrandIcons(drawings - role, filled) else this
+}
+
+/** The brand's drawings the icon gateway draws in place of the roles' glyphs; empty unprovided. */
+val LocalPMBrandIcons = staticCompositionLocalOf { PMBrandIcons() }
+
+/**
+ * Renders `content` with `drawings` in place of the glyphs of the roles they
+ * name, and `filled` as the filled forms of those roles. An app provides it
+ * once at its root, inside `ProvidePMTheme`.
+ */
+@Composable
+fun ProvidePMBrandIcons(
+    drawings: Map<PMIconRole, Painter>,
+    filled: Map<PMIconRole, Painter> = emptyMap(),
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalPMBrandIcons provides PMBrandIcons(drawings, filled), content = content)
+}
+
+/**
  * The icon gateway: a role drawn as its Material Symbols glyph (`symbolName`,
  * generated from each role's `android` in `design/icons.json`; `Icons.kt` holds
- * the vectors), in a square at the theme's icon size for `size`, in the
- * content colour around it. An icon is decorative, because the text beside it
- * carries the meaning, so it exposes nothing to accessibility. Members draw
- * icons only through this composable; the laws refuse an icon or an image
- * drawn any other way.
+ * the vectors), or as the brand's drawing where `LocalPMBrandIcons` names the
+ * role, in a square at the theme's icon size for `size`, in the content colour
+ * around it. An icon is decorative, because the text beside it carries the
+ * meaning, so it exposes nothing to accessibility. Members draw icons only
+ * through this composable; the laws refuse an icon or an image drawn any
+ * other way.
  *
  * Material's glyphs are drawn on a 24-unit grid that keeps 2 units clear on
  * every side, as the web's are, so the vector fills the box and draws as large
- * as the web's glyph.
+ * as the web's glyph. A brand's drawing fills the same box.
  *
  * `filled` draws the role's filled glyph (`filledVector`), where the icon
  * library has one: Rating's star, filled up to the score over the outline. A
- * role without one draws its outline.
+ * role without one draws its outline. A role the brand set names draws the
+ * set's filled drawing, or its drawing where the set has none.
  */
 @Composable
 fun PMIconView(
@@ -922,7 +989,8 @@ fun PMIconView(
         PMControlSize.Lg -> icons.lg.size
     }.dp
     Image(
-        painter = rememberVectorPainter((if (filled) role.filledVector else null) ?: role.vector),
+        painter = LocalPMBrandIcons.current.drawing(role, filled)
+            ?: rememberVectorPainter((if (filled) role.filledVector else null) ?: role.vector),
         contentDescription = null,
         modifier = modifier.size(box),
         colorFilter = ColorFilter.tint(tint),

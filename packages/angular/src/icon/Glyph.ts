@@ -7,7 +7,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core'
 
-import { sayUnknownGlyph, type IconRole } from '@polymorph/engine'
+import { brandIcon, sayUnknownGlyph, type HouseIconRole, type IconRole } from '@polymorph/engine'
 
 import { devWarning } from '../conventions/dev'
 
@@ -26,9 +26,13 @@ declare const ngDevMode: unknown
  * component on the `<svg>` element itself, so the member's attributes (`class`,
  * `data-*`, `aria-*`, `role`) are written on the `<svg>` the member's template
  * names, and no element of Angular's own sits around it. The drawing comes
- * from `glyphs.ts`, which `pnpm shells` writes from `design/icons.json`'s roles
- * through the engine's role data, so no icon library runs in the application
- * and a remapped role changes no member. The presentation attributes are the
+ * from the product's brand set where it holds one for the name
+ * (`defineIcons`), and otherwise from `glyphs.ts`, which `pnpm shells` writes
+ * from `design/icons.json`'s roles through the engine's role data, so no icon
+ * library runs in the application and a remapped role changes no member. The
+ * brand set is read when the glyph is drawn, so it is registered before the
+ * application bootstraps, as the module `polymorph icons` writes is when the
+ * entry imports it first. The presentation attributes are the
  * fallback; the Icon recipe's tokens override width, height and stroke width.
  * `focusable="false"` keeps an inline SVG out of an old browser's tab order,
  * as the React gateway writes it.
@@ -62,7 +66,7 @@ export class Glyph {
   readonly pmGlyph = input.required<IconRole>()
   protected readonly drawing = computed(() => {
     const glyph = this.pmGlyph()
-    return Object.hasOwn(GLYPHS, glyph) ? GLYPHS[glyph] : []
+    return brandIcon(glyph) ?? (Object.hasOwn(GLYPHS, glyph) ? GLYPHS[glyph as HouseIconRole] : [])
   })
 
   constructor() {

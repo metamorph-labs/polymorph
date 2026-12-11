@@ -66,10 +66,12 @@ export const RULE_CLIMB: Record<string, number[]> = {
 
   /*
    * A glyph imported directly. Rung 1 is `<Icon name="…">` with an existing
-   * role. When no role has the meaning, the answer is rung 5 instead of a
-   * zone. Adding a role is a one-line edit to the glyph map, the cheapest
-   * promotion in the system. Rung 4 answers only an inline `<svg>` that is not
-   * an icon at all: one-off art, which a zone may draw.
+   * role. When no role has the meaning, the app declares the drawing in its
+   * brand icon set, a document it owns as it owns its palette, so that answer
+   * is on no rung. A meaning every product needs is rung 5 instead of a zone:
+   * adding a role is a one-line edit to the glyph map, the cheapest promotion
+   * in the system. Rung 4 answers only an inline `<svg>` that is not an icon at
+   * all: one-off art, which a zone may draw.
    */
   'polymorph/no-external-icons': [1, 4, 5],
 

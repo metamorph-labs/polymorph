@@ -1,3 +1,4 @@
+import { brandIconLaw } from '@polymorph/conformance/icon-brand'
 import { unknownIconLaw } from '@polymorph/conformance/icon-unknown'
 import type { IconRole } from '@polymorph/engine'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -79,6 +80,16 @@ describe('Icon', () => {
 
 // A name that is not a role, which reaches the gateway only around the types.
 unknownIconLaw({
+  shell: 'React',
+  mount(name) {
+    render(<Icon name={name as IconRole} />)
+    return Promise.resolve()
+  },
+})
+
+// A product's brand set, which the gateway reads as it renders: React registers it before the
+// first render (`design/icons.md`, rule 6).
+brandIconLaw({
   shell: 'React',
   mount(name) {
     render(<Icon name={name as IconRole} />)

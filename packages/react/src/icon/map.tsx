@@ -115,7 +115,13 @@ import {
   type IconNode,
 } from 'lucide'
 
-import { devWarning, sayUnknownGlyph, type IconRole } from '@polymorph/engine'
+import {
+  brandIcon,
+  devWarning,
+  sayUnknownGlyph,
+  type HouseIconRole,
+  type IconRole,
+} from '@polymorph/engine'
 
 /**
  * `process.env.NODE_ENV` is the bare member expression an application's bundler replaces, so a
@@ -144,7 +150,7 @@ export type Glyph = IconNode
  * against `design/icons.json` by comparing it with lucide's export of that name,
  * so a role pointing at the wrong glyph fails the suite.
  */
-export const ICON_MAP: Record<IconRole, Glyph> = {
+export const ICON_MAP: Record<HouseIconRole, Glyph> = {
   // action
   add: Plus,
   remove: Minus,
@@ -309,6 +315,12 @@ export const ICON_MAP: Record<IconRole, Glyph> = {
  * draws it. lucide's presentation attributes are the fallback, and the CSS
  * module's tokens override width, height and stroke width.
  *
+ * The product's brand set comes first (`defineIcons`): a role or a name it holds
+ * a drawing for draws that drawing in the same `<svg>`, and every other role
+ * draws lucide's glyph. It reads the set as it renders and takes no hook, so the
+ * set is registered before the first render, which the Vite plugin's theme
+ * module and the module `polymorph icons` writes both do as they load.
+ *
  * A name that is not a role reaches it only around the types. It draws the
  * `<svg>` with nothing in it rather than throwing, which would take the page
  * around it down, and a development build says so once for the name. It says
@@ -320,7 +332,11 @@ export function GlyphSvg({
   ...props
 }: { glyph: IconRole } & Omit<SVGProps<SVGSVGElement>, 'children'>) {
   if (process.env.NODE_ENV !== 'production') sayUnknownGlyph(glyph, ICON_MAP, devWarning)
-  const drawing = Object.hasOwn(ICON_MAP, glyph) ? ICON_MAP[glyph] : []
+  const drawing: readonly (readonly [
+    string,
+    Readonly<Record<string, string | number | undefined>>,
+  ])[] =
+    brandIcon(glyph) ?? (Object.hasOwn(ICON_MAP, glyph) ? ICON_MAP[glyph as HouseIconRole] : [])
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -344,7 +360,7 @@ export function GlyphSvg({
 
 /** SVG attribute names as React takes them: `stroke-width` becomes `strokeWidth`. */
 function svgProps(
-  attributes: Record<string, string | number | undefined>,
+  attributes: Readonly<Record<string, string | number | undefined>>,
 ): Record<string, string | number> {
   const props: Record<string, string | number> = {}
   for (const [name, value] of Object.entries(attributes)) {

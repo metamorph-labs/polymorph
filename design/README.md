@@ -26,6 +26,7 @@ it like source.
 | `charts-wheel.json` | The chart palette: hue anchors and the categorical, sequential and diverging scales | the chart laws |
 | `screens/*.json` | Screen documents (`polymorph-screen/1`) — saved from the composer, emitted by `pnpm emit` | `packages/spec`, the workbench composer |
 | `screens/agent-loop/` | A brief and two attempts — the fixture for the agent-loop test | `packages/spec/agent-loop.test.ts` |
+| `examples/damson/` | A brand that brings its own colours and icons: a palette that pins a cream page and a deep-plum dark mode, and an icon declaration with its SVG files. The worked example of `docs/theming.md` and `docs/consuming.md` | `packages/theme/src/brand-pins.test.ts`, the icon tests |
 
 ## Editing rules
 

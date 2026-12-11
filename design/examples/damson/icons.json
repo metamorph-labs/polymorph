@@ -1,0 +1,9 @@
+{
+  "roles": {
+    "delete": "icons/trash.svg",
+    "search": "icons/search.svg"
+  },
+  "icons": {
+    "damson": "icons/damson.svg"
+  }
+}

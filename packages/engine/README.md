@@ -38,6 +38,13 @@ It contains:
   `installThemeCSS` are for themes known only at run time, and ship the theme engine to the
   browser. The `runtime-engine` size fixture holds that cost under 52 kB of gzipped JavaScript
   (`scripts/size/budgets.json`). See [docs/consuming.md](../../docs/consuming.md).
+- **Brand icons.** The root holds the brand icon set every foundation's glyph gateway reads
+  first: `defineIcons` registers drawings for house roles and names of the brand's own,
+  `brandIcon` looks one up, `subscribeIcons` hears of each registration, and augmenting
+  `BrandIcons` makes each own name an `IconRole`. `@polymorph/engine/icons` compiles a brand's
+  icon declaration (a JSON document naming SVG files) into those drawings, and refuses a drawing
+  that breaks `design/icons.md`'s rules. `polymorphTheme`'s `icons` option and `polymorph icons`
+  run it. See [docs/consuming.md](../../docs/consuming.md#bringing-your-own-icons).
 - **The conventions** every component is written against, in any framework: the attribute
   contract (`dataAttrs`, `dataFlag`, `memberAttr`, `gallerySlug`), the size scale
   (`CONTROL_SIZES`), lawful variant × tone grids (`LawfulVariants`, `lawfulCells`),
@@ -106,7 +113,8 @@ It contains:
 - **Test helpers** (`@polymorph/engine/testing`): `installTestTheme()` installs a real pairing
   so a test can read a computed token; `fixedWidthHost()` gives layout something to divide;
   `measureLayout()` reports the layout faults of the page a test rendered; `focusAfter()` fails
-  when an action leaves focus on the document's body.
+  when an action leaves focus on the document's body; `resetIcons()` empties the brand icon set
+  a test registered.
 
 ## Entry points
 
@@ -127,6 +135,7 @@ In this repository the `exports` map points at source. `pnpm build:packages` bui
 | `@polymorph/engine/syntax` | `src/syntax/index.ts` | `dist/syntax.js` |
 | `@polymorph/engine/testing` | `src/testing.ts` | `dist/testing.js` |
 | `@polymorph/engine/runtime` | `src/runtime.ts` | `dist/runtime.js` |
+| `@polymorph/engine/icons` | `src/icon/compile.ts` | `dist/icons.js` |
 | `@polymorph/engine/vite` | `src/vite.ts`; Node loads `vite-source.mjs`, which runs the source through jiti, so an app's `vite.config.ts` needs no `--configLoader runner` | `dist/vite.js` |
 | `@polymorph/engine/vite-env` | `src/vite-env.d.ts` (types only) | `dist/types/vite-env.d.ts` |
 

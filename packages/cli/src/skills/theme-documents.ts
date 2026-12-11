@@ -83,10 +83,13 @@ const OVERRIDES: [path: string, unit: string, changes: string][] = [
 const PALETTE: [field: string, holds: string][] = [
   ['accentHue', 'the accent hue in OKLCH degrees; the first chart colour follows it'],
   ['gradientHue', 'optional: a second hue for the two gradient roles; absent, they are solid'],
-  ['neutralHue', 'optional: the hue of the greys; absent, the accent hue'],
+  [
+    'neutralHue',
+    'optional: the hue of the greys; absent, they take the accent hue and `theme validate` warns',
+  ],
   ['neutralTint', 'how much hue the greys carry'],
   ['chromaBudget', 'how loud colour is; `none` makes the accent ink'],
-  ['pins', 'optional: exact colours for a few roles, per mode (below)'],
+  ['pins', 'optional: a brand’s exact colours, per mode (below)'],
   ['moreContrast', 'optional: the palette a reader who asks for more contrast gets (below)'],
 ]
 
@@ -153,9 +156,48 @@ export function documentsReference(registry: Registry, run: string): string {
     $schema: './palette.schema.json',
     name: 'acme-blue',
     accentHue: 265,
+    neutralHue: 265,
     neutralTint: 0.006,
     chromaBudget: 'high',
     pins: { light: fills, dark: fills },
+  }
+  // A brand that arrives with its palette decided: a cream page and plum ink in light mode, a
+  // deep-plum page and cream text in dark mode. Each stated colour is pinned, and the two hues are
+  // the pinned fill's and the pinned page's, rounded. `theme validate` admits it with any system.
+  const whole = {
+    name: 'damson',
+    accentHue: 338,
+    neutralHue: 88,
+    neutralTint: 0.012,
+    chromaBudget: 'medium',
+    pins: {
+      light: {
+        'bg.app': '#f7f1e3',
+        'bg.surface': '#fffaf0',
+        'bg.raised': '#fffaf0',
+        'bg.overlay': '#fffdf7',
+        'text.primary': '#2b1b2e',
+        'text.secondary': '#5a4a5c',
+        'border.default': '#e2d6bf',
+        'accent.bg': '#6b2d5c',
+        'accent.bgHover': '#5c264f',
+        'accent.bgActive': '#4d1f42',
+        'accent.contrast': '#fff8ec',
+      },
+      dark: {
+        'bg.app': '#1e0f1f',
+        'bg.surface': '#2b1830',
+        'bg.raised': '#33203a',
+        'bg.overlay': '#3b2643',
+        'text.primary': '#f6ecdf',
+        'text.secondary': '#cdbfcd',
+        'border.default': 'rgb(246 236 223 / 0.14)',
+        'accent.bg': '#e3b5d6',
+        'accent.bgHover': '#ebc3df',
+        'accent.bgActive': '#f2d1e9',
+        'accent.contrast': '#2b1230',
+      },
+    },
   }
   // The default system's own palette, whose budget leaves a pinned brand's surroundings grey.
   const grey = registry.theme.palettes.find((entry) => entry.name === plain.defaultPalette)
@@ -255,12 +297,23 @@ ${f.m('RadarChart')} can tell apart.
 
 ## Pins
 
-A pin replaces one derived colour with an exact one, in one mode. Pins are for a brand that states
-its main button or its focus ring by value. They live in the palette's \`pins\`, as
+A pin replaces one derived colour with an exact one, in one mode. Given a brand's existing
+palette, pin its colours. Do not approximate them with a hue: the engine keeps a pin exactly and
+derives only what the brand did not state. Pins live in the palette's \`pins\`, as
 \`{ "light": { … }, "dark": { … } }\`, and take these roles: ${all(pinnable.map((role) => `\`${role}\``))}.
 
-- A value is an opaque \`#rrggbb\`. \`border.focus\` may be \`rgb(r g b / a)\`.
+- A value is an opaque \`#rrggbb\`. \`border.focus\` and the four neutral borders
+  (\`border.subtle\`, \`border.default\`, \`border.strong\`, \`border.field\`) may be
+  \`rgb(r g b / a)\`.
 - A mode the palette does not name keeps every derived colour.
+- A role left derived follows a pin: a wash is placed past the pinned surfaces, derived text is
+  kept legible on a pinned page, and a derived label is chosen against a pinned fill. The status
+  colours, the washes and the selection are never pinned.
+- A pinned surface does not move the other surfaces. Pin \`bg.app\`, \`bg.surface\`,
+  \`bg.raised\` and \`bg.overlay\` together, and in dark mode each lighter than the one under
+  it.
+- A pinned pair under its floor is refused with the measured value and the pin named: body text
+  reaches Lc 75 and 4.5:1 on every surface, \`border.default\` stands ΔL 0.04 from each.
 - The contrast law holds a pin and never moves it. A pinned fill answers to the label on it:
   \`accent.contrast\` reaches Lc 60 on \`accent.bg\`, \`accent.bgHover\` and \`accent.bgActive\`, in
   each mode. A pinned focus colour answers to its floor on each surface. No law reads a pin's hue,
@@ -290,8 +343,32 @@ ${pretty(brand)}
   \`${run} theme hue "#1F4FD8"\` prints: \`#1F4FD8\` is \`oklch(0.491 0.216 264.5)\`, and its
   \`accentHue\` is 265. \`accentHue\` colours what surrounds the button: the washes, links,
   selection, focus ring and chart colours.
+- \`neutralHue\` is stated, here as the accent's hue: the greys lean blue on purpose. Unset, they
+  would lean the same way and \`theme validate\` would warn that nobody chose it.
 - Under \`chromaBudget\` \`none\`, which \`${plain.defaultPalette}\` has, the pins hold and the links,
   washes and focus ring stay grey. Raise it for them to take the hue.
+
+### A brand's whole palette
+
+A brand with a cream page, a deep-plum dark mode and a plum button. \`theme validate\` admits this
+palette with any system:
+
+\`\`\`json
+${pretty(whole)}
+\`\`\`
+
+- Pin each colour the brand states, in each mode it states it for. Dark mode is not derived from
+  the light pins: a mode with no pins is drawn from the seeds.
+- Set \`accentHue\` to the pinned fill's hue and \`neutralHue\` to the pinned page's, which
+  \`${run} theme hue "#f7f1e3"\` prints (88 for this cream), and \`neutralTint\` near the page's chroma, at most
+  ${String(at(palette, 'neutralTint').maximum)}. The
+  derived greys, washes and links then sit beside the brand's colours. Left unset, \`neutralHue\`
+  is the accent's hue: a plum accent gives lilac greys, and \`theme validate\` prints a
+  \`warning\` that names the field.
+- \`${run} theme propose "<words>" --pins pins.json\` does both: it writes the pins into the
+  palette as given and reads the two hues and the tint from them.
+- In dark mode a pale fill takes a dark label, and its hover and pressed fills go lighter, not
+  darker, so the label stays over Lc 60 on all three.
 
 ## The more-contrast partner
 
@@ -317,6 +394,8 @@ A system or palette the app wrote is a guest. It answers to the laws a shipped p
 | \`the merged ladder puts xs at 9.5px, under the 10px floor — set type.xs\` | Set the field the message names. |
 | \`text.2xl is 20.5px at weight 300 … set a heavier titleWeight, or raise type.base or type.ratio\` | Take one of the two answers it gives. |
 | \`accent.contrast on accent.bgHover reached Lc 34.0, floor is 60. … which the palette pins in light mode\` | Pin \`accent.bgHover\` and \`accent.bgActive\` near the pinned fill. |
+| \`text.primary on bg.app reached Lc 33.8, floor is 75 … The palette pins text.primary and bg.app in light mode\` | Darken the pinned text or lighten the pinned page until the pair clears its floor. |
+| \`warning    palette "…" leaves neutralHue unset …\` | Set \`neutralHue\` to the hue of the brand's greys, or to \`accentHue\` to keep the tint on purpose. |
 | \`accent.contrast on accent.gradient reached Lc 29.2 at its 'to' stop\` | Pin \`accent.gradientTo\` near the fill, or drop \`gradientHue\`. |
 | \`moreContrast: … admission was not given that palette\` | Pass the partner as the third path, or put it beside the palette. |
 `.trimStart()

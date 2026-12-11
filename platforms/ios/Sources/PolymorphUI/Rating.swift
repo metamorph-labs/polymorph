@@ -9,7 +9,9 @@
 // `text.muted`, and over it the filled symbol (`star.fill`, the role's symbol
 // in its fill variant) in `accent.text`, whole, or cut to its share from the
 // leading edge in a shown rating, so a right-to-left row fills from the right.
-// Filled and empty differ in shape, not in colour alone. An invalid control's
+// Filled and empty differ in shape, not in colour alone, so a brand's drawing
+// of `rating` (`PMBrandIcons`) is drawn only when the brand gives its filled
+// drawing too; otherwise the marks keep the symbol. An invalid control's
 // outlines are `danger.text`; a disabled one's outlines and fills are
 // `text.disabled`. A control's marks are each the hit target square and
 // touch, and a row wider than its container wraps onto another line, because
@@ -39,6 +41,7 @@ import SwiftUI
 
 public struct PMRating: PMRatingRendering {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmBrandIcons) private var brandIcons
   @Environment(\.pmField) private var field
   @Environment(\.locale) private var environmentLocale
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -158,7 +161,8 @@ public struct PMRating: PMRatingRendering {
   }
 
   /// A mark's drawing: the outline, and the filled symbol over it, whole or
-  /// cut to the share the value covers from the leading edge.
+  /// cut to the share the value covers from the leading edge. A brand's star
+  /// is drawn only with its filled drawing, so the two differ in shape.
   private func glyph(
     _ mark: PMRatingModel.Mark, size: PMControlSize, outline: PMDynamicColor, fill: PMDynamicColor
   ) -> some View {
@@ -174,6 +178,7 @@ public struct PMRating: PMRatingRendering {
           }
       }
     }
+    .environment(\.pmBrandIcons, brandIcons.paired(.rating))
   }
 
   /// The outline's colour: disabled first, then the hover reach, then invalid.

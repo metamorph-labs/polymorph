@@ -3,7 +3,7 @@
  * `polymorph.js`, and a morphing swap as htmx's idiomorph and Turbo's morph
  * make one, for the static-page check (`scripts/gate-no-build.mjs`).
  */
-import { loadAgentBridge, restore, toast } from '/polymorph/polymorph.js'
+import { defineIcons, loadAgentBridge, restore, toast } from '/polymorph/polymorph.js'
 
 const { document } = globalThis
 
@@ -25,4 +25,4 @@ function morph(element, html) {
   if (element.innerHTML !== next.innerHTML) element.replaceChildren(...next.childNodes)
 }
 
-globalThis.polymorphPage = { restore, toast, loadAgentBridge, morph }
+globalThis.polymorphPage = { restore, toast, loadAgentBridge, defineIcons, morph }

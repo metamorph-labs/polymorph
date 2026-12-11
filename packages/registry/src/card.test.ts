@@ -269,8 +269,13 @@ const card = renderSystemCard(registry)
  * It also includes AutoHeight's line (99 characters). A model not told of it writes a height
  * transition, which the motion rules refuse, or leaves a form section to jump when an error or a
  * step changes its height.
+ *
+ * It also includes the two paragraphs on a brand's own colours and icons (887 characters). They
+ * name every role a palette's pins take, the warning for an unset `neutralHue`, and the icon
+ * declaration. A model not told of them approximates a brand's palette with a hue, or concludes
+ * that the page, the text and the icons cannot be the brand's.
  */
-const BUDGET_CHARS = 45_591
+const BUDGET_CHARS = 46_478
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

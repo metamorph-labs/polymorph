@@ -1021,6 +1021,8 @@ struct PMRichTextAction: Equatable {
 /// The inline members' recipes as runs of one Text.
 private struct PMRichTextRuns {
   let theme: PMTheme
+  /// The brand's drawings, one of which may draw the external link's glyph.
+  let brandIcons: PMBrandIcons
   let scale: CGFloat
   let marking: PMRichTextMarking
 
@@ -1117,7 +1119,7 @@ private struct PMRichTextRuns {
       pattern: .solid, color: theme.colors.accentUnderline.color)
     guard PMRichTextReader.external(href) else { return Text(piece) }
     return Text(piece) + Text(verbatim: Self.pad)
-      + Text.pmIcon(.openExternal).foregroundStyle(theme.colors.accentText.color)
+      + Text.pmIcon(.openExternal, brandIcons).foregroundStyle(theme.colors.accentText.color)
   }
 
   /// The entity token as a run. An annotated token keeps its own wash and is
@@ -1143,6 +1145,7 @@ private struct PMRichTextRuns {
 /// A heading carries Heading's traits and level.
 private struct PMRichTextParagraph: View {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmBrandIcons) private var brandIcons
   private var scale = PMTextScale()
   let pieces: [PMRichTextPiece]
   let step: PMTextStyle
@@ -1160,7 +1163,8 @@ private struct PMRichTextParagraph: View {
   }
 
   var body: some View {
-    let runs = PMRichTextRuns(theme: theme, scale: scale.factor, marking: context.marking)
+    let runs = PMRichTextRuns(
+      theme: theme, brandIcons: brandIcons, scale: scale.factor, marking: context.marking)
     let flows = context.entity != nil && pieces.contains(where: \.isEntity)
     Group {
       if let entity = context.entity, flows {

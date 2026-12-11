@@ -473,6 +473,9 @@ puts a field under it; only a root font size would. A decision neither document 
 to report ([concepts.md](concepts.md#how-the-system-changes)), not a
 stylesheet to write.
 
+A brand's own icons are a third document beside the two, which the same plugin compiles
+([Bringing your own icons](#bringing-your-own-icons)).
+
 ### 5. Compose
 
 ```tsx
@@ -489,7 +492,7 @@ import { Button, Stack, PageHeader } from '@polymorph/react-ui'
 | `@polymorph/react-ui/galleries` | every member's states fixture — for your own gallery or visual tests |
 | `@polymorph/react` | the React foundation: everything `@polymorph/engine` exports, plus the icon gateway (`Icon`, `BrandMark`) and the conventions members are written with |
 | `@polymorph/react/style.css` | Icon's stylesheet, which `Icon` imports itself. No application needs this entry |
-| `@polymorph/engine` | the theme engine (including runtime admission) and runtime, the framework-free conventions, the icon role data — no React |
+| `@polymorph/engine` | the theme engine (including runtime admission) and runtime, the framework-free conventions, the icon role data and the brand icon set (`defineIcons`, [Bringing your own icons](#bringing-your-own-icons)) — no React |
 | `@polymorph/engine/runtime` | the theme runtime alone — `setSystem`, `setPalette`, `setMode`, `hydrateTheme`, `PREPAINT_SCRIPT`, `prepaintScript`, `DATA_ATTRS` and the rest — with none of the theme engine's derivation code (no `zod`, no `culori`) |
 | `@polymorph/engine/motion` | the motion engine, with no framework in it — for member internals, not application code ([motion.md](motion.md)) |
 | `@polymorph/engine/qr`, `@polymorph/engine/charts`, `@polymorph/engine/markdown` | the helpers one member family draws with, with no framework in them: the QR encoder, the chart engine (the chart grammar, the scales and paths over `d3-scale`, `d3-array` and `d3-shape`, each chart member's model and the frame's state machines), and the Markdown parser. Off the root, so an application that imports the engine for its theme does not load them; every foundation re-exports them |
@@ -501,9 +504,10 @@ import { Button, Stack, PageHeader } from '@polymorph/react-ui'
 | `@polymorph/react/motion` | the React presence components and the motion bindings members are written with — for member internals, not application code ([motion.md](motion.md)) |
 | `@polymorph/react/screen` | the run-time renderer: `ScreenView`, which draws a screen a model writes, or its answer as text while it streams, with the members you pass (`import * as members from '@polymorph/react-ui'`). Off the root, so an application that draws no such screen does not ship it ([run-time-screens.md](run-time-screens.md)) |
 | `@polymorph/screen/card`, `@polymorph/screen/check`, `@polymorph/screen/partial` | the run-time card a model's system prompt holds, `checkScreen` for its answer, and `parsePartial` for the answer while it streams, with no framework in them; install `@polymorph/screen` to import them ([run-time-screens.md](run-time-screens.md#reference)) |
-| `@polymorph/engine/vite` | `polymorphTheme`, the Vite plugin that compiles themes at build time (`vite` is an optional peer, `>=6`) |
-| `@polymorph/engine/vite-env` | types only: `virtual:polymorph/theme` (`catalogue`, `defaultSystem`, `ensurePairing`), referenced once from a `.d.ts` |
-| `@polymorph/engine/testing` | `installTestTheme`, `fixedWidthHost` — a real theme under a component test; `measureLayout` — the layout faults of the page a test rendered ([Testing your screens](#testing-your-screens)) |
+| `@polymorph/engine/vite` | `polymorphTheme`, the Vite plugin that compiles themes at build time, and a brand's icon declaration with `icons` (`vite` is an optional peer, `>=6`) |
+| `@polymorph/engine/vite-env` | types only: `virtual:polymorph/theme` (`catalogue`, `defaultSystem`, `ensurePairing`) and `virtual:polymorph/icons`, referenced once from a `.d.ts` |
+| `@polymorph/engine/icons` | `compileIcons`, the compiler the Vite plugin and `polymorph icons` run on a brand's icon declaration, for a build of another kind. No DOM, so it runs in Node |
+| `@polymorph/engine/testing` | `installTestTheme`, `fixedWidthHost` — a real theme under a component test; `measureLayout` — the layout faults of the page a test rendered ([Testing your screens](#testing-your-screens)); `resetIcons` — empties the brand icon set a test registered |
 | `@polymorph/rules/eslint`, `@polymorph/rules/stylelint` | the red rules, for your lint configs |
 
 A focused entry point exports a **subset of the root's names and nothing else**, so moving an
@@ -646,6 +650,105 @@ beside the hosted component are still members, and no colour is written.
 [rules.md](rules.md#rung-4-another-librarys-component) says what the boundary lifts and keeps.
 `collectExceptions` and `hostedLibraries` from `@polymorph/rules/inventory` list the libraries an
 app hosts, as `pnpm inventory` does in this repository.
+
+## Bringing your own icons
+
+An app draws every icon by its meaning: `<Icon name="delete" />`, or a member's `icon` prop.
+Polymorph's house set draws each meaning with a lucide glyph ([icons.md](../design/icons.md)). A
+brand that draws some meanings its own way, or needs meanings the house set does not have,
+declares its drawings in an icon declaration beside its theme documents, `design/icons.json`:
+
+```json
+{
+  "roles": {
+    "delete": "icons/trash.svg",
+    "search": "icons/search.svg"
+  },
+  "icons": {
+    "damson": "icons/damson.svg"
+  }
+}
+```
+
+- **`roles` redraws house roles.** `<Icon name="delete" />`, and every member that draws `delete`,
+  draws the brand's trash can. A role the declaration leaves out keeps the house glyph.
+- **`icons` adds the brand's own names,** in lower kebab case: `<Icon name="damson" />`,
+  `<Button icon="damson" label="Damson" />`. A house role belongs under `roles`.
+- **Each path is an SVG file,** relative to the declaration. A drawing is on the 24 by 24 grid and
+  paints only with `currentColor` or `none`, because its colour, stroke width and size are the
+  theme's. It draws with `path`, `circle`, `ellipse`, `rect`, `line`, `polyline` and `polygon`, and
+  no `transform`, `style`, `class` or script. The compiler drops what an editor adds and the
+  gateway already draws (the root's `width`, `fill="none"`, `stroke="currentColor"`, a `<title>`)
+  and refuses the rest, and each fault names the file, the reason and the fix
+  ([icons.md](../design/icons.md), rule 6). `design/examples/damson/` in this repository is a
+  complete declaration.
+
+Every web foundation and the elements look a name up in the brand set first and in the house set
+otherwise, so nothing else changes. Register the set before the app renders: React, Vue, Svelte
+and Angular read it as they draw, and do not draw again when it arrives later. Solid and the
+elements draw again.
+
+### With the Vite plugin
+
+```ts
+// vite.config.ts
+polymorphTheme({
+  systems: ['design/system.json'],
+  palettes: ['design/palette.json'],
+  icons: 'design/icons.json',
+})
+```
+
+`virtual:polymorph/theme`, which the app already imports before it renders, imports
+`virtual:polymorph/icons` first, and that module registers the drawings. The plugin also writes
+`icons.d.ts` beside the declaration, which makes each name under `icons` an `IconRole`, so
+`<Icon name="damson" />` type-checks and a misspelt name does not. The app's `tsconfig.json`
+reads it only if its `include` holds the declaration's directory (`"include": ["src", "design"]`);
+otherwise keep the declaration under `src/`. The plugin writes the file again only when the names
+change. A drawing that breaks a rule fails the build, and in dev an edit to the declaration or to
+any file it names reloads the page.
+
+### With no Vite plugin
+
+A Next.js or Angular app, or a test, writes the registration as a module with `polymorph icons`:
+
+```sh
+npx -y @metamorph-labs/polymorph@latest icons design/icons.json --out src/brand-icons.ts
+```
+
+```ts
+// src/main.ts, before the app renders or bootstraps
+import './brand-icons'
+```
+
+The module calls `defineIcons` from `@polymorph/engine` and declares the brand's own names, so
+they type-check as with the plugin. Import it by a relative path: a bare specifier whose name
+holds `icons` reads as an icon library to `polymorph/no-external-icons`. Write the module again
+after the declaration or a drawing changes; without `--out`, `polymorph icons` checks the
+declaration and writes nothing. In a Next.js app, the server and the browser each load their own
+copy of the module, so import it in the root layout and in a client component the layout renders
+(`app/theme.tsx` in [A Next.js app](#a-nextjs-app)). A test registers drawings with `defineIcons`
+and empties the set after each test with `resetIcons` from `@polymorph/engine/testing`.
+
+### On a page with no build
+
+`--out` with a `.js` file writes JavaScript that imports `defineIcons` from the `polymorph.js`
+beside it (`--from` names another file, such as `./polymorph-all.js`):
+
+```sh
+npx -y @metamorph-labs/polymorph@latest icons design/icons.json --out public/polymorph/brand-icons.js
+```
+
+```html
+<!-- in place of <script type="module" src="polymorph/polymorph.js"></script> -->
+<script type="module" src="polymorph/brand-icons.js"></script>
+```
+
+The module imports `polymorph.js`, which defines the elements, and registers the drawings in the
+same step, so no element draws before the set is held. A page that keeps its own script tag for
+`polymorph.js` and loads the module after it still draws the brand's icons, because an element
+draws again when the set arrives; until it arrives, an icon of the brand's own draws nothing, and
+the console says its name is not a role.
 
 ## Right-to-left
 
@@ -1302,9 +1405,10 @@ npx -y @metamorph-labs/polymorph@^<version> --help
   the members it uses. `polymorph-all.js` loads every member in one file. A module script does not
   load from a `file://` URL, so the page is served.
 - **The page's own module script imports from the same file.** Both scripts export `restore`,
-  `toast`, `loadAgentBridge` and `loadScreen`, and nothing else a page needs:
+  `toast`, `loadAgentBridge`, `loadScreen` and `defineIcons`, and nothing else a page needs:
   `import { restore, toast } from './polymorph/polymorph.js'`. A module script runs after the
-  elements' script it follows, so the tags are defined when it runs.
+  elements' script it follows, so the tags are defined when it runs. `defineIcons` registers a
+  brand's own drawings ([Bringing your own icons](#on-a-page-with-no-build)).
 - **A screen a model writes is a `<poly-screen>`.** It draws a `polymorph-screen/1` document from
   its `text` (a model's answer while it streams), its `spec` or a `<script type="application/json">`
   child, and dispatches `poly-action` when a member calls one of the document's actions. With `polymorph.js`, the renderer

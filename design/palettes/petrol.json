@@ -1,6 +1,7 @@
 {
   "name": "petrol",
   "accentHue": 200,
+  "neutralHue": 200,
   "neutralTint": 0.006,
   "chromaBudget": "high",
   "chartCaps": {

@@ -946,6 +946,8 @@ export interface SaveThemeAnswer {
   lawful: boolean
   /** Every reason the pair was refused, in the words of whatever refused it. */
   faults: string[]
+  /** What the pair does that its author may not have meant. Never a refusal. */
+  warnings: string[]
   written: string[]
   unchanged: string[]
   /** Files already there with other contents. Named instead of replaced. */
@@ -1011,6 +1013,7 @@ export function saveTheme(context: WriteContext, args: SaveThemeArgs): SaveTheme
   const answer = {
     lawful: faults.length === 0,
     faults,
+    warnings: admission.warnings.map((warning) => warning.message),
     fonts: admission.fonts ?? [],
     exemptions: [...admission.exemptions],
   }

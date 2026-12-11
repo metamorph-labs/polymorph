@@ -58,6 +58,7 @@ import {
 } from './ramp'
 import {
   buildRoleMap,
+  washLightness,
   WASH_MIN_DELTA_L,
   WASH_SURFACES,
   type RampName,
@@ -204,6 +205,12 @@ function pinnedWorking(value: string): WorkingColor {
 }
 
 /**
+ * The roles drawn in another role's colour at an alpha of their own. Each takes
+ * its lead's pin, so the link's resting underline stays the link's colour.
+ */
+const PIN_FOLLOWERS: Partial<Record<ColorRole, PinRole>> = { 'accent.underline': 'accent.text' }
+
+/**
  * `other` is the other mode's seeded roles. The `firstLawful` pass measures a
  * shared candidate against its backgrounds too, so it runs only when they are
  * given; seeding the other mode for that purpose leaves it out.
@@ -229,11 +236,42 @@ function seedRoles(
 
   // The palette's pins replace what pass 1 derived, before pass 2, so a label
   // the palette leaves derived (`accent.contrast`) is chosen against the
-  // pinned fill it sits on. A pinned gradient stop is not a colour role, so it
+  // pinned fill it sits on, and a text role or an edge the palette leaves
+  // derived is measured, and nudged, on the pinned surface it is drawn on. A pinned gradient stop is not a colour role, so it
   // is read by `resolveModeGradients`, not here.
   for (const role of PIN_ROLES) {
     const value = pins[role]
     if (value !== undefined) working[role] = pinnedWorking(value)
+  }
+
+  // A wash stands past the surfaces it is drawn on, so where the palette pins
+  // one of them the wash is placed again, past the surfaces as they now are.
+  for (const [role, source] of Object.entries(roleMap) as [ColorRole, RoleMap[ColorRole]][]) {
+    if (source.kind !== 'at' || pins[role as PinRole] !== undefined) continue
+    if (!source.past.some((surface) => pins[surface as PinRole] !== undefined)) continue
+    const surfaces = source.past.map((surface) => {
+      const seeded = working[surface]
+      if (!seeded) throw new Error(`${role} is placed past ${surface}, which has no value`)
+      return seeded.oklch.l
+    })
+    // Kept on the ramp: a page pinned past either end of the ladder leaves the
+    // wash at that end, still past the page.
+    const ramp = ramps[mode][source.ramp]
+    const ends = [ramp[1].l, ramp[12].l]
+    const lightness = Math.min(
+      Math.max(...ends),
+      Math.max(Math.min(...ends), washLightness(mode, surfaces, source.level)),
+    )
+    working[role] = { oklch: rampColorAt(ramp, lightness), alpha: 1 }
+  }
+
+  // A role drawn in another role's colour at an alpha takes that role's pin.
+  for (const [role, lead] of Object.entries(PIN_FOLLOWERS) as [ColorRole, PinRole][]) {
+    const source = roleMap[role]
+    const value = pins[lead]
+    if (value === undefined || pins[role as PinRole] !== undefined || source.kind !== 'step')
+      continue
+    working[role] = { oklch: pinnedWorking(value).oklch, alpha: source.alpha ?? 1 }
   }
 
   // Pass 2: derived choices, which need pass 1's values to compare against.

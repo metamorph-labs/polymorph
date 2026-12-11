@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import {
   admitTheme,
@@ -8,6 +8,8 @@ import {
   type ModePreference,
 } from '@polymorph/theme'
 import type { Plugin } from 'vite'
+
+import { compileIcons, iconFaultLines, iconsModule, iconsTypes } from './icon/compile'
 
 /**
  * `@polymorph/engine/vite`: themes compiled at build time.
@@ -35,6 +37,13 @@ import type { Plugin } from 'vite'
  * only when the app switches to it: `await ensurePairing(system, palette)`
  * before `setSystem` / `setPalette`. A pairing that fails a law fails the build,
  * and the error quotes the law's message.
+ *
+ * With `icons`, the brand's icon declaration compiles too
+ * (`@polymorph/engine/icons`): the theme module imports `virtual:polymorph/icons`,
+ * which registers the drawings before anything renders, and the plugin writes
+ * `icons.d.ts` beside the declaration, which makes each of the brand's own names
+ * an `IconRole`. A drawing that breaks `design/icons.md`'s rules fails the build,
+ * and the error names the file and the fix.
  */
 
 export interface PolymorphThemeOptions {
@@ -66,9 +75,16 @@ export interface PolymorphThemeOptions {
    * it the keys are unnamed and shared by every application on the origin that names none.
    */
   storage?: string
+  /**
+   * The path of the brand's icon declaration, relative to the Vite root: a JSON document whose
+   * `roles` replace the drawing of house roles and whose `icons` add names of the brand's own,
+   * each the path of an SVG file beside it (`docs/consuming.md`, bringing your own icons).
+   */
+  icons?: string
 }
 
 const THEME = 'virtual:polymorph/theme'
+const ICONS = 'virtual:polymorph/icons'
 const THEME_CSS = 'virtual:polymorph/theme.css'
 const PAIRING = 'virtual:polymorph/pairing/'
 
@@ -81,6 +97,7 @@ const THEME_CSS_ID = '/__polymorph/theme.css'
 const PAIRING_CSS_ID = '/__polymorph/pairing/'
 const THEME_ID = '\0polymorph:theme'
 const PAIRING_ID = '\0polymorph:pairing:'
+const ICONS_ID = '\0polymorph:icons'
 
 interface Compiled {
   catalogue: {
@@ -196,12 +213,48 @@ function compile(root: string, options: PolymorphThemeOptions): Compiled {
   }
 }
 
-function themeModule(compiled: Compiled, storage: string | undefined): string {
+/** A brand's icons, compiled: the module that registers them, and every file they are read from. */
+interface CompiledBrandIcons {
+  module: string
+  files: string[]
+  /** The faults, as the lines a failed build prints, with paths from the Vite root. */
+  faults: string[]
+}
+
+/**
+ * Compiles the icon declaration at `path`, and writes `icons.d.ts` beside it when it compiles
+ * and the file's text changes.
+ */
+function compileBrandIcons(root: string, path: string): CompiledBrandIcons {
+  const file = resolve(root, path)
+  // Paths from the Vite root, so a fault names the files as the config does.
+  const read = (at: string) => {
+    const absolute = resolve(root, at)
+    return existsSync(absolute) ? readFileSync(absolute, 'utf8') : null
+  }
+  const named = relative(root, file) || file
+  const compiled = compileIcons({ file: named, text: read(named) }, read)
+  const files = [file, ...compiled.files.map((svg) => resolve(root, svg))]
+  if (compiled.faults.length > 0)
+    return { module: '', files, faults: iconFaultLines(compiled.faults) }
+  const types = join(dirname(file), 'icons.d.ts')
+  const text = iconsTypes(compiled.names, [
+    `The brand's own icon names, from ${basename(file)}: each is an IconRole every member's icon`,
+    "prop takes. Written by polymorph's Vite plugin (polymorphTheme's `icons`) when the",
+    'declaration changes. Never edit it by hand.',
+  ])
+  if (!existsSync(types) || readFileSync(types, 'utf8') !== text) writeFileSync(types, text)
+  return { module: iconsModule(compiled.drawings), files, faults: [] }
+}
+
+function themeModule(compiled: Compiled, storage: string | undefined, icons: boolean): string {
   const loaders = [...compiled.others.keys()].map(
     (key) => `  ${JSON.stringify(key)}: () => import(${JSON.stringify(`${PAIRING}${key}`)}),`,
   )
   const named = storage === undefined ? '' : `, ${JSON.stringify({ storage })}`
   return [
+    // The brand's icons register first, so no member draws before they are held.
+    ...(icons ? [`import ${JSON.stringify(ICONS)}`] : []),
     `import ${JSON.stringify(THEME_CSS)}`,
     ...compiled.fonts.map((font) => `import ${JSON.stringify(font)}`),
     "import { getPalette, getSystem, hydrateTheme } from '@polymorph/engine/runtime'",
@@ -233,7 +286,24 @@ function themeModule(compiled: Compiled, storage: string | undefined): string {
 export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
   let root = '.'
   let compiled: Compiled | null = null
+  let icons: CompiledBrandIcons | null = null
   const current = () => (compiled ??= compile(root, options))
+  const declared = options.icons
+  /** Every file the declaration has named, kept through a failed compile so a fix reloads. */
+  const iconFiles = new Set<string>()
+  let watch: ((files: string[]) => void) | undefined
+  const currentIcons = (): CompiledBrandIcons => {
+    if (declared === undefined) return { module: 'export {}\n', files: [], faults: [] }
+    const brand = (icons ??= compileBrandIcons(root, declared))
+    for (const file of brand.files) iconFiles.add(file)
+    watch?.(brand.files)
+    if (brand.faults.length > 0) {
+      // Compiled again on the next request, so an edit that fixes a fault is read.
+      icons = null
+      throw new Error(`polymorph: the brand icons do not compile —\n  ${brand.faults.join('\n  ')}`)
+    }
+    return brand
+  }
 
   return {
     name: 'polymorph:theme',
@@ -243,22 +313,37 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
       root = config.root
     },
 
+    buildStart() {
+      // A declaration with a fault fails the build before any module is served, and its
+      // `icons.d.ts` is written before the app's own types are read.
+      if (declared !== undefined) currentIcons()
+    },
+
     configureServer(server) {
-      // An edit to a system or palette recompiles, and the page reloads with it.
+      // An edit to a system or palette recompiles, and the page reloads with it. So does an edit
+      // to the icon declaration or to any SVG file it names, and a file it names arriving.
       const { files } = current()
-      server.watcher.add(files)
-      server.watcher.on('change', (file) => {
-        if (!files.includes(resolve(file))) return
-        compiled = null
+      watch = (named) => server.watcher.add(named)
+      if (declared !== undefined) iconFiles.add(resolve(root, declared))
+      server.watcher.add([...files, ...iconFiles])
+      const recompile = (file: string) => {
+        const changed = resolve(file)
+        const theme = files.includes(changed)
+        if (!theme && !iconFiles.has(changed)) return
+        if (theme) compiled = null
+        else icons = null
         for (const module of server.moduleGraph.idToModuleMap.values()) {
           if (module.id?.includes('polymorph')) server.moduleGraph.invalidateModule(module)
         }
         server.ws.send({ type: 'full-reload' })
-      })
+      }
+      server.watcher.on('change', recompile)
+      server.watcher.on('add', recompile)
     },
 
     resolveId(id) {
       if (id === THEME) return THEME_ID
+      if (id === ICONS) return ICONS_ID
       if (id === THEME_CSS) return THEME_CSS_ID
       if (id.startsWith(PAIRING)) return `${PAIRING_ID}${id.slice(PAIRING.length)}`
       if (id.startsWith(PAIRING_CSS_ID)) return id
@@ -267,10 +352,15 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
 
     load(id) {
       if (!id.includes('polymorph')) return null
+      if (id === ICONS_ID) {
+        const brand = currentIcons()
+        for (const file of brand.files) this.addWatchFile(file)
+        return brand.module
+      }
       const theme = current()
       for (const file of theme.files) this.addWatchFile(file)
 
-      if (id === THEME_ID) return themeModule(theme, options.storage)
+      if (id === THEME_ID) return themeModule(theme, options.storage, declared !== undefined)
       if (id === THEME_CSS_ID) return theme.eager
       if (id.startsWith(PAIRING_ID)) {
         const key = id.slice(PAIRING_ID.length)

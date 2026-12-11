@@ -94,6 +94,7 @@ private struct PMSourceRow: View {
 
 private struct PMSourceRowContent: View {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmBrandIcons) private var brandIcons
   @Environment(\.pmSourceRowActive) private var active
   let index: Int
   let source: PMCitationSource
@@ -147,7 +148,7 @@ private struct PMSourceRowContent: View {
   private func title(linked: Bool) -> Text {
     let words = Text(source.title).underline(linked && active, color: theme.colors.accentText.color)
     guard linked else { return words }
-    return words + Text(verbatim: Self.pad) + Text.pmIcon(.openExternal)
+    return words + Text(verbatim: Self.pad) + Text.pmIcon(.openExternal, brandIcons)
   }
 }
 

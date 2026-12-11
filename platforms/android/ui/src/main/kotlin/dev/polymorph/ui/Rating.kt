@@ -9,7 +9,9 @@
 // `text.muted`, and over it the role's filled glyph in `accent.text`, whole,
 // or cut to its share from the start edge in a shown rating, so a
 // right-to-left row fills from the right. Filled and empty differ in shape,
-// not in colour alone. An invalid control's outlines are `danger.text`; a
+// not in colour alone, so a brand's drawing of `rating` (`PMBrandIcons`) is
+// drawn only when the brand gives its filled drawing too; otherwise the marks
+// keep the glyph. An invalid control's outlines are `danger.text`; a
 // disabled one's outlines and fills are `text.disabled`. A control's marks are
 // each the hit target square and touch, and a row wider than its container
 // wraps onto another line, because ten 48dp marks are wider than a phone
@@ -246,27 +248,31 @@ object PMRating : PMRatingRendering {
 
     /**
      * A mark's drawing: the outline, and the filled glyph over it, whole or
-     * cut to the share the value covers from the start edge.
+     * cut to the share the value covers from the start edge. A brand's star is
+     * drawn only with its filled drawing, so the two differ in shape.
      */
     @Composable
     private fun Glyph(mark: PMRatingModel.Mark, iconSize: PMControlSize, outline: Color, fill: Color) {
         val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
-        Box {
-            PMIconView(PMIconRole.Rating, iconSize, tint = outline)
-            if (mark.fill != PMRatingModel.Fill.None) {
-                PMIconView(
-                    PMIconRole.Rating,
-                    iconSize,
-                    Modifier.drawWithContent {
-                        val cut = size.width * mark.share
-                        clipRect(
-                            left = if (rightToLeft) size.width - cut else 0f,
-                            right = if (rightToLeft) size.width else cut,
-                        ) { this@drawWithContent.drawContent() }
-                    },
-                    tint = fill,
-                    filled = true,
-                )
+        val brandIcons = LocalPMBrandIcons.current.paired(PMIconRole.Rating)
+        CompositionLocalProvider(LocalPMBrandIcons provides brandIcons) {
+            Box {
+                PMIconView(PMIconRole.Rating, iconSize, tint = outline)
+                if (mark.fill != PMRatingModel.Fill.None) {
+                    PMIconView(
+                        PMIconRole.Rating,
+                        iconSize,
+                        Modifier.drawWithContent {
+                            val cut = size.width * mark.share
+                            clipRect(
+                                left = if (rightToLeft) size.width - cut else 0f,
+                                right = if (rightToLeft) size.width else cut,
+                            ) { this@drawWithContent.drawContent() }
+                        },
+                        tint = fill,
+                        filled = true,
+                    )
+                }
             }
         }
     }

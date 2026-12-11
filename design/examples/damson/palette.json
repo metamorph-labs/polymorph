@@ -1,0 +1,39 @@
+{
+  "name": "damson",
+  "accentHue": 338,
+  "neutralHue": 88,
+  "neutralTint": 0.012,
+  "chromaBudget": "medium",
+  "pins": {
+    "light": {
+      "bg.app": "#f7f1e3",
+      "bg.subtle": "#efe6d3",
+      "bg.surface": "#fffaf0",
+      "bg.raised": "#fffaf0",
+      "bg.overlay": "#fffdf7",
+      "text.primary": "#2b1b2e",
+      "text.secondary": "#5a4a5c",
+      "text.muted": "#665869",
+      "border.default": "#e2d6bf",
+      "accent.bg": "#6b2d5c",
+      "accent.bgHover": "#5c264f",
+      "accent.bgActive": "#4d1f42",
+      "accent.contrast": "#fff8ec"
+    },
+    "dark": {
+      "bg.app": "#1e0f1f",
+      "bg.subtle": "#251427",
+      "bg.surface": "#2b1830",
+      "bg.raised": "#33203a",
+      "bg.overlay": "#3b2643",
+      "text.primary": "#f6ecdf",
+      "text.secondary": "#cdbfcd",
+      "text.muted": "#b5a5b7",
+      "border.default": "rgb(246 236 223 / 0.14)",
+      "accent.bg": "#e3b5d6",
+      "accent.bgHover": "#ebc3df",
+      "accent.bgActive": "#f2d1e9",
+      "accent.contrast": "#2b1230"
+    }
+  }
+}

@@ -610,6 +610,8 @@ writes after the test projects have run. On each engine it checks:
 - the members render from markup: attributes, a slot's content, a table's parts, and an element
   added to a slot later whose code nothing had loaded; no chunk of a member the page does not use
   is fetched;
+- `polymorph.js` exports `defineIcons`, and a `<poly-icon>` added after the page registers a drawing
+  with it draws that drawing;
 - a `<form>` around an Input, a Checkbox and a Select posts what the reader entered;
 - a Dialog opens from its trigger, shows its content and footer, closes on Escape and returns focus,
   three times;

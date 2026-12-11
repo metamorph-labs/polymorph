@@ -16,6 +16,7 @@
     "./webmcp": "./src/webmcp.ts",
     "./testing": "./src/testing.ts",
     "./runtime": "./src/runtime.ts",
+    "./icons": "./src/icon/compile.ts",
     "./vite": {
       "types": "./src/vite.ts",
       "node": "./vite-source.mjs",
@@ -118,6 +119,10 @@
       "./runtime": {
         "types": "./dist/types/runtime.d.ts",
         "import": "./dist/runtime.js"
+      },
+      "./icons": {
+        "types": "./dist/types/icon/compile.d.ts",
+        "import": "./dist/icons.js"
       },
       "./vite": {
         "types": "./dist/types/vite.d.ts",

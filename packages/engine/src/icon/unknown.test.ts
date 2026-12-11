@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { resetIcons } from '../testing'
+import { defineIcons } from './brand'
 import { ICON_ROLES, sayUnknownIconRole } from './roles'
 import { sayUnknownGlyph } from './unknown'
 
@@ -16,6 +18,17 @@ describe('sayUnknownGlyph', () => {
   it('says nothing for a name the table holds', () => {
     const say = vi.fn()
     sayUnknownGlyph('add', TABLE, say)
+    expect(say).not.toHaveBeenCalled()
+  })
+
+  it('says nothing for a name the brand set draws', () => {
+    const say = vi.fn()
+    defineIcons({ 'unknown-damson': [['circle', { cx: '12', cy: '12', r: '6' }]] })
+    try {
+      sayUnknownGlyph('unknown-damson', TABLE, say)
+    } finally {
+      resetIcons()
+    }
     expect(say).not.toHaveBeenCalled()
   })
 

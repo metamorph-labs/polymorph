@@ -2,6 +2,7 @@
   "name": "amethyst",
   "accentHue": 298,
   "gradientHue": 265,
+  "neutralHue": 298,
   "neutralTint": 0.02,
   "chromaBudget": "medium",
   "chartCaps": {

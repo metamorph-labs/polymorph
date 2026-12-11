@@ -123,6 +123,19 @@ final class RulesTests: XCTestCase {
     XCTAssertEqual(found("import SFSafeSymbols\nimport SwiftUI"), ["no-external-icons@1"])
   }
 
+  /// A brand's set at the app's root replaces roles' drawings: the members still draw by role.
+  func testABrandSetOfTheAppsOwnDrawingsIsLawful() {
+    XCTAssertClean(
+      screen(
+        """
+        PMAppShell(props: .init(sidebar: nav)) { content }
+          .pmTheme(theme)
+          .pmBrandIcons(
+            [.delete: Image("brand-trash"), .rating: Image("brand-star")],
+            filled: [.rating: Image("brand-star-fill")])
+        """))
+  }
+
   // MARK: no-external-motion
 
   func testAnAnimationWrittenAtACallSiteIsRefused() {
