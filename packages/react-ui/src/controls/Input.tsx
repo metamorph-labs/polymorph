@@ -2,6 +2,7 @@
 
 import {
   useLayoutEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type CompositionEventHandler,
@@ -195,10 +196,13 @@ export function Input({
   // the first draw and kept, so a password the caller reveals by switching `type` to `text` stays
   // out of the markup too.
   const [secret] = useState(() => secretField(type, autoComplete))
+  // The controlled value of the latest draw, which a change the caller refuses is put back to.
+  const held = useRef(value)
   useLayoutEffect(() => {
     if (secret) writeSecret(inputRef.current, first)
   }, [secret, first, inputRef])
   useLayoutEffect(() => {
+    held.current = value
     if (secret && value !== undefined) writeSecret(inputRef.current, value)
   })
 
@@ -229,6 +233,14 @@ export function Input({
     const next = event.target.value
     setUncontrolled(next)
     onChange?.(next, event)
+    // A controlled secret field shows what the caller passes back, as React's controlled input
+    // does: React draws a value the caller takes before this microtask, and a refused one is put
+    // back here, even when no draw follows. A value the field already shows is left with its caret.
+    if (secret && value !== undefined) {
+      queueMicrotask(() => {
+        if (held.current !== undefined) writeSecret(inputRef.current, held.current)
+      })
+    }
   }
 
   /**

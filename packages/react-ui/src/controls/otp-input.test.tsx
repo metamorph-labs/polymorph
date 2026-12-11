@@ -300,6 +300,18 @@ describe('the code in the markup', () => {
     expect(container.innerHTML).not.toContain('739051')
   })
 
+  it('shows the caller’s code until the caller passes a new one', async () => {
+    const onChange = vi.fn()
+    const root = mount(<OTPInput value="42" onChange={onChange} aria-label="Verification code" />)
+    await userEvent.click(input(root))
+    await userEvent.keyboard('7')
+    expect(onChange).toHaveBeenLastCalledWith('427')
+    expect(input(root).value).toBe('42')
+    await userEvent.keyboard('7')
+    expect(input(root).value).toBe('42')
+    expect(painted(root)).toBe('42')
+  })
+
   it('keeps a filtered keystroke off the field', async () => {
     const root = mount(<OTPInput defaultValue="42" aria-label="Verification code" />)
     await userEvent.click(input(root))

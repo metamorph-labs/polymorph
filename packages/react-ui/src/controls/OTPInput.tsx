@@ -154,7 +154,9 @@ export function OTPInput({
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const next = entered(code, event.target.value, length)
     commit(next)
-    writeSecret(event.target, next)
+    // A controlled field shows the caller's code until the caller passes the new one, as React's
+    // controlled input does; the draw that follows writes it (the layout effect above).
+    writeSecret(event.target, value === undefined ? next : code)
   }
 
   /**
@@ -166,7 +168,7 @@ export function OTPInput({
     event.preventDefault()
     const next = sanitize(event.clipboardData.getData('text'), length)
     commit(next)
-    writeSecret(event.currentTarget, next)
+    writeSecret(event.currentTarget, value === undefined ? next : code)
   }
 
   /** Arrows and Home/End do nothing, because the caret stays at the end. */

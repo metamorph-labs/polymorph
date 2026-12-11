@@ -355,6 +355,30 @@ describe('a secret in the markup', () => {
     expect(container.innerHTML).not.toContain('secret')
   })
 
+  it('puts back a change the caller refuses, every time, as a controlled input does', async () => {
+    function Refusing() {
+      const [value, setValue] = useState('first')
+      return (
+        <Input
+          type="password"
+          value={value}
+          onChange={(next) => setValue(next.replace(/\s/g, ''))}
+          aria-label="Password"
+        />
+      )
+    }
+    const { container } = render(<Refusing />)
+    const input = container.querySelector('input') as HTMLInputElement
+    await userEvent.click(input)
+    await userEvent.keyboard(' ')
+    await vi.waitFor(() => expect(input.value).toBe('first'))
+    await userEvent.keyboard(' ')
+    await vi.waitFor(() => expect(input.value).toBe('first'))
+    await userEvent.keyboard('X')
+    expect(input.value).toBe('firstX')
+    expect(input.getAttribute('value')).toBeNull()
+  })
+
   it('holds a one-time code or a card number named by its autocomplete as a secret', () => {
     const { container } = render(
       <>
