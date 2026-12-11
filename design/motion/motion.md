@@ -180,7 +180,8 @@ spec's motion section.
   `fileupload.row` = enter `slide-fade` `sm` top, exit `fade` + reflow ·
   `sortablelist.reflow` = the `default` spring on a row's `translate`, as the rows a held row
   passes move aside and as every row lands after a drop, from where it is on screen; a row
-  under a pointer follows it with no spring ·
+  under a pointer follows it with no spring; Board's cards use it by reference, on both axes,
+  within a column and across columns ·
   `alert.dismiss` = `collapse` exit, `surface`, which Banner's dismissal uses by reference ·
   ErrorSummary enters on `formfield.error` by reference, with the field errors it lists ·
   `scrollarea.rail` = `fade`, `control`.

@@ -96,10 +96,14 @@ order, and an id no card has, an id already placed, or a column id no column has
 a card `value` does not place stays in the column whose `items` hold it, after the placed ones.
 So a card the application adds appears at the end of its column until the application places
 it, and a card can be moved between columns by `value` alone. Without `value` the board holds
-where each card is, starting from each column's `items`. `onChange` runs once per move that
-changes anything, on the drop, and not while the card is held: a card put back, or dropped where
-it was, calls nothing. `value` in `onChange` names every column, those the move did not touch
-included, and `move.to.index` is the card's index in its column after the move.
+where each card is, starting from each column's `items`; once a card has moved, what it holds
+wins over `items`, so an application that also moves cards itself (an issue's status changed
+from a menu) passes `value`. `onChange` runs once per move that changes anything, on the drop,
+and not while the card is held: a card put back, or dropped where it was, calls nothing. `value`
+in `onChange` names every column, those the move did not touch included, and `move.to.index` is
+the card's index in its column after the move. Angular's output carries a callback's first
+argument only (`docs/frameworks.md`), so an Angular Board's `change` is the value, and the move
+is read by comparing it with the value before.
 
 A column's count is the number of its cards, which the board writes beside its title from
 `messages.count`. A column with no card shows `messages.empty` in a dashed area where a card can
