@@ -386,7 +386,7 @@ function designEffect(path: string): Effect {
 }
 
 /** The project whose include patterns match a repository-relative path, if one does. */
-function projectOf(path: string, projects: VitestProject[]): VitestProject | undefined {
+export function projectOf(path: string, projects: VitestProject[]): VitestProject | undefined {
   return projects.find((project) => {
     const relative = project.dir === '.' ? path : posix.relative(project.dir, path)
     if (relative.startsWith('..')) return false

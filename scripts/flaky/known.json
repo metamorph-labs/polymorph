@@ -1,0 +1,549 @@
+[
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/AnnotationsPage.test.tsx",
+    "test": "Annotations > filters by kind and deletes with a way back",
+    "verdict": "load",
+    "lastSeen": "2026-12-03",
+    "timesSeen": 2
+  },
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/charts.test.tsx",
+    "test": "Every chart a report draws > keeps a very long name whole in the table under a breakdown",
+    "verdict": "load",
+    "lastSeen": "2026-12-03",
+    "timesSeen": 2
+  },
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/HomePage.test.tsx",
+    "test": "The overview > changes the goals in a dialog and refuses a goal of nothing",
+    "verdict": "load",
+    "lastSeen": "2026-12-03",
+    "timesSeen": 2
+  },
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/ReportPage.test.tsx",
+    "test": "A report > annotates a date from a trend, and the date joins the ones in range",
+    "verdict": "load",
+    "lastSeen": "2026-12-04",
+    "timesSeen": 2
+  },
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/ReportPage.test.tsx",
+    "test": "A report > saves a change, and the saved report holds it",
+    "verdict": "load",
+    "lastSeen": "2026-12-03",
+    "timesSeen": 2
+  },
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/ReportsPage.test.tsx",
+    "test": "The report library > renames and tags a report in its details",
+    "verdict": "load",
+    "lastSeen": "2026-12-04",
+    "timesSeen": 2
+  },
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/SegmentsPage.test.tsx",
+    "test": "Segments > counts who the rules hold as they change, and saves a new segment",
+    "verdict": "load",
+    "lastSeen": "2026-12-04",
+    "timesSeen": 2
+  },
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > starts the week on the day chosen, in a weekly report",
+    "verdict": "load",
+    "lastSeen": "2026-12-03",
+    "timesSeen": 2
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/ContactsPage.test.tsx",
+    "test": "Contacts > adds a contact and opens it",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 5,
+    "cause": "Three userEvent.type calls (:154-159)."
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/SettingsFiltersPage.test.tsx",
+    "test": "Filter settings > makes a new filter in a drawer",
+    "verdict": "load",
+    "lastSeen": "2026-12-04",
+    "timesSeen": 3,
+    "cause": "A menu, a drawer and typing in one 15 s test."
+  },
+  {
+    "project": "mail-firefox",
+    "file": "apps/mail/src/screens/SettingsFiltersPage.test.tsx",
+    "test": "Filter settings > makes a new filter in a drawer",
+    "verdict": "load",
+    "lastSeen": "2026-12-08",
+    "timesSeen": 1,
+    "cause": "A menu, a drawer and typing in one 15 s test."
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/SettingsFiltersPage.test.tsx",
+    "test": "Filter settings > puts the inbox back when the run is undone",
+    "verdict": "load",
+    "lastSeen": "2026-12-04",
+    "timesSeen": 5,
+    "cause": "Chained findByText calls at the default 1 s (:190-197)."
+  },
+  {
+    "project": "mail-firefox",
+    "file": "apps/mail/src/screens/SettingsFiltersPage.test.tsx",
+    "test": "Filter settings > writes a label by its name after it is renamed",
+    "verdict": "load",
+    "lastSeen": "2026-12-11",
+    "timesSeen": 2,
+    "cause": "A menu, a dialog, a clear, typing and a navigation in one 15 s test (:205-219)."
+  },
+  {
+    "project": "mail-webkit",
+    "file": "apps/mail/src/screens/SettingsFiltersPage.test.tsx",
+    "test": "Filter settings > writes a label by its name after it is renamed",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 2,
+    "cause": "A menu, a dialog, a clear, typing and a navigation in one 15 s test (:205-219)."
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/SettingsRepliesPage.test.tsx",
+    "test": "Signature and reply settings > edits the reply in a dialog, and refuses one with nothing to say",
+    "verdict": "load",
+    "lastSeen": "2026-12-11",
+    "timesSeen": 9,
+    "cause": "Two long userEvent.type calls and a focus wait in one 15 s test; it reads the error text right after a click, with no wait (:163-168)."
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/SettingsRepliesPage.test.tsx",
+    "test": "Signature and reply settings > ends a new message with the saved signature",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 2,
+    "cause": "Two long userEvent.type calls and a focus wait in one 15 s test."
+  },
+  {
+    "project": "ops",
+    "file": "apps/ops/src/screens/AccessPage.test.tsx",
+    "test": "Access > rotates a token after asking, which changes how its secret starts",
+    "verdict": "load",
+    "lastSeen": "2026-12-03",
+    "timesSeen": 3,
+    "cause": "An alert dialog in the flow."
+  },
+  {
+    "project": "ops-firefox",
+    "file": "apps/ops/src/screens/IncidentsPage.test.tsx",
+    "test": "Incidents > declares an incident, which raises a banner, and resolving it takes the banner down",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 1
+  },
+  {
+    "project": "ops",
+    "file": "apps/ops/src/screens/ServicePage.test.tsx",
+    "test": "A service > restarts an instance after asking",
+    "verdict": "load",
+    "lastSeen": "2026-12-03",
+    "timesSeen": 2,
+    "cause": "An alert dialog in the flow."
+  },
+  {
+    "project": "ops",
+    "file": "apps/ops/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > signs out after asking, and shows the sign-in screen",
+    "verdict": "load",
+    "lastSeen": "2026-12-03",
+    "timesSeen": 2,
+    "cause": "An alert dialog in the flow."
+  },
+  {
+    "project": "research",
+    "file": "apps/research/src/screens/ChatPage.test.tsx",
+    "test": "a conversation > answers a question with its citations and keeps the conversation",
+    "verdict": "load",
+    "lastSeen": "2026-12-03",
+    "timesSeen": 2
+  },
+  {
+    "project": "research",
+    "file": "apps/research/src/screens/ChatPage.test.tsx",
+    "test": "a conversation > writes a document beside the thread and a second version when asked for a change",
+    "verdict": "load",
+    "lastSeen": "2026-12-03",
+    "timesSeen": 2
+  },
+  {
+    "project": "sales",
+    "file": "apps/sales/src/App.test.tsx",
+    "test": "Plumbline > starts a deal with a key, refuses an empty one, and opens the deal it made",
+    "verdict": "load",
+    "lastSeen": "2026-12-08",
+    "timesSeen": 4,
+    "cause": "Typing, combobox keys and an axe audit in one test (:72-96)."
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/BookPage.test.tsx",
+    "test": "Booking a visit > books a visit through the five steps",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 3
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/ClinicsPage.test.tsx",
+    "test": "A clinic > adds a room, refuses a name in use, and removes the new room with undo",
+    "verdict": "load",
+    "lastSeen": "2026-12-08",
+    "timesSeen": 2
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/ClinicsPage.test.tsx",
+    "test": "A clinic > lists the services and saves a change to one",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 2
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/PatientPage.test.tsx",
+    "test": "A patient record > adds a note, refuses an empty one, and deletes a note with undo",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 3
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > changes the desk PIN, and says what is wrong with each field first",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 7,
+    "cause": "About twelve inputs typed in one test (:33-64)."
+  },
+  {
+    "project": "studio",
+    "file": "apps/studio/src/screens/EpisodesPage.test.tsx",
+    "test": "New episode > says what is missing, then starts a draft and opens it",
+    "verdict": "load",
+    "lastSeen": "2026-12-08",
+    "timesSeen": 3,
+    "cause": "An axe check and two type calls in one test (:48-60)."
+  },
+  {
+    "project": "tracker",
+    "file": "apps/tracker/src/screens/IssuePage.test.tsx",
+    "test": "An issue > posts a comment written in the field",
+    "verdict": "load",
+    "lastSeen": "2026-12-04",
+    "timesSeen": 2
+  },
+  {
+    "project": "tracker-firefox",
+    "file": "apps/tracker/src/screens/IssuesPage.test.tsx",
+    "test": "Issues > filters by a status chosen from the list",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 1
+  },
+  {
+    "project": "tracker-firefox",
+    "file": "apps/tracker/src/screens/IssuesPage.test.tsx",
+    "test": "Issues > searches by what is typed",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 1
+  },
+  {
+    "project": "tracker",
+    "file": "apps/tracker/src/screens/NewIssuePage.test.tsx",
+    "test": "New issue > creates the issue and opens it",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 6,
+    "cause": "A 43-character title typed with userEvent.keyboard (:34)."
+  },
+  {
+    "project": "trips-firefox",
+    "file": "apps/trips/src/screens/SignInPage.test.tsx",
+    "test": "Sign in > takes a number, then any six digits, and opens Explore",
+    "verdict": "load",
+    "lastSeen": "2026-11-30",
+    "timesSeen": 3,
+    "cause": "getByText with no wait right after Enter (:31-32)."
+  },
+  {
+    "project": "wiki",
+    "file": "apps/wiki/src/screens/EditPage.test.tsx",
+    "test": "editing a page > publishes a new version with a note, and the history holds it",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 6,
+    "cause": "Twenty keys and 21 typed characters in one test (:42-50)."
+  },
+  {
+    "project": "logic",
+    "file": "eval/eval.test.ts",
+    "test": "refusing to start > a flag of the run-time lane in another mode, or one the lane does not take",
+    "verdict": "load",
+    "lastSeen": "2026-11-26",
+    "timesSeen": 2,
+    "cause": "About nine child-process runs under the default 5 s (:2019-2046)."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/controls/inline-edit.test.ts",
+    "test": "Angular InlineEdit — opening, saving, cancelling, a save that waits, and its height > cancels with Escape: nothing is reported, the value stays, and the next opening starts from it",
+    "verdict": "load",
+    "lastSeen": "2026-11-25",
+    "timesSeen": 2,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/controls/inline-edit.test.ts",
+    "test": "Angular InlineEdit — opening, saving, cancelling, a save that waits, and its height > saves a changed text with Enter, once and as typed, then closes and returns focus to the edit control",
+    "verdict": "load",
+    "lastSeen": "2026-11-24",
+    "timesSeen": 2,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/controls/inline-edit.test.ts",
+    "test": "Angular InlineEdit — opening, saving, cancelling, a save that waits, and its height > saves from the save control as Enter does",
+    "verdict": "load",
+    "lastSeen": "2026-11-24",
+    "timesSeen": 2,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/controls/tree-select.test.ts",
+    "test": "Angular TreeSelect — Tree's keys, open branches and focus as levels arrive > finds the branches as the last change left them when the application stops holding them",
+    "verdict": "load",
+    "lastSeen": "2026-11-24",
+    "timesSeen": 3,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/controls/tree-select.test.ts",
+    "test": "Angular TreeSelect — Tree's keys, open branches and focus as levels arrive > has one tab stop, on the first row, and none on a disabled item",
+    "verdict": "load",
+    "lastSeen": "2026-11-18",
+    "timesSeen": 3,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/controls/tree-select.test.ts",
+    "test": "Angular TreeSelect — Tree's keys, open branches and focus as levels arrive > moves through the rows that are drawn with ArrowDown and ArrowUp, and stops at each end",
+    "verdict": "load",
+    "lastSeen": "2026-11-25",
+    "timesSeen": 3,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/overlays/dialog.test.ts",
+    "test": "Dialog traps the tab loop inside the open panel > keeps focus in the panel however many times Tab is pressed, both ways",
+    "verdict": "load",
+    "lastSeen": "2026-11-25",
+    "timesSeen": 2,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/structure/page-header.test.ts",
+    "test": "Angular page titles — a title edited in place > Dashboard > opens the field with the title selected, and keeps the h1 named by the saved title while it is open",
+    "verdict": "load",
+    "lastSeen": "2026-12-04",
+    "timesSeen": 1,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/structure/page-header.test.ts",
+    "test": "Angular page titles — a title edited in place > DetailPage > opens the field with the title selected, and keeps the h1 named by the saved title while it is open",
+    "verdict": "load",
+    "lastSeen": "2026-12-04",
+    "timesSeen": 1,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/structure/page-header.test.ts",
+    "test": "Angular page titles — a title edited in place > PageHeader > opens the field with the title selected, and keeps the h1 named by the saved title while it is open",
+    "verdict": "load",
+    "lastSeen": "2026-12-04",
+    "timesSeen": 4,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/structure/page-header.test.ts",
+    "test": "Angular page titles — a title edited in place > PageHeader > reports the new text once, holds the field while the save is pending, and returns focus to the edit control",
+    "verdict": "load",
+    "lastSeen": "2026-11-24",
+    "timesSeen": 4,
+    "cause": "The conformance runner (packages/conformance/src/page-title.ts:270-274) reads document.activeElement right after set({pending}), after a fixed number of frames."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/structure/video-player.test.ts",
+    "test": "Angular VideoPlayer — a real video > shows a spinner named for loading while the video waits for data",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 1,
+    "cause": "Times out under load."
+  },
+  {
+    "project": "elements",
+    "file": "packages/elements-ui/src/structure/page-header.test.ts",
+    "test": "Elements page titles — a title edited in place > DetailPage > reports the new text once, holds the field while the save is pending, and returns focus to the edit control",
+    "verdict": "load",
+    "lastSeen": "2026-11-24",
+    "timesSeen": 3,
+    "cause": "The conformance runner (packages/conformance/src/page-title.ts:270-274) reads document.activeElement right after set({pending}), after a fixed number of frames."
+  },
+  {
+    "project": "elements",
+    "file": "packages/elements-ui/src/structure/page-header.test.ts",
+    "test": "Elements page titles — a title edited in place > PageHeader > reports the new text once, holds the field while the save is pending, and returns focus to the edit control",
+    "verdict": "load",
+    "lastSeen": "2026-11-24",
+    "timesSeen": 4,
+    "cause": "The conformance runner (packages/conformance/src/page-title.ts:270-274) reads document.activeElement right after set({pending}), after a fixed number of frames."
+  },
+  {
+    "project": "core",
+    "file": "packages/engine/src/rich-text-editor/editor.test.ts",
+    "test": "typing > types text into the document and reports each change",
+    "verdict": "load",
+    "lastSeen": "2026-11-25",
+    "timesSeen": 7,
+    "cause": "The time goes in focusAt (:160, :283-287)."
+  },
+  {
+    "project": "ui-webkit",
+    "file": "packages/react-ui/src/controls/image-editor.test.tsx",
+    "test": "the frame > pans by pointer capture and clamps at the edge",
+    "verdict": "load",
+    "lastSeen": "2026-12-02",
+    "timesSeen": 2,
+    "cause": "Seen in two WebKit runs with the other image-editor tests; passes alone."
+  },
+  {
+    "project": "ui",
+    "file": "packages/react-ui/src/controls/image-editor.test.tsx",
+    "test": "the frame > rotates in quarter turns, with an animated transition",
+    "verdict": "load",
+    "lastSeen": "2026-12-02",
+    "timesSeen": 1,
+    "cause": "Recorded in notes as failing about one full gate in two, on Chromium and WebKit; passes alone."
+  },
+  {
+    "project": "ui-firefox",
+    "file": "packages/react-ui/src/controls/rich-text-input.test.tsx",
+    "test": "the link form > links the selection to a safe address, refuses an unsafe one, and returns to the text",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 1
+  },
+  {
+    "project": "ui-firefox",
+    "file": "packages/react-ui/src/controls/rich-text-input.test.tsx",
+    "test": "the link form > removes the link the selection is in",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 1
+  },
+  {
+    "project": "ui-webkit",
+    "file": "packages/react-ui/src/overlays/toast.test.tsx",
+    "test": "leaving > passes through the closed state while leaving, however it was dismissed",
+    "verdict": "load",
+    "lastSeen": "2026-11-16",
+    "timesSeen": 7,
+    "cause": "A MutationObserver must see the state change (:80-90, :490-513)."
+  },
+  {
+    "project": "logic",
+    "file": "packages/registry/src/registry.test.ts",
+    "test": "it regenerates byte-identical on an unchanged tree > builds the same document twice",
+    "verdict": "load",
+    "lastSeen": "2026-11-24",
+    "timesSeen": 2,
+    "cause": "A second full TypeScript program in 60 s (:148-157)."
+  },
+  {
+    "project": "logic",
+    "file": "packages/shells/src/angular.test.ts",
+    "test": "the Angular renderer writes a member whose React variants differ in their value > makes it generic over the value, which a template infers from what it binds",
+    "verdict": "load",
+    "lastSeen": "2026-11-29",
+    "timesSeen": 3,
+    "cause": "An Angular compile, 120 s; 12 s alone."
+  },
+  {
+    "project": "solid",
+    "file": "packages/solid-ui/src/controls/tag-input.test.tsx",
+    "test": "committing > takes a tag on Enter and on a comma, and empties the field",
+    "verdict": "load",
+    "lastSeen": "2026-12-04",
+    "timesSeen": 4,
+    "cause": "Reads onChange and the chips right after a 26-key keyboard call, with no wait (:88-91)."
+  },
+  {
+    "project": "logic",
+    "file": "packages/spec/emit-bin.test.ts",
+    "test": "pnpm emit > writes a lawful screen, byte for byte what the emitter produces",
+    "verdict": "load",
+    "lastSeen": "2026-11-17",
+    "timesSeen": 2,
+    "cause": "A child process, 60 s (:63)."
+  },
+  {
+    "project": "logic",
+    "file": "packages/spec/emit-bin.test.ts",
+    "test": "pnpm emit, for iOS > writes SwiftUI to a .swift file, byte for byte what the emitter produces",
+    "verdict": "load",
+    "lastSeen": "2026-11-17",
+    "timesSeen": 2,
+    "cause": "A child process, 60 s (:94)."
+  },
+  {
+    "project": "logic",
+    "file": "packages/spec/src/solid.test.ts",
+    "test": "pnpm emit, for Solid > refuses a .vue output for Solid, and writes nothing",
+    "verdict": "load",
+    "lastSeen": "2026-11-25",
+    "timesSeen": 2,
+    "cause": "A synchronous `pnpm emit` child under the default 5 s."
+  },
+  {
+    "project": "logic",
+    "file": "packages/spec/src/vue.test.ts",
+    "test": "pnpm emit, for Vue > refuses a --framework the output’s extension contradicts, and writes nothing",
+    "verdict": "load",
+    "lastSeen": "2026-11-15",
+    "timesSeen": 3,
+    "cause": "A synchronous `pnpm emit` child under the default 5 s (:470)."
+  }
+]

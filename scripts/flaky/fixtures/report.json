@@ -1,0 +1,39 @@
+{
+  "numFailedTests": 2,
+  "numPassedTests": 1,
+  "testResults": [
+    {
+      "name": "/repo/apps/trips/src/screens/SignInPage.test.tsx",
+      "status": "failed",
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Sign in"],
+          "title": "takes a number, then any six digits, and opens Explore",
+          "status": "failed"
+        },
+        {
+          "ancestorTitles": ["Sign in"],
+          "title": "is where a signed-out visit lands",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "/repo/packages/spec/emit-bin.test.ts",
+      "status": "failed",
+      "assertionResults": [
+        {
+          "ancestorTitles": ["pnpm emit, for iOS"],
+          "title": "writes SwiftUI to a .swift file (byte for byte)",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "name": "/repo/packages/shells/src/shells.test.ts",
+      "status": "failed",
+      "message": "Transform failed",
+      "assertionResults": []
+    }
+  ]
+}
