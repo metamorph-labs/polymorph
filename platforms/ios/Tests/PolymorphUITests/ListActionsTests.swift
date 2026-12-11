@@ -67,19 +67,26 @@
     }
 
     /// A List with actions draws its rows in the platform's list, which takes
-    /// the same room as the List without them. The column it is measured by
-    /// is hidden from assistive technology, so no row is published twice.
+    /// the same room as the List without them: what follows it starts at the
+    /// same place. The column it is measured by is hidden from assistive
+    /// technology, so no row is published twice.
     func testAListWithActionsKeepsItsSizeAndHidesTheColumnItIsMeasuredBy() throws {
-      let plain = Scene(members(), size: CGSize(width: 360, height: 480))
+      func followed(_ list: some View) -> some View {
+        VStack(spacing: 0) {
+          list
+          Text(verbatim: "End of the list")
+        }
+      }
+      let plain = Scene(followed(members()), size: CGSize(width: 360, height: 480))
       defer { plain.close() }
       let acting = Scene(
-        members(leading: [Self.action("pin")], trailing: [Self.action("archive")]),
+        followed(members(leading: [Self.action("pin")], trailing: [Self.action("archive")])),
         size: CGSize(width: 360, height: 480))
       defer { acting.close() }
       XCTAssertEqual(
-        frame(try XCTUnwrap(root(of: "List", in: acting))).size,
-        frame(try XCTUnwrap(root(of: "List", in: plain))).size,
-        "the List with actions is not the size of the List without")
+        frame(try XCTUnwrap(acting.element(named: "End of the list"))),
+        frame(try XCTUnwrap(plain.element(named: "End of the list"))),
+        "the List with actions does not take the room of the List without")
       XCTAssertEqual(rows(in: acting).count, 3, "the platform's list does not draw the three rows")
       XCTAssertEqual(
         buttons(in: acting).count, 0, "the column under the platform's list is published")
@@ -144,16 +151,6 @@
     }
 
     // MARK: Helpers
-
-    /// The first element whose identifier names `member` with no `part`.
-    private func root(of member: String, in scene: Scene) -> NSObject? {
-      Scene.elements(in: scene.host).first {
-        guard let parsed = PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "") else {
-          return false
-        }
-        return parsed.name == member && parsed.attributes["part"] == nil
-      }
-    }
 
     /// The SwiftUI buttons a scene publishes: the column's items, which are picked.
     private func buttons(in scene: Scene) -> [NSObject] {

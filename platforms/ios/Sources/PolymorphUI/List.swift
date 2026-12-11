@@ -60,27 +60,38 @@
 // actions, which SwiftUI draws only on a row of its `List`. An item with an
 // action reports it through a preference (`PMListActionsKey`), and the List
 // then draws its items in a SwiftUI `List` in the plain style: no row insets,
-// no separator (the item's own rule is drawn), a clear row background, no
-// vertical content margin and no least row height, so each row is the item as
-// the column draws it. The column stays laid out under that `List`, hidden
-// from sight, from touches and from VoiceOver, and gives it its size: a
-// SwiftUI `List` does not size to its rows, and the column is the same items
-// at the same width. The `List` does not scroll, so a List with actions sits
-// in the screen's scroll view as one without does, and a vertical drag on it
-// scrolls the screen. The rendering harness draws no scroll view's content,
+// no separator of the list's own, no vertical content margin and no least row
+// height, so each row, one with actions or not, is the item as the column
+// draws it; a swipe moves the row's rule with its content, as it moves the
+// platform's own separator with its row. The column stays laid out under
+// that `List`, hidden from sight, from touches and from VoiceOver
+// (`hidden()`), and gives it its size: a SwiftUI `List` does not size to its
+// rows, and the column is the same items at the same width. The `List` does
+// not scroll, so a List with actions sits in the screen's scroll view as one
+// without does, and a vertical drag on it scrolls the screen. The rendering harness draws no scroll view's content,
 // so where scroll views are off (`pmPageScrolls`) the column is drawn.
 //
 // Each edge's swipe holds its first three enabled actions, the first at the
-// row's edge, each a button with its label and its icon above it: `danger`
-// has the destructive role and the `danger.solid` fill, `neutral` the
-// `bg.inverse` fill. No full swipe runs an action. The edges follow the
-// layout direction, so right to left they mirror. VoiceOver offers each swipe
-// action among the row's actions. A long press, a secondary click and the
+// row's edge, each a button with its label and its icon as the platform lays
+// them out. iOS draws a swipe action's label white whatever its style says,
+// so each fill holds white text in both modes. `danger` has the `danger.solid`
+// fill, which the theme pairs with white (`danger.contrast`), and no role: a
+// destructive role in a swipe removes the row from the list at once, whatever
+// the app's data says, and the row is to stay until the app's data drops it.
+// `neutral` takes the fill the theme holds white text on in each mode:
+// `bg.inverse`, the web's neutral fill, whose `text.inverse` is white, in
+// light mode; in dark mode, where `bg.inverse` is near white, `neutral.subtle`,
+// on which Badge's soft neutral holds `text.secondary`, and so the brighter
+// near-white text of dark mode. The platform's own action fill is a pale grey
+// in light mode, under white. No full swipe runs an action. The edges follow
+// the layout direction, so right to left they mirror. VoiceOver offers each
+// swipe action among the row's actions. A long press, a secondary click and the
 // keyboard's menu key open the row's context menu, which lists every action,
-// leading then trailing, a disabled one disabled and a `danger` one
-// destructive: it is the path without a gesture. iOS draws no `more` control,
-// as the platform's own rows have none, so `actionsLabel` is not drawn. A
-// press on an action commits the field being edited first (`PMEditing`).
+// leading then trailing, a disabled one disabled and a `danger` one with the
+// destructive role, which draws it red: it is the path without a gesture. iOS
+// draws no `more` control, as the platform's own rows have none, so
+// `actionsLabel` is not drawn. A press on an action commits the field being
+// edited first (`PMEditing`).
 
 import PolymorphTokens
 import SwiftUI
@@ -97,24 +108,29 @@ public struct PMList: PMListRendering {
   }
 
   public var body: some View {
-    let rows = actions && scrolls
-    VStack(alignment: .leading, spacing: 0) {
+    let column = VStack(alignment: .leading, spacing: 0) {
       props.children
     }
-    // Under the platform's list the column only gives it its size.
-    .opacity(rows ? 0 : 1)
-    .allowsHitTesting(!rows)
-    .accessibilityHidden(rows)
-    .overlay {
-      if rows {
-        List {
-          props.children
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .scrollDisabled(true)
-        .environment(\.defaultMinListRowHeight, 0)
-        .contentMargins(.vertical, 0, for: .scrollContent)
+    Group {
+      if actions && scrolls {
+        // Under the platform's list the column only gives it its size: hidden,
+        // it draws nothing, takes no touch and is out of the accessibility
+        // tree, which a hidden state set after the first layout does not
+        // reliably take out on iOS.
+        column
+          .hidden()
+          .overlay {
+            List {
+              props.children
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .scrollDisabled(true)
+            .environment(\.defaultMinListRowHeight, 0)
+            .contentMargins(.vertical, 0, for: .scrollContent)
+          }
+      } else {
+        column
       }
     }
     .environment(\.pmListRuled, true)
@@ -199,6 +215,11 @@ extension PMList {
       .modifier(
         PMListItemActions(
           leading: props.leadingActions ?? [], trailing: props.trailingActions ?? []))
+      // A row of the platform's list, one with actions or not, is the item as
+      // the column draws it: no insets, separator or fill of the list's own.
+      .listRowInsets(EdgeInsets())
+      .listRowSeparator(.hidden)
+      .listRowBackground(Color.clear)
       .preference(key: PMListActionsKey.self, value: hasActions)
     }
 
@@ -303,6 +324,7 @@ extension PMList {
 /// context menu of every action. A row without actions is left as it is.
 struct PMListItemActions: ViewModifier {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.colorScheme) private var scheme
   let leading: [PMListItemAction]
   let trailing: [PMListItemAction]
 
@@ -328,27 +350,33 @@ struct PMListItemActions: ViewModifier {
       content
     } else {
       content
-        // The row is the item as the column draws it: its own insets, its own
-        // rule and its own fill.
-        .listRowInsets(EdgeInsets())
-        .listRowSeparator(.hidden)
-        .listRowBackground(Color.clear)
-        .modifier(PMListSwipe(edge: .leading, actions: Self.swiped(leading), button: button))
-        .modifier(PMListSwipe(edge: .trailing, actions: Self.swiped(trailing), button: button))
+        .modifier(PMListSwipe(edge: .leading, actions: Self.swiped(leading), button: swiped))
+        .modifier(PMListSwipe(edge: .trailing, actions: Self.swiped(trailing), button: swiped))
         .contextMenu {
           ForEach(Array(listed.enumerated()), id: \.offset) { _, action in
-            button(action)
+            button(action, role: action.tone == .danger ? .destructive : nil)
               .disabled(action.disabled == true)
           }
         }
     }
   }
 
-  /// An action's button: its label, its icon, the destructive role for
-  /// `danger`, and the fill a swipe draws it on.
-  private func button(_ action: PMListItemAction) -> some View {
-    let danger = action.tone == .danger
-    return Button(role: danger ? .destructive : nil) {
+  /// A swipe's button, with the fill the swipe draws it on, which holds the
+  /// white label iOS draws: `danger.solid` for `danger`; for `neutral`,
+  /// `bg.inverse` in light mode and `neutral.subtle` in dark mode. It takes no
+  /// role: a destructive role in a swipe removes the row from the list at
+  /// once, whatever the app's data says, and the row stays until the data
+  /// drops it.
+  private func swiped(_ action: PMListItemAction) -> some View {
+    let colors = theme.colors
+    let neutral = scheme == .dark ? colors.neutralSubtle : colors.bgInverse
+    return button(action, role: nil)
+      .tint((action.tone == .danger ? colors.dangerSolid : neutral).color)
+  }
+
+  /// An action's button: its label and its icon.
+  private func button(_ action: PMListItemAction, role: ButtonRole?) -> some View {
+    Button(role: role) {
       // The field being edited commits first, as Button's press does (`PMEditing`).
       PMEditing.commit()
       action.onSelect()
@@ -363,7 +391,6 @@ struct PMListItemActions: ViewModifier {
         Text(action.label)
       }
     }
-    .tint((danger ? theme.colors.dangerSolid : theme.colors.bgInverse).color)
   }
 }
 
