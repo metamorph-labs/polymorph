@@ -158,7 +158,7 @@ export const states: ComponentStates = {
       render: (overrides = {}) => (
         <Markdown {...overrides}>
           {
-            'A [script](javascript:alert(document.cookie)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.\n\n![A picture from another host](//tracker.example.net/p.png) and ![a picture of data](data:image/png;base64,AAAA) are their text.'
+            'A [script](javascript:alert(1)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.\n\n![A picture from another host](//tracker.example.net/p.png) and ![a picture of data](data:image/png;base64,AAAA) are their text.'
           }
         </Markdown>
       ),

@@ -72,7 +72,7 @@ export const states: ComponentStates = {
           index: 1,
           source: {
             title: 'Retry policy',
-            href: 'javascript:alert(document.cookie)',
+            href: 'javascript:alert(1)',
             domain: 'docs.example.org',
           },
           ...overrides,

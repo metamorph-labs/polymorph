@@ -137,7 +137,7 @@ export default describeMember({
           SOURCES[0],
           {
             title: 'Retry policy',
-            href: 'javascript:alert(document.cookie)',
+            href: 'javascript:alert(1)',
             domain: 'docs.example.org',
           },
           {

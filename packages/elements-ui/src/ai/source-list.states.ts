@@ -36,7 +36,7 @@ export const states: ComponentStates = {
     },
     {
       name: 'a refused address and a domain that disagrees — a title as text, the host the link opens',
-      html: `<poly-source-list sources='[{"title":"Webhook delivery and retries","href":"https://docs.example.org/webhooks/retries","domain":"docs.example.org","snippet":"Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt."},{"title":"Retry policy","href":"javascript:alert(document.cookie)","domain":"docs.example.org"},{"title":"Delivery guide","href":"https://elsewhere.example.net/guide","domain":"docs.example.org"}]' label="Sources"></poly-source-list>`,
+      html: `<poly-source-list sources='[{"title":"Webhook delivery and retries","href":"https://docs.example.org/webhooks/retries","domain":"docs.example.org","snippet":"Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt."},{"title":"Retry policy","href":"javascript:alert(1)","domain":"docs.example.org"},{"title":"Delivery guide","href":"https://elsewhere.example.net/guide","domain":"docs.example.org"}]' label="Sources"></poly-source-list>`,
       subject: 'poly-source-list',
     },
     {

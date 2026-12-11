@@ -26,7 +26,7 @@ export const states: ComponentStates = {
     },
     {
       name: 'a refused address — the number alone, as text',
-      html: `<poly-citation index="1" source='{"title":"Retry policy","href":"javascript:alert(document.cookie)","domain":"docs.example.org"}'></poly-citation>`,
+      html: `<poly-citation index="1" source='{"title":"Retry policy","href":"javascript:alert(1)","domain":"docs.example.org"}'></poly-citation>`,
       subject: 'poly-citation',
     },
     {

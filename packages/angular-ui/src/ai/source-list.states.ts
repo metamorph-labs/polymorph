@@ -121,11 +121,7 @@ export class SourceListStates {
         snippet:
           'Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt.',
       },
-      {
-        title: 'Retry policy',
-        href: 'javascript:alert(document.cookie)',
-        domain: 'docs.example.org',
-      },
+      { title: 'Retry policy', href: 'javascript:alert(1)', domain: 'docs.example.org' },
       {
         title: 'Delivery guide',
         href: 'https://elsewhere.example.net/guide',

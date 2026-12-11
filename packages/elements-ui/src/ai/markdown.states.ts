@@ -126,7 +126,7 @@ const key = request.headers.get('Idemp</poly-markdown>`,
     },
     {
       name: 'addresses content may not hold — each link its label, each picture its text',
-      html: `<poly-markdown>A [script](javascript:alert(document.cookie)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.
+      html: `<poly-markdown>A [script](javascript:alert(1)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.
 
 ![A picture from another host](//tracker.example.net/p.png) and ![a picture of data](data:image/png;base64,AAAA) are their text.</poly-markdown>`,
       subject: 'poly-markdown',
