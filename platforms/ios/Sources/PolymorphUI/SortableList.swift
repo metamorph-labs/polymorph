@@ -125,14 +125,14 @@ public struct PMSortableList: PMSortableListRendering {
     let down = messages?.moveDown ?? PMStrings.sortableListMoveDown
     let attributes = ["part": "item", "id": item.id].merging(
       movable ? [:] : ["disabled": "true"], uniquingKeysWith: { a, _ in a })
-    return PMSortableRow(item: item, attributes: attributes) {
-      if movable && index > 0 {
-        Button(up) { move(item, by: -1, in: rows) }
-      }
-      if movable && index < rows.count - 1 {
-        Button(down) { move(item, by: 1, in: rows) }
-      }
+    var actions: [PMAccessibilityAction] = []
+    if movable && index > 0 {
+      actions.append(PMAccessibilityAction(name: up) { move(item, by: -1, in: rows) })
     }
+    if movable && index < rows.count - 1 {
+      actions.append(PMAccessibilityAction(name: down) { move(item, by: 1, in: rows) })
+    }
+    return PMSortableRow(item: item, attributes: attributes, actions: actions)
   }
 
   /// A VoiceOver action's move: one place up or down, on the reflow spring,
@@ -181,13 +181,13 @@ public struct PMSortableList: PMSortableListRendering {
 
 /// A row: the leading mark, the text and the meta as one element with the
 /// row's actions, then the trailing part, its own element.
-private struct PMSortableRow<Actions: View>: View {
+private struct PMSortableRow: View {
   @Environment(\.pmTheme) private var theme
   let item: PMSortableListItem
   /// The row's identity, on its element alone: on the whole row it would
   /// name the trailing control's element too.
   let attributes: [String: String]
-  @ViewBuilder let actions: () -> Actions
+  let actions: [PMAccessibilityAction]
 
   var body: some View {
     let density = theme.defaultDensity
@@ -222,7 +222,7 @@ private struct PMSortableRow<Actions: View>: View {
         }
       }
       .accessibilityElement(children: .combine)
-      .accessibilityActions { actions() }
+      .pmAccessibilityActions(actions)
       .pmMember("SortableList", attributes)
       if let trailing = item.trailing {
         trailing.fixedSize()

@@ -853,6 +853,29 @@ extension View {
   }
 }
 
+// MARK: - Accessibility actions
+
+/// An action an assistive technology offers on an element: its name and
+/// what it runs.
+struct PMAccessibilityAction {
+  let name: String
+  let run: @MainActor () -> Void
+}
+
+extension View {
+  /// `actions` as the element's accessibility actions, offered in the order
+  /// given. UIKit lists a SwiftUI view's actions last first, whether a
+  /// builder, a `ForEach` or chained modifiers declare them, so they are
+  /// declared in reverse. AppKit lists them in no order the view sets.
+  func pmAccessibilityActions(_ actions: [PMAccessibilityAction]) -> some View {
+    accessibilityActions {
+      ForEach(Array(actions.enumerated().reversed()), id: \.offset) { _, action in
+        Button(action.name) { action.run() }
+      }
+    }
+  }
+}
+
 // MARK: - Spec defaults
 
 /// The defaults a spec names that are values rather than text: a toast's

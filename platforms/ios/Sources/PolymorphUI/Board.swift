@@ -767,11 +767,7 @@ private struct PMBoardCard: View {
           .accessibilityElement(children: .combine)
       }
     }
-    .accessibilityActions {
-      ForEach(Array(options.enumerated()), id: \.offset) { _, option in
-        Button(option.label) { option.run() }
-      }
-    }
+    .pmAccessibilityActions(options.map { PMAccessibilityAction(name: $0.label, run: $0.run) })
     .pmMember("Board", identity)
   }
 
