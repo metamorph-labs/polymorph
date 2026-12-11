@@ -265,9 +265,11 @@
   cursor: pointer;
 }
 
-.card[data-interactive]:hover {
-  border-color: var(--pm-border-default);
-  box-shadow: var(--pm-shadow-transient), var(--pm-shadow-inset-top);
+@media (hover: hover) {
+  .card[data-interactive]:hover {
+    border-color: var(--pm-border-default);
+    box-shadow: var(--pm-shadow-transient), var(--pm-shadow-inset-top);
+  }
 }
 
 /* The focus mark on the card via `:has()`, with the shared convention's

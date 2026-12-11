@@ -105,9 +105,11 @@
   background: transparent;
 }
 
-.stepper:hover:not(:disabled) {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .stepper:hover:not(:disabled) {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* sizes — the conventions' size system -------------------------------------- */
@@ -160,8 +162,10 @@
 }
 
 /* Invalid is excluded rather than overridden, so the error border stays on hover. */
-.field:hover:not([data-disabled], [data-readonly], [data-invalid]) {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .field:hover:not([data-disabled], [data-readonly], [data-invalid]) {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 /* The conventions' focus-zoom floor for phones. Below `30rem` the `<input>` uses the md

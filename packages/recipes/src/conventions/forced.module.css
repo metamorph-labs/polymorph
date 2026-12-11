@@ -1,0 +1,142 @@
+/* The forced-colours convention. In a contrast theme (Windows, or any system
+   that forces colours) the browser replaces the colours a recipe writes with
+   the theme's own: text and borders take `CanvasText`, backgrounds take
+   `Canvas`, and shadows and gradients are dropped. A state a recipe draws by
+   colour alone, such as a highlighted option's wash or a checked box's fill,
+   then looks the same as the part at rest. A system colour is the one colour
+   the browser keeps, and the rule `polymorph/token-values-only` allows one only
+   inside `@media (forced-colors: active)`.
+
+   Each class answers one kind of state with the system colours the platform's
+   own controls use for it. A recipe composes the class on the part that
+   carries the state, as it composes the focus convention, and
+   `polymorph/forced-colors-states` refuses a state drawn by colour alone that
+   has no answer.
+
+   - `highlighted`: the row a pointer or the keyboard is on in an open list
+     or menu (`data-highlighted`). It is filled with `Highlight` and its text is
+     `HighlightText`, as a list box or a menu draws its highlighted item.
+   - `selected`: the selected item of a list that keeps a selection, or a
+     selected day or range of days (`data-selected`, `aria-selected="true"`,
+     `data-range-start`, `data-range-middle`, `data-range-end`). It takes the
+     same fill.
+   - `chosen`: the chosen item among peers, a checked box or radio, a switch
+     that is on, a pressed toggle, the chosen segment, the reader's own
+     reaction (`data-state` checked, indeterminate, on or active;
+     `aria-pressed` and `aria-checked` true or mixed; `data-reacted`). It takes the same fill and a `Highlight` border, as the platform
+     draws a checked control. A disabled one is filled with `GrayText`,
+     the colour of a disabled control, and its mark is `Canvas`.
+   - `current`: the current item of a set, the page in a navigation or today in
+     a calendar (`data-current`, `aria-current` other than false,
+     `data-today`). It is framed by a `Highlight` line inside its edge, and its
+     content keeps its colours: a current item holds what any row holds, such as
+     a badge with a surface of its own, and a fill would put that content's
+     colour on `Highlight`. While the item or a part inside it has focus, the
+     focus mark is drawn in the frame's place: a member such as Timeline draws
+     its focus mark on the item for the link inside it.
+   - `selectedFrame`: the selected row of a table, which holds content of any
+     kind and controls (`data-selected`, `aria-selected="true"`). It is framed
+     as `current` is, for the same reason, where a list of plain items takes
+     `selected`'s fill.
+   - `fill`: a fill that carries a quantity, Progress's bar, Meter's or a
+     Slider's range, or a part that marks the chosen item by its fill alone,
+     Tabs's indicator. It is filled with `Highlight`.
+   - `track`: the box a `fill` is measured against. It is edged in `CanvasText`
+     inside its box, so the empty part of the quantity reads.
+
+   Every declaration is important. A recipe's own rule for the same state comes
+   after this file in the cascade and writes a colour, and the system colour has
+   to win over it. A filled part's descendants inherit its `HighlightText`:
+   the browser gives a descendant's own colour `CanvasText`, which can be
+   unreadable on `Highlight`.
+
+   Focus survives forced colours: the focus mark is an outline, which the
+   browser draws in `CanvasText`. No class here sets an outline on a focused
+   part. */
+
+@media (forced-colors: active) {
+  .highlighted[data-highlighted],
+  .selected:is(
+    [data-selected],
+    [aria-selected='true'],
+    [data-range-start],
+    [data-range-middle],
+    [data-range-end]
+  ),
+  .chosen:is(
+    [data-state='checked'],
+    [data-state='indeterminate'],
+    [data-state='on'],
+    [data-state='active'],
+    [aria-pressed='true'],
+    [aria-pressed='mixed'],
+    [aria-checked='true'],
+    [aria-checked='mixed'],
+    [data-reacted]
+  ) {
+    color: HighlightText !important;
+    background-color: Highlight !important;
+    border-color: Highlight !important;
+  }
+
+  .highlighted[data-highlighted] *,
+  .selected:is(
+      [data-selected],
+      [aria-selected='true'],
+      [data-range-start],
+      [data-range-middle],
+      [data-range-end]
+    )
+    *,
+  .chosen:is(
+      [data-state='checked'],
+      [data-state='indeterminate'],
+      [data-state='on'],
+      [data-state='active'],
+      [aria-pressed='true'],
+      [aria-pressed='mixed'],
+      [aria-checked='true'],
+      [aria-checked='mixed'],
+      [data-reacted]
+    )
+    * {
+    color: inherit !important;
+  }
+
+  .chosen:is(
+      [data-state='checked'],
+      [data-state='indeterminate'],
+      [data-state='on'],
+      [data-state='active'],
+      [aria-pressed='true'],
+      [aria-pressed='mixed'],
+      [aria-checked='true'],
+      [aria-checked='mixed'],
+      [data-reacted]
+    ):is([data-disabled], :disabled, [aria-disabled='true']) {
+    color: Canvas !important;
+    background-color: GrayText !important;
+    border-color: GrayText !important;
+  }
+
+  .current:is([data-current], [aria-current]:not([aria-current='false']), [data-today]):not(
+      :focus-visible,
+      :has(:focus-visible)
+    ),
+  .selectedFrame:is([data-selected], [aria-selected='true']):not(
+      :focus-visible,
+      :has(:focus-visible)
+    ) {
+    outline: 2px solid Highlight !important;
+    outline-offset: -2px !important;
+  }
+
+  .fill {
+    background-color: Highlight !important;
+  }
+
+  .track {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

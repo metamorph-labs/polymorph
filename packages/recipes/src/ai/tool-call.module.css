@@ -46,9 +46,11 @@
   cursor: default;
 }
 
-.trigger:enabled:hover {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-surface);
+@media (hover: hover) {
+  .trigger:enabled:hover {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-surface);
+  }
 }
 
 .mark {

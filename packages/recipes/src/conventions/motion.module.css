@@ -130,6 +130,12 @@
   animation: pm-shimmer var(--pm-motion-ambient-shimmer) linear infinite;
 }
 
+/* The sweep runs in the reading direction: from the right where the page reads
+   right to left. `:dir()` is not used, as in Calendar. */
+[dir='rtl'] .shimmer::after {
+  animation-direction: reverse;
+}
+
 /* Ambient animations stop in one place (`design/motion/motion.md`,
    "Reduced-motion projections"), so no component special-cases it.
  *

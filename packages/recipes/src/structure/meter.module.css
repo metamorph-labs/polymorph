@@ -13,6 +13,7 @@
 }
 
 .track {
+  composes: track from '../conventions/forced.module.css';
   position: relative;
   block-size: var(--pm-space-2);
   overflow: hidden;
@@ -24,6 +25,7 @@
    duration, standard easing. Full width and scaled down from the inline start,
    so it grows the way text runs. */
 .fill {
+  composes: fill from '../conventions/forced.module.css';
   inline-size: 100%;
   block-size: 100%;
   background: var(--pm-accent-gradient);

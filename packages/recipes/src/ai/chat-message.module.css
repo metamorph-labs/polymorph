@@ -117,9 +117,14 @@
   transition: opacity var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
 }
 
-.message:hover .actions,
 .message:focus-within .actions {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .message:hover .actions {
+    opacity: 1;
+  }
 }
 
 /* Without hover, the row is always visible. */

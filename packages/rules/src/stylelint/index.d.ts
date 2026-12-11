@@ -11,6 +11,8 @@ export declare const RULE_NAMES: {
   noAppThemeSelectors: string
   noAppMemberSelectors: string
   noRootFontSize: string
+  guardedHover: string
+  forcedColorsStates: string
 }
 
 /** The CSS rules for application stylesheets, each switched on. `no-ghost-tokens` is added beside them. */

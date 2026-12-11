@@ -39,8 +39,10 @@
   border-radius: var(--pm-radius-sm);
 }
 
-.toggle:hover {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .toggle:hover {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 .chevron {

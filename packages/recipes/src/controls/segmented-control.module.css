@@ -67,6 +67,7 @@
 .segment {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: chosen from '../conventions/forced.module.css';
   position: relative;
   display: inline-grid;
   align-items: center;
@@ -175,8 +176,10 @@
    `--pm-bg-subtle`, and its law only requires that hover never preview the selected
    style. The colour changes on the shared state-feedback timing, for hover and for a
    change of the checked segment alike. */
-.segment:hover:not([data-state='checked'], [data-disabled]) {
-  color: var(--pm-text-primary);
+@media (hover: hover) {
+  .segment:hover:not([data-state='checked'], [data-disabled]) {
+    color: var(--pm-text-primary);
+  }
 }
 
 /* Hover on a selected segment changes nothing (the selection treatment), because it is

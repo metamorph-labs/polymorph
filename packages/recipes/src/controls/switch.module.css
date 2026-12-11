@@ -24,6 +24,7 @@
 .track {
   composes: focusAround from '../conventions/focus.module.css';
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: chosen from '../conventions/forced.module.css';
   position: relative;
   display: inline-flex;
   flex: none;
@@ -108,14 +109,16 @@
   border-color: var(--pm-border-subtle);
 }
 
-.track:hover:not([data-disabled], [data-state='on']) {
-  background: var(--pm-bg-surface);
-  border-color: var(--pm-border-strong);
-}
+@media (hover: hover) {
+  .track:hover:not([data-disabled], [data-state='on']) {
+    background: var(--pm-bg-surface);
+    border-color: var(--pm-border-strong);
+  }
 
-.track[data-state='on']:hover:not([data-disabled]) {
-  background: var(--pm-accent-bg-hover);
-  border-color: var(--pm-accent-bg-hover);
+  .track[data-state='on']:hover:not([data-disabled]) {
+    background: var(--pm-accent-bg-hover);
+    border-color: var(--pm-accent-bg-hover);
+  }
 }
 
 .thumb[data-state='on'] {

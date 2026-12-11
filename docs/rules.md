@@ -253,12 +253,14 @@ Source in `packages/rules/src/stylelint/index.js`. Rule names are exported as `R
 
 | Rule | What it forbids | Half | Rungs that answer it |
 | --- | --- | --- | --- |
-| `polymorph/token-values-only` | a raw colour, length, radius, shadow, type or duration value in a recipe — anything but `var(--pm-*)` and the short allowlist (`0`, `1px`, `2px`, `100%`, `auto`, viewport units, `9999px`) | vocabulary | none |
+| `polymorph/token-values-only` | a raw colour, length, radius, shadow, type or duration value in a recipe — anything but `var(--pm-*)` and the short allowlist (`0`, `1px`, `2px`, `100%`, `auto`, viewport units, `9999px`), with a system colour (`Highlight`, `CanvasText`) lawful only inside `@media (forced-colors: active)` | vocabulary | none |
 | `polymorph/scoped-token-owners` | declaring or reading a pattern-scoped token in a stylesheet that does not own the pattern (the CSS twin of the ESLint rule of the same name) | vocabulary | none |
 | `polymorph/no-motion-outside-vocabulary` | `transition*`, `animation*` or `@keyframes` in application CSS | application | 1, 4 |
 | `polymorph/no-theme-selectors` | `[data-system]`, `[data-palette]` or `[data-theme]` in a recipe's selectors — a recipe never knows which house system or palette it is in | vocabulary | none |
 | `polymorph/no-member-selectors` | `[data-member]` in a recipe's selectors — a component branching on its own name | vocabulary | none |
 | `polymorph/no-ghost-tokens` | a `var(--pm-…)` or `style(--pm-…)` naming a custom property the theme does not emit and the file does not declare | vocabulary (in a consumer, all CSS) | none |
+| `polymorph/guarded-hover` | a `:hover` selector in a recipe outside `@media (hover: hover)`: a touch screen keeps `:hover` on the tapped element after the finger lifts. `--fix` moves the rule into the guard where it stands | vocabulary | none |
+| `polymorph/forced-colors-states` | a selector for a state (highlighted, selected, current, checked, pressed, today, a range's ends) whose rule draws only colour, background or shadow, with no answer for forced colours in the same recipe: a class of `conventions/forced.module.css` composed on the part, or the state restated inside `@media (forced-colors: active)` | vocabulary | none |
 | `polymorph/no-token-declarations` | declaring a `--pm-*` custom property in application CSS. Reading one is lawful | application | 1, 2, 3 |
 | `polymorph/no-app-theme-selectors` | `[data-system]`, `[data-palette]`, `[data-mode]`, `[data-density]`, `[data-tone]` or `[data-motion]` in application CSS's selectors: a branch on the theme | application | 1, 2 |
 | `polymorph/no-app-member-selectors` | `[data-member]` in application CSS's selectors: a member restyled from outside | application | 1, 5 |
@@ -388,7 +390,9 @@ theme.
 | `bespoke-motion-tokens` | a duration: the duration class whose value at the standard temperament is nearest, read from `design/motion/motion.json`, and both when two are equally near; an easing: its role, `enter` for a curve that decelerates into place, `exit` for one that accelerates away, and `standard` for any other or one that cannot be read | ``Unexpected duration `300ms` in `transition`. Nearest is `var(--pm-motion-duration-overlay)` (260ms). The token follows the motion temperament and is 0 at `none`.`` |
 | `scoped-token-owners` | the file that owns the pattern | ``"--pm-shell-*" belongs to app-shell.module.css and 1 more, not this file (…).`` |
 | `vendorable-imports` | the published import that replaces the path: `@polymorph/react` for the engine, the theme or the role data, a member's relative path, or no import at all for a dev-time tool | ``Import `@polymorph/theme` is not in the boundary a consumer installs. Import it from `@polymorph/react`, which re-exports the engine and the theme.`` |
-| `token-values-only` | the nearest token by value, for a colour, a length or a duration | ``Unexpected raw value "12px" in "padding". It is `var(--pm-space-4)` (12px).`` |
+| `token-values-only` | the nearest token by value, for a colour, a length or a duration; for a system colour (`Highlight`, `CanvasText`), that it is lawful only inside `@media (forced-colors: active)` | ``Unexpected raw value "12px" in "padding". It is `var(--pm-space-4)` (12px).`` |
+| `guarded-hover` | the guard, and that the press stays outside it | ``Unexpected ".a:hover" outside `@media (hover: hover)`: a touch screen keeps it after a tap. Move the rule inside the guard where it stands; `:active` stays outside.`` |
+| `forced-colors-states` | the convention composed on the part, or a rule under forced colours | ``Unexpected ".item[data-highlighted]": forced colours erase its state's paint. Compose conventions/forced.module.css on `.item`, or restate it in a `forced-colors` block.`` |
 | `no-motion-outside-vocabulary` | the member a `[data-member="…"]` selector names, its state and the motion bindings it already has; otherwise the member that moves, or the one-off moved to `style` inside a zone in the TSX, because a zone lifts nothing in a stylesheet | ``Unexpected "animation" on the dialog member's open state. `<Dialog>` already animates it (`dialog.scrim`, `dialog.panel`), so drop this (rung 1).`` |
 | `no-ghost-tokens` | the nearest real name | ``… so the browser is dropping the whole declaration. Did you mean `--pm-accent-bg`?`` |
 | `no-theme-selectors` | a token value, or a style query on an axis token | ``Unexpected "[data-system] .card" in vocabulary CSS: a recipe never knows its system or palette. Make it a token value, or branch on an axis token such as `--pm-axis-depth`.`` |
@@ -626,7 +630,7 @@ ESLint with no warning limit, so a warning does not fail it.
 | `polymorph/red-rules-stage-2` | the same | `stageTwoRules`, then `fixableRawControls` and `usageRulesAsErrors` |
 | `polymorph/vocabulary-containment` | `packages/{react-ui,react,engine}/**/*.{ts,tsx}` | `no-external-icons`, `no-external-motion`, `no-external-dataviz`, each with its gateway in `allowIn` |
 | `polymorph/vendorable-boundary` | `packages/react-ui/**/*.{ts,tsx}`, minus tests | `vendorableRules` |
-| Stylelint override | `packages/{recipes,react-ui,react}/**/*.css` | `token-values-only`, `scoped-token-owners`, `no-theme-selectors`, `no-member-selectors`, `no-ghost-tokens` (token list read from the theme engine at config load) |
+| Stylelint override | `packages/{recipes,react-ui,react}/**/*.css` | `token-values-only`, `scoped-token-owners`, `no-theme-selectors`, `no-member-selectors`, `no-ghost-tokens` (token list read from the theme engine at config load), `guarded-hover`, `forced-colors-states` |
 | Stylelint override | `apps/**/*.css` | `applicationRules`: `no-motion-outside-vocabulary`, `no-token-declarations`, `no-app-theme-selectors`, `no-app-member-selectors`, `no-root-font-size` |
 
 A rule that is listed in a config is not necessarily applied to anything. `repo-laws.test.ts` asks

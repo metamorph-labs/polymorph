@@ -113,6 +113,8 @@
 }
 
 /* Invalid is excluded rather than overridden, so the error border stays on hover. */
-.root:not([data-disabled], [data-readonly], [data-invalid]) .surface:hover {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .root:not([data-disabled], [data-readonly], [data-invalid]) .surface:hover {
+    border-color: var(--pm-border-strong);
+  }
 }

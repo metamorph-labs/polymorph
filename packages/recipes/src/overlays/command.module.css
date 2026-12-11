@@ -159,6 +159,7 @@
 /* Menu's item grammar. */
 .item {
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: highlighted from '../conventions/forced.module.css';
   display: flex;
   gap: var(--pm-space-3);
   align-items: center;

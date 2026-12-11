@@ -297,3 +297,13 @@
     flex-shrink: 0;
   }
 }
+
+/* Print: the aside is not held in view, and is as long as its content, so
+   nothing in it is cut at the height of the screen. */
+@media print {
+  .body[data-sticky-aside] > .aside {
+    position: static;
+    max-block-size: none;
+    overflow: visible;
+  }
+}

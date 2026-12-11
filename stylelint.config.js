@@ -107,6 +107,18 @@ export default {
         // cannot see the declaration. The vocabulary declares every scoped token
         // in the stylesheet that reads it, so nothing is lost here.
         [RULE_NAMES.noGhostTokens]: [true, { tokens: TOKENS }],
+
+        // A touch screen keeps `:hover` on the element a finger tapped until
+        // the next tap lands elsewhere, so every hover style sits inside
+        // `@media (hover: hover)`. `--fix` moves a rule into the guard where
+        // it stands.
+        [RULE_NAMES.guardedHover]: true,
+
+        // A Windows contrast theme replaces colours and backgrounds and drops
+        // shadows, so a state drawn by them alone has an answer for forced
+        // colours: the convention in `conventions/forced.module.css`, or a
+        // rule inside `@media (forced-colors: active)`.
+        [RULE_NAMES.forcedColorsStates]: true,
       },
     },
     {

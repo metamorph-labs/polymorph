@@ -27,6 +27,7 @@
 
 .item {
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: current from '../conventions/forced.module.css';
 
   /* Containing block for the title's stretched target. */
   position: relative;
@@ -193,14 +194,18 @@
   background: var(--pm-selection-surface);
 }
 
-.item[data-interactive][data-current]:hover {
-  background: var(--pm-selection-surface-hover);
+@media (hover: hover) {
+  .item[data-interactive][data-current]:hover {
+    background: var(--pm-selection-surface-hover);
+  }
 }
 
 /* After selection and excluding it, because the state the reader chose wins
    over the pointer position. */
-.item[data-interactive]:hover:not([data-current]) {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .item[data-interactive]:hover:not([data-current]) {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* The focus mark on the item via `:has()`, with the shared convention's

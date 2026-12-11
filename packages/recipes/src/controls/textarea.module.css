@@ -65,8 +65,10 @@
 }
 
 /* Invalid is excluded rather than overridden, so the error border stays on hover. */
-.textarea:hover:not([data-disabled], [data-readonly], [data-invalid]) {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .textarea:hover:not([data-disabled], [data-readonly], [data-invalid]) {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 /* The conventions' focus-zoom floor for phones. Below `30rem` the `<textarea>` uses the

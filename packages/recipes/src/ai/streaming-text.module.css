@@ -49,6 +49,13 @@
   border-radius: 1px;
 }
 
+/* In forced colours a background is the page's colour, so a line drawn as one is not drawn (`conventions/forced.module.css`). The caret is `CanvasText`. */
+@media (forced-colors: active) {
+  .caret {
+    background-color: CanvasText;
+  }
+}
+
 .root[data-size='sm'] .caret {
   block-size: var(--pm-text-sm-size);
 }

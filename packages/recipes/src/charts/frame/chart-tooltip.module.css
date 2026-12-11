@@ -70,6 +70,10 @@
 .key {
   align-self: center;
 
+  /* A sample of the mark's colour, kept under forced colours as the legend's
+     swatch is (`chart-legend.module.css`). */
+  forced-color-adjust: none;
+
   --pm-chart-key: var(--pm-chart-other);
 
   background: var(--pm-chart-key);

@@ -83,8 +83,10 @@
 
 /* Hover thickens the underline rather than changing colour, as Link does (there
    is no danger hover role). No transition, because thickness does not animate. */
-.link:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 /* Reduced motion (motion.md): slide-fade becomes a fade. */
