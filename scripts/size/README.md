@@ -300,3 +300,20 @@ first value. The engine module that does this (`packages/engine/src/conventions/
 not fetch it: `button`, `dialog` and `elements-button` measure what they did. The rest of
 `elements-all`'s 3.5 kB is each member's own reset and the hidden inputs of the six members that
 gained a `name`.
+
+The ceilings of every fixture built with a Polymorph member are their measurements rounded up to
+the next kilobyte, and those measurements are lower than the paragraphs above record, for three
+reasons. A recipe's rules reach a page once (the check above). A page's glyph table holds the
+roles its modules name, where it held every role's drawing, about 5 kB of each React, Vue, Svelte
+and Solid fixture: `button` measures 62.8 kB, `vue-button` 28.9 kB, `svelte-button` 24.0 kB and
+`solid-button` 15.6 kB. And an elements page links `polymorph-base.css` and fetches the
+stylesheet of each chunk it loads, so `elements-button`'s CSS is 7.2 kB, theme included, where
+`polymorph.css` made it 61.0 kB; `elements-all` links `polymorph.css` and keeps that ceiling.
+`angular-button` is built without the engine's Vite plugin and holds every drawing.
+
+`runtime-engine`'s JavaScript ceiling is 56 kB: it measures 55.2 kB. The theme engine admits a
+brand's pinned colours and warns of a neutral hue far from its accent, which is the growth, and
+`pnpm size --why runtime-engine` shows no package the page did not already ship.
+
+`many-members`' CSS ceiling is 13 kB: it measures 12.1 kB. A convention's module imports its own
+stylesheet, so a member that reads a convention's class without composing from it has the rule.
