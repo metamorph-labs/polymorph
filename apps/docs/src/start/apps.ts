@@ -4,7 +4,7 @@
  * menus and buttons, taken from each vendor's documentation, so they change when an app does:
  *
  * - Claude: code.claude.com/docs/en/desktop
- * - Cursor, which is now called Grok Build: docs.grok.com/build
+ * - Cursor, which is now called Grok Build, as cursor.com says: docs.grok.com/build
  * - ChatGPT, whose desktop app holds Codex: learn.chatgpt.com/docs/app and /codex/quickstart
  * - Copilot in Visual Studio Code: code.visualstudio.com/docs/agents/agents-tutorial
  *

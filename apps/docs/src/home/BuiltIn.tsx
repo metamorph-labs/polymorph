@@ -75,7 +75,7 @@ export function BuiltIn() {
           <InTheBox
             label="Components"
             value={COUNTS.components}
-            text="From buttons and forms to the heavy parts, each one tested with a keyboard in three browsers."
+            text="From buttons and forms to the heavy parts, each one tested in Chromium, Firefox and WebKit."
             names={COMPONENTS}
           />
           <InTheBox

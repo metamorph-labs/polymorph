@@ -35,6 +35,18 @@ describe('/llms.txt points an agent at the contract', () => {
     expect(index).toContain(`](${LLMS_PATHS.full})`)
   })
 
+  it('says the card it serves is React’s, and how to get another framework’s', () => {
+    // The site serves the card `pnpm registry` writes, which is the React one.
+    expect(readFileSync(resolve(ROOT, 'registry/system-card.md'), 'utf8')).toMatch(
+      /card is react's/,
+    )
+    expect(index).toContain('for a React app')
+    expect(index).toContain(`${toolsCommand(REGISTRY)} card --framework <name>`)
+    for (const framework of Object.keys(REGISTRY.vendor.frameworks)) {
+      expect(index, framework).toContain(`\`${framework}\``)
+    }
+  })
+
   it('names the MCP server and `init` by the published package, at the release', () => {
     const command = toolsCommand(REGISTRY)
     expect(command).toBe(`npx -y ${TOOLS_NAME}@^${REGISTRY.version}`)
