@@ -2,7 +2,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry, renderSystemCard, type Registry } from '@polymorph/registry'
+import {
+  buildRegistry,
+  CARD_CEILING_CHARS,
+  renderSystemCard,
+  type Registry,
+} from '@polymorph/registry'
 // The engine, so `propose_theme`'s verdict is checked against a second run of
 // the laws instead of against itself.
 import {
@@ -334,9 +339,8 @@ describe('get_system_card and get_theme_axes', () => {
     const card = getSystemCard(context)
     expect(card).toContain('# Polymorph')
     expect(card.length).toBeGreaterThan(5_000)
-    // The budget is set and justified in `packages/registry/src/card.test.ts`.
-    // This is the same number, checked from the tool that serves the card.
-    expect(card.length).toBeLessThan(46_722)
+    // The registry's ceiling (`card-budget.ts`), checked from the tool that serves the card.
+    expect(card.length).toBeLessThanOrEqual(CARD_CEILING_CHARS)
   })
 
   it('renders the card for a platform, from the registry, and the web card by default', () => {

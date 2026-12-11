@@ -12,6 +12,7 @@
  */
 
 export { buildRegistry, renderRegistry } from './build'
+export { CARD_CEILING_CHARS, CARD_STEP_CHARS, PLATFORM_CARD_CEILING_CHARS } from './card-budget'
 export type { Registry } from './build'
 
 export {
