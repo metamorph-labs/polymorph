@@ -41,7 +41,7 @@ import { loadScreen } from './toolbox.mjs'
  * through a stand-in for `claude -p` and the eval's real MCP server, and one
  * eval starts that stand-in as it would start the owner's CLI. The Codex
  * runner plays them through a stand-in for `codex exec` the same way. The
- * project lane has a file of its own (`eval/project.test.ts`).
+ * project lane has files of its own (`eval/project-fixture.ts` names them).
  *
  * The briefs' requirements, the two readers that check a document against
  * them and the intervals beside every rate are tested here as well, against

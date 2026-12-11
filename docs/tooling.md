@@ -586,8 +586,9 @@ one bundle, `starters.json`, with each file's bytes and whether it is executable
 leaves every `.gitignore` out of a package. `packages/cli/src/init-native.test.ts` maps each written app back onto its starter
 and requires the starter again, file for file, and no name of the starter's in what was written;
 `packages/tools/packaging.test.ts` holds the bundle to the tree;
-`packages/cli/starter-ios.test.ts` builds the renamed package with `swift build` and reads the
-renamed project with `xcodebuild -list`, and `packages/cli/starter-android.test.ts` compiles the
+`packages/cli/starter-ios.test.ts` builds the renamed package with `swift build` (where
+`PM_SWIFT_BUILD=1` asks for it, as `pnpm gate:ios` does) and reads the renamed project with
+`xcodebuild -list`, and `packages/cli/starter-android.test.ts` compiles the
 renamed app and its tests with its own wrapper, each against this checkout and where the toolchain
 is installed.
 

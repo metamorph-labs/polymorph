@@ -41,12 +41,27 @@ export const UNMEASURED: readonly UnmeasuredFile[] = [
   {
     file: 'eval/project.test.ts',
     reason: 'spawns',
-    note: 'every eval runs a scripted harness and `polymorph check` in child processes; in process it builds the registry and checks one lawful spec',
+    note: 'the four runs of the project lane, each a scripted harness and `polymorph check` in child processes; in process it reads what they wrote',
+  },
+  {
+    file: 'eval/project-agents.test.ts',
+    reason: 'spawns',
+    note: 'one eval of the project lane, a scripted harness and `polymorph check` in child processes',
+  },
+  {
+    file: 'eval/project-stand-in.test.ts',
+    reason: 'spawns',
+    note: 'one eval of the project lane through a stand-in harness, in child processes',
+  },
+  {
+    file: 'eval/project-parts.test.ts',
+    reason: 'spawns',
+    note: 'the refusals and a signal start `eval/run.mjs`; in process the judge loads the registry and checks one lawful spec',
   },
   {
     file: 'packages/cli/starter-ios.test.ts',
     reason: 'spawns',
-    note: '`swift build` of the iOS starter, which only `pnpm gate:ios` runs',
+    note: '`swift build` of the iOS starter, which only `pnpm gate:ios` runs (`PM_SWIFT_BUILD=1`), and `xcodebuild -list` of its project',
   },
   {
     file: 'packages/cli/starter-android.test.ts',
