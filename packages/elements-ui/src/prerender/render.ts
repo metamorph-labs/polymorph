@@ -63,8 +63,6 @@ interface Rendering {
   readonly faults: string[]
   /** What renders as the page wrote it inside the element, and why. */
   readonly left: string[]
-  /** The attributes each structural part copies to its root, by the mark before its rendering. */
-  readonly parts: Map<number, readonly Attribute[]>
 }
 
 /** An element as the page wrote it: its tag, its attributes and its children. */
@@ -73,8 +71,6 @@ interface Written {
   readonly attributes: readonly Attribute[]
   readonly children: readonly Node[]
 }
-
-const PART = (index: number) => `<!--poly-part:${index}-->`
 
 /** The prop each of an element's attributes reads into. */
 function propsByAttribute(server: ServerElement): Map<string, string> {
@@ -264,9 +260,7 @@ function nested(written: Written, within: string, node: Element, rendering: Rend
       ({ name }) => !KEPT.has(name) && !byAttribute.has(name),
     )
     if (copied.length === 0) return rendered
-    const index = rendering.parts.size
-    rendering.parts.set(index, copied)
-    return [{ t: PART(index) }, rendered]
+    return { t: copyToRoot(resolveSSRNode(rendered), copied) }
   }
   // In a browser the element sits around its member and draws no box. A tag around the
   // rendering here would not be one the recipes read through (`reach-through.ts`) until the
@@ -290,35 +284,36 @@ function nested(written: Written, within: string, node: Element, rendering: Rend
 /** The attributes of an element that draw what it holds, which the tag around a nested member keeps. */
 const DRAWING: ReadonlySet<string> = new Set(['hidden', 'class', 'style', 'dir', 'lang'])
 
-/** Gives each structural part's root the attributes it copies, and takes the marks out. */
-function copyToParts(html: string, parts: Map<number, readonly Attribute[]>): string {
-  if (parts.size === 0) return html
-  return html.replace(
-    /<!--poly-part:(\d+)-->((?:<!--[^]*?-->|\s)*)(<([a-zA-Z][\w-]*)((?:\s+[^\s=/>]+(?:="[^"]*")?)*)(\s*\/?)>)?/g,
-    (
-      _match,
-      index: string,
-      between: string,
-      tag?: string,
-      name?: string,
-      own?: string,
-      end?: string,
-    ) => {
-      const copied = parts.get(Number(index))
-      if (tag === undefined || name === undefined || copied === undefined)
-        return between + (tag ?? '')
-      const attributes = new Map<string, string>()
-      for (const [, attribute, value] of (own ?? '').matchAll(/\s+([^\s=/>]+)(?:="([^"]*)")?/g)) {
-        attributes.set(attribute as string, value ?? '')
-      }
-      const escaped = startTag(name, copied).slice(name.length + 1, -1)
-      const kept = [...attributes]
-        .filter(([attribute]) => !copied.some((copy) => copy.name === attribute))
-        .map(([attribute, value]) => (value === '' ? ` ${attribute}` : ` ${attribute}="${value}"`))
-        .join('')
-      return `${between}<${name}${kept}${escaped}${end ?? ''}>`
-    },
-  )
+/**
+ * The start tag a rendering opens with, after the comments and whitespace
+ * before it: its name, its attributes as Solid writes them (each value in
+ * double quotes, with `"` written `&quot;`), and its end.
+ */
+const OPENING = /^((?:<!--[^]*?-->|\s)*)<([a-zA-Z][\w-]*)((?:\s+[^\s=/>]+(?:="[^"]*")?)*)(\s*\/?)>/
+
+/**
+ * Gives a structural part's root the attributes the part copies to it, in the
+ * part's own rendering, which opens with its root. The rendering is read from
+ * its start only, so text a prop writes inside it is never taken for markup.
+ * An attribute the part copies takes the place of the root's own of that
+ * name, as `#copyAttributes` sets it in a browser.
+ */
+function copyToRoot(html: string, copied: readonly Attribute[]): string {
+  const opening = OPENING.exec(html)
+  if (opening === null) return html
+  const [whole, before, name, own, end] = opening as unknown as [
+    string,
+    string,
+    string,
+    string,
+    string,
+  ]
+  const kept = [...own.matchAll(/\s+([^\s=/>]+)(?:="[^"]*")?/g)]
+    .filter(([, attribute]) => !copied.some((copy) => copy.name === attribute))
+    .map(([text]) => text)
+    .join('')
+  const added = startTag(name, copied).slice(name.length + 1, -1)
+  return `${before}<${name}${kept}${added}${end}>${html.slice(whole.length)}`
 }
 
 const OVERLAY = 'an overlay renders in the browser, which opens and closes it'
@@ -378,7 +373,7 @@ export function renderElement(element: Element, index: number): Outcome {
     // The foundation's stylesheet hides what an overlay holds until the element renders it.
     return { kind: 'left', reason: OVERLAY, warnings: [] }
   }
-  const rendering: Rendering = { faults: [], left: [], parts: new Map() }
+  const rendering: Rendering = { faults: [], left: [] }
   const warnings: string[] = []
   let html: string
   const { warn, error } = console
@@ -406,7 +401,6 @@ export function renderElement(element: Element, index: number): Outcome {
     console.error = error
   }
   if (rendering.faults.length > 0) return { kind: 'fault', faults: rendering.faults }
-  html = copyToParts(html, rendering.parts)
   if (empty(html)) {
     return { kind: 'left', reason: 'its member renders nothing before the page runs it', warnings }
   }
