@@ -31,7 +31,7 @@ checkout that holds it and installs into the **current directory**, so run it fr
 repository's root:
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js add button dialog theme:pastel
+node ../polymorph/packages/cli/bin/polymorph.js add button dialog theme:pastel   # from a checkout
 ```
 
 In this repository, `pnpm polymorph <command>` runs from this repository's root. Use it for
@@ -41,7 +41,7 @@ write into a checkout of polymorph, as `init` does.
 To start a new app instead, name a directory outside the checkout:
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app
+node ../polymorph/packages/cli/bin/polymorph.js init my-app   # from a checkout
 ```
 
 | Command | What it does |

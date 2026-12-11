@@ -50,11 +50,13 @@ cd my-app && npm run dev
 ```
 
 The command is always the scoped `@metamorph-labs/polymorph`: the unscoped `polymorph` on npm is
-another package. From a checkout of this repository, the checkout's bin writes the same app, wired
-to that checkout ([tooling.md](tooling.md#init)):
+another package. Working in a checkout of this repository, its bin writes the same app. The app's
+`.mcp.json` then runs that checkout's MCP server, and the app installs the released packages from
+GitHub Packages, with a token, unless `--registry npmjs` names npmjs.com
+([tooling.md](tooling.md#init)):
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app
+node ../polymorph/packages/cli/bin/polymorph.js init my-app   # from a checkout
 ```
 
 `--framework vue`, `svelte`, `solid` or `angular` writes the app in that framework; the default is
@@ -206,6 +208,8 @@ your repository's `.npmrc`:
   "@polymorph/engine":   "npm:@metamorph-labs/polymorph-engine@^<version>",
   "@polymorph/react":    "npm:@metamorph-labs/polymorph-react@^<version>",
   "@polymorph/react-ui": "npm:@metamorph-labs/polymorph-react-ui@^<version>",
+  "@fontsource-variable/geist": "^5.3.0",
+  "@fontsource-variable/geist-mono": "^5.3.0",
   "react": "^19.0.0",
   "react-dom": "^19.0.0"
 },
@@ -213,6 +217,11 @@ your repository's `.npmrc`:
   "@polymorph/rules":    "npm:@metamorph-labs/polymorph-rules@^<version>"
 }
 ```
+
+The two font packages are the fonts of `plain`, the system `polymorph init` starts from. The theme
+module [A theme](#4-a-theme) loads imports the font packages of every system it compiles, so an
+app that lacks one fails its first build on an import it cannot resolve. Another system names its
+own: `polymorph theme validate` lists them, and the registry's `packages` ranges each one.
 
 `<version>` is the release's version. Every package carries it and the release tag is
 `v<version>`, so the four lines name one number. `polymorph init` writes it for you from the
@@ -614,11 +623,11 @@ tells the rule that members are imported from `@polymorph/react-ui`, which is tr
 repository that installs the packages and not of one that vendors them.
 [rules.md](rules.md#what-the-rules-fix) says what each fix rewrites and what it leaves.
 
-To run the rules without a lint config, or before you write one, run `polymorph check` from a
-checkout of this repository, in your app's root:
+To run the rules without a lint config, or before you write one, run `polymorph check` from the
+published tools, in your app's root:
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js check src
+npx -y @metamorph-labs/polymorph@latest check src
 ```
 
 It reads every `.ts`, `.tsx`, `.vue`, `.svelte`, `.html` and `.css` file below the directory as
@@ -906,7 +915,7 @@ component may pass to a member, and one line of config for webpack.
 build, so `polymorph add` compiles the pairing into the repository:
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js add theme:plain
+npx -y @metamorph-labs/polymorph@latest add theme:plain
 ```
 
 It writes the compiled sheet, the base layer, a theme module and the pre-paint script built for
@@ -1095,7 +1104,7 @@ lacks. [frameworks.md](frameworks.md) has the React-to-Vue mapping: a prop keeps
 is the event `@foo`, a node-typed prop is the slot `#foo`, and `children` is the default slot.
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework vue
+npx -y @metamorph-labs/polymorph@latest init my-app --framework vue
 ```
 
 `init --framework vue` writes the app above in Vue: `vue`, `@polymorph/engine`, `@polymorph/vue`
@@ -1167,7 +1176,7 @@ type: a callback is the prop `onFoo`, a node-typed prop is the snippet `foo`, an
 content between a member's tags ([frameworks.md](frameworks.md#from-react-to-svelte)).
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework svelte
+npx -y @metamorph-labs/polymorph@latest init my-app --framework svelte
 ```
 
 `init --framework svelte` writes the app above in Svelte: `svelte`, `@polymorph/engine`,
@@ -1224,7 +1233,7 @@ name and type, a node-typed prop takes a `JSX.Element`, and a component reads it
 `props.foo` without destructuring them ([frameworks.md](frameworks.md#from-react-to-solid)).
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework solid
+npx -y @metamorph-labs/polymorph@latest init my-app --framework solid
 ```
 
 `init --framework solid` writes the app above in Solid: `solid-js`, `@polymorph/engine`,
@@ -1285,7 +1294,7 @@ member is listed in the component's `imports` and written by its selector (`<pm-
 ([frameworks.md](frameworks.md#from-react-to-angular)).
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework angular
+npx -y @metamorph-labs/polymorph@latest init my-app --framework angular
 ```
 
 `init --framework angular` writes the app above in Angular. Its dependencies are `@angular/core`,
@@ -1363,15 +1372,15 @@ elements need Chrome 125, Safari 17.4 or Firefox 126, because each element is ma
 state (`:state()`).
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-site --framework elements
+npx -y @metamorph-labs/polymorph@latest init my-site --framework elements
 ```
 
 `init --framework elements` copies the files the page loads into `public/polymorph/` (`--dir`
 names another static directory), compiles the theme sheet, and writes an example page and
 `polymorph.json` ([frameworks.md](frameworks.md#a-page-with-no-build-polymorph-init---framework-elements)).
-The files are a build output of this repository, which `pnpm build:packages` writes into
-`dist/cdn/` of `@polymorph/elements-ui`. No public URL serves them, because the packages are
-published to a restricted registry, so `init` copies them and `polymorph update` copies them again.
+The files are `dist/cdn/` of the published elements vocabulary,
+`@metamorph-labs/polymorph-elements-ui`, which `pnpm build:packages` writes. `init` copies them,
+so the page serves them itself, and `polymorph update` copies them again.
 
 A page has no `package.json`, so nothing installs the tools beside it. The MCP server its
 `.mcp.json` names downloads them with `npx` the first time a client starts it, which can take
@@ -1380,6 +1389,41 @@ longer than the client waits. Run the tools once before then, and `npx` keeps th
 ```sh
 npx -y @metamorph-labs/polymorph@^<version> --help
 ```
+
+### From a CDN
+
+jsDelivr and unpkg serve `dist/cdn/` of each release on npmjs.com, so a page can load the
+elements with no download and no `init`:
+
+```html
+<html lang="en" data-system="plain" data-palette="neutral">
+  <head>
+    <script src="https://cdn.jsdelivr.net/npm/@metamorph-labs/polymorph-elements-ui@<version>/dist/cdn/prepaint.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@metamorph-labs/polymorph-elements-ui@<version>/dist/cdn/polymorph.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@metamorph-labs/polymorph-elements-ui@<version>/dist/cdn/themes/plain.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.0/index.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.0/index.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@metamorph-labs/polymorph-elements-ui@<version>/dist/cdn/polymorph.js"></script>
+  </head>
+```
+
+- **Pin the exact version.** `<version>` is one release, such as the one
+  `npm view @metamorph-labs/polymorph-elements-ui version` prints. A range (`@1`) or no version
+  at all lets the CDN hand the page a new release its author has not tried, and changes the bytes
+  an integrity hash was computed from.
+- **unpkg serves the same paths** at
+  `https://unpkg.com/@metamorph-labs/polymorph-elements-ui@<version>/dist/cdn/`.
+- **`themes/<system>.css` is a house system with its default palette,** which
+  `<html data-system data-palette>` names. Another pairing, or a theme of the page's own, needs
+  the sheet `init` compiles (`theme.css`). The fonts the system names load from jsDelivr too, at
+  the versions the registry ranges them.
+- **Subresource integrity covers one file.** An `integrity` attribute, with
+  `crossorigin="anonymous"`, makes the browser refuse a file whose bytes differ from the hash.
+  `polymorph.js` imports each member's chunk by a relative address when the member first renders,
+  and an import carries no integrity, so those chunks are held only by the pinned version. A page
+  that wants every file checked loads `polymorph-all.js` in its place, which holds every member in
+  one file under one hash. A hash is `sha384-` and the output of
+  `curl -s <address> | openssl dgst -sha384 -binary | openssl base64 -A`.
 
 ### The page
 
@@ -1445,8 +1489,8 @@ npx -y @metamorph-labs/polymorph@^<version> --help
 - **A system names web fonts.** The page links their stylesheets itself; without them it uses the
   fallback fonts.
 
-An app with a build installs `@polymorph/elements` and `@polymorph/elements-ui` from GitHub
-Packages under the aliases in [Registry access](#1-registry-access) and imports the elements:
+An app with a build installs `@polymorph/elements` and `@polymorph/elements-ui` under the aliases
+in [Registry access](#1-registry-access) and imports the elements:
 
 ```js
 import '@polymorph/elements-ui/controls/Button' // defines <poly-button>, with what Button composes
@@ -1883,7 +1927,7 @@ A release brings one copy of the types, so the mapping is not needed once the li
 `polymorph add` copies members into your repository and sets up the rules for them:
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js add button dialog theme:pastel
+npx -y @metamorph-labs/polymorph@latest add button dialog theme:pastel
 ```
 
 It writes the members' source under `src/polymorph/` (`--dir` to change), a shared

@@ -291,7 +291,7 @@ The CLI has two roots. It reads the vocabulary from a source tree, and it instal
   pointing at a checkout of this one:
 
   ```sh
-  node ../polymorph/packages/cli/bin/polymorph.js add button dialog theme:pastel
+  node ../polymorph/packages/cli/bin/polymorph.js add button dialog theme:pastel   # from a checkout
   ```
 
 - **In this repository** — `pnpm polymorph <command>` runs from this repository's root. `add`
@@ -812,9 +812,9 @@ Stylelint config there. Run it from that repository's root; with no path it read
 takes several paths, each a directory or a file.
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js check src           # exit 1 on any violation
-node ../polymorph/packages/cli/bin/polymorph.js check src --json    # the report as data
-node ../polymorph/packages/cli/bin/polymorph.js check src/views/Settings.vue src/settings
+npx -y @metamorph-labs/polymorph@latest check src           # exit 1 on any violation
+npx -y @metamorph-labs/polymorph@latest check src --json    # the report as data
+npx -y @metamorph-labs/polymorph@latest check src/views/Settings.vue src/settings
 ```
 
 It reads each `.ts`, `.tsx`, `.vue`, `.svelte`, `.html` and `.css` file it is named, and every one

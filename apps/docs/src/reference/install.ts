@@ -1,3 +1,8 @@
+import { peerDependencies as ANGULAR_PEERS } from '../../../../packages/angular-ui/package.json'
+import { peerDependencies as REACT_PEERS } from '../../../../packages/react-ui/package.json'
+import { peerDependencies as SOLID_PEERS } from '../../../../packages/solid-ui/package.json'
+import { peerDependencies as SVELTE_PEERS } from '../../../../packages/svelte-ui/package.json'
+import { peerDependencies as VUE_PEERS } from '../../../../packages/vue-ui/package.json'
 import { SITE } from '../site'
 import { REGISTRY } from '../registry'
 import { PUBLISHED_NAMES, TOOLS_NAME } from './facts'
@@ -87,9 +92,65 @@ export interface Target {
   add: readonly Snippet[]
   /** The heading over `add`, when it is not about an app that exists. */
   addTitle?: string
+  /** The version of its framework a web target's packages need. */
+  floor?: Floor
   /** The section of `docs/consuming.md` with the rest. */
   anchor: string
 }
+
+/**
+ * The version of a framework its Polymorph packages need: the peer range the vocabulary's
+ * manifest declares, read from the manifest itself, so the page cannot state another.
+ * `install.test.ts` holds the foundation's range to the same one.
+ */
+export interface Floor {
+  /** The framework's name in a sentence. */
+  name: string
+  /** The framework's package, which the vocabulary names as a peer. */
+  package: string
+  /** The peer range: a caret on the lowest version that works. */
+  range: string
+  /**
+   * The framework has released the major the range stops below. The page then says that major
+   * is not supported yet, because a reader who starts an app today gets it.
+   */
+  nextMajorOut?: boolean
+}
+
+const floorOf = (
+  name: string,
+  pkg: string,
+  peers: Readonly<Record<string, string>>,
+  nextMajorOut = false,
+): Floor => ({ name, package: pkg, range: peers[pkg] ?? '', nextMajorOut })
+
+/**
+ * A floor in a sentence: "Needs React 19." for `^19.0.0`, "Needs Vue 3.5 or a later 3.x." for
+ * `^3.5.0`, and the next major named when it is out and not supported.
+ */
+export function needs(floor: Floor): string {
+  const [, major, minor, patch] = /^\^(\d+)\.(\d+)\.(\d+)$/.exec(floor.range) ?? []
+  if (major === undefined) return `Needs ${floor.name} ${floor.range}.`
+  const lowest =
+    minor === '0' && patch === '0'
+      ? major
+      : patch === '0'
+        ? `${major}.${minor}`
+        : `${major}.${minor}.${patch}`
+  const later = lowest === major ? '' : ` or a later ${major}.x`
+  const next = floor.nextMajorOut ? ` ${floor.name} ${Number(major) + 1} isn’t supported yet.` : ''
+  return `Needs ${floor.name} ${lowest}${later}.${next}`
+}
+
+/** Each web framework's floor, by the value of its tab. */
+export const FLOORS = {
+  react: floorOf('React', 'react', REACT_PEERS),
+  vue: floorOf('Vue', 'vue', VUE_PEERS),
+  svelte: floorOf('Svelte', 'svelte', SVELTE_PEERS),
+  // Solid 2 is on npm as `latest`; the Solid packages are written for Solid 1.
+  solid: floorOf('Solid', 'solid-js', SOLID_PEERS, true),
+  angular: floorOf('Angular', '@angular/core', ANGULAR_PEERS),
+} as const satisfies Record<string, Floor>
 
 const theme = REGISTRY.theme.systems.find((system) => system.name === INIT_SYSTEM)
 const PALETTE = theme?.defaultPalette ?? ''
@@ -104,14 +165,27 @@ const range = (name: string, framework?: string): string =>
 const alias = (name: string, framework?: string): string =>
   `"${name}": "npm:${PUBLISHED_NAMES[name]}@${range(name, framework)}"`
 
-/** The dependencies an app with a build adds: the engine, its framework's two packages, the rules. */
+/**
+ * The font packages of the system the theme step copies, as the registry names them. The theme
+ * plugin's module imports each one, so an app that lacks one fails its first build. They are read
+ * from the system, so a new default font reaches the page with the registry.
+ */
+export const THEME_FONTS: readonly string[] = [
+  ...new Set((theme?.fonts ?? []).map((font) => font.package)),
+].sort()
+
+/** The dependencies an app with a build adds: the engine, its framework's two packages, the theme's fonts, the rules. */
 function dependencies(foundation: string, vocabulary: string, framework?: string): string {
+  const runtime = [
+    alias('@polymorph/engine'),
+    alias(foundation, framework),
+    alias(vocabulary, framework),
+    ...THEME_FONTS.map((font) => `"${font}": "${REGISTRY.packages[font] ?? 'latest'}"`),
+  ]
   return [
     '// package.json',
     '"dependencies": {',
-    `  ${alias('@polymorph/engine')},`,
-    `  ${alias(foundation, framework)},`,
-    `  ${alias(vocabulary, framework)}`,
+    runtime.map((line) => `  ${line}`).join(',\n'),
     '},',
     '"devDependencies": {',
     `  ${alias('@polymorph/rules')}`,
@@ -123,8 +197,7 @@ function dependencies(foundation: string, vocabulary: string, framework?: string
  * How an app that already exists gets the packages. They are public on npmjs.com, so an install
  * needs no `.npmrc` and no token (`docs/consuming.md`, "Registry access").
  */
-const PACKAGES_HELP =
-  'They’re on npm, so there’s nothing to set up first. Each one keeps its short @polymorph name, so your imports match these docs.'
+const PACKAGES_HELP = `They’re on npm, so there’s nothing to set up first. Each one keeps its short @polymorph name, so your imports match these docs. The fonts are the ones the ${INIT_SYSTEM} theme in the next step uses.`
 
 /** A file of the repository at this release, as a reader downloads it. */
 const releaseFile = (path: string): string =>
@@ -207,6 +280,35 @@ function shipped(framework: string): string {
 
 const nativeClone = `git clone --branch v${RELEASE} ${SITE.repository}`
 
+/**
+ * Where jsDelivr serves the elements' no-build files: `dist/cdn/` of the published elements
+ * vocabulary, at this release's exact version. unpkg serves the same paths at
+ * `https://unpkg.com/<name>@<version>/dist/cdn/`. The version is exact, not a range, so a page
+ * changes only when its author changes the address, and an integrity hash stays valid.
+ */
+export const CDN = `https://cdn.jsdelivr.net/npm/${PUBLISHED_NAMES['@polymorph/elements-ui']}@${RELEASE}/dist/cdn`
+
+/** The no-build file that holds every element in one, which one integrity hash covers. */
+const CDN_ALL = 'polymorph-all.js'
+
+/** A font package's stylesheet on jsDelivr, at the lowest version its registry range takes. */
+const cdnFont = (font: string): string =>
+  `https://cdn.jsdelivr.net/npm/${font}@${(REGISTRY.packages[font] ?? '').replace(/^\^/, '')}/index.css`
+
+/** The `<head>` of a page that loads the elements, its theme and its fonts from jsDelivr. */
+function cdnHead(): string {
+  return [
+    `<html lang="en" data-system="${INIT_SYSTEM}" data-palette="${PALETTE}">`,
+    '  <head>',
+    `    <script src="${CDN}/prepaint.js"></script>`,
+    `    <link rel="stylesheet" href="${CDN}/polymorph.css" />`,
+    `    <link rel="stylesheet" href="${CDN}/themes/${INIT_SYSTEM}.css" />`,
+    ...THEME_FONTS.map((font) => `    <link rel="stylesheet" href="${cdnFont(font)}" />`),
+    `    <script type="module" src="${CDN}/polymorph.js"></script>`,
+    '  </head>',
+  ].join('\n')
+}
+
 export const TARGETS: readonly Target[] = [
   {
     value: 'react',
@@ -239,6 +341,7 @@ export const TARGETS: readonly Target[] = [
       },
       lintStep,
     ],
+    floor: FLOORS.react,
     anchor: '#installing',
   },
   {
@@ -274,6 +377,7 @@ import { Button } from '@polymorph/vue-ui'
       },
       lintStep,
     ],
+    floor: FLOORS.vue,
     anchor: '#a-vue-app',
   },
   {
@@ -309,6 +413,7 @@ import { Button } from '@polymorph/vue-ui'
       },
       lintStep,
     ],
+    floor: FLOORS.svelte,
     anchor: '#a-svelte-app',
   },
   {
@@ -339,6 +444,7 @@ import { Button } from '@polymorph/vue-ui'
       },
       lintStep,
     ],
+    floor: FLOORS.solid,
     anchor: '#a-solid-app',
   },
   {
@@ -378,6 +484,7 @@ import { Button } from '@polymorph/vue-ui'
       },
       lintStep,
     ],
+    floor: FLOORS.angular,
     anchor: '#an-angular-app',
   },
   {
@@ -411,6 +518,12 @@ import { Button } from '@polymorph/vue-ui'
     </poly-stack>
   </body>
 </html>`,
+      },
+      {
+        title: 'Or load the files from a CDN',
+        help: `No download at all: jsDelivr serves the same files straight from npm, and unpkg does too. Keep the version in each address, so a new release reaches your page only when you change it. Each house theme comes with its own palette, and the fonts load the same way. To have the browser check every file with an integrity attribute, load ${CDN_ALL} instead of polymorph.js: it holds every component in one file, while polymorph.js fetches each component’s code when it’s first used.`,
+        language: 'html',
+        code: cdnHead(),
       },
       {
         title: 'Already using a bundler?',
