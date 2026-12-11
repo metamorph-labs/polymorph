@@ -93,5 +93,184 @@ export const states: ComponentStates = {
 </poly-list>`,
       subject: 'poly-list',
     },
+    {
+      name: 'actions — every row’s are in its menu, and a swipe shows an edge’s on a touch screen',
+      html: `<poly-list label="Members">
+  <poly-list-item title="Ada Okafor" description="Owner · signed in 2 minutes ago" meta="2m" href="#ada">
+    <poly-avatar slot="leading" name="Ada Okafor"></poly-avatar>
+  </poly-list-item>
+  <poly-list-item title="Bao Tran" description="Member · signed in yesterday" meta="1d" href="#bao">
+    <poly-avatar slot="leading" name="Bao Tran"></poly-avatar>
+  </poly-list-item>
+  <poly-list-item title="Carmen Ruiz" description="Member · invited, not yet signed in" meta="6d" href="#carmen">
+    <poly-avatar slot="leading" name="Carmen Ruiz"></poly-avatar>
+  </poly-list-item>
+</poly-list>`,
+      subject: 'poly-list',
+      setup: (find) => {
+        const e0 = find('poly-list-item', 0)
+        e0.leadingActions = [
+          {
+            id: 'pin',
+            label: 'Pin',
+            icon: 'pinned',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+        ]
+        e0.trailingActions = [
+          {
+            id: 'archive',
+            label: 'Archive',
+            icon: 'archive',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+          {
+            id: 'delete',
+            label: 'Delete',
+            icon: 'delete',
+            tone: 'danger',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+        ]
+        const e1 = find('poly-list-item', 1)
+        e1.leadingActions = [
+          {
+            id: 'pin',
+            label: 'Pin',
+            icon: 'pinned',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+        ]
+        e1.trailingActions = [
+          {
+            id: 'archive',
+            label: 'Archive',
+            icon: 'archive',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+          {
+            id: 'delete',
+            label: 'Delete',
+            icon: 'delete',
+            tone: 'danger',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+        ]
+        const e2 = find('poly-list-item', 2)
+        e2.leadingActions = [
+          {
+            id: 'pin',
+            label: 'Pin',
+            icon: 'pinned',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+        ]
+        e2.trailingActions = [
+          {
+            id: 'resend',
+            label: 'Resend invitation',
+            disabled: true,
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+          {
+            id: 'archive',
+            label: 'Archive',
+            icon: 'archive',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+          {
+            id: 'delete',
+            label: 'Delete',
+            icon: 'delete',
+            tone: 'danger',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+        ]
+      },
+    },
+    {
+      name: 'items that are read, with actions — the menu is the row’s one control',
+      html: `<poly-list label="Notifications">
+  <poly-list-item title="Deploy finished" description="production · 4 services" meta="2m"></poly-list-item>
+  <poly-list-item title="Invoice paid" description="Northwind Traders · €1,240.00" meta="1h"></poly-list-item>
+</poly-list>`,
+      subject: 'poly-list',
+      setup: (find) => {
+        const e0 = find('poly-list-item', 0)
+        e0.trailingActions = [
+          {
+            id: 'archive',
+            label: 'Archive',
+            icon: 'archive',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+          {
+            id: 'delete',
+            label: 'Delete',
+            icon: 'delete',
+            tone: 'danger',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+        ]
+        const e1 = find('poly-list-item', 1)
+        e1.trailingActions = [
+          {
+            id: 'archive',
+            label: 'Archive',
+            icon: 'archive',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+          {
+            id: 'delete',
+            label: 'Delete',
+            icon: 'delete',
+            tone: 'danger',
+            onSelect: () =>
+              document.dispatchEvent(
+                new CustomEvent('polymorph:fixturecall', { detail: 'onSelect' }),
+              ),
+          },
+        ]
+      },
+    },
   ],
 }

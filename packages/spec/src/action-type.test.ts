@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { unionParts } from '@polymorph/registry/frameworks'
 import { describe, expect, it } from 'vitest'
 
@@ -73,7 +73,7 @@ const reference = (() => {
 })()
 
 // Built once for the file, as the other laws here build it, outside any test's time limit.
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 
 /** Every type the registry prints, and every input type a screen in `design/screens/` declares. */
 function realTypes(): string[] {

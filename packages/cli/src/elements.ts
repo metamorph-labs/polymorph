@@ -18,8 +18,8 @@ import { ELEMENTS_DIR, ELEMENTS_THEME_SHEET, planInstall } from './plan'
  * A page loads every element from a few files the elements vocabulary's build
  * writes (`registry.vendor.frameworks.elements.noBuild`): `polymorph.js`, which
  * defines every `poly-*` tag and loads each member's code the first time one
- * of its elements connects, its chunks, `polymorph-all.js`, `polymorph.css`,
- * `prepaint.js` and a theme stylesheet per house system. No public URL serves
+ * of its elements connects, its chunks and their stylesheets, `polymorph-all.js`, `polymorph-base.css`,
+ * `polymorph.css`, `prepaint.js` and a theme stylesheet per house system. No public URL serves
  * them, because the packages are published to a restricted registry, so the
  * install copies them into the app's static directory, beside the theme sheet
  * it compiles from the catalogue's documents.
@@ -243,8 +243,8 @@ function examplePage(name: string, files: string, system: string, palette: strin
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${name}</title>
-    <!-- The stylesheets load before the elements, so no member paints unstyled. -->
-    <link rel="stylesheet" href="${files}/polymorph.css" />
+    <!-- The base layer and the theme. Each member's styles load with its code, before it renders. -->
+    <link rel="stylesheet" href="${files}/polymorph-base.css" />
     <link rel="stylesheet" href="${files}/${ELEMENTS_THEME_SHEET}" />
     <!-- Defines every poly-* element, and loads each one's code the first time it is used. -->
     <script type="module" src="${files}/polymorph.js"></script>

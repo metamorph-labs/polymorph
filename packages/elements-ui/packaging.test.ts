@@ -173,8 +173,9 @@ describe('what the shipped source imports, the manifest declares', () => {
     expect(manifest.dependencies['@polymorph/screen']).toBe('workspace:*')
   })
 
-  it('ships its build, its readme and its changelog', () => {
-    expect(manifest.files).toEqual(['dist', 'README.md', 'CHANGELOG.md'])
+  it('ships its build but the prerenderer, its readme and its changelog', () => {
+    // The prerenderer is a server's module, which the published tools ship (`polymorph prerender`).
+    expect(manifest.files).toEqual(['dist', '!dist/prerender', 'README.md', 'CHANGELOG.md'])
     for (const file of ['README.md', 'CHANGELOG.md']) {
       expect(existsSync(resolve(PACKAGE, file)), file).toBe(true)
     }
@@ -250,10 +251,10 @@ describe('the published build', () => {
     expect(importsOf(resolve(DIST, 'screen/draw.js'))).toContain('@polymorph/screen/walk')
   })
 
-  /** The modules a bundler reads: every `.js` file of `dist/` but the no-build files. */
+  /** The modules a bundler reads: every `.js` file of `dist/` but the no-build files and the prerenderer. */
   const bundled = () =>
     filesUnder(DIST).filter(
-      (path) => path.endsWith('.js') && !relative(DIST, path).startsWith('cdn/'),
+      (path) => path.endsWith('.js') && !/^(cdn|prerender)\//.test(relative(DIST, path)),
     )
 
   it('compiles in only the Solid members and their recipes, and imports what it declares', () => {
@@ -317,7 +318,13 @@ describe('the published build', () => {
 
     it('are the files the registry and `polymorph init` name', () => {
       expect(existsSync(CDN)).toBe(true)
-      for (const file of ['polymorph.js', 'polymorph-all.js', 'polymorph.css', 'prepaint.js']) {
+      for (const file of [
+        'polymorph.js',
+        'polymorph-all.js',
+        'polymorph-base.css',
+        'polymorph.css',
+        'prepaint.js',
+      ]) {
         expect(existsSync(resolve(CDN, file)), file).toBe(true)
       }
       const systems = readdirSync(resolve(ROOT, 'design/systems'))
@@ -579,6 +586,92 @@ describe('the published build', () => {
       expect(cdn('polymorph-all.js')).toContain('data-agent')
     })
 
+    /** The stylesheets a chunk loads before it runs, by their paths in `dist/cdn/`. */
+    const sheetsOf = (file: string): string[] => {
+      const call =
+        /^import\{loadSheets as __polySheets\}from"\.\/sheets\.js";await __polySheets\((\[[^\]]*\]),import\.meta\.url\);/.exec(
+          cdn(file),
+        )
+      return call === null
+        ? []
+        : (JSON.parse(call[1] as string) as string[]).map((sheet) =>
+            relative(CDN, resolve(CDN, dirname(file), sheet)),
+          )
+    }
+    /** Every class name a stylesheet declares. */
+    const classes = (css: string): Set<string> =>
+      new Set([...css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((match) => match[1] as string))
+
+    it('hold a base stylesheet with no recipe, and each recipe in a stylesheet its chunk loads before it runs', () => {
+      const base = cdn('polymorph-base.css')
+      expect(base).toMatch(/^@layer polymorph-base\s*\{/)
+      // The host rule: an element that renders its member, and one a server prerendered.
+      expect(base).toContain(':is(:state(poly-host),[data-poly-prerendered]):not([hidden])')
+      expect(base).toMatch(/poly-dialog:not\(:state\(poly-host\)\)>:not\(\[slot\]\)/)
+      // A recipe's classes are hashed names, and the base stylesheet declares no class.
+      expect([...classes(base)]).toEqual([])
+
+      const files = readdirSync(resolve(CDN, 'chunks'))
+      const written = files.filter((name) => name.endsWith('.css')).map((name) => `chunks/${name}`)
+      const loaded = files
+        .filter((name) => name.endsWith('.js'))
+        .flatMap((name) => sheetsOf(`chunks/${name}`))
+      expect(written.length).toBeGreaterThan(100)
+      // Each stylesheet is loaded by exactly one chunk, and no chunk names one the build did not write.
+      expect([...loaded].sort()).toEqual([...written].sort())
+      // The script every page loads waits for no stylesheet: the page links the base one itself.
+      expect(sheetsOf('polymorph.js')).toEqual([])
+      // A Button's chunk reaches its recipe.
+      const button = [...reached(chunks().get('poly-button') as string)].flatMap(sheetsOf)
+      expect(button.some((sheet) => /^chunks\/Button-/.test(sheet))).toBe(true)
+
+      // Every class a chunk's stylesheet declares is one `polymorph.css` declares, so a page reads
+      // the same recipes whichever stylesheet it links.
+      const whole = classes(cdn('polymorph.css'))
+      for (const sheet of written) {
+        expect(
+          [...classes(cdn(sheet))].filter((name) => !whole.has(name)),
+          sheet,
+        ).toEqual([])
+      }
+      const split = new Set(written.flatMap((sheet) => [...classes(cdn(sheet))]))
+      expect([...whole].filter((name) => !split.has(name))).toEqual([])
+    })
+
+    it('name in sheets.json each tag’s stylesheets: its chunk’s and those of the chunks it imports, in the order they apply', () => {
+      const manifest = JSON.parse(cdn('sheets.json')) as Record<string, string[]>
+      // Every tag with a definition, and no other.
+      expect(Object.keys(manifest).sort()).toEqual(Object.keys(DEFINITIONS).sort())
+      /** The stylesheets a module and the modules it imports load, as a browser runs them: imports first. */
+      const applied = (file: string, seen = new Set<string>(), out: string[] = []): string[] => {
+        if (seen.has(file)) return out
+        seen.add(file)
+        for (const match of cdn(file).matchAll(
+          /(?:^|[;}\s])(?:import|export)\s*(?:[^'"`();]*?from\s*)?["'`](\.[^"'`]+)["'`]/g,
+        )) {
+          applied(relative(CDN, resolve(CDN, dirname(file), match[1] as string)), seen, out)
+        }
+        out.push(...sheetsOf(file))
+        return out
+      }
+      const tags = chunks()
+      expect(tags.size).toBe(Object.keys(manifest).length)
+      for (const [tag, chunk] of tags) expect(manifest[tag], tag).toEqual(applied(chunk))
+      for (const file of new Set(Object.values(manifest).flat())) {
+        expect(existsSync(resolve(CDN, file)), file).toBe(true)
+      }
+      expect(manifest['poly-button']?.at(-1)).toMatch(/^chunks\/Button-[\w-]+\.css$/)
+    })
+
+    it('tell a chunk the whole stylesheet is linked, so it fetches none', () => {
+      // `loadSheets` reads the custom property (`src/cdn/sheets.ts`).
+      expect(cdn('polymorph.css')).toMatch(/:root\{--poly-recipes:all\}\s*$/)
+      expect(cdn('polymorph-base.css')).not.toContain('--poly-recipes')
+      expect(cdn('chunks/sheets.js')).toContain('--poly-recipes')
+      // `polymorph-all.js` is one file and loads nothing, so its page links `polymorph.css`.
+      expect(cdn('polymorph-all.js')).not.toContain('__polySheets')
+    })
+
     it('hold the base layer, every recipe through the reach-through, Icon’s, the host rule and the rules for an element not rendered', () => {
       const css = cdn('polymorph.css')
       expect(css).toContain('::selection')
@@ -587,7 +680,8 @@ describe('the published build', () => {
       expect(css).toMatch(/^@layer polymorph-base\s*\{/)
       expect(css.match(/@layer\b/g)).toHaveLength(1)
       expect(css).toContain('--pm-icon-size')
-      expect(css).toContain(':state(poly-host):not([hidden])')
+      // The host rule: an element that renders its member, and one a server prerendered.
+      expect(css).toContain(':is(:state(poly-host),[data-poly-prerendered]):not([hidden])')
       expect(css).toMatch(/poly-dialog:not\(:state\(poly-host\)\)>:not\(\[slot\]\)/)
       expect(css).toContain(':where(:state(poly-host))')
       // Each recipe's classes, by the local names its CSS Module declares.

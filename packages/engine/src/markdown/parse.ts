@@ -427,7 +427,7 @@ const BARE_URL = /^https?:\/\/[^\s<>()]+(?:\([^\s<>()]*\)[^\s<>()]*)*/
  * engine's rule for an address from content (`contentAddress`,
  * `../address.ts`), which a rich-text document's links and a cited source's
  * link follow too. A refused link renders as its label, and a refused picture
- * as the characters that wrote it.
+ * as its alternative text.
  */
 export function safeHref(raw: string): string | null {
   return contentAddress(raw)

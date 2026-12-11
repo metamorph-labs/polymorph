@@ -247,6 +247,11 @@ family a house system names. A system's own family gets a face when its slot giv
 keeps the class's stack alone when it does not. The faces are CSS only: the token document and the
 native sources do not carry them.
 
+A face covers Latin text only, through its `unicode-range`, because its metrics were measured over
+Latin letters. A character the web font lacks, such as Arabic, Hebrew, Greek or Cyrillic, falls
+through to the class's stack after the face. A page that never loads the web font draws its Latin
+text in the face, the scaled local font, in place of the system's font.
+
 What each engine does with a face, measured with the web fonts held back on the house systems:
 
 - Chromium uses the face while the web font loads and honours all four descriptors. Body text

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { run } from './src/cli'
@@ -28,8 +28,10 @@ import { SWIFT_PACKAGE_URL } from './src/init-native'
  *   target, the UI test target and the scheme under the app's name.
  *
  * The Swift build keeps its directory between runs, keyed by this checkout,
- * so Polymorph's own modules build once.
- * `pnpm gate:ios` runs this file.
+ * so Polymorph's own modules build once. It still takes minutes after a change
+ * to them, so it runs only where `PM_SWIFT_BUILD=1` asks for it.
+ * `pnpm gate:ios` runs this file with it set; every other run of the `logic`
+ * project writes the app and reads its project, and skips the build.
  */
 
 const ROOT = resolve(import.meta.dirname, '../..')
@@ -40,6 +42,13 @@ const hasSwift = succeeds('xcrun', ['--find', 'swift'])
 const hasXcodebuild = succeeds('xcrun', ['--find', 'xcodebuild'])
 const title = (text: string, available: boolean, tool: string) =>
   available ? text : `${text} (skipped: no \`${tool}\` here)`
+
+/** Why `swift build` is skipped here, or `undefined` when it runs. */
+const swiftSkipped = !hasSwift
+  ? 'no `xcrun swift` here'
+  : process.env.PM_SWIFT_BUILD !== '1'
+    ? 'PM_SWIFT_BUILD=1 runs it, as `pnpm gate:ios` does'
+    : undefined
 const TIMEOUT = 15 * 60_000
 
 /**
@@ -75,7 +84,7 @@ describe('the iOS app init writes', () => {
   beforeAll(() => {
     rmSync(scratch, { recursive: true, force: true })
     mkdirSync(scratch, { recursive: true })
-    const registry = buildRegistry(ROOT)
+    const registry = loadRegistry(ROOT)
     version = registry.version
     const lines: string[] = []
     const { code } = run(
@@ -94,8 +103,10 @@ describe('the iOS app init writes', () => {
     // Reading the registry takes longer than a hook's default time when coverage is measured.
   }, 120_000)
 
-  it.skipIf(!hasSwift)(
-    title('builds its renamed package with swift build', hasSwift, 'xcrun swift'),
+  it.skipIf(swiftSkipped !== undefined)(
+    swiftSkipped === undefined
+      ? 'builds its renamed package with swift build'
+      : `builds its renamed package with swift build (skipped: ${swiftSkipped})`,
     async () => {
       expect(
         await quiet('xcrun', ['swift', 'build', '--package-path', app, '--scratch-path', BUILD]),

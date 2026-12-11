@@ -67,6 +67,11 @@ export interface NumberInputProps {
   format?: NumberFormat
   id?: string
   invalid?: boolean
+  /**
+   * A BCP 47 tag (`en-US`): the locale the field writes and reads its number in, its grouping,
+   * decimal mark and digits. Defaults to the app's, as on the charts and DatePicker.
+   */
+  locale?: string
   max?: number
   /**
    * The steppers' names in the host's words.
@@ -182,6 +187,11 @@ export class NumberInput {
   >(false, {
     transform: (value: NumberInputProps['invalid']) => (value === undefined ? false : value),
   })
+  /**
+   * A BCP 47 tag (`en-US`): the locale the field writes and reads its number in, its grouping,
+   * decimal mark and digits. Defaults to the app's, as on the charts and DatePicker.
+   */
+  readonly locale = input<NumberInputProps['locale']>(undefined)
   readonly max = input<NumberInputProps['max']>(undefined)
   /**
    * The steppers' names in the host's words.
@@ -241,6 +251,7 @@ export class NumberInput {
       format: () => this.format(),
       id: () => this.id(),
       invalid: () => this.invalid(),
+      locale: () => this.locale(),
       max: () => this.max(),
       messages: () => this.messages(),
       min: () => this.min(),
@@ -272,7 +283,9 @@ export class NumberInput {
     decrement: 'decrease value',
     ...this.$p.messages,
   }))
-  protected readonly language = derived(() => this.browserLanguage.value ?? 'en-US')
+  protected readonly language = derived(
+    () => this.$p.locale ?? this.browserLanguage.value ?? 'en-US',
+  )
   protected readonly formatting = derived(() => this.$p.format ?? {})
   protected readonly takeFigure = derived(() => (event: Event): void => {
     const field = event.target

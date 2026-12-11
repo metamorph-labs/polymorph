@@ -123,6 +123,15 @@ export { default as BarChart } from './charts/BarChart'
 export type { BarChartProps } from './charts/BarChart'
 export { default as Bespoke } from './exceptions/Bespoke'
 export type { BespokeProps } from './exceptions/Bespoke'
+export { default as Board } from './controls/Board'
+export type {
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
+} from './controls/Board'
 export { default as Breadcrumbs } from './structure/Breadcrumbs'
 export type { BreadcrumbItem, BreadcrumbsProps } from './structure/Breadcrumbs'
 export { default as Button } from './controls/Button'
@@ -271,7 +280,7 @@ export type { FormPageProps } from './archetypes/FormPage'
 export { default as FunnelChart } from './charts/FunnelChart'
 export type { FunnelChartProps } from './charts/FunnelChart'
 export { default as Grid } from './layout/Grid'
-export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid'
+export type { GridAlign, GridColumns, GridElement, GridMinColumns, GridProps } from './layout/Grid'
 export { default as Heading } from './structure/Heading'
 export type { HeadingLevel, HeadingProps, HeadingSize } from './structure/Heading'
 export { default as Heatmap } from './charts/Heatmap'
@@ -308,7 +317,7 @@ import ListRoot from './structure/List'
 import ListItem from './structure/ListItem'
 export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem'
-export type { ListProps } from './structure/List'
+export type { ListItemAction, ListProps } from './structure/List'
 export { default as Listbox } from './controls/Listbox'
 export type {
   ListboxMessages,

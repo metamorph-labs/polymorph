@@ -751,7 +751,9 @@ return a list of elements, each a region, for a member whose own parts sit besid
 application passed: PromptInput withholds its field and its own send and attach Buttons, and
 leaves the `leading` and `trailing` slots between them to the application, and Toast's viewport
 withholds each card's action and close Buttons and leaves a notice's content to the
-application. Every registered
+application. List withholds each row's menu of actions and leaves the row's `trailing` part to
+the application: its own `run` offers the same actions, read from the engine's swipe
+convention, which every renderer hands a row's actions. Every registered
 member whose element is
 a region or inside one is withheld, and so is a member registered on the same element as the
 member that withholds; the member that withholds is listed. A member that holds a secret

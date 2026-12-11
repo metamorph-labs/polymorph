@@ -64,7 +64,8 @@
     "@zag-js/slider": "^1.46.0",
     "@zag-js/switch": "^1.46.0",
     "@zag-js/tabs": "^1.46.0",
-    "@zag-js/tooltip": "^1.46.0"
+    "@zag-js/tooltip": "^1.46.0",
+    "tslib": "^2.8.1"
   },
   "peerDependencies": {
     "@angular/core": "^22.0.0"

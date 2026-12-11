@@ -77,7 +77,7 @@ describe('The report library', () => {
     await userEvent.clear(name)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save details' }))
     expect(await within(dialog).findByText('Give the report a name.')).toBeTruthy()
-    await userEvent.type(name, 'Actives, weekly')
+    await userEvent.fill(name, 'Actives, weekly')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save details' }))
     expect(await screen.findByRole('link', { name: 'Actives, weekly' })).toBeTruthy()
   })

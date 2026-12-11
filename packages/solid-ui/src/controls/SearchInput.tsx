@@ -34,6 +34,12 @@ export interface SearchInputProps {
    */
   'aria-labelledby'?: string
   /**
+   * Input's passthrough: the field takes focus when it mounts. For a surface the user has just
+   * opened, such as a search page that stands in for a command palette. Never to take focus when
+   * a page loads.
+   */
+  autoFocus?: boolean
+  /**
    * The clear button's accessible name, passed to Input. Defaults to `Clear`.
    */
   clearLabel?: string
@@ -55,9 +61,9 @@ export interface SearchInputProps {
 /** An Input preset for searching. */
 export default function SearchInput(given: SearchInputProps): JSX.Element {
   const props = mergeProps(
-    { placeholder: 'Search…', size: 'md', disabled: false } as Defaults<
+    { placeholder: 'Search…', size: 'md', disabled: false, autoFocus: false } as Defaults<
       SearchInputProps,
-      'placeholder' | 'size' | 'disabled'
+      'placeholder' | 'size' | 'disabled' | 'autoFocus'
     >,
     claimSlot(given),
   )
@@ -123,6 +129,7 @@ export default function SearchInput(given: SearchInputProps): JSX.Element {
           icon="search"
           clearable={true}
           clearLabel={props.clearLabel}
+          autoFocus={props.autoFocus}
           size={props.size}
           disabled={isDisabled.value}
           value={props.value}

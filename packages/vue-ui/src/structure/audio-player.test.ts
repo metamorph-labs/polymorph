@@ -1,4 +1,4 @@
-import { h } from 'vue'
+import { h, nextTick, shallowReactive } from 'vue'
 
 import { audioPlayerLaw } from '@polymorph/conformance/audio-player'
 
@@ -12,5 +12,14 @@ import AudioPlayer from './AudioPlayer.vue'
  */
 audioPlayerLaw({
   shell: 'Vue',
-  mount: (props) => mount(() => h(AudioPlayer, props)),
+  async mount(props) {
+    const held = shallowReactive({ ...props })
+    await mount(() => h(AudioPlayer, { ...held }))
+    return {
+      set(next) {
+        Object.assign(held, next)
+        return nextTick()
+      },
+    }
+  },
 })

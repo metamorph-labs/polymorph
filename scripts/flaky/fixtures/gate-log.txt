@@ -1,0 +1,15 @@
+ RUN  v4.1.10 /repo
+
+ [31mFAIL[39m  |mail (chromium)| src/screens/ContactsPage.test.tsx > Contacts > adds a contact and opens it
+Error: Test timed out in 15000ms.
+ FAIL  |mail-firefox (firefox)| src/screens/SettingsFiltersPage.test.tsx > Filter settings > writes a label by its name after it is renamed
+ FAIL  |angular (chromium)| ../angular/src/zag/zag.test.ts > the Zag adapter: checkbox > toggles an uncontrolled value and reports it, with the machine’s attributes
+ FAIL  |vue-webkit (webkit)| src/overlays/toast.test.ts [ packages/vue-ui/src/overlays/toast.test.ts ]
+ FAIL  |solid-webkit (webkit)| src/overlays/toast.test.tsx > 
+ FAIL  |logic| packages/registry/src/registry.test.ts > it regenerates byte-identical on an unchanged tree > builds the same document twice
+ × |logic| packages/native/src/contracts.test.ts > the generated contracts (platforms/ios/Sources/PolymorphUI/Generated) > Button's contract 50ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |mail (chromium)| src/screens/ContactsPage.test.tsx > Contacts > adds a contact and opens it
+ Test Files  6 failed | 1279 passed (1285)

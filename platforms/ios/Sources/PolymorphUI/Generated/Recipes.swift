@@ -92,6 +92,10 @@ enum PMRecipe {
   /// `structure/hero.module.css`.
   static let heroNarrowBelow: CGFloat = 26 * PMGeometry.rem
 
+  /// The width from which a Hero that opens at the start sets its media beside its text. 48rem,
+  /// from `structure/hero.module.css`.
+  static let heroMediaBesideFrom: CGFloat = 48 * PMGeometry.rem
+
   /// The widest a Breadcrumbs crumb's label is drawn before it ends in an ellipsis. In multiples of
   /// `space.10`: 2, from `structure/breadcrumbs.module.css`.
   static let crumbMeasure: CGFloat = 2
@@ -270,10 +274,42 @@ enum PMRecipe {
   /// `controls/sortable-list.module.css`.
   static let sortableListDescriptionLines: Int = 2
 
+  /// The width below which a Board stacks its columns, whatever its orientation. 36rem, from
+  /// `controls/board.module.css`.
+  static let boardStackBelow: CGFloat = 36 * PMGeometry.rem
+
+  /// A Board column's least width beside the others, with one `space.7` added. In multiples of
+  /// `space.10`: 2, from `controls/board.module.css`.
+  static let boardColumnMeasure: CGFloat = 2
+
+  /// A Board column's greatest width beside the others. In multiples of `space.10`: 4, from
+  /// `controls/board.module.css`.
+  static let boardColumnMostMeasure: CGFloat = 4
+
+  /// The most lines a Board card's description takes before an ellipsis. 2, from
+  /// `controls/board.module.css`.
+  static let boardDescriptionLines: Int = 2
+
   /// The widest a value chip's label is drawn before it ends in an ellipsis, TagInput's and
   /// MultiSelect's. In multiples of `space.10`: 2, from `controls/tag-input.module.css`,
   /// `controls/multi-select.module.css`.
   static let chipLabelMeasure: CGFloat = 2
+
+  /// The width from which a stacked Board's card stands its end beside its text. 30rem, from
+  /// `controls/board.module.css`.
+  static let boardRowFrom: CGFloat = 30 * PMGeometry.rem
+
+  /// The width a Board card's text asks for before its meta and trailing part take a line of their
+  /// own. In multiples of `space.10`: 2, from `controls/board.module.css`.
+  static let boardTextMeasure: CGFloat = 2
+
+  /// The band at each edge of the region that scrolls a drag in which the drag scrolls it. 48px, a
+  /// point each, from `packages/engine/src/conventions/drag.ts`.
+  static let dragEdge: CGFloat = 48
+
+  /// The most a drag scrolls its region in one frame, at the region’s edge. 16px, a point each,
+  /// from `packages/engine/src/conventions/drag.ts`.
+  static let dragScrollMost: CGFloat = 16
 
   /// The narrowest the text entry after a field's chips is, before it wraps to a line of its own.
   /// In parts of `space.10`: 2, from `controls/tag-input.module.css`,

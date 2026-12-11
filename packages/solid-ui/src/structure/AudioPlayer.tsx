@@ -67,9 +67,16 @@ export interface AudioPlayerProps {
   onPlay?: () => void
   /**
    * The position the player shows changed, in whole seconds: as the recording plays, as a person
-   * moves the scrubber, and at its end, where it is the length.
+   * moves the scrubber, when `position` moves it, and at its end, where it is the length.
    */
   onPositionChange?: (seconds: number) => void
+  /**
+   * Moves the recording to this many seconds when it changes to a second other than the one the
+   * player shows: a press on a transcript's line or a chapter. Held within the recording, and
+   * applied once the file's length is known. It neither starts nor pauses the recording, and a
+   * change while a person drags the scrubber moves nothing.
+   */
+  position?: number
   /**
    * The recording's URL. An empty string is the failed state: there is nothing to load.
    */
@@ -101,6 +108,7 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
     const failed = createCell(null as string | null)
     const scrub = createCell(null as number | null)
     const reported = createCell(0)
+    const move = createCell(null as [string, number] | null)
     const known = createDerived(
       () =>
         fileLength.value ??
@@ -111,7 +119,7 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
     const total = createDerived(() => (known.value === null ? 0 : Math.floor(known.value)))
     const failing = createDerived(() => props.src === '' || failed.value === props.src)
     const seekable = createDerived(() => !failing.value && total.value >= 1)
-    const position = createDerived(() =>
+    const shown = createDerived(() =>
       finished.value ? total.value : Math.min(scrub.value ?? elapsed.value, total.value),
     )
     const status = createDerived(() =>
@@ -140,11 +148,46 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
       elapsed.value = 0
       fileLength.value = null
       scrub.value = null
+      if (move.value !== null && move.value[0] !== props.src) move.value = null
       if (failed.value !== props.src) failed.value = null
       const element = audio.value as HTMLAudioElement | null | undefined
       if (element == null) return
       if (element.error !== null) failed.value = props.src
-      else if (element.readyState >= 1) learn.value()
+      else if (element.readyState >= 1) {
+        learn.value()
+        take.value()
+      }
+    })
+    const ask = createDerived(() => (): void => {
+      if (
+        scrub.value !== null ||
+        props.position === undefined ||
+        !Number.isFinite(props.position) ||
+        Math.floor(props.position) === shown.value
+      )
+        return
+      move.value = [props.src, props.position]
+      take.value()
+    })
+    const take = createDerived(() => (): void => {
+      const element = audio.value as HTMLAudioElement | null | undefined
+      if (
+        element == null ||
+        move.value === null ||
+        move.value[0] !== props.src ||
+        element.readyState < 1
+      )
+        return
+      const end =
+        known.value ??
+        (Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null)
+      if (end === null) return
+      const seconds = Math.min(Math.max(move.value[1], 0), end)
+      move.value = null
+      scrub.value = null
+      finished.value = false
+      elapsed.value = Math.floor(seconds)
+      element.currentTime = seconds
     })
     const toggle = createDerived(() => (): void => {
       const element = audio.value as HTMLAudioElement | null | undefined
@@ -197,36 +240,44 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
     )
     const effect2 = () => {
       void (
-        position.value !== reported.value &&
-        ((reported.value = position.value), props.onPositionChange?.(position.value))
+        shown.value !== reported.value &&
+        ((reported.value = shown.value), props.onPositionChange?.(shown.value))
       )
     }
     watchEffect(
-      createMemo(() => position.value),
+      createMemo(() => shown.value),
       effect2,
       false,
     )
-    let release3: (() => void) | undefined
     const effect3 = () => {
-      release3?.()
+      ask.value()
+    }
+    watchEffect(
+      createMemo(() => props.position),
+      effect3,
+      true,
+    )
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
       const ran = agentMember({
         member: 'AudioPlayer',
         element: () => root.value,
         state: () => ({
           playing: playing.value,
           failed: failing.value,
-          position: position.value,
+          position: shown.value,
           duration: total.value,
         }),
         actions: {},
         withholds: () => root.value,
       })
-      release3 = () => {
+      release4 = () => {
         ran()
       }
     }
-    onMount(effect3)
-    onCleanup(() => release3?.())
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <div
         class={styles.root}
@@ -240,8 +291,8 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
           <audio
             preload="metadata"
             src={props.src}
-            onloadedmetadata={() => learn.value()}
-            ondurationchange={() => learn.value()}
+            onloadedmetadata={() => (learn.value(), take.value())}
+            ondurationchange={() => (learn.value(), take.value())}
             ontimeupdate={() => ticked.value()}
             onplay={() => started.value()}
             onpause={() => (playing.value = false)}
@@ -276,11 +327,12 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
                 min={0}
                 max={seekable.value ? total.value : 1}
                 step={1}
-                value={seekable.value ? position.value : 0}
+                value={seekable.value ? shown.value : 0}
                 disabled={!seekable.value}
                 formatValue={spoken.value}
                 onChange={(value: number | [number, number]) => {
                   scrub.value = secondOf.value(value)
+                  move.value = null
                 }}
                 onCommit={(value: number | [number, number]) =>
                   seek.value(scrub.value ?? secondOf.value(value))
@@ -289,7 +341,7 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
             </span>
             {/* time */}
             <span class={styles.time} data-audio-player-part="time" aria-hidden="true">
-              <span>{clockTime(position.value, props.locale)}</span>
+              <span>{clockTime(shown.value, props.locale)}</span>
               {known.value !== null ? (
                 <>
                   <span class={styles.divider}>{'/'}</span>

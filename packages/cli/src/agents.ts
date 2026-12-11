@@ -551,12 +551,12 @@ const FRAMEWORK_NOTES: Readonly<Record<Framework, FrameworkNotes>> = {
     themeValues: '`var(--pm-…)`',
     specs: false,
     extra: [
-      'A page loads the stylesheets and `polymorph.js` from the directory `polymorph.json` names, ' +
-        'which also holds the theme sheet. `add theme:<system>` adds a system to the sheet, ' +
-        '`<html data-system data-palette>` chooses the one a page wears, and `update` copies the ' +
-        'files again when polymorph changes.',
-      '`<html data-agent="on-call">` lets an agent in the browser operate the page (the ' +
-        '`polymorph-agent-bridge` skill). A page states it only when its owner decides one may.',
+      'A page loads `polymorph.css`, the theme sheet and `polymorph.js` from the directory ' +
+        '`polymorph.json` names, and `update` copies them again. `add theme:<system>` adds a ' +
+        'system; `<html data-system data-palette>` picks the one a page wears.',
+      '`<html data-agent="on-call">` lets an agent operate the page, when its owner decides one may.',
+      'A site a server renders (Astro, Next.js, Nuxt, SolidStart) uses its framework’s members, not ' +
+        'the elements. A page that must read before `polymorph.js` runs is prerendered (`prerender`).',
     ],
   },
 }

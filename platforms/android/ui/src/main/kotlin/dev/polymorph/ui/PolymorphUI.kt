@@ -577,6 +577,13 @@ object PMGeometry {
     val compactWidth: Dp = 600.dp
 
     /**
+     * The narrowest window Material calls expanded rather than medium: a
+     * tablet held sideways, or a large foldable open, where a Board draws its
+     * columns side by side. A window class, not a theme value.
+     */
+    val expandedWidth: Dp = 840.dp
+
+    /**
      * The recipes' `1px` border: one dp at every display density, as every
      * border here is.
      */

@@ -13,10 +13,23 @@ import {
   chooseListItem,
   currentListItem,
   joinSlot,
+  listActionMenus,
+  listActions,
   listItems,
+  runListAction,
   watchEffect,
+  type IconRole,
 } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/list.module.css'
+
+export interface ListItemAction {
+  id: string
+  label: string
+  icon?: IconRole
+  tone?: 'neutral' | 'danger'
+  disabled?: boolean
+  onSelect: () => void
+}
 
 export interface ListProps {
   /**
@@ -45,11 +58,18 @@ const effect1 = () => {
     element: () => list,
     state: () => ({
       items: listItems(list, styles.primary),
+      actions: listActions(list),
       current: currentListItem(list, styles.primary),
     }),
     actions: {
-      choose: { argument: 'id', run: (value) => chooseListItem(list, styles.primary, value) },
+      choose: {
+        argument: 'id',
+        among: 'items',
+        run: (value) => chooseListItem(list, styles.primary, value),
+      },
+      run: { argument: 'id', among: 'actions', run: (value) => runListAction(list, value) },
     },
+    withholds: () => listActionMenus(list),
   })
   release1 = () => {
     ran()

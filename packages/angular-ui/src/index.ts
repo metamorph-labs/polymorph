@@ -121,6 +121,15 @@ export { BarChart } from './charts/BarChart'
 export type { BarChartProps } from './charts/BarChart'
 export { Bespoke } from './exceptions/Bespoke'
 export type { BespokeProps } from './exceptions/Bespoke'
+export { Board } from './controls/Board'
+export type {
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
+} from './controls/Board'
 export { Breadcrumbs } from './structure/Breadcrumbs'
 export type { BreadcrumbItem, BreadcrumbsProps } from './structure/Breadcrumbs'
 export { Button } from './controls/Button'
@@ -265,7 +274,7 @@ export type { FormPageProps } from './archetypes/FormPage'
 export { FunnelChart } from './charts/FunnelChart'
 export type { FunnelChartProps } from './charts/FunnelChart'
 export { Grid } from './layout/Grid'
-export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid'
+export type { GridAlign, GridColumns, GridElement, GridMinColumns, GridProps } from './layout/Grid'
 export { Heading } from './structure/Heading'
 export type { HeadingLevel, HeadingProps, HeadingSize } from './structure/Heading'
 export { Heatmap } from './charts/Heatmap'
@@ -299,7 +308,7 @@ export type { LineChartProps } from './charts/LineChart'
 export { Link } from './controls/Link'
 export type { LinkButtonGrid, LinkProps, LinkVariant } from './controls/Link'
 export { List } from './structure/List'
-export type { ListProps } from './structure/List'
+export type { ListItemAction, ListProps } from './structure/List'
 export { ListItem } from './structure/ListItem'
 export type { ListItemProps } from './structure/ListItem'
 export { Listbox } from './controls/Listbox'

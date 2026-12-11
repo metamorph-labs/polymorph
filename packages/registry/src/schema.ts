@@ -546,10 +546,16 @@ export const REGISTRY_SHAPE: Shape = obj({
                     description:
                       'The directory, in this repository, of the files a page with no build ' +
                       'loads the elements from: `polymorph.js`, its chunks, `polymorph-all.js`, ' +
-                      '`polymorph.css`, `prepaint.js` and `themes/<system>.css`. A build output, ' +
+                      '`polymorph-base.css`, `polymorph.css`, `prepaint.js` and `themes/<system>.css`. A build output, ' +
                       'absent until `build` runs.',
                   }),
                   build: str({ description: 'The command that builds `dir` in a checkout.' }),
+                  prerender: str({
+                    description:
+                      'The module, in this repository, that `polymorph prerender` runs to write ' +
+                      'each element’s rendering into a page with no build. A build output of the ' +
+                      'same `build`, which the published tools ship and an app never copies.',
+                  }),
                 },
                 {
                   description:

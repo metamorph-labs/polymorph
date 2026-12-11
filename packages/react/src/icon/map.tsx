@@ -1,5 +1,3 @@
-import { createElement, type SVGProps } from 'react'
-
 import {
   AppWindow,
   Archive,
@@ -115,20 +113,7 @@ import {
   type IconNode,
 } from 'lucide'
 
-import {
-  brandIcon,
-  devWarning,
-  sayUnknownGlyph,
-  type HouseIconRole,
-  type IconRole,
-} from '@polymorph/engine'
-
-/**
- * `process.env.NODE_ENV` is the bare member expression an application's bundler replaces, so a
- * production build drops the gateway's warning and its message. It is declared here, because this
- * package compiles with no ambient environment types.
- */
-declare const process: { env: { NODE_ENV?: string } }
+import type { HouseIconRole } from '@polymorph/engine'
 
 /** One glyph: the SVG elements that draw it, each as a tag and its attributes. */
 export type Glyph = IconNode
@@ -307,65 +292,4 @@ export const ICON_MAP: Record<HouseIconRole, Glyph> = {
   // One mark of a Rating. `favorite` and `rating` share `star` but are separate roles: marking a
   // thing to keep is not scoring it.
   rating: Star,
-}
-
-/**
- * Renders a role's glyph: the `<svg>` around its elements. It lives here because
- * this is the only file that may import the set. `Icon` names a role and this
- * draws it. lucide's presentation attributes are the fallback, and the CSS
- * module's tokens override width, height and stroke width.
- *
- * The product's brand set comes first (`defineIcons`): a role or a name it holds
- * a drawing for draws that drawing in the same `<svg>`, and every other role
- * draws lucide's glyph. It reads the set as it renders and takes no hook, so the
- * set is registered before the first render, which the Vite plugin's theme
- * module and the module `polymorph icons` writes both do as they load.
- *
- * A name that is not a role reaches it only around the types. It draws the
- * `<svg>` with nothing in it rather than throwing, which would take the page
- * around it down, and a development build says so once for the name. It says
- * it while it renders, as it takes no hook: an Icon renders in a server
- * component too.
- */
-export function GlyphSvg({
-  glyph,
-  ...props
-}: { glyph: IconRole } & Omit<SVGProps<SVGSVGElement>, 'children'>) {
-  if (process.env.NODE_ENV !== 'production') sayUnknownGlyph(glyph, ICON_MAP, devWarning)
-  const drawing: readonly (readonly [
-    string,
-    Readonly<Record<string, string | number | undefined>>,
-  ])[] =
-    brandIcon(glyph) ?? (Object.hasOwn(ICON_MAP, glyph) ? ICON_MAP[glyph as HouseIconRole] : [])
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      focusable={false}
-      {...props}
-    >
-      {drawing.map(([tag, attributes], index) =>
-        createElement(tag, { key: index, ...svgProps(attributes) }),
-      )}
-    </svg>
-  )
-}
-
-/** SVG attribute names as React takes them: `stroke-width` becomes `strokeWidth`. */
-function svgProps(
-  attributes: Readonly<Record<string, string | number | undefined>>,
-): Record<string, string | number> {
-  const props: Record<string, string | number> = {}
-  for (const [name, value] of Object.entries(attributes)) {
-    if (value === undefined) continue
-    props[name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())] = value
-  }
-  return props
 }

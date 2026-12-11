@@ -23,6 +23,7 @@ import type {
   StateEntry,
 } from './dsl'
 import { freeNames, rewrite } from './expr'
+import { formatKept } from './formatting'
 import {
   ENGINE_HELPERS,
   FOUNDATION_TYPES as SHARED_FOUNDATION_TYPES,
@@ -2236,15 +2237,22 @@ export function renderSvelteFiles(
 export async function formatSvelteFile(root: string, path: string, text: string): Promise<string> {
   const file = resolve(root, path)
   const config = (await prettier.resolveConfig(file.replace(/\.svelte$/, '.ts'))) ?? {}
-  if (!path.endsWith('.svelte')) return prettier.format(text, { ...config, filepath: file })
+  if (!path.endsWith('.svelte')) {
+    return formatKept(root, `file ${path}`, text, { ...config, filepath: file })
+  }
   const scripts = /<script\b[^>]*>\n([\s\S]*?)\n<\/script>/g
   let out = ''
   let at = 0
+  let script = 0
   for (const match of text.matchAll(scripts)) {
     const start = match.index ?? 0
     out += text.slice(at, start)
     const open = match[0].slice(0, match[0].indexOf('>') + 1)
-    const formatted = await prettier.format(match[1] as string, { ...config, parser: 'typescript' })
+    script += 1
+    const formatted = await formatKept(root, `script ${script} ${path}`, match[1] as string, {
+      ...config,
+      parser: 'typescript',
+    })
     out += `${open}\n${formatted}</script>`
     at = start + match[0].length
   }

@@ -38,6 +38,12 @@ export interface SearchInputProps {
   shortcut?: string
   /** The clear button's accessible name, passed to Input. Defaults to `Clear`. */
   clearLabel?: string
+  /**
+   * Input's passthrough: the field takes focus when it mounts. For a surface the user has just
+   * opened, such as a search page that stands in for a command palette. Never to take focus
+   * when a page loads.
+   */
+  autoFocus?: boolean
   /** Required unless a FormField supplies a label. Search boxes rarely have visible labels. */
   'aria-label'?: string
   /**
@@ -59,6 +65,7 @@ export function SearchInput({
   disabled: disabledProp = false,
   shortcut,
   clearLabel,
+  autoFocus = false,
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
@@ -111,6 +118,7 @@ export function SearchInput({
         clearable
         controlRef={fieldRef}
         clearLabel={clearLabel}
+        autoFocus={autoFocus}
         size={size}
         disabled={disabled}
         value={value}

@@ -305,6 +305,14 @@ fixtures' own statements.
 description. The output is deterministic and formatted with the repository's Prettier
 configuration. Every generated file says in its header that it is generated.
 
+Formatting is most of a generation's time, so Prettier's result for each file is kept in
+`node_modules/.cache/polymorph-prettier/` (`packages/shells/src/formatting.ts`), keyed by
+Prettier's version, the lockfile, the options and the text. A generation renders every file each
+time and formats again any text whose key differs. The freshness law (`shells.test.ts`) and the
+Svelte, Solid and Angular renderers' laws read one generation per test process
+(`generated-once.ts`), and the freshness law also generates every target a second time and
+compares the two.
+
 | File | What it is |
 | --- | --- |
 | `packages/vue-ui/src/<dir>/<Member>.vue` | the member: a `<script setup lang="ts">` component |
@@ -828,9 +836,11 @@ compiles them for the browser and for a server render, each its own way. So both
 under the `svelte` export condition, with `types` and `default` beside it, and their build
 (`packages/svelte/scripts/package.mjs`) writes `dist/` as that source: every component as it is,
 each TypeScript module as JavaScript (a rune module as `*.svelte.js`), every relative import fully
-specified, and the declarations from `svelte2tsx`. Each member imports its recipe from
-`@polymorph/recipes`, which publishes its CSS Modules as source, so the consumer's bundler compiles
-a member's stylesheet beside it. There is no `node` copy: Node cannot load a component, and a
+specified, and the declarations from `svelte2tsx`. A member's source imports its recipe from
+`@polymorph/recipes`. The build compiles each of those recipes into `dist/recipes/`, as a module
+that carries the recipe's class names and imports its stylesheet after the stylesheet of each
+recipe it composes from, and the shipped component imports that module. So an application
+compiles no recipe, and carries each recipe's rules once. There is no `node` copy: Node cannot load a component, and a
 server render compiles the package with the application. The server-render law holds each member's
 server markup to its first render in the browser, and [the renderer](#the-svelte-renderer) says
 what a server render cannot read in a slot.
@@ -1029,7 +1039,8 @@ exists in Solid:
 creates elements, and the server's writes strings. So both packages ship three forms. `dist/source/`
 is the source with its types removed and its JSX kept, under the `solid` condition, which Solid's
 Vite plugin reads first: the application's compiler writes it for the browser, a server render or
-hydration, and its bundler compiles each recipe the source imports from `@polymorph/recipes`.
+hydration. A member's source there imports its recipe as the module the browser's build compiled
+(`dist/controls/button.module.js`), which imports its stylesheet.
 `dist/` is the browser's build, under the `browser` and `import` conditions: each member imports its
 compiled recipe, which imports its stylesheet, and the vocabulary's entry imports the base layer and
 the foundation's stylesheet (`@polymorph/solid/style.css`). `dist/server/` is the server's build,
@@ -1362,8 +1373,10 @@ member last reported. Data whose type holds a function, such as a messages catal
 functions, is a property only; a catalogue whose formatters are all optional keeps its JSON
 attribute. A JSON item that leaves out a callback its type requires (a Menu item's `onSelect`) is
 completed with one that dispatches `poly-select` on the element, with `detail` `{ item, index }`
-and `value` where the member passes one; the renderer refuses an item callback whose event a member
-event also dispatches. A node field of an object prop is a dotted slot (`slot="topbar.leading"`).
+and `value` where the member passes one. Where a member event already dispatches that type, the
+item's event takes its prop's name before the callback's: List.Item's own `onSelect` is
+`poly-select`, so its `trailingActions` items dispatch `poly-trailing-actions-select`. The renderer
+refuses an item callback whose event a member event dispatches under both names. A node field of an object prop is a dotted slot (`slot="topbar.leading"`).
 A prop named as a method every element inherits (`HTMLElement`'s prototype chain in
 `lib.dom.d.ts`: Diff's `before` and `after`) has no property, so the method keeps working, and the
 element's type leaves it out; the renderer refuses one that is set from script only, and the

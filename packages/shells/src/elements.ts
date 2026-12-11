@@ -618,16 +618,25 @@ export function elementShape(
     }
   }
   // An item's callback dispatches its event on the element, so the member's own events take no
-  // event of the same type.
+  // event of the same type. Where one would, the item's event takes the prop's name before the
+  // callback's: List.Item's `onSelect` is `poly-select`, and its `leadingActions`' items
+  // dispatch `poly-leading-actions-select`.
   for (const [prop, list] of Object.entries(callbacks)) {
-    for (const callback of list) {
-      const clash = Object.entries(events).find(([, event]) => event.type === callback.type)
+    callbacks[prop] = list.map((callback) => {
+      const taken = (type: string) =>
+        Object.entries(events).find(([, event]) => event.type === type)
+      if (taken(callback.type) === undefined) return callback
+      const type = eventOf(
+        `on${prop.charAt(0).toUpperCase()}${prop.slice(1)}${callback.name.slice(2)}`,
+      )
+      const clash = taken(type)
       if (clash !== undefined) {
         throw new Error(
-          `shells: ${component.name}.${prop}'s items dispatch ${callback.type}, which is also ${component.name}.${clash[0]}'s event`,
+          `shells: ${component.name}.${prop}'s items dispatch ${type}, which is also ${component.name}.${clash[0]}'s event`,
         )
       }
-    }
+      return { ...callback, type }
+    })
   }
   // The rule a screen drawn at run time follows too (`@polymorph/screen`).
   const controlled = controlledProps(own)

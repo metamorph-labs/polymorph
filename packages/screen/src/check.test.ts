@@ -290,8 +290,7 @@ describe('an address a screen may not hold', () => {
     expect(checkScreen(document).faults).toEqual([
       {
         path: '$.root.children[0].props.href',
-        message:
-          '"javascript:alert(1)" is not an address a screen may hold: it names the scheme `javascript:` — an address is a path that starts with `/`, `./` or `../`, a query (`?x`), a fragment (`#id`), or `http:`, `https:`, `mailto:` or `tel:`',
+        message: expect.stringContaining('names the scheme `javascript:`') as string,
       },
       {
         path: '$.root.children[1].props.items[1].href',

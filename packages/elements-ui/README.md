@@ -90,16 +90,18 @@ first `<poly-screen>` to connect fetches, the validator a chunk its `check()` fe
 | `@polymorph/elements-ui/screen` | `src/screen/index.ts`: run-time screens, `<poly-screen>` and `drawScreen` |
 | `@polymorph/elements-ui/cdn/<file>` | `dist/cdn/<file>`: the files a page with no build loads |
 
-`pnpm build:packages` runs `vite.build.config.ts` in three modes. The default writes the modules a
+`pnpm build:packages` runs `vite.build.config.ts` in four modes. The default writes the modules a
 bundler reads to `dist/`: each element's module, with the Solid member it renders compiled under
 `dist/solid/` and its recipe, through the reach-through transform (`reach-through.ts`), under
 `dist/recipes/`, each module importing its own stylesheet; the foundations, Solid and Zag are
 external. `--mode cdn` writes the files a page with no build loads to `dist/cdn/`: `polymorph.js`,
 which defines every tag and `<poly-screen>` and loads each member's chunk the first time one of its
-elements renders, the chunks (the run-time screen's among them), `polymorph.css` (the base layer,
-every recipe through the transform, Icon's, the host rule and the rules for an element that has not
-rendered), `prepaint.js` and a theme sheet per house pairing (`themes/<system>.css`). `--mode
-cdn-all` adds `polymorph-all.js`, every element in one file. Everything in `dist/cdn/` is bundled,
+elements renders, the chunks (the run-time screen's among them), a stylesheet beside each chunk that
+holds recipes, which the chunk loads before its elements render, `polymorph-base.css` (the base
+layer, the host rule and the rules for an element that has not rendered), `prepaint.js` and a theme sheet per house pairing (`themes/<system>.css`). `--mode
+cdn-css` adds `polymorph.css`, the base stylesheet and every recipe in one file, for a page that
+links it in place of `polymorph-base.css`. `--mode cdn-all` adds `polymorph-all.js`, every element
+in one file. Everything in `dist/cdn/` is bundled,
 Solid included. `polymorph init --framework elements` copies those files into the app, and jsDelivr
 and unpkg serve them from the published package at a release's version
 ([docs/consuming.md](../../docs/consuming.md#from-a-cdn)). It is published as

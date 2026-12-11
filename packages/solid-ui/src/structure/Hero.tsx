@@ -20,6 +20,11 @@ export interface HeroProps {
   actions?: JSX.Element
   align?: 'start' | 'center'
   lede?: string
+  /**
+   * The page's picture: an Image, or a VideoPlayer. Beside the text in a Hero at least `48rem`
+   * wide that opens at the start, under the actions otherwise.
+   */
+  media?: JSX.Element
   title: string
 }
 
@@ -28,16 +33,42 @@ export default function Hero(given: HeroProps): JSX.Element {
   const props = mergeProps({ align: 'start' } as Defaults<HeroProps, 'align'>, claimSlot(given))
   return scope(() => {
     const actionsSlot = resolveSlot(() => props.actions)
+    const mediaSlot = resolveSlot(() => props.media)
     return (
-      <section class={styles.hero} data-align={props.align} data-member="hero">
-        {/* title */}
-        <h1 class={styles.title}>{props.title}</h1>
-        {props.lede !== undefined ? <p class={styles.lede}>{props.lede}</p> : null}
-        {actionsSlot.filled() ? (
-          <Inline gap={3} wrap={true} justify={props.align === 'center' ? 'center' : 'start'}>
-            {actionsSlot()}
-          </Inline>
-        ) : null}
+      <section
+        class={styles.hero}
+        data-align={props.align}
+        data-media={mediaSlot.filled() ? '' : undefined}
+        data-member="hero"
+      >
+        {mediaSlot.filled() ? (
+          <>
+            {/* text */}
+            <div class={styles.text}>
+              {/* title */}
+              <h1 class={styles.title}>{props.title}</h1>
+              {props.lede !== undefined ? <p class={styles.lede}>{props.lede}</p> : null}
+              {actionsSlot.filled() ? (
+                <Inline gap={3} wrap={true} justify={props.align === 'center' ? 'center' : 'start'}>
+                  {actionsSlot()}
+                </Inline>
+              ) : null}
+            </div>
+            {/* media */}
+            <div class={styles.media}>{mediaSlot()}</div>
+          </>
+        ) : (
+          <>
+            {/* title */}
+            <h1 class={styles.title}>{props.title}</h1>
+            {props.lede !== undefined ? <p class={styles.lede}>{props.lede}</p> : null}
+            {actionsSlot.filled() ? (
+              <Inline gap={3} wrap={true} justify={props.align === 'center' ? 'center' : 'start'}>
+                {actionsSlot()}
+              </Inline>
+            ) : null}
+          </>
+        )}
       </section>
     )
   })

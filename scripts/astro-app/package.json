@@ -1,0 +1,14 @@
+{
+  "name": "polymorph-astro-app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@astrojs/react": "7.1.10",
+    "@polymorph/engine": "*",
+    "@polymorph/react": "*",
+    "@polymorph/react-ui": "*",
+    "astro": "7.5.0",
+    "react": "*",
+    "react-dom": "*"
+  }
+}

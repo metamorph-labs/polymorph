@@ -58,6 +58,7 @@ import { SVELTE_INIT } from './init-svelte'
 import { VUE_INIT } from './init-vue'
 import { ESLINT_FRAGMENT, STYLELINT_FRAGMENT } from './patch'
 import { DEFAULT_DIR, DEFAULT_SYSTEM, escapes, EscapingDirError } from './plan'
+import { hostMembers, serverHost, type ServerHost } from './server-host'
 import { frameworkRanges, isMapped, KNOWN_FRAMEWORKS } from './vue'
 
 /**
@@ -1145,6 +1146,8 @@ export interface InitFlags {
   registry?: string
   install: boolean
   dryRun: boolean
+  /** Writes a page with no build inside a project a server renders, which is refused without it. */
+  force?: boolean
 }
 
 interface InitCli {
@@ -1196,7 +1199,9 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
     return { code: 1 }
   }
 
-  const framework = flags.framework ?? 'react'
+  // A project a server renders gets the members that render there (`server-host.ts`).
+  const host = serverHost(resolve(cli.root, given))
+  const framework = flags.framework ?? host?.frameworks[0] ?? 'react'
   if (!(FRAMEWORKS as readonly string[]).includes(framework)) {
     cli.out(`polymorph init: there is no framework called "${framework}" — ${KNOWN_FRAMEWORKS}`)
     return { code: 1 }
@@ -1232,6 +1237,21 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
     cli.out(refusal)
     return { code: 1 }
   }
+  if (framework === 'elements' && host !== null) {
+    const where = `${given} is inside the ${host.name} project at ${host.root}, which renders pages on the server`
+    if (flags.force !== true) {
+      cli.out(
+        `polymorph init: ${where}: ${hostMembers(host)}. The elements render only in the ` +
+          'browser, so a page there shows nothing and then moves when polymorph.js arrives. ' +
+          'Add --force to write a page with no build all the same.',
+      )
+      return { code: 1 }
+    }
+    cli.out(
+      `warning: ${where}, and the elements render only in the browser. Prerender each page ` +
+        '(`polymorph prerender <page.html> --write`) so it reads before polymorph.js runs.',
+    )
+  }
   if (framework === 'elements') {
     return initElements(cli, given, dir, flags, { programs: cli.programs, origin })
   }
@@ -1257,6 +1277,7 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
   const app = appOf(plan.framework)
   const named = app === null ? '' : ` (${app.name})`
   cli.out(row('app', `${plan.name}${named}`))
+  if (host !== null) cli.out(row('host', hostLine(host, plan.framework, flags.framework)))
   cli.out(row('system', `${plan.system.name} + ${plan.palette} (${fonts})`))
 
   if (flags.dryRun) {
@@ -1292,6 +1313,21 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
   cli.out(AGENT_FILES_LINE)
   cli.out(BRAND_LINE)
   return { code: 0 }
+}
+
+/**
+ * What `init` says of the server-rendering host the app is in: which
+ * framework it chose and why, or that the framework named is not one the
+ * host renders.
+ */
+function hostLine(host: ServerHost, framework: Framework, named: string | undefined): string {
+  const renders =
+    host.frameworks.length === 0
+      ? `${host.name}, with no integration whose members render on its server`
+      : `${host.name}, which renders ${host.frameworks.join(', ')} on the server`
+  if (named === undefined && host.frameworks.length > 0) return `${renders}: ${framework} members`
+  if (host.frameworks.includes(framework)) return renders
+  return `${renders}: ${hostMembers(host)}`
 }
 
 /**
@@ -1391,6 +1427,17 @@ function initElements(
   cli.out(
     `  ${plan.system.name} names ${fonts}: link their stylesheets, or the page uses the ` +
       'fallback fonts.',
+  )
+  cli.out(
+    '  Each element renders once polymorph.js has loaded. For a page that reads before then, ' +
+      'prerender it; it links the stylesheets of the members it renders after polymorph-base.css:',
+  )
+  cli.out(
+    `  ${commandLine(toolsOf(programs, cli.registry))} prerender ${given}/${staticDir}/index.html --write`,
+  )
+  cli.out(
+    '  On a host that renders pages on the server (Astro, Next.js, Nuxt, SolidStart, Angular ' +
+      'SSR), use the members of the framework it renders instead.',
   )
   cli.out(AGENT_FILES_LINE)
   if (origin === 'published') {

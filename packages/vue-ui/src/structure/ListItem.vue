@@ -6,12 +6,27 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 
-import { appNavigation, clickNavigatesHere, useListening } from '@polymorph/vue'
+import {
+  Icon,
+  appNavigation,
+  attachSwipeActions,
+  clickNavigatesHere,
+  swipeTrayActions,
+  useListening,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/list.module.css'
+import Button from '../controls/Button.vue'
+import Menu from '../overlays/Menu.vue'
+import type { ListItemAction } from './List.vue'
 
 export interface ListItemProps {
+  /**
+   * The accessible name of the control that opens the row's menu of actions, from the row's
+   * title.
+   */
+  actionsLabel?: (title: string) => string
   /**
    * The item whose page or detail is open. At most one per list. It has no effect on an item
    * that is only read, which has no link or button to say it to a screen reader.
@@ -26,6 +41,11 @@ export interface ListItemProps {
    */
   href?: string
   /**
+   * The actions at the row's start edge. A swipe toward the row's end shows them on a touch
+   * screen, and the row's menu lists them.
+   */
+  leadingActions?: ListItemAction[]
+  /**
    * A short trailing fact the application has already formatted: a time, a count.
    */
   meta?: string
@@ -33,17 +53,26 @@ export interface ListItemProps {
    * The item's name, and the accessible name of its link or button.
    */
   title: string
+  /**
+   * The actions at the row's end edge. A swipe toward the row's start shows them on a touch
+   * screen, and the row's menu lists them after the leading ones.
+   */
+  trailingActions?: ListItemAction[]
 }
 
 defineOptions({ name: 'ListItem', inheritAttrs: false })
 
-const props = withDefaults(defineProps<ListItemProps>(), { current: false })
+const props = withDefaults(defineProps<ListItemProps>(), {
+  actionsLabel: (title: string) => `More actions for ${title}`,
+  current: false,
+})
 const emit = defineEmits<{ navigate: [href: string]; select: [] }>()
 defineSlots<{
   leading?: (props: Record<string, never>) => unknown
   trailing?: (props: Record<string, never>) => unknown
 }>()
 const listening = useListening()
+const row = useTemplateRef<HTMLElement>('row')
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
@@ -60,13 +89,36 @@ const route = computed(() => (event: MouseEvent): void => {
   event.preventDefault()
   appNavigation()?.(props.href)
 })
+const actions = computed(() => [...(props.leadingActions ?? []), ...(props.trailingActions ?? [])])
+const hasActions = computed(
+  () => (props.leadingActions ?? []).length + (props.trailingActions ?? []).length > 0,
+)
+const leadingTray = computed(() => swipeTrayActions(props.leadingActions))
+const trailingTray = computed(() => swipeTrayActions(props.trailingActions))
+let release1: (() => void) | undefined
+const effect1 = () => {
+  release1?.()
+  const ran = attachSwipeActions(hasActions.value ? row.value : null, {
+    title: () => props.title,
+    leading: () => props.leadingActions,
+    trailing: () => props.trailingActions,
+  })
+  release1 = () => {
+    ran()
+  }
+}
+onMounted(effect1)
+watch(() => hasActions.value, effect1, { flush: 'post' })
+onBeforeUnmount(() => release1?.())
 </script>
 
 <template>
   <li
+    ref="row"
     :class="styles.item"
     :data-interactive="href !== undefined || listening.select ? '' : undefined"
     :data-current="current && (href !== undefined || listening.select) ? '' : undefined"
+    :data-actions="hasActions ? '' : undefined"
   >
     <span v-if="$slots.leading" :class="styles.leading">
       <slot name="leading" />
@@ -99,13 +151,74 @@ const route = computed(() => (event: MouseEvent): void => {
         {{ description }}
       </span>
     </span>
-    <span v-if="meta !== undefined || $slots.trailing" :class="styles.end">
+    <span v-if="meta !== undefined || $slots.trailing || hasActions" :class="styles.end">
       <span v-if="meta !== undefined" :class="styles.meta">
         {{ meta }}
       </span>
       <span v-if="$slots.trailing" :class="styles.trailing">
         <slot name="trailing" />
       </span>
+      <!-- more -->
+      <span v-if="hasActions" :class="styles.more" data-list-part="more">
+        <Menu align="end" :items="actions">
+          <template #trigger>
+            <Button
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              :iconOnly="true"
+              icon="overflow"
+              :label="actionsLabel(title)"
+            />
+          </template>
+        </Menu>
+      </span>
+    </span>
+    <!-- tray -->
+    <span
+      v-if="leadingTray.length > 0"
+      :class="styles.tray"
+      data-swipe-tray="leading"
+      aria-hidden="true"
+    >
+      <template v-for="action in leadingTray" :key="action.id">
+        <!-- action -->
+        <button
+          :class="styles.action"
+          type="button"
+          tabindex="-1"
+          :data-tone="action.tone ?? 'neutral'"
+          @click="action.onSelect()"
+        >
+          <Icon v-if="action.icon !== undefined" :name="action.icon" size="md" />
+          <span>
+            {{ action.label }}
+          </span>
+        </button>
+      </template>
+    </span>
+    <!-- tray -->
+    <span
+      v-if="trailingTray.length > 0"
+      :class="styles.tray"
+      data-swipe-tray="trailing"
+      aria-hidden="true"
+    >
+      <template v-for="action in trailingTray" :key="action.id">
+        <!-- action -->
+        <button
+          :class="styles.action"
+          type="button"
+          tabindex="-1"
+          :data-tone="action.tone ?? 'neutral'"
+          @click="action.onSelect()"
+        >
+          <Icon v-if="action.icon !== undefined" :name="action.icon" size="md" />
+          <span>
+            {{ action.label }}
+          </span>
+        </button>
+      </template>
     </span>
   </li>
 </template>

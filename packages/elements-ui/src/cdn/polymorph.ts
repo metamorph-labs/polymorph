@@ -4,8 +4,8 @@
  * It defines every `poly-*` tag at once and loads each member's code, a chunk
  * of its own, the first time one of its elements renders, so a page loads the
  * members it uses. A page loads it as a module script, after it has linked
- * `polymorph.css` and a theme, and its own module script imports `restore`,
- * `toast`, `defineIcons`, `loadAgentBridge` and `loadScreen` from it.
+ * `polymorph-base.css` or `polymorph.css`, and a theme, and its own module script imports
+ * `restore`, `toast`, `defineIcons`, `loadAgentBridge` and `loadScreen` from it.
  *
  * `loadAgentBridge` resolves to `@polymorph/engine/agent`, the agent bridge,
  * which is a chunk of its own, so a page that never calls it does not fetch
@@ -32,7 +32,7 @@
  * preference the pre-paint script applied, and a page whose preference is
  * `system` follows the device.
  */
-// First in `polymorph.css`: the base layer, the host rule and the rules for an element that has
+// `polymorph-base.css`, and first in `polymorph.css`: the base layer, the host rule and the rules for an element that has
 // not rendered, before any member's recipe.
 import '@polymorph/recipes/base.css'
 import '@polymorph/elements/host.css'

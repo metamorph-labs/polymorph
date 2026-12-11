@@ -62,7 +62,7 @@ export async function loadToolbox({ registry: built, importModule } = {}) {
     await load('eval/results-shape.ts')
   const { KINDS_SHAPE, REQUIREMENTS_SHAPE } = await load('eval/requirements-shape.ts')
 
-  const registry = built ?? (await load('packages/registry/src/build.ts')).buildRegistry(ROOT)
+  const registry = built ?? (await load('packages/registry/src/cache.ts')).loadRegistry(ROOT)
   const context = { registry, root: ROOT }
   const tiers = [...new Set(registry.components.map((component) => component.tier))]
 

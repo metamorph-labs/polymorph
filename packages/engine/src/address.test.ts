@@ -59,6 +59,18 @@ describe('the domain a cited source shows', () => {
     expect(sourceDomain('https://example.org/a', 'docs.example.org')).toBe('example.org')
     expect(sourceDomain('https://www.evil.example/a', 'example.org')).toBe('evil.example')
     expect(sourceDomain('https://notexample.org/a', 'example.org')).toBe('notexample.org')
+    // A domain that reads as one host and names another.
+    for (const written of [
+      'example.org@evil.example',
+      'example.org:pw@evil.example',
+      'evil.example/example.org',
+      'evil.example?example.org',
+      'evil.example#example.org',
+      'evil.example\\example.org',
+      'example.org evil.example',
+    ]) {
+      expect(sourceDomain('https://evil.example/a', written)).toBe('evil.example')
+    }
   })
 
   it('is the application’s when the source draws no link to disagree with', () => {

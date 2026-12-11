@@ -5,21 +5,35 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { mergeProps, type JSX } from 'solid-js'
+import { createMemo, mergeProps, onCleanup, type JSX } from 'solid-js'
 
 import {
+  Each,
+  Icon,
   appNavigation,
+  attachSwipeActions,
   claimSlot,
   classes,
   clickNavigatesHere,
   createDerived,
+  elementRef,
   resolveSlot,
   scope,
+  swipeTrayActions,
+  watchEffect,
   type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/list.module.css'
+import Button from '../controls/Button'
+import Menu from '../overlays/Menu'
+import type { ListItemAction } from './List'
 
 export interface ListItemProps {
+  /**
+   * The accessible name of the control that opens the row's menu of actions, from the row's
+   * title.
+   */
+  actionsLabel?: (title: string) => string
   /**
    * The item whose page or detail is open. At most one per list. It has no effect on an item
    * that is only read, which has no link or button to say it to a screen reader.
@@ -37,6 +51,11 @@ export interface ListItemProps {
    * One mark before the text: an Avatar, an Icon or an Image. Not a control.
    */
   leading?: JSX.Element
+  /**
+   * The actions at the row's start edge. A swipe toward the row's end shows them on a touch
+   * screen, and the row's menu lists them.
+   */
+  leadingActions?: ListItemAction[]
   /**
    * A short trailing fact the application has already formatted: a time, a count.
    */
@@ -61,15 +80,24 @@ export interface ListItemProps {
    * its own press. A press on anything else in it is a press on the row.
    */
   trailing?: JSX.Element
+  /**
+   * The actions at the row's end edge. A swipe toward the row's start shows them on a touch
+   * screen, and the row's menu lists them after the leading ones.
+   */
+  trailingActions?: ListItemAction[]
 }
 
 /** List.Item: one item: a title, with a leading mark, a description, a meta and a trailing control. */
 export default function ListItem(given: ListItemProps): JSX.Element {
   const props = mergeProps(
-    { current: false } as Defaults<ListItemProps, 'current'>,
+    { current: false, actionsLabel: (title: string) => `More actions for ${title}` } as Defaults<
+      ListItemProps,
+      'current' | 'actionsLabel'
+    >,
     claimSlot(given),
   )
   return scope(() => {
+    const row = elementRef<HTMLElement>()
     const leadingSlot = resolveSlot(() => props.leading)
     const trailingSlot = resolveSlot(() => props.trailing)
     const navigatesHere = createDerived(
@@ -88,6 +116,33 @@ export default function ListItem(given: ListItemProps): JSX.Element {
       event.preventDefault()
       appNavigation()?.(props.href)
     })
+    const actions = createDerived(() => [
+      ...(props.leadingActions ?? []),
+      ...(props.trailingActions ?? []),
+    ])
+    const hasActions = createDerived(
+      () => (props.leadingActions ?? []).length + (props.trailingActions ?? []).length > 0,
+    )
+    const leadingTray = createDerived(() => swipeTrayActions(props.leadingActions))
+    const trailingTray = createDerived(() => swipeTrayActions(props.trailingActions))
+    let release1: (() => void) | undefined
+    const effect1 = () => {
+      release1?.()
+      const ran = attachSwipeActions(hasActions.value ? row.value : null, {
+        title: () => props.title,
+        leading: () => props.leadingActions,
+        trailing: () => props.trailingActions,
+      })
+      release1 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => hasActions.value),
+      effect1,
+      true,
+    )
+    onCleanup(() => release1?.())
     return (
       <li
         class={styles.item}
@@ -97,6 +152,8 @@ export default function ListItem(given: ListItemProps): JSX.Element {
             ? ''
             : undefined
         }
+        data-actions={hasActions.value ? '' : undefined}
+        ref={row.attach}
       >
         {leadingSlot.filled() ? <span class={styles.leading}>{leadingSlot()}</span> : null}
         <span class={styles.text}>
@@ -125,10 +182,64 @@ export default function ListItem(given: ListItemProps): JSX.Element {
             <span class={styles.description}>{props.description}</span>
           ) : null}
         </span>
-        {props.meta !== undefined || trailingSlot.filled() ? (
+        {props.meta !== undefined || trailingSlot.filled() || hasActions.value ? (
           <span class={styles.end}>
             {props.meta !== undefined ? <span class={styles.meta}>{props.meta}</span> : null}
             {trailingSlot.filled() ? <span class={styles.trailing}>{trailingSlot()}</span> : null}
+            {hasActions.value ? (
+              <span class={styles.more} data-list-part="more">
+                <Menu
+                  align="end"
+                  items={actions.value}
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      tone="neutral"
+                      size="sm"
+                      iconOnly={true}
+                      icon="overflow"
+                      label={props.actionsLabel(props.title)}
+                    />
+                  }
+                />
+              </span>
+            ) : null}
+          </span>
+        ) : null}
+        {leadingTray.value.length > 0 ? (
+          <span class={styles.tray} data-swipe-tray="leading" aria-hidden="true">
+            <Each of={leadingTray.value} by={(action) => action.id} renew>
+              {(action) => (
+                <button
+                  class={styles.action}
+                  type="button"
+                  tabindex="-1"
+                  data-tone={action.tone ?? 'neutral'}
+                  onclick={() => action.onSelect()}
+                >
+                  {action.icon !== undefined ? <Icon name={action.icon} size="md" /> : null}
+                  <span>{action.label}</span>
+                </button>
+              )}
+            </Each>
+          </span>
+        ) : null}
+        {trailingTray.value.length > 0 ? (
+          <span class={styles.tray} data-swipe-tray="trailing" aria-hidden="true">
+            <Each of={trailingTray.value} by={(action) => action.id} renew>
+              {(action) => (
+                <button
+                  class={styles.action}
+                  type="button"
+                  tabindex="-1"
+                  data-tone={action.tone ?? 'neutral'}
+                  onclick={() => action.onSelect()}
+                >
+                  {action.icon !== undefined ? <Icon name={action.icon} size="md" /> : null}
+                  <span>{action.label}</span>
+                </button>
+              )}
+            </Each>
           </span>
         ) : null}
       </li>

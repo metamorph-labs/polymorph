@@ -10,6 +10,7 @@ import { states as heatmap } from './charts/heatmap.states'
 import { states as donutChart } from './charts/donut-chart.states'
 import { states as treemap } from './charts/treemap.states'
 import { states as avatarButton } from './controls/avatar-button.states'
+import { states as board } from './controls/board.states'
 import { states as button } from './controls/button.states'
 import { states as calendar } from './controls/calendar.states'
 import { states as checkbox } from './controls/checkbox.states'
@@ -330,6 +331,7 @@ export const GALLERIES: readonly ComponentStates[] = [
   list,
   // a list a person puts in order
   sortableList,
+  board,
   // a long list that draws only the rows in view
   virtualList,
   // List's counterpart for items that hold items

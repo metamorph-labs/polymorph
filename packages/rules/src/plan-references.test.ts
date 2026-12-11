@@ -4,6 +4,8 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
+import { isBuildOutput, isSampleContent } from './sample-content'
+
 /**
  * The repository describes what is true now, not its history.
  *
@@ -16,6 +18,10 @@ import { describe, expect, it } from 'vitest'
  * The patterns are intentionally narrow and match only the forms plan
  * references take, so a hit is almost always real. Fix a genuine false positive
  * by rewording or by a precise entry in `ALLOWED`, never by loosening a pattern.
+ *
+ * Sample content (`sample-content.ts`) is read for a retired planning document's name only. A
+ * demo product's seed and a test's fixture hold made-up records, and a deal named "phase 2" or a
+ * ticket numbered in parentheses there is the product's data. Build output is not read at all.
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
@@ -36,10 +42,11 @@ const SKIP = [
   /^eval\/results\//,
 ]
 
-const PATTERNS: { name: string; pattern: RegExp }[] = [
+const PATTERNS: { name: string; pattern: RegExp; inSampleContent?: true }[] = [
   {
     name: 'a retired planning document',
     pattern: /IMPLEMENTATION_PLAN|PRODUCT_BRIEF|PROOF\.md|design\/excellence\b/,
+    inSampleContent: true,
   },
   {
     // P3.1, X4.0, DV1.2, W11.1: a plan item number.
@@ -72,8 +79,14 @@ function repositoryFiles(): string[] {
     encoding: 'utf8',
   })
     .split('\0')
-    .filter((file) => TEXT.test(file) && !SKIP.some((skip) => skip.test(file)))
+    .filter(
+      (file) => TEXT.test(file) && !SKIP.some((skip) => skip.test(file)) && !isBuildOutput(file),
+    )
 }
+
+/** Whether a pattern is read in a file: every pattern in prose, one in sample content. */
+const reads = (rule: { inSampleContent?: true }, file: string) =>
+  rule.inSampleContent === true || !isSampleContent(file)
 
 describe('no plan references in the repository', () => {
   const files = repositoryFiles()
@@ -83,10 +96,12 @@ describe('no plan references in the repository', () => {
     expect(files.some((file) => file.startsWith('packages/react-ui/src/'))).toBe(true)
   })
 
-  for (const { name, pattern } of PATTERNS) {
+  for (const rule of PATTERNS) {
+    const { name, pattern } = rule
     it(`cites no ${name}`, () => {
       const hits: string[] = []
       for (const file of files) {
+        if (!reads(rule, file)) continue
         let source: string
         try {
           source = readFileSync(resolve(ROOT, file), 'utf8')
@@ -115,5 +130,19 @@ describe('no plan references in the repository', () => {
     expect(parenthesised?.test('Notifications (F8)')).toBe(false)
     expect(vocabulary?.test('this packet')).toBe(true)
     expect(contract?.test('contract C7')).toBe(true)
+  })
+
+  it('reads sample content for a retired planning document only', () => {
+    const seed = 'platforms/ios/Examples/Plumbline/Resources/data.json'
+    const prose = 'packages/react-ui/src/controls/Button.tsx'
+    for (const rule of PATTERNS) {
+      expect(reads(rule, prose), rule.name).toBe(true)
+      expect(reads(rule, seed), rule.name).toBe(rule.name === 'a retired planning document')
+    }
+  })
+
+  it('reads the files that hold sample content, so the lighter reading covers real files', () => {
+    expect(files.some(isSampleContent)).toBe(true)
+    expect(files.some((file) => file.startsWith('apps/') && isSampleContent(file))).toBe(true)
   })
 })

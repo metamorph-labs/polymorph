@@ -255,7 +255,8 @@ export function findRawValues(value, property, where = {}) {
       if (SYSTEM_COLORS.has(lower)) {
         if (where.forcedColors) continue
         reason = 'a system colour belongs only inside @media (forced-colors: active)'
-      } else if (HEX.test(raw) || NAMED_COLORS.has(lower)) reason = 'a colour must come from a role token'
+      } else if (HEX.test(raw) || NAMED_COLORS.has(lower))
+        reason = 'a colour must come from a role token'
       else if (coloursOnly) continue
       else if (LENGTH.test(raw)) reason = 'a length must come from a space, radius or size token'
       else if (TIME.test(raw)) reason = 'a duration must come from a motion token'

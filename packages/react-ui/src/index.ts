@@ -35,6 +35,15 @@ export type { LawfulVariants, ToneOf, VariantOf } from '@polymorph/react'
 
 export { AvatarButton } from './controls/AvatarButton'
 export type { AvatarButtonProps } from './controls/AvatarButton'
+export { Board } from './controls/Board'
+export type {
+  BoardColumn,
+  BoardHeadingLevel,
+  BoardItem,
+  BoardMessages,
+  BoardMove,
+  BoardProps,
+} from './controls/Board'
 export { Button, BUTTON_GRID } from './controls/Button'
 export type { ButtonAppearance, ButtonCount, ButtonGrid, ButtonProps } from './controls/Button'
 export { Calendar } from './controls/Calendar'
@@ -408,7 +417,7 @@ export type { JsonTreeProps } from './structure/JsonTree'
 export { Kbd } from './structure/Kbd'
 export type { KbdProps } from './structure/Kbd'
 export { List } from './structure/List'
-export type { ListItemProps, ListProps } from './structure/List'
+export type { ListItemAction, ListItemProps, ListProps } from './structure/List'
 export { LogView } from './structure/LogView'
 export type { LogLine, LogViewMessages, LogViewProps } from './structure/LogView'
 export { Meter } from './structure/Meter'
@@ -569,7 +578,7 @@ export { DEFAULT_CHART_MESSAGES } from '@polymorph/react'
 export { AutoHeight } from './layout/AutoHeight'
 export type { AutoHeightProps } from './layout/AutoHeight'
 export { Grid } from './layout/Grid'
-export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid'
+export type { GridAlign, GridColumns, GridElement, GridMinColumns, GridProps } from './layout/Grid'
 export { Inline } from './layout/Inline'
 export type { InlineAlign, InlineElement, InlineJustify, InlineProps } from './layout/Inline'
 export { SplitPane } from './layout/SplitPane'

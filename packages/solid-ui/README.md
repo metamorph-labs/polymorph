@@ -103,8 +103,10 @@ vocabulary's, not the engine's, so a description cannot share it.
 browser's build, to `dist/`), the same with `--mode server` (to `dist/server/`),
 `tsc -p tsconfig.build.json` (the declarations, to `dist/types/`), `tsc -p tsconfig.source.json`
 (to `dist/source/`) and the foundation's `scripts/source.mjs`, which writes every relative
-specifier in the source as the file it names (`./controls/Button.jsx`). The browser's build compiles each recipe beside its member, each module
-importing its own stylesheet, and its entry imports the base layer and
+specifier in the source as the file it names (`./controls/Button.jsx`), and every recipe the
+source imports as the module the browser's build compiled (`../../controls/button.module.js`). The
+browser's build compiles each recipe beside its member, each module importing its own stylesheet
+after the stylesheet of each recipe it composes from, and its entry imports the base layer and
 `@polymorph/solid/style.css`. The server's build imports no stylesheet, so plain Node loads it and
 renders a member to a string. The source form keeps its JSX and imports each recipe from
 `@polymorph/recipes` by name, for the application's compiler and bundler. Neither build is

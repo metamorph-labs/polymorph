@@ -39,7 +39,7 @@
  * `node scripts/gate-next.mjs [stage…] [--no-build]`: a stage's name
  * (`turbopack`, `webpack`, `dev`) runs that stage alone. `--no-build` skips
  * building the four packages, for a tree whose `pnpm build:packages` has just
- * run, which is how `pnpm gate` runs this as its last step.
+ * run, which is how `pnpm gate` runs this, after the static-page check.
  * `docs/verification.md` has what each stage checks.
  */
 
@@ -348,8 +348,22 @@ const running = new Set()
 /**
  * `next start` or `next dev` on a free port, in its own process group, because
  * the development server runs in a child of the command.
+ *
+ * The port is free when it is asked for, and another process (a second worktree's
+ * gate) can take it before Next.js binds it. Next.js then exits with
+ * `EADDRINUSE`, and the server is started again on another port, up to three
+ * times. An answer counts only while this run's server is still running, so a
+ * page the other process serves on the port is never read as this one's.
  */
 async function serve(command) {
+  for (let attempt = 1; ; attempt += 1) {
+    const server = await serveOnce(command)
+    if (server.answered || attempt === 3 || !/EADDRINUSE/.test(server.output())) return server
+    await server.stop()
+  }
+}
+
+async function serveOnce(command) {
   const port = await freePort()
   const child = spawn(process.execPath, [NEXT, command, '-p', String(port)], {
     cwd: APP,
@@ -380,6 +394,7 @@ async function serve(command) {
       (response) => response.ok,
       () => false,
     )
+    answered &&= child.exitCode === null
     if (!answered) await sleep(250)
   }
   // The development server compiles a route when it is first asked for it.

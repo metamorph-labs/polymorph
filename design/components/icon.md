@@ -33,10 +33,12 @@ No `className`/`style` and no `color` prop. **Icons never set their own colour**
 
 Implementation containment: `packages/react/src/icon/map.tsx` (with its test) is the only file
 that may import the icon set, the data-only `lucide` package (lint-enforced by the
-`no-external-icons` red rule). The map is the transcription of `icons.json` and holds
-`GlyphSvg`, which draws a glyph's SVG elements; `Icon` names a role and renders `GlyphSvg`.
-`GlyphSvg` draws the app's brand set's drawing for a name first (`defineIcons`, `icons.md`), so
-a brand redraws a role or adds a name of its own with no change here.
+`no-external-icons` red rule). The map is the transcription of `icons.json` and nothing else,
+so a build can read it and keep the drawings a page names (`docs/consuming.md`, the icons a page
+ships). `GlyphSvg` (`GlyphSvg.tsx`) draws a glyph's SVG elements with `draw.tsx`; `Icon` names a
+role and renders `GlyphSvg`. `GlyphSvg` draws the app's brand set's drawing for a name first
+(`defineIcons`, `icons.md`), so a brand redraws a role or adds a name of its own with no change
+here. `LateGlyph` draws a role the build left out of the map, once its drawing has been fetched.
 
 ## States
 

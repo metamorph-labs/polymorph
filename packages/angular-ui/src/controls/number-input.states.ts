@@ -56,30 +56,51 @@ aria-label="CSAT target"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
 @case (6) {<pm-number-input
-suffix="hrs"
 [defaultValue]="e12()"
-aria-label="First response within"
+[format]="e13()"
+locale="en-US"
+aria-label="Deal value"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
 @case (7) {<pm-number-input
+[defaultValue]="e14()"
+[format]="e15()"
+locale="de-DE"
+aria-label="Deal value"
+[pmOverrides]="overrides()"
+></pm-number-input>}
+@case (8) {<pm-number-input
+[defaultValue]="e16()"
+[format]="e17()"
+locale="en-IN"
+aria-label="Deal value"
+[pmOverrides]="overrides()"
+></pm-number-input>}
+@case (9) {<pm-number-input
+suffix="hrs"
+[defaultValue]="e18()"
+aria-label="First response within"
+[pmOverrides]="overrides()"
+></pm-number-input>}
+@case (10) {<pm-number-input
 size="sm"
 aria-label="Agents on this plan"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
-@case (8) {<pm-number-input
-[invalid]="e13()"
+@case (11) {<pm-number-input
+[invalid]="e19()"
 aria-label="Agents on this plan"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
-@case (9) {<pm-number-input
-[disabled]="e14()"
-[defaultValue]="e15()"
+@case (12) {<pm-number-input
+[disabled]="e20()"
+[defaultValue]="e21()"
 aria-label="Agents on this plan"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
-@case (10) {<pm-number-input
-[readOnly]="e16()"
-[defaultValue]="e17()"
+@case (13) {<pm-number-input
+[readOnly]="e22()"
+[defaultValue]="e23()"
 aria-label="Agents on this plan"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
@@ -134,26 +155,50 @@ export class NumberInputStates {
   }
 
   protected e12(): NumberInputProps['defaultValue'] {
+    return 184000
+  }
+
+  protected e13(): NumberInputProps['format'] {
+    return { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }
+  }
+
+  protected e14(): NumberInputProps['defaultValue'] {
+    return 184000
+  }
+
+  protected e15(): NumberInputProps['format'] {
+    return { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }
+  }
+
+  protected e16(): NumberInputProps['defaultValue'] {
+    return 184000
+  }
+
+  protected e17(): NumberInputProps['format'] {
+    return { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }
+  }
+
+  protected e18(): NumberInputProps['defaultValue'] {
     return 4
   }
 
-  protected e13(): NumberInputProps['invalid'] {
+  protected e19(): NumberInputProps['invalid'] {
     return true
   }
 
-  protected e14(): NumberInputProps['disabled'] {
+  protected e20(): NumberInputProps['disabled'] {
     return true
   }
 
-  protected e15(): NumberInputProps['defaultValue'] {
+  protected e21(): NumberInputProps['defaultValue'] {
     return 5
   }
 
-  protected e16(): NumberInputProps['readOnly'] {
+  protected e22(): NumberInputProps['readOnly'] {
     return true
   }
 
-  protected e17(): NumberInputProps['defaultValue'] {
+  protected e23(): NumberInputProps['defaultValue'] {
     return 5
   }
 }
@@ -168,6 +213,9 @@ export const states: ComponentStates = {
     { name: 'currency' },
     { name: 'a currency written as its code' },
     { name: 'percent' },
+    { name: 'locale — en-US, the product’s own' },
+    { name: 'locale — de-DE' },
+    { name: 'locale — en-IN' },
     { name: 'affixed' },
     { name: 'sm', expect: { 'data-size': 'sm' } },
     { name: 'invalid', expect: { 'data-invalid': '' } },

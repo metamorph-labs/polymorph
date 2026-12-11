@@ -57,7 +57,8 @@ describe('Assistant', () => {
   it('answers typed text with the fallback', async () => {
     open('/assistant')
     const composer = screen.getByRole('textbox', { name: 'Message the assistant' })
-    await userEvent.type(composer, 'What is the weather in Lisbon?{Enter}')
+    await userEvent.fill(composer, 'What is the weather in Lisbon?')
+    await userEvent.keyboard('{Enter}')
     expect(await screen.findByText(/This assistant follows a script/, undefined, WAIT)).toBeTruthy()
     expect(screen.getByText('What is the weather in Lisbon?')).toBeTruthy()
   })

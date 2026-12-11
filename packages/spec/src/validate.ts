@@ -1976,7 +1976,8 @@ function judgeMember(
   // The grid is the member's. A part has no variant × tone cell of its own.
   if (known.component && known.part === undefined) {
     faults.push(...checkGrid(known.component, props, refused))
-    faults.push(...checkPairs(component, props))
+    // A spread may hold the other prop of a pair, as it may hold a required one.
+    if (written.complete) faults.push(...checkPairs(component, props))
   }
   // An icon role in a prop whose printed type does not list the roles.
   const iconType = known.types.get('icon')?.type

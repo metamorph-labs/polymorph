@@ -50,10 +50,15 @@ export interface PricingPlan {
   action?: PricingAction
   featured?: boolean
   badge?: string
+  current?: boolean
 }
 
 /** A product's plans side by side on a public page: the inputs it takes, by the React member's prop names. */
 export interface PricingTableProps {
+  /**
+   * The current plan's badge and its disabled action; default "Current plan".
+   */
+  currentLabel?: string
   /**
    * What a screen reader hears before a line a plan lacks; default "Not included".
    */
@@ -91,112 +96,141 @@ data-member="pricing-table"
 <li
 [attr.class]="e7()"
 [attr.data-featured]="e8(plan)"
+[attr.data-current]="e9(plan)"
 ><!-- head -->
 <div
-[attr.class]="e9()"
->@switch (e12()) {
+[attr.class]="e10()"
+>@switch (e13()) {
 @case ('h4') {<!-- name -->
 <h4
-[attr.class]="e10()"
->{{ e11(plan) }}</h4>}
+[attr.class]="e11()"
+>{{ e12(plan) }}</h4>}
 @case ('h3') {<!-- name -->
 <h3
-[attr.class]="e10()"
->{{ e11(plan) }}</h3>}
+[attr.class]="e11()"
+>{{ e12(plan) }}</h3>}
 @default {<!-- name -->
 <h2
-[attr.class]="e10()"
->{{ e11(plan) }}</h2>}
+[attr.class]="e11()"
+>{{ e12(plan) }}</h2>}
 }
-@if (e13(plan)) {@if (e14(plan)) {<pm-badge
+@if (e14(plan)) {<pm-badge
+variant="soft"
+tone="success"
+>{{ e15(plan) }}</pm-badge>} @else if (e16(plan)) {@if (e17(plan)) {<pm-badge
 variant="solid"
 tone="accent"
->{{ e15(plan) }}</pm-badge>} @else {<pm-badge
+>{{ e18(plan) }}</pm-badge>} @else {<pm-badge
 variant="soft"
 tone="neutral"
->{{ e16(plan) }}</pm-badge>}}</div>
-@if (e17(plan)) {<!-- description -->
+>{{ e19(plan) }}</pm-badge>}}</div>
+@if (e20(plan)) {<!-- description -->
 <p
-[attr.class]="e18(plan)"
->{{ e19(plan) }}</p>}
+[attr.class]="e21(plan)"
+>{{ e22(plan) }}</p>}
 <!-- price -->
 <p
-[attr.class]="e20()"
+[attr.class]="e23()"
 ><!-- amount -->
 <span
-[attr.class]="e21()"
->{{ e22(plan) }}</span>
-@if (e23(plan)) {<!-- period -->
+[attr.class]="e24()"
+>{{ e25(plan) }}</span>
+@if (e26(plan)) {<!-- period -->
 <span
-[attr.class]="e24(plan)"
->{{ e25(plan) }}</span>}</p>
-@if (e26(plan)) {<!-- features -->
-<ul
 [attr.class]="e27(plan)"
-role="list"
->@for (line of e28(plan); track e29($index); let lineAt = $index) {<!-- feature -->
-<li
+>{{ e28(plan) }}</span>}</p>
+@if (e29(plan)) {<!-- features -->
+<ul
 [attr.class]="e30(plan)"
-[attr.data-excluded]="e31(plan, line)"
+role="list"
+>@for (line of e31(plan); track e32($index); let lineAt = $index) {<!-- feature -->
+<li
+[attr.class]="e33(plan)"
+[attr.data-excluded]="e34(plan, line)"
 ><!-- check -->
 <span
-[attr.class]="e32(plan)"
->@if (e33(plan, line)) {<pm-icon
+[attr.class]="e35(plan)"
+>@if (e36(plan, line)) {<pm-icon
 name="remove"
 size="sm"
-[label]="e34(plan, line)"
+[label]="e37(plan, line)"
 ></pm-icon>} @else {<pm-icon
 name="confirm"
 size="sm"
 ></pm-icon>}</span>
 <!-- line -->
 <span
-[attr.class]="e35(plan)"
->{{ e36(plan, line) }}</span></li>}</ul>}
-@if (e37(plan)) {<!-- action -->
-<div
 [attr.class]="e38(plan)"
->@if (e39(plan)) {<pm-button
+>{{ e39(plan, line) }}</span></li>}</ul>}
+@if (e14(plan)) {<!-- action -->
+<div
+[attr.class]="e40(plan)"
+>@if (e41(plan)) {<pm-button
 variant="solid"
 tone="accent"
 size="lg"
-[label]="e40(plan)"
-(click)="h1(plan)"
-></pm-button>} @else if (e41(plan)) {<pm-button
+[label]="e42(plan)"
+[disabled]="e43(plan)"
+></pm-button>} @else {<pm-button
 variant="outline"
 tone="neutral"
 size="lg"
-[label]="e42(plan)"
+[label]="e44(plan)"
+[disabled]="e45(plan)"
+></pm-button>}</div>} @else if (e46(plan)) {<!-- action -->
+<div
+[attr.class]="e47(plan)"
+>@if (e48(plan)) {<pm-button
+variant="solid"
+tone="accent"
+size="lg"
+[label]="e49(plan)"
+(click)="h1(plan)"
+></pm-button>} @else if (e50(plan)) {<pm-button
+variant="outline"
+tone="neutral"
+size="lg"
+[label]="e51(plan)"
 (click)="h2(plan)"
-></pm-button>} @else if (e43(plan)) {@if (e44(plan)) {<pm-link
+></pm-button>} @else if (e52(plan)) {@if (e53(plan)) {<pm-link
 variant="button"
 buttonVariant="solid"
 tone="accent"
 size="lg"
-[href]="e45(plan)"
+[href]="e54(plan)"
 (navigate)="h3($event, plan)"
->{{ e46(plan) }}</pm-link>} @else {<pm-link
+>{{ e55(plan) }}</pm-link>} @else {<pm-link
 variant="button"
 buttonVariant="solid"
 tone="accent"
 size="lg"
-[href]="e47(plan)"
->{{ e48(plan) }}</pm-link>}} @else {@if (e49(plan)) {<pm-link
+[href]="e56(plan)"
+>{{ e57(plan) }}</pm-link>}} @else {@if (e58(plan)) {<pm-link
 variant="button"
 buttonVariant="outline"
 tone="neutral"
 size="lg"
-[href]="e50(plan)"
+[href]="e59(plan)"
 (navigate)="h4($event, plan)"
->{{ e51(plan) }}</pm-link>} @else {<pm-link
+>{{ e60(plan) }}</pm-link>} @else {<pm-link
 variant="button"
 buttonVariant="outline"
 tone="neutral"
 size="lg"
-[href]="e52(plan)"
->{{ e53(plan) }}</pm-link>}}</div>}</li>}</ul>}`,
+[href]="e61(plan)"
+>{{ e62(plan) }}</pm-link>}}</div>}</li>}</ul>}`,
 })
 export class PricingTable {
+  /**
+   * The current plan's badge and its disabled action; default "Current plan".
+   */
+  readonly currentLabel = input<
+    Exclude<PricingTableProps['currentLabel'], undefined>,
+    PricingTableProps['currentLabel']
+  >('Current plan', {
+    transform: (value: PricingTableProps['currentLabel']) =>
+      value === undefined ? 'Current plan' : value,
+  })
   /**
    * What a screen reader hears before a line a plan lacks; default "Not included".
    */
@@ -232,6 +266,7 @@ export class PricingTable {
   protected readonly $ = useMember({
     events: ['navigate'],
     props: {
+      currentLabel: () => this.currentLabel(),
       excludedLabel: () => this.excludedLabel(),
       headingLevel: () => this.headingLevel(),
       label: () => this.label(),
@@ -388,154 +423,174 @@ export class PricingTable {
     return plan.featured === true ? '' : undefined
   }
 
-  protected e9() {
+  protected e9(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
-    return styles.head
+    return plan.current === true ? '' : undefined
   }
 
   protected e10() {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    return styles.head
+  }
+
+  protected e11() {
+    if (!(this.$p.plans.length > 0)) return undefined as never
     return styles.name
   }
 
-  protected e11(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e12(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     return plan.name
   }
 
-  protected e12() {
+  protected e13() {
     if (!(this.$p.plans.length > 0)) return undefined as never
     return this.$p.headingLevel === 4 ? 'h4' : this.$p.headingLevel === 3 ? 'h3' : 'h2'
   }
 
-  protected e13(plan: Each<ReturnType<PricingTable['e5']>>) {
-    if (!(this.$p.plans.length > 0)) return undefined as never
-    return plan.badge !== undefined
-  }
-
   protected e14(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
-    if (!(plan.badge !== undefined)) return undefined as never
-    return plan.featured === true
+    return plan.current === true
   }
 
   protected e15(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (!(plan.current === true)) return undefined as never
+    return this.$p.currentLabel
+  }
+
+  protected e16(plan: Each<ReturnType<PricingTable['e5']>>) {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
+    return plan.badge !== undefined
+  }
+
+  protected e17(plan: Each<ReturnType<PricingTable['e5']>>) {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
+    if (!(plan.badge !== undefined)) return undefined as never
+    return plan.featured === true
+  }
+
+  protected e18(plan: Each<ReturnType<PricingTable['e5']>>) {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.badge !== undefined)) return undefined as never
     if (!(plan.featured === true)) return undefined as never
     return plan.badge
   }
 
-  protected e16(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e19(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.badge !== undefined)) return undefined as never
     if (plan.featured === true) return undefined as never
     return plan.badge
   }
 
-  protected e17(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e20(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     return plan.description !== undefined
   }
 
-  protected e18(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e21(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!(plan.description !== undefined)) return undefined as never
     return styles.description
   }
 
-  protected e19(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e22(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!(plan.description !== undefined)) return undefined as never
     return plan.description
   }
 
-  protected e20() {
+  protected e23() {
     if (!(this.$p.plans.length > 0)) return undefined as never
     return styles.price
   }
 
-  protected e21() {
+  protected e24() {
     if (!(this.$p.plans.length > 0)) return undefined as never
     return styles.amount
   }
 
-  protected e22(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e25(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     return plan.price
   }
 
-  protected e23(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e26(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     return plan.period !== undefined
   }
 
-  protected e24(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e27(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!(plan.period !== undefined)) return undefined as never
     return styles.period
   }
 
-  protected e25(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e28(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!(plan.period !== undefined)) return undefined as never
     return plan.period
   }
 
-  protected e26(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e29(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     return (plan.features ?? []).length > 0
-  }
-
-  protected e27(plan: Each<ReturnType<PricingTable['e5']>>) {
-    if (!(this.$p.plans.length > 0)) return undefined as never
-    if (!((plan.features ?? []).length > 0)) return undefined as never
-    return styles.features
-  }
-
-  e28(plan: Each<ReturnType<PricingTable['e5']>>) {
-    if (!(this.$p.plans.length > 0)) return undefined as never
-    if (!((plan.features ?? []).length > 0)) return undefined as never
-    return plan.features ?? []
-  }
-
-  protected e29(lineAt: number) {
-    return lineAt
   }
 
   protected e30(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!((plan.features ?? []).length > 0)) return undefined as never
+    return styles.features
+  }
+
+  e31(plan: Each<ReturnType<PricingTable['e5']>>) {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (!((plan.features ?? []).length > 0)) return undefined as never
+    return plan.features ?? []
+  }
+
+  protected e32(lineAt: number) {
+    return lineAt
+  }
+
+  protected e33(plan: Each<ReturnType<PricingTable['e5']>>) {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (!((plan.features ?? []).length > 0)) return undefined as never
     return styles.feature
   }
 
-  protected e31(
+  protected e34(
     plan: Each<ReturnType<PricingTable['e5']>>,
-    line: Each<ReturnType<PricingTable['e28']>>,
+    line: Each<ReturnType<PricingTable['e31']>>,
   ) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!((plan.features ?? []).length > 0)) return undefined as never
     return line.included === false ? '' : undefined
   }
 
-  protected e32(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e35(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!((plan.features ?? []).length > 0)) return undefined as never
     return styles.check
   }
 
-  protected e33(
+  protected e36(
     plan: Each<ReturnType<PricingTable['e5']>>,
-    line: Each<ReturnType<PricingTable['e28']>>,
+    line: Each<ReturnType<PricingTable['e31']>>,
   ) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!((plan.features ?? []).length > 0)) return undefined as never
     return line.included === false
   }
 
-  protected e34(
+  protected e37(
     plan: Each<ReturnType<PricingTable['e5']>>,
-    line: Each<ReturnType<PricingTable['e28']>>,
+    line: Each<ReturnType<PricingTable['e31']>>,
   ): IconProps['label'] {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!((plan.features ?? []).length > 0)) return undefined as never
@@ -543,40 +598,84 @@ export class PricingTable {
     return this.$p.excludedLabel
   }
 
-  protected e35(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e38(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!((plan.features ?? []).length > 0)) return undefined as never
     return styles.line
   }
 
-  protected e36(
+  protected e39(
     plan: Each<ReturnType<PricingTable['e5']>>,
-    line: Each<ReturnType<PricingTable['e28']>>,
+    line: Each<ReturnType<PricingTable['e31']>>,
   ) {
     if (!(this.$p.plans.length > 0)) return undefined as never
     if (!((plan.features ?? []).length > 0)) return undefined as never
     return line.label
   }
 
-  protected e37(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e40(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (!(plan.current === true)) return undefined as never
+    return styles.action
+  }
+
+  protected e41(plan: Each<ReturnType<PricingTable['e5']>>) {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (!(plan.current === true)) return undefined as never
+    return plan.featured === true
+  }
+
+  protected e42(plan: Each<ReturnType<PricingTable['e5']>>): ButtonProps['label'] {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (!(plan.current === true)) return undefined as never
+    if (!(plan.featured === true)) return undefined as never
+    return this.$p.currentLabel
+  }
+
+  protected e43(plan: Each<ReturnType<PricingTable['e5']>>): ButtonProps['disabled'] {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (!(plan.current === true)) return undefined as never
+    if (!(plan.featured === true)) return undefined as never
+    return true
+  }
+
+  protected e44(plan: Each<ReturnType<PricingTable['e5']>>): ButtonProps['label'] {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (!(plan.current === true)) return undefined as never
+    if (plan.featured === true) return undefined as never
+    return this.$p.currentLabel
+  }
+
+  protected e45(plan: Each<ReturnType<PricingTable['e5']>>): ButtonProps['disabled'] {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (!(plan.current === true)) return undefined as never
+    if (plan.featured === true) return undefined as never
+    return true
+  }
+
+  protected e46(plan: Each<ReturnType<PricingTable['e5']>>) {
+    if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     return plan.action !== undefined
   }
 
-  protected e38(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e47(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     return styles.action
   }
 
-  protected e39(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e48(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     return plan.action?.href === undefined && plan.featured === true
   }
 
-  protected e40(plan: Each<ReturnType<PricingTable['e5']>>): ButtonProps['label'] {
+  protected e49(plan: Each<ReturnType<PricingTable['e5']>>): ButtonProps['label'] {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (!(plan.action?.href === undefined && plan.featured === true)) return undefined as never
     return plan.action.label
@@ -584,20 +683,23 @@ export class PricingTable {
 
   protected h1(plan: Each<ReturnType<PricingTable['e5']>>): void {
     if (!(this.$p.plans.length > 0)) return
+    if (plan.current === true) return
     if (!(plan.action !== undefined)) return
     if (!(plan.action?.href === undefined && plan.featured === true)) return
     plan.action?.onSelect?.()
   }
 
-  protected e41(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e50(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     return plan.action?.href === undefined
   }
 
-  protected e42(plan: Each<ReturnType<PricingTable['e5']>>): ButtonProps['label'] {
+  protected e51(plan: Each<ReturnType<PricingTable['e5']>>): ButtonProps['label'] {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (!(plan.action?.href === undefined)) return undefined as never
@@ -606,22 +708,25 @@ export class PricingTable {
 
   protected h2(plan: Each<ReturnType<PricingTable['e5']>>): void {
     if (!(this.$p.plans.length > 0)) return
+    if (plan.current === true) return
     if (!(plan.action !== undefined)) return
     if (plan.action?.href === undefined && plan.featured === true) return
     if (!(plan.action?.href === undefined)) return
     plan.action?.onSelect?.()
   }
 
-  protected e43(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e52(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
     return plan.featured === true
   }
 
-  protected e44(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e53(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
@@ -629,8 +734,9 @@ export class PricingTable {
     return this.$.listening(this.onNavigate, 'onNavigate')
   }
 
-  protected e45(plan: Each<ReturnType<PricingTable['e5']>>): LinkProps['href'] {
+  protected e54(plan: Each<ReturnType<PricingTable['e5']>>): LinkProps['href'] {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
@@ -644,6 +750,7 @@ export class PricingTable {
     plan: Each<ReturnType<PricingTable['e5']>>,
   ): void {
     if (!(this.$p.plans.length > 0)) return
+    if (plan.current === true) return
     if (!(plan.action !== undefined)) return
     if (plan.action?.href === undefined && plan.featured === true) return
     if (plan.action?.href === undefined) return
@@ -652,8 +759,9 @@ export class PricingTable {
     this.$.emit(this.onNavigate, 'onNavigate', $event)
   }
 
-  protected e46(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e55(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
@@ -662,8 +770,9 @@ export class PricingTable {
     return plan.action.label
   }
 
-  protected e47(plan: Each<ReturnType<PricingTable['e5']>>): LinkProps['href'] {
+  protected e56(plan: Each<ReturnType<PricingTable['e5']>>): LinkProps['href'] {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
@@ -672,8 +781,9 @@ export class PricingTable {
     return plan.action.href
   }
 
-  protected e48(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e57(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
@@ -682,8 +792,9 @@ export class PricingTable {
     return plan.action.label
   }
 
-  protected e49(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e58(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
@@ -691,8 +802,9 @@ export class PricingTable {
     return this.$.listening(this.onNavigate, 'onNavigate')
   }
 
-  protected e50(plan: Each<ReturnType<PricingTable['e5']>>): LinkProps['href'] {
+  protected e59(plan: Each<ReturnType<PricingTable['e5']>>): LinkProps['href'] {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
@@ -706,6 +818,7 @@ export class PricingTable {
     plan: Each<ReturnType<PricingTable['e5']>>,
   ): void {
     if (!(this.$p.plans.length > 0)) return
+    if (plan.current === true) return
     if (!(plan.action !== undefined)) return
     if (plan.action?.href === undefined && plan.featured === true) return
     if (plan.action?.href === undefined) return
@@ -714,8 +827,9 @@ export class PricingTable {
     this.$.emit(this.onNavigate, 'onNavigate', $event)
   }
 
-  protected e51(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e60(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
@@ -724,8 +838,9 @@ export class PricingTable {
     return plan.action.label
   }
 
-  protected e52(plan: Each<ReturnType<PricingTable['e5']>>): LinkProps['href'] {
+  protected e61(plan: Each<ReturnType<PricingTable['e5']>>): LinkProps['href'] {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
@@ -734,8 +849,9 @@ export class PricingTable {
     return plan.action.href
   }
 
-  protected e53(plan: Each<ReturnType<PricingTable['e5']>>) {
+  protected e62(plan: Each<ReturnType<PricingTable['e5']>>) {
     if (!(this.$p.plans.length > 0)) return undefined as never
+    if (plan.current === true) return undefined as never
     if (!(plan.action !== undefined)) return undefined as never
     if (plan.action?.href === undefined && plan.featured === true) return undefined as never
     if (plan.action?.href === undefined) return undefined as never
@@ -757,12 +873,21 @@ export class PricingTable {
     const ran = agentMember({
       member: 'PricingTable',
       element: () =>
-        this.$p.plans.some((planEntry) => planEntry.action !== undefined) ? this.list.value : null,
+        this.$p.plans.some(
+          (planEntry) => planEntry.current === true || planEntry.action !== undefined,
+        )
+          ? this.list.value
+          : null,
       state: () => ({
         plans: this.$p.plans
-          .filter((planEntry) => planEntry.action !== undefined)
-          .map((planEntry) => ({ id: planEntry.id, label: planEntry.action?.label ?? '' })),
+          .filter((planEntry) => planEntry.current === true || planEntry.action !== undefined)
+          .map((planEntry) =>
+            planEntry.current === true
+              ? { id: planEntry.id, label: this.$p.currentLabel, disabled: true }
+              : { id: planEntry.id, label: planEntry.action?.label ?? '' },
+          ),
         featured: this.$p.plans.find((planEntry) => planEntry.featured === true)?.id ?? null,
+        current: this.$p.plans.find((planEntry) => planEntry.current === true)?.id ?? null,
       }),
       actions: {
         choose: {
@@ -772,7 +897,8 @@ export class PricingTable {
               const planAt = this.$p.plans.findIndex(
                 (planEntry) => planEntry.id === value && planEntry.action !== undefined,
               )
-              if (planAt < 0) throw new Error('No plan with an action has the id "' + value + '".')
+              if (planAt < 0 || this.$p.plans[planAt]?.current === true)
+                throw new Error('No plan a person can start has the id "' + value + '".')
               agentPress(this.list.value?.children[planAt]?.querySelector('a, button') ?? null)
             })(),
         },

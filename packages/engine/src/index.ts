@@ -711,8 +711,15 @@ export {
   railWidthForKey,
 } from './conventions/rail-resize'
 export type { RailBounds, RailSpan } from './conventions/rail-resize'
-export { chooseListItem, currentListItem, listItems } from './conventions/list-items'
-export type { ListItemChoice } from './conventions/list-items'
+export {
+  chooseListItem,
+  currentListItem,
+  listActionMenus,
+  listActions,
+  listItems,
+  runListAction,
+} from './conventions/list-items'
+export type { ListActionChoice, ListItemChoice } from './conventions/list-items'
 export {
   jsonTreeBranches,
   jsonTreeExpanded,
@@ -994,6 +1001,25 @@ export {
   sortableOrder,
 } from './conventions/sortable'
 export type { SortablePhase, SortableStep } from './conventions/sortable'
+/* How a touch swipe shows a List row's actions, which every framework's List.Item takes its
+   gesture from. */
+export {
+  attachSwipeActions,
+  SWIPE_TRAY_MOST,
+  swipeActionsOf,
+  swipeTrayActions,
+} from './conventions/swipe-actions'
+export type { SwipeAction, SwipeActionsRow } from './conventions/swipe-actions'
+/* How a Board's cards move within a column and between columns by a drag, the keys or a press,
+   which every framework's Board takes its moves from. */
+export {
+  attachBoard,
+  BOARD_REST,
+  boardPlacement,
+  chooseBoardCard,
+  moveBoardCard,
+} from './conventions/board'
+export type { BoardMove, BoardPhase, BoardStep, BoardValue } from './conventions/board'
 /* The rows of a long list that are in view, which every framework's VirtualList
    draws, and what an agent reads and picks in one. */
 export {
@@ -1216,7 +1242,15 @@ export { ICON_ROLE_META, ICON_ROLES, ICON_SET, isIconRole, sayUnknownIconRole } 
 export type { HouseIconRole, IconGroup, IconRole, IconRoleMeta } from './icon/roles'
 /* The brand icon set a product declares: drawings for house roles and names of its own, which
    every foundation's glyph gateway draws before its own table (`design/icons.md`). */
-export { brandIcon, defineIcons, subscribeIcons } from './icon/brand'
+export {
+  brandIcon,
+  defineIcons,
+  iconDrawing,
+  iconsAwaited,
+  iconsLeftOut,
+  leftOutIcons,
+  subscribeIcons,
+} from './icon/brand'
 export type { BrandIconName, BrandIcons, IconDrawing } from './icon/brand'
 /* What each foundation's glyph gateway says of a name its glyph table lacks. It reads no role
    data, so a page that draws an icon does not ship `design/icons.json`. */

@@ -75,7 +75,7 @@ Types.
   `fill` types the query, which the application hears as typing.
 - `MultiSelect`: `choose` sets the whole selection, and
   `[]` clears it.
-- `SplitButton`, `Toolbar`, `Menu`, `ContextMenu` and `Menubar`: `choose` runs an entry by its id, without opening the menu. The id is the entry's
+- `SplitButton`, `Toolbar`, `Menu`, `ContextMenu`, `Menubar` and `List`: `choose` runs an entry by its id, without opening the menu. The id is the entry's
   label, after each enclosing submenu's label and, on a `Menubar`, its menu's title, joined
   by ` / ` (`Move to / Billing`, `File / Save`). A `danger` entry waits for a person.
 
@@ -226,8 +226,9 @@ Each member's actions, then, after `|`, the states an agent reads, a `(secret)` 
 - `Stepper`: `agent: set | active-index, steps`
 - `Timeline`: `agent: choose | items, current`
 - `EventCalendar`: `agent: previous, next, today, view, choose | view, start, end, events, items`
-- `List`: `agent: choose | items, current`
+- `List`: `agent: choose, run | items, actions, current`
 - `SortableList`: `agent: move | items, disabled`
+- `Board`: `agent: move, choose | columns, places, cards, disabled`
 - `VirtualList`: `agent: read, choose | rows, items, current, position, count, more, loading`
 - `Tree`: `agent: choose, expand, collapse | value, expanded, items, loading`
 - `Reactions`: `agent: toggle | reactions, disabled`
@@ -242,7 +243,7 @@ Each member's actions, then, after `|`, the states an agent reads, a `(secret)` 
 - `SiteHeader`: `agent: choose, open | current, links, groups, open`
 - `SiteFooter`: `agent: choose | links`
 - `FeatureGrid`: `agent: choose | items`
-- `PricingTable`: `agent: choose | plans, featured`
+- `PricingTable`: `agent: choose | plans, featured, current`
 - `Carousel`: `agent: set | index, slides`
 - `BarChart`: `agent: read, choose, toggle | items, position, count, series, hidden`
 - `LineChart`: `agent: read, choose, toggle, brush | items, position, count, series, hidden, range-start, range-end`

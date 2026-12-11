@@ -102,9 +102,11 @@ vocabulary's, not the engine's, so a description cannot share it.
 `pnpm --filter @polymorph/svelte-ui build` runs the foundation's script,
 `node ../svelte/scripts/package.mjs .`. It writes `dist/` as the source the consumer's Svelte
 compiles for the browser and for a server render: every component as it is, each TypeScript module
-as JavaScript, every relative import fully specified, and the declarations from `svelte2tsx`. Each
-member imports its recipe from `@polymorph/recipes`, which publishes its CSS Modules as source, so
-the consumer's bundler compiles a member's stylesheet beside it. Tests, fixtures, galleries,
+as JavaScript, every relative import fully specified, and the declarations from `svelte2tsx`. It
+compiles each recipe a member imports from `@polymorph/recipes` into `dist/recipes/`, as a module
+that carries the recipe's class names and imports its stylesheet after the stylesheet of each
+recipe it composes from, and the shipped component imports that module. So an application compiles
+no recipe, and carries each recipe's rules once. Tests, fixtures, galleries,
 harnesses and the conformance adapter do not ship.
 
 On a server render under Vite, a member that reads its slot renders the slot first with

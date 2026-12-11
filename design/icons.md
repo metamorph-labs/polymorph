@@ -1,8 +1,8 @@
 # Iconography — the semantic role vocabulary
 
 **Map:** [`icons.json`](./icons.json) is the committed decision.
-`packages/react/src/icon/map.tsx` transcribes it to lucide's glyph data and draws a glyph with
-`GlyphSvg`. `<Icon>` (`packages/react/src/icon/Icon.tsx`) takes a role name and renders it.
+`packages/react/src/icon/map.tsx` transcribes it to lucide's glyph data, and `GlyphSvg`
+(`packages/react/src/icon/GlyphSvg.tsx`) draws a glyph from it. `<Icon>` (`packages/react/src/icon/Icon.tsx`) takes a role name and renders it.
 
 Icons are two owned decisions (`docs/theming.md`). The **house set** is lucide: one grid, one
 stroke discipline. Importing an icon library in application code is a violation, and a brand's

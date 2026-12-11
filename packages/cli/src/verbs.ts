@@ -158,7 +158,7 @@ export const VERBS: readonly Verb[] = [
     usage:
       'polymorph init <dir> [--platform <name>] [--framework <name>] [--system <name>] ' +
       '[--template <name>] [--registry <name>] [--dir <path>] [--name <name>] [--id <id>] ' +
-      '[--package <name>] [--no-install] [--dry-run]',
+      '[--package <name>] [--no-install] [--dry-run] [--force]',
     flags: [
       {
         name: 'platform',
@@ -221,6 +221,12 @@ export const VERBS: readonly Verb[] = [
         summary: 'write the app and do not install it with the package manager that ran this',
       },
       { name: 'dry-run', summary: 'print the plan and write nothing' },
+      {
+        name: 'force',
+        summary:
+          'with `elements`, write the page with no build inside a project a server renders ' +
+          '(Astro, Next.js, Nuxt, SolidStart, Angular SSR, SvelteKit), which is refused without it',
+      },
     ],
     tools: [],
     needs: null,
@@ -463,6 +469,23 @@ export const VERBS: readonly Verb[] = [
     summary: 'Vendor again the files you have not edited, and keep the ones you have.',
     usage: 'polymorph update [--force]',
     flags: [{ name: 'force', summary: 'take upstream’s copy of files you have edited' }],
+    tools: [],
+    needs: null,
+  },
+  {
+    name: 'prerender',
+    group: 'write',
+    summary: 'Render a page’s poly-* elements into it, so it reads before polymorph.js runs.',
+    usage: 'polymorph prerender <page.html...> [--out <dir> | --write] [--dry-run]',
+    flags: [
+      {
+        name: 'out',
+        value: 'dir',
+        summary: 'write each page into this directory, at its path from here',
+      },
+      { name: 'write', summary: 'write each page over itself' },
+      { name: 'dry-run', summary: 'report each page, and write and print none' },
+    ],
     tools: [],
     needs: null,
   },

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -17,15 +17,20 @@ import { createJiti } from 'jiti'
  * runs it directly. The generator is TypeScript because the CLI, the MCP server
  * and the spec emitter import it as a library. `jiti` is the TS loader the repo
  * already uses to read the ESLint flat config.
+ *
+ * The registry comes from `loadRegistry`, which builds it only when something it
+ * is built from has changed (`src/cache.ts`). Two apps' prebuilds may run this
+ * at once: the cache's lock lets one build while the other waits, and each file
+ * is written whole under a name of its own and renamed into place, and only when
+ * its text changed, so neither reads a file the other is half way through.
  */
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const OUT = resolve(ROOT, 'registry')
 
 const jiti = createJiti(import.meta.url)
-const { buildRegistry, renderRegistry } = await jiti.import(
-  resolve(ROOT, 'packages/registry/src/build.ts'),
-)
+const { renderRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/build.ts'))
+const { loadRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/cache.ts'))
 const { renderSystemCard, estimateTokens } = await jiti.import(
   resolve(ROOT, 'packages/registry/src/card.ts'),
 )
@@ -38,7 +43,15 @@ const { compactTable, renderTableModule } = await jiti.import(
   resolve(ROOT, 'packages/registry/src/screen-table.ts'),
 )
 
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
+
+/** Writes `text` to `path` unless it already holds it, through a file renamed into place. */
+function write(path, text) {
+  if (existsSync(path) && readFileSync(path, 'utf8') === text) return
+  const temporary = `${path}.${process.pid}.tmp`
+  writeFileSync(temporary, text)
+  renameSync(temporary, path)
+}
 
 // Validate before writing, so that a registry that fails its own schema never
 // reaches a disk that someone might publish from.
@@ -52,12 +65,12 @@ if (faults.length > 0) {
 const card = renderSystemCard(registry)
 
 mkdirSync(OUT, { recursive: true })
-writeFileSync(resolve(OUT, 'registry.json'), renderRegistry(registry))
-writeFileSync(
+write(resolve(OUT, 'registry.json'), renderRegistry(registry))
+write(
   resolve(OUT, 'registry.schema.json'),
   `${JSON.stringify({ $schema: 'https://json-schema.org/draft/2020-12/schema', ...jsonSchema(REGISTRY_SHAPE) }, null, 2)}\n`,
 )
-writeFileSync(resolve(OUT, 'system-card.md'), card)
+write(resolve(OUT, 'system-card.md'), card)
 
 /*
  * The apps' font-loader maps, derived from the same system files (fonts-gen.ts).
@@ -74,7 +87,7 @@ for (const app of ['apps/docs', 'apps/workbench']) {
   const name = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8')).name
   assertWeightsShipped(dir, name, loaders)
   assertResolvable(dir, name, loaders)
-  writeFileSync(resolve(dir, 'src/fonts.gen.ts'), fontsModule)
+  write(resolve(dir, 'src/fonts.gen.ts'), fontsModule)
 }
 
 /*
@@ -85,7 +98,7 @@ for (const app of ['apps/docs', 'apps/workbench']) {
  */
 const SCREEN_TABLE = 'packages/screen/src/vocabulary.gen.ts'
 const tableModule = renderTableModule(compactTable(registry))
-writeFileSync(resolve(ROOT, SCREEN_TABLE), tableModule)
+write(resolve(ROOT, SCREEN_TABLE), tableModule)
 
 const components = registry.components.length
 const properties = registry.theme.customProperties.length

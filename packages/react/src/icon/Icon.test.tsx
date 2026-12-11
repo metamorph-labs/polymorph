@@ -1,7 +1,7 @@
 import { brandIconLaw } from '@polymorph/conformance/icon-brand'
 import { mirrorIconLaw } from '@polymorph/conformance/icon-mirror'
 import { unknownIconLaw } from '@polymorph/conformance/icon-unknown'
-import { defineIcons, type IconDrawing, type IconRole } from '@polymorph/engine'
+import { defineIcons, leftOutIcons, type IconDrawing, type IconRole } from '@polymorph/engine'
 import { installTestTheme, resetIcons } from '@polymorph/engine/testing'
 import { render } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
@@ -169,5 +169,87 @@ describe('a brand icon rendered on a server', () => {
     // The unknown-name warning for `damson` is the development build's, and is not the mismatch.
     const { reported } = await hydrate(html)
     expect(reported.some((message) => /hydrat/i.test(message))).toBe(true)
+  })
+
+  /**
+   * A build may leave a role's drawing out of the browser's table and never out of the server's
+   * (`@polymorph/engine/vite`). The brand set stands in for the server's whole table here: the
+   * server holds the drawing, and the browser fetches it.
+   */
+  describe('with a role the browser’s build left out of its table', () => {
+    const ORCHARD: IconDrawing = [
+      ['path', { d: 'M12 21V9' }],
+      ['circle', { cx: '12', cy: '6', r: '3' }],
+    ]
+    const late = <Icon name={'orchard' as IconRole} label="Orchard" />
+
+    it('keeps the server’s drawing while its own is fetched, draws it after, and reports no mismatch', async () => {
+      defineIcons({ orchard: ORCHARD })
+      const html = renderToString(late)
+      expect(html).toContain('<path d="M12 21V9"')
+      resetIcons()
+      let arrive: (icons: Record<string, IconDrawing>) => void = () => {}
+      leftOutIcons(() => new Promise((resolve) => (arrive = resolve)))
+
+      const host = document.createElement('div')
+      host.innerHTML = html
+      document.body.append(host)
+      const served = host.querySelector('svg')?.innerHTML
+      const reported: string[] = []
+      const said = (...args: unknown[]) => void reported.push(args.map(String).join(' '))
+      const error = vi.spyOn(console, 'error').mockImplementation(said)
+      const root = hydrateRoot(host, late, {
+        onRecoverableError: (caught) => reported.push(String(caught)),
+      })
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(reported).toEqual([])
+      // Before the fetch: the server's elements, untouched.
+      expect(host.querySelector('svg')?.innerHTML).toBe(served)
+      expect(host.querySelectorAll('svg')).toHaveLength(1)
+
+      arrive({ orchard: ORCHARD })
+      await vi.waitFor(() => expect(host.querySelector('svg[data-icon]')?.children).toHaveLength(2))
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      // After it: the gateway's own drawing, once, in the same place.
+      expect(host.querySelectorAll('svg')).toHaveLength(1)
+      expect(host.innerHTML).toBe(html)
+      expect(reported.filter((message) => !message.includes('"orchard"'))).toEqual([])
+      expect(reported.some((message) => /hydrat|mismatch/i.test(message))).toBe(false)
+
+      root.unmount()
+      host.remove()
+      error.mockRestore()
+    })
+
+    it('keeps the server’s drawing where the fetch fails', async () => {
+      defineIcons({ orchard: ORCHARD })
+      const html = renderToString(late)
+      resetIcons()
+      leftOutIcons(() => Promise.reject(new Error('offline')))
+
+      const host = document.createElement('div')
+      host.innerHTML = html
+      document.body.append(host)
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const root = hydrateRoot(host, late)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(host.querySelector('svg')?.children).toHaveLength(2)
+      expect(error.mock.calls.filter(([said]) => /hydrat|mismatch/i.test(String(said)))).toEqual([])
+
+      root.unmount()
+      host.remove()
+      error.mockRestore()
+    })
+
+    it('draws nothing until the fetch on a page no server rendered, and the drawing after', async () => {
+      let arrive: (icons: Record<string, IconDrawing>) => void = () => {}
+      leftOutIcons(() => new Promise((resolve) => (arrive = resolve)))
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const { container } = render(late)
+      expect(container.querySelector('svg')?.children).toHaveLength(0)
+      arrive({ orchard: ORCHARD })
+      await vi.waitFor(() => expect(container.querySelector('svg')?.children).toHaveLength(2))
+      warn.mockRestore()
+    })
   })
 })

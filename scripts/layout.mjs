@@ -92,12 +92,12 @@ const source = (path) => jiti.import(resolve(ROOT, path))
  * so their paths are restated here: the inbox, the form, the settings and one
  * ticket.
  */
-const { buildRegistry } = await source('packages/registry/src/build.ts')
+const { loadRegistry } = await source('packages/registry/src/cache.ts')
 const { memberSlug } = await source('packages/registry/src/exceptions.ts')
 const { PAGES_ROOT, EXEMPLAR_SLUGS } = await source('apps/workbench/src/pages/routes.ts')
 const { RELAY_ROOT } = await source('apps/workbench/src/relay/routes.ts')
 
-const members = buildRegistry(ROOT).components.map((component) => component.name)
+const members = loadRegistry(ROOT).components.map((component) => component.name)
 const names = Object.fromEntries(members.map((name) => [memberSlug(name), name]))
 
 const routes = [

@@ -9,6 +9,7 @@
 import { type ComponentStates, type Overrides } from '@polymorph/svelte'
 import Button from '../controls/Button.svelte'
 import Hero from './Hero.svelte'
+import Image from './Image.svelte'
 
 export const states: ComponentStates = {
   component: 'Hero',
@@ -16,6 +17,16 @@ export const states: ComponentStates = {
     { name: 'opening moment', render: entry1, expect: { 'data-align': 'start' } },
     { name: 'centered', render: entry2, expect: { 'data-align': 'center' } },
     { name: 'title alone', render: entry3, expect: { 'data-align': 'start' } },
+    {
+      name: 'with media — the picture beside the text, under it where the Hero is narrow',
+      render: entry4,
+      expect: { 'data-align': 'start', 'data-media': '' },
+    },
+    {
+      name: 'centered, with media — the picture under the text at every width',
+      render: entry5,
+      expect: { 'data-align': 'center', 'data-media': '' },
+    },
   ],
 }
 </script>
@@ -23,3 +34,5 @@ export const states: ComponentStates = {
 {#snippet entry1(overrides: Overrides)}<Hero title="One vocabulary. Any number of faces." lede="Every design decision is made exactly once, referenced everywhere, verified by law, and safely changeable — by people and by agents." {...overrides}>{#snippet actions()}<Button variant="solid" tone="accent" label="Browse components" />{/snippet}</Hero>{/snippet}
 {#snippet entry2(overrides: Overrides)}<Hero align="center" title="One vocabulary. Any number of faces." lede="Every design decision is made exactly once, referenced everywhere, verified by law, and safely changeable — by people and by agents." {...overrides}>{#snippet actions()}<Button variant="solid" tone="accent" label="Browse components" /><Button variant="ghost" tone="neutral" label="Read the brief" />{/snippet}</Hero>{/snippet}
 {#snippet entry3(overrides: Overrides)}<Hero title="One vocabulary. Any number of faces." {...overrides} />{/snippet}
+{#snippet entry4(overrides: Overrides)}<Hero title="One vocabulary. Any number of faces." lede="Every design decision is made exactly once, referenced everywhere, verified by law, and safely changeable — by people and by agents." {...overrides}>{#snippet actions()}<Button variant="solid" tone="accent" label="Browse components" />{/snippet}{#snippet media()}<Image src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22240%22%20viewBox%3D%220%200%20320%20240%22%3E%3Crect%20width%3D%22320%22%20height%3D%22240%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2284%22%20r%3D%2230%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20240V168l80-52%2070%2064%2064-46%20106%2066v40z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E" alt="A harbour at dusk, seen from the hill above it" aspectRatio={1.3333333333333333} fit="cover" />{/snippet}</Hero>{/snippet}
+{#snippet entry5(overrides: Overrides)}<Hero align="center" title="One vocabulary. Any number of faces." lede="Every design decision is made exactly once, referenced everywhere, verified by law, and safely changeable — by people and by agents." {...overrides}>{#snippet actions()}<Button variant="solid" tone="accent" label="Browse components" />{/snippet}{#snippet media()}<Image src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22240%22%20viewBox%3D%220%200%20320%20240%22%3E%3Crect%20width%3D%22320%22%20height%3D%22240%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2284%22%20r%3D%2230%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20240V168l80-52%2070%2064%2064-46%20106%2066v40z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E" alt="A harbour at dusk, seen from the hill above it" aspectRatio={1.7777777777777777} fit="cover" />{/snippet}</Hero>{/snippet}

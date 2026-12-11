@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { ELEMENTS_UNEMITTED } from '@polymorph/spec'
 import { afterAll, describe, expect, it } from 'vitest'
 
@@ -38,7 +38,7 @@ import {
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const live: Registry = buildRegistry(ROOT)
+const live: Registry = loadRegistry(ROOT)
 
 /** An installed shell: what every element's entry carries. */
 const SHELL = {

@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import axeCore from 'axe-core'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -11,7 +12,7 @@ import { Switch } from '../controls/Switch'
 import { Avatar } from './Avatar'
 import { Badge } from './Badge'
 import { Card } from './Card'
-import { List, type ListItemProps, type ListProps } from './List'
+import { List, type ListItemAction, type ListItemProps, type ListProps } from './List'
 
 /**
  * What a browser settles for List: which element takes a row's press, that a
@@ -523,9 +524,13 @@ describe('an agent', () => {
             { id: '#ada (2)', label: 'Bao Tran' },
             { id: 'Dee Mensah', label: 'Dee Mensah' },
           ],
+          actions: [],
           current: '#ada (2)',
         },
-        actions: [{ name: 'choose', argument: 'id' }],
+        actions: [
+          { name: 'choose', argument: 'id', among: 'items' },
+          { name: 'run', argument: 'id', among: 'actions' },
+        ],
       })
     } finally {
       bridge.dispose()
@@ -542,7 +547,7 @@ describe('an agent', () => {
         </List>,
       )
       const [list] = bridge.snapshot().members
-      expect(list?.state).toEqual({ items: [], current: null })
+      expect(list?.state).toEqual({ items: [], actions: [], current: null })
     } finally {
       bridge.dispose()
     }
@@ -589,13 +594,465 @@ describe('an agent', () => {
       const { members } = bridge.snapshot()
       const list = members.find((member) => member.member === 'List')
       const resend = members.find((member) => member.member === 'Button')
-      expect(list?.state).toEqual({ items: [{ id: 'Bao Tran', label: 'Bao Tran' }], current: null })
+      expect(list?.state).toEqual({
+        items: [{ id: 'Bao Tran', label: 'Bao Tran' }],
+        actions: [],
+        current: null,
+      })
       expect(resend).toMatchObject({ name: 'Resend', within: list?.id })
       const { results } = await bridge.act([
         { id: list?.id, action: 'choose', value: 'Ada Okafor' },
       ])
       expect(results[0]).toMatchObject({ ok: false, error: { code: 'invalid-value' } })
       expect(onSelect).not.toHaveBeenCalled()
+    } finally {
+      bridge.dispose()
+    }
+  })
+})
+
+/**
+ * A row's actions (`list.md`, Actions on a row): every action is in the row's menu, which the
+ * keyboard, a pointer, a screen reader and an agent reach, and a touch swipe shows an edge's
+ * first three enabled actions in a tray hidden from assistive technology.
+ */
+describe('actions on a row', () => {
+  function actions(spies: Record<string, () => void> = {}) {
+    const noop = () => {}
+    return {
+      leading: [
+        { id: 'pin', label: 'Pin', icon: 'pinned', onSelect: spies.pin ?? noop },
+      ] satisfies ListItemAction[],
+      trailing: [
+        { id: 'archive', label: 'Archive', icon: 'archive', onSelect: spies.archive ?? noop },
+        {
+          id: 'delete',
+          label: 'Delete',
+          icon: 'delete',
+          tone: 'danger',
+          onSelect: spies.delete ?? noop,
+        },
+      ] satisfies ListItemAction[],
+    }
+  }
+
+  let pointer = 40
+
+  /** A finger's press at `x` on `target`, moved through `moves`, held still, then lifted. */
+  async function swipe(target: Element, x: number, moves: readonly number[]) {
+    pointer += 1
+    const init = (clientX: number): PointerEventInit => ({
+      bubbles: true,
+      cancelable: true,
+      isPrimary: true,
+      pointerId: pointer,
+      pointerType: 'touch',
+      button: 0,
+      clientX,
+      clientY: target.getBoundingClientRect().top + 4,
+    })
+    target.dispatchEvent(new PointerEvent('pointerdown', init(x)))
+    for (const to of moves) target.dispatchEvent(new PointerEvent('pointermove', init(to)))
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    target.dispatchEvent(new PointerEvent('pointerup', init(moves.at(-1) ?? x)))
+  }
+
+  it('leaves a row without actions as it was, attribute for attribute', () => {
+    const { container } = render(
+      <>
+        <List label="Members">
+          <List.Item title="Ada Okafor" href="#ada" meta="2m" />
+          <List.Item title="Bao Tran" description="Member" />
+        </List>
+        <List label="Members">
+          <List.Item title="Ada Okafor" href="#ada" meta="2m" leadingActions={[]} />
+          <List.Item title="Bao Tran" description="Member" trailingActions={[]} />
+        </List>
+      </>,
+    )
+    const [plain, empty] = Array.from(container.querySelectorAll('ul'))
+    expect(empty?.outerHTML).toBe(plain?.outerHTML)
+    const html = plain?.outerHTML ?? ''
+    for (const hook of ['data-actions', 'data-list-part', 'data-swipe', 'aria-haspopup']) {
+      expect(html).not.toContain(hook)
+    }
+    // The item with neither a meta nor a trailing part draws no end box.
+    const bao = screen.getAllByRole('listitem')[1] as HTMLElement
+    expect(bao.children).toHaveLength(1)
+  })
+
+  it('draws a menu control named from the row’s title, after the trailing part', () => {
+    render(
+      <List label="Members">
+        <List.Item
+          title="Ada Okafor"
+          href="#ada"
+          trailing={<Badge>Admin</Badge>}
+          {...{ leadingActions: actions().leading, trailingActions: actions().trailing }}
+        />
+      </List>,
+    )
+    const item = screen.getByRole('listitem')
+    const more = within(item).getByRole('button', { name: 'More actions for Ada Okafor' })
+    expect(more.getAttribute('aria-haspopup')).toBe('menu')
+    expect(item.hasAttribute('data-actions')).toBe(true)
+    // In the end box, after the trailing part.
+    const badge = screen.getByText('Admin')
+    expect(badge.compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(getComputedStyle(item).touchAction).toBe('pan-y pinch-zoom')
+  })
+
+  it('takes its words from actionsLabel', () => {
+    render(
+      <List label="Membres">
+        <List.Item
+          title="Ada Okafor"
+          trailingActions={actions().trailing}
+          actionsLabel={(title) => `Autres actions pour ${title}`}
+        />
+      </List>,
+    )
+    expect(screen.getByRole('button', { name: 'Autres actions pour Ada Okafor' })).toBeTruthy()
+  })
+
+  it('lists every action in the menu, leading first, and runs one from the keyboard', async () => {
+    const archive = vi.fn()
+    const onNavigate = vi.fn()
+    render(
+      <List label="Members">
+        <List.Item
+          title="Ada Okafor"
+          href="/members/ada"
+          onNavigate={onNavigate}
+          leadingActions={actions().leading}
+          trailingActions={[
+            ...actions({ archive }).trailing,
+            { id: 'resend', label: 'Resend', disabled: true, onSelect: () => {} },
+          ]}
+        />
+      </List>,
+    )
+    const more = screen.getByRole('button', { name: 'More actions for Ada Okafor' })
+    more.focus()
+    await userEvent.keyboard('{Enter}')
+    const menu = await screen.findByRole('menu')
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((entry) => entry.textContent),
+    ).toEqual(['Pin', 'Archive', 'Delete', 'Resend'])
+    expect(
+      within(menu).getByRole('menuitem', { name: 'Resend' }).hasAttribute('data-disabled'),
+    ).toBe(true)
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(within(menu).getByRole('menuitem', { name: 'Pin' })),
+    )
+    await userEvent.keyboard('{ArrowDown}')
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(within(menu).getByRole('menuitem', { name: 'Archive' })),
+    )
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() => expect(archive).toHaveBeenCalledTimes(1))
+    expect(onNavigate).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(document.activeElement).toBe(more))
+  })
+
+  it('opens the menu from a pointer press, which never reaches the row', async () => {
+    const onNavigate = vi.fn()
+    render(
+      <List label="Members">
+        <List.Item
+          title="Ada Okafor"
+          href="/members/ada"
+          onNavigate={onNavigate}
+          trailingActions={actions().trailing}
+        />
+      </List>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'More actions for Ada Okafor' }))
+    expect(await screen.findByRole('menu')).toBeTruthy()
+    expect(onNavigate).not.toHaveBeenCalled()
+  })
+
+  it('keeps each tray out of the accessibility tree and the tab order, and hidden while closed', () => {
+    render(
+      <List label="Members">
+        <List.Item title="Ada Okafor" href="#ada" {...{ leadingActions: actions().leading }} />
+      </List>,
+    )
+    const item = screen.getByRole('listitem')
+    const tray = item.querySelector('[data-swipe-tray="leading"]') as HTMLElement
+    expect(tray.getAttribute('aria-hidden')).toBe('true')
+    expect(getComputedStyle(tray).visibility).toBe('hidden')
+    for (const button of Array.from(tray.querySelectorAll('button'))) {
+      expect(button.tabIndex).toBe(-1)
+    }
+    // No trailing actions, no trailing tray.
+    expect(item.querySelector('[data-swipe-tray="trailing"]')).toBeNull()
+    // The only buttons a screen reader finds are the row's menu control.
+    expect(
+      within(item)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['More actions for Ada Okafor'])
+  })
+
+  it('passes axe with a tray open, aria-hidden-focus included: its buttons are never a tab stop', async () => {
+    const host = fixedWidthHost(390)
+    render(
+      <List label="Members">
+        <List.Item
+          title="Ada Okafor"
+          href="/members/ada"
+          leadingActions={actions().leading}
+          trailingActions={actions().trailing}
+        />
+      </List>,
+      { container: host },
+    )
+    const item = screen.getByRole('listitem')
+    const right = item.getBoundingClientRect().right
+    await swipe(screen.getByRole('link'), right - 40, [right - 50, right - 150, right - 250])
+    await vi.waitFor(() => expect(item.getAttribute('data-swipe')).toBe('trailing'))
+    // The rules `laws.test.tsx` turns off for a fragment, except `aria-hidden-focus`, which is
+    // the rule an open tray could break.
+    const results = await axeCore.run(host, {
+      rules: {
+        region: { enabled: false },
+        'page-has-heading-one': { enabled: false },
+        'color-contrast': { enabled: false },
+        'aria-hidden-focus': { enabled: true },
+      },
+    })
+    expect(results.violations.map((violation) => violation.id)).toEqual([])
+    expect(results.passes.map((pass) => pass.id)).toContain('aria-hidden-focus')
+    host.remove()
+  })
+
+  it('draws the first three enabled actions of an edge in its tray', () => {
+    const noop = () => {}
+    render(
+      <List label="Files">
+        <List.Item
+          title="Report.pdf"
+          trailingActions={[
+            { id: 'a', label: 'Share', onSelect: noop },
+            { id: 'b', label: 'Rename', disabled: true, onSelect: noop },
+            { id: 'c', label: 'Move', onSelect: noop },
+            { id: 'd', label: 'Copy', onSelect: noop },
+            { id: 'e', label: 'Delete', tone: 'danger', onSelect: noop },
+          ]}
+        />
+      </List>,
+    )
+    const tray = screen.getByRole('listitem').querySelector('[data-swipe-tray="trailing"]')
+    expect(Array.from(tray?.querySelectorAll('button') ?? []).map((b) => b.textContent)).toEqual([
+      'Share',
+      'Move',
+      'Copy',
+    ])
+  })
+
+  it('shows the trailing tray on a touch swipe toward the row’s start, and a press runs an action', async () => {
+    const archive = vi.fn()
+    const onNavigate = vi.fn()
+    const host = fixedWidthHost(390)
+    render(
+      <List label="Members">
+        <List.Item
+          title="Ada Okafor"
+          href="/members/ada"
+          onNavigate={onNavigate}
+          leadingActions={actions().leading}
+          trailingActions={actions({ archive }).trailing}
+        />
+      </List>,
+      { container: host },
+    )
+    const item = screen.getByRole('listitem')
+    const link = screen.getByRole('link', { name: 'Ada Okafor' })
+    const tray = item.querySelector('[data-swipe-tray="trailing"]') as HTMLElement
+    const right = item.getBoundingClientRect().right
+    await swipe(link, right - 40, [right - 50, right - 120, right - 220, right - 300])
+    await vi.waitFor(() => expect(item.getAttribute('data-swipe')).toBe('trailing'))
+    expect(getComputedStyle(tray).visibility).toBe('visible')
+    // The click a swipe ends with is not a press on the row.
+    link.click()
+    expect(onNavigate).not.toHaveBeenCalled()
+    // The open tray sits at the row's end, and its buttons take a finger's press.
+    await vi.waitFor(() =>
+      expect(Math.abs(tray.getBoundingClientRect().right - right)).toBeLessThanOrEqual(0.5),
+    )
+    ;(within(tray).getByText('Archive').closest('button') as HTMLButtonElement).click()
+    expect(archive).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(item.hasAttribute('data-swipe')).toBe(false))
+    host.remove()
+  })
+
+  it('mirrors right to left: a swipe toward the right shows the trailing tray at the left', async () => {
+    const host = fixedWidthHost(390)
+    host.dir = 'rtl'
+    render(
+      <List label="Members">
+        <List.Item title="Ada Okafor" href="#ada" trailingActions={actions().trailing} />
+      </List>,
+      { container: host },
+    )
+    const item = screen.getByRole('listitem')
+    const link = screen.getByRole('link', { name: 'Ada Okafor' })
+    const left = item.getBoundingClientRect().left
+    await swipe(link, left + 40, [left + 50, left + 120, left + 220, left + 300])
+    await vi.waitFor(() => expect(item.getAttribute('data-swipe')).toBe('trailing'))
+    const tray = item.querySelector('[data-swipe-tray="trailing"]') as HTMLElement
+    await vi.waitFor(() =>
+      expect(Math.abs(tray.getBoundingClientRect().left - left)).toBeLessThanOrEqual(0.5),
+    )
+    host.remove()
+  })
+
+  it('closes on Escape, and on a tap on the row, which does not follow its link', async () => {
+    const onNavigate = vi.fn()
+    const host = fixedWidthHost(390)
+    render(
+      <List label="Members">
+        <List.Item
+          title="Ada Okafor"
+          href="/members/ada"
+          onNavigate={onNavigate}
+          trailingActions={actions().trailing}
+        />
+      </List>,
+      { container: host },
+    )
+    const item = screen.getByRole('listitem')
+    const link = screen.getByRole('link', { name: 'Ada Okafor' })
+    const right = item.getBoundingClientRect().right
+    const open = async () => {
+      await swipe(link, right - 40, [right - 50, right - 150, right - 250])
+      await vi.waitFor(() => expect(item.getAttribute('data-swipe')).toBe('trailing'))
+    }
+    await open()
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(item.hasAttribute('data-swipe')).toBe(false))
+
+    await open()
+    await swipe(link, 100, [])
+    link.click()
+    await vi.waitFor(() => expect(item.hasAttribute('data-swipe')).toBe(false))
+    expect(onNavigate).not.toHaveBeenCalled()
+    // Once closed, the row's press is the row's again.
+    await userEvent.click(link)
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith('/members/ada')
+    host.remove()
+  })
+
+  it('moves nothing on a mouse drag: the menu is the mouse’s path', async () => {
+    render(
+      <List label="Members">
+        <List.Item title="Ada Okafor" href="#ada" trailingActions={actions().trailing} />
+      </List>,
+    )
+    const item = screen.getByRole('listitem')
+    const link = screen.getByRole('link')
+    const right = item.getBoundingClientRect().right
+    const init = (clientX: number): PointerEventInit => ({
+      bubbles: true,
+      isPrimary: true,
+      pointerId: 99,
+      pointerType: 'mouse',
+      button: 0,
+      clientX,
+    })
+    link.dispatchEvent(new PointerEvent('pointerdown', init(right - 20)))
+    link.dispatchEvent(new PointerEvent('pointermove', init(right - 200)))
+    link.dispatchEvent(new PointerEvent('pointerup', init(right - 200)))
+    expect(item.hasAttribute('data-swipe')).toBe(false)
+  })
+})
+
+describe('an agent and a row’s actions', () => {
+  it('reads every row’s actions, runs one, and asks a person before a destructive one', async () => {
+    const archive = vi.fn()
+    const remove = vi.fn()
+    const asked: string[] = []
+    const bridge = createAgentBridge({
+      confirm: (request) => {
+        asked.push(String(request.value))
+        return false
+      },
+    })
+    try {
+      render(
+        <List label="Members">
+          <List.Item
+            title="Ada Okafor"
+            href="#ada"
+            leadingActions={[{ id: 'pin', label: 'Pin', onSelect: () => {} }]}
+            trailingActions={[
+              { id: 'archive', label: 'Archive', onSelect: archive },
+              { id: 'delete', label: 'Delete', tone: 'danger', onSelect: remove },
+            ]}
+          />
+          <List.Item
+            title="Bao Tran"
+            trailingActions={[
+              { id: 'archive', label: 'Archive', disabled: true, onSelect: archive },
+            ]}
+          />
+        </List>,
+      )
+      const list = bridge.snapshot().members.find((member) => member.member === 'List')
+      expect(list?.state.actions).toEqual([
+        { id: 'Ada Okafor / pin', label: 'Pin' },
+        { id: 'Ada Okafor / archive', label: 'Archive' },
+        { id: 'Ada Okafor / delete', label: 'Delete', destructive: true },
+        { id: 'Bao Tran / archive', label: 'Archive', disabled: true },
+      ])
+      const { results } = await bridge.act([
+        { id: list?.id, action: 'run', value: 'Ada Okafor / archive' },
+      ])
+      expect(results[0]).toMatchObject({ ok: true })
+      expect(archive).toHaveBeenCalledTimes(1)
+
+      const refused = await bridge.act([
+        { id: list?.id, action: 'run', value: 'Bao Tran / archive' },
+      ])
+      expect(refused.results[0]).toMatchObject({ ok: false, error: { code: 'invalid-value' } })
+
+      const declined = await bridge.act([
+        { id: list?.id, action: 'run', value: 'Ada Okafor / delete' },
+      ])
+      expect(declined.results[0]).toMatchObject({ ok: false, error: { code: 'declined' } })
+      expect(asked).toEqual(['Ada Okafor / delete'])
+      expect(remove).not.toHaveBeenCalled()
+      expect(archive).toHaveBeenCalledTimes(1)
+    } finally {
+      bridge.dispose()
+    }
+  })
+
+  it('withholds each row’s menu and leaves an application’s trailing control listed', () => {
+    const bridge = createAgentBridge()
+    try {
+      render(
+        <List label="Invitations">
+          <List.Item
+            title="Ada Okafor"
+            href="#ada"
+            trailing={<Button variant="outline" tone="neutral" size="sm" label="Resend" />}
+            trailingActions={[{ id: 'archive', label: 'Archive', onSelect: () => {} }]}
+          />
+        </List>,
+      )
+      const { members } = bridge.snapshot()
+      const list = members.find((member) => member.member === 'List')
+      expect(members.find((member) => member.member === 'Menu')).toBeUndefined()
+      expect(
+        members.filter((member) => member.member === 'Button').map((member) => member.name),
+      ).toEqual(['Resend'])
+      expect(members.find((member) => member.member === 'Button')).toMatchObject({
+        within: list?.id,
+      })
     } finally {
       bridge.dispose()
     }

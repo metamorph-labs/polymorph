@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
 import { EMITTED_MARKER, emitScreen } from './emit'
@@ -46,7 +46,7 @@ import {
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 const ios = readNativePackage(ROOT, 'ios')
 
 /** The member package as if it drew every member its contract declares. */

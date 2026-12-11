@@ -174,6 +174,30 @@
       XCTAssertEqual(wide.height, 180, accuracy: 0.5, "a narrowed picture loses its ratio")
     }
 
+    /// `image.md`: a picture that covers its box is cut at the box's edges, and
+    /// the box is what assistive technology frames, so its focus is never
+    /// drawn over what the cut picture leaves out.
+    func testACoveringPictureIsFramedByItsBox() throws {
+      // 160 by 100 drawn to cover a box of 4:3 reaches 20% past each side.
+      let held = NSImage(size: NSSize(width: 160, height: 100), flipped: false) { rect in
+        NSColor.systemBlue.setFill()
+        rect.fill()
+        return true
+      }
+      let scene = Scene(
+        PMImage(
+          props: PMImageProps(src: "harbour", alt: "A harbour", aspectRatio: 4.0 / 3.0, fit: .cover)
+        )
+        .frame(width: 300)
+        .environment(\.pmImageLoader, PMImageLoader { _ in Image(nsImage: held) }),
+        size: CGSize(width: 360, height: 480))
+      defer { scene.close() }
+      let picture = (try XCTUnwrap(scene.element(named: "A harbour")) as AnyObject)
+        .accessibilityFrame()
+      XCTAssertEqual(picture.width, 300, accuracy: 0.5, "the frame is the uncut picture's width")
+      XCTAssertEqual(picture.height, 225, accuracy: 0.5, "the frame is not the box's height")
+    }
+
     /// Avatar asks the app's loader first, as Image does: a picture the app
     /// holds is drawn over the initials at once, and with no loader the same
     /// `src` is a URL that has not arrived, so the initials show.
@@ -365,6 +389,34 @@
       XCTAssertFalse(enabled(try XCTUnwrap(empty.element(role: .button, named: words.play))))
     }
 
+    /// `position` (`audio-player.md`, Moving the player from the application):
+    /// the first value moves the recording once its file is read; a change to
+    /// another second moves it, held within the recording; the second the
+    /// clock shows is no change; each move is reported, and none plays.
+    func testThePositionMovesTheRecordingWithinItsLength() throws {
+      let seconds = Seconds(12)
+      var reported: [Double] = []
+      let scene = Scene(
+        MovedPlayer(seconds: seconds) { reported.append($0) })
+      defer { scene.close() }
+      XCTAssertTrue(wait(scene) { reported.last == 12 }, "the first value did not move it: \(reported)")
+      XCTAssertNil(state(of: "AudioPlayer", in: scene), "a move started the recording")
+
+      // The second the clock shows, with a fraction, is no change.
+      seconds.value = 12.6
+      scene.settle()
+      XCTAssertEqual(reported, [12], "the shown second moved the recording")
+
+      seconds.value = 3.5
+      XCTAssertTrue(wait(scene) { reported.last == 3 }, "a new second did not move it: \(reported)")
+      seconds.value = 99
+      XCTAssertTrue(wait(scene) { reported.last == 18 }, "past the end is not the end: \(reported)")
+      seconds.value = -4
+      XCTAssertTrue(wait(scene) { reported.last == 0 }, "before the start is not the start: \(reported)")
+      XCTAssertEqual(reported, [12, 3, 18, 0])
+      XCTAssertNil(state(of: "AudioPlayer", in: scene), "a move started or ended the recording")
+    }
+
     // MARK: RecordButton
 
     /// `record-button.md`: a press calls `onStart` at rest and `onStop` while
@@ -445,6 +497,29 @@
 
     private func enabled(_ element: NSObject) -> Bool {
       (element.value(forKey: "accessibilityEnabled") as? Bool) ?? true
+    }
+  }
+
+  /// The second an app asks a player to move to, which a test changes.
+  @MainActor @Observable
+  final class Seconds {
+    var value: Double?
+
+    init(_ value: Double?) {
+      self.value = value
+    }
+  }
+
+  /// An 18-second recording whose `position` is the app's `seconds`.
+  struct MovedPlayer: View {
+    let seconds: Seconds
+    let reported: @MainActor (Double) -> Void
+
+    var body: some View {
+      PMAudioPlayer(
+        props: PMAudioPlayerProps(
+          src: AudioPlayerStates.recording(18), label: "Recorded call", duration: 18,
+          onPositionChange: reported, position: seconds.value))
     }
   }
 #endif

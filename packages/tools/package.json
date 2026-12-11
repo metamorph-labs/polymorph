@@ -21,8 +21,16 @@
     "polymorph": "./dist/polymorph.js",
     "polymorph-mcp": "./dist/polymorph-mcp.js"
   },
+  "exports": {
+    "./prerender": {
+      "types": "./prerender.d.ts",
+      "import": "./dist/prerender.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
+    "prerender.d.ts",
     "README.md",
     "CHANGELOG.md"
   ],

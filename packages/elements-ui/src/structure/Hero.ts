@@ -13,7 +13,7 @@ export const definition: ElementDefinition = {
   member: 'Hero',
   props: { align: 'string', lede: 'string', title: 'string' },
   events: {},
-  slots: ['actions'],
+  slots: ['actions', 'media'],
 }
 
 /** The `<poly-hero>` element. */

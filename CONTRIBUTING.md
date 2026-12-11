@@ -37,8 +37,9 @@ vocabulary. Setup and commands are in [README.md](README.md). The model is in
    touches before you merge. A change to a member, a recipe or a foundation runs
    `pnpm gate:engines` as well as `pnpm gate`
    ([docs/verification.md](docs/verification.md#the-engines-gate)). A
-   size ceiling in `scripts/size/budgets.json` is raised only with its reason in the same
-   commit. `pnpm size --why` shows which package the bytes came from
+   size ceiling in `scripts/size/budgets.json` carries headroom and changes only with its reason
+   in the file, written by `pnpm size --rebase --reason "<why>"`. `pnpm size --why` shows which package the
+   bytes came from
    ([docs/verification.md](docs/verification.md#size-budgets)).
 5. **Record public changes.** If you change a package's public surface (its `exports`, a
    member's props, a token name), add a changeset with `pnpm changeset`. Choose major, minor or
@@ -167,7 +168,8 @@ laws refuse the member until each is made.
   order, because `pnpm shells` builds the registry and the registry refuses a native member whose
   shell is not generated: set each framework entry to `absent` with a reason; run `pnpm shells`;
   set each entry to `native`, without a reason; run `pnpm registry`. The generated members are
-  committed. A member no framework can ship stays `absent` in every map, with a `reason` that
+  committed. Once the maps are decided, `pnpm sync` runs these and every other generator in
+  order, so a later change to the member needs one command. A member no framework can ship stays `absent` in every map, with a `reason` that
   names what the description language cannot express, and has no description.
 - **The native renderings.** A member native or adapted on iOS stays in `pending.ts` until its
   SwiftUI file lands, and on Android in `kotlin-pending.ts` until its Compose file lands. Writing
@@ -257,8 +259,10 @@ law that fails without it.
 | the native contracts (`packages/native/src/contracts.test.ts`, `kotlin.test.ts`) | contracts that are not what `pnpm native:contracts` writes |
 
 ```sh
+pnpm sync          # every generator in order: the shells, the registry and the card, the native
+                   # contracts, lint tables and tokens, the examples' screens, the spec reference
+                   # and the agents' plugin. It ends by listing what is still yours to write
 pnpm typecheck && pnpm test && pnpm lint
-pnpm registry      # so the system card and the docs site see the new member
 pnpm gate:engines  # the member's tests again, on Firefox and WebKit
 pnpm gate:ios      # when a SwiftUI rendering lands
 pnpm gate:android  # when a Compose rendering lands

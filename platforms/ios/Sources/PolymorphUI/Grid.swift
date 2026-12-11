@@ -7,6 +7,14 @@
 // with twelve tracks and spans. Children fill tracks in order; every cell in a
 // row is offered the track's width, so content never overflows its track.
 //
+// `minColumns` is the floor: the fewest columns the Grid draws however narrow
+// it is, held at `columns` at most, so a grid of thumbnails stays two or three
+// across on a phone and its cells grow narrower (`grid.md`, The floor). Below
+// 28rem it draws the floor, from 28rem the larger of half the ceiling and the
+// floor, from 44rem the ceiling. The floor holds at every text size, because
+// it is the author's count of tiles. The root carries `min-columns` when the
+// floor in use is two or more.
+//
 // `patch` is the instance patch, as on Stack.
 
 import PolymorphTokens
@@ -23,15 +31,18 @@ public struct PMGrid: PMGridRendering {
   public var body: some View {
     let space = theme.defaultDensity.space
     let columns = props.columns ?? .columns2
+    // The floor in use: `minColumns`, never above the ceiling.
+    let floor = min(props.minColumns?.rawValue ?? 1, columns.rawValue)
     let align = props.align ?? .stretch
     let spacing = PMSpacing(gap: props.gap, p: props.p, px: props.px, py: props.py, patch: props.patch)
     var attributes = spacing.attributes
     attributes["align"] = align.rawValue
     attributes["as"] = (props.as ?? .div).rawValue
     attributes["columns"] = String(columns.rawValue)
+    if floor >= 2 { attributes["min-columns"] = String(floor) }
 
     return PMGridLayout(
-      ceiling: columns.rawValue, gap: space[spacing.gap ?? .s0], align: align
+      ceiling: columns.rawValue, gap: space[spacing.gap ?? .s0], align: align, floor: floor
     ) {
       props.children
     }
@@ -48,7 +59,8 @@ struct PMGridLayout: Layout {
   let gap: CGFloat
   let align: PMGridAlign
   /// The fewest columns it draws below the widest band, never more than the
-  /// ceiling: one for Grid, two for Dashboard's stat row (`dashboard.md`).
+  /// ceiling: Grid's `minColumns`, one by default, and two for Dashboard's
+  /// stat row (`dashboard.md`).
   var floor = 1
 
   /// The breakpoints the recipe writes, in points: geometry, not theme.
@@ -134,6 +146,18 @@ public struct GridStates: PMStates {
       })
   }
 
+  /// Numbered tiles, whose content fits a third of a phone's width, as the
+  /// cells a floor is for hold theirs (`grid.md`, The floor).
+  private func tiles(_ count: Int) -> PMContent {
+    AnyView(
+      ForEach(1...count, id: \.self) { number in
+        PMCard(
+          props: PMCardProps(
+            children: AnyView(
+              PMBadge(props: PMBadgeProps(variant: .outline, children: String(number))))))
+      })
+  }
+
   /// Twelve narrow cells, so each fits a twelfth of the width.
   private func numbers() -> PMContent {
     AnyView(
@@ -166,6 +190,21 @@ public struct GridStates: PMStates {
         GridAtWidth {
           PMGrid(props: PMGridProps(columns: .columns12, gap: .s1, children: numbers()))
         }
+      },
+      // The floors are drawn at the canvas's width, a phone's, where the ladder
+      // alone draws one column.
+      PMStateEntry(
+        "a floor of two — two across on a phone, the fifth cell in its track",
+        expect: ["columns": "4", "min-columns": "2"]
+      ) {
+        PMGrid(
+          props: PMGridProps(columns: .columns4, minColumns: .minColumns2, gap: .s3, children: tiles(5)))
+      },
+      PMStateEntry(
+        "a floor of three — three across on a phone", expect: ["columns": "6", "min-columns": "3"]
+      ) {
+        PMGrid(
+          props: PMGridProps(columns: .columns6, minColumns: .minColumns3, gap: .s2, children: tiles(6)))
       },
     ]
   }

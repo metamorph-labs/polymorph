@@ -112,7 +112,7 @@ describe('A report', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Save this report' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save report' }))
     expect(await within(dialog).findByText('Give the report a name.')).toBeTruthy()
-    await userEvent.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Channels, 90 days')
+    await userEvent.fill(within(dialog).getByRole('textbox', { name: /Name/ }), 'Channels, 90 days')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save report' }))
     expect(await screen.findByRole('heading', { name: 'Channels, 90 days', level: 1 })).toBeTruthy()
     expect(window.location.pathname).toMatch(/^\/reports\/r-\d+$/)
@@ -176,8 +176,8 @@ describe('A report', () => {
     await screen.findByRole('heading', { name: 'How much do accounts use Ferrule?', level: 1 })
     await userEvent.click(screen.getByRole('button', { name: /Report name/ }))
     const field = await screen.findByRole('textbox', { name: /Report name/ })
-    await userEvent.clear(field)
-    await userEvent.type(field, 'MRR by plan{Enter}')
+    await userEvent.fill(field, 'MRR by plan')
+    await userEvent.keyboard('{Enter}')
     expect(await screen.findByText('Another report already has this name.')).toBeTruthy()
   })
 
@@ -198,13 +198,13 @@ describe('A report', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Annotate a date' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add annotation' }))
     expect(await within(dialog).findByText('Say what happened, in a few words.')).toBeTruthy()
-    await userEvent.type(
+    await userEvent.fill(
       within(dialog).getByRole('textbox', { name: /What happened/ }),
       'Board meeting',
     )
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add annotation' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Annotated dates in range' }))
     const list = await screen.findByRole('list', { name: 'Annotated dates in range' })
-    expect(within(list).getByText('Board meeting')).toBeTruthy()
+    expect(await within(list).findByText('Board meeting')).toBeTruthy()
   })
 })

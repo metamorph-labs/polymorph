@@ -358,9 +358,11 @@ const BEHIND_CAN_IMPORT = new Set(['UIKit', 'AppKit'])
  * The modules one member, or one foundation file, may import besides the three
  * every file may, each the platform's own way to do what the file does:
  * QRCode's matrix is CoreImage's QR generator, so no member file encodes one by
- * hand. The file gate (`PolymorphUI+Files`) names the files a field accepts as
- * `UTType`s, which the system's file picker takes, and the type a dropped file
- * is read as, for FileUpload and PromptInput. ImageEditor chooses a photo with
+ * hand. Board names the type a card carries in the system's drag as a
+ * `UTType`, which a column's list takes a drop of. The file gate
+ * (`PolymorphUI+Files`) names the files a field accepts as `UTType`s, which
+ * the system's file picker takes, and the type a dropped file is read as, for
+ * FileUpload and PromptInput. ImageEditor chooses a photo with
  * the system's picker (PhotosUI), decodes and encodes the image with ImageIO,
  * and names the exported format as a `UTType`. AudioPlayer plays its recording
  * with AVFoundation's `AVPlayer`, the platform's media player, because its
@@ -373,6 +375,7 @@ const BEHIND_CAN_IMPORT = new Set(['UIKit', 'AppKit'])
  */
 export const MEMBER_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   AudioPlayer: ['AVFoundation'],
+  Board: ['UniformTypeIdentifiers'],
   ImageEditor: ['ImageIO', 'PhotosUI', 'UniformTypeIdentifiers'],
   'PolymorphUI+Files': ['UniformTypeIdentifiers'],
   ProviderButton: ['AuthenticationServices'],

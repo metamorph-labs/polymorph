@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { statedTwice } from '../recipes/build/stated-twice'
 import { buildSolid, lockSolidDist } from '../solid/dist-lock'
 
 import { buildSolidUi, lockSolidUiDist } from './dist-lock'
@@ -208,6 +209,24 @@ describe('the published build', () => {
     expect(entry).toContain(`import './base.css'`)
   })
 
+  it('writes each rule into one stylesheet, which a recipe that composes from it imports first', () => {
+    // An application carries the focus convention once, not once for each member that composes
+    // from it.
+    const button = readFileSync(resolve(DIST, 'controls/button.module.js'), 'utf8')
+    expect([...button.matchAll(/^import '([^']+\.css)';/gm)].map((match) => match[1])).toEqual([
+      '../conventions/focus.css',
+      '../conventions/motion.css',
+      '../conventions/forced.css',
+      '../overlays/tooltip.css',
+      './button.css',
+    ])
+    expect(readFileSync(resolve(DIST, 'controls/button.css'), 'utf8')).not.toMatch(/\._focusRing_/)
+    const sheets = filesUnder(DIST).filter(
+      (path) => path.endsWith('.css') && !relative(DIST, path).startsWith('source/'),
+    )
+    expect(statedTwice(sheets)).toEqual([])
+  })
+
   it('compiles each recipe beside its member, importing its stylesheet', () => {
     const recipes = filesUnder(DIST).filter(
       (path) =>
@@ -351,6 +370,16 @@ describe('the published build', () => {
       .filter(({ target }) => !(existsSync(target) && statSync(target).isFile()))
       .map(({ path, target }) => `${relative(DIST, path)}: ${relative(DIST, target)}`)
     expect(unresolved).toEqual([])
+    // A member's source names its recipe as the module this build compiled, so an application
+    // that compiles the source carries each recipe's rules once, as one that takes the build does.
+    expect(readFileSync(resolve(DIST, 'source/controls/Button.jsx'), 'utf8')).toMatch(
+      /from '\.\.\/\.\.\/controls\/button\.module\.js'/,
+    )
+    expect(
+      source.filter((path) =>
+        /@polymorph\/recipes\/[^'"]+\.module\.css/.test(readFileSync(path, 'utf8')),
+      ),
+    ).toEqual([])
     // No test tooling ships: the fixtures, the galleries, the mount helper and the adapter.
     expect(source.filter((path) => /\.states\.|galleries|mount|conformance/.test(path))).toEqual([])
   })

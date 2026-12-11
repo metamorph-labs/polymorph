@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { buildRegistry } from './build'
+import { loadRegistry } from './cache'
 import { namedFiles } from './files'
 
 /**
@@ -12,7 +12,7 @@ import { namedFiles } from './files'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 const files = namedFiles(registry)
 
 describe('the files a registry names', () => {

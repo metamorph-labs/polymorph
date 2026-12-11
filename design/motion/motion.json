@@ -445,6 +445,10 @@
       "spring": "default",
       "properties": ["transform (y)"]
     },
+    "list.swipe": {
+      "spring": "snappy",
+      "properties": ["transform (x)"]
+    },
     "combobox.popup": {
       "pattern": "scale-fade",
       "class": "surface",

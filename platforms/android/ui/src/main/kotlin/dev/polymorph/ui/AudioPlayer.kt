@@ -26,6 +26,19 @@
 // drawn. A player that leaves the composition pauses and lets go of its
 // recording.
 //
+// `position` moves the recording from the app (`audio-player.md`, "Moving the
+// player from the application"). A change to a second other than the one the
+// clock shows seeks the engine to it, fraction and all, as a let-go scrubber
+// does: the clock shows its whole second, an ended player leaves the ended
+// state, a drag in progress is let go, and `onPositionChange` reports the new
+// second. The second the clock shows is no change, so an app that passes each
+// report back lets the recording play on. The value is held within zero and
+// the length, the file's, else `duration`; one that is not finite asks for
+// nothing. A move asked for before the engine has reported the file's length,
+// the first value at composition included, waits for that report, and a
+// player whose length stays unknown holds it. A new `src` drops a move asked
+// for on the last one. A move neither plays nor pauses.
+//
 // When the file cannot be loaded, the scrubber and the time give way to the
 // `error` glyph in `danger.text` and `messages.failed`; the Button stays
 // enabled, and a press asks for the file again. TalkBack reads the words after
@@ -79,8 +92,8 @@ object PMAudioPlayer : PMAudioPlayerRendering {
         val onEnded by rememberUpdatedState(props.onEnded)
         val onPositionChange by rememberUpdatedState(props.onPositionChange)
         val playback = remember(props.src, engine) { PMAudioPlayback() }
-        // The second the scrubber is dragged to, until it is let go.
-        var scrub by remember(playback) { mutableStateOf<Double?>(null) }
+        // The length a move is held within when the file gives none.
+        playback.duration = length(props.duration)
         DisposableEffect(playback) {
             playback.open(engine, props.src, onPlay = { onPlay?.invoke() }, onEnded = { onEnded?.invoke() })
             onDispose { playback.close() }
@@ -91,7 +104,11 @@ object PMAudioPlayer : PMAudioPlayerRendering {
         val unavailable = props.src.isEmpty() || engine == null
         val failing = unavailable || playback.failed
         val seekable = !failing && total >= 1
-        val position = if (playback.ended) total else minOf(scrub ?: playback.elapsed.toDouble(), total)
+        val position = if (playback.ended) total else minOf(playback.scrub ?: playback.elapsed.toDouble(), total)
+        // A new `position` asks for a move; the first value asks as the player is first drawn,
+        // and a new `src` alone asks for none. A new `duration` can give a waiting move its end.
+        LaunchedEffect(props.position) { playback.ask(props.position, position) }
+        LaunchedEffect(playback, props.duration) { playback.take() }
         // The second last reported, first the one first drawn, so that one is not reported.
         var reported by remember { mutableDoubleStateOf(position) }
         LaunchedEffect(position) {
@@ -149,11 +166,8 @@ object PMAudioPlayer : PMAudioPlayerRendering {
                         formatValue = spoken,
                         max = if (seekable) total else 1.0,
                         min = 0.0,
-                        onChange = { scrub = it },
-                        onCommit = { second ->
-                            scrub = null
-                            playback.seek(second)
-                        },
+                        onChange = { playback.scrub = it },
+                        onCommit = { second -> playback.seek(second) },
                         step = 1.0,
                         value = if (seekable) position else 0.0,
                     )
@@ -196,6 +210,18 @@ private class PMAudioPlayback : PMAudioEvents {
         private set
     var failed by mutableStateOf(false)
         private set
+
+    /** The second the scrubber is dragged to, until it is let go. */
+    var scrub by mutableStateOf<Double?>(null)
+
+    /** The app's `duration`, the length a move is held within when the file gives none. */
+    var duration: Double? = null
+
+    /** Whether the engine has reported the file's length, finite or not: a move waits for it. */
+    private var reported = false
+
+    /** A move `position` asked for, in seconds, until the recording can take it. */
+    private var pending: Double? = null
     private var media: PMAudioMedia? = null
     private var onPlay: () -> Unit = {}
     private var onEnded: () -> Unit = {}
@@ -206,6 +232,8 @@ private class PMAudioPlayback : PMAudioEvents {
         if (engine == null || src.isEmpty()) return
         players += this
         media = engine.open(src, this)
+        // An engine may report the length while it opens, before it returns the recording.
+        take()
     }
 
     fun close() {
@@ -242,13 +270,39 @@ private class PMAudioPlayback : PMAudioEvents {
 
     /** Moves the recording to a whole second, leaving the ended state. */
     fun seek(second: Double) {
-        elapsed = PMClock.whole(second)
+        moveTo(PMClock.whole(second).toDouble())
+    }
+
+    /**
+     * The app's `position`: a move to it, unless it is not finite or is the
+     * second the clock `shows`, applied now or once the length is known.
+     */
+    fun ask(position: Double?, shows: Double) {
+        pending = position?.takeIf { it.isFinite() && PMClock.whole(it).toDouble() != shows }
+        take()
+    }
+
+    /** Applies the move asked for, held within the recording, once the engine has a length to hold it in. */
+    fun take() {
+        val asked = pending ?: return
+        if (media == null || !reported) return
+        val end = length ?: duration ?: return
+        pending = null
+        moveTo(asked.coerceIn(0.0, end))
+    }
+
+    /** Moves the recording to `seconds`, lets a drag go and leaves the ended state; the clock shows its whole second. */
+    private fun moveTo(seconds: Double) {
+        scrub = null
+        elapsed = PMClock.whole(seconds)
         ended = false
-        media?.seek(elapsed.toDouble())
+        media?.seek(seconds)
     }
 
     override fun length(seconds: Double) {
         length = PMAudioPlayer.length(seconds)
+        reported = true
+        take()
     }
 
     override fun time(seconds: Double) {
@@ -352,6 +406,12 @@ object AudioPlayerStates : PMStates {
                         PMAudioPlayer(duration = 7.0, label = "Voice message from Grace", src = grace)
                     }
                 }
+            },
+            PMStateEntry(
+                "moved by the application — a transcript’s line at 0:12",
+                expect = mapOf("state" to "", "label" to "Recorded call, ticket 4182"),
+            ) {
+                Silent { PMAudioPlayer(duration = 18.0, label = "Recorded call, ticket 4182", position = 12.0, src = call) }
             },
             PMStateEntry("failed — no file to load", expect = mapOf("state" to "failed", "label" to "Voice message from Ada")) {
                 Silent { PMAudioPlayer(duration = 18.0, label = "Voice message from Ada", src = "") }

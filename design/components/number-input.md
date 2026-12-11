@@ -35,7 +35,8 @@ How it differs from its neighbours:
 | `prefix` / `suffix`                                              | `string`                          | —       | `input.md`'s affix rules, unchanged: strings only, muted, `aria-hidden` decoration; a unit that matters belongs in FormField's text. Use the format first. Affixes are for what Intl cannot express ("/mo", "per seat"), and an affix that repeats what `style: 'currency'` already shows is redundant |
 | `size` / `placeholder` / `disabled` / `readOnly` / `invalid` / `id` | Input's                        | —       | same as Input |
 | `name`                                                           | `string`                          | —       | posts the **plain number**, never the formatted text. The substrate puts it on a hidden input (react-aria's own mechanism), so `"$1,234.56"` cannot reach a server that expected `1234.56` |
-| `messages`                                                       | `NumberInputMessages`             | —       | *(WCAG 3.1.2)* the steppers' names, localized by passing them: `increment` and `decrement`. Partial: an omitted name keeps its default, React Aria's "Increase" and "Decrease" with the field's label on React, which React Aria says in the page's locale, and "increment value" and "decrease value" in the generated members (Icons, below) |
+| `messages`                                                       | `NumberInputMessages`             | —       | *(WCAG 3.1.2)* the steppers' names, localized by passing them: `increment` and `decrement`. Partial: an omitted name keeps its default, React Aria's "Increase" and "Decrease" with the field's label on React, which React Aria says in the field's locale, and "increment value" and "decrease value" in the generated members (Icons, below) |
+| `locale`                                                         | `string`                          | —       | a BCP 47 tag (`en-US`): the locale the field writes and reads its number in, as the charts' and DatePicker's `locale` is. It sets the grouping, the decimal mark and the digits, in the text the field shows and in the text it reads when a person types or pastes (The text, below). Omitted, the app's locale applies, as it does today. A product that sells in one currency passes its own locale, so a figure in the field reads as the same figure in the charts beside it whatever the reader's region |
 
 ```ts
 /**
@@ -116,11 +117,26 @@ marks the field's own format does not write are taken out before the figure is r
 refused. Any other text restores the
 committed number and reports nothing, so a figure written another locale's way is never read as
 another number: in American English `1.234,50` is refused, where a lenient reader takes 1.2345.
-The locale is React Aria's on React (an `I18nProvider`, else the browser's language), and the
-browser's language, read after mount, in the generated members, which pass it to Zag. A server
-render is in `en-US`. With no `format` the field reads and writes the locale's plain number, its
+The locale is `locale` when it is given, in every renderer and from the first render, a server
+render included. Without it, the locale is React Aria's on React (an `I18nProvider`, else the
+browser's language), and the browser's language, read after mount, in the generated members,
+which pass it to Zag; a server render is then in `en-US`. On React the prop is an `I18nProvider`
+around the field, as it is on DatePicker and Calendar, because React Aria writes the text,
+announces the value and names the steppers in the locale it reads from context: the steppers'
+default names are said in the field's locale too, and `messages` names them in the page's
+language where the two differ. With no `format` the field reads and writes the locale's plain number, its
 grouping included, in every renderer: 1234.5 shows as `1,234.5` in American English. `numberPasteLaw` (`packages/conformance/src/number-input.ts`) holds this in
 every web renderer.
+
+**`locale` on iOS and Android.** The prop is the same BCP 47 tag. SwiftUI formats and reads the
+text with `Locale(identifier:)` of it in place of the environment's `\.locale`, so a field on a
+phone set to India writes `184,000` with `locale: "en-US"` where it wrote `1,84,000`; without the
+prop the environment's locale applies, as it does now. Compose writes the text in the tag's
+locale with the platform's number format, as the charts' text does (`PMChartText`,
+`java.text.NumberFormat` for the tag), and reads typed text with the tag's separators, so the text
+the field wrote reads back as the number it showed: `184.000 $` in German is 184000, not 184.
+Without the prop each platform keeps what it does today: Compose writes English separators in
+every locale and reads either way of writing a figure (below).
 
 **On iOS and Android**: a tap moves no focus, and the number pads have no Return key on iOS, so a
 typed number commits when the field loses focus and when a Button or a ProviderButton is pressed,
@@ -157,6 +173,9 @@ Same as Input: the label targets the input, description and error go through
 | currency     | `defaultValue={29}` `format={{ style: 'currency', currency: 'USD' }}` — the per-seat price | "$29.00" per locale                 |
 | a currency written as its code | `defaultValue={29}` `format={{ style: 'currency', currency: 'USD', currencyDisplay: 'code' }}` — the same price where the product writes codes | "USD 29.00" per locale |
 | percent      | `defaultValue={0.9}` `format={{ style: 'percent' }}` — the CSAT target     | "90%"; steps by 0.01                               |
+| locale — en-US, the product's own | `defaultValue={184000}` `format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }}` `locale="en-US"` — a deal's value | "$184,000" whatever the browser's language |
+| locale — de-DE | the same, `locale="de-DE"`                                                  | "184.000 $"                                         |
+| locale — en-IN | the same, `locale="en-IN"`                                                  | "$1,84,000"                                         |
 | affixed      | `suffix="hrs"` `defaultValue={4}` — the SLA first-response target          | suffix present, muted                              |
 | sm           | `size="sm"`                                                                | `data-size="sm"`                                   |
 | invalid      | `invalid`                                                                  | `data-invalid`, inner input `aria-invalid`         |

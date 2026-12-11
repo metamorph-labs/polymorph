@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 
-import { buildRegistry, FRAMEWORKS, type Framework, type Registry } from '@polymorph/registry'
+import { loadRegistry, FRAMEWORKS, type Framework, type Registry } from '@polymorph/registry'
 import { parse as parseToml } from 'smol-toml'
 import { afterAll, describe, expect, it } from 'vitest'
 
@@ -58,7 +58,7 @@ import { synopsis, verbNamed, VERBS } from './verbs'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const scratch = mkdtempSync(resolve(tmpdir(), 'polymorph-agents-'))
 afterAll(() => rmSync(scratch, { recursive: true, force: true }))

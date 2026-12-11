@@ -6,6 +6,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
+import { computed } from 'vue'
 
 import { spacingAttrs, type LayoutPatch, type SpaceStep } from '@polymorph/vue'
 import styles from '@polymorph/recipes/layout/layout.module.css'
@@ -16,11 +17,18 @@ export type GridColumns = NonNullable<GridProps['columns']>
 
 export type GridElement = NonNullable<GridProps['as']>
 
+export type GridMinColumns = NonNullable<GridProps['minColumns']>
+
 export interface GridProps {
   align?: 'stretch' | 'start' | 'center' | 'end'
   as?: 'div' | 'section' | 'ul'
   columns?: 1 | 2 | 3 | 4 | 6 | 12
   gap?: SpaceStep
+  /**
+   * The fewest columns the grid draws, however narrow its container: thumbnails two or three
+   * across on a phone. Never more than `columns`. Default 1, the ladder alone.
+   */
+  minColumns?: 1 | 2 | 3 | 4
   p?: SpaceStep
   patch?: LayoutPatch
   px?: SpaceStep
@@ -29,8 +37,14 @@ export interface GridProps {
 
 defineOptions({ name: 'Grid', inheritAttrs: false })
 
-withDefaults(defineProps<GridProps>(), { align: 'stretch', as: 'div', columns: 2 })
+const props = withDefaults(defineProps<GridProps>(), {
+  align: 'stretch',
+  as: 'div',
+  columns: 2,
+  minColumns: 1,
+})
 defineSlots<{ default?: (props: Record<string, never>) => unknown }>()
+const floor = computed(() => Math.min(props.minColumns, props.columns))
 </script>
 
 <template>
@@ -39,6 +53,7 @@ defineSlots<{ default?: (props: Record<string, never>) => unknown }>()
     v-bind="spacingAttrs({ gap, p, px, py, patch })"
     :class="[styles.layout, styles.grid]"
     :data-columns="String(columns)"
+    :data-min-columns="floor > 1 ? String(floor) : undefined"
     :data-align="align"
     data-member="grid"
   >

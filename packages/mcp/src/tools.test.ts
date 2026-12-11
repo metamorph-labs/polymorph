@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
 import {
-  buildRegistry,
+  loadRegistry,
   CARD_CEILING_CHARS,
   estimateTokens,
   renderSystemCard,
@@ -55,7 +55,7 @@ import {
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 const context: ToolContext = { registry, root: ROOT }
 
 describe('search_components', () => {

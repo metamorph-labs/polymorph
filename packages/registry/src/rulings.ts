@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import fs from 'node:fs'
 import { resolve } from 'node:path'
 
 import { RULE_CLIMB, rules, stageOneRules, stageTwoRules, vendorableRules } from '@polymorph/rules'
@@ -59,7 +59,7 @@ const RUNG = /^(\d+)\.\s+\*\*(.+?)\*\*\s+—\s+(.*)$/
  * failure the ladder exists to prevent.
  */
 export function readLadder(root: string): LadderRung[] {
-  const lines = readFileSync(resolve(root, LADDER_DOC), 'utf8').split('\n')
+  const lines = fs.readFileSync(resolve(root, LADDER_DOC), 'utf8').split('\n')
   const start = lines.findIndex((line) => LADDER_HEADING.test(line))
   if (start === -1) throw new Error(`registry: ${LADDER_DOC} has no exception-ladder section`)
 
@@ -142,6 +142,14 @@ const CSS_LAWS: Record<string, { applies: RegistryLaw['applies']; summary: strin
   [CSS_RULE_NAMES.noRootFontSize]: {
     applies: 'application',
     summary: 'Application CSS never sets the root font size.',
+  },
+  [CSS_RULE_NAMES.guardedHover]: {
+    applies: 'vocabulary',
+    summary: 'A recipe styles `:hover` only inside `@media (hover: hover)`.',
+  },
+  [CSS_RULE_NAMES.forcedColorsStates]: {
+    applies: 'vocabulary',
+    summary: 'A state a recipe draws by colour alone has an answer for forced colours.',
   },
 }
 

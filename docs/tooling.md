@@ -4,7 +4,7 @@
 - At a glance
 - One registry, thin fronts
 - The registry and the system card: Generating it; Where its facts come from; What the registry contains; The system card
-- The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Themes: `theme propose`; Agents: `mcp` and `agents`
+- The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Writing: `prerender`; Themes: `theme propose`; Agents: `mcp` and `agents`
 - The MCP server: The tools that read; Code checked against the registry; Seeing a screen: `render_screen`; The tools that write; The project; Registering it with a client
 - The screen spec: The format: `polymorph-screen/1`; Validation; Emitting TSX; Emitting SwiftUI and Compose; Where screens live; The agent loop
 - The workbench: Studio; Composer; Component browser and galleries; Sample pages, mood board, tokens; Relay
@@ -94,6 +94,18 @@ regenerated:
 
 The build is deterministic: no timestamps, no absolute paths, every list in source order or
 sorted. `packages/registry/src/registry.test.ts` builds it twice and compares the bytes.
+
+A build takes seconds, so everything that needs the registry in this checkout (this command, the
+tests, the bins, `pnpm shells`, the layout scan, the native contracts and the tools' build) calls
+`loadRegistry` (`packages/registry/src/cache.ts`), which keeps the last build in
+`node_modules/.cache/polymorph-registry/`. Beside the registry it records every file the build read,
+every path it probed, every directory it listed and where each path below `node_modules`
+resolves, and it is keyed by the build's own code (the modules it imports and every source file
+of their packages), the lockfile and the Node version. A load checks all of that and builds again
+on any difference. One process builds while the others wait on a lock, so two apps' `prebuild`
+hooks or the test workers build once. `registry.test.ts` holds the cached registry to its two
+builds, byte for byte. Deleting the directory costs one build. This command writes a file only
+when its text changed, through a file renamed into place.
 
 If a system names a font package an app has not installed, the font-loader step fails and prints
 the `pnpm add <package> --filter <app>` command that fixes it.
@@ -231,10 +243,13 @@ property set from script), and says that the red rules do not read HTML.
 The paragraph replaces text rather than adding it, so such a card is never longer than the React
 one ([frameworks.md](frameworks.md)).
 
-`packages/registry/src/card.test.ts` keeps the card under a character budget (reported in tokens
-at four characters per token), for every platform, and above a floor. The budget stops the card
+`packages/registry/src/card.test.ts` keeps the card under a character ceiling (reported in tokens
+at four characters per token), for every platform, and above a floor. The ceiling stops the card
 from outgrowing a context window unnoticed, and the floor stops a section from being dropped
-unnoticed. Raising the budget is allowed, with the reason recorded in that file.
+unnoticed. The ceiling is stated once, in `packages/registry/src/card-budget.ts`, and the tools
+that serve the card read it from there. It has headroom, about two thousand characters above the
+measured card, so two branches that each add a member do not both edit the number. Raise it by a
+whole step, in a change of its own, when the card comes within five hundred characters of it.
 
 **How an agent uses it.** Read the card before building a screen or adding a member:
 
@@ -334,6 +349,7 @@ Check
 Write
   polymorph add <item...>             Vendor members and themes, and extend the lint configs with the red rules.
   polymorph update                    Vendor again the files you have not edited, and keep the ones you have.
+  polymorph prerender <page.html...>  Render a page’s poly-* elements into it, so it reads before polymorph.js runs.
   polymorph fix <file|->              Rewrite what has exactly one lawful rewrite in a file, and report the rest.
   polymorph emit <spec.json> <out>    Compile a screen spec to a file in the project, checked against the red rules.
 
@@ -532,8 +548,8 @@ the container. [frameworks.md](frameworks.md#an-angular-app-polymorph-init---fra
 lists the files.
 
 `--framework elements` writes a page with no build (`packages/cli/src/elements.ts`). It copies the
-files a page loads the elements from (`polymorph.js`, its chunks, `polymorph-all.js`,
-`polymorph.css`, `prepaint.js`, `themes/`) from the directory the registry names
+files a page loads the elements from (`polymorph.js`, its chunks and their stylesheets, `polymorph-all.js`,
+`polymorph-base.css`, `polymorph.css`, `prepaint.js`, `themes/`) from the directory the registry names
 (`vendor.frameworks.elements.noBuild`) into the app's static directory (`public/polymorph/`, or
 `--dir`), compiles `theme.css` there from the system's and its palette's documents, and writes an
 example page (`public/index.html`), the agent files `polymorph agents` writes (with the elements
@@ -543,6 +559,17 @@ refused with that command, before anything is written. The published package shi
 `init` copies them from there.
 [frameworks.md](frameworks.md#a-page-with-no-build-polymorph-init---framework-elements) lists the
 files.
+
+`init` reads the directory it writes into, and each directory above it up to the repository's
+root, for a host that renders pages on the server (`packages/cli/src/server-host.ts`): `astro`,
+`next`, `nuxt`, `@solidjs/start`, `@angular/ssr` or `@sveltejs/kit` in a `package.json`, or an
+`astro.config.*`, `next.config.*` or `nuxt.config.*` file. Inside such a project, with no
+`--framework`, it writes the framework the host renders (on Astro, the first of the React, Vue,
+Solid, Angular and Svelte integrations the project has) and prints a `host` row that says so.
+`--framework elements` there is refused with the package the host's members come from, because the
+elements render only in the browser; `--force` writes the page all the same, with a warning that
+names `polymorph prerender`. A plain page is written as before, and its last lines name
+`polymorph prerender` for a page that must read before its script runs.
 
 `--platform ios` and `--platform android` write a native app from the platform's starter
 (`packages/cli/src/init-native.ts`): every file of `platforms/ios/Starter` or
@@ -580,8 +607,9 @@ one bundle, `starters.json`, with each file's bytes and whether it is executable
 leaves every `.gitignore` out of a package. `packages/cli/src/init-native.test.ts` maps each written app back onto its starter
 and requires the starter again, file for file, and no name of the starter's in what was written;
 `packages/tools/packaging.test.ts` holds the bundle to the tree;
-`packages/cli/starter-ios.test.ts` builds the renamed package with `swift build` and reads the
-renamed project with `xcodebuild -list`, and `packages/cli/starter-android.test.ts` compiles the
+`packages/cli/starter-ios.test.ts` builds the renamed package with `swift build` (where
+`PM_SWIFT_BUILD=1` asks for it, as `pnpm gate:ios` does) and reads the renamed project with
+`xcodebuild -list`, and `packages/cli/starter-android.test.ts` compiles the
 renamed app and its tests with its own wrapper, each against this checkout and where the toolchain
 is installed.
 
@@ -1009,6 +1037,35 @@ into a file, and what the fix did and what it left go to stderr. `emit <spec.jso
 path in the project, and the file written is the emitter's, byte for byte. A spec for `ios` or
 `android` takes no `--framework`, and a native repository is a project for its platform's screens
 ([the project](#the-project)).
+
+### Writing: `prerender`
+
+```sh
+npx -y @metamorph-labs/polymorph@latest prerender public/index.html            # the page on stdout, the report on stderr
+npx -y @metamorph-labs/polymorph@latest prerender public/*.html --write        # each page over itself
+npx -y @metamorph-labs/polymorph@latest prerender pages/*.html --out dist      # each page at its path below dist/
+npx -y @metamorph-labs/polymorph@latest prerender pages/*.html --dry-run       # the report alone, no page written
+```
+
+`prerender` writes into a page with no build the rendering of each `poly-*` element it holds, so
+the page reads at its final layout before `polymorph.js` runs, and each element renders its member
+in place once the script arrives ([consuming.md](consuming.md#prerendering)). The renderer is the
+elements' prerenderer, a server build of the Solid members and the elements' definitions that
+`pnpm --filter @polymorph/elements-ui build` writes to `dist/prerender/prerender.js`; the registry
+names the path (`vendor.frameworks.elements.noBuild.prerender`), the CLI loads it from the checkout
+or from the published tools, which ship it, and a checkout that has not built it is told the
+command. The published tools export the same function as `prerender(html, { report, idPrefix })`
+from `@metamorph-labs/polymorph/prerender`, for a server that writes each response.
+
+It prints one line for each element it leaves as written and each warning, then a count for the
+page. `--dry-run` prints the same report and writes no page. With `--out`, a page outside the
+directory it runs in is written by its file name alone, and two pages written to one file, or a
+page written over another page of the run, are refused before anything is written. It exits 1 when
+a page writes a tag no element defines or an attribute its prop cannot read, and still writes the
+page, with those elements as written; 2 for a command line it cannot read, a flag the verb does not
+take, pages that collide, or a page that is not there. `packages/cli/src/prerender.test.ts` holds the verb,
+`packages/elements-ui/prerender.test.ts` what the prerenderer writes, and the static-page check
+what a browser does with it ([verification.md](verification.md#the-static-page-check)).
 
 ### Themes: `theme propose`
 

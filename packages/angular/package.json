@@ -32,7 +32,8 @@
     "@polymorph/engine": "workspace:*",
     "@zag-js/core": "^1.46.0",
     "@zag-js/types": "^1.46.0",
-    "@zag-js/utils": "^1.46.0"
+    "@zag-js/utils": "^1.46.0",
+    "tslib": "^2.8.1"
   },
   "peerDependencies": {
     "@angular/core": "^22.0.0"

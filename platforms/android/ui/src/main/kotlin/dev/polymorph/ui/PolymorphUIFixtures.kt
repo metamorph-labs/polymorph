@@ -10,8 +10,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -70,6 +76,33 @@ fun PMFixtureRoom(rows: Int, content: @Composable () -> Unit) {
 @Composable
 fun PMFixturePhone(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize()) { content() }
+}
+
+/**
+ * A fixture frame whose image loader has every picture: each `src` draws a
+ * landscape of two tints, the info tint over the success tint, so a member
+ * that holds an Image (a Hero's media, a Grid of thumbnails) shows a picture at
+ * its ratio rather than Image's failed state, which the harness's own empty
+ * loader gives. The tints are status tints because an achromatic pairing's
+ * accent fills are black and grey, which read as a block, not a picture.
+ */
+@Composable
+fun PMFixturePictures(content: @Composable () -> Unit) {
+    val colors = PM.theme.colors
+    val sky = colors.infoSubtle.color
+    val ground = colors.successSubtleActive.color
+    val picture = remember(sky, ground) { PMFixturePicture(sky, ground) }
+    CompositionLocalProvider(LocalPMImageLoader provides PMImageLoader { picture }, content = content)
+}
+
+/** A picture of 160 by 100 pixels: `sky` over its upper three fifths, `ground` under it. */
+private class PMFixturePicture(private val sky: Color, private val ground: Color) : Painter() {
+    override val intrinsicSize = Size(160f, 100f)
+
+    override fun DrawScope.onDraw() {
+        drawRect(ground)
+        drawRect(sky, size = Size(size.width, size.height * 3 / 5))
+    }
 }
 
 /** Sample content the states fixtures share. */

@@ -64,7 +64,8 @@ describe('the code this repository writes', () => {
       faultsIn(path, path, readFileSync(resolve(ROOT, path), 'utf8')),
     )
     expect(faults).toEqual([])
-  })
+    // Every application file is parsed, which takes several seconds while coverage is measured.
+  }, 60_000)
 
   it('holds no fault in a starter `polymorph init` writes', () => {
     const starters = [

@@ -50,8 +50,7 @@ describe('The team', () => {
     expect(
       (await within(dialog).findAllByText('Enter a quota above zero.')).length,
     ).toBeGreaterThan(0)
-    await userEvent.click(field)
-    await userEvent.keyboard('405000')
+    await userEvent.fill(field, '405000')
     await userEvent.tab()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save quotas' }))
     expect((await screen.findAllByText('Quotas saved')).length).toBeGreaterThan(0)

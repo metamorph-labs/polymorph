@@ -15,14 +15,14 @@ import { createJiti } from 'jiti'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const jiti = createJiti(import.meta.url)
-const { buildRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/build.ts'))
+const { loadRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/cache.ts'))
 const { readNativePackage } = await jiti.import(resolve(ROOT, 'packages/spec/src/index.ts'))
 const { REFERENCE_PATH, renderReference } = await jiti.import(
   resolve(ROOT, 'packages/spec/src/reference.ts'),
 )
 
 const text = await renderReference({
-  registry: buildRegistry(ROOT),
+  registry: loadRegistry(ROOT),
   ios: readNativePackage(ROOT, 'ios'),
   android: readNativePackage(ROOT, 'android'),
 })

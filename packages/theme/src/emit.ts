@@ -168,7 +168,15 @@ function scheme(mode: Mode): string {
  * font stacks name it after its web font. A sheet that holds several pairings
  * whose systems share a family writes the same rule once for each, and the
  * rules are identical, so the last one changes nothing.
+ *
+ * The face covers Latin text only (`FALLBACK_RANGE`), which is what its metrics were measured
+ * over. Without the range the local font would also take every character the web font lacks,
+ * such as Arabic, Hebrew, Greek or Cyrillic, at a scale fitted to Latin letters. Those fall
+ * through to the system stack after it, as they did before the face existed.
  */
+/** Basic Latin to Latin Extended-B, general punctuation and the currency signs. */
+const FALLBACK_RANGE = 'U+0000-024F, U+2000-206F, U+20A0-20CF'
+
 function fallbackFaceBlock(face: FallbackFace): string {
   return block(
     ['@font-face'],
@@ -179,6 +187,7 @@ function fallbackFaceBlock(face: FallbackFace): string {
       `ascent-override: ${face.ascentOverride}%;`,
       `descent-override: ${face.descentOverride}%;`,
       `line-gap-override: ${face.lineGapOverride}%;`,
+      `unicode-range: ${FALLBACK_RANGE};`,
     ],
   )
 }

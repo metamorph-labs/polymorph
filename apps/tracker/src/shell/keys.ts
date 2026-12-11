@@ -30,13 +30,15 @@ function keyOf(link: Element | null): string | null {
 }
 
 /**
- * The issue focus is on: the link that has focus, or the one in the table row, list item or card
- * around it.
+ * The issue focus is on: the link that has focus, the one in the table row, list item or card
+ * around it, or the board card it is in, whose id is the issue's key.
  */
 export function focusedIssue(): string | null {
   const active = document.activeElement
   if (active === null || active === document.body) return null
   if (active.matches(ISSUE_LINK)) return keyOf(active)
+  const onBoard = active.closest('[data-board-item]')
+  if (onBoard !== null) return onBoard.getAttribute('data-board-item')
   const holder = active.closest('tr, li, [data-member="Card"]')
   return keyOf(holder?.querySelector(ISSUE_LINK) ?? null)
 }

@@ -20,7 +20,8 @@ import { createJiti } from 'jiti'
  *
  * The registry is built here instead of read from a file because it is never
  * committed. The catalogue is whatever the publishing tree produces, and for a
- * workspace-local install that tree is this one. The published tools
+ * workspace-local install that tree is this one. `loadRegistry` reads the last
+ * build from the cache when nothing it was built from has changed. The published tools
  * (`packages/tools`) read the `registry.json` they ship instead, and `main`
  * receives the same shape either way.
  *
@@ -37,10 +38,10 @@ const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const ROOT = process.cwd()
 
 const jiti = createJiti(import.meta.url)
-const { buildRegistry } = await jiti.import(resolve(SOURCE, 'packages/registry/src/build.ts'))
+const { loadRegistry } = await jiti.import(resolve(SOURCE, 'packages/registry/src/cache.ts'))
 const { main } = await jiti.import(resolve(SOURCE, 'packages/cli/src/cli.ts'))
 
-const registry = buildRegistry(SOURCE)
+const registry = loadRegistry(SOURCE)
 
 /** The context the MCP server is built from, for a project or for none. */
 const context = (project) => ({

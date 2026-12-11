@@ -7,7 +7,7 @@ import { Linter } from 'eslint'
 import * as rulesEntry from '@polymorph/rules/eslint'
 import * as movedEntry from '@polymorph/rules/moved'
 import {
-  buildRegistry,
+  loadRegistry,
   FRAMEWORK_FOUNDATION,
   FRAMEWORK_VOCABULARY,
   PUBLISHED_NAMES,
@@ -51,7 +51,7 @@ const ROOT = resolve(import.meta.dirname, '../../..')
 const NO_PROJECT = pathToFileURL(
   resolve(import.meta.dirname, 'no-project/polymorph.eslint.mjs'),
 ).href
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 /** The checkout's programs, as its bin names them. */
 const programs = {
   mcp: { command: 'node', args: [resolve(ROOT, 'packages/mcp/bin/polymorph-mcp.js')] },

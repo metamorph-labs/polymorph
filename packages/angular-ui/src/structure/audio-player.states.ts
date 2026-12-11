@@ -53,6 +53,13 @@ label="Voice message from Grace"
 @case (4) {<pm-audio-player
 [src]="e12()"
 [duration]="e13()"
+[position]="e14()"
+label="Recorded call, ticket 4182"
+[pmOverrides]="overrides()"
+></pm-audio-player>}
+@case (5) {<pm-audio-player
+[src]="e15()"
+[duration]="e16()"
 label="Voice message from Ada"
 [pmOverrides]="overrides()"
 ></pm-audio-player>}
@@ -128,10 +135,25 @@ export class AudioPlayerStates {
   }
 
   protected e12(): AudioPlayerProps['src'] {
-    return ''
+    return (
+      'data:audio/wav;base64,UklGRqUyAgBXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYEyAgCA' +
+      'gICA'.repeat(48000)
+    )
   }
 
   protected e13(): AudioPlayerProps['duration'] {
+    return 18
+  }
+
+  protected e14(): AudioPlayerProps['position'] {
+    return 12
+  }
+
+  protected e15(): AudioPlayerProps['src'] {
+    return ''
+  }
+
+  protected e16(): AudioPlayerProps['duration'] {
     return 18
   }
 }
@@ -147,6 +169,10 @@ export const states: ComponentStates = {
     { name: 'the file’s own length — no duration passed', expect: { 'data-state': null } },
     { name: 'localized — the clock and the spoken position in German' },
     { name: 'two players — starting one pauses the other' },
+    {
+      name: 'moved by the application — a transcript’s line at 0:12',
+      expect: { 'data-state': null },
+    },
     { name: 'failed — no file to load', expect: { 'data-state': 'failed' } },
   ],
 }

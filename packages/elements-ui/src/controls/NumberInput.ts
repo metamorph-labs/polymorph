@@ -21,6 +21,7 @@ export const definition: ElementDefinition = {
     format: 'json',
     id: 'string',
     invalid: 'boolean',
+    locale: 'string',
     max: 'number',
     messages: 'json',
     min: 'number',
@@ -54,6 +55,7 @@ export type PolyNumberInputElement = MemberElement<
   | 'format'
   | 'id'
   | 'invalid'
+  | 'locale'
   | 'max'
   | 'messages'
   | 'min'

@@ -1,0 +1,56 @@
+[
+  {
+    "project": "ops-firefox",
+    "file": "apps/ops/src/screens/IncidentsPage.test.tsx",
+    "test": "Incidents > declares an incident, which raises a banner, and resolving it takes the banner down",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 1,
+    "cause": "No wait on time is left: it already fills its fields. One test runs an incident's whole life with an axe audit of the page, which on Firefox under the engines gate can pass fifteen seconds. Not reproduced."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/controls/tree-select.test.ts",
+    "test": "Angular TreeSelect — Tree's keys, open branches and focus as levels arrive > finds the branches as the last change left them when the application stops holding them",
+    "verdict": "load",
+    "lastSeen": "2026-11-24",
+    "timesSeen": 3,
+    "cause": "Unchanged. The tree law already waits for focus after each key; the time is twelve keys in one test and a cold first mount of TreeSelect, past fifteen seconds under the full suite. Passed in two contention runs (twelve CPU hogs, four workers) beside the Angular controls, structure and overlays."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/controls/tree-select.test.ts",
+    "test": "Angular TreeSelect — Tree's keys, open branches and focus as levels arrive > has one tab stop, on the first row, and none on a disabled item",
+    "verdict": "load",
+    "lastSeen": "2026-11-18",
+    "timesSeen": 3,
+    "cause": "Unchanged. The tree law already waits for focus after each key; the time is twelve keys in one test and a cold first mount of TreeSelect, past fifteen seconds under the full suite. Passed in two contention runs (twelve CPU hogs, four workers) beside the Angular controls, structure and overlays."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/controls/tree-select.test.ts",
+    "test": "Angular TreeSelect — Tree's keys, open branches and focus as levels arrive > moves through the rows that are drawn with ArrowDown and ArrowUp, and stops at each end",
+    "verdict": "load",
+    "lastSeen": "2026-11-25",
+    "timesSeen": 3,
+    "cause": "Unchanged. The tree law already waits for focus after each key; the time is twelve keys in one test and a cold first mount of TreeSelect, past fifteen seconds under the full suite. Passed in two contention runs (twelve CPU hogs, four workers) beside the Angular controls, structure and overlays."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/overlays/dialog.test.ts",
+    "test": "Dialog traps the tab loop inside the open panel > keeps focus in the panel however many times Tab is pressed, both ways",
+    "verdict": "load",
+    "lastSeen": "2026-11-25",
+    "timesSeen": 2,
+    "cause": "Unchanged. Twelve Tab presses in the file's first test, which mounts two fixtures. The trap moves focus in the key's own handler, so the reads after each key do not race; the time is the round trips and the first mount. Passed in two contention runs."
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/structure/video-player.test.ts",
+    "test": "Angular VideoPlayer — a real video > shows a spinner named for loading while the video waits for data",
+    "verdict": "load",
+    "lastSeen": "2026-12-09",
+    "timesSeen": 1,
+    "cause": "Unchanged. The law dispatches `waiting` on a real video and waits one second (vi.waitFor's default) for the status; the recording's own events can clear the wait first, or the draw can take longer than a second. Not reproduced in two contention runs."
+  }
+]

@@ -101,15 +101,15 @@ describe('the census', () => {
      *    their handlers are optional.
      *  - SiteFooter is insertable. Every prop is optional.
      *  - Toolbar (`items`), ToggleGroup (`options`), Listbox (`options`), TransferList
-     *    (`options`), SortableList (`items`), Reactions (`reactions`), VirtualList (`items`),
-     *    EventCalendar (`events`), NotificationCenter (`items`), SiteHeader (`links`),
-     *    PricingTable (`plans`) and FeatureGrid (`features`) are code-wired. The required prop of
-     *    each is a payload a document cannot express.
+     *    (`options`), SortableList (`items`), Board (`columns`), Reactions (`reactions`),
+     *    VirtualList (`items`), EventCalendar (`events`), NotificationCenter (`items`), SiteHeader
+     *    (`links`), PricingTable (`plans`) and FeatureGrid (`features`) are code-wired. The
+     *    required prop of each is a payload a document cannot express.
      *  - AutoHeight (`when`) is code-wired. Its reason is a value of any type, which the palette
      *    has no control for, and which an application's state supplies.
      */
     expect(INSERTABLE.length).toBe(92)
-    expect(CODE_WIRED.length).toBe(68)
+    expect(CODE_WIRED.length).toBe(69)
     expect(new Set(INSERTABLE.map((entry) => entry.component.name)).size).toBe(INSERTABLE.length)
   })
 

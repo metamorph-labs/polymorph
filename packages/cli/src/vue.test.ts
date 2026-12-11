@@ -6,12 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { Linter } from 'eslint'
 import { allRules, parser, plugin, PLUGIN_NAME } from '@polymorph/rules/eslint'
 import * as movedEntry from '@polymorph/rules/moved'
-import {
-  buildRegistry,
-  PUBLISHED_NAMES,
-  renderSystemCard,
-  type Registry,
-} from '@polymorph/registry'
+import { loadRegistry, PUBLISHED_NAMES, renderSystemCard, type Registry } from '@polymorph/registry'
 import { emitCheckedScreen } from '@polymorph/spec'
 import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
 import vueParser from 'vue-eslint-parser'
@@ -45,7 +40,7 @@ const ROOT = resolve(import.meta.dirname, '../../..')
 const NO_PROJECT = pathToFileURL(
   resolve(import.meta.dirname, 'no-project/polymorph.eslint.mjs'),
 ).href
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 /** The checkout's programs, as its bin names them. */
 const programs = {
   mcp: { command: 'node', args: [resolve(ROOT, 'packages/mcp/bin/polymorph-mcp.js')] },

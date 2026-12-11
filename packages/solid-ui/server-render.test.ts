@@ -59,6 +59,24 @@ const CACHE = resolve(PACKAGE, 'node_modules/.cache/server-render')
 const law = lawProcess()
 afterAll(law.undo)
 
+/** The drawing of the name `lateIcon` draws (`server-render.cases.tsx`). */
+// The engine's code is loaded through Vite (`ssrLoadModule`), and this file imports no measured
+// package, so the two parts of the engine it calls are typed here.
+type IconDrawing = readonly (readonly [string, Readonly<Record<string, string | number>>])[]
+interface Engine {
+  defineIcons(icons: Record<string, IconDrawing>): void
+  leftOutIcons(fetch: () => Promise<Record<string, IconDrawing>>): void
+}
+
+const ORCHARD: IconDrawing = [
+  ['path', { d: 'M12 21V9' }],
+  ['circle', { cx: '12', cy: '6', r: '3' }],
+]
+
+interface LateIcon {
+  lateIcon: () => Solid.JSX.Element
+}
+
 /** A states fixture as `src/galleries.ts` lists it: the member's name and its entries. */
 interface ComponentStates {
   component: string
@@ -99,6 +117,13 @@ const server = await law.half(async () => {
   const faults = new Map<string, string[]>()
   const galleries = await load(vite)
   const { renderToString } = (await vite.ssrLoadModule('solid-js/web')) as typeof SolidWeb
+  // Loaded before anything renders: a render leaves a timer that expects the document the
+  // browser half installs, so nothing is awaited between the last render and that half.
+  const engine = (await vite.ssrLoadModule('@polymorph/engine')) as Engine
+  const { resetIcons } = (await vite.ssrLoadModule('@polymorph/engine/testing')) as {
+    resetIcons: () => void
+  }
+  const { lateIcon } = (await vite.ssrLoadModule('/server-render.cases.tsx')) as LateIcon
   for (const states of galleries) {
     const found: string[] = []
     for (const entry of states.entries) {
@@ -112,7 +137,13 @@ const server = await law.half(async () => {
     }
     faults.set(states.component, found)
   }
-  return { galleries, markup, faults }
+
+  // An Icon whose drawing this server holds and the browser half fetches. The brand set stands
+  // in for the server's table, which holds every role where a browser's build may not.
+  engine.defineIcons({ orchard: ORCHARD })
+  const late = renderToString(() => lateIcon())
+  resetIcons()
+  return { galleries, markup, faults, late }
 })
 
 /* The client half: a document, then the same sources compiled for the browser, with a Solid of its own. */
@@ -136,7 +167,12 @@ const browser = await law.half(async () => {
   const galleries = await load(vite)
   const { hydrate, render } = (await vite.ssrLoadModule('solid-js/web')) as typeof SolidWeb
   const { sharedConfig } = (await vite.ssrLoadModule('solid-js')) as typeof Solid
-  return { galleries, hydrate, render, sharedConfig }
+  const engine = (await vite.ssrLoadModule('@polymorph/engine')) as Engine
+  const { resetIcons } = (await vite.ssrLoadModule('@polymorph/engine/testing')) as {
+    resetIcons: () => void
+  }
+  const { lateIcon } = (await vite.ssrLoadModule('/server-render.cases.tsx')) as LateIcon
+  return { galleries, hydrate, render, sharedConfig, engine, resetIcons, lateIcon }
 })
 
 /**
@@ -275,4 +311,63 @@ describe('a browser hydrates the server markup into the document a mount draws',
       expect(faults).toEqual([])
     })
   }
+})
+
+/**
+ * A build may leave a role's drawing out of the browser's table and never out of the server's
+ * (`@polymorph/engine/vite`), so the markup can hold a drawing the page has yet to fetch.
+ */
+describe('a browser hydrates an Icon whose drawing its build left out', () => {
+  /** Hydrates the server's markup with `fetch` as the way to the left-out drawings. */
+  async function hydrated(fetch: () => Promise<Record<string, IconDrawing>>) {
+    browser.resetIcons()
+    browser.engine.leftOutIcons(fetch)
+    Object.assign(globalThis, { _$HY: { events: [], completed: new WeakSet(), r: {}, fe() {} } })
+    Object.assign(browser.sharedConfig, { context: undefined, registry: undefined, done: false })
+    const host = document.createElement('div')
+    host.innerHTML = server.late
+    document.body.append(host)
+    let dispose = () => {}
+    const messages = await reported(() => {
+      dispose = browser.hydrate(() => browser.lateIcon(), host)
+    })
+    return {
+      host,
+      faults: messages.filter((message) => !isDevWarning(message)),
+      done() {
+        dispose()
+        document.body.innerHTML = ''
+        browser.resetIcons()
+      },
+    }
+  }
+  const shapes = (host: Element) =>
+    Array.from(host.querySelector('svg')?.children ?? []).map((child) =>
+      child.tagName.toLowerCase(),
+    )
+
+  it('keeps the server’s drawing while its own is fetched, and draws it once after', async () => {
+    expect(server.late).toContain('d="M12 21V9"')
+    let arrive: (icons: Record<string, IconDrawing>) => void = () => {}
+    const page = await hydrated(() => new Promise((resolve) => (arrive = resolve)))
+    expect(page.faults).toEqual([])
+    const before = Array.from(page.host.querySelector('svg')?.children ?? [])
+    expect(shapes(page.host)).toEqual(['path', 'circle'])
+
+    arrive({ orchard: ORCHARD })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(page.host.querySelectorAll('svg')).toHaveLength(1)
+    expect(shapes(page.host)).toEqual(['path', 'circle'])
+    // The gateway's own elements, in place of the server's.
+    expect(page.host.querySelector('svg')?.firstElementChild).not.toBe(before[0])
+    page.done()
+  })
+
+  it('keeps the server’s drawing where the fetch fails', async () => {
+    const page = await hydrated(() => Promise.reject(new Error('offline')))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(page.faults).toEqual([])
+    expect(shapes(page.host)).toEqual(['path', 'circle'])
+    page.done()
+  })
 })

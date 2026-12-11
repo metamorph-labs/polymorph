@@ -39,7 +39,7 @@ describe('Settings', () => {
   it('switches the mode and the spacing on the whole document', async () => {
     open('/settings')
     await userEvent.click(screen.getByRole('radio', { name: 'Dark' }))
-    expect(root.getAttribute('data-mode')).toBe('dark')
+    await vi.waitFor(() => expect(root.getAttribute('data-mode')).toBe('dark'))
     await userEvent.click(screen.getByRole('radio', { name: 'Light' }))
     await userEvent.click(screen.getByRole('radio', { name: 'Tight' }))
     await vi.waitFor(() => expect(root.getAttribute('data-density')).toBe('compact'))

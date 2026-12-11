@@ -1,0 +1,26 @@
+---
+/**
+ * The document every page renders in. The pairing's attributes are on `<html>`, so the server's
+ * markup matches a theme block before any script runs, and the pre-paint script is first in
+ * `<head>`: it applies a stored mode before the first paint. The theme module brings the
+ * compiled sheet, the base layer and the fonts, which Astro links in `<head>`. The system, the
+ * palette and the script are the ones `polymorph add theme:plain` compiled.
+ */
+import '../polymorph/themes'
+import { PREPAINT_SCRIPT } from '../polymorph/themes/prepaint'
+
+const { title } = Astro.props
+---
+
+<!doctype html>
+<html lang="en" data-system="plain" data-palette="neutral">
+  <head>
+    <script is:inline set:html={PREPAINT_SCRIPT} />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

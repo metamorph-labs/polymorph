@@ -37,9 +37,14 @@ export interface PricingPlan {
   action?: PricingAction
   featured?: boolean
   badge?: string
+  current?: boolean
 }
 
 export interface PricingTableProps {
+  /**
+   * The current plan's badge and its disabled action; default "Current plan".
+   */
+  currentLabel?: string
   /**
    * What a screen reader hears before a line a plan lacks; default "Not included".
    */
@@ -66,6 +71,7 @@ export interface PricingTableProps {
 
 <script lang="ts">
 let {
+  currentLabel = 'Current plan',
   excludedLabel = 'Not included',
   headingLevel = 2,
   label: labelOwn,
@@ -186,12 +192,20 @@ const effect2 = () => {
   release2?.()
   const ran = agentMember({
     member: 'PricingTable',
-    element: () => (plans.some((planEntry) => planEntry.action !== undefined) ? list : null),
+    element: () =>
+      plans.some((planEntry) => planEntry.current === true || planEntry.action !== undefined)
+        ? list
+        : null,
     state: () => ({
       plans: plans
-        .filter((planEntry) => planEntry.action !== undefined)
-        .map((planEntry) => ({ id: planEntry.id, label: planEntry.action?.label ?? '' })),
+        .filter((planEntry) => planEntry.current === true || planEntry.action !== undefined)
+        .map((planEntry) =>
+          planEntry.current === true
+            ? { id: planEntry.id, label: currentLabel, disabled: true }
+            : { id: planEntry.id, label: planEntry.action?.label ?? '' },
+        ),
       featured: plans.find((planEntry) => planEntry.featured === true)?.id ?? null,
+      current: plans.find((planEntry) => planEntry.current === true)?.id ?? null,
     }),
     actions: {
       choose: {
@@ -201,7 +215,8 @@ const effect2 = () => {
             const planAt = plans.findIndex(
               (planEntry) => planEntry.id === value && planEntry.action !== undefined,
             )
-            if (planAt < 0) throw new Error('No plan with an action has the id "' + value + '".')
+            if (planAt < 0 || plans[planAt]?.current === true)
+              throw new Error('No plan a person can start has the id "' + value + '".')
             agentPress(list?.children[planAt]?.querySelector('a, button') ?? null)
           })(),
       },
@@ -227,14 +242,19 @@ onDestroy(() => release2?.())
       data-columns={String(Math.min(plans.length, 4))}
       data-member="pricing-table"
       >{#each plans as plan (plan.id)
-        }<li class={styles.plan} data-featured={(plan.featured === true) ? '' : undefined}
+        }<li
+          class={styles.plan}
+          data-featured={(plan.featured === true) ? '' : undefined}
+          data-current={(plan.current === true) ? '' : undefined}
           ><div class={styles.head}
             ><svelte:element
               this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
               class={styles.name}
               >{plan.name
             }</svelte:element
-            >{#if plan.badge !== undefined
+            >{#if plan.current === true
+              }<Badge variant="soft" tone="success">{currentLabel}</Badge
+            >{:else if plan.badge !== undefined
               }{#if plan.featured === true
                 }<Badge variant="solid" tone="accent">{plan.badge}</Badge
               >{:else
@@ -267,7 +287,25 @@ onDestroy(() => release2?.())
               >{/each
             }</ul
           >{/if
-          }{#if plan.action !== undefined
+          }{#if plan.current === true
+            }<div class={styles.action}
+              >{#if plan.featured === true
+                }<Button
+                  variant="solid"
+                  tone="accent"
+                  size="lg"
+                  label={currentLabel}
+                  disabled={true}
+              />{:else
+                }<Button
+                  variant="outline"
+                  tone="neutral"
+                  size="lg"
+                  label={currentLabel}
+                  disabled={true}
+              />{/if
+            }</div
+          >{:else if plan.action !== undefined
             }<div class={styles.action}
               >{#if plan.action?.href === undefined && plan.featured === true
                 }<Button

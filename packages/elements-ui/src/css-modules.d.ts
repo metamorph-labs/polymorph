@@ -18,10 +18,13 @@ declare module '*?raw' {
   export default source
 }
 
-/** Files by glob, for the laws that read every spec. */
+/**
+ * Files by glob: for the laws that read every spec, and for the prerenderer,
+ * which runs every element's definition module.
+ */
 interface ImportMeta {
   glob<T>(
     pattern: string | string[],
-    options: { query: string; import: string; eager: true },
+    options: { query?: string; import?: string; eager: true },
   ): Record<string, T>
 }

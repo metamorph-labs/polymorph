@@ -17,7 +17,10 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * The law focuses a button from a script and reads `document.activeElement`,
  * because Tab passes over buttons in WebKit. It waits for focus, because a
  * shell moves focus a moment after the change that draws the field or the
- * text.
+ * text. It types one short text key by key, and fills the field in one step
+ * where a test is about what happens to the text after it is entered: typing
+ * a long text key by key takes longer than a test's budget while the rest of
+ * the suite runs.
  */
 
 /** What the law sets on the member after it mounts. */
@@ -71,7 +74,11 @@ function described(control: HTMLElement): string {
     .trim()
 }
 
-/** Two frames, in which a shell that moves focus after a change has moved it. */
+/**
+ * Two frames, in which a shell that would act on a key or a change has acted.
+ * The law waits them out only where it claims that nothing happens, which no
+ * state can be waited for.
+ */
 const frames = () =>
   new Promise<void>((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
@@ -128,9 +135,9 @@ export function inlineEditLaw({ shell, mount }: InlineEditLaw): void {
         },
       })
       await vi.waitFor(() => expect(root()).toBeTruthy())
+      // Each caller waits for the state the props draw.
       const set = async (next: Partial<InlineEditLawProps>) => {
         await mounted.member?.set(next)
-        await frames()
       }
       return { set, onCommit, onEditingChange }
     }
@@ -194,21 +201,21 @@ export function inlineEditLaw({ shell, mount }: InlineEditLaw): void {
     it('saves a changed text with Enter, once and as typed, then closes and returns focus to the edit control', async () => {
       const { set, onCommit, onEditingChange } = await project()
       await open()
-      await userEvent.keyboard('Acme payments ')
+      await userEvent.keyboard('Acme ')
       await userEvent.keyboard('{Enter}')
       await onEditControl()
-      expect(onCommit.mock.calls).toEqual([['Acme payments ']])
+      expect(onCommit.mock.calls).toEqual([['Acme ']])
       expect(onEditingChange.mock.calls).toEqual([[true], [false]])
 
       // The application passes the saved value, which the edit control is now described by.
-      await set({ value: 'Acme payments' })
-      await vi.waitFor(() => expect(described(editControl())).toBe('Acme payments'))
+      await set({ value: 'Acme' })
+      await vi.waitFor(() => expect(described(editControl())).toBe('Acme'))
     })
 
     it('saves from the save control as Enter does', async () => {
       const { onCommit } = await project()
       await open()
-      await userEvent.keyboard('Acme payments')
+      await userEvent.fill(field(), 'Acme payments')
       await userEvent.click(button('Save'))
       await onEditControl()
       expect(onCommit.mock.calls).toEqual([['Acme payments']])
@@ -243,7 +250,7 @@ export function inlineEditLaw({ shell, mount }: InlineEditLaw): void {
     it('cancels with Escape: nothing is reported, the value stays, and the next opening starts from it', async () => {
       const { onCommit, onEditingChange } = await project()
       await open()
-      await userEvent.keyboard('Something else')
+      await userEvent.fill(field(), 'Something else')
       await userEvent.keyboard('{Escape}')
       await onEditControl()
       expect(onCommit).not.toHaveBeenCalled()
@@ -257,7 +264,7 @@ export function inlineEditLaw({ shell, mount }: InlineEditLaw): void {
     it('cancels from the cancel control as Escape does', async () => {
       const { onCommit } = await project()
       await open()
-      await userEvent.keyboard('Something else')
+      await userEvent.fill(field(), 'Something else')
       await userEvent.click(button('Cancel'))
       await onEditControl()
       expect(onCommit).not.toHaveBeenCalled()
@@ -267,7 +274,7 @@ export function inlineEditLaw({ shell, mount }: InlineEditLaw): void {
       const { onCommit, onEditingChange } = await project()
       const elsewhere = pageField()
       await open()
-      await userEvent.keyboard('Acme payments')
+      await userEvent.fill(field(), 'Acme payments')
       await focus(elsewhere)
       await frames()
       expect(isOpen()).toBe(true)
@@ -283,16 +290,18 @@ export function inlineEditLaw({ shell, mount }: InlineEditLaw): void {
     it('stays open after a save while the app holds it, and holds still while the save is in flight', async () => {
       const { set, onCommit, onEditingChange } = await project({ held: true })
       await open()
-      await userEvent.keyboard('Acme payments')
+      await userEvent.fill(field(), 'Acme payments')
       await userEvent.keyboard('{Enter}')
-      expect(onCommit.mock.calls).toEqual([['Acme payments']])
+      await vi.waitFor(() => expect(onCommit.mock.calls).toEqual([['Acme payments']]))
       await frames()
       expect(isOpen()).toBe(true)
 
       await set({ pending: true })
-      const input = field()
-      expect(input.readOnly).toBe(true)
-      expect(document.activeElement).toBe(input)
+      await vi.waitFor(() => {
+        const input = field()
+        expect(input.readOnly).toBe(true)
+        expect(document.activeElement).toBe(input)
+      })
       expect(button('Save').getAttribute('aria-busy')).toBe('true')
       expect(button('Cancel').disabled).toBe(true)
 
@@ -313,11 +322,13 @@ export function inlineEditLaw({ shell, mount }: InlineEditLaw): void {
     it('keeps the reader’s text after a failed save, moves focus to the field, and ties the error to it', async () => {
       const { set } = await project({ held: true })
       await open()
-      await userEvent.keyboard('Acme payments')
+      await userEvent.fill(field(), 'Acme payments')
       // Pressed from the keyboard on the save control, so focus is on it when the save fails.
       await focus(button('Save'))
       await userEvent.keyboard('{Enter}')
+      // The save is in flight until the field is drawn read-only, and then it fails.
       await set({ pending: true })
+      await vi.waitFor(() => expect(field().readOnly).toBe(true))
       await set({ pending: false, error: ERROR })
 
       await vi.waitFor(() => expect(document.activeElement).toBe(field()))
@@ -341,8 +352,8 @@ export function inlineEditLaw({ shell, mount }: InlineEditLaw): void {
       await open()
       await focus(elsewhere)
       await set({ editing: false })
+      await vi.waitFor(() => expect(isOpen()).toBe(false))
       await frames()
-      expect(isOpen()).toBe(false)
       expect(document.activeElement).toBe(elsewhere)
     })
 

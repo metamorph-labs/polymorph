@@ -79,14 +79,53 @@ export interface AudioPlayerProps {
   onEnded?: () => void
   /**
    * The position the player shows changed, in whole seconds: as the recording plays, as a
-   * person moves the scrubber, and at its end, where it is the length.
+   * person moves the scrubber, when `position` moves it, and at its end, where it is the length.
    */
   onPositionChange?: (seconds: number) => void
+  /**
+   * Moves the recording to this many seconds when it changes to a second other than the one the
+   * player shows: a press on a transcript's line or a chapter. Held within the recording, and
+   * applied once the file's length is known. It neither starts nor pauses the recording, and a
+   * change while a person drags the scrubber moves nothing.
+   */
+  position?: number
 }
+
+/** A move asked for: the `src` it was asked on and the second, or `null` for none. */
+type Move = readonly [src: string, seconds: number]
 
 /** A length the file or the app gave, or `null` for none: not finite, or not above zero. */
 const lengthOf = (seconds: number | undefined): number | null =>
   seconds !== undefined && Number.isFinite(seconds) && seconds > 0 ? seconds : null
+
+/**
+ * The move a `position` asks for, or `null`: none for no position, one that is not a number, or
+ * the second the player already shows, which the application passes back as it follows the
+ * recording and which would otherwise seek the playing recording back to the start of its second.
+ */
+const moveTo = (src: string, position: number | undefined, shown: number): Move | null =>
+  position === undefined || !Number.isFinite(position) || Math.floor(position) === shown
+    ? null
+    : [src, position]
+
+/**
+ * Moves the element to a move asked for on `src`, held within the recording, once the element has
+ * the file's metadata and a length is known: the file's, else `duration`. Says whether it moved.
+ * The element's `timeupdate` and `seeked` then draw the second it moved to, as after any seek.
+ */
+function applyMove(
+  element: HTMLAudioElement,
+  move: Move | null,
+  src: string,
+  duration: number | undefined,
+): boolean {
+  if (move === null || move[0] !== src) return false
+  if (element.readyState < HTMLMediaElement.HAVE_METADATA) return false
+  const end = lengthOf(element.duration) ?? lengthOf(duration)
+  if (end === null) return false
+  element.currentTime = Math.min(Math.max(move[1], 0), end)
+  return true
+}
 
 export function AudioPlayer({
   src,
@@ -97,6 +136,7 @@ export function AudioPlayer({
   onPlay,
   onEnded,
   onPositionChange,
+  position,
 }: AudioPlayerProps) {
   const audio = useRef<HTMLAudioElement>(null)
   const failureId = useId()
@@ -111,6 +151,10 @@ export function AudioPlayer({
   const [failed, setFailed] = useState<string | null>(null)
   // The second the reader is dragging the scrubber to, until they let go.
   const [scrub, setScrub] = useState<number | null>(null)
+  // A move the application asked for through `position`, until the file can take it, and the
+  // `position` it was asked by. Refs, not state: the element's own events draw the move.
+  const pending = useRef<Move | null>(moveTo(src, position, 0))
+  const requested = useRef(position)
 
   // A new recording starts from nothing. State is adjusted while rendering, not
   // in an effect, so no frame is drawn from the last recording's position.
@@ -130,19 +174,42 @@ export function AudioPlayer({
   const total = known === null ? 0 : Math.floor(known)
   const failing = src === '' || failed === src
   const seekable = !failing && total >= 1
-  const position = ended ? total : Math.min(scrub ?? elapsed, total)
+  // The position the clock and the scrubber show.
+  const shown = ended ? total : Math.min(scrub ?? elapsed, total)
   const state = failing ? 'failed' : playing ? 'playing' : ended ? 'ended' : undefined
 
   const learn = (element: HTMLAudioElement) => setLength(lengthOf(element.duration))
 
   // The position is reported when it differs from the one last reported, never on the first
   // draw, so the application hears each second the clock shows once.
-  const reported = useRef(position)
+  const reported = useRef(shown)
   useEffect(() => {
-    if (reported.current === position) return
-    reported.current = position
-    onPositionChange?.(position)
-  }, [position, onPositionChange])
+    if (reported.current === shown) return
+    reported.current = shown
+    onPositionChange?.(shown)
+  }, [shown, onPositionChange])
+
+  // A new `position` asks for a move, which is made at once if the file can take it, and
+  // otherwise when its metadata arrives. A new `src` in the same render already shows zero, and
+  // drops a move asked for on the last one. A change while a person drags the scrubber is passed
+  // over: the drag is theirs, and an application that passes back what the player reports can
+  // pass a second the thumb has already left, because React draws the application's state after
+  // the thumb's.
+  useEffect(() => {
+    if (pending.current !== null && pending.current[0] !== src) pending.current = null
+    if (requested.current !== position) {
+      requested.current = position
+      pending.current = scrub === null ? moveTo(src, position, shown) : null
+    }
+    const element = audio.current
+    if (element !== null && applyMove(element, pending.current, src, duration)) {
+      pending.current = null
+    }
+  }, [position, src, shown, scrub, duration])
+
+  const take = (element: HTMLAudioElement) => {
+    if (applyMove(element, pending.current, src, duration)) pending.current = null
+  }
 
   // The file can settle before React listens: its metadata, or its failure,
   // arrived while the server's markup waited for its script. The element says
@@ -174,6 +241,13 @@ export function AudioPlayer({
     element.play().catch(() => {})
   }
 
+  // A drag of the scrubber drops a move the application asked for and the file has not taken,
+  // so the recording goes where the person lets go.
+  function drag(second: number) {
+    pending.current = null
+    setScrub(second)
+  }
+
   function seek(second: number) {
     setScrub(null)
     setElapsed(second)
@@ -187,7 +261,7 @@ export function AudioPlayer({
   useAgentMember({
     member: 'AudioPlayer',
     element: () => root.current,
-    state: () => ({ playing, failed: failing, position, duration: total }),
+    state: () => ({ playing, failed: failing, position: shown, duration: total }),
     actions: {},
     withholds: () => root.current,
   })
@@ -212,9 +286,21 @@ export function AudioPlayer({
           ref={audio}
           preload="metadata"
           src={src}
-          onLoadedMetadata={(event) => learn(event.currentTarget)}
-          onDurationChange={(event) => learn(event.currentTarget)}
+          onLoadedMetadata={(event) => {
+            learn(event.currentTarget)
+            take(event.currentTarget)
+          }}
+          onDurationChange={(event) => {
+            learn(event.currentTarget)
+            take(event.currentTarget)
+          }}
           onTimeUpdate={(event) => setElapsed(Math.floor(event.currentTarget.currentTime))}
+          // A seek leaves the ended state and lets a drag go, whichever seek it was: the
+          // scrubber's, or a move `position` asked for.
+          onSeeked={() => {
+            setEnded(false)
+            setScrub(null)
+          }}
           onPlay={(event) => {
             setPlaying(true)
             setEnded(false)
@@ -263,17 +349,17 @@ export function AudioPlayer({
               min={0}
               max={seekable ? total : 1}
               step={1}
-              value={seekable ? position : 0}
+              value={seekable ? shown : 0}
               disabled={!seekable}
               formatValue={spoken}
-              onChange={setScrub}
+              onChange={drag}
               onCommit={seek}
             />
           </span>
           {/* Hidden, because the scrubber says the same. Not live, because a
               clock read out every second interrupts every other announcement. */}
           <span className={styles.time} data-audio-player-part="time" aria-hidden="true">
-            <span>{clockTime(position, locale)}</span>
+            <span>{clockTime(shown, locale)}</span>
             {known === null ? null : (
               <>
                 <span className={styles.divider}>/</span>

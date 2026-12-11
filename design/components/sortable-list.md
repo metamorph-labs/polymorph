@@ -13,6 +13,11 @@ at once. There is no substrate and no drag library: the moves are the engine's
 (`attachSortable` in `@polymorph/engine`), which every renderer shares, and the HTML drag and
 drop API is not used, because it has no touch path and draws its own picture of the row.
 
+A row that moves to another list is a card on a Board (`board.md`): named columns, each a list,
+whose cards move within a column and between columns by the same three ways, through the same
+engine. A Board with one column is not offered, because one list is a SortableList, and a
+SortableList takes nothing from Board: its props, its keys and its rows stay as they are.
+
 ## Anatomy
 
 ```
@@ -79,16 +84,22 @@ it is held: every row is drawn where it will land with `translate`, so focus sta
 and a framework redraws nothing until the drop. The drop writes the new order once, through
 `onChange`, and the rows spring from where they were drawn to their new places.
 
-- **A drag.** A pointer pressed on the handle lifts the row once it has moved four pixels, so a
-  press that does not move is a press. The handle captures the pointer, and `touch-action: none`
-  on the handle means a finger on it moves the row and not the page; a finger anywhere else in
-  the row scrolls the page. The row follows the pointer within the list, the rows it passes make
-  room, and the slot is drawn where it will land. Near the top or the bottom of the scrolling
-  container, within 48 pixels, the container scrolls, faster the nearer the edge. Releasing the
-  pointer drops the row; a cancelled pointer puts it back.
+- **A drag.** A pointer pressed on the handle lifts the row once it has moved four pixels, or
+  eight for a finger or a pen, whose tap drifts further, so a press that does not move is a
+  press. The handle captures the pointer, and `touch-action: none` on the handle means a finger
+  on it moves the row and not the page; a finger anywhere else in the row scrolls the page. The
+  row follows the pointer within the list, the rows it passes make room, and the slot is drawn
+  where it will land. Near the top or the bottom of the scrolling container, within 48 pixels,
+  the container scrolls, faster the nearer the edge. Releasing the pointer drops the row; a
+  cancelled pointer puts it back, and so does Escape, wherever focus is, because a mouse press
+  does not focus a button in Safari. After Escape the pointer moves nothing until it is
+  released.
 - **The keys.** On the handle, Space or Enter lifts the row, ArrowUp and ArrowDown move it one
   place, Home and End move it to the first and the last place, Space or Enter drops it and Escape
-  puts it back where it was. Tab or any focus that leaves the list drops it where it is.
+  puts it back where it was, also where focus is on nothing, as Safari leaves it after a mouse
+  press on the handle; Escape in a field outside the list is the field's. The list takes Escape
+  before the page's own listeners, so a dialog around it does not also close. Tab or any focus
+  that leaves the list drops it where it is.
 - **A press.** A press on the handle that does not drag (a click, a tap, or a press of Space or
   Enter) lifts the row, and the held row draws Move up and Move down Buttons where its meta and
   its trailing part were. Each moves it one place; at the top and the bottom the Button that
@@ -102,7 +113,8 @@ own heights: a row makes room by the height of the row that passes it. In a righ
 document the handle is at the row's start, on the right.
 
 A list redrawn while a row is held, because its rows changed, puts the row back and keeps the
-new rows.
+new rows. An agent's move while a person holds a row puts that row back too, and the live region
+says so, before the agent's row moves.
 
 ## Recipes (exact tokens)
 

@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { verify } from '@polymorph/rules/verify'
-import { buildRegistry, renderSystemCard, type Registry } from '@polymorph/registry'
+import { loadRegistry, renderSystemCard, type Registry } from '@polymorph/registry'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { emitScreen } from './src/emit'
@@ -42,7 +42,7 @@ import { validateSpec } from './src/validate'
 const ROOT = resolve(import.meta.dirname, '../..')
 const FIXTURE = 'design/screens/agent-loop'
 
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 const card = renderSystemCard(registry)
 
 const attempt = (name: string): ScreenSpec =>

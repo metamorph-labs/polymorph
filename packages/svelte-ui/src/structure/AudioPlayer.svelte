@@ -63,9 +63,16 @@ export interface AudioPlayerProps {
   onPlay?: () => void
   /**
    * The position the player shows changed, in whole seconds: as the recording plays, as a person
-   * moves the scrubber, and at its end, where it is the length.
+   * moves the scrubber, when `position` moves it, and at its end, where it is the length.
    */
   onPositionChange?: (seconds: number) => void
+  /**
+   * Moves the recording to this many seconds when it changes to a second other than the one the
+   * player shows: a press on a transcript's line or a chapter. Held within the recording, and
+   * applied once the file's length is known. It neither starts nor pauses the recording, and a
+   * change while a person drags the scrubber moves nothing.
+   */
+  position?: number
   /**
    * The recording's URL. An empty string is the failed state: there is nothing to load.
    */
@@ -88,6 +95,7 @@ let {
   onEnded,
   onPlay,
   onPositionChange,
+  position,
   src,
 }: AudioPlayerProps = $props()
 const uid = $props.id()
@@ -102,6 +110,7 @@ let fileLength = $state(null as number | null)
 let failed = $state(null as string | null)
 let scrub = $state(null as number | null)
 let reported = $state(0)
+let move = $state(null as [string, number] | null)
 let audio = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
 const known = $derived(
@@ -111,7 +120,7 @@ const known = $derived(
 const total = $derived(known === null ? 0 : Math.floor(known))
 const failing = $derived(src === '' || failed === src)
 const seekable = $derived(!failing && total >= 1)
-const position = $derived(finished ? total : Math.min(scrub ?? elapsed, total))
+const shown = $derived(finished ? total : Math.min(scrub ?? elapsed, total))
 const status = $derived(failing ? 'failed' : playing ? 'playing' : finished ? 'ended' : undefined)
 const failureId = $derived(`${uid}-failure`)
 const spoken = $derived((second: number): string =>
@@ -131,11 +140,39 @@ const settle = $derived((): void => {
   elapsed = 0
   fileLength = null
   scrub = null
+  if (move !== null && move[0] !== src) move = null
   if (failed !== src) failed = null
   const element = audio as HTMLAudioElement | null | undefined
   if (element == null) return
   if (element.error !== null) failed = src
-  else if (element.readyState >= 1) learn()
+  else if (element.readyState >= 1) {
+    learn()
+    take()
+  }
+})
+const ask = $derived((): void => {
+  if (
+    scrub !== null ||
+    position === undefined ||
+    !Number.isFinite(position) ||
+    Math.floor(position) === shown
+  )
+    return
+  move = [src, position]
+  take()
+})
+const take = $derived((): void => {
+  const element = audio as HTMLAudioElement | null | undefined
+  if (element == null || move === null || move[0] !== src || element.readyState < 1) return
+  const end =
+    known ?? (Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null)
+  if (end === null) return
+  const seconds = Math.min(Math.max(move[1], 0), end)
+  move = null
+  scrub = null
+  finished = false
+  elapsed = Math.floor(seconds)
+  element.currentTime = seconds
 })
 const toggle = $derived((): void => {
   const element = audio as HTMLAudioElement | null | undefined
@@ -181,25 +218,29 @@ const effect1 = () => {
 }
 watchEffect(effect1, { watch: () => src })
 const effect2 = () => {
-  position !== reported && ((reported = position), onPositionChange?.(position))
+  shown !== reported && ((reported = shown), onPositionChange?.(shown))
 }
-watchEffect(effect2, { watch: () => position, mount: false })
-let release3: (() => void) | undefined
+watchEffect(effect2, { watch: () => shown, mount: false })
 const effect3 = () => {
-  release3?.()
+  ask()
+}
+watchEffect(effect3, { watch: () => position })
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = agentMember({
     member: 'AudioPlayer',
     element: () => root,
-    state: () => ({ playing: playing, failed: failing, position: position, duration: total }),
+    state: () => ({ playing: playing, failed: failing, position: shown, duration: total }),
     actions: {},
     withholds: () => root,
   })
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-watchEffect(effect3)
-onDestroy(() => release3?.())
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -216,8 +257,8 @@ onDestroy(() => release3?.())
         bind:this={audio}
         preload="metadata"
         {src}
-        onloadedmetadata={() => { learn() }}
-        ondurationchange={() => { learn() }}
+        onloadedmetadata={() => { (learn(), take()) }}
+        ondurationchange={() => { (learn(), take()) }}
         ontimeupdate={() => { ticked() }}
         onplay={() => { started() }}
         onpause={() => { playing = false }}
@@ -246,14 +287,14 @@ onDestroy(() => release3?.())
           min={0}
           max={seekable ? total : 1}
           step={1}
-          value={seekable ? position : 0}
+          value={seekable ? shown : 0}
           disabled={!seekable}
           formatValue={spoken}
-          onChange={(value: number | [number, number]) => { scrub = secondOf(value) }}
+          onChange={(value: number | [number, number]) => { scrub = secondOf(value); move = null }}
           onCommit={(value: number | [number, number]) => seek(scrub ?? secondOf(value))}
       /></span
       ><span class={styles.time} data-audio-player-part="time" aria-hidden="true"
-        ><span>{clockTime(position, locale)}</span
+        ><span>{clockTime(shown, locale)}</span
         >{#if known !== null
           }<span class={styles.divider}>{'/'}</span
           ><span>{clockTime(total, locale)}</span

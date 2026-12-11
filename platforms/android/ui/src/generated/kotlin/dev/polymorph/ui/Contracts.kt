@@ -622,9 +622,16 @@ data class PMAudioPlayerProps(
     val onEnded: (() -> Unit)? = null,
     /**
      * The position the player shows changed, in whole seconds: as the recording plays, as a person
-     * moves the scrubber, and at its end, where it is the length.
+     * moves the scrubber, when `position` moves it, and at its end, where it is the length.
      */
     val onPositionChange: ((Double) -> Unit)? = null,
+    /**
+     * Moves the recording to this many seconds when it changes to a second other than the one the
+     * player shows: a press on a transcript's line or a chapter. Held within the recording, and
+     * applied once the file's length is known. It neither starts nor pauses the recording, and a
+     * change while a person drags the scrubber moves nothing.
+     */
+    val position: Double? = null,
 )
 
 /**
@@ -1034,6 +1041,61 @@ data class PMBespokeProps(
 fun interface PMBespokeRendering {
     @Composable
     fun Render(props: PMBespokeProps)
+}
+
+// Board
+
+/** `Board.headingLevel`: one of 2, 3, 4. */
+enum class PMBoardHeadingLevel(val value: Int) {
+    HeadingLevel2(2),
+    HeadingLevel3(3),
+    HeadingLevel4(4),
+}
+
+/** `Board.orientation`. */
+enum class PMBoardOrientation(val value: String) {
+    Horizontal("horizontal"),
+    Vertical("vertical"),
+}
+
+/**
+ * Board's props (`design/components/board.md`): Named columns of cards a person moves within and
+ * between columns.
+ */
+data class PMBoardProps(
+    /** Names the board for a reader: "Sprint 14", not "Board". */
+    val label: String,
+    /** The columns, in order, each with the cards it starts with. */
+    val columns: List<PMBoardColumn>,
+    /**
+     * Each column's card ids, in order; controlled when given. Without it the board holds where
+     * each card is, starting from each column's `items`. An id no card has, or one already placed,
+     * is passed over, and a card it does not place stays in its own column, after the placed ones.
+     */
+    val value: Map<String, List<String>>? = null,
+    /** Called with where every card is, and the move, when a move changes it. */
+    val onChange: ((Map<String, List<String>>, PMBoardMove) -> Unit)? = null,
+    /**
+     * The app's router, for the cards with an `href`, as on Link (`link.md` §Routing): a click that
+     * would navigate this tab calls it in place of the browser.
+     */
+    val onNavigate: ((String) -> Unit)? = null,
+    /** Columns side by side, or stacked. A board narrower than `36rem` stacks them either way. */
+    val orientation: PMBoardOrientation? = null,
+    /** The element of the columns' titles. */
+    val headingLevel: PMBoardHeadingLevel? = null,
+    /** No card moves: every handle is disabled. */
+    val disabled: Boolean? = null,
+    /** The words the board says itself, for a host in another language. */
+    val messages: PMBoardMessages? = null,
+)
+
+/**
+ * Draws Board from its props. The member's file declares `PMBoard`, an object that implements it.
+ */
+fun interface PMBoardRendering {
+    @Composable
+    fun Render(props: PMBoardProps)
 }
 
 // Breadcrumbs
@@ -3370,12 +3432,25 @@ enum class PMGridColumns(val value: Int) {
     Columns12(12),
 }
 
+/** `Grid.minColumns`: one of 1, 2, 3, 4. */
+enum class PMGridMinColumns(val value: Int) {
+    MinColumns1(1),
+    MinColumns2(2),
+    MinColumns3(3),
+    MinColumns4(4),
+}
+
 /**
  * Grid's props (`design/components/grid.md`): Equal-track grid for card fields, stat rows and form
  * pairs.
  */
 data class PMGridProps(
     val columns: PMGridColumns? = null,
+    /**
+     * The fewest columns the grid draws, however narrow its container: thumbnails two or three
+     * across on a phone. Never more than `columns`. Default 1, the ladder alone.
+     */
+    val minColumns: PMGridMinColumns? = null,
     val gap: PMSpaceStep? = null,
     val p: PMSpaceStep? = null,
     val px: PMSpaceStep? = null,
@@ -3492,6 +3567,11 @@ data class PMHeroProps(
     /** Buttons; the page's primary action goes here when a Hero opens the page. */
     val actions: PMContent? = null,
     val align: PMHeroAlign? = null,
+    /**
+     * The page's picture: an Image, or a VideoPlayer. Beside the text in a Hero at least `48rem`
+     * wide that opens at the start, under the actions otherwise.
+     */
+    val media: PMContent? = null,
 )
 
 /** Draws Hero from its props. The member's file declares `PMHero`, an object that implements it. */
@@ -4221,7 +4301,9 @@ fun interface PMLinkRendering {
 
 /**
  * List's props (`design/components/list.md`): A column of items of one kind, each read, followed or
- * picked.
+ * picked. On Android it is adapted: a row's actions as a tray a swipe reveals on each edge, the
+ * first three enabled ones, and as a menu a long press opens that lists every action; no more
+ * control.
  */
 data class PMListProps(
     /** Names the list for a reader: "Notifications", not "List". */
@@ -4263,6 +4345,21 @@ data class PMListItemProps(
      * its own press. A press on anything else in it is a press on the row.
      */
     val trailing: PMContent? = null,
+    /**
+     * The actions at the row's start edge. A swipe toward the row's end shows them on a touch
+     * screen, and the row's menu lists them.
+     */
+    val leadingActions: List<PMListItemAction>? = null,
+    /**
+     * The actions at the row's end edge. A swipe toward the row's start shows them on a touch
+     * screen, and the row's menu lists them after the leading ones.
+     */
+    val trailingActions: List<PMListItemAction>? = null,
+    /**
+     * The accessible name of the control that opens the row's menu of actions, from the row's
+     * title.
+     */
+    val actionsLabel: ((String) -> String)? = null,
 )
 
 /**
@@ -4926,6 +5023,11 @@ data class PMNumberInputProps(
     val name: String? = null,
     /** The steppers' names in the host's words. */
     val messages: PMNumberInputMessages? = null,
+    /**
+     * A BCP 47 tag (`en-US`): the locale the field writes and reads its number in, its grouping,
+     * decimal mark and digits. Defaults to the app's, as on the charts and DatePicker.
+     */
+    val locale: String? = null,
     val ariaDescribedby: String? = null,
     /** Wired by FormField; set directly only when there is no visible label. */
     val ariaLabel: String? = null,
@@ -5262,6 +5364,8 @@ data class PMPricingTableProps(
     val headingLevel: PMPricingTableHeadingLevel? = null,
     /** What a screen reader hears before a line a plan lacks; default "Not included". */
     val excludedLabel: String? = null,
+    /** The current plan's badge and its disabled action; default "Current plan". */
+    val currentLabel: String? = null,
     /**
      * The app's router, for every action with an `href`, as on Link (`link.md` §Routing): a click
      * that would navigate this tab calls it in place of the browser.
@@ -6021,6 +6125,12 @@ data class PMSearchInputProps(
     val shortcut: String? = null,
     /** The clear button's accessible name, passed to Input. Defaults to `Clear`. */
     val clearLabel: String? = null,
+    /**
+     * Input's passthrough: the field takes focus when it mounts. For a surface the user has just
+     * opened, such as a search page that stands in for a command palette. Never to take focus when
+     * a page loads.
+     */
+    val autoFocus: Boolean? = null,
     /** Required unless a FormField supplies a label. Search boxes rarely have visible labels. */
     val ariaLabel: String? = null,
     val ariaDescribedby: String? = null,
@@ -8070,6 +8180,76 @@ data class PMAvatarMessages(
     val offline: String,
 )
 
+/** The web's `BoardColumn`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMBoardColumn(
+    /** The column’s stable id, unique on the board and never a card’s id. */
+    val id: String,
+    val title: String,
+    /** The cards it starts with, in order. */
+    val items: List<PMBoardItem>,
+    val trailing: PMContent? = null,
+    /** No card enters the column, leaves it or moves in it. */
+    val disabled: Boolean? = null,
+)
+
+/** The web's `BoardItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMBoardItem(
+    /** The card’s stable id, unique on the board, which the value is written in. */
+    val id: String,
+    val title: String,
+    val description: String? = null,
+    /** Formatted by the app. */
+    val meta: String? = null,
+    /** The card opens a page: a tap opens it, and a router takes it through `onNavigate`. */
+    val href: String? = null,
+    /** The card is picked: a tap calls it, and with an `href` it is called beside the route. */
+    val onSelect: (() -> Unit)? = null,
+    val leading: PMContent? = null,
+    val trailing: PMContent? = null,
+    /** The card cannot be moved; it moves only as the cards around it do. */
+    val disabled: Boolean? = null,
+)
+
+/** The web's `BoardMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMBoardMessages(
+    /** A card’s handle, from its title. */
+    val handle: (String) -> String,
+    val instructions: String,
+    val moveUp: String,
+    val moveDown: String,
+    val movePrevious: String,
+    val moveNext: String,
+    /** The move to another column, from its title. */
+    val moveTo: (String) -> String,
+    /** What a column with no card shows. */
+    val empty: String,
+    val count: (Double) -> String,
+    val lifted: (String, String, Double, Double) -> String,
+    val moved: (String, String, Double, Double) -> String,
+    val dropped: (String, String, Double, Double) -> String,
+    val cancelled: (String, String, Double, Double) -> String,
+)
+
+/** The web's `BoardMove`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMBoardMove(
+    /** The card that moved. */
+    val id: String,
+    /** Where it was. */
+    val from: PMBoardPlace,
+    /** Where it is now. */
+    val to: PMBoardPlace,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). Where a card is, in `BoardMove`, which the web types inline.
+ */
+data class PMBoardPlace(
+    val column: String,
+    /** Counted from 0. */
+    val index: Double,
+)
+
 /** The web's `BreadcrumbItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
 data class PMBreadcrumbItem(
     val label: String,
@@ -9093,6 +9273,23 @@ data class PMLightboxMessages(
     val position: (Double, Double) -> String,
 )
 
+/** `ListItemAction.tone`. */
+enum class PMListItemActionTone(val value: String) {
+    Neutral("neutral"),
+    Danger("danger"),
+}
+
+/** The web's `ListItemAction`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMListItemAction(
+    /** Stable across renders; an agent runs an action by its row and this id. */
+    val id: String,
+    val label: String,
+    val icon: PMIconRole? = null,
+    val tone: PMListItemActionTone? = null,
+    val disabled: Boolean? = null,
+    val onSelect: () -> Unit,
+)
+
 /** The web's `ListboxMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
 data class PMListboxMessages(
     /** What the list says while it has no option. Default: `No options`. */
@@ -9478,6 +9675,8 @@ data class PMPricingPlan(
     /** The plan the product recommends, at most one. */
     val featured: Boolean? = null,
     val badge: String? = null,
+    /** The plan the customer is on, at most one: a `currentLabel` Badge and a disabled action. */
+    val current: Boolean? = null,
 )
 
 /** The web's `PromptAttachment`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */

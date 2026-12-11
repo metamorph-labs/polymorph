@@ -935,8 +935,13 @@ public struct PMAudioPlayerProps {
   /// The recording played to its end.
   public var onEnded: (@MainActor () -> Void)?
   /// The position the player shows changed, in whole seconds: as the recording plays, as a person
-  /// moves the scrubber, and at its end, where it is the length.
+  /// moves the scrubber, when `position` moves it, and at its end, where it is the length.
   public var onPositionChange: (@MainActor (Double) -> Void)?
+  /// Moves the recording to this many seconds when it changes to a second other than the one the
+  /// player shows: a press on a transcript's line or a chapter. Held within the recording, and
+  /// applied once the file's length is known. It neither starts nor pauses the recording, and a
+  /// change while a person drags the scrubber moves nothing.
+  public var position: Double?
 
   public init(
     src: String,
@@ -946,7 +951,8 @@ public struct PMAudioPlayerProps {
     messages: PMAudioPlayerMessages? = nil,
     onPlay: (@MainActor () -> Void)? = nil,
     onEnded: (@MainActor () -> Void)? = nil,
-    onPositionChange: (@MainActor (Double) -> Void)? = nil
+    onPositionChange: (@MainActor (Double) -> Void)? = nil,
+    position: Double? = nil
   ) {
     self.src = src
     self.label = label
@@ -956,6 +962,7 @@ public struct PMAudioPlayerProps {
     self.onPlay = onPlay
     self.onEnded = onEnded
     self.onPositionChange = onPositionChange
+    self.position = position
   }
 }
 
@@ -1430,6 +1437,75 @@ public struct PMBespokeProps {
 /// conforms to it.
 public protocol PMBespokeRendering: View {
   init(props: PMBespokeProps)
+}
+
+// MARK: - Board
+
+/// `Board.headingLevel`: one of 2, 3, 4.
+public enum PMBoardHeadingLevel: Int, CaseIterable, Sendable {
+  case headingLevel2 = 2
+  case headingLevel3 = 3
+  case headingLevel4 = 4
+}
+
+/// `Board.orientation`.
+public enum PMBoardOrientation: String, CaseIterable, Sendable {
+  case horizontal
+  case vertical
+}
+
+/// Board's props (`design/components/board.md`): Named columns of cards a person moves within and
+/// between columns.
+public struct PMBoardProps {
+  /// Names the board for a reader: "Sprint 14", not "Board".
+  public var label: String
+  /// The columns, in order, each with the cards it starts with.
+  public var columns: [PMBoardColumn]
+  /// Each column's card ids, in order; controlled when given. Without it the board holds where each
+  /// card is, starting from each column's `items`. An id no card has, or one already placed, is
+  /// passed over, and a card it does not place stays in its own column, after the placed ones.
+  public var value: [String: [String]]?
+  /// Called with where every card is, and the move, when a move changes it.
+  public var onChange: (@MainActor ([String: [String]], PMBoardMove) -> Void)?
+  /// The app's router, for the cards with an `href`, as on Link (`link.md` §Routing): a click that
+  /// would navigate this tab calls it in place of the browser.
+  public var onNavigate: (@MainActor (String) -> Void)?
+  /// Columns side by side, or stacked. A board narrower than `36rem` stacks them either way.
+  public var orientation: PMBoardOrientation?
+  /// The element of the columns' titles.
+  public var headingLevel: PMBoardHeadingLevel?
+  /// No card moves: every handle is disabled.
+  public var disabled: Bool?
+  /// The words the board says itself, for a host in another language.
+  public var messages: PMBoardMessages?
+
+  public init(
+    label: String,
+    columns: [PMBoardColumn],
+    value: [String: [String]]? = nil,
+    onChange: (@MainActor ([String: [String]], PMBoardMove) -> Void)? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    orientation: PMBoardOrientation? = nil,
+    headingLevel: PMBoardHeadingLevel? = nil,
+    disabled: Bool? = nil,
+    messages: PMBoardMessages? = nil
+  ) {
+    self.label = label
+    self.columns = columns
+    self.value = value
+    self.onChange = onChange
+    self.onNavigate = onNavigate
+    self.orientation = orientation
+    self.headingLevel = headingLevel
+    self.disabled = disabled
+    self.messages = messages
+  }
+}
+
+/// A view that renders Board from its props. The member's file declares `PMBoard`, which conforms
+/// to it.
+public protocol PMBoardRendering: View {
+  init(props: PMBoardProps)
 }
 
 // MARK: - Breadcrumbs
@@ -4840,10 +4916,21 @@ public enum PMGridColumns: Int, CaseIterable, Sendable {
   case columns12 = 12
 }
 
+/// `Grid.minColumns`: one of 1, 2, 3, 4.
+public enum PMGridMinColumns: Int, CaseIterable, Sendable {
+  case minColumns1 = 1
+  case minColumns2 = 2
+  case minColumns3 = 3
+  case minColumns4 = 4
+}
+
 /// Grid's props (`design/components/grid.md`): Equal-track grid for card fields, stat rows and form
 /// pairs.
 public struct PMGridProps {
   public var columns: PMGridColumns?
+  /// The fewest columns the grid draws, however narrow its container: thumbnails two or three
+  /// across on a phone. Never more than `columns`. Default 1, the ladder alone.
+  public var minColumns: PMGridMinColumns?
   public var gap: PMSpaceStep?
   public var p: PMSpaceStep?
   public var px: PMSpaceStep?
@@ -4855,6 +4942,7 @@ public struct PMGridProps {
 
   public init(
     columns: PMGridColumns? = nil,
+    minColumns: PMGridMinColumns? = nil,
     gap: PMSpaceStep? = nil,
     p: PMSpaceStep? = nil,
     px: PMSpaceStep? = nil,
@@ -4865,6 +4953,7 @@ public struct PMGridProps {
     children: PMContent? = nil
   ) {
     self.columns = columns
+    self.minColumns = minColumns
     self.gap = gap
     self.p = p
     self.px = px
@@ -5002,17 +5091,22 @@ public struct PMHeroProps {
   /// Buttons; the page's primary action goes here when a Hero opens the page.
   public var actions: PMContent?
   public var align: PMHeroAlign?
+  /// The page's picture: an Image, or a VideoPlayer. Beside the text in a Hero at least `48rem`
+  /// wide that opens at the start, under the actions otherwise.
+  public var media: PMContent?
 
   public init(
     title: String,
     lede: String? = nil,
     actions: PMContent? = nil,
-    align: PMHeroAlign? = nil
+    align: PMHeroAlign? = nil,
+    media: PMContent? = nil
   ) {
     self.title = title
     self.lede = lede
     self.actions = actions
     self.align = align
+    self.media = media
   }
 }
 
@@ -5972,7 +6066,8 @@ public protocol PMLinkRendering: View {
 // MARK: - List
 
 /// List's props (`design/components/list.md`): A column of items of one kind, each read, followed
-/// or picked.
+/// or picked. On iOS it is adapted: a row's actions as the platform's swipe actions, the first
+/// three enabled ones of each edge, and as a context menu that lists every action; no more control.
 public struct PMListProps {
   /// Names the list for a reader: "Notifications", not "List".
   public var label: String
@@ -6013,6 +6108,14 @@ public struct PMListItemProps {
   /// One governed member after the text: a Badge, a Button, a Menu or a Switch. A control takes its
   /// own press. A press on anything else in it is a press on the row.
   public var trailing: PMContent?
+  /// The actions at the row's start edge. A swipe toward the row's end shows them on a touch
+  /// screen, and the row's menu lists them.
+  public var leadingActions: [PMListItemAction]?
+  /// The actions at the row's end edge. A swipe toward the row's start shows them on a touch
+  /// screen, and the row's menu lists them after the leading ones.
+  public var trailingActions: [PMListItemAction]?
+  /// The accessible name of the control that opens the row's menu of actions, from the row's title.
+  public var actionsLabel: (@MainActor (String) -> String)?
 
   public init(
     title: String,
@@ -6023,7 +6126,10 @@ public struct PMListItemProps {
     onSelect: (@MainActor () -> Void)? = nil,
     current: Bool? = nil,
     leading: PMContent? = nil,
-    trailing: PMContent? = nil
+    trailing: PMContent? = nil,
+    leadingActions: [PMListItemAction]? = nil,
+    trailingActions: [PMListItemAction]? = nil,
+    actionsLabel: (@MainActor (String) -> String)? = nil
   ) {
     self.title = title
     self.description = description
@@ -6034,6 +6140,9 @@ public struct PMListItemProps {
     self.current = current
     self.leading = leading
     self.trailing = trailing
+    self.leadingActions = leadingActions
+    self.trailingActions = trailingActions
+    self.actionsLabel = actionsLabel
   }
 }
 
@@ -6903,6 +7012,9 @@ public struct PMNumberInputProps {
   public var name: String?
   /// The steppers' names in the host's words.
   public var messages: PMNumberInputMessages?
+  /// A BCP 47 tag (`en-US`): the locale the field writes and reads its number in, its grouping,
+  /// decimal mark and digits. Defaults to the app's, as on the charts and DatePicker.
+  public var locale: String?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
@@ -6929,6 +7041,7 @@ public struct PMNumberInputProps {
     id: String? = nil,
     name: String? = nil,
     messages: PMNumberInputMessages? = nil,
+    locale: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -6953,6 +7066,7 @@ public struct PMNumberInputProps {
     self.id = id
     self.name = name
     self.messages = messages
+    self.locale = locale
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -6981,6 +7095,7 @@ public struct PMNumberInputProps {
     id: String? = nil,
     name: String? = nil,
     messages: PMNumberInputMessages? = nil,
+    locale: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -7005,6 +7120,7 @@ public struct PMNumberInputProps {
     self.id = id
     self.name = name
     self.messages = messages
+    self.locale = locale
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -7460,6 +7576,8 @@ public struct PMPricingTableProps {
   public var headingLevel: PMPricingTableHeadingLevel?
   /// What a screen reader hears before a line a plan lacks; default "Not included".
   public var excludedLabel: String?
+  /// The current plan's badge and its disabled action; default "Current plan".
+  public var currentLabel: String?
   /// The app's router, for every action with an `href`, as on Link (`link.md` §Routing): a click
   /// that would navigate this tab calls it in place of the browser.
   public var onNavigate: (@MainActor (String) -> Void)?
@@ -7469,12 +7587,14 @@ public struct PMPricingTableProps {
     label: String,
     headingLevel: PMPricingTableHeadingLevel? = nil,
     excludedLabel: String? = nil,
+    currentLabel: String? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil
   ) {
     self.plans = plans
     self.label = label
     self.headingLevel = headingLevel
     self.excludedLabel = excludedLabel
+    self.currentLabel = currentLabel
     self.onNavigate = onNavigate
   }
 }
@@ -8445,6 +8565,10 @@ public struct PMSearchInputProps {
   public var shortcut: String?
   /// The clear button's accessible name, passed to Input. Defaults to `Clear`.
   public var clearLabel: String?
+  /// Input's passthrough: the field takes focus when it mounts. For a surface the user has just
+  /// opened, such as a search page that stands in for a command palette. Never to take focus when a
+  /// page loads.
+  public var autoFocus: Bool?
   /// Required unless a FormField supplies a label. Search boxes rarely have visible labels.
   public var ariaLabel: String?
   public var ariaDescribedby: String?
@@ -8463,6 +8587,7 @@ public struct PMSearchInputProps {
     disabled: Bool? = nil,
     shortcut: String? = nil,
     clearLabel: String? = nil,
+    autoFocus: Bool? = nil,
     ariaLabel: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
@@ -8477,6 +8602,7 @@ public struct PMSearchInputProps {
     self.disabled = disabled
     self.shortcut = shortcut
     self.clearLabel = clearLabel
+    self.autoFocus = autoFocus
     self.ariaLabel = ariaLabel
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
@@ -11492,6 +11618,158 @@ public struct PMAvatarMessages {
   }
 }
 
+/// The web's `BoardColumn`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMBoardColumn {
+  /// The column’s stable id, unique on the board and never a card’s id.
+  public var id: String
+  public var title: String
+  /// The cards it starts with, in order.
+  public var items: [PMBoardItem]
+  public var trailing: PMContent?
+  /// No card enters the column, leaves it or moves in it.
+  public var disabled: Bool?
+
+  public init(
+    id: String,
+    title: String,
+    items: [PMBoardItem],
+    trailing: PMContent? = nil,
+    disabled: Bool? = nil
+  ) {
+    self.id = id
+    self.title = title
+    self.items = items
+    self.trailing = trailing
+    self.disabled = disabled
+  }
+}
+
+/// The web's `BoardItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMBoardItem {
+  /// The card’s stable id, unique on the board, which the value is written in.
+  public var id: String
+  public var title: String
+  public var description: String?
+  /// Formatted by the app.
+  public var meta: String?
+  /// The card opens a page: a tap opens it, and a router takes it through `onNavigate`.
+  public var href: String?
+  /// The card is picked: a tap calls it, and with an `href` it is called beside the route.
+  public var onSelect: (@MainActor () -> Void)?
+  public var leading: PMContent?
+  public var trailing: PMContent?
+  /// The card cannot be moved; it moves only as the cards around it do.
+  public var disabled: Bool?
+
+  public init(
+    id: String,
+    title: String,
+    description: String? = nil,
+    meta: String? = nil,
+    href: String? = nil,
+    onSelect: (@MainActor () -> Void)? = nil,
+    leading: PMContent? = nil,
+    trailing: PMContent? = nil,
+    disabled: Bool? = nil
+  ) {
+    self.id = id
+    self.title = title
+    self.description = description
+    self.meta = meta
+    self.href = href
+    self.onSelect = onSelect
+    self.leading = leading
+    self.trailing = trailing
+    self.disabled = disabled
+  }
+}
+
+/// The web's `BoardMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMBoardMessages {
+  /// A card’s handle, from its title.
+  public var handle: @MainActor (String) -> String
+  public var instructions: String
+  public var moveUp: String
+  public var moveDown: String
+  public var movePrevious: String
+  public var moveNext: String
+  /// The move to another column, from its title.
+  public var moveTo: @MainActor (String) -> String
+  /// What a column with no card shows.
+  public var empty: String
+  public var count: @MainActor (Double) -> String
+  public var lifted: @MainActor (String, String, Double, Double) -> String
+  public var moved: @MainActor (String, String, Double, Double) -> String
+  public var dropped: @MainActor (String, String, Double, Double) -> String
+  public var cancelled: @MainActor (String, String, Double, Double) -> String
+
+  public init(
+    handle: @escaping @MainActor (String) -> String,
+    instructions: String,
+    moveUp: String,
+    moveDown: String,
+    movePrevious: String,
+    moveNext: String,
+    moveTo: @escaping @MainActor (String) -> String,
+    empty: String,
+    count: @escaping @MainActor (Double) -> String,
+    lifted: @escaping @MainActor (String, String, Double, Double) -> String,
+    moved: @escaping @MainActor (String, String, Double, Double) -> String,
+    dropped: @escaping @MainActor (String, String, Double, Double) -> String,
+    cancelled: @escaping @MainActor (String, String, Double, Double) -> String
+  ) {
+    self.handle = handle
+    self.instructions = instructions
+    self.moveUp = moveUp
+    self.moveDown = moveDown
+    self.movePrevious = movePrevious
+    self.moveNext = moveNext
+    self.moveTo = moveTo
+    self.empty = empty
+    self.count = count
+    self.lifted = lifted
+    self.moved = moved
+    self.dropped = dropped
+    self.cancelled = cancelled
+  }
+}
+
+/// The web's `BoardMove`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMBoardMove {
+  /// The card that moved.
+  public var id: String
+  /// Where it was.
+  public var from: PMBoardPlace
+  /// Where it is now.
+  public var to: PMBoardPlace
+
+  public init(
+    id: String,
+    from: PMBoardPlace,
+    to: PMBoardPlace
+  ) {
+    self.id = id
+    self.from = from
+    self.to = to
+  }
+}
+
+/// An object type the web writes inline, field for field (`SHAPES` in
+/// `packages/native/src/mapping.ts`). Where a card is, in `BoardMove`, which the web types inline.
+public struct PMBoardPlace {
+  public var column: String
+  /// Counted from 0.
+  public var index: Double
+
+  public init(
+    column: String,
+    index: Double
+  ) {
+    self.column = column
+    self.index = index
+  }
+}
+
 /// The web's `BreadcrumbItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMBreadcrumbItem {
   public var label: String
@@ -13251,6 +13529,39 @@ public struct PMLightboxMessages {
   }
 }
 
+/// `ListItemAction.tone`.
+public enum PMListItemActionTone: String, CaseIterable, Sendable {
+  case neutral
+  case danger
+}
+
+/// The web's `ListItemAction`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMListItemAction {
+  /// Stable across renders; an agent runs an action by its row and this id.
+  public var id: String
+  public var label: String
+  public var icon: PMIconRole?
+  public var tone: PMListItemActionTone?
+  public var disabled: Bool?
+  public var onSelect: @MainActor () -> Void
+
+  public init(
+    id: String,
+    label: String,
+    icon: PMIconRole? = nil,
+    tone: PMListItemActionTone? = nil,
+    disabled: Bool? = nil,
+    onSelect: @escaping @MainActor () -> Void
+  ) {
+    self.id = id
+    self.label = label
+    self.icon = icon
+    self.tone = tone
+    self.disabled = disabled
+    self.onSelect = onSelect
+  }
+}
+
 /// The web's `ListboxMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMListboxMessages {
   /// What the list says while it has no option. Default: `No options`.
@@ -13848,6 +14159,8 @@ public struct PMPricingPlan {
   /// The plan the product recommends, at most one.
   public var featured: Bool?
   public var badge: String?
+  /// The plan the customer is on, at most one: a `currentLabel` Badge and a disabled action.
+  public var current: Bool?
 
   public init(
     id: String,
@@ -13858,7 +14171,8 @@ public struct PMPricingPlan {
     features: [PMPricingFeature]? = nil,
     action: PMPricingAction? = nil,
     featured: Bool? = nil,
-    badge: String? = nil
+    badge: String? = nil,
+    current: Bool? = nil
   ) {
     self.id = id
     self.name = name
@@ -13869,6 +14183,7 @@ public struct PMPricingPlan {
     self.action = action
     self.featured = featured
     self.badge = badge
+    self.current = current
   }
 }
 

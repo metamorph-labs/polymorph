@@ -121,7 +121,7 @@ describe('pnpm release:push', () => {
     expect(asked).toEqual(
       Object.values(NAMES).map((name) => `${name}@${VERSION} https://registry.npmjs.org`),
     )
-    expect(repo.pushes()).toEqual([['push', 'origin', 'main', `v${VERSION}`]])
+    expect(repo.pushes()).toEqual([['push', '--atomic', 'origin', 'main', `v${VERSION}`]])
     expect(output).toContain('registry.npmjs.org holds all 3 packages at 1.2.3')
   })
 

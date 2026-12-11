@@ -1,7 +1,7 @@
 import { iconMirrors, memberAttr, type IconRole } from '@polymorph/engine'
 
 import styles from './icon.module.css'
-import { GlyphSvg } from './map'
+import { GlyphSvg } from './GlyphSvg'
 
 /**
  * The only component that renders icons (`design/components/icon.md`).

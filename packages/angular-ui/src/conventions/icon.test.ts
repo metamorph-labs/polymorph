@@ -21,6 +21,8 @@ unknownIconLaw({
 
 brandIconLaw({
   shell: 'Angular',
+  // An Angular application is built without the Vite plugin, so its table holds every role.
+  leftOut: false,
   async mount(name) {
     await mountComponent(Icon, { name })
   },

@@ -38,12 +38,14 @@ describe('An issue', () => {
 
   it('posts a comment written in the field', async () => {
     open(`/issues/${onboarding.id}`)
-    await userEvent.click(screen.getByRole('textbox', { name: 'Add a comment' }))
-    await userEvent.keyboard('Checked on the oldest phone in the lab.')
+    await userEvent.fill(
+      screen.getByRole('textbox', { name: 'Add a comment' }),
+      'Checked on the oldest phone in the lab.',
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Comment' }))
     expect(await screen.findByText('Comment posted')).toBeTruthy()
     const thread = screen.getByRole('list', { name: `Comments on ${onboarding.id}` })
-    expect(within(thread).getByText('Checked on the oldest phone in the lab.')).toBeTruthy()
+    expect(await within(thread).findByText('Checked on the oldest phone in the lab.')).toBeTruthy()
   })
 
   it('ticks a sub-issue done', async () => {

@@ -75,6 +75,18 @@ export const states: ComponentStates = {
       },
     },
     {
+      name: 'moved by the application — a transcript’s line at 0:12',
+      html: `<poly-audio-player duration="18" position="12" label="Recorded call, ticket 4182"></poly-audio-player>`,
+      subject: 'poly-audio-player',
+      setup: (find) => {
+        const e0 = find('poly-audio-player', 0)
+        e0.src =
+          'data:audio/wav;base64,UklGRqUyAgBXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYEyAgCA' +
+          'gICA'.repeat(48000)
+      },
+      expect: { 'data-state': null },
+    },
+    {
       name: 'failed — no file to load',
       html: `<poly-audio-player src duration="18" label="Voice message from Ada"></poly-audio-player>`,
       subject: 'poly-audio-player',

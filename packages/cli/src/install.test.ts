@@ -13,7 +13,7 @@ import {
 import { tmpdir } from 'node:os'
 import { basename, dirname, resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { prepaintScript } from '@polymorph/theme'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -41,7 +41,7 @@ import { diffInstall, updateInstall } from './status'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const temporaries: string[] = []
 
@@ -588,7 +588,8 @@ describe('the install stays inside the repository', () => {
   })
 
   it('refuses an absolute directory', () => {
-    const escape = resolve(tmpdir(), 'polymorph-absolute-escape')
+    // Named for this process, so a run in another checkout never sees what this one wrote.
+    const escape = resolve(tmpdir(), `polymorph-absolute-escape-${process.pid}`)
     expect(polymorph(['add', 'button', '--dir', escape]).code).toBe(1)
     expect(existsSync(escape)).toBe(false)
   })
@@ -643,7 +644,7 @@ describe('the install stays inside the repository', () => {
   })
 
   it('refuses an absolute file key too', () => {
-    tampered(resolve(tmpdir(), 'polymorph-absolute-victim.txt'))
+    tampered(resolve(tmpdir(), `polymorph-absolute-victim-${process.pid}.txt`))
     expect(() => readManifest(app)).toThrow('must stay inside your repository')
   })
 

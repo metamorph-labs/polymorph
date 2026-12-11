@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { PATCH_KEYS } from '../../rules/src/rules/layout'
-import { buildRegistry } from './build'
+import { loadRegistry } from './cache'
 
 /**
  * The red rule that refuses a class or a style on a member reads it for what the member's `patch`
@@ -13,7 +13,7 @@ import { buildRegistry } from './build'
  * gains a `patch` is read with it, and one that loses it is not.
  */
 
-const registry = buildRegistry(resolve(import.meta.dirname, '../../..'))
+const registry = loadRegistry(resolve(import.meta.dirname, '../../..'))
 
 describe('the members a patch answers', () => {
   it('are the members whose props include `patch`', () => {

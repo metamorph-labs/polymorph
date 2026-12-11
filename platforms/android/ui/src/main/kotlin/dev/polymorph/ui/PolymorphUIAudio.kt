@@ -26,7 +26,11 @@ fun interface PMAudioEngine {
 
 /** What an open recording reports, as a media element's events do. */
 interface PMAudioEvents {
-    /** The file's length in seconds, once it gives one; a length that is not finite is none. */
+    /**
+     * The file's length in seconds, once its metadata is known; a length that
+     * is not finite is none, and is still reported, because a move the app asks
+     * for through `position` waits for this report.
+     */
     fun length(seconds: Double)
 
     /** Where playback is, in seconds, at least once a second while it plays, and after a seek. */
@@ -51,7 +55,10 @@ interface PMAudioMedia {
 
     fun pause()
 
-    /** Moves playback to `seconds`, a whole second. */
+    /**
+     * Moves playback to `seconds`: a whole second from the scrubber, or the
+     * second the app's `position` asks for, which may hold a fraction.
+     */
     fun seek(seconds: Double)
 
     /** Asks for the file again, after a failure. */

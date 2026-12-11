@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.ImageBitmap
@@ -207,6 +210,9 @@ class MediaBehaviourTest {
     /** A recording the test plays: it reports what the member asks of it, as a media player would. */
     private class Media(val events: PMAudioEvents) : PMAudioMedia {
         val asked = mutableListOf<String>()
+
+        /** Every second a seek asked for, fraction and all. */
+        val sought = mutableListOf<Double>()
         private var moving = false
 
         override fun play() {
@@ -225,6 +231,7 @@ class MediaBehaviourTest {
 
         override fun seek(seconds: Double) {
             asked += "seek ${seconds.toInt()}"
+            sought += seconds
             events.time(seconds)
         }
 
@@ -353,6 +360,81 @@ class MediaBehaviourTest {
         runOnIdle { engine.opened.single().events.time(65.4) }
         waitForIdle()
         scrubber.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, audio.position("18 seconds", "18 seconds")))
+    }
+
+    /**
+     * `audio-player.md`, "Moving the player from the application": a move
+     * asked for before the length is known, the first value included, waits
+     * for it and then seeks the engine to the value exactly; the clock shows
+     * its whole second and `onPositionChange` reports it. The second the clock
+     * shows is no change; a value past either end is held within the
+     * recording, one that is not finite asks for nothing, and a move neither
+     * plays nor pauses.
+     */
+    @Test
+    fun theAppsPositionMovesTheRecordingOnceItsLengthIsKnown() = runComposeUiTest {
+        val engine = Engine(null)
+        var position by mutableStateOf<Double?>(12.4)
+        val reported = mutableListOf<Double>()
+        setContent {
+            Players(engine) {
+                PMAudioPlayer(label = "Ada", onPositionChange = { reported += it; position = it }, position = position, src = "ada.m4a")
+            }
+        }
+        waitForIdle()
+        val media = engine.opened.single()
+        assertEquals(emptyList(), media.sought, "a move ran before the length was known")
+        runOnIdle { media.events.length(18.0) }
+        waitForIdle()
+        assertEquals(listOf(12.4), media.sought)
+        onNode(hasContentDescription(audio.scrubber))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, audio.position("12 seconds", "18 seconds")))
+        assertEquals(listOf(12.0), reported)
+        // The report passed back is the second the clock shows: no move.
+        runOnIdle { media.events.time(13.0) }
+        waitForIdle()
+        assertEquals(listOf(12.0, 13.0), reported)
+        assertEquals(listOf(12.4), media.sought, "the second the clock shows moved the recording")
+        for ((asked, held) in listOf(40.0 to 18.0, -3.0 to 0.0)) {
+            runOnIdle { position = asked }
+            waitForIdle()
+            assertEquals(held, media.sought.last(), "$asked is held within the recording")
+        }
+        runOnIdle { position = Double.NaN }
+        waitForIdle()
+        assertEquals(3, media.sought.size, "a value that is not finite moved the recording")
+        assertTrue(media.asked.none { it == "play" || it == "pause" }, "a move played or paused: ${media.asked}")
+    }
+
+    /** A new `src` drops a move asked for on the last one, and the new file starts at zero. */
+    @Test
+    fun aNewSourceDropsAMoveAskedForOnTheLast() = runComposeUiTest {
+        val engine = Engine(null)
+        var src by mutableStateOf("ada.m4a")
+        setContent { Players(engine) { PMAudioPlayer(label = "Ada", position = 12.0, src = src) } }
+        waitForIdle()
+        runOnIdle { src = "grace.m4a" }
+        waitForIdle()
+        val (ada, grace) = engine.opened
+        runOnIdle { grace.events.length(18.0) }
+        waitForIdle()
+        assertEquals(emptyList(), ada.sought + grace.sought, "a move asked for on the last src ran")
+    }
+
+    /**
+     * A move waits for the engine's report even when `duration` is given, and
+     * a file that reports no length holds it within `duration`.
+     */
+    @Test
+    fun aMoveIsHeldWithinTheDurationWhenTheFileGivesNoLength() = runComposeUiTest {
+        val engine = Engine(null)
+        setContent { Players(engine) { PMAudioPlayer(duration = 18.0, label = "Ada", position = 30.0, src = "ada.m4a") } }
+        waitForIdle()
+        val media = engine.opened.single()
+        assertEquals(emptyList(), media.sought, "a move ran before the engine reported the file")
+        runOnIdle { media.events.length(Double.NaN) }
+        waitForIdle()
+        assertEquals(listOf(18.0), media.sought)
     }
 
     /* RecordButton --------------------------------------------------------- */

@@ -24,6 +24,7 @@ import {
   RECIPES_ROOT,
 } from './install'
 import { PLATFORMS, platformFaults, platformValueFaults, type Platform } from './platforms'
+import { oneRead } from './reading'
 import { readLadder, readLaws, type LadderRung, type RegistryLaw } from './rulings'
 import { SCHEMA_ID } from './schema'
 import { readTheme, type ThemeCatalogue } from './theme'
@@ -95,7 +96,8 @@ export interface Registry {
      * vocabulary and every package its members import, read from its own
      * manifests. A member's own files are in its `frameworks.<framework>.shell`.
      * The elements also name the files a page with no build loads them from
-     * (`noBuild`), which `polymorph init --framework elements` copies.
+     * (`noBuild`), which `polymorph init --framework elements` copies, and the
+     * prerenderer `polymorph prerender` runs.
      */
     frameworks: Record<
       MappedFramework,
@@ -103,7 +105,7 @@ export interface Registry {
         root: string
         support: string[]
         packages: Record<string, string>
-        noBuild?: { dir: string; build: string }
+        noBuild?: { dir: string; build: string; prerender: string }
       }
     >
   }
@@ -163,6 +165,11 @@ const VENDOR_SUPPORT = [`${VENDOR_ROOT}/css-modules.d.ts`]
 const VENDOR_BASE = `${RECIPES_ROOT}/base.css`
 
 export function buildRegistry(root: string): Registry {
+  // Each file is read and parsed once for the whole build (`reading.ts`).
+  return oneRead(() => build(root))
+}
+
+function build(root: string): Registry {
   const ui = openUiProgram(root)
   const names = vocabularyNames(ui)
   // Read once and handed to both readers, so a member and a primitive are

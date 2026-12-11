@@ -35,6 +35,12 @@ export const states: ComponentStates = {
       expect: { 'data-shortcut': null },
     },
     {
+      // The field takes focus as it mounts, as on a search page that stands in for a command
+      // palette. Focus hides the hint, so the entry carries no shortcut and expects nothing of it.
+      name: 'ready to type — it takes focus as it mounts',
+      render: () => <SearchInput autoFocus aria-label="Search everything" />,
+    },
+    {
       // Every other entry renders at its own width, where a stretched root and a
       // field that fills it look the same. This entry shows whether the Input inside
       // fills the root or only sizes to its content.

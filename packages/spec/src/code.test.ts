@@ -261,6 +261,36 @@ export function Probe(props: { go: () => void; space: 2; pick: string | null }) 
     expect(said(source)).toEqual([])
   })
 
+  it('reports nothing of a component a function receives, a pair behind a spread or `bind:this`', () => {
+    const source = `import { Image, Stack } from '@polymorph/react-ui'
+
+export function Row({ Icon, parts }: { Icon: (props: { size: number }) => null; parts: ((props: { wide: boolean }) => null)[] }) {
+  const rest = { height: 20 }
+  return (
+    <Stack>
+      <Icon size={16} />
+      {parts.map((Card) => (
+        <Card wide />
+      ))}
+      <Image src="/a.png" alt="" width={200} {...rest} />
+    </Stack>
+  )
+}
+`
+    expect(said(source)).toEqual([])
+
+    const svelte = `<script lang="ts">
+  import { Input } from '@polymorph/svelte-ui'
+  let field = $state<unknown>(null)
+</script>
+
+<Input bind:this={field} aria-label="Name" />
+`
+    expect(said(svelte, { framework: 'svelte', filename: 'apps/probe/src/Probe.svelte' })).toEqual(
+      [],
+    )
+  })
+
   it('reports nothing of a name a vocabulary or foundation package exports that is not a member', () => {
     const source = `import { PageTransitions, Toaster } from '@polymorph/react-ui'
 import { BrandMark } from '@polymorph/react'

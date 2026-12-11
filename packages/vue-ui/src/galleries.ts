@@ -108,6 +108,7 @@ import { states as descriptionListStates } from './structure/description-list.st
 import { states as skeletonStates } from './structure/skeleton.states'
 import { states as listStates } from './structure/list.states'
 import { states as sortableListStates } from './controls/sortable-list.states'
+import { states as boardStates } from './controls/board.states'
 import { states as virtualListStates } from './structure/virtual-list.states'
 import { states as treeStates } from './structure/tree.states'
 import { states as commentThreadStates } from './structure/comment-thread.states'
@@ -269,6 +270,7 @@ export const GALLERIES: readonly ComponentStates[] = [
   skeletonStates,
   listStates,
   sortableListStates,
+  boardStates,
   virtualListStates,
   treeStates,
   commentThreadStates,

@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { buildRegistry, FRAMEWORK_VOCABULARY, type Registry } from '@polymorph/registry'
+import { loadRegistry, FRAMEWORK_VOCABULARY, type Registry } from '@polymorph/registry'
 import { EMITTED_MARKER } from '@polymorph/spec'
 import { afterAll, describe, expect, it } from 'vitest'
 
@@ -37,7 +37,7 @@ import {
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 /** Every member native in Angular, except `Badge`, marked absent. */
 const mapped: Registry = {

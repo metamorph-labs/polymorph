@@ -125,6 +125,8 @@ export const FOUNDATION_TYPES = new Set([
   'RichTextSuggestionKey',
   // What SortableList's engine reports after each step (`attachSortable`).
   'SortableStep',
+  // What Board's engine reports after each step (`attachBoard`).
+  'BoardStep',
   // What RichTextContent draws for a document (`richTextDrawing`).
   'RichTextDrawnBlock',
   'RichTextDrawnInline',
@@ -214,16 +216,30 @@ export const ENGINE_HELPERS: readonly string[] = [
   // and whether a click on a link would navigate this tab.
   'appNavigation',
   'clickNavigatesHere',
-  // What an agent picks in a List, read from the list in the document, and how.
+  // What an agent picks in a List, read from the list in the document, and how; the actions of
+  // its rows, how one runs, and the boxes of each row's menu of them, which the List withholds.
   'listItems',
   'currentListItem',
   'chooseListItem',
+  'listActions',
+  'runListAction',
+  'listActionMenus',
+  // A List row's touch swipe, which shows the first enabled actions of an edge in its tray.
+  'attachSwipeActions',
+  'swipeTrayActions',
   // SortableList's moves by a drag, the keys or a press, its order read through its rows, and the
   // move an agent asks for.
   'attachSortable',
   'moveSortableRow',
   'sortableOrder',
   'SORTABLE_REST',
+  // Board's moves by a drag, the keys or a press, its cards read through their columns, the
+  // move an agent asks for, and the card an agent opens.
+  'attachBoard',
+  'moveBoardCard',
+  'chooseBoardCard',
+  'boardPlacement',
+  'BOARD_REST',
   // What an agent opens and closes in a JsonTree, read from its toggles in the document, and how.
   'jsonTreeBranches',
   'jsonTreeExpanded',

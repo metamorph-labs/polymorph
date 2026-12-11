@@ -1,20 +1,29 @@
 'use client'
 
 import { animateProperty } from '../motion/animate'
-import { readMotionEnvironment } from '../motion/environment'
-import { resolveBinding, type Transition } from '../motion/patterns'
+import type { Transition } from '../motion/patterns'
+import {
+  blockScroller,
+  capturePointer,
+  edgeSpeed,
+  MOST_PER_FRAME,
+  reflowSpring,
+  shownBand,
+  slopOf,
+} from './drag'
 
 /**
  * How a SortableList's rows are put in order, for every renderer's SortableList
  * (`design/components/sortable-list.md`). The member draws the rows and holds the order; this
  * reads the document, takes the three ways a person moves a row and reports what to draw.
  *
- * - **A drag.** A pointer pressed on a row's handle and moved more than `SLOP` lifts the row.
- *   The row follows the pointer, the rows it passes move aside, and releasing the pointer drops
- *   it. The handle captures the pointer, so the drag follows it outside the list, and the
- *   recipe sets `touch-action: none` on the handle, so a finger on it moves the row and not the
- *   page. Near the top or the bottom edge of the region that scrolls the list, the region
- *   scrolls.
+ * - **A drag.** A pointer pressed on a row's handle and moved past its slop (`slopOf`: four
+ *   pixels for a mouse, eight for a finger or a pen) lifts the row. The row follows the pointer,
+ *   the rows it passes move aside, and releasing the pointer drops it; Escape puts it back
+ *   wherever focus is. The handle captures the pointer, so the drag follows it outside the list,
+ *   and the recipe sets `touch-action: none` on the handle, so a finger on it moves the row and
+ *   not the page. Near the top or the bottom edge of the region that scrolls the list, the
+ *   region scrolls.
  * - **The keys.** A press on the handle, which Space and Enter make on a `<button>`, lifts the
  *   row. ArrowUp and ArrowDown move it by one place, Home and End to the ends, a second press
  *   drops it and Escape puts it back.
@@ -74,21 +83,6 @@ export const SORTABLE_REST: SortableStep = {
   phase: null,
 }
 
-/**
- * How far, in CSS pixels, a pointer moves before a press becomes a drag. A hand's press drifts by
- * a pixel or two, and a press that drifted would otherwise drag the row instead of lifting it.
- * The same tolerance as AppShell's rail handle.
- */
-const SLOP = 4
-
-/**
- * The band, in CSS pixels, at the top and the bottom of the scrolling region in which a drag
- * scrolls it, and the most it scrolls in one frame, which it reaches at the region's edge. They
- * are tolerances of the hand, not design measures, and no theme tunes them.
- */
-const EDGE = 48
-const MOST_PER_FRAME = 16
-
 const HANDLE = '[data-sortable-list-part="handle"]'
 const UP = '[data-sortable-list-part="up"]'
 const DOWN = '[data-sortable-list-part="down"]'
@@ -107,26 +101,6 @@ const idOf = (row: Element) => row.getAttribute('data-sortable-item') ?? ''
 function movableHandle(row: Element): HTMLButtonElement | null {
   const handle = row.querySelector(HANDLE)
   return handle instanceof HTMLButtonElement && !handle.disabled ? handle : null
-}
-
-/** The nearest box that scrolls the list on the block axis, or the document's. */
-function scrollerOf(list: HTMLElement): HTMLElement {
-  for (let box = list.parentElement; box !== null; box = box.parentElement) {
-    const overflow = getComputedStyle(box).overflowY
-    if ((overflow === 'auto' || overflow === 'scroll') && box.scrollHeight > box.clientHeight) {
-      return box
-    }
-  }
-  return (list.ownerDocument.scrollingElement as HTMLElement | null) ?? list.ownerDocument.body
-}
-
-/** The part of the viewport the scroller shows, on the block axis. */
-function shownBand(scroller: HTMLElement): { top: number; bottom: number } {
-  const view = scroller.ownerDocument.defaultView
-  const height = view?.innerHeight ?? 0
-  if (scroller === scroller.ownerDocument.scrollingElement) return { top: 0, bottom: height }
-  const box = scroller.getBoundingClientRect()
-  return { top: Math.max(0, box.top), bottom: Math.min(height, box.bottom) }
 }
 
 /** A row held by a person, and the places the rows had when it was lifted. */
@@ -157,6 +131,8 @@ interface Press {
   row: HTMLElement
   x: number
   y: number
+  /** How far the pointer moves before the press is a drag (`slopOf`). */
+  slop: number
 }
 
 /** Each list's controller, so an agent's move reaches it from the list alone. */
@@ -193,10 +169,7 @@ export function attachSortable(
   let scrolling = 0
   const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => replace())
 
-  const spring = (): Transition => {
-    const motion = resolveBinding('sortablelist.reflow', readMotionEnvironment(list))
-    return motion.kind === 'spring' ? motion.transition : { duration: 0 }
-  }
+  const spring = (): Transition => reflowSpring(list)
 
   /** Draws `row` moved by `y`, with a spring or at once. */
   const shift = (row: HTMLElement, y: number, transition: Transition) => {
@@ -279,6 +252,7 @@ export function attachSortable(
     hold = { row, id: idOf(row), rows, ...measure(rows), from, to: from, aside: new Map(), pointer }
     sized?.observe(row)
     doc.addEventListener('pointerdown', outside, true)
+    doc.defaultView?.addEventListener('keydown', escaped, true)
     if (pointer !== null) doc.addEventListener('scroll', follow, true)
     step('lifted', true)
   }
@@ -297,7 +271,7 @@ export function attachSortable(
   /** Scrolls the region so the held row's landing place shows, at once. */
   function reveal(held: Hold) {
     const box = list as HTMLElement
-    const scroller = scrollerOf(box)
+    const scroller = blockScroller(box)
     const band = shownBand(scroller)
     const top = box.getBoundingClientRect().top + box.clientTop + landing(held, held.to)
     const bottom = top + (held.heights[held.from] as number)
@@ -305,12 +279,17 @@ export function attachSortable(
     else if (bottom > band.bottom) scroller.scrollTop += bottom - band.bottom
   }
 
-  /** Lets go of the held row: every listener the hold added goes. */
+  /**
+   * Lets go of the held row: every listener the hold added goes, and the press a drag began
+   * with, so a hold that ends before the pointer lifts is not lifted again by its next move.
+   */
   function release() {
     if (hold === null) return
     sized?.unobserve(hold.row)
     doc.removeEventListener('pointerdown', outside, true)
+    doc.defaultView?.removeEventListener('keydown', escaped, true)
     doc.removeEventListener('scroll', follow, true)
+    if (hold.pointer !== null) letGo()
     cancelAnimationFrame(scrolling)
     scrolling = 0
     slot?.removeAttribute('data-visible')
@@ -405,16 +384,24 @@ export function attachSortable(
     })
   }
 
+  /**
+   * Puts the held row back where it started, says so, and commits nothing: the list changed
+   * under it, so the places it measured are gone.
+   */
+  function putBack() {
+    if (hold === null) return
+    const held = hold
+    release()
+    held.to = held.from
+    step('cancelled', false)
+    hold = null
+    settle(onScreen(), null)
+  }
+
   /** The member drew the list again: a reorder springs from where the rows were. */
   const redrawn = () => {
     if (hold !== null) {
-      // The rows changed under a held row, so the places it measured are gone.
-      const held = hold
-      release()
-      held.to = held.from
-      step('cancelled', false)
-      hold = null
-      settle(onScreen(), null)
+      putBack()
       return
     }
     if (first === null) return
@@ -458,15 +445,9 @@ export function attachSortable(
   function edgeScroll() {
     scrolling = 0
     if (hold === null || hold.pointer === null) return
-    const scroller = scrollerOf(list as HTMLElement)
+    const scroller = blockScroller(list as HTMLElement)
     const band = shownBand(scroller)
-    const y = hold.pointer.y
-    const speed =
-      y < band.top + EDGE
-        ? -Math.min(1, (band.top + EDGE - y) / EDGE)
-        : y > band.bottom - EDGE
-          ? Math.min(1, (y - (band.bottom - EDGE)) / EDGE)
-          : 0
+    const speed = edgeSpeed(hold.pointer.y, band.top, band.bottom)
     if (speed === 0) return
     const before = scroller.scrollTop
     scroller.scrollTop += speed * MOST_PER_FRAME
@@ -489,19 +470,21 @@ export function attachSortable(
     const row = handle?.closest('[data-sortable-item]')
     if (!(handle instanceof HTMLButtonElement) || !(row instanceof HTMLElement)) return
     if (row.parentElement !== list || movableHandle(row) !== handle) return
-    press = { pointerId: event.pointerId, handle, row, x: event.clientX, y: event.clientY }
-    // A pointer that lifted before this ran cannot be captured; the press goes on either way.
-    try {
-      handle.setPointerCapture(event.pointerId)
-    } catch {
-      /* an inactive pointer: nothing to capture */
+    press = {
+      pointerId: event.pointerId,
+      handle,
+      row,
+      x: event.clientX,
+      y: event.clientY,
+      slop: slopOf(event.pointerType),
     }
+    capturePointer(handle, event.pointerId)
   }
 
   function pointermove(event: PointerEvent) {
     if (press === null || event.pointerId !== press.pointerId) return
     if (hold === null) {
-      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < SLOP) return
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < press.slop) return
       const grip = press.y - press.row.getBoundingClientRect().top
       lift(press.row, { id: event.pointerId, y: event.clientY, grip })
       dragged = true
@@ -515,12 +498,21 @@ export function attachSortable(
 
   function pointerup(event: PointerEvent) {
     if (press === null || event.pointerId !== press.pointerId) return
-    const { handle } = press
-    press = null
-    if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId)
+    letGo()
     if (hold === null || hold.pointer === null) return
     if (event.type === 'pointercancel') cancel()
     else drop()
+  }
+
+  /**
+   * Forgets the press on a handle and gives its pointer back. The click a drag ends with stays
+   * the drag's, so a pointer that lets go on the handle after a hold ended lifts nothing.
+   */
+  function letGo() {
+    if (press === null) return
+    const { handle, pointerId } = press
+    press = null
+    if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId)
   }
 
   /** A press on the held row's handle or its Buttons is the row's; any other press drops it. */
@@ -583,14 +575,28 @@ export function attachSortable(
     moveTo(to)
   }
 
+  /**
+   * Escape puts the held row back. It is heard on the window before the page's own listeners,
+   * so a dialog around the list does not also close on it. A drag hears it wherever focus is,
+   * because a mouse press does not focus a button in Safari. A row held by a press or the keys
+   * hears it from the list, where focus is, or from nowhere, where Safari leaves focus after a
+   * press; Escape in a field elsewhere on the page is that field's.
+   */
+  function escaped(event: KeyboardEvent) {
+    if (hold === null || event.key !== 'Escape') return
+    const target = event.target instanceof Node ? event.target : null
+    const ours =
+      target === null ||
+      target === doc.body ||
+      target === doc.documentElement ||
+      (list as HTMLElement).contains(target)
+    if (hold.pointer === null && !ours) return
+    event.preventDefault()
+    cancel()
+  }
+
   function keydown(event: KeyboardEvent) {
-    if (hold === null) return
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      cancel()
-      return
-    }
-    if (hold.pointer !== null) return
+    if (hold === null || hold.pointer !== null) return
     const target = event.target instanceof Node ? event.target : null
     if (target === null || !hold.row.contains(target)) return
     const last = hold.rows.length - 1
@@ -627,14 +633,7 @@ export function attachSortable(
   /* An agent ------------------------------------------------------------------ */
 
   controllers.set(list, (order) => {
-    if (hold !== null) {
-      const held = hold
-      release()
-      hold = null
-      held.to = held.from
-      step('cancelled', false)
-      settle(onScreen(), null)
-    }
+    putBack()
     first = onScreen()
     focused = null
     commit([...order])
@@ -653,6 +652,7 @@ export function attachSortable(
         void animateProperty(row, 'translate', '0px 0px', { duration: 0 })
       hold = null
     }
+    letGo()
     cancelAnimationFrame(frame)
     controllers.delete(list)
     children?.disconnect()

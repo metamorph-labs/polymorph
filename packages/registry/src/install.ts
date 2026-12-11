@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, relative, resolve } from 'node:path'
 
@@ -13,6 +12,7 @@ import {
   type FrameworkShell,
   type MappedFramework,
 } from './frameworks'
+import { derived, exists, oneRead, readText } from './reading'
 import { PUBLISHED_NAMES, TOOLS_PACKAGE } from './published'
 
 /**
@@ -132,29 +132,31 @@ function sourceFileOf(file: string, source: string): TS.SourceFile {
   )
 }
 
-/** Every module specifier a file imports or re-exports. */
+/** Every module specifier a file imports or re-exports, read once per build (`oneRead`). */
 function specifiersOf(file: string, source: string): string[] {
-  const ts = typescript()
-  const parsed = sourceFileOf(file, source)
-  const found: string[] = []
-  for (const statement of parsed.statements) {
-    if (
-      (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
-      statement.moduleSpecifier &&
-      ts.isStringLiteral(statement.moduleSpecifier)
-    ) {
-      found.push(statement.moduleSpecifier.text)
+  return derived('specifiers', file, source, () => {
+    const ts = typescript()
+    const parsed = sourceFileOf(file, source)
+    const found: string[] = []
+    for (const statement of parsed.statements) {
+      if (
+        (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
+        statement.moduleSpecifier &&
+        ts.isStringLiteral(statement.moduleSpecifier)
+      ) {
+        found.push(statement.moduleSpecifier.text)
+      }
     }
-  }
-  return found
+    return found
+  })
 }
 
 function resolveTsPath(from: string, specifier: string): string | null {
   const base = resolve(dirname(from), specifier)
   for (const extension of TS_EXTENSIONS) {
-    if (existsSync(base + extension)) return base + extension
+    if (exists(base + extension)) return base + extension
   }
-  return existsSync(base) ? base : null
+  return exists(base) ? base : null
 }
 
 /**
@@ -196,6 +198,10 @@ export function fileClosure(
   seeds: string[],
   trees: readonly string[] = [VENDOR_ROOT, RECIPES_ROOT],
 ): string[] {
+  return oneRead(() => walkClosure(root, seeds, trees))
+}
+
+function walkClosure(root: string, seeds: string[], trees: readonly string[]): string[] {
   const found = new Set<string>()
   const absolute = trees.map((tree) => resolve(root, tree))
 
@@ -214,7 +220,7 @@ export function fileClosure(
     }
 
     found.add(path)
-    const source = readFileSync(file, 'utf8')
+    const source = readText(file)
     for (const specifier of copiedEdges(file, source)) {
       const recipe = recipeFile(specifier)
       const target =
@@ -223,7 +229,7 @@ export function fileClosure(
           : specifier.endsWith('.css')
             ? resolve(dirname(file), specifier)
             : resolveTsPath(file, specifier)
-      if (target !== null && existsSync(target)) walk(target)
+      if (target !== null && exists(target)) walk(target)
     }
   }
 
@@ -290,15 +296,20 @@ export const FRAMEWORK_TREES: Readonly<Record<MappedFramework, FrameworkTree>> =
  * `pnpm build:packages` writes them into `dist/cdn/` of `@polymorph/elements-ui`:
  * `polymorph.js`, which defines every tag and loads each member's chunk the
  * first time one of its elements connects, the chunks, `polymorph-all.js`,
- * `polymorph.css`, `prepaint.js` and a theme stylesheet per house system
+ * `polymorph-base.css`, `polymorph.css`, `prepaint.js` and a theme stylesheet per house system
  * (`themes/<system>.css`). No public URL serves them, because the packages are
  * published to a restricted registry, so `polymorph init --framework elements`
  * copies them into the app. The directory is a build output and is absent from
  * a checkout that has not built it.
+ *
+ * The same build writes the prerenderer beside them (`prerender`): the module
+ * `polymorph prerender` runs on a server to write each element's rendering
+ * into such a page. The published tools ship it; an app never copies it.
  */
 export const NO_BUILD_FILES = {
   dir: 'packages/elements-ui/dist/cdn',
   build: 'pnpm build:packages',
+  prerender: 'packages/elements-ui/dist/prerender/prerender.js',
 } as const
 
 /** The prefix of the class each element's definition module exports: `PolyButton`. */
@@ -319,8 +330,10 @@ function relativeFile(root: string, from: string, specifier: string): string {
   return relative(root, target)
 }
 
-const parse = (root: string, file: string): TS.SourceFile =>
-  sourceFileOf(file, readFileSync(resolve(root, file), 'utf8'))
+const parse = (root: string, file: string): TS.SourceFile => {
+  const source = readText(resolve(root, file))
+  return derived('parsed', file, source, () => sourceFileOf(file, source))
+}
 
 /**
  * Each name a framework's vocabulary exports, with where it comes from.
@@ -432,7 +445,7 @@ function packagesImported(root: string, files: readonly string[], ambient: strin
   const packages = new Set<string>()
   for (const file of files) {
     if (file.endsWith('.css') || file.endsWith('.d.ts')) continue
-    const source = readFileSync(resolve(root, file), 'utf8')
+    const source = readText(resolve(root, file))
     for (const specifier of specifiersOf(file, source)) {
       if (specifier.startsWith('.') || recipeFile(specifier) !== null) continue
       const name = packageOf(specifier)
@@ -566,7 +579,7 @@ interface Manifest {
 }
 
 function manifestAt(root: string, pkg: string): Manifest {
-  return JSON.parse(readFileSync(resolve(root, pkg, 'package.json'), 'utf8')) as Manifest
+  return JSON.parse(readText(resolve(root, pkg, 'package.json'))) as Manifest
 }
 
 /**

@@ -5,6 +5,13 @@
    * this package compiles with no ambient environment types.
    */
   declare const process: { env: { NODE_ENV?: string } }
+
+  /**
+   * Subscribes the glyph that calls it to the icon set: a brand set registered (`defineIcons`),
+   * or the drawings a build left out of the table fetched (`leftOutIcons`). A glyph drawn before
+   * its drawing arrived draws again when it does.
+   */
+  const iconSets = createSubscriber((update) => subscribeIcons(update))
 </script>
 
 <script lang="ts">
@@ -17,10 +24,10 @@
    * drawing comes from the product's brand set where it holds one for the name
    * (`defineIcons`), and otherwise from `glyphs.ts`, which `pnpm shells` writes
    * from `design/icons.json`'s roles through the engine's role data, so no icon
-   * library runs in the application and a remapped role changes no member. The
-   * brand set is read when the glyph is drawn, so it is registered before the
-   * app mounts, as the Vite plugin's theme module and the module
-   * `polymorph icons` writes both do as they load. The presentation attributes
+   * library runs in the application and a remapped role changes no member. A
+   * build may keep in the table only the roles the application names
+   * (`@polymorph/engine/vite`); a role it left out draws when its drawing has
+   * been fetched. The presentation attributes
    * are the fallback; the Icon recipe's tokens override width, height and
    * stroke width. Every other attribute (`class`, `data-*`, `aria-*`, `role`)
    * is the member's that draws it, set on the `<svg>`.
@@ -29,11 +36,13 @@
    * `<svg>` with nothing in it rather than throwing, which would take the page
    * around it down, and a development build says so once for the name.
    */
+  import { createSubscriber } from 'svelte/reactivity'
+
   import {
-    brandIcon,
     devWarning,
+    iconDrawing,
     sayUnknownGlyph,
-    type HouseIconRole,
+    subscribeIcons,
     type IconRole,
   } from '@polymorph/engine'
 
@@ -41,9 +50,10 @@
 
   let { glyph, ...rest }: { glyph: IconRole; [attribute: string]: unknown } = $props()
 
-  const drawing = $derived(
-    brandIcon(glyph) ?? (Object.hasOwn(GLYPHS, glyph) ? GLYPHS[glyph as HouseIconRole] : []),
-  )
+  const drawing = $derived.by(() => {
+    iconSets()
+    return iconDrawing(glyph, GLYPHS)
+  })
 
   if (process.env.NODE_ENV !== 'production')
     $effect(() => sayUnknownGlyph(glyph, GLYPHS, devWarning))

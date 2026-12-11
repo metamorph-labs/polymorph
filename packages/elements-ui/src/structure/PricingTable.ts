@@ -11,7 +11,13 @@ import PricingTable, { type PricingTableProps } from '@polymorph/solid-ui/struct
 export const definition: ElementDefinition = {
   tag: 'poly-pricing-table',
   member: 'PricingTable',
-  props: { excludedLabel: 'string', headingLevel: 'number', label: 'string', plans: 'json' },
+  props: {
+    currentLabel: 'string',
+    excludedLabel: 'string',
+    headingLevel: 'number',
+    label: 'string',
+    plans: 'json',
+  },
   events: { onNavigate: { type: 'poly-navigate', listened: true } },
   slots: [],
 }
@@ -19,7 +25,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-pricing-table>` element. */
 export type PolyPricingTableElement = MemberElement<
   PricingTableProps,
-  'excludedLabel' | 'headingLevel' | 'label' | 'plans'
+  'currentLabel' | 'excludedLabel' | 'headingLevel' | 'label' | 'plans'
 >
 
 export const PolyPricingTable = define(definition, PricingTable)

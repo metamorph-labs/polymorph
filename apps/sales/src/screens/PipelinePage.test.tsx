@@ -34,9 +34,9 @@ describe('The pipeline', () => {
   it('narrows to what a search finds, and says so when nothing matches', async () => {
     open('/pipeline')
     const search = await screen.findByRole('searchbox', { name: 'Search deals' })
-    await userEvent.type(search, 'Fjordline')
+    await userEvent.fill(search, 'Fjordline')
     expect(await screen.findByText(/^1 of 79 deals$/)).toBeTruthy()
-    await userEvent.type(search, ' zzz')
+    await userEvent.fill(search, 'Fjordline zzz')
     expect(
       await screen.findByRole('heading', { name: 'No deal matches these filters' }),
     ).toBeTruthy()

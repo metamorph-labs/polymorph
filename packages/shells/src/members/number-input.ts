@@ -1,9 +1,12 @@
-import { BROWSER_LANGUAGE, readBrowserLanguage } from '../date-field'
+import { BROWSER_LANGUAGE, LANGUAGE, readBrowserLanguage } from '../date-field'
 import { cond, describeMember, el, flag, identity, lit, member, run, text } from '../dsl'
 
 /** Whether a press landed on a control, read from the event's path (as Input reads it). */
 const onControl =
   "$event.composedPath().some((node) => 'nodeName' in node && ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(String(node.nodeName)))"
+
+/** A deal's value in whole US dollars, as a sales product writes it. */
+const DEAL = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }
 
 /** The machine's value is the field's text; the member's is a number, and `null` for empty. */
 const asText = (value: string) =>
@@ -47,7 +50,8 @@ const affix = (prop: string) =>
  * `beforeinput`), so the member takes those marks out of the text
  * (`withoutOtherCurrency`): out of an insertion before the machine sees it,
  * and out of any text the machine took, which it gives the machine again. The
- * locale is the browser's, after mount, as React Aria's is. The machine holds the text uncontrolled, because a
+ * locale is `locale` when it is given, else the browser's, after mount, as
+ * React Aria's is. The machine holds the text uncontrolled, because a
  * draft such as `1.` or a lone `-` is not a number a parent could hold; the
  * member keeps the committed number and moves the machine to a controlled
  * `value` when the parent changes it, or back when the parent keeps its own.
@@ -65,8 +69,9 @@ export default describeMember({
   derived: {
     // The steppers' names, the machine's own English words by default.
     say: "{ increment: 'increment value', decrement: 'decrease value', ...messages }",
-    // The field's locale: `en-US` until the member mounts, the browser's language after.
-    language: "browserLanguage ?? 'en-US'",
+    // The field's locale: `locale` when it is given, else `en-US` until the member mounts and the
+    // browser's language after.
+    language: LANGUAGE,
     // The machine reads and writes the text in the locale only when it has a format: without one
     // it reads with `parseFloat`, which takes `1,234.50` as 1, and writes the bare number. An
     // empty format is the locale's plain number, as React Aria's default is.
@@ -278,6 +283,22 @@ export default describeMember({
     {
       name: 'percent',
       props: { defaultValue: 0.9, format: { style: 'percent' }, 'aria-label': 'CSAT target' },
+    },
+    {
+      // A deal's value in a product that sells in US dollars: the field writes it as the product
+      // does, whatever the page's or the browser's language.
+      name: 'locale — en-US, the product’s own',
+      props: { defaultValue: 184000, format: DEAL, locale: 'en-US', 'aria-label': 'Deal value' },
+    },
+    {
+      // The same figure in German: a point between thousands, the symbol after the number.
+      name: 'locale — de-DE',
+      props: { defaultValue: 184000, format: DEAL, locale: 'de-DE', 'aria-label': 'Deal value' },
+    },
+    {
+      // The same figure in Indian English: the thousands, then groups of two (lakhs).
+      name: 'locale — en-IN',
+      props: { defaultValue: 184000, format: DEAL, locale: 'en-IN', 'aria-label': 'Deal value' },
     },
     {
       name: 'affixed',

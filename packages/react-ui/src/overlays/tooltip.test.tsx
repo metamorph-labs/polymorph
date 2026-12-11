@@ -405,8 +405,11 @@ describe('in a narrow window', () => {
       const node = await placed(side)
       await vi.waitFor(() => {
         const box = node.getBoundingClientRect()
-        expect(box.left).toBeGreaterThanOrEqual(0)
-        expect(box.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
+        // The positioner rounds the bubble's place to a whole pixel and measures its room from the
+        // trigger's own edge, which is a fraction of a pixel where the trigger's text is, so an
+        // edge may sit less than a pixel past the window's.
+        expect(box.left).toBeGreaterThan(-1)
+        expect(box.right).toBeLessThan(document.documentElement.clientWidth + 1)
       })
       // The text wraps inside the narrower bubble. None of it is cut.
       expect(node.scrollWidth).toBe(node.clientWidth)

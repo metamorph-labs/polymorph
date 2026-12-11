@@ -48,9 +48,14 @@ export interface PricingPlan {
   action?: PricingAction
   featured?: boolean
   badge?: string
+  current?: boolean
 }
 
 export interface PricingTableProps {
+  /**
+   * The current plan's badge and its disabled action; default "Current plan".
+   */
+  currentLabel?: string
   /**
    * What a screen reader hears before a line a plan lacks; default "Not included".
    */
@@ -77,9 +82,9 @@ export interface PricingTableProps {
 /** A product's plans side by side on a public page. */
 export default function PricingTable(given: PricingTableProps): JSX.Element {
   const props = mergeProps(
-    { headingLevel: 2, excludedLabel: 'Not included' } as Defaults<
+    { headingLevel: 2, excludedLabel: 'Not included', currentLabel: 'Current plan' } as Defaults<
       PricingTableProps,
-      'headingLevel' | 'excludedLabel'
+      'headingLevel' | 'excludedLabel' | 'currentLabel'
     >,
     claimSlot(given),
   )
@@ -201,12 +206,21 @@ export default function PricingTable(given: PricingTableProps): JSX.Element {
       const ran = agentMember({
         member: 'PricingTable',
         element: () =>
-          props.plans.some((planEntry) => planEntry.action !== undefined) ? list.value : null,
+          props.plans.some(
+            (planEntry) => planEntry.current === true || planEntry.action !== undefined,
+          )
+            ? list.value
+            : null,
         state: () => ({
           plans: props.plans
-            .filter((planEntry) => planEntry.action !== undefined)
-            .map((planEntry) => ({ id: planEntry.id, label: planEntry.action?.label ?? '' })),
+            .filter((planEntry) => planEntry.current === true || planEntry.action !== undefined)
+            .map((planEntry) =>
+              planEntry.current === true
+                ? { id: planEntry.id, label: props.currentLabel, disabled: true }
+                : { id: planEntry.id, label: planEntry.action?.label ?? '' },
+            ),
           featured: props.plans.find((planEntry) => planEntry.featured === true)?.id ?? null,
+          current: props.plans.find((planEntry) => planEntry.current === true)?.id ?? null,
         }),
         actions: {
           choose: {
@@ -216,8 +230,8 @@ export default function PricingTable(given: PricingTableProps): JSX.Element {
                 const planAt = props.plans.findIndex(
                   (planEntry) => planEntry.id === value && planEntry.action !== undefined,
                 )
-                if (planAt < 0)
-                  throw new Error('No plan with an action has the id "' + value + '".')
+                if (planAt < 0 || props.plans[planAt]?.current === true)
+                  throw new Error('No plan a person can start has the id "' + value + '".')
                 agentPress(list.value?.children[planAt]?.querySelector('a, button') ?? null)
               })(),
           },
@@ -243,7 +257,11 @@ export default function PricingTable(given: PricingTableProps): JSX.Element {
           >
             <Each of={props.plans} by={(plan) => plan.id} renew>
               {(plan) => (
-                <li class={styles.plan} data-featured={plan.featured === true ? '' : undefined}>
+                <li
+                  class={styles.plan}
+                  data-featured={plan.featured === true ? '' : undefined}
+                  data-current={plan.current === true ? '' : undefined}
+                >
                   {/* head */}
                   <div class={styles.head}>
                     {/* name */}
@@ -255,7 +273,11 @@ export default function PricingTable(given: PricingTableProps): JSX.Element {
                     >
                       {plan.name}
                     </Dynamic>
-                    {plan.badge !== undefined ? (
+                    {plan.current === true ? (
+                      <Badge variant="soft" tone="success">
+                        {props.currentLabel}
+                      </Badge>
+                    ) : plan.badge !== undefined ? (
                       plan.featured === true ? (
                         <Badge variant="solid" tone="accent">
                           {plan.badge}
@@ -301,7 +323,27 @@ export default function PricingTable(given: PricingTableProps): JSX.Element {
                       </Each>
                     </ul>
                   ) : null}
-                  {plan.action !== undefined ? (
+                  {plan.current === true ? (
+                    <div class={styles.action}>
+                      {plan.featured === true ? (
+                        <Button
+                          variant="solid"
+                          tone="accent"
+                          size="lg"
+                          label={props.currentLabel}
+                          disabled={true}
+                        />
+                      ) : (
+                        <Button
+                          variant="outline"
+                          tone="neutral"
+                          size="lg"
+                          label={props.currentLabel}
+                          disabled={true}
+                        />
+                      )}
+                    </div>
+                  ) : plan.action !== undefined ? (
                     <div class={styles.action}>
                       {plan.action?.href === undefined && plan.featured === true ? (
                         <Button

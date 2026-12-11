@@ -40,7 +40,7 @@ describe('Booking a visit', () => {
 
   it('books a visit through the five steps', async () => {
     open('/book')
-    await userEvent.type(screen.getByRole('combobox', { name: /Patient/ }), 'Beatrix Ok')
+    await userEvent.fill(screen.getByRole('combobox', { name: /Patient/ }), 'Beatrix Ok')
     // The open list is inside a wrapper that is hidden from the accessibility tree.
     await userEvent.click(
       await screen.findByRole('option', { name: /Beatrix Okafor/, hidden: true }),

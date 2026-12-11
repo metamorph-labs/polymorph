@@ -36,6 +36,7 @@
   },
   "files": [
     "dist",
+    "!dist/prerender",
     "README.md",
     "CHANGELOG.md"
   ],
@@ -50,7 +51,7 @@
     "./dist/cdn/**"
   ],
   "scripts": {
-    "build": "NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode cdn && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode cdn-all && tsc -p tsconfig.build.json"
+    "build": "NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode cdn && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode cdn-css && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode cdn-all && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode prerender && tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "@polymorph/elements": "workspace:*",
@@ -88,6 +89,7 @@
     "@polymorph/shells": "workspace:*",
     "@testing-library/dom": "^10.4.1",
     "axe-core": "^4.12.1",
+    "parse5": "8.0.1",
     "typescript": "^5.9.3",
     "vite": "^8.1.5",
     "vite-plugin-solid": "^2.11.14"
