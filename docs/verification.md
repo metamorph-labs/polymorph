@@ -31,7 +31,7 @@ Terms used on this page:
 | `pnpm test` | the `logic`, `core`, `ui`, `vue`, `solid`, `svelte`, `angular`, `elements` and `hosted` test projects | yes |
 | `pnpm test:coverage` | the `logic` project again, held to coverage thresholds | yes |
 | `pnpm build` | the workbench and docs apps build | yes |
-| `pnpm site` | every page of the built docs site renders in Chromium without an error and links only to pages the site has; the step writes each page as static HTML ([The site check](#the-site-check)) | yes, on the build `pnpm build` made |
+| `pnpm site` | every page of the built docs site renders in Chromium without an error and links only to pages the site has, on a desktop and again at 375px on a dark device, where no region draws nothing; the step writes each page as static HTML ([The site check](#the-site-check)) | yes, on the build `pnpm build` made |
 | `pnpm layout` | no page of the built workbench has a layout fault: every member's gallery, the Relay screens and the sample pages, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
 | `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship) | yes |
 | `pnpm size` | what a consumer ships stays under its budget | yes |
@@ -470,10 +470,14 @@ row of an Accordion or a Menu, carries no `data-member` and is not measured.
 **`blank-region`** is read in the page as it stands, with no focus moved, so `pnpm site` runs it on
 its own (`measureBlankRegions`). A picture is a fault once it has finished and has no picture, so a
 lazy picture below the window is not read. A frame is read once its page has loaded, where the
-page is the same origin. A member, or an element whose role is `img`, of at least 48px each way is
-a fault when nothing in it has text, is a picture, canvas, frame or control, or paints a fill,
-border, shadow or background picture: the page around it shows through, as a demo frame on a
-phone in a dark look once did.
+page is the same origin; a frame that still holds the empty document every frame starts with
+(`about:blank`) has not been given its page, as a component page's state frame has not until it
+nears the window, and is not read. A member, or an element whose role is `img`, of at least 48px
+each way is a fault when nothing in it has text, is a picture, canvas, frame or control, or paints
+a fill, border, shadow or background picture: the page around it shows through, as it does in a
+frame whose app draws only its page colour. A member that is or holds a live region
+(`role="log"`, `role="status"`, `aria-live`) is not read, because its content arrives while the
+page runs: a ChatThread before its first message is empty.
 
 **`unseen-focus`** gives each control keyboard focus with `focus({ focusVisible: true })`, which
 makes `:focus-visible` match whatever the last input was, so `render_screen` and the scan get the
@@ -527,6 +531,22 @@ It fails on:
 - a crawl in which no page held the themes' stylesheet, which would leave every saved page
   unthemed;
 - a `dist` the step has already written, which no longer holds the application's own document.
+
+Once the crawl finds nothing, it opens every page it reached a second time, at 375px wide on a
+device set to dark, with reduced motion, where a page's layout for a phone and the dark tokens are
+drawn. It reads each page once the page's own `load` event, its first heading, its fonts and two
+frames have passed, and does not wait for the network to fall quiet: the states a component's page
+draws in frames load after that, one or two at a time, and a frame still loading is not read. That
+pass fails on:
+
+- a page that throws or logs an error, as the crawl does;
+- a page drawn in a mode other than dark, which means the site did not follow the device;
+- a link, outside a state drawn live, to an address the site has no page for, so a link that only
+  a phone's layout draws is checked too;
+- a region that draws nothing (`blank-region`, above).
+
+A sample picture from `pictures.example.org` is answered with a picture of one pixel, as
+`pnpm layout` answers it. The run prints the seconds each pass took.
 
 It then writes what each page rendered as `dist/<route>.html`, with `404.html`, the sharing
 picture, `robots.txt` and, when `VITE_SITE_URL` names the site's address, `sitemap.xml`.

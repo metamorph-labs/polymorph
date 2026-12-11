@@ -13,7 +13,8 @@
   (a `Stack` with `align="start"`, an `Inline`), or in a `Grid` whose columns are its measure.
 - `blank-region`: a picture that did not load, a frame whose page has loaded and draws nothing,
   or a member, or an element named as a picture, at least 48px each way that draws no text,
-  picture, control or painted box.
+  picture, control or painted box. A frame not yet given its page, and a member that holds a
+  live region (an empty ChatThread), are not measured.
 
 `measureBlankRegions()` returns the second fault alone, for a check that reads a page for it
 without moving focus.

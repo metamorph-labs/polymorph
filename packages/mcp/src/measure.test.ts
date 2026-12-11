@@ -1138,6 +1138,27 @@ describe('blank-region', () => {
     ])
   })
 
+  it('does not measure a frame that has not been given its page, as a frame that loads near the window', async () => {
+    const measured = await measure(
+      '<iframe title="Select, open" style="width: 320px; height: 200px; border: 0"></iframe>' +
+        '<iframe title="Menu, open" src="about:blank" style="width: 320px; height: 200px; border: 0"></iframe>',
+    )
+
+    expect(measured.faults).toEqual([])
+  })
+
+  it('does not measure a member that holds a live region, which starts empty', async () => {
+    const measured = await measure(
+      '<div data-member="chat-thread" style="height: 240px">' +
+        '<div role="log" aria-label="Conversation" style="height: 100%"></div>' +
+        '<button style="display: none">Jump to latest</button></div>' +
+        '<div data-member="bar-chart" style="height: 240px" aria-live="polite"></div>',
+      { 'chat-thread': 'ChatThread', 'bar-chart': 'BarChart' },
+    )
+
+    expect(measured.faults).toEqual([])
+  })
+
   it('reports a member that paints nothing and holds nothing in a large box', async () => {
     const measured = await measure(
       '<div data-member="bar-chart" style="height: 240px"><div><span></span></div></div>',

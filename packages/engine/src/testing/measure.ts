@@ -869,6 +869,10 @@ const BLANK_FLOOR = 48
 /** The elements that draw something themselves: a picture, a frame, media and the controls. */
 const DRAWS = 'img, svg, canvas, video, iframe, object, embed, input, textarea, select, button'
 
+/** A region whose content arrives while the page runs, and which starts empty: a live region. */
+const LIVE =
+  '[role="log"], [role="status"], [role="alert"], [aria-live="polite"], [aria-live="assertive"]'
+
 /** Whether anything inside a box draws: text, a picture, a control, or a box that paints. */
 function holdsContent(root: Element): boolean {
   if (ownText(root) !== '') return true
@@ -891,10 +895,15 @@ function holdsContent(root: Element): boolean {
  *  - an image whose picture failed to load. One that has not started, such as a lazy image
  *    outside the window, is not measured;
  *  - a frame on the page's own origin whose document has loaded and holds no text, picture,
- *    control or painted box. A frame from another origin cannot be read and is not measured;
+ *    control or painted box. A frame from another origin cannot be read and is not measured, and
+ *    neither is a frame that still holds the empty document (`about:blank`) every frame starts
+ *    with: it has not been given its page, or has not loaded it, as a frame that loads once it
+ *    nears the window has not;
  *  - a named picture or a member, at least `BLANK_FLOOR` each way, that paints no fill, border,
  *    image or shadow and holds nothing that draws. The page around it shows through, so the
- *    reader sees one colour where something was promised.
+ *    reader sees one colour where something was promised. A member that is or holds a live
+ *    region (`role="log"`, `aria-live`) is not measured: its content arrives while the page
+ *    runs, and a thread before its first message starts empty.
  *
  * Every element is measured wherever it is on the page, so a region under the first window is
  * found too.
@@ -930,7 +939,7 @@ function blankRegions(describe: (node: Element) => string): LayoutFault[] {
         inner = null
       }
       if (inner?.readyState !== 'complete' || inner.body === null) continue
-      if (holdsContent(inner.body)) continue
+      if (inner.URL === 'about:blank' || holdsContent(inner.body)) continue
       found.push(node)
       faults.push({
         kind: 'blank-region',
@@ -941,6 +950,12 @@ function blankRegions(describe: (node: Element) => string): LayoutFault[] {
     }
 
     if (node.matches(DRAWS) || paints(getComputedStyle(node)) || holdsContent(node)) continue
+    if (
+      node.matches('[data-member]') &&
+      (node.matches(LIVE) || node.querySelector(LIVE) !== null)
+    ) {
+      continue
+    }
     found.push(node)
     faults.push({
       kind: 'blank-region',
