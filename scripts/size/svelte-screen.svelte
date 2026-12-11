@@ -4,9 +4,9 @@ import { Badge, Button, Dialog, Inline, Stack } from '@polymorph/svelte-ui'
 
 <Stack gap={4}>
   <Inline gap={2}>
-    <Badge label="Open" tone="accent" />
-    <Badge label="Urgent" tone="danger" />
-    <Badge label="Billing" />
+    <Badge tone="accent">Open</Badge>
+    <Badge tone="danger">Urgent</Badge>
+    <Badge>Billing</Badge>
   </Inline>
   <Dialog title="Delete ticket" description="This cannot be undone.">
     {#snippet trigger()}<Button label="Delete" tone="danger" />{/snippet}

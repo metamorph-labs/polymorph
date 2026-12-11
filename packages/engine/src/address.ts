@@ -94,6 +94,9 @@ function hostOf(address: string): string | null {
   }
 }
 
+/** Text that is a host's name and nothing more: no user, port, path, query or fragment. */
+const HOST_NAME = /^[^\s/\\?#@:]+$/
+
 /** A host without a leading `www.`. */
 const bare = (host: string): string => host.replace(/^www\./, '')
 
@@ -105,7 +108,9 @@ const bare = (host: string): string => host.replace(/^www\./, '')
  * sent. The two come from content separately, so a source could show one domain and open
  * another. The domain agrees when it is the link's host, or a parent of it, ignoring a leading
  * `www.` on either: `example.org` agrees with `https://docs.example.org/x`. When it does not, the
- * host is shown, without a leading `www.`. A source whose link content may not hold
+ * host is shown, without a leading `www.`. A domain that is more than a host's name, such as
+ * `example.org@elsewhere.net` or `elsewhere.net/example.org`, reads as one host and names another,
+ * so the host is shown in its place. A source whose link content may not hold
  * (`contentAddress`) or that names no host (`/x`, `mailto:`) draws no link to disagree with, so
  * its domain is shown as written. With no domain, none is shown.
  */
@@ -118,6 +123,7 @@ export function sourceDomain(
   const host = address === null ? null : hostOf(address)
   if (host === null) return domain
   const linked = bare(host)
+  if (!HOST_NAME.test(domain.trim())) return linked
   const named = hostOf(`https://${domain.trim()}`)
   if (named === null) return linked
   const shown = bare(named)

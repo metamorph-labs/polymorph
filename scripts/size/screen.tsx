@@ -5,9 +5,9 @@ import { createRoot } from 'react-dom/client'
 createRoot(document.getElementById('root')!).render(
   <Stack gap={4}>
     <Inline gap={2}>
-      <Badge label="Open" tone="accent" />
-      <Badge label="Urgent" tone="danger" />
-      <Badge label="Billing" />
+      <Badge tone="accent">Open</Badge>
+      <Badge tone="danger">Urgent</Badge>
+      <Badge>Billing</Badge>
     </Inline>
     <Dialog
       title="Delete ticket"

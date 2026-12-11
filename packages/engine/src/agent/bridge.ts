@@ -284,12 +284,25 @@ function strings(value: unknown, into: string[] = []): string[] {
 /** Whether a value holds a secret anywhere in it. */
 const tainted = (value: unknown, secrets: readonly string[]): boolean =>
   secrets.length > 0 &&
-  strings(value).some((held) => secrets.some((secret) => held.includes(secret)))
+  strings(value).some((held) =>
+    secrets.some((secret) => held === secret || (findable(secret) && held.includes(secret))),
+  )
+
+/**
+ * The fewest characters of a secret that are looked for inside other text. A field holds a
+ * secret from its first keystroke, and a card's security code is three digits: looked for
+ * inside other text, `4` or `12` would hide every total, date and count on the page that holds
+ * it. A shorter secret is withheld where it is the whole of a value, which its own field's is.
+ */
+const FINDABLE = 4
+
+const findable = (secret: string): boolean => secret.length >= FINDABLE
 
 /** Text with every secret in it replaced. */
 function scrub(source: string, secrets: readonly string[], by = HIDDEN): string {
+  if (secrets.includes(source)) return by
   let out = source
-  for (const secret of secrets) out = out.split(secret).join(by)
+  for (const secret of secrets) if (findable(secret)) out = out.split(secret).join(by)
   return out
 }
 

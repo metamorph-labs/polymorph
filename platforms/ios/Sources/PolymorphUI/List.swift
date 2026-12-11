@@ -408,6 +408,7 @@ extension PMList {
 /// context menu of every action. A row without actions is left as it is.
 struct PMListItemActions: ViewModifier {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmBrandIcons) private var brandIcons
   @Environment(\.colorScheme) private var scheme
   let leading: [PMListItemAction]
   let trailing: [PMListItemAction]
@@ -469,7 +470,7 @@ struct PMListItemActions: ViewModifier {
         Label {
           Text(action.label)
         } icon: {
-          Image.pmIcon(icon)
+          Image.pmIcon(icon, brandIcons)
         }
       } else {
         Text(action.label)

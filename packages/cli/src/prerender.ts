@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -197,10 +197,7 @@ export async function prerenderPages(run: PrerenderRun): Promise<number> {
     faults += counts.fault
     if (run.dryRun !== true) {
       if (to === null) run.out(html)
-      else {
-        mkdirSync(dirname(to), { recursive: true })
-        writeFileSync(to, html)
-      }
+      else writeNamed(to, html)
     }
     const summary =
       `${name}: ${counts.prerendered} prerendered, ${counts.left} render as written, ` +

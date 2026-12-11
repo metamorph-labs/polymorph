@@ -28,7 +28,7 @@ function refused(member: string, reason: unknown): false {
  */
 export function copyText(text: string, member: string): Promise<boolean> {
   const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard
-  if (clipboard === undefined || typeof clipboard.writeText !== 'function') {
+  if (clipboard == null || typeof clipboard.writeText !== 'function') {
     return Promise.resolve(refused(member, 'this page has no clipboard (not a secure context)'))
   }
   try {

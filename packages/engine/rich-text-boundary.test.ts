@@ -70,8 +70,9 @@ describe('the rich-text boundary', () => {
     const named = files.flatMap((file) =>
       specifiers(file).map((specifier) => `${relative(MODEL, file)}: ${specifier}`),
     )
-    // Its own modules, and the Markdown parser's target cleaning. No package, and not the editor.
-    const lawful = /: \.\/[a-z-]+$|: \.\.\/markdown\/parse$/
+    // Its own modules, the Markdown parser's target cleaning and the engine's rule for an address
+    // from content, a module that imports nothing. No package, and not the editor.
+    const lawful = /: \.\/[a-z-]+$|: \.\.\/markdown\/parse$|: \.\.\/address$/
     expect(named.filter((entry) => !lawful.test(entry))).toEqual([])
     expect(named.filter((entry) => entry.includes('rich-text-editor'))).toEqual([])
   })

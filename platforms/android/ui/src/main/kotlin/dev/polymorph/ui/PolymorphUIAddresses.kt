@@ -75,6 +75,8 @@ internal object PMContentAddress {
         if (domain == null) return null
         val linkHost = check(href)?.let { host(it) } ?: return domain
         val linked = bare(linkHost)
+        // More than a host's name reads as one host and names another (`a.org@b.net`).
+        if (domain.trim().any { it.isWhitespace() || it in "/\\?#@:" }) return linked
         val named = host("https://${domain.trim()}") ?: return linked
         val shown = bare(named)
         return if (linked == shown || linked.endsWith(".$shown")) domain else linked

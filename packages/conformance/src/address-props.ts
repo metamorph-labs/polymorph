@@ -38,6 +38,7 @@ export const APP_ADDRESSES: Readonly<Record<string, string>> = {
   'AudioPlayer.src': MEDIA,
   'Avatar.src': PICTURE,
   'AvatarButton.src': PICTURE,
+  'BoardItem.href': NAVIGATION,
   'BreadcrumbItem.href': NAVIGATION,
   'CaptionTrack.src': MEDIA,
   'Card.href': NAVIGATION,

@@ -1382,6 +1382,25 @@ describe('secrets', () => {
     expect(fill).not.toHaveBeenCalled()
   })
 
+  it('looks for a secret of a few characters only as a whole value, so it hides no other number', () => {
+    const field = document.createElement('input')
+    field.type = 'text'
+    field.setAttribute('autocomplete', 'cc-csc')
+    field.value = '12'
+    document.body.append(field)
+    register({
+      member: 'Field',
+      element: () => field,
+      state: () => ({ value: field.value, total: '$412.00', page: 12 }),
+      actions: {},
+    })
+    const state = bridgeOf()
+      .snapshot()
+      .members.find((member) => member.member === 'Field')?.state
+    expect(state).toEqual({ value: { secret: true }, total: '$412.00', page: { secret: true } })
+    field.remove()
+  })
+
   it('treats a password field as secret whatever the handle says', () => {
     const { field } = page()
     field.value = 'different-pass'

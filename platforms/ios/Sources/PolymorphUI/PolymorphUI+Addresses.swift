@@ -100,6 +100,8 @@ enum PMContentAddress {
     guard let address = check(href), let linkHost = Self.host(of: address) else { return domain }
     let linked = bare(linkHost)
     let trimmed = domain.trimmingCharacters(in: .whitespaces)
+    // More than a host's name reads as one host and names another (`a.org@b.net`).
+    if trimmed.contains(where: { $0.isWhitespace || "/\\?#@:".contains($0) }) { return linked }
     guard let named = Self.host(of: "https://\(trimmed)") else { return linked }
     let shown = bare(named)
     return linked == shown || linked.hasSuffix(".\(shown)") ? domain : linked
