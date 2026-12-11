@@ -13,6 +13,14 @@
  * follows the stylesheets of the members it renders, as it does in an
  * application a bundler builds.
  *
+ * A stylesheet the document already links is not fetched again: a page
+ * `polymorph prerender` wrote links the stylesheets of the members it holds
+ * after `polymorph-base.css`, each after those of the members it renders
+ * (`sheets.json`). The chunk waits for such a link until it has loaded or
+ * failed; a link that has done either holds a sheet, an empty one when it
+ * failed, in every engine. A stylesheet appended here follows every stylesheet
+ * the page links, so the order above holds for both.
+ *
  * `polymorph.css` declares `--poly-recipes: all` on the root. Where a page
  * links it, every recipe is already there and nothing more is fetched. A
  * module script runs after the stylesheets the page links before it have
@@ -25,9 +33,32 @@ const loading = new Map<string, Promise<void>>()
 const whole = (): boolean =>
   getComputedStyle(document.documentElement).getPropertyValue(WHOLE).trim() === 'all'
 
+/** A stylesheet link in the document to `href`, which is resolved, or `null`. */
+function linked(href: string): HTMLLinkElement | null {
+  for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet" i]')) {
+    if (link.href === href) return link
+  }
+  return null
+}
+
+/** Resolves once a link the page wrote has loaded or failed. */
+function settled(link: HTMLLinkElement): Promise<void> {
+  if (link.sheet !== null) return Promise.resolve()
+  return new Promise<void>((done) => {
+    link.addEventListener('load', () => done(), { once: true })
+    link.addEventListener('error', () => done(), { once: true })
+  })
+}
+
 function load(href: string): Promise<void> {
   const known = loading.get(href)
   if (known !== undefined) return known
+  const written = linked(href)
+  if (written !== null) {
+    const loaded = settled(written)
+    loading.set(href, loaded)
+    return loaded
+  }
   const loaded = new Promise<void>((done) => {
     const link = document.createElement('link')
     link.rel = 'stylesheet'
