@@ -511,8 +511,8 @@ the container. [frameworks.md](frameworks.md#an-angular-app-polymorph-init---fra
 lists the files.
 
 `--framework elements` writes a page with no build (`packages/cli/src/elements.ts`). It copies the
-files a page loads the elements from (`polymorph.js`, its chunks, `polymorph-all.js`,
-`polymorph.css`, `prepaint.js`, `themes/`) from the directory the registry names
+files a page loads the elements from (`polymorph.js`, its chunks and their stylesheets, `polymorph-all.js`,
+`polymorph-base.css`, `polymorph.css`, `prepaint.js`, `themes/`) from the directory the registry names
 (`vendor.frameworks.elements.noBuild`) into the app's static directory (`public/polymorph/`, or
 `--dir`), compiles `theme.css` there from the system's and its palette's documents, and writes an
 example page (`public/index.html`), the agent files `polymorph agents` writes (with the elements

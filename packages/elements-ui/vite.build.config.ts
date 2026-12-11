@@ -239,6 +239,83 @@ function sharedStylesheet(): Plugin {
   }
 }
 
+/** The module the build writes as `chunks/sheets.js` (`src/cdn/sheets.ts`). */
+const SHEETS = path('./src/cdn/sheets.ts')
+
+/** The stylesheet a page links when each chunk loads its own recipes. */
+const BASE_SHEET = 'polymorph-base.css'
+
+/** The custom property `polymorph.css` declares, which `loadSheets` reads (`src/cdn/sheets.ts`). */
+const WHOLE_SHEET = ':root{--poly-recipes:all}'
+
+/**
+ * A stylesheet per chunk, for a page that links `polymorph-base.css`.
+ *
+ * With the stylesheet split, the bundler writes the entry's own CSS (the base
+ * layer, the host rule and the rules for an element that has not rendered) as
+ * one file and each chunk's recipes as another. This plugin names the entry's
+ * file `polymorph-base.css` and writes, at the top of every other chunk that
+ * has stylesheets, a call that loads them and waits (`src/cdn/sheets.ts`), so
+ * the chunk's elements render with their recipes applied.
+ */
+function chunkSheets(): Plugin {
+  let sheets = ''
+  return {
+    name: 'polymorph:chunk-sheets',
+    apply: 'build',
+    enforce: 'post',
+    buildStart() {
+      sheets = this.emitFile({ type: 'chunk', id: SHEETS, fileName: 'chunks/sheets.js' })
+    },
+    generateBundle(_, bundle) {
+      const helper = this.getFileName(sheets)
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk') continue
+        const css = [...(chunk.viteMetadata?.importedCss ?? [])]
+        if (css.length === 0) continue
+        if (chunk.isEntry && chunk.fileName === 'polymorph.js') {
+          if (css.length !== 1)
+            throw new Error(`elements: polymorph.js has ${css.length} stylesheets`)
+          const base = bundle[css[0] as string]
+          if (base?.type !== 'asset') throw new Error(`elements: ${css[0]} is not in the build`)
+          delete bundle[css[0] as string]
+          this.emitFile({ type: 'asset', fileName: BASE_SHEET, source: base.source })
+          continue
+        }
+        const from = dirname(chunk.fileName)
+        const near = (file: string) => {
+          const to = relative(from, file)
+          return to.startsWith('.') ? to : `./${to}`
+        }
+        chunk.code =
+          `import{loadSheets as __polySheets}from${JSON.stringify(near(helper))};` +
+          `await __polySheets(${JSON.stringify(css.map(near))},import.meta.url);\n${chunk.code}`
+      }
+    },
+  }
+}
+
+/**
+ * `polymorph.css` alone: every recipe in one stylesheet, as a build with the
+ * stylesheet in one file writes it, with the custom property that tells a
+ * chunk its recipes are already on the page. The scripts of this build are the
+ * `cdn` mode's without their stylesheet calls, so they are dropped.
+ */
+function wholeStylesheet(): Plugin {
+  return {
+    name: 'polymorph:whole-stylesheet',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      for (const [name, output] of Object.entries(bundle)) {
+        if (output.type === 'asset' && name === 'polymorph.css') {
+          output.source = `${String(output.source)}${WHOLE_SHEET}\n`
+        } else delete bundle[name]
+      }
+    },
+  }
+}
+
 /**
  * The no-build build: everything bundled, Solid and Zag included, from the
  * workspace's source, with the recipes through the reach-through transform
@@ -255,7 +332,8 @@ function sharedStylesheet(): Plugin {
  * It also writes in `__PM_HOUSE_MODES__`, the house systems' default modes
  * (`noBuildModes`), which both scripts hand the theme runtime.
  */
-function noBuild(all: boolean): UserConfig {
+function noBuild(form: 'split' | 'whole' | 'all'): UserConfig {
+  const all = form === 'all'
   return {
     define: {
       'process.env.NODE_ENV': JSON.stringify('development'),
@@ -265,13 +343,17 @@ function noBuild(all: boolean): UserConfig {
       motionRuntimeData(),
       reachThroughPlugin(),
       solid({ hot: false }),
-      ...(all ? [sharedStylesheet()] : [noBuildAssets(), dedupedStylesheet()]),
+      ...(form === 'all'
+        ? [sharedStylesheet()]
+        : form === 'whole'
+          ? [dedupedStylesheet(), wholeStylesheet()]
+          : [noBuildAssets(), dedupedStylesheet(), chunkSheets()]),
     ],
     resolve: { dedupe: ['solid-js'] },
     build: {
       outDir: CDN,
-      emptyOutDir: !all,
-      cssCodeSplit: false,
+      emptyOutDir: form === 'split',
+      cssCodeSplit: form === 'split',
       sourcemap: false,
       target: 'es2022',
       lib: {
@@ -285,6 +367,8 @@ function noBuild(all: boolean): UserConfig {
         output: {
           entryFileNames: '[name].js',
           chunkFileNames: 'chunks/[name]-[hash].js',
+          // A chunk's stylesheet sits beside it; the theme sheets and the prepaint script name themselves.
+          ...(form === 'split' ? { assetFileNames: 'chunks/[name]-[hash][extname]' } : {}),
           // A library build keeps its whitespace and comments; a page fetches these files as they are.
           minify: true,
           ...(all ? { codeSplitting: false } : {}),
@@ -296,7 +380,7 @@ function noBuild(all: boolean): UserConfig {
 
 /**
  * The published build of the elements vocabulary: `pnpm --filter
- * @polymorph/elements-ui build`, in three modes.
+ * @polymorph/elements-ui build`, in four modes.
  *
  * - The default mode writes the modules a bundler reads to `dist/`, one per
  *   source module: the index, which defines every element, each element's
@@ -312,17 +396,21 @@ function noBuild(all: boolean): UserConfig {
  *   member's chunk the first time one of its elements renders; the chunks,
  *   among them the run-time screen's renderer, validator and card, which
  *   `polymorph.js` imports only when a page draws or checks a screen;
- *   `polymorph.css`, which
- *   holds the base layer, every recipe through the reach-through transform,
- *   Icon's stylesheet, the host rule and the rules for an element that has not
- *   rendered; a theme sheet per house pairing (`themes/<system>.css`); and
- *   `prepaint.js`.
+ *   `polymorph-base.css`, which holds the base layer, the host rule and the
+ *   rules for an element that has not rendered; beside each chunk that holds
+ *   recipes, a stylesheet of them through the reach-through transform, which
+ *   the chunk loads before its elements render (`src/cdn/sheets.ts`); a theme
+ *   sheet per house pairing (`themes/<system>.css`); and `prepaint.js`.
+ * - `--mode cdn-css` adds `polymorph.css` to `dist/cdn/`: the base stylesheet,
+ *   every recipe and Icon's stylesheet in one file, for a page that links it
+ *   in place of `polymorph-base.css`. Its chunks then fetch no stylesheet.
  * - `--mode cdn-all` adds `polymorph-all.js`, every element in one file, to
  *   `dist/cdn/`.
  */
 export default defineConfig(({ mode }) => {
-  if (mode === 'cdn') return noBuild(false)
-  if (mode === 'cdn-all') return noBuild(true)
+  if (mode === 'cdn') return noBuild('split')
+  if (mode === 'cdn-css') return noBuild('whole')
+  if (mode === 'cdn-all') return noBuild('all')
   return {
     plugins: [reachThroughPlugin(), solid({ hot: false }), injectCssImports(), foundationFirst()],
     resolve: { dedupe: ['solid-js'] },

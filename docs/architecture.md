@@ -174,8 +174,9 @@ has the token document.
   Nothing imports a stylesheet, so plain Node loads every module.
 - **Built for a page with no build.** `@polymorph/elements-ui`'s build writes `dist/cdn/`, the
   files a page loads the elements from: `polymorph.js`, which defines every tag and loads each
-  member's chunk the first time one of its elements connects, the chunks, `polymorph-all.js`,
-  `polymorph.css` with the base layer and every recipe, `prepaint.js` and `themes/<system>.css`.
+  member's chunk the first time one of its elements connects, the chunks, each with its members' recipes as a stylesheet it loads, `polymorph-all.js`,
+  `polymorph-base.css` with the base layer, `polymorph.css` with the base layer and every recipe,
+  `prepaint.js` and `themes/<system>.css`.
   No public URL serves them, because the registry is restricted, so `polymorph init --framework
   elements` copies them into an app.
 - **Built with nothing external.** `@polymorph/screen`'s build inlines the pure modules of

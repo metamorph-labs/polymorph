@@ -275,7 +275,7 @@ export const FRAMEWORK_TREES: Readonly<Record<MappedFramework, FrameworkTree>> =
  * `pnpm build:packages` writes them into `dist/cdn/` of `@polymorph/elements-ui`:
  * `polymorph.js`, which defines every tag and loads each member's chunk the
  * first time one of its elements connects, the chunks, `polymorph-all.js`,
- * `polymorph.css`, `prepaint.js` and a theme stylesheet per house system
+ * `polymorph-base.css`, `polymorph.css`, `prepaint.js` and a theme stylesheet per house system
  * (`themes/<system>.css`). No public URL serves them, because the packages are
  * published to a restricted registry, so `polymorph init --framework elements`
  * copies them into the app. The directory is a build output and is absent from

@@ -90,6 +90,7 @@ const STAGE_NAMES = [
   'all',
   'screen',
   'mode',
+  'sheets',
 ]
 
 const args = process.argv.slice(2)
@@ -1308,6 +1309,112 @@ async function mode(run, context) {
   }
 }
 
+/**
+ * The page with `polymorph-base.css` in place of `polymorph.css`: each chunk
+ * loads its own recipes. Every element computes the style it computes with the
+ * whole stylesheet, its Dialog open, and the page fetches the stylesheets of
+ * the members it draws and no other.
+ */
+async function sheets(run, context) {
+  const own = await context.browser().newContext({ reducedMotion: 'reduce' })
+  try {
+    /** The page with `sheet` linked, its Dialog open: the stylesheets it fetched and every element's computed style. */
+    const drawn = async (sheet) => {
+      const page = await run.page(own)
+      const fetched = []
+      page.on('request', (request) => {
+        const name = /\/polymorph\/((?:chunks\/)?[^/?#]+\.css)$/.exec(request.url())?.[1]
+        if (name !== undefined) fetched.push(name)
+      })
+      await page.route(`${origin}/`, async (route) => {
+        const response = await route.fetch()
+        const body = (await response.text()).replace(
+          '/polymorph/polymorph.css',
+          `/polymorph/${sheet}`,
+        )
+        await route.fulfill({ response, body })
+      })
+      await page.goto(`${origin}/`, { waitUntil: 'load' })
+      await settled(page)
+      await page.getByRole('button', { name: 'Open the dialog' }).click()
+      await page.getByRole('dialog').waitFor()
+      await settled(page)
+      await page.evaluate(() =>
+        // An animation the page cancels rejects, and it is over either way.
+        Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
+      )
+      const styles = await page.evaluate(() =>
+        [...document.querySelectorAll('body *')].map((element) => {
+          const style = getComputedStyle(element)
+          const values = {}
+          // The custom property is how a chunk learns the whole stylesheet is linked.
+          for (const property of style) {
+            if (property !== '--poly-recipes') values[property] = style.getPropertyValue(property)
+          }
+          return { tag: element.localName, values }
+        }),
+      )
+      await page.close()
+      return { fetched, styles }
+    }
+    const whole = await drawn('polymorph.css')
+    const split = await drawn('polymorph-base.css')
+
+    run.check(
+      'sheets: a page that links polymorph.css fetches no stylesheet of a chunk',
+      whole.fetched.every((name) => !name.startsWith('chunks/')),
+      whole.fetched.join(', '),
+    )
+    run.check(
+      'sheets: a page that links polymorph-base.css fetches it and not polymorph.css',
+      split.fetched.includes('polymorph-base.css') && !split.fetched.includes('polymorph.css'),
+      split.fetched.join(', '),
+    )
+    const chunks = split.fetched.filter((name) => name.startsWith('chunks/'))
+    run.check(
+      "sheets: it fetches its members' stylesheets",
+      ['Button', 'Dialog'].every((member) =>
+        chunks.some((name) => name.startsWith(`chunks/${member}-`)),
+      ),
+      chunks.join(', '),
+    )
+    run.check(
+      'sheets: it fetches no stylesheet of a member the page does not use',
+      chunks.every((name) => !/\/(DataTable|LineChart|Calendar|Markdown)-/.test(name)),
+      chunks.join(', '),
+    )
+    run.check(
+      'sheets: it fetches each stylesheet once',
+      new Set(chunks).size === chunks.length,
+      chunks.join(', '),
+    )
+    run.check(
+      'sheets: both pages render the same elements',
+      whole.styles.length === split.styles.length &&
+        whole.styles.every(({ tag }, index) => tag === split.styles[index].tag),
+      `${whole.styles.length} and ${split.styles.length}`,
+    )
+    const differing = []
+    whole.styles.forEach(({ tag, values }, index) => {
+      const other = split.styles[index]?.values ?? {}
+      const properties = Object.keys(values).filter(
+        (property) => values[property] !== other[property],
+      )
+      if (properties.length > 0) {
+        const first = properties[0]
+        differing.push(`<${tag}> ${first}: ${values[first]} and ${other[first]}`)
+      }
+    })
+    run.check(
+      'sheets: every element computes the style it computes with polymorph.css',
+      differing.length === 0,
+      `${differing.length} element(s), the first: ${differing.slice(0, 3).join('; ')}`,
+    )
+  } finally {
+    await own.close()
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* The run                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -1330,6 +1437,7 @@ for (const engine of selected) {
       all,
       screen,
       mode,
+      sheets,
     ]
     for (const stage of stages.filter(
       ({ name }) => stagesNamed.length === 0 || stagesNamed.includes(name),

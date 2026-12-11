@@ -317,7 +317,13 @@ describe('the published build', () => {
 
     it('are the files the registry and `polymorph init` name', () => {
       expect(existsSync(CDN)).toBe(true)
-      for (const file of ['polymorph.js', 'polymorph-all.js', 'polymorph.css', 'prepaint.js']) {
+      for (const file of [
+        'polymorph.js',
+        'polymorph-all.js',
+        'polymorph-base.css',
+        'polymorph.css',
+        'prepaint.js',
+      ]) {
         expect(existsSync(resolve(CDN, file)), file).toBe(true)
       }
       const systems = readdirSync(resolve(ROOT, 'design/systems'))
@@ -570,6 +576,66 @@ describe('the published build', () => {
       // it too, and holds what it would fetch.
       expect(cdn('polymorph.js')).toContain('data-agent')
       expect(cdn('polymorph-all.js')).toContain('data-agent')
+    })
+
+    /** The stylesheets a chunk loads before it runs, by their paths in `dist/cdn/`. */
+    const sheetsOf = (file: string): string[] => {
+      const call =
+        /^import\{loadSheets as __polySheets\}from"\.\/sheets\.js";await __polySheets\((\[[^\]]*\]),import\.meta\.url\);/.exec(
+          cdn(file),
+        )
+      return call === null
+        ? []
+        : (JSON.parse(call[1] as string) as string[]).map((sheet) =>
+            relative(CDN, resolve(CDN, dirname(file), sheet)),
+          )
+    }
+    /** Every class name a stylesheet declares. */
+    const classes = (css: string): Set<string> =>
+      new Set([...css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((match) => match[1] as string))
+
+    it('hold a base stylesheet with no recipe, and each recipe in a stylesheet its chunk loads before it runs', () => {
+      const base = cdn('polymorph-base.css')
+      expect(base).toMatch(/^@layer polymorph-base\s*\{/)
+      expect(base).toContain(':state(poly-host):not([hidden])')
+      expect(base).toMatch(/poly-dialog:not\(:state\(poly-host\)\)>:not\(\[slot\]\)/)
+      // A recipe's classes are hashed names, and the base stylesheet declares no class.
+      expect([...classes(base)]).toEqual([])
+
+      const files = readdirSync(resolve(CDN, 'chunks'))
+      const written = files.filter((name) => name.endsWith('.css')).map((name) => `chunks/${name}`)
+      const loaded = files
+        .filter((name) => name.endsWith('.js'))
+        .flatMap((name) => sheetsOf(`chunks/${name}`))
+      expect(written.length).toBeGreaterThan(100)
+      // Each stylesheet is loaded by exactly one chunk, and no chunk names one the build did not write.
+      expect([...loaded].sort()).toEqual([...written].sort())
+      // The script every page loads waits for no stylesheet: the page links the base one itself.
+      expect(sheetsOf('polymorph.js')).toEqual([])
+      // A Button's chunk reaches its recipe.
+      const button = [...reached(chunks().get('poly-button') as string)].flatMap(sheetsOf)
+      expect(button.some((sheet) => /^chunks\/Button-/.test(sheet))).toBe(true)
+
+      // Every class a chunk's stylesheet declares is one `polymorph.css` declares, so a page reads
+      // the same recipes whichever stylesheet it links.
+      const whole = classes(cdn('polymorph.css'))
+      for (const sheet of written) {
+        expect(
+          [...classes(cdn(sheet))].filter((name) => !whole.has(name)),
+          sheet,
+        ).toEqual([])
+      }
+      const split = new Set(written.flatMap((sheet) => [...classes(cdn(sheet))]))
+      expect([...whole].filter((name) => !split.has(name))).toEqual([])
+    })
+
+    it('tell a chunk the whole stylesheet is linked, so it fetches none', () => {
+      // `loadSheets` reads the custom property (`src/cdn/sheets.ts`).
+      expect(cdn('polymorph.css')).toMatch(/:root\{--poly-recipes:all\}\s*$/)
+      expect(cdn('polymorph-base.css')).not.toContain('--poly-recipes')
+      expect(cdn('chunks/sheets.js')).toContain('--poly-recipes')
+      // `polymorph-all.js` is one file and loads nothing, so its page links `polymorph.css`.
+      expect(cdn('polymorph-all.js')).not.toContain('__polySheets')
     })
 
     it('hold the base layer, every recipe through the reach-through, Icon’s, the host rule and the rules for an element not rendered', () => {

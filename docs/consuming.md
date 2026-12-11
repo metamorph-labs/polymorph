@@ -1271,7 +1271,7 @@ npx -y @metamorph-labs/polymorph@^<version> --help
 <html lang="en" data-system="plain" data-palette="neutral">
   <head>
     <script data-polymorph="prepaint">/* the prepaint script, inline */</script>
-    <link rel="stylesheet" href="polymorph/polymorph.css" />
+    <link rel="stylesheet" href="polymorph/polymorph-base.css" />
     <link rel="stylesheet" href="polymorph/theme.css" />
     <script type="module" src="polymorph/polymorph.js"></script>
   </head>
@@ -1284,9 +1284,13 @@ npx -y @metamorph-labs/polymorph@^<version> --help
 </html>
 ```
 
-- **The stylesheets are linked by the page,** before the elements are defined. `polymorph.css`
-  holds the base layer, every recipe and the elements' own rules; `theme.css` holds the pairing.
-  A stylesheet a script inserted would arrive after the first paint.
+- **The stylesheets are linked by the page,** before the elements are defined.
+  `polymorph-base.css` holds the base layer and the elements' own rules; `theme.css` holds the
+  pairing. A member's recipe is a stylesheet beside its chunk, which the chunk loads and waits for
+  before its elements render, so a page fetches the recipes of the members it draws and no member
+  paints unstyled. A page that links `polymorph.css` in place of `polymorph-base.css` has every
+  recipe in one file, and its chunks fetch no stylesheet. A page that loads `polymorph-all.js`, or
+  that is served under a policy that refuses a stylesheet a script adds, links `polymorph.css`.
 - **The prepaint script runs first in `<head>`,** inline or as `<script src="polymorph/prepaint.js">`,
   so a stored mode, system or palette applies before the first paint. `<html data-system
   data-palette>` names the pairing the page wears. The script is built with each house system's
@@ -1347,8 +1351,8 @@ linked), and its bundler keeps their chunks.
 An element renders its member in the browser, once its tag is defined and its member's code has
 loaded. The page's markup is what the server sends, and nothing renders a member on the server.
 Until an element renders, the page shows the content it wrote between the tags as plain HTML, and
-an element with attributes only (`<poly-button label="Save">`) shows nothing. `polymorph.css` holds
-rules for an element that has not rendered, defined or not: the content of a closed overlay stays
+an element with attributes only (`<poly-button label="Save">`) shows nothing. `polymorph-base.css`
+and `polymorph.css` hold rules for an element that has not rendered, defined or not: the content of a closed overlay stays
 hidden, and a table's or a list's parts lay out as the elements they render. Nothing else is
 hidden, so the text stays readable if the script fails. An element and the elements inside it wait
 for each other's code, so the outer one renders first and holds the inner ones; one slow chunk

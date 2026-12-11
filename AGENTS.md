@@ -193,7 +193,7 @@ uploads a tagged release to npmjs.com. Browser tests need
   points at `dist/`, built by `pnpm build:packages`. Releasing is in CONTRIBUTING.md:
   `pnpm publish:packages` runs the gate before it uploads. Never publish from a dirty tree, and
   never by hand. The elements vocabulary's build also writes `dist/cdn/`, the files a page with no
-  build loads (`polymorph.js`, its chunks, `polymorph-all.js`, `polymorph.css`, the theme sheets,
+  build loads (`polymorph.js`, its chunks, `polymorph-all.js`, `polymorph-base.css`, `polymorph.css`, the theme sheets,
   `prepaint.js`), which `polymorph init --framework elements` copies and `pnpm gate:no-build`
   loads; it compiles the Solid members with their recipes through the reach-through transform,
   for a bundler as for the page.

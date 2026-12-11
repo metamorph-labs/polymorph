@@ -894,7 +894,7 @@ directory (`public` by default):
 
 | File | What it is |
 | --- | --- |
-| `public/polymorph/` | the files, copied: `polymorph.js`, its chunks, `polymorph-all.js`, `polymorph.css`, `prepaint.js` and `themes/<system>.css` |
+| `public/polymorph/` | the files, copied: `polymorph.js`, its chunks and their stylesheets, `polymorph-all.js`, `polymorph-base.css`, `polymorph.css`, `prepaint.js` and `themes/<system>.css` |
 | `public/polymorph/theme.css` | the theme sheet, compiled by the engine from the system's and its palette's documents |
 | `public/index.html` | an example page: `<html data-system data-palette>`, the prepaint script first in `<head>`, the two stylesheets, the module script, and a few members with a `poly-click` listener |
 | `polymorph.json` | the install: every copied file with its source and the hash it was written with, the theme sheet as generated, the system and palette, and `"framework": "elements"` |

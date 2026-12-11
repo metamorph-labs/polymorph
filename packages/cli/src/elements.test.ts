@@ -143,10 +143,10 @@ describe('polymorph init --framework elements', () => {
     const head = html.slice(html.indexOf('<head>'), html.indexOf('</head>'))
     // The stored theme choice runs before any stylesheet resolves.
     expect(head.split('\n')[1]).toContain(elementsPrepaint(registry))
-    expect(head).toContain('<link rel="stylesheet" href="polymorph/polymorph.css" />')
+    expect(head).toContain('<link rel="stylesheet" href="polymorph/polymorph-base.css" />')
     expect(head).toContain('<link rel="stylesheet" href="polymorph/theme.css" />')
     expect(head).toContain('<script type="module" src="polymorph/polymorph.js"></script>')
-    expect(head.indexOf('polymorph.css')).toBeLessThan(head.indexOf('polymorph.js'))
+    expect(head.indexOf('polymorph-base.css')).toBeLessThan(head.indexOf('polymorph.js'))
     expect(html).toContain('<html lang="en" data-system="plain" data-palette="neutral">')
     // Exposing a page to an agent is its owner's decision, so the example states no agent setting.
     expect(html).not.toContain('data-agent')

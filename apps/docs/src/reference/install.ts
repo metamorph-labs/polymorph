@@ -400,7 +400,7 @@ import { Button } from '@polymorph/vue-ui'
 <html lang="en" data-system="${INIT_SYSTEM}" data-palette="${PALETTE}">
   <head>
     <script src="polymorph/prepaint.js"></script>
-    <link rel="stylesheet" href="polymorph/polymorph.css" />
+    <link rel="stylesheet" href="polymorph/polymorph-base.css" />
     <link rel="stylesheet" href="polymorph/theme.css" />
     <script type="module" src="polymorph/polymorph.js"></script>
   </head>

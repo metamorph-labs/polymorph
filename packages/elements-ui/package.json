@@ -49,7 +49,7 @@
     "./dist/cdn/**"
   ],
   "scripts": {
-    "build": "NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode cdn && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode cdn-all && tsc -p tsconfig.build.json"
+    "build": "NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode cdn && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode cdn-css && NODE_ENV=production vite build --configLoader runner --config vite.build.config.ts --mode cdn-all && tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "@polymorph/elements": "workspace:*",

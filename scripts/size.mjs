@@ -435,7 +435,16 @@ function fetched(fixture, files) {
       if (setting === 'eager' || !text(chunk).includes(BRIDGE_MARKER)) reach(chunk)
     }
   }
-  return { js: [...js].sort(), css: sheets.map((sheet) => sheet) }
+  // A page that links the base stylesheet fetches each stylesheet its chunks name as they load.
+  const css = new Set(sheets)
+  if (!sheets.includes('polymorph.css')) {
+    for (const file of js) {
+      const call = /__polySheets\((\[[^\]]*\])/.exec(text(file))
+      if (call === null) continue
+      for (const sheet of JSON.parse(call[1])) css.add(posix.join(posix.dirname(file), sheet))
+    }
+  }
+  return { js: [...js].sort(), css: [...css] }
 }
 
 /** An elements fixture's gzipped sizes, each file on its own, from the built no-build files. */
