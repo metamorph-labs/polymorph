@@ -1203,3 +1203,41 @@
     border-inline-start: 0;
   }
 }
+
+/* Print ----------------------------------------------------------------------
+ *
+ * On screen the frame is the viewport's height and only the content region
+ * scrolls, so a print would hold one screenful. On paper the frame holds the
+ * page and nothing else.
+ *
+ * - The frame and the region grow to what they hold. The region keeps its
+ *   inline containment, so the page's width queries still answer, and drops
+ *   its block containment, which sizes a box as if it were empty.
+ * - The rail, the topbar, the banner, the dock, the rail's handle and the
+ *   drawer's scrim are left out. They are the app's controls around the page,
+ *   and a reader who prints a page prints its content. The fixed drawer goes
+ *   with the rail.
+ * - Backgrounds are left to the browser, which prints none unless the reader
+ *   asks for them.
+ *
+ * Last in the file, so it overrides the frame's rules at every width. */
+@media print {
+  .shell {
+    display: block;
+    block-size: auto;
+  }
+
+  .sidebar,
+  .topbar,
+  .banner,
+  .dock,
+  .resize,
+  .scrim {
+    display: none;
+  }
+
+  .content {
+    container-type: inline-size;
+    overflow: visible;
+  }
+}

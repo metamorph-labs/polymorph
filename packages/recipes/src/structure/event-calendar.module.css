@@ -754,3 +754,12 @@ button.heading:active {
     overflow: visible;
   }
 }
+
+/* Print: the hours are not a scroll box, so every hour of the week is on the
+   paper and none is cut at the box's height. */
+@media print {
+  .hours {
+    max-block-size: none;
+    overflow: visible;
+  }
+}
