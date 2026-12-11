@@ -348,6 +348,42 @@
         ["Move down", "Move to In progress", "Move to In review", "Move up"])
     }
 
+    // MARK: A card's height
+
+    /// A card is as tall as its text where the column is offered less than
+    /// its cards ask, as in a rendered image of the member: a title that
+    /// wraps grows its card, and the card after it starts below it.
+    func testACardThatWrapsIsAsTallAsItsTextAndTheNextStartsBelowIt() throws {
+      let long = "quarterly-revenue-report-2026-eu-west-1-production-finance-archive-part-0001-of-0042"
+      let columns = [
+        PMBoardColumn(
+          id: "queued", title: "Queued",
+          items: [
+            PMBoardItem(id: "long", title: long, meta: "4.2 GB"),
+            PMBoardItem(id: "short", title: "Summary", meta: "12 KB"),
+          ])
+      ]
+      let view = PMBoard(props: PMBoardProps(label: "Exports", columns: columns))
+        .environment(\.pmPageScrolls, false)
+        .environment(\.pmBoardLayout, .stacked)
+        .frame(width: 360, height: 120, alignment: .top)
+      let scene = Scene(view, size: CGSize(width: 360, height: 120))
+      defer { scene.close() }
+      func card(_ title: String) throws -> CGRect {
+        // A card that only reads is one text, its title and its meta.
+        let element = Scene.elements(in: scene.host).first {
+          (attribute($0, "accessibilityValue") ?? "").hasPrefix(title)
+        }
+        return frame(try XCTUnwrap(element, "no card named \(title)"))
+      }
+      let first = try card(long)
+      let second = try card("Summary")
+      // AppKit's frames grow upward: the first card's bottom is its least y.
+      XCTAssertGreaterThanOrEqual(
+        first.minY, second.maxY - 0.5, "the card after a wrapped title is drawn over it")
+      XCTAssertGreaterThan(first.height, second.height * 1.5, "the wrapped title does not grow its card")
+    }
+
     // MARK: A card that opens
 
     /// A press on a card with `onSelect` calls it; one with an `href` runs
@@ -418,6 +454,10 @@
     private func press(_ element: NSObject) {
       _ = element.perform(NSSelectorFromString("accessibilityPerformPress"))
       RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+    }
+
+    private func frame(_ element: NSObject) -> CGRect {
+      (element.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue ?? .zero
     }
 
     private func customActions(of element: NSObject) -> [NSAccessibilityCustomAction] {

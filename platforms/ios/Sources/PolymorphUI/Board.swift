@@ -694,9 +694,11 @@ private struct PMBoardCard: View {
       opens ? max(density.controlHeight.lg, density.hitTarget) : density.controlHeight.lg
     let dragged: String? = movable && listed ? item.id : nil
     // As tall as its text at the card's width, so a long title grows the card.
+    // The frame is fixed too: a frame offered less height than its content
+    // takes the height offered, and the card after it would be drawn over it.
     return arranged
-      .fixedSize(horizontal: false, vertical: true)
       .frame(maxWidth: .infinity, minHeight: least, alignment: .leading)
+      .fixedSize(horizontal: false, vertical: true)
       .background(listed ? nil : surface)
       .padding(.bottom, gap)
       .modifier(PMBoardCardPress(press: action))
