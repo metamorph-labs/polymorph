@@ -1,6 +1,5 @@
-import { loadPrerenderer } from '@polymorph/cli'
+import { loadPrerenderer, type Prerender } from '@polymorph/cli'
 
-import type { prerender as Declared } from '../prerender'
 import { shippedRegistry, SOURCE } from './shipped'
 
 /**
@@ -14,10 +13,9 @@ import { shippedRegistry, SOURCE } from './shipped'
  * The prerenderer is the one this release ships, at the path its registry
  * names (`vendor.frameworks.elements.noBuild.prerender`), loaded on each call
  * from the module cache. Its types are `prerender.d.ts` at the package root,
- * which the package exports; typing this function as that declaration holds
- * the two to each other.
+ * which the package exports and which declares the CLI's `Prerender` type.
  */
-export const prerender: typeof Declared = async (html, options = {}) => {
+export const prerender: Prerender = async (html, options = {}) => {
   const render = await loadPrerenderer(shippedRegistry(), SOURCE)
   return render(html, options)
 }
