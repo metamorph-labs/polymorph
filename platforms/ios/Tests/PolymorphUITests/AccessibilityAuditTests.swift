@@ -388,16 +388,7 @@
         x: 0, y: 0, width: max(Harness.canvas.width, window.screen.bounds.width),
         height: Harness.tallest)
       window.makeKeyAndVisible()
-      // With its scroll views drawn a member may take a form taller than the
-      // one at rest: Board's columns become the platform's lists, each card
-      // beside the system's reorder control, and a card's title wraps sooner.
-      // That hosting's canvas is as tall as the taller form, so the window
-      // holds the member as a device lays it out.
-      var canvas = self.canvas(for: entry, pass, text, in: window, scrolls: false)
-      if scrolls {
-        canvas.height = max(
-          canvas.height, self.canvas(for: entry, pass, text, in: window, scrolls: true).height)
-      }
+      let canvas = self.canvas(for: entry, pass, text, in: window)
       // Animations are off, so a repeating one (a skeleton's shimmer) holds
       // still and every run reads the same frames.
       let boxes = Boxes()
@@ -427,7 +418,7 @@
 
     /// The canvas an entry is laid out on: the harness's width, and the height
     /// a hosting controller gives the entry at that width and text size with
-    /// its scroll views drawn or at rest, from the harness's least height up. The
+    /// its scroll views at rest, from the harness's least height up. The
     /// controller measures as the root of `window`, the window the entry is
     /// then hosted in: at the screen's scale, as the window lays it out, and
     /// under the window's size classes, so a member whose form follows the
@@ -435,13 +426,12 @@
     /// controller has no size class.
     private func canvas(
       for entry: PMStateEntry, _ pass: Harness.Pass, _ text: DynamicTypeSize,
-      in window: UIWindow, scrolls: Bool
+      in window: UIWindow
     ) -> CGSize {
       let width = Harness.canvas.width
       let measure = UIHostingController(
         rootView: Harness.dressed(
-          entry.render().frame(width: width).fixedSize(horizontal: false, vertical: true), pass,
-          scrolls: scrolls
+          entry.render().frame(width: width).fixedSize(horizontal: false, vertical: true), pass
         )
         .dynamicTypeSize(text))
       window.rootViewController = measure
