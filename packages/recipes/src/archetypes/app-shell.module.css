@@ -737,6 +737,16 @@
       visibility var(--pm-motion-duration-surface);
   }
 
+  /* Closed, the rail lies past the inline start: past the left edge in a page
+     read left to right, and past the right edge in one read right to left, so
+     it slides in from the side it is pinned to. The direction is read from
+     `dir` on an ancestor, as Calendar reads it. `:dir()` is not used, because
+     the minifier rewrites it as a list of languages, and a language is not the
+     page's direction. */
+  [dir='rtl'] .sidebar {
+    transform: translateX(100%);
+  }
+
   .shell[data-drawer] > .sidebar {
     visibility: visible;
     transform: translateX(0);
