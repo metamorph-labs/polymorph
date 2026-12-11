@@ -4,6 +4,8 @@ import { join, relative, resolve } from 'node:path'
 import ts from 'typescript'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { statedTwice } from '../recipes/build/stated-twice'
+
 import { buildVueUi, lockVueUiDist } from './dist-lock'
 
 /**
@@ -120,6 +122,23 @@ describe('the published build', () => {
     const entry = readFileSync(resolve(DIST, 'index.js'), 'utf8')
     expect(entry).toContain(`import '@polymorph/vue/style.css'`)
     expect(entry).toContain(`import './base.css'`)
+  })
+
+  it('writes each rule into one stylesheet, which a recipe that composes from it imports first', () => {
+    // An application carries the focus convention once, not once for each member that composes
+    // from it.
+    const button = readFileSync(resolve(DIST, 'controls/button.module.js'), 'utf8')
+    expect([...button.matchAll(/^import '([^']+\.css)';/gm)].map((match) => match[1])).toEqual([
+      '../conventions/focus.css',
+      '../conventions/motion.css',
+      '../overlays/tooltip.css',
+      './button.css',
+    ])
+    expect(readFileSync(resolve(DIST, 'controls/button.css'), 'utf8')).not.toMatch(/\._focusRing_/)
+    const sheets = filesUnder(DIST).filter(
+      (path) => path.endsWith('.css') && !relative(DIST, path).startsWith('source/'),
+    )
+    expect(statedTwice(sheets)).toEqual([])
   })
 
   it('compiles each recipe beside its member, importing its stylesheet', () => {

@@ -5,6 +5,8 @@ import { compile, compileModule } from 'svelte/compiler'
 import ts from 'typescript'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { statedTwice } from '../recipes/build/stated-twice'
+
 import { buildSvelteUi, lockSvelteUiDist } from './dist-lock'
 
 /**
@@ -15,7 +17,8 @@ import { buildSvelteUi, lockSvelteUiDist } from './dist-lock'
  * toolchain reads: every bare import in the shipped source is a dependency or
  * a peer the manifest declares; every member ships as a component with its
  * declarations, and imports its recipe from `@polymorph/recipes`, which
- * publishes the stylesheet it names; the entry imports the base layer; every
+ * publishes the stylesheet it names and which the build compiles into
+ * `dist/recipes/`; the entry imports the base layer; every
  * relative import names a file the package ships; and every component compiles
  * for the browser and for a server render, so a server-rendered application
  * can use the package. It is at the package root, in the `logic` project,
@@ -157,6 +160,38 @@ describe('the published build', () => {
     expect(readFileSync(resolve(DIST, 'index.js'), 'utf8')).toMatch(
       /^import ['"]@polymorph\/recipes\/base\.css['"];?$/m,
     )
+  })
+
+  it('ships each recipe compiled, and names it from the member that imports it', () => {
+    // The member's source imports `@polymorph/recipes/controls/button.module.css`. The build
+    // compiles the recipe into `dist/recipes/` and the shipped component names that module, so
+    // an application does not compile a recipe, and carries each recipe's rules once.
+    expect(readFileSync(resolve(DIST, 'controls/Button.svelte'), 'utf8')).toMatch(
+      /from '\.\.\/recipes\/controls\/button\.module\.js'/,
+    )
+    const naming = filesUnder(DIST).filter(
+      (path) =>
+        /\.(js|svelte)$/.test(path) &&
+        /@polymorph\/recipes\/[^'"]+\.module\.css/.test(readFileSync(path, 'utf8')),
+    )
+    expect(naming.map((path) => relative(DIST, path))).toEqual([])
+  })
+
+  it('writes each rule into one stylesheet, which a recipe that composes from it imports first', () => {
+    const button = readFileSync(resolve(DIST, 'recipes/controls/button.module.js'), 'utf8')
+    expect([...button.matchAll(/^import '([^']+\.css)';/gm)].map((match) => match[1])).toEqual([
+      '../conventions/focus.css',
+      '../conventions/motion.css',
+      '../overlays/tooltip.css',
+      './button.css',
+    ])
+    expect(button).toMatch(/\bbutton: /)
+    expect(readFileSync(resolve(DIST, 'recipes/controls/button.css'), 'utf8')).not.toMatch(
+      /\._focusRing_/,
+    )
+    expect(
+      statedTwice(filesUnder(resolve(DIST, 'recipes')).filter((path) => path.endsWith('.css'))),
+    ).toEqual([])
   })
 
   it('ships every member as a component with its declarations, and no test tooling', () => {

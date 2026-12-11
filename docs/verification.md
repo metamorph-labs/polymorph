@@ -367,6 +367,7 @@ undeclared exception is a `polymorph/` rule disabled by a comment outside any `<
 ```sh
 pnpm build:packages && pnpm size   # size measures the builds, so build them first
 pnpm size --why                    # also attribute each fixture's JavaScript to its packages
+pnpm size --why --modules          # and list a bundled fixture's largest modules
 pnpm size button dialog            # only the named fixtures
 ```
 
@@ -374,7 +375,9 @@ pnpm size button dialog            # only the named fixtures
 Vite would: against the published builds in each package's `dist/`, minified for production, with
 the theme compiled at build time by `@polymorph/engine/vite`. It reports the gzipped JavaScript and
 CSS of each, and fails when one is over its ceiling in `scripts/size/budgets.json`. It also fails
-when a fixture ships the agent bridge without importing `@polymorph/engine/agent`. An elements
+when a fixture ships the agent bridge without importing `@polymorph/engine/agent`, when a
+fixture's stylesheet states a rule twice, when its JavaScript holds the prose that describes a
+motion pattern, and when a fixture that draws nothing that animates ships the motion engine. An elements
 fixture (`elements-*.html`) is a page with no build, so nothing builds it: it is measured from
 `packages/elements-ui/dist/cdn/` as a browser fetches it, each file gzipped on its own: the scripts
 it names and every module they import, the chunk of each `poly-*` tag it writes, and the
@@ -387,9 +390,14 @@ build written again without minifying.
 | `button` | one member, with the icon gateway and the compiled theme |
 | `list-page` | an archetype with a table: the motion engine, presence and the layout members |
 | `dialog` | an overlay: the motion engine plus Radix's dialog behaviour |
+| `screen` | a small screen: three Badges, a Button and a Dialog with a footer. `vue-screen`, `svelte-screen` and `solid-screen` are the same screen in those frameworks |
+| `many-members` | fourteen members that compose from the same conventions: what a page with many members carries of each shared recipe |
 | `runtime-engine` | the theme engine admitted in the browser: the cost of runtime theming, paid only by an application that uses it |
 | `vue-button` | Vue's runtime and one member of `@polymorph/vue-ui`, with the Vue icon gateway and the compiled theme |
 | `svelte-button` | Svelte's runtime and one member of `@polymorph/svelte-ui`, compiled by the fixture's own Svelte, with the Svelte icon gateway and the compiled theme |
+| `svelte-floor` | Svelte alone: the minimum every Svelte application ships |
+| `svelte-dialog` | Svelte's runtime, a Button and a Dialog: the motion engine plus Zag's dialog machine |
+| `svelte-hand` | the `svelte-screen` screen written by hand, with a native `<dialog>` and its own stylesheet: what the vocabulary's screen is compared with |
 | `solid-button` | Solid's runtime and one member of `@polymorph/solid-ui`, compiled by Solid's Vite plugin from the source its `solid` export condition resolves to (`dist/source/`), with the Solid icon gateway and the compiled theme |
 | `angular-button` | Angular's runtime, zoneless, and one member of `@polymorph/angular-ui`, linked from the partial declarations the packages ship, with the Angular icon gateway and the compiled theme |
 | `agent-bridge` | a React page with a Checkbox and a Button that creates an agent bridge and registers its tools: the cost of `@polymorph/engine/agent`, paid only by an application that imports it |

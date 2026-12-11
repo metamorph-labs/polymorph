@@ -27,9 +27,14 @@ scripts the page names and every module they import, the chunk the loader import
 | `button` | one member from `@polymorph/react-ui`, with the icon gateway and the compiled theme |
 | `list-page` | an archetype with a table: the motion engine, presence and the layout members |
 | `dialog` | an overlay: the motion engine plus Radix's dialog behaviour |
+| `screen` | a small screen: three Badges, a Button and a Dialog with a description and a footer, in a Stack and an Inline. `vue-screen`, `svelte-screen` and `solid-screen` are the same screen in those frameworks, so the four compare |
+| `many-members` | fourteen members that compose from the same conventions (focus, motion), kept in the bundle by a list: what a page with many members carries of each shared recipe |
 | `runtime-engine` | `@polymorph/engine` admitting a theme in the browser, with no React. This is the cost of runtime theming, which an application pays only if it uses it |
 | `vue-button` | Vue's runtime and one member from `@polymorph/vue-ui` (`vue-button.ts`, rendered with `h`), with the Vue foundation's icon gateway and the compiled theme |
 | `svelte-button` | Svelte's runtime and one member from `@polymorph/svelte-ui` (`svelte-button.ts`, mounted with `mount`), with the Svelte foundation's icon gateway and the compiled theme |
+| `svelte-floor` | Svelte alone, one component with one state: the baseline every Svelte application ships |
+| `svelte-dialog` | Svelte's runtime, a Button and a Dialog from `@polymorph/svelte-ui`: the motion engine plus Zag's dialog machine |
+| `svelte-hand` | the `svelte-screen` screen written by hand (`svelte-hand.svelte`): a native `<dialog>`, three chips and a button with a stylesheet of their own. It imports nothing of Polymorph, and is what `svelte-screen` is compared with |
 | `solid-button` | Solid's runtime and one member from `@polymorph/solid-ui` (`solid-button.ts`, rendered with `render` and `createComponent`, which is what `<Button label="Save" />` compiles to), compiled from the source the `solid` condition resolves to, with the Solid foundation's icon gateway and the compiled theme |
 | `elements-button` | a page with no build that writes one `<poly-button>` (`elements-button.html`): `prepaint.js`, `polymorph.js` and the modules it imports, Button's chunk and what Button composes, and the stylesheets the page links, `polymorph.css` and the plain theme sheet |
 | `elements-all` | the same page loading `polymorph-all.js`, every element in one file, with the same stylesheets. The file fetches nothing later, so it holds the syntax highlighter's tokenizer and every grammar it lists, about 22 kB of its JavaScript, which `polymorph.js` fetches one language at a time |
@@ -51,9 +56,36 @@ step dispatches (`polymorph:agentchange`), which a minifier keeps. A page withou
 carries the registry in the engine's root, which a member that registers imports, and nothing of
 the bridge.
 
-`pnpm size --why` attributes each fixture's JavaScript to the packages it came from. Naming
-fixtures (`pnpm size vue-button dialog`) measures only those. A ceiling is raised only with the
-reason in the same commit.
+Three more checks fail a fixture whatever its size.
+
+- Its stylesheet states a rule twice. A recipe that composes from another
+  (`composes: focusRing from '../conventions/focus.module.css'`) is compiled with the other's rules
+  in front of its own, so a build that writes one stylesheet per recipe would write the focus
+  convention into every recipe that composes from it. The vocabularies' builds write each recipe's
+  own rules only, and a recipe's module imports the stylesheet of each recipe it composes from
+  before its own (`packages/recipes/build/composed-once.mjs`). `many-members` is the fixture that
+  shows it: with the rules repeated its stylesheet is 173 kB before compression, and with each
+  stated once 102 kB.
+- Its JavaScript holds the prose that describes a motion pattern. `design/motion/motion.json`
+  describes each pattern in words, and the engine reads three numbers from that section. The
+  engine's build writes the file without the prose (`packages/engine/motion-runtime-data.ts`),
+  which is about 1.3 kB of every page that animates.
+- It draws nothing that animates and its JavaScript holds the motion engine. The fixtures are the
+  Button pages and the pages of their own (`STILL` in `scripts/size.mjs`). A bundler drops the
+  engine from such a page. A page with no build fetches whole chunks, so the check holds that the
+  chunk every elements page fetches reads nothing of the motion engine: the Solid foundation's one
+  convention that does (`useDeparture`) is a module of its own.
+
+`pnpm size --why` attributes each fixture's JavaScript to the packages it came from, and with
+`--modules` it lists a bundled fixture's largest modules, each with its bytes in the minified
+bundle and its share of the gzipped size. Naming fixtures (`pnpm size vue-button dialog`) measures
+only those. A ceiling is raised only with the reason in the same commit.
+
+In `svelte-screen`, of 56.0 kB of JavaScript, Svelte's runtime is about 17 kB, Zag's dialog machine
+with its focus trap about 17 kB, the glyph data of every icon role about 6 kB, the motion engine
+about 5 kB, and the members, the foundation and the engine's conventions the rest. `svelte-hand`,
+the same screen by hand, is 12.9 kB, all of it Svelte's runtime. `screen`, `vue-screen` and
+`solid-screen` divide the same way over their own runtimes.
 
 `button`'s JavaScript ceiling is 67 kB, and the fixture measures 66.5 kB. React's runtime is most of
 it. About 0.87 kB is the name tip, with which every icon-only Button shows its label on hover and
