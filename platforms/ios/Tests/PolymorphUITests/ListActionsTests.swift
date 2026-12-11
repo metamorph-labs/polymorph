@@ -51,6 +51,16 @@
       XCTAssertEqual(listed.map(\.id), ["pin", "resend", "archive", "snooze", "delete"])
     }
 
+    /// The iOS map records List as adapted and says how a row's actions are
+    /// drawn, since iOS draws no `more` control.
+    func testTheCatalogueSaysHowARowsActionsAreDrawn() throws {
+      let entry = try XCTUnwrap(PMCatalogue.members.first { $0.name == "List" })
+      XCTAssertEqual(entry.status, .adapted)
+      let renders = try XCTUnwrap(entry.rendersAs)
+      XCTAssertTrue(renders.contains("swipe actions"), renders)
+      XCTAssertTrue(renders.contains("context menu"), renders)
+    }
+
     private func members(
       leading: [PMListItemAction]? = nil, trailing: [PMListItemAction]? = nil
     ) -> some View {

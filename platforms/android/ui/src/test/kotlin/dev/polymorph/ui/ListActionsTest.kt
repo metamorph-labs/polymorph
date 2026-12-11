@@ -111,6 +111,18 @@ class ListActionsTest {
     }
 
     /**
+     * The Android map records List as adapted and says how a row's actions
+     * are drawn, since Android draws no `more` control.
+     */
+    @Test
+    fun theCatalogueSaysHowARowsActionsAreDrawn() {
+        val entry = PMCatalogue.members.first { it.name == "List" }
+        assertEquals(PMPlatformStatus.Adapted, entry.status)
+        val renders = entry.rendersAs.orEmpty()
+        assertTrue("swipe" in renders && "long press" in renders, renders)
+    }
+
+    /**
      * TalkBack offers each enabled action, leading then trailing, as one of
      * the row's custom actions, and runs it from there; the disabled one is
      * left out. The long press is named "More actions for" the title, or by
