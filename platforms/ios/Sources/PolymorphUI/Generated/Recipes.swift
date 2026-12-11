@@ -295,6 +295,22 @@ enum PMRecipe {
   /// `controls/multi-select.module.css`.
   static let chipLabelMeasure: CGFloat = 2
 
+  /// The width from which a stacked Board's card stands its end beside its text. 30rem, from
+  /// `controls/board.module.css`.
+  static let boardRowFrom: CGFloat = 30 * PMGeometry.rem
+
+  /// The width a Board card's text asks for before its meta and trailing part take a line of their
+  /// own. In multiples of `space.10`: 2, from `controls/board.module.css`.
+  static let boardTextMeasure: CGFloat = 2
+
+  /// The band at each edge of the region that scrolls a drag in which the drag scrolls it. 48px, a
+  /// point each, from `packages/engine/src/conventions/drag.ts`.
+  static let dragEdge: CGFloat = 48
+
+  /// The most a drag scrolls its region in one frame, at the region’s edge. 16px, a point each,
+  /// from `packages/engine/src/conventions/drag.ts`.
+  static let dragScrollMost: CGFloat = 16
+
   /// The narrowest the text entry after a field's chips is, before it wraps to a line of its own.
   /// In parts of `space.10`: 2, from `controls/tag-input.module.css`,
   /// `controls/multi-select.module.css`.
