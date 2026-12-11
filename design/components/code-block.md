@@ -126,4 +126,6 @@ reach. The copy control is a real Button outside the scroll region, so it is
 reachable whether or not the block pans. The confirmation is announced politely
 from a visually hidden live region, in `copiedLabel`'s words, as CopyButton's is
 (`copy-button.md`). Its default, "Copied", exists for the same reason `label` has
-one: an outcome must be announced even when the app supplies no text.
+one: an outcome must be announced even when the app supplies no text. A page with no
+clipboard and a refused write leave the control as it was, with no confirmation and a
+development warning, as CopyButton's do (`copy-button.md`, Behavior).
