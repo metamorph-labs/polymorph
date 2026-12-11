@@ -517,17 +517,24 @@ export function teardownTheme(): void {
  * The pre-paint script, with `unstored` as the expression for the preference
  * of a reader who stored none, after the declarations in `declare`, reading
  * each key with `scope` before it.
+ *
+ * Each read of storage has its own `try` (`g`). A browser that blocks storage
+ * throws on the read, and some sandboxed frames have no `localStorage`; both
+ * read as nothing stored, so the device's scheme and the system's default
+ * still apply, as `hydrateMode` applies them. `a` sets an attribute only for a
+ * value that is there. The outer `try` keeps the script from throwing where
+ * `matchMedia` is missing.
  */
 const prepaint = (unstored: string, declare = '', scope = ''): string =>
-  `(function(){try{var d=document.documentElement,s=localStorage,a=function(k,v){d.setAttribute(k,v)},` +
-  `t=s.getItem('${scope}${STORAGE_KEYS.system}'),p=s.getItem('${scope}${STORAGE_KEYS.palette}'),` +
+  `(function(){try{var d=document.documentElement,a=function(k,v){v&&d.setAttribute(k,v)},` +
+  `g=function(k){try{return localStorage.getItem(k)}catch(e){}},` +
+  `t=g('${scope}${STORAGE_KEYS.system}'),p=g('${scope}${STORAGE_KEYS.palette}'),` +
   declare +
-  `m=s.getItem('${scope}${STORAGE_KEYS.mode}')||${unstored},` +
-  `y=s.getItem('${scope}${STORAGE_KEYS.density}'),o=s.getItem('${scope}${STORAGE_KEYS.motion}');` +
-  `if(t)a('${DATA_ATTRS.system}',t);if(p)a('${DATA_ATTRS.palette}',p);` +
+  `m=g('${scope}${STORAGE_KEYS.mode}')||${unstored},` +
+  `y=g('${scope}${STORAGE_KEYS.density}'),o=g('${scope}${STORAGE_KEYS.motion}');` +
+  `a('${DATA_ATTRS.system}',t);a('${DATA_ATTRS.palette}',p);` +
   `a('${DATA_ATTRS.mode}',m==='system'?(matchMedia('${DARK_QUERY}').matches?'dark':'light'):m);` +
-  `if(y)a('${DATA_ATTRS.density}',y);` +
-  `if(o)a('${DATA_ATTRS.motion}',o)}catch(e){}})()`
+  `a('${DATA_ATTRS.density}',y);a('${DATA_ATTRS.motion}',o)}catch(e){}})()`
 
 /**
  * Inline this in `<head>`, before any stylesheet, to apply the stored pairing

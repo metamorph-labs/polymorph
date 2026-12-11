@@ -57,6 +57,37 @@ const WITH_MODES: InstalledCatalogue = {
   modes: { pastel: 'system', terminal: 'dark' },
 }
 
+/**
+ * Storage a reader's browser refuses, each as a function that installs it for one test. A
+ * browser that blocks storage throws when the page names `localStorage` (Chrome) or when it
+ * reads from it, and a sandboxed frame can have none.
+ */
+const BLOCKED: Record<string, () => void> = {
+  'throws when named': () => {
+    // Stubbed first, so `vi.unstubAllGlobals` puts back the document's own storage.
+    vi.stubGlobal('localStorage', undefined)
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('The operation is insecure.', 'SecurityError')
+      },
+    })
+  },
+  'throws on a read': () =>
+    vi.stubGlobal('localStorage', {
+      getItem() {
+        throw new DOMException('The operation is insecure.', 'SecurityError')
+      },
+      setItem() {
+        throw new DOMException('The operation is insecure.', 'SecurityError')
+      },
+      removeItem() {
+        throw new DOMException('The operation is insecure.', 'SecurityError')
+      },
+    }),
+  'is not there': () => vi.stubGlobal('localStorage', undefined),
+}
+
 beforeEach(() => {
   // The logic project shares modules between files, so a preference another file applied is
   // forgotten here as well as after each test.
@@ -760,14 +791,20 @@ describe('PREPAINT_SCRIPT', () => {
     expect(PREPAINT_SCRIPT).not.toContain(LEGACY_KEY)
   })
 
-  it('survives storage being unavailable', () => {
-    stubMatchMedia(false)
-    vi.stubGlobal('localStorage', {
-      getItem() {
-        throw new Error('SecurityError')
-      },
-    })
-    expect(() => new Function(PREPAINT_SCRIPT)()).not.toThrow()
+  describe('applies the device’s scheme where storage is blocked', () => {
+    for (const [storage, block] of Object.entries(BLOCKED)) {
+      for (const dark of [false, true]) {
+        it(`storage that ${storage}, on ${dark ? 'a dark' : 'a light'} device`, () => {
+          stubMatchMedia(dark)
+          block()
+          expect(() => new Function(PREPAINT_SCRIPT)()).not.toThrow()
+          expect(html().getAttribute('data-mode')).toBe(dark ? 'dark' : 'light')
+          for (const attr of ['data-system', 'data-palette', 'data-density', 'data-motion']) {
+            expect(html().hasAttribute(attr), attr).toBe(false)
+          }
+        })
+      }
+    }
   })
 
   it('follows the device for a reader who stored no mode, whatever the system', () => {
@@ -884,14 +921,38 @@ describe('prepaintScript', () => {
     expect(() => new Function(script)()).not.toThrow()
   })
 
-  it('survives storage being unavailable', () => {
-    stubMatchMedia(false)
-    vi.stubGlobal('localStorage', {
-      getItem() {
-        throw new Error('SecurityError')
-      },
-    })
-    expect(() => new Function(prepaintScript({ modes: WITH_MODES.modes }))()).not.toThrow()
+  /**
+   * Where storage is blocked nothing is stored, so the script paints what a first visit paints:
+   * the default of the system the markup names, and the device's scheme for a system that
+   * follows it. Hydration then applies the same.
+   */
+  describe('paints the system’s default where storage is blocked, as hydration does', () => {
+    for (const [storage, block] of Object.entries(BLOCKED)) {
+      for (const dark of [false, true]) {
+        const device = dark ? 'a dark device' : 'a light device'
+        it(`storage that ${storage}, on ${device}`, () => {
+          stubMatchMedia(dark)
+          block()
+          // Terminal opens dark, and pastel follows the device.
+          for (const system of ['terminal', 'pastel'] as const) {
+            teardownTheme()
+            for (const attr of ATTRS) html().removeAttribute(attr)
+            html().setAttribute('data-system', system)
+            const painted = system === 'terminal' || dark ? 'dark' : 'light'
+
+            const script = prepaintScript({ modes: WITH_MODES.modes, system })
+            expect(() => new Function(script)(), system).not.toThrow()
+            expect(html().getAttribute('data-mode'), system).toBe(painted)
+
+            hydrateTheme(system, WITH_MODES)
+            expect(readMode(), system).toEqual({
+              preference: system === 'terminal' ? 'dark' : 'system',
+              mode: painted,
+            })
+          }
+        })
+      }
+    }
   })
 })
 

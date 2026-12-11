@@ -202,7 +202,7 @@ describe('a named storage', () => {
         storage: 'cairn',
       }),
     )
-    expect(tags[0]?.children).toContain(`s.getItem('cairn:pm-system')`)
+    expect(tags[0]?.children).toContain(`'cairn:pm-system'`)
   })
 
   it('hydrates with the same name, so the setters write under it', () => {
