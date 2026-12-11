@@ -14,8 +14,12 @@ of rows.
 ```
 [List — <ul aria-label>]
   [List.Item — <li>]*
-    [leading?] [text: [title — <a> | <button> | text] [description?]] [end?: [meta?] [trailing?]]
+    [leading?] [text: [title — <a> | <button> | text] [description?]] [end?: [meta?] [trailing?] [more?]]
+    [tray?: [action — <button>]* ] — one per edge that has an action, on the web only
 ```
+
+`more` is the row's menu of actions: a Menu behind a ghost icon-only Button, drawn when the item
+has any action. Each `tray` holds the buttons a touch swipe shows at one edge of the row.
 
 ## API
 
@@ -32,12 +36,37 @@ of rows.
 | | `current` | `boolean` | the item whose page or detail is open. At most one per list. It has no effect on an item that is only read |
 | | `leading` | `ReactNode` | one mark before the text: an `Avatar`, an `Icon` or an `Image`. Not a control, because the row's target covers it |
 | | `trailing` | `ReactNode` | one governed member after the text: a `Badge`, a `Button`, a `Menu` or a `Switch`. A control stays above the row's target and takes its own press, and in no state lets one through to the row. A press on a mark that is not a control is a press on the row |
+| | `leadingActions` | `ListItemAction[]` | the actions at the row's start edge: the left, and the right on a page read right to left. A swipe toward the row's end shows them on a touch screen and on a phone (the section below) |
+| | `trailingActions` | `ListItemAction[]` | the actions at the row's end edge. A swipe toward the row's start shows them. The destructive action of a row goes here, as it does in the platforms' own rows |
+| | `actionsLabel` | `(title: string) => string` | the accessible name of the control that opens the row's menu of actions; default `` (title) => `More actions for ${title}` `` *(the localisation seam. A function, because the title is data and the sentence around it comes from the message catalogue. The name holds the title because a list holds one such control per row, and a screen reader that lists a page's buttons reads each name without its row)* |
+
+```ts
+interface ListItemAction {
+  id: string // stable across renders; an agent runs an action by it
+  label: string // the words of its menu entry and of its button in the swipe
+  icon?: IconRole // drawn in the menu entry and above the label in the swipe
+  tone?: 'neutral' | 'danger' // danger for an action that destroys something
+  disabled?: boolean // listed in the menu, disabled; left out of the swipe
+  onSelect: () => void
+}
+```
+
+An action is Toolbar's command without `pressed`, and Menu's command entry with an `id`, so an
+application can pass one list to a List.Item, a Toolbar and a Menu. Pass one or two actions per
+edge: a swipe shows the first three enabled actions of an edge, and the row's menu lists every
+action, so a fourth is reached through the menu alone.
 
 Attributes: an item that navigates or is picked has `data-interactive`, the name Table.Row and
 Card use. The current item has `data-current`, and its link or button has `aria-current`:
 `page` on a link, `true` on a button. An item that is only read carries neither, with
 `current` or without: it has no link or button to carry `aria-current`, and a filled row would
 say to the eye what nothing says to a screen reader.
+
+An item with an action has `data-actions`. The engine's swipe writes `data-swipe="leading"` or
+`"trailing"` on the item while a swipe shows that edge's tray, and removes it when the tray has
+closed. The row's menu box has `data-list-part="more"`, and each tray `data-swipe-tray="leading"`
+or `"trailing"`. An item with no action renders as it does without these props, attribute for
+attribute.
 
 A List picks one item at most. A set of picked rows with actions on the set is DataTable's
 selection, and a set of choices in a form is CheckboxGroup.
@@ -70,6 +99,93 @@ per item, and a trailing control is a second, separate stop.
 - **Text under the target cannot be drag-selected.** Card accepts the same cost for the same
   pattern.
 
+## Actions on a row
+
+A row's actions are commands on the thing the row stands for: archive a message, pin a thread,
+delete a file. They are not the row's own press, which reads, navigates or picks.
+
+**Every action is in the row's menu.** On the web, an item with any action draws a `more`
+control in its end box, after `trailing`: a `Menu` behind a `Button` with `variant="ghost"`,
+`tone="neutral"`, `size="sm"`, `iconOnly` and the `overflow` icon, named by
+`actionsLabel(title)`. The menu lists the leading actions and then the trailing ones, each as a
+command entry with its label, icon, tone and disabled state, and opens aligned to the row's end.
+This is the path for the keyboard, the mouse, a screen reader and an agent, and it is there at
+every width and on every pointer. The control is a second tab stop in the row, as a trailing
+control is, and it stays above the row's target, so a press on it never reaches the row.
+
+**A touch swipe shows an edge's actions.** On a touch screen and with a pen, a horizontal drag on
+the row slides its content and shows the tray of the edge it uncovers: a swipe toward the row's
+start shows the trailing actions at its end, and a swipe toward its end shows the leading actions
+at its start. Right to left, both mirror. A tray holds the first three enabled actions of its
+edge, the first at the row's edge. The engine's convention takes the gesture
+(`packages/engine/src/conventions/swipe-actions.ts`), and every renderer calls it.
+
+- **The axis is decided in the first pixels.** A drag becomes a swipe once it has moved 8 pixels
+  and more across than down; one that moves more down is the page's scroll. The row sets
+  `touch-action: pan-y pinch-zoom`, so the page still scrolls and zooms under a finger on it, and
+  the browser gives the row only the sideways moves.
+- **Release decides.** A swipe released past half of the tray's width, or flicked toward it,
+  leaves the tray open; any other release closes it. The content never moves further than the
+  tray is wide, and an edge with no enabled action does not move.
+- **A press on a tray's button runs its action and closes the tray.**
+- **The tray closes on** a press anywhere outside it, Escape, the page scrolling, or focus moving
+  outside the row. A press on the open row's content closes the tray and is not a press on the
+  row: it neither follows the link nor picks the item, because the person was looking at the
+  actions. A new swipe on an open row moves it from where it is.
+- **A full swipe does not run an action.** A swipe released at any length leaves the tray open
+  and runs nothing. A sideways drag is an inaccurate gesture, and on the web it is easy to make
+  while scrolling, so a destructive action never runs from one.
+- **A mouse does not swipe.** A mouse's drag on a row is left to the browser, and the menu is the
+  mouse's path.
+
+**The tray is not a second way in for assistive technology.** The menu already offers every
+action, by name, to every person, so the tray's buttons are `tabindex="-1"` and the tray is
+`aria-hidden="true"`. A closed tray is `visibility: hidden`, so it takes no press and no focus
+and is not in the accessibility tree. An open one takes a finger's press. The tray's buttons are
+never a tab stop, so no element hidden from a screen reader ever takes focus from the keyboard
+(axe's `aria-hidden-focus`). A disabled action is not drawn in the tray: a slab under a finger
+that does nothing when pressed reads as a fault, and the menu lists the action disabled.
+
+**More than three.** A swipe shows the first three enabled actions of an edge, and the row's
+menu lists them all. Three is what a phone's row holds beside a finger: on a 320-pixel phone
+three buttons leave the row's content a third of its width.
+
+**On iOS** the actions are the platform's own swipe actions. `PMList.Item` today is an `HStack`
+inside the `PMList`'s `VStack`, and SwiftUI's `swipeActions(edge:allowsFullSwipe:content:)` takes
+effect only on a row of a SwiftUI `List`. An item with an action therefore lives in a SwiftUI
+`List`: `PMList` draws a `List` with `.listStyle(.plain)` when one of its items has an action,
+which its items report through a preference, with each row's own insets
+(`listRowInsets(EdgeInsets())`), its separator hidden (`listRowSeparator(.hidden)`, because the
+recipe's rule is the one drawn) and its background clear, and keeps its `VStack` otherwise. A
+`List` scrolls itself, so a `PMList` with actions takes the place of the screen's scroll for its
+rows, as a `ListPage`'s body does, and is not put inside another vertical `ScrollView`.
+`swipeActions(edge: .leading, allowsFullSwipe: false)` holds the first three enabled leading
+actions and `edge: .trailing` the trailing ones, each a `Button` with its label and icon; a
+`danger` action takes `role: .destructive`, which draws it red, and a `neutral` one is tinted
+with `bg.inverse`. `allowsFullSwipe` is `false` on both edges, for the web's reason. VoiceOver
+offers each swipe action as one of the row's actions in its rotor, which `swipeActions`
+provides. The no-gesture path is `.contextMenu` on the row, which lists every action, leading
+then trailing, with its disabled state and `role: .destructive` for `danger`: a long press, a
+secondary click with a pointer, and the Keyboard's context menu open it. iOS draws no `more`
+control: the platform's own rows have none, and the context menu and VoiceOver's actions are its
+paths. A disabled action is in the context menu, disabled, and not among the swipe actions.
+
+**On Android** the actions follow Material's swipe-to-reveal pattern. Material 3's
+`SwipeToDismissBox` commits its action on a full swipe and has no open resting state, so it is not
+used: the row's content is moved with `Modifier.anchoredDraggable` between two anchors on each
+edge with actions, closed and open at the tray's width, with the open edge's tray drawn behind it
+at the row's height (`AnchoredDraggableState`, the platform's documented way to reveal actions).
+A release past half of the tray's width, or a fling toward it, settles open, and any other
+release closes, on the `list.swipe` spring. A tray holds the first three enabled actions of its
+edge, each a button with its icon above its label, filled as the web's tray buttons are. A
+press outside the open row, a scroll of the list, or a press on its content closes it. TalkBack
+gets every action as one of the row's custom actions (`semantics { customActions = … }`), leading
+then trailing, a disabled one left out, which is the no-gesture path for a screen reader. A long
+press on the row, a secondary click with a pointer, and the keyboard's context menu key open a
+`DropdownMenu` anchored to the row that lists every action, with its disabled state and the
+`danger` tone. Android draws no `more` control either, for the reason iOS does not. Right to
+left, the edges mirror, as the layout direction does.
+
 ## Recipes (exact tokens)
 
 | Part | Tokens |
@@ -85,6 +201,10 @@ per item, and a trailing control is a second, separate stop.
 | interactive item, hover | bg `--pm-bg-subtle` · `cursor: pointer` |
 | current item | bg `--pm-selection-surface` · with hover, `--pm-selection-surface-hover`, which is the same colour in an achromatic system · the text keeps its colours, because the contrast law holds every text role on the selected surface, and a trailing control is drawn on it too. Selection takes precedence over hover, as in Table (`README.md` §11) |
 | focus | the shared ring's tokens on the item, drawn inside its edge at every system's offset (`outline-offset: calc(var(--pm-focus-width) * -1)`), because rows share their edges and a ring outside would be cut by the surface around the list |
+| more | the box around the row's menu control, last in the end box · a row, never shrinks · positioned, so it is drawn above the row's target, and it takes every press inside it |
+| item with actions | `touch-action: pan-y pinch-zoom` · while a swipe shows a tray (`data-swipe`), `overflow: clip`, so the content that slides out and the tray's hidden part are cut at the row's edge |
+| tray | absolutely placed at its edge, the row's full height inside its rule (`inset-block: 0`) · a row of its buttons with a `1px` gap, which shows the row behind as a hairline between two fills · the trailing tray lays its buttons from the row's end (`row-reverse`), so the first action is at the edge · `visibility: hidden` unless the item's `data-swipe` names its edge |
+| action | a column, centred · gap `--pm-space-1` · padding-inline `--pm-space-4` · min inline-size `--pm-control-height-lg` · `text.xs` quartet · icon `md` · no border, no radius: a tray's button is a slab of the row · `neutral`: bg `--pm-bg-inverse`, text `--pm-text-inverse` (Badge's solid neutral) · `danger`: bg `--pm-danger-solid`, text `--pm-danger-contrast` (Button's solid danger) · pressed: the danger fill takes `--pm-danger-solid-active` *(the inverse fill is the strongest neutral the contrast law holds a text role on, so a neutral action reads as a slab apart from the row; the inverse ramp has no pressed step, and a tray's press closes it at once)* |
 
 **A row wraps.** The text column asks for its measure, two of `--pm-space-10` and never more
 than three fifths of the row. Where the row cannot hold the measure beside the meta and the
@@ -118,6 +238,8 @@ control takes no press, so a press on one falls to the row, where the web's trai
 | items that are picked | 3 items with `onSelect`, the first `current` | buttons; first `aria-current="true"` |
 | a trailing control | 3 items with `href` and a trailing `Button` or `Badge` | the control is reachable |
 | a long title and description | one item with an unbroken 80-character title | wraps, no sideways scroll |
+| actions | 3 items with `href`; trailing `Archive` and a `danger` `Delete`, leading `Pin`, and one item with a disabled action | each row's `more` control opens a menu of its actions; trays closed and hidden |
+| items that are read, with actions | 2 items with no `href` or `onSelect`, each with trailing actions | the `more` control is the row's one control |
 
 `requiredSelectors`: `[data-interactive]:hover`, `:focus-visible`, `[data-current]`.
 
@@ -127,9 +249,18 @@ Hover and current use the shared colour feedback (`stateFeedback`). The row does
 a press: it is as wide as its container, and a press scale on a surface that size reads as the
 page moving. Nothing slides between items.
 
+`list.swipe` (the `snappy` spring on `translate`) settles a swiped row: its content and its tray
+spring from where the finger left them to open or to closed, and the item drops `data-swipe` once
+the tray has closed. While the finger moves, the content and the tray follow it with no spring at
+every setting, because a row that lags behind the hand is not a motion choice. At the `none`
+temperament and under reduced motion the row is drawn at its place at once. The menu's panel and
+entries take Menu's motion.
+
 ## Icons
 
-None of its own. A leading `Icon` is the application's choice of role.
+A leading `Icon` is the application's choice of role. The `more` control draws `overflow`, as
+every menu of a row's commands does. Each action's `icon` is drawn at `sm` in its menu entry and
+at `md` above its label in the tray, where it is decorative: the label names the action.
 
 ## A11y
 
@@ -139,11 +270,22 @@ description and the meta follow it in reading order. The current item is marked 
 `aria-current` and by a filled row as well as a colour. A trailing control keeps its own name
 and its own tab stop.
 
+A row's actions are a `menu` behind its `more` Button, which has `aria-haspopup="menu"` and
+`aria-expanded`, and is named by `actionsLabel(title)`: "More actions for Ada Okafor", so each
+row's control has a name of its own. Enter, Space or ArrowDown opens the menu with focus on its
+first entry, and Escape closes it and puts focus back on the Button (Menu's contract). The
+tray's buttons are `tabindex="-1"` in an `aria-hidden` tray, for the reason the section above
+gives.
+
 ```contract
 role root list
 name root from label
 attr link aria-current=page when the item of the open page is current
 attr button aria-current=true when items that are picked
+attr more aria-haspopup=menu when actions
+key Enter opens on more when actions
+attr tray aria-hidden=true when actions
+attr action tabindex=-1 when actions
 ```
 
 ## Agent
@@ -167,11 +309,27 @@ List mounts.
 `onNavigate` routes a link or the browser follows it and the page the agent acts on is left, as
 for a person's press. The current item stays a link or a button, so choosing it is allowed.
 
+An agent reads every row's actions and runs one. The `actions` state lists each action of each
+item that has one, in document order, the leading ones of a row before its trailing ones. An
+action's id is its item's title and the action's own `id` joined by ` / ` (`Ada Okafor / archive`),
+and its label is the action's label; a repeated id takes ` (2)` after it. A disabled action is a
+disabled choice and is refused. A `danger`-toned action is marked destructive, so running it
+waits for a person to confirm, as the hierarchy law asks of a destructive command. `run` calls
+the action's own `onSelect`, as a person's choice of its menu entry does, without opening the
+menu or a tray. The two kinds of choice are each named with `among`, because an item's id and an
+action's id are read from different lists.
+
 A trailing control (a Button, a Menu, a Switch) is the application's member: it registers on its
-own and is listed `within` the List. The List withholds nothing.
+own and is listed `within` the List. The row's `more` control and its Menu are the List's own
+parts, which hold the same actions the `actions` state lists, so the List withholds them: an
+agent sees one way to each action where a person sees one row. The List withholds nothing else.
 
 ```agent
 state items choices
+state actions choices
 state current id when items that are picked
-action choose id presses title
+action choose id among items presses title
+action run id among actions calls onSelect
+destructive option when tone=danger
+withholds contents when actions
 ```
