@@ -589,6 +589,36 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The most lines a SortableList row's description takes before an ellipsis.",
   },
   {
+    name: 'boardStackBelow',
+    recipes: ['controls/board.module.css'],
+    pattern: /@container \(width < (\d+)rem\)/,
+    unit: 'rem',
+    doc: 'The width below which a Board stacks its columns, whatever its orientation.',
+  },
+  {
+    name: 'boardColumnMeasure',
+    recipes: ['controls/board.module.css'],
+    pattern: new RegExp(
+      String.raw`\.column \{[^}]*?flex: 1 0 calc\(var\(--pm-space-10\) \* (\d+) \+ var\(--pm-space-7\)\)`,
+    ),
+    unit: 'space10',
+    doc: "A Board column's least width beside the others, with one `space.7` added.",
+  },
+  {
+    name: 'boardColumnMostMeasure',
+    recipes: ['controls/board.module.css'],
+    pattern: new RegExp(String.raw`\.column \{[^}]*?max-inline-size: ${spaceTen}`),
+    unit: 'space10',
+    doc: "A Board column's greatest width beside the others.",
+  },
+  {
+    name: 'boardDescriptionLines',
+    recipes: ['controls/board.module.css'],
+    pattern: /\.description \{[^}]*?-webkit-line-clamp: (\d+)/,
+    unit: 'count',
+    doc: "The most lines a Board card's description takes before an ellipsis.",
+  },
+  {
     name: 'chipLabelMeasure',
     recipes: ['controls/tag-input.module.css', 'controls/multi-select.module.css'],
     pattern: new RegExp(String.raw`\.label \{[^}]*?max-inline-size: ${spaceTen}`),

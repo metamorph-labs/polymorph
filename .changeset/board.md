@@ -48,5 +48,7 @@ types `BoardStep`, `BoardMove`, `BoardPhase` and `BoardValue`, which each founda
 SortableList's convention now shares its drag measures with Board's, and behaves as before.
 
 The native contracts declare `PMBoardProps`, in Swift with `PMBoardRendering` and in Kotlin.
-Board has no SwiftUI or Compose rendering yet, and the platform maps say how each phone will
-draw it.
+On iOS, `PMBoard` draws each column as a `List` in edit mode, where a card reorders by the
+system's reorder control and moves to another column by the system's drag, and its context menu
+and VoiceOver offer Move up, Move down and Move to each column. Board has no Compose rendering
+yet, and the Android platform map says how it will draw it.
