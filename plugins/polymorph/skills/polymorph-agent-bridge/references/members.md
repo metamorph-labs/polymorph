@@ -74,7 +74,7 @@ Types.
   `fill` types the query, which the application hears as typing.
 - `MultiSelect`: `choose` sets the whole selection, and
   `[]` clears it.
-- `SplitButton`, `Toolbar`, `Menu`, `ContextMenu` and `Menubar`: `choose` runs an entry by its id, without opening the menu. The id is the entry's
+- `SplitButton`, `Toolbar`, `Menu`, `ContextMenu`, `Menubar` and `List`: `choose` runs an entry by its id, without opening the menu. The id is the entry's
   label, after each enclosing submenu's label and, on a `Menubar`, its menu's title, joined
   by ` / ` (`Move to / Billing`, `File / Save`). A `danger` entry waits for a person.
 
