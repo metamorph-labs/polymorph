@@ -927,7 +927,8 @@ public struct PMAudioPlayerProps {
   public var onPositionChange: (@MainActor (Double) -> Void)?
   /// Moves the recording to this many seconds when it changes to a second other than the one the
   /// player shows: a press on a transcript's line or a chapter. Held within the recording, and
-  /// applied once the file's length is known. It neither starts nor pauses the recording.
+  /// applied once the file's length is known. It neither starts nor pauses the recording, and a
+  /// change while a person drags the scrubber moves nothing.
   public var position: Double?
 
   public init(
