@@ -16,7 +16,7 @@ describe('Search', () => {
 
   it('finds pages as the person types and marks the words', async () => {
     const { container } = open('/search')
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Search the wiki' }), 'severity')
+    await userEvent.fill(screen.getByRole('searchbox', { name: 'Search the wiki' }), 'severity')
     expect(await screen.findByRole('link', { name: 'Open “Incident response”' })).toBeTruthy()
     expect(container.querySelectorAll('mark').length).toBeGreaterThan(0)
     await vi.waitFor(() => expect(window.location.search).toBe('?q=severity'))

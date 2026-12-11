@@ -74,11 +74,14 @@ describe('People', () => {
     const { container } = open('/people')
     expect(screen.getAllByRole('link', { name: /^Open .* profile$/ }).length).toBe(13)
     expect(await faults(container)).toEqual([])
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Find a person' }), 'support lead')
+    await userEvent.fill(screen.getByRole('searchbox', { name: 'Find a person' }), 'support lead')
     await vi.waitFor(() =>
       expect(screen.getAllByRole('link', { name: /^Open .* profile$/ }).length).toBe(1),
     )
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Find a person' }), 'zzz')
+    await userEvent.fill(
+      screen.getByRole('searchbox', { name: 'Find a person' }),
+      'support leadzzz',
+    )
     expect(await screen.findByRole('heading', { name: 'Nobody by that name' })).toBeTruthy()
   })
 

@@ -43,8 +43,10 @@ describe('a page being read', () => {
     const drawer = await screen.findByRole('dialog', { name: 'Comments' })
     expect(within(drawer).getByText(/Is five minutes realistic/)).toBeTruthy()
     await userEvent.click(within(drawer).getAllByRole('button', { name: 'Reply' })[0]!)
-    await userEvent.click(await within(drawer).findByRole('textbox', { name: 'Your reply' }))
-    await userEvent.keyboard('Seven is fine with a reason.')
+    await userEvent.fill(
+      await within(drawer).findByRole('textbox', { name: 'Your reply' }),
+      'Seven is fine with a reason.',
+    )
     await userEvent.click(within(drawer).getByRole('button', { name: 'Send reply' }))
     expect(await within(drawer).findByText('Seven is fine with a reason.')).toBeTruthy()
     await userEvent.click(within(drawer).getAllByRole('button', { name: 'Resolve' })[0]!)
