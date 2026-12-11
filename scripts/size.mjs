@@ -640,12 +640,7 @@ for (const fixture of fixtures) {
   measuredSizes[fixture] = size
   const heavy = size.js > budget.js * 1024 || size.css > budget.css * 1024
   const fails =
-    (heavy && !rebase) ||
-    marked !== bridged ||
-    twice.length > 0 ||
-    prose ||
-    moves ||
-    undrawn
+    (heavy && !rebase) || marked !== bridged || twice.length > 0 || prose || moves || undrawn
   if (fails) over += 1
   console.log(
     `${fails ? '✗' : '✓'} ${basename(fixture).padEnd(14)} js ${kb(size.js).padStart(9)} / ${budget.js} kB` +
