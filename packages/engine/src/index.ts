@@ -351,6 +351,15 @@ export {
   sortableOrder,
 } from './conventions/sortable'
 export type { SortablePhase, SortableStep } from './conventions/sortable'
+/* How a Board's cards move within a column and between columns by a drag, the keys or a press,
+   which every framework's Board takes its moves from. */
+export {
+  attachBoard,
+  BOARD_REST,
+  boardPlacement,
+  moveBoardCard,
+} from './conventions/board'
+export type { BoardMove, BoardPhase, BoardStep, BoardValue } from './conventions/board'
 /* The rows of a long list that are in view, which every framework's VirtualList
    draws, and what an agent reads and picks in one. */
 export {

@@ -1,0 +1,317 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  attachBoard,
+  boardPlacement,
+  moveBoardCard,
+  type BoardMove,
+  type BoardStep,
+  type BoardValue,
+} from './board'
+
+/**
+ * `attachBoard`, `moveBoardCard` and `boardPlacement`, which every framework's Board takes its
+ * moves and its placement from. The board here is plain DOM in the member's shape: columns side
+ * by side, each with a list of cards of a fixed height and a slot, and a handle on each card.
+ * A commit draws the board again from the value, with new elements for every card, as a
+ * framework does for a card that changed column.
+ */
+
+afterEach(() => {
+  document.body.replaceChildren()
+})
+
+const COLUMNS = [
+  { id: 'todo', title: 'To do', items: ['a', 'b', 'c'] },
+  { id: 'doing', title: 'Doing', items: ['d'] },
+  { id: 'done', title: 'Done', items: [] as string[] },
+]
+
+interface Fixture {
+  board: HTMLElement
+  steps: BoardStep[]
+  commits: { value: BoardValue; move: BoardMove }[]
+  stop: () => void
+}
+
+/**
+ * A board of `columns`, each 200px wide, its cards 40px tall with an 8px gap. `closed` names the
+ * columns that take no card, and `fixed` the cards that cannot move. With `redraw`, a commit
+ * draws the board again in its new order.
+ */
+function mount(
+  options: { closed?: string[]; fixed?: string[]; redraw?: boolean; dir?: 'ltr' | 'rtl' } = {},
+): Fixture {
+  const board = document.createElement('div')
+  board.dir = options.dir ?? 'ltr'
+  board.style.cssText = 'display: flex; gap: 16px; align-items: flex-start; width: 720px;'
+  document.body.append(board)
+  const draw = (value: BoardValue) => {
+    board.replaceChildren(
+      ...COLUMNS.map((column) => {
+        const section = document.createElement('section')
+        section.setAttribute('data-board-column', column.id)
+        if (options.closed?.includes(column.id)) section.setAttribute('data-disabled', '')
+        section.style.cssText = 'position: relative; width: 200px; flex: none;'
+        const list = document.createElement('ul')
+        list.setAttribute('data-board-list', column.id)
+        list.style.cssText =
+          'position: relative; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; min-height: 40px;'
+        for (const id of value[column.id] ?? []) {
+          const card = document.createElement('li')
+          card.setAttribute('data-board-item', id)
+          card.style.cssText = 'position: relative; height: 40px;'
+          const handle = document.createElement('button')
+          handle.type = 'button'
+          handle.setAttribute('data-board-part', 'handle')
+          handle.textContent = `Move ${id}`
+          handle.disabled =
+            options.fixed?.includes(id) === true || options.closed?.includes(column.id) === true
+          card.append(handle)
+          list.append(card)
+        }
+        const slot = document.createElement('span')
+        slot.setAttribute('data-board-part', 'slot')
+        slot.style.cssText = 'position: absolute; inset-block-start: 0; inset-inline: 0;'
+        section.append(list, slot)
+        return section
+      }),
+    )
+  }
+  draw(Object.fromEntries(COLUMNS.map((column) => [column.id, column.items])))
+  const steps: BoardStep[] = []
+  const commits: Fixture['commits'] = []
+  const stop = attachBoard(
+    board,
+    (step) => steps.push(step),
+    (value, move) => {
+      commits.push({ value, move })
+      if (options.redraw === true) draw(value)
+    },
+  )
+  return { board, steps, commits, stop }
+}
+
+const handle = (id: string) =>
+  document.querySelector<HTMLButtonElement>(
+    `[data-board-item="${id}"] [data-board-part="handle"]`,
+  ) as HTMLButtonElement
+
+const last = (steps: BoardStep[]) => steps[steps.length - 1]
+
+function key(name: string) {
+  const target = document.activeElement ?? document.body
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
+}
+
+describe('boardPlacement', () => {
+  const columns = [
+    { id: 'todo', items: [{ id: 'a' }, { id: 'b' }] },
+    { id: 'done', items: [{ id: 'c' }] },
+  ]
+  const ids = (placed: ReturnType<typeof boardPlacement>) =>
+    Object.fromEntries(placed.map(({ column, items }) => [column.id, items.map((item) => item.id)]))
+
+  it('draws each column’s items where they are without a value', () => {
+    expect(ids(boardPlacement(columns, undefined))).toEqual({ todo: ['a', 'b'], done: ['c'] })
+  })
+
+  it('moves an item to the column the value names, in the value’s order', () => {
+    expect(ids(boardPlacement(columns, { todo: ['b'], done: ['a', 'c'] }))).toEqual({
+      todo: ['b'],
+      done: ['a', 'c'],
+    })
+  })
+
+  it('passes over an unknown id, a second mention and an unknown column', () => {
+    expect(
+      ids(boardPlacement(columns, { todo: ['x', 'b', 'b'], done: ['b', 'c'], gone: ['a'] })),
+    ).toEqual({ todo: ['b', 'a'], done: ['c'] })
+  })
+
+  it('leaves an item the value does not name in its own column, after the named ones', () => {
+    expect(ids(boardPlacement(columns, { done: ['c', 'a'] }))).toEqual({
+      todo: ['b'],
+      done: ['c', 'a'],
+    })
+  })
+})
+
+describe('the keys', () => {
+  it('moves a card to the next column at the same place, and commits once on the drop', async () => {
+    const { steps, commits } = mount()
+    handle('b').focus()
+    handle('b').click()
+    expect(last(steps)).toMatchObject({
+      id: 'b',
+      held: true,
+      column: 'todo',
+      position: 2,
+      count: 3,
+      previous: null,
+      next: 'doing',
+      phase: 'lifted',
+    })
+    key('ArrowRight')
+    expect(last(steps)).toMatchObject({ column: 'doing', position: 2, count: 2, phase: 'moved' })
+    key('ArrowRight')
+    // The column after holds no card, so the card goes to its end, the first place.
+    expect(last(steps)).toMatchObject({ column: 'done', position: 1, count: 1, next: null })
+    expect(commits).toEqual([])
+    handle('b').click()
+    expect(commits).toEqual([
+      {
+        value: { todo: ['a', 'c'], doing: ['d'], done: ['b'] },
+        move: { id: 'b', from: { column: 'todo', index: 1 }, to: { column: 'done', index: 0 } },
+      },
+    ])
+    expect(last(steps)).toMatchObject({ held: false, column: 'done', phase: 'dropped' })
+  })
+
+  it('gives the column a card would land in room at its end while it is held', () => {
+    const { board } = mount()
+    handle('a').focus()
+    handle('a').click()
+    key('ArrowRight')
+    const doing = board.querySelector<HTMLElement>('[data-board-column="doing"]') as HTMLElement
+    expect(doing.hasAttribute('data-receiving')).toBe(true)
+    expect(doing.querySelector<HTMLElement>('ul')?.style.paddingBlockEnd).toBe('48px')
+    key('Escape')
+    expect(doing.hasAttribute('data-receiving')).toBe(false)
+    expect(doing.querySelector<HTMLElement>('ul')?.style.paddingBlockEnd).toBe('')
+  })
+
+  it('draws the held card over its landing place in the other column', async () => {
+    mount()
+    handle('a').focus()
+    handle('a').click()
+    key('ArrowRight')
+    key('ArrowDown')
+    const card = document.querySelector('[data-board-item="a"]') as HTMLElement
+    const d = document.querySelector('[data-board-item="d"]') as HTMLElement
+    await vi.waitFor(() => {
+      const box = card.getBoundingClientRect()
+      const below = d.getBoundingClientRect()
+      expect(Math.abs(box.left - below.left)).toBeLessThan(1)
+      expect(Math.abs(box.top - (below.bottom + 8))).toBeLessThan(1)
+    })
+  })
+
+  it('moves within a column with the arrows, Home and End', () => {
+    const { steps, commits } = mount()
+    handle('a').focus()
+    handle('a').click()
+    key('End')
+    expect(last(steps)).toMatchObject({ column: 'todo', position: 3, count: 3 })
+    key('ArrowDown')
+    expect(last(steps)).toMatchObject({ position: 3 })
+    key('Home')
+    expect(last(steps)).toMatchObject({ position: 1 })
+    key('ArrowDown')
+    handle('a').click()
+    expect(commits[0]?.value).toEqual({ todo: ['b', 'a', 'c'], doing: ['d'], done: [] })
+    expect(commits[0]?.move).toEqual({
+      id: 'a',
+      from: { column: 'todo', index: 0 },
+      to: { column: 'todo', index: 1 },
+    })
+  })
+
+  it('puts the card back with Escape and commits nothing', () => {
+    const { steps, commits } = mount()
+    handle('c').focus()
+    handle('c').click()
+    key('ArrowRight')
+    key('Escape')
+    expect(last(steps)).toMatchObject({ held: false, column: 'todo', position: 3, phase: 'cancelled' })
+    expect(commits).toEqual([])
+  })
+
+  it('commits nothing for a card dropped where it was', () => {
+    const { commits } = mount()
+    handle('a').focus()
+    handle('a').click()
+    key('ArrowRight')
+    key('ArrowLeft')
+    handle('a').click()
+    expect(commits).toEqual([])
+  })
+
+  it('passes over a column that takes no card', () => {
+    const { steps } = mount({ closed: ['doing'] })
+    handle('a').focus()
+    handle('a').click()
+    expect(last(steps)).toMatchObject({ next: 'done' })
+    key('ArrowRight')
+    expect(last(steps)).toMatchObject({ column: 'done', position: 1, previous: 'todo' })
+  })
+
+  it('reads ArrowLeft as the next column where the board reads right to left', () => {
+    const { steps } = mount({ dir: 'rtl' })
+    handle('a').focus()
+    handle('a').click()
+    key('ArrowLeft')
+    expect(last(steps)).toMatchObject({ column: 'doing' })
+    key('ArrowRight')
+    expect(last(steps)).toMatchObject({ column: 'todo' })
+  })
+
+  it('lifts no card whose handle is disabled', () => {
+    const { steps } = mount({ fixed: ['b'] })
+    handle('b').click()
+    expect(steps).toEqual([])
+  })
+})
+
+describe('a redraw', () => {
+  it('springs the moved card from where it was and gives its new handle focus', async () => {
+    const { commits } = mount({ redraw: true })
+    handle('a').focus()
+    handle('a').click()
+    key('ArrowRight')
+    handle('a').click()
+    expect(commits).toHaveLength(1)
+    // The card is a new element in the column it moved to, and focus follows it.
+    await vi.waitFor(() => expect(document.activeElement).toBe(handle('a')))
+    expect(handle('a').closest('[data-board-column]')?.getAttribute('data-board-column')).toBe(
+      'doing',
+    )
+    const card = handle('a').closest('li') as HTMLElement
+    await vi.waitFor(() => expect(card.style.translate).toBe(''))
+  })
+})
+
+describe('an agent', () => {
+  it('moves a card to the place of another card, or to a column’s end', () => {
+    const { board, commits } = mount()
+    moveBoardCard(board, ['a', 'd'])
+    expect(commits[0]).toEqual({
+      value: { todo: ['b', 'c'], doing: ['a', 'd'], done: [] },
+      move: { id: 'a', from: { column: 'todo', index: 0 }, to: { column: 'doing', index: 0 } },
+    })
+    moveBoardCard(board, ['b', 'done'])
+    expect(commits[1]?.move).toEqual({
+      id: 'b',
+      from: { column: 'todo', index: 1 },
+      to: { column: 'done', index: 0 },
+    })
+    moveBoardCard(board, ['a', 'c'])
+    expect(commits[2]?.value.todo).toEqual(['b', 'c', 'a'])
+  })
+
+  it('changes nothing for a card already at the end of the column it is sent to', () => {
+    const { board, commits } = mount()
+    moveBoardCard(board, ['c', 'todo'])
+    expect(commits).toEqual([])
+  })
+
+  it('refuses what a person could not do, with why', () => {
+    const { board } = mount({ closed: ['done'], fixed: ['c'] })
+    expect(() => moveBoardCard(board, ['a'])).toThrow(/two ids/)
+    expect(() => moveBoardCard(board, ['x', 'todo'])).toThrow(/no card/)
+    expect(() => moveBoardCard(board, ['a', 'nowhere'])).toThrow(/no card and no column/)
+    expect(() => moveBoardCard(board, ['a', 'done'])).toThrow(/takes no cards/)
+    expect(() => moveBoardCard(board, ['c', 'doing'])).toThrow(/cannot be moved/)
+    expect(() => moveBoardCard(board, ['a', 'c'])).toThrow(/not taken/)
+  })
+})
