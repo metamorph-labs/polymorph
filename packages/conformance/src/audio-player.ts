@@ -109,6 +109,49 @@ const failureOf = (player: HTMLElement) =>
 /** Presses a player's Button, as a reader does, so the browser lets it play. */
 const press = (player: HTMLElement) => userEvent.click(buttonOf(player))
 
+/**
+ * Presses the scrubber's track at `share` of its length with a mouse and does not let go, which
+ * starts a drag there. The press is dispatched, because a real pointer cannot be held down while
+ * the test changes a prop. A dispatched pointer is not down, so Gecko throws when a substrate
+ * captures it, as Radix's Slider does on a press; the capture fails quietly here, as it does in
+ * the other engines, because the test reads the drag and not the capture.
+ */
+function pressTrack(player: HTMLElement, share: number) {
+  const thumb = scrubberOf(player)
+  const slider = thumb.closest('[data-member="slider"]') ?? thumb.parentElement
+  const box = (slider as HTMLElement).getBoundingClientRect()
+  const handle = thumb.getBoundingClientRect()
+  const x = box.left + box.width * share
+  const y = handle.top + handle.height / 2
+  const target = document.elementFromPoint(x, y) ?? thumb
+  const capture = Element.prototype.setPointerCapture
+  Element.prototype.setPointerCapture = function quietly(this: Element, pointerId: number) {
+    try {
+      capture.call(this, pointerId)
+    } catch {
+      /* a dispatched pointer, which is not down */
+    }
+  }
+  try {
+    target.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        pointerId: 1,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: 0,
+        buttons: 1,
+        clientX: x,
+        clientY: y,
+      }),
+    )
+  } finally {
+    Element.prototype.setPointerCapture = capture
+  }
+}
+
 const PLAYS = { timeout: 5000 }
 
 export function audioPlayerLaw({ shell, mount }: AudioPlayerLaw): void {
@@ -294,6 +337,37 @@ export function audioPlayerLaw({ shell, mount }: AudioPlayerLaw): void {
       await vi.waitFor(() => expect(clockOf(player)).toBe('0:00/0:05'), PLAYS)
       expect(audioOf(player).currentTime).toBeCloseTo(0, 1)
       expect(audioOf(player).paused).toBe(true)
+    })
+
+    it('drops a move asked for on the last recording when the recording changes', async () => {
+      const first = silentRecording(5)
+      const shown = await mount({ src: first, label: 'Recorded call', position: 3 })
+      // Before the first file's metadata has loaded, the application passes another recording,
+      // and then the first again, with the same position: no move is asked for on it.
+      await shown.set({ src: silentRecording(4) })
+      await shown.set({ src: first })
+      const player = only()
+
+      // The file's length and a move it takes arrive together, from its metadata.
+      await vi.waitFor(() => expect(clockOf(player)).toBe('0:00/0:05'), PLAYS)
+      expect(audioOf(player).currentTime).toBe(0)
+    })
+
+    it('passes over a position the application sets while the scrubber is dragged', async () => {
+      const shown = await mount({ src: silentRecording(5), duration: 5, label: 'Recorded call' })
+      const player = only()
+      await vi.waitFor(() => expect(audioOf(player).readyState).toBeGreaterThanOrEqual(1), PLAYS)
+
+      pressTrack(player, 0.8)
+      await vi.waitFor(() => expect(clockOf(player)).not.toBe('0:00/0:05'), PLAYS)
+      const dragged = clockOf(player)
+      // The clock follows the thumb, and the recording moves when the drag ends.
+      expect(audioOf(player).currentTime).toBe(0)
+
+      // An application that passes back what the player reports, a step behind the thumb.
+      await shown.set({ position: 1 })
+      expect(audioOf(player).currentTime).toBe(0)
+      expect(clockOf(player)).toBe(dragged)
     })
 
     it('plays on when the application passes back the second it shows', async () => {

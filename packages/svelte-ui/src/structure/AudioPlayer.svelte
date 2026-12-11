@@ -69,7 +69,8 @@ export interface AudioPlayerProps {
   /**
    * Moves the recording to this many seconds when it changes to a second other than the one the
    * player shows: a press on a transcript's line or a chapter. Held within the recording, and
-   * applied once the file's length is known. It neither starts nor pauses the recording.
+   * applied once the file's length is known. It neither starts nor pauses the recording, and a
+   * change while a person drags the scrubber moves nothing.
    */
   position?: number
   /**
@@ -150,7 +151,13 @@ const settle = $derived((): void => {
   }
 })
 const ask = $derived((): void => {
-  if (position === undefined || !Number.isFinite(position) || Math.floor(position) === shown) return
+  if (
+    scrub !== null ||
+    position === undefined ||
+    !Number.isFinite(position) ||
+    Math.floor(position) === shown
+  )
+    return
   move = [src, position]
   take()
 })
@@ -283,7 +290,7 @@ onDestroy(() => release4?.())
           value={seekable ? shown : 0}
           disabled={!seekable}
           formatValue={spoken}
-          onChange={(value: number | [number, number]) => { scrub = secondOf(value) }}
+          onChange={(value: number | [number, number]) => { scrub = secondOf(value); move = null }}
           onCommit={(value: number | [number, number]) => seek(scrub ?? secondOf(value))}
       /></span
       ><span class={styles.time} data-audio-player-part="time" aria-hidden="true"

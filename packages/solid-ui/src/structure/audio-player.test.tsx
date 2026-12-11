@@ -1,4 +1,4 @@
-import { createSignal } from 'solid-js'
+import { createStore } from 'solid-js/store'
 
 import { audioPlayerLaw } from '@polymorph/conformance/audio-player'
 
@@ -13,11 +13,12 @@ import AudioPlayer from './AudioPlayer'
 audioPlayerLaw({
   shell: 'Solid',
   async mount(props) {
-    const [position, setPosition] = createSignal(props.position)
-    await mount(() => <AudioPlayer {...props} position={position()} />)
+    // A store, so every prop the law sets again reaches the player in one update.
+    const [held, setHeld] = createStore({ ...props })
+    await mount(() => <AudioPlayer {...held} />)
     return {
       set(next) {
-        if ('position' in next) setPosition(next.position)
+        setHeld(next)
       },
     }
   },

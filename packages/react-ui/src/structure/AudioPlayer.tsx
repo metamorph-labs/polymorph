@@ -85,7 +85,8 @@ export interface AudioPlayerProps {
   /**
    * Moves the recording to this many seconds when it changes to a second other than the one the
    * player shows: a press on a transcript's line or a chapter. Held within the recording, and
-   * applied once the file's length is known. It neither starts nor pauses the recording.
+   * applied once the file's length is known. It neither starts nor pauses the recording, and a
+   * change while a person drags the scrubber moves nothing.
    */
   position?: number
 }
@@ -189,17 +190,22 @@ export function AudioPlayer({
   }, [shown, onPositionChange])
 
   // A new `position` asks for a move, which is made at once if the file can take it, and
-  // otherwise when its metadata arrives. A new `src` in the same render already shows zero.
+  // otherwise when its metadata arrives. A new `src` in the same render already shows zero, and
+  // drops a move asked for on the last one. A change while a person drags the scrubber is passed
+  // over: the drag is theirs, and an application that passes back what the player reports can
+  // pass a second the thumb has already left, because React draws the application's state after
+  // the thumb's.
   useEffect(() => {
+    if (pending.current !== null && pending.current[0] !== src) pending.current = null
     if (requested.current !== position) {
       requested.current = position
-      pending.current = moveTo(src, position, shown)
+      pending.current = scrub === null ? moveTo(src, position, shown) : null
     }
     const element = audio.current
     if (element !== null && applyMove(element, pending.current, src, duration)) {
       pending.current = null
     }
-  }, [position, src, shown, duration])
+  }, [position, src, shown, scrub, duration])
 
   const take = (element: HTMLAudioElement) => {
     if (applyMove(element, pending.current, src, duration)) pending.current = null
@@ -233,6 +239,13 @@ export function AudioPlayer({
     // The element's events say what happened. A refused or interrupted start
     // leaves it paused, which is what the player then shows.
     element.play().catch(() => {})
+  }
+
+  // A drag of the scrubber drops a move the application asked for and the file has not taken,
+  // so the recording goes where the person lets go.
+  function drag(second: number) {
+    pending.current = null
+    setScrub(second)
   }
 
   function seek(second: number) {
@@ -339,7 +352,7 @@ export function AudioPlayer({
               value={seekable ? shown : 0}
               disabled={!seekable}
               formatValue={spoken}
-              onChange={setScrub}
+              onChange={drag}
               onCommit={seek}
             />
           </span>

@@ -73,7 +73,8 @@ export interface AudioPlayerProps {
   /**
    * Moves the recording to this many seconds when it changes to a second other than the one the
    * player shows: a press on a transcript's line or a chapter. Held within the recording, and
-   * applied once the file's length is known. It neither starts nor pauses the recording.
+   * applied once the file's length is known. It neither starts nor pauses the recording, and a
+   * change while a person drags the scrubber moves nothing.
    */
   position?: number
   /**
@@ -159,6 +160,7 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
     })
     const ask = createDerived(() => (): void => {
       if (
+        scrub.value !== null ||
         props.position === undefined ||
         !Number.isFinite(props.position) ||
         Math.floor(props.position) === shown.value
@@ -330,6 +332,7 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
                 formatValue={spoken.value}
                 onChange={(value: number | [number, number]) => {
                   scrub.value = secondOf.value(value)
+                  move.value = null
                 }}
                 onCommit={(value: number | [number, number]) =>
                   seek.value(scrub.value ?? secondOf.value(value))
