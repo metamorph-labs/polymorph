@@ -359,6 +359,16 @@ and why. `pnpm release:push --check` asks and pushes nothing. Between the upload
 public plugin still names the previous release, which npmjs.com holds, so no public file names a
 version it lacks.
 
+After the push, write the GitHub Release for the tag. A reader of the repository's page counts
+releases, and a tag alone is not one:
+
+```sh
+gh release create v<version> --verify-tag --title v<version> --notes-file <notes> --latest
+```
+
+The notes are the release's entries from the packages' changelogs (`packages/*/CHANGELOG.md`), or
+a line that links to them where they are longer than a Release holds.
+
 After the push, in this order, because each names the release and reads it from npmjs.com:
 
 - the site, whose install page names the release, is built with `pnpm site` from the tag and

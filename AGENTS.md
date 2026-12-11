@@ -260,6 +260,29 @@ so a release is uploaded by hand (CONTRIBUTING.md). Browser tests need
   a Zag machine focuses its panel or field a frame after it opens. A test that states words in
   a language names its locale, because Firefox and WebKit take the machine's.
 
+## What a reader outside the repository sees
+
+A person or a model deciding whether to use polymorph reads the repository's page, a package's
+page on a registry and the site, often only the first of them it is given. Each of these is held
+to what is true, because a reader who cannot check a claim advises against the project.
+
+- **A release has a GitHub Release.** A tag alone reads as no release. After the tag is pushed,
+  `gh release create v<version> --verify-tag --title v<version> --notes-file <notes>` writes one
+  from the changelogs, and the newest is marked latest (CONTRIBUTING.md).
+- **A published manifest names its types twice.** Each package that ships declarations has a
+  top-level `types` in `publishConfig` beside the one in `exports`, because a registry's page
+  reads only the first. `scripts/publish-packages.mjs` refuses a `types` file that is missing.
+- **The first screen of a README says what a product gains.** It says the decisions are the
+  product's own and that polymorph keeps code to them, and it names the exception ladder for a
+  one-off. It does not open with what application code is forbidden to do.
+- **The site is open to every crawler.** `scripts/site.mjs` writes a `robots.txt` that allows
+  all, and the host adds no rule of its own. After a change to the host's settings, fetch the
+  live `robots.txt` and read it.
+- **The repository's About box is filled:** a description that names the Polymorph design
+  system, the site's address and topics.
+- **A public page states no figure that is stale.** A count of members, a version or a size is
+  computed from the tree or left out.
+
 ## Writing comments, docs and tests
 
 - **Plain register.** One idea per sentence, the fact first and the reason after. No metaphor,
