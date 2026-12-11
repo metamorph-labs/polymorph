@@ -150,21 +150,33 @@ that does nothing when pressed reads as a fault, and the menu lists the action d
 menu lists them all. Three is what a phone's row holds beside a finger: on a 320-pixel phone
 three buttons leave the row's content a third of its width.
 
-**On iOS** the actions are the platform's own swipe actions. `PMList.Item` today is an `HStack`
-inside the `PMList`'s `VStack`, and SwiftUI's `swipeActions(edge:allowsFullSwipe:content:)` takes
-effect only on a row of a SwiftUI `List`. An item with an action therefore lives in a SwiftUI
-`List`: `PMList` draws a `List` with `.listStyle(.plain)` when one of its items has an action,
-which its items report through a preference, with each row's own insets
-(`listRowInsets(EdgeInsets())`), its separator hidden (`listRowSeparator(.hidden)`, because the
-recipe's rule is the one drawn) and its background clear, and keeps its `VStack` otherwise. A
-`List` scrolls itself, so a `PMList` with actions takes the place of the screen's scroll for its
-rows, as a `ListPage`'s body does, and is not put inside another vertical `ScrollView`.
+**On iOS** the actions are the platform's own swipe actions. `PMList.Item` is an `HStack` inside
+the `PMList`'s `VStack`, and SwiftUI's `swipeActions(edge:allowsFullSwipe:content:)` takes effect
+only on a row of a SwiftUI `List`. An item with an action therefore lives in a SwiftUI `List`:
+when one of its items has an action, which its items report through a preference, `PMList` draws
+its rows in a `List` with `.listStyle(.plain)`, each row, one with actions or not, with its own
+insets (`listRowInsets(EdgeInsets())`), its separator hidden (`listRowSeparator(.hidden)`,
+because the recipe's rule is the one drawn) and its background clear, and keeps its `VStack`
+otherwise. A swipe moves a row's rule with its content, as it moves the platform's own separator.
+A
+`List` takes the height it is offered rather than its rows' height, so the `VStack` stays in the
+layout, `.hidden()`, which draws nothing and leaves it out of the accessibility tree, and gives
+the `List` laid over it its size. The `List` does not scroll (`scrollDisabled`), so a `PMList`
+with actions sits in the screen's own scroll as one without them does. Where nothing scrolls the
+page, as in an image rendered of the member, the `VStack` is drawn.
 `swipeActions(edge: .leading, allowsFullSwipe: false)` holds the first three enabled leading
-actions and `edge: .trailing` the trailing ones, each a `Button` with its label and icon; a
-`danger` action takes `role: .destructive`, which draws it red, and a `neutral` one is tinted
-with `bg.inverse`. `allowsFullSwipe` is `false` on both edges, for the web's reason. VoiceOver
-offers each swipe action as one of the row's actions in its rotor, which `swipeActions`
-provides. The no-gesture path is `.contextMenu` on the row, which lists every action, leading
+actions and `edge: .trailing` the trailing ones, each a `Button` with its label and icon. iOS
+draws a swipe action's label white whatever its style says, so each fill must hold white text in
+both modes. A `danger` action is tinted with `danger.solid`, which the theme pairs with white
+(`danger.contrast`). It takes no role in the swipe: a destructive role there removes the row from
+the `List` at once, whatever the app's data says, and the row is to stay until the app's data
+drops it. A `neutral` action is tinted with the fill the theme holds white text on in each mode:
+`bg.inverse`, whose `text.inverse` is white, in light mode, and `neutral.subtle` in dark mode,
+where `bg.inverse` is near white and Badge's soft neutral holds `text.secondary`, and so the
+brighter near-white text, on `neutral.subtle`. The platform's own action fill is a pale grey in
+light mode, under which a white label fails the contrast law. `allowsFullSwipe` is `false` on
+both edges, for the web's reason. VoiceOver offers each swipe action as one of the row's actions in its rotor, which
+`swipeActions` provides. The no-gesture path is `.contextMenu` on the row, which lists every action, leading
 then trailing, with its disabled state and `role: .destructive` for `danger`: a long press, a
 secondary click with a pointer, and the Keyboard's context menu open it. iOS draws no `more`
 control: the platform's own rows have none, and the context menu and VoiceOver's actions are its
