@@ -1,5 +1,35 @@
 # Shells
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- Why members are described, not written
+- The description language: Effects that hold something; The agent block; The form block; List presence; The states fixture
+- The Vue renderer
+- The foundation: `@polymorph/vue`
+- The sheet presentation
+- Charts
+- The segmented field
+- Toast
+- Describing a member
+- The laws
+- The Vue ledger
+- The Svelte renderer
+- The Svelte foundation: `@polymorph/svelte`
+- The Svelte laws
+- The Svelte ledger
+- The Solid renderer
+- The Solid foundation: `@polymorph/solid`
+- The Solid laws
+- The Solid ledger
+- The Angular renderer
+- The Angular foundation: `@polymorph/angular`
+- The Angular laws
+- The Angular ledger
+- The elements renderer
+- The elements foundation: `@polymorph/elements`
+- The elements laws
+- The elements ledger
+-->
+
 The vocabulary is one set of members, and each framework that ships it renders those members in
 its own way. A **shell** is one framework's rendering of the vocabulary. The React vocabulary in
 `packages/react-ui` is written by hand. The Vue, Svelte, Solid and Angular shells are generated

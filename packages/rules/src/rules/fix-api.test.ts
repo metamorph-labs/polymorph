@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import iconSet from '../../../../design/icons.json' with { type: 'json' }
-import { apiSection, fenceProps, parseSpecApi } from '../spec-api'
+import { apiSection, fenceProps, parseSpecApi, SPEC_API_EXEMPTIONS } from '../spec-api'
 import { SLUG_NAMES } from '../stylelint/index.js'
 import { verifyCode, verifyCss } from '../verify'
 import type { MemberCall } from './advice'
@@ -173,6 +173,10 @@ function vocabulary(): Map<string, Set<string> | null> {
 }
 
 const VOCABULARY = vocabulary()
+
+// A prop the ledger declares is in the code and not yet in the spec (`spec-api.ts`), so a member
+// takes it: `Grid`'s `align`.
+for (const { subject, prop } of SPEC_API_EXEMPTIONS) VOCABULARY.get(subject)?.add(prop)
 
 // The ladder's own primitives have no spec in `design/components/`: the rung
 // table in `docs/rules.md` is theirs, and their source is the API.

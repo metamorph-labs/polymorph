@@ -16,7 +16,8 @@ import { Lightbox, type LightboxImage } from './Lightbox'
  * trigger, because the panel portals out of the container.
  *
  * The page's direction is the document's, so no entry is right to left. The
- * recipe's mirrored arrows are in `requiredSelectors`, and the law in
+ * arrows mirror through Icon, whose recipe draws the `previous` and `next`
+ * roles reversed under the nearest `dir="rtl"`, and the law in
  * `@polymorph/conformance/lightbox` opens a lightbox in a right-to-left
  * document.
  */
@@ -128,5 +129,5 @@ export const states: ComponentStates = {
    * picture; and the page's reading direction, which mirrors the travel
    * controls. No prop reaches any of them.
    */
-  requiredSelectors: ['[data-state="closed"]', ':focus-visible', '[dir="rtl"]'],
+  requiredSelectors: ['[data-state="closed"]', ':focus-visible'],
 }

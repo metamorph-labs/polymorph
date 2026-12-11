@@ -607,9 +607,15 @@ const RADIUS_TOKEN = /^--pm-radius-/
 const noTokenMessages = utils.ruleMessages(noTokenDeclarations, {
   rejected: (name) => {
     const head = `Unexpected declaration of "${name}" in application CSS:`
+    // One instance's need is its own props (rung 1); a subtree's is a density scope (rung 2).
     if (DENSITY_TOKEN.test(name)) {
+      const one = name.startsWith('--pm-control-height-')
+        ? 'One control takes `size="sm"` (rung 1)'
+        : name.startsWith('--pm-inset-')
+          ? 'One card takes `<Card size="sm">` (rung 1)'
+          : 'One layout takes `<Stack gap={…} p={…}>` (rung 1)'
       return fit(`${head} spacing is the density's.`, [
-        'Use `<DensityScope value="compact">` on a subtree (rung 2) or `<Stack patch={…}>` on one (rung 3).',
+        `${one}, and a subtree \`<DensityScope value="compact">\` (rung 2).`,
       ])
     }
     if (COLOUR_TOKEN.test(name)) {

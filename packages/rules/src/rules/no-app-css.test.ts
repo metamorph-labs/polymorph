@@ -62,8 +62,8 @@ jsxRuleTester().run('no-app-css — what the report names', noAppCss, {
         {
           message:
             'Unexpected stylesheet import `./spacing.css`. Its rules are `<Inline gap={4} p={5}>` ' +
-            '(rung 1), so the file can go. `color`: a member\'s `tone="…"` or `variant="…"` ' +
-            'sets colour (rung 1).',
+            '(rung 1), so the file can go. `color`: `<Text tone="secondary">` and a control\'s ' +
+            '`tone="…"` set colour (rung 1).',
         },
       ],
     },
@@ -86,8 +86,8 @@ jsxRuleTester().run('no-app-css — what the report names', noAppCss, {
         {
           message:
             "Unexpected stylesheet import `./breakpoint.css`. Its breakpoints are the members' " +
-            'own (docs/layout.md): `<Grid columns={…}>` and `<Inline wrap>` adapt to their ' +
-            'container (rung 1).',
+            'own (docs/layout.md): `<Grid columns={…}>`, `<Inline wrap>`, `<FilterBar fold="narrow">` ' +
+            '(rung 1).',
         },
       ],
     },
@@ -103,7 +103,7 @@ jsxRuleTester().run('no-app-css — what the report names', noAppCss, {
         },
       ],
     },
-    // A margin is the parent's gap.
+    // A margin is the parent's gap, as the spec checker answers a margin prop.
     {
       filename: SCREEN,
       options: [{ values: TEST_VALUES }],
@@ -111,8 +111,8 @@ jsxRuleTester().run('no-app-css — what the report names', noAppCss, {
       errors: [
         {
           message:
-            "Unexpected stylesheet import `./margin.css`. A margin is the parent's spacing: " +
-            '`<Stack gap={3}>` around it.',
+            "Unexpected stylesheet import `./margin.css`. A margin is the parent's gap: " +
+            '`<Stack gap={3}>` or `<Inline gap={3}>` around it (rung 1).',
         },
       ],
     },

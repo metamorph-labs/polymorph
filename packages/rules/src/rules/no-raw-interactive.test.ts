@@ -154,7 +154,11 @@ jsxRuleTester().run('no-raw-interactive', noRawInteractive, {
             'Unexpected <select>. Use `<Select options={…}>` (rung 1); options are data, not ' +
             'elements.',
         },
-        { messageId: 'rawOption', data: { element: 'option' } },
+        {
+          message:
+            'Unexpected <option>. Options are data, not elements: pass them as ' +
+            '`<Select options={…}>` or `<Combobox options={…}>` (rung 1).',
+        },
       ],
     },
     // A long list is one a reader would rather filter.

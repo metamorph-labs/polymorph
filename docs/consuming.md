@@ -1,5 +1,25 @@
 # Using polymorph from another repository
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- One command: A starter app
+- Installing: 1. Registry access; 2. Dependencies; 3. Bundler and styles; 4. A theme; 5. Compose; 6. The red rules; 7. A component from another library
+- Bringing your own icons: With the Vite plugin; With no Vite plugin; On a page with no build
+- Right-to-left
+- Routing
+- A Next.js app
+- A Vue app
+- A Svelte app
+- A Solid app
+- An Angular app
+- A page with no build: From a CDN; The page; Rendering in the client; Events and listeners; What is set from script only; Forms; Content the page changes; The rules and the tools
+- An iOS app
+- An Android app
+- Dart tokens
+- Developing polymorph and a product together
+- Vendoring
+- Testing your screens: In Vitest's browser mode; Layout faults; Lost focus; Under jsdom
+-->
+
 How an app in another repository uses polymorph, for each web framework and native platform.
 
 | You build | Read | What the app gets |

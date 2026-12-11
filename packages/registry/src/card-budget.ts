@@ -1,20 +1,23 @@
 /**
  * The system card's ceiling, in characters, stated once.
  *
- * The card should cost low thousands of tokens: an agent receives it instead of the repository,
- * and a card that doubled would still render and read correctly while no longer fitting the
- * window it was sized for. The card's own law (`card.test.ts`) and the tools that serve the card
- * (`packages/mcp`) all read this number.
+ * The ceiling is what the first read of a session may cost: twelve thousand tokens, which is
+ * 48,000 characters at `CHARS_PER_TOKEN` (`card.ts`). An agent reads the card whole before it
+ * writes anything, beside a skill and the tool list its client sends with every request, and
+ * every agent in every application reads it, so each character on the card is paid in every
+ * session. A card that doubled would still render and read correctly while no longer fitting
+ * the share of a context window it was sized for. The card's own law (`card.test.ts`) and the
+ * tools that serve the card (`packages/mcp`) all read this number, and the description of
+ * `get_system_card` states the card's measured size in tokens, which a law in
+ * `packages/mcp/src/tools.test.ts` computes from the card.
  *
- * The ceiling has headroom: about two thousand characters above the measured card, which is
- * room for some twenty member lines. With no headroom every branch that adds a member raises
- * the number, and two such branches conflict on it when they merge. The headroom is for
- * growth an agent cannot work without: a member, a colour role or a prop name. Compress
- * before raising, as `card.test.ts` says.
+ * The ceiling sits above the measured card, so an ordinary addition passes: a member line is
+ * about two hundred characters, a prop name or a colour role a dozen. A jump fails: a new
+ * section, or a segment on every member, is the growth the ceiling is for, and the message of
+ * `card.test.ts` names what to trade first.
  *
- * When the card comes within five hundred characters of the ceiling, raise the ceiling by
- * `CARD_STEP_CHARS` in a change of its own, with the reason in the commit. The law
- * `card.test.ts` reports the room left on every run.
+ * When what was added cannot be traded, raise the ceiling by `CARD_STEP_CHARS` in a change of
+ * its own, with the reason in the commit, and the token figure in the paragraph above with it.
  */
 export const CARD_CEILING_CHARS = 48_000
 

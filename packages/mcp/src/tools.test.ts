@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import {
   loadRegistry,
   CARD_CEILING_CHARS,
+  estimateTokens,
   renderSystemCard,
   type Registry,
 } from '@polymorph/registry'
@@ -22,6 +23,7 @@ import {
 } from '@polymorph/theme'
 import { describe, expect, it } from 'vitest'
 
+import { TOOLS } from './server'
 import {
   DEGREES,
   fix,
@@ -341,6 +343,18 @@ describe('get_system_card and get_theme_axes', () => {
     expect(card.length).toBeGreaterThan(5_000)
     // The registry's ceiling (`card-budget.ts`), checked from the tool that serves the card.
     expect(card.length).toBeLessThanOrEqual(CARD_CEILING_CHARS)
+  })
+
+  it('states the card’s size as the card measures, in thousands of tokens', () => {
+    // An agent budgeting its context reads the number before it calls the tool, so the number
+    // is the card's own, at the registry's characters per token, rounded to a thousand.
+    const description = TOOLS.find((entry) => entry.name === 'get_system_card')?.description ?? ''
+    const stated = /about (\d+) thousand tokens/.exec(description)?.[1]
+    const measured = Math.round(estimateTokens(getSystemCard(context)) / 1000)
+    expect(
+      Number(stated),
+      `the description says ${stated ?? 'no number'}; the card is ${measured} thousand tokens`,
+    ).toBe(measured)
   })
 
   it('renders the card for a platform, from the registry, and the web card by default', () => {

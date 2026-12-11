@@ -1,7 +1,8 @@
 # How the members read and act
 
-The card names each member's actions and states. This file says what the names mean where a
-caller can go wrong. The JSON answer of `component` gives each one's type:
+The last section lists every member an agent can see, with its `agent:` segment. This file
+says what the names mean where a caller can go wrong. The JSON answer of `component` gives each
+one's type:
 
 ```sh
 npx -y @metamorph-labs/polymorph@1.0.24 component LineChart --framework <framework> --json
@@ -148,3 +149,116 @@ on `VirtualList`, `BarChart`, `LineChart`, `AreaChart`, `Heatmap`, `DonutChart`,
 - Press a `Link` that opens a new tab: a browser opens one only in a person's own gesture.
 - Read or run `CopyButton`, `Tooltip`, `HoverCard`, `Plan` or `ChatMessage`,
   which declare nothing.
+
+## Every member an agent can see
+
+Each member's actions, then, after `|`, the states an agent reads, a `(secret)` one read as
+`{ secret: true }`. A member not listed is hidden from agents.
+
+- `SplitPane`: `agent: set | position`
+- `RichTextContent`: `agent: select | annotations, active`
+- `JsonTree`: `agent: expand, collapse | expanded, branches`
+- `Button`: `agent: press | disabled, loading, pressed, expanded`
+- `RecordButton`: `agent: stop | recording, disabled`
+- `ProviderButton`: `agent: press | disabled, loading`
+- `AvatarButton`: `agent: press | disabled, loading`
+- `SplitButton`: `agent: press, choose, open, close | disabled, loading, open, entries`
+- `Toolbar`: `agent: press | commands, pressed`
+- `Input`: `agent: fill, clear | value, disabled, invalid, readonly`
+- `NumberInput`: `agent: set, clear | value, disabled, invalid, readonly`
+- `Select`: `agent: choose, open, close | value, options, open, disabled`
+- `Combobox`: `agent: choose, fill, clear, open, close | value, options, input-value, open, disabled, invalid`
+- `MultiSelect`: `agent: choose, fill, open, close | value, options, input-value, open, disabled, invalid`
+- `TreeSelect`: `agent: choose, open, close | value, options, open, disabled, invalid`
+- `SearchInput`: `agent: fill, clear | value, disabled`
+- `PasswordInput`: `agent: | value (secret), revealed, disabled, invalid, readonly`
+- `OTPInput`: `agent: | value (secret), disabled, invalid`
+- `Textarea`: `agent: fill, clear | value, disabled, invalid, readonly`
+- `RichTextInput`: `agent: fill, clear, submit | value, disabled, invalid, readonly, empty`
+- `TagInput`: `agent: add, clear | value, disabled, invalid`
+- `FileUpload`: `agent: remove, retry | files, rows, disabled, invalid`
+- `Checkbox`: `agent: check, uncheck | checked, disabled`
+- `RadioGroup`: `agent: choose | value, options, disabled, invalid`
+- `CheckboxGroup`: `agent: choose | value, options, disabled, invalid`
+- `Listbox`: `agent: choose, toggle | value, options, multiple, disabled, invalid`
+- `TransferList`: `agent: add, remove | value, available, chosen, disabled, invalid`
+- `SegmentedControl`: `agent: choose | value, options, disabled`
+- `ModeSwitch`: `agent: choose | value, options, disabled`
+- `ToggleGroup`: `agent: choose | value, options, disabled`
+- `ChoiceCard`: `agent: choose | value, options, mode, disabled`
+- `Switch`: `agent: check, uncheck | checked, disabled`
+- `Slider`: `agent: set, set-high | value, high, disabled, invalid`
+- `Rating`: `agent: set, clear | value, max, readonly, disabled, invalid`
+- `DatePicker`: `agent: set, clear, open, close | value, open, disabled, invalid`
+- `Calendar`: `agent: set | value, disabled`
+- `DateRangePicker`: `agent: set, clear, open, close | value, open, disabled, invalid`
+- `MonthInput`: `agent: set, clear | value, disabled, invalid, readonly`
+- `TimeInput`: `agent: set, clear | value, disabled, invalid, readonly`
+- `DurationInput`: `agent: set, clear | value, disabled, invalid, readonly`
+- `ColorInput`: `agent: set | value, disabled, invalid`
+- `EmojiPicker`: `agent: choose | category`
+- `PhoneInput`: `agent: set, clear | value, country, disabled, invalid, readonly`
+- `InlineEdit`: `agent: edit, save, cancel | value, editing, pending, error, disabled`
+- `ImageEditor`: `agent: | empty, busy, disabled`
+- `SignaturePad`: `agent: clear | signed, disabled, readonly, invalid`
+- `Link`: `agent: press | external`
+- `Dialog`: `agent: close | open`
+- `ConfirmDialog`: `agent: cancel | open, pending`
+- `Drawer`: `agent: close | open`
+- `Lightbox`: `agent: close, next, previous | open, index, images`
+- `Command`: `agent: choose, close | open, items, query`
+- `Popover`: `agent: close | open`
+- `Tour`: `agent: next, previous, dismiss | open, step, steps`
+- `Menu`: `agent: choose, open, close | open, entries`
+- `ContextMenu`: `agent: choose | open, entries`
+- `Menubar`: `agent: choose, close | open, entries`
+- `Tabs`: `agent: choose | value, tabs`
+- `Toast`: `agent: dismiss, act | notices, details`
+- `NotificationCenter`: `agent: open, close, read, read-all, choose | open, unread-count, items, unread`
+- `Alert`: `agent: dismiss | tone, title, dismissible`
+- `ErrorSummary`: `agent: choose | items`
+- `Banner`: `agent: dismiss | tone, dismissible`
+- `Card`: `agent: press`
+- `Accordion`: `agent: expand, collapse | value, items`
+- `Collapsible`: `agent: open, close | open`
+- `AudioPlayer`: `agent: | playing, failed, position, duration`
+- `VideoPlayer`: `agent: | playing, failed, position, duration, muted, captions`
+- `Stepper`: `agent: set | active-index, steps`
+- `Timeline`: `agent: choose | items, current`
+- `EventCalendar`: `agent: previous, next, today, view, choose | view, start, end, events, items`
+- `List`: `agent: choose | items, current`
+- `SortableList`: `agent: move | items, disabled`
+- `VirtualList`: `agent: read, choose | rows, items, current, position, count, more, loading`
+- `Tree`: `agent: choose, expand, collapse | value, expanded, items, loading`
+- `Reactions`: `agent: toggle | reactions, disabled`
+- `Table`: `agent: sort | sort-key, sort-direction, columns`
+- `DataTable`: `agent: sort-ascending, sort-descending | sort-key, sort-direction, columns, selection, expanded, hidden, loading`
+- `FilterBar`: `agent: clear | filtered, folded, result-count`
+- `Pagination`: `agent: set | page, page-count, disabled`
+- `CursorPagination`: `agent: previous, next | has-previous, has-next, position, pending, disabled`
+- `Breadcrumbs`: `agent: choose | items`
+- `SectionNav`: `agent: choose | current, items`
+- `TableOfContents`: `agent: choose | current, items`
+- `SiteHeader`: `agent: choose, open | current, links, groups, open`
+- `SiteFooter`: `agent: choose | links`
+- `FeatureGrid`: `agent: choose | items`
+- `PricingTable`: `agent: choose | plans, featured`
+- `Carousel`: `agent: set | index, slides`
+- `BarChart`: `agent: read, choose, toggle | items, position, count, series, hidden`
+- `LineChart`: `agent: read, choose, toggle, brush | items, position, count, series, hidden, range-start, range-end`
+- `AreaChart`: `agent: read, choose, toggle, brush | items, position, count, series, hidden, range-start, range-end`
+- `Heatmap`: `agent: read, choose | items, position, count`
+- `DonutChart`: `agent: read, choose | items, position, count`
+- `ScatterChart`: `agent: read, choose, toggle | items, position, count, series, hidden`
+- `Histogram`: `agent: read, choose | items, position, count`
+- `RadarChart`: `agent: read, choose, toggle | items, position, count, series, hidden`
+- `FunnelChart`: `agent: read, choose | items, position, count`
+- `Treemap`: `agent: read, choose | items, position, count`
+- `AttachmentChip`: `agent: remove | name, status`
+- `PromptInput`: `agent: fill, clear, submit, stop, remove | value, attachments, streaming, disabled`
+- `ChatThread`: `agent: | streaming`
+- `ToolCall`: `agent: expand, collapse | status, expanded`
+- `ApprovalCard`: `agent: | title, decision, pending`
+- `ReasoningDisclosure`: `agent: expand, collapse | expanded, streaming`
+- `ArtifactPane`: `agent: choose, close | view, views, streaming`
+- `AppShell`: `agent: collapse, expand, open, close, go | collapsed, open, destinations, current`

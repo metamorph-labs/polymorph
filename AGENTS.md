@@ -44,6 +44,7 @@ pnpm typecheck               # all packages and apps
 pnpm lint                    # eslint (incl. red rules) + stylelint + prettier
 pnpm test                    # vitest: logic (node) + the browser projects (real chromium)
 pnpm exec vitest run <path>  # a subset — a file, a directory, or --project <name>
+pnpm which <path>            # the project that runs a file, the gates that cover it, and what writes it if it is generated
 pnpm test:logic              # the logic project in two halves: test:coverage, then test:unmeasured
 pnpm test:coverage           # the logic project's measured half, held to coverage thresholds; they only ever go up
 pnpm test:unmeasured         # the logic files whose work runs in child processes, without coverage (scripts/logic-halves/unmeasured.ts)
@@ -69,6 +70,7 @@ pnpm emit:native             # regenerate the native token sources (--check: fai
 pnpm emit:examples           # regenerate every example app's emitted screens from their specs (--check)
 pnpm emit <spec.json> [out]  # emit a screen for a web framework, SwiftUI or Compose
 pnpm spec:reference          # regenerate docs/screen-spec.md from the spec format (--check)
+pnpm docs:index              # rewrite the index of sections at the top of each long guide in docs/ (--check)
 pnpm build:packages          # the published builds of the engine, rules, the run-time core, react and each framework's packages
 pnpm size                    # what a consumer ships, against budgets, a page with no build included (needs build:packages; --why)
 pnpm layout                  # the layout measure over every gallery and sample page, at two widths (needs build)
@@ -78,7 +80,8 @@ pnpm dev / pnpm dev:docs     # the workbench / the docs site
 pnpm site                    # the docs site as static HTML for a static host; fails on a page error or a dead link (--no-build)
 ```
 
-A change is done when the gate for what it touches passes. Day to day that check is
+A change is done when the gate for what it touches passes; `pnpm which <path>` names them for a
+file. Day to day that check is
 `pnpm gate:affected`: it runs the steps of `pnpm gate` the change can reach from its merge base
 with `main`, and names each step it leaves out and why. It runs the `logic` project without the
 slow laws whose reads nothing in the change touches (`scripts/affected/heavy-logic.ts`), and a
@@ -109,6 +112,8 @@ so a release is uploaded by hand (CONTRIBUTING.md). Browser tests need
 - **Read the system card.** `registry/system-card.md` (regenerate with `pnpm registry`) lists
   every member, its props, the token families, the rules, and what each framework and platform
   renders. Check whether what you need already exists before adding anything.
+  `pnpm polymorph component <Name>` (MCP `get_component`, `--framework vue` for another
+  framework) prints one member's prop types, parts and states, which the card leaves out.
 - **Read one member end to end** before writing one: its spec in `design/components/`, the
   React component, its `*.module.css` recipe in `packages/recipes/src`, its `*.states.tsx`
   states fixture, its test, its description in `packages/shells/src/members/`, and its SwiftUI
@@ -230,14 +235,18 @@ so a release is uploaded by hand (CONTRIBUTING.md). Browser tests need
   `pnpm size --rebase --reason "<why>"` writes the ceilings from the measurement and keeps the
   reason on the fixture. It refuses a rise with no reason, and a rise of more than a tenth unless
   the fixture is named.
-- **Wiring lists.** A new member must appear in four hand-written lists, in the three platform
+- **Wiring lists.** A new member must appear in the hand-written lists of `packages/react-ui/src`
+  (`index.ts`, `galleries.ts`, both arrays of `galleries.test.tsx`), in the three platform
   files (`design/platforms/{web,ios,android}.json`), in every framework map
   (`design/frameworks/{vue,svelte,solid,angular,elements}.json`) and, while it has no SwiftUI or Compose
   rendering, in the two pending lists (`packages/native/src/pending.ts`, `kotlin-pending.ts`) with the
   counts their laws pin. It also needs a description in `packages/shells/src/members/`.
   `pnpm new:member` writes all of them, with a `DECIDE` placeholder in each phone file and each
-  framework map that the laws refuse until the author decides from the spec.
-  `packages/react-ui/src/wiring.test.ts` reds when one of the four lists is missing the member;
+  framework map that the laws refuse until the author decides from the spec, and it prints the
+  entries it cannot write (an alias in `design/aliases.json`, `SHAPES`, the conformance `PARTS`,
+  the palette counts and others), each with its file, line and law.
+  `packages/react-ui/src/wiring.test.ts` reds when one of the `packages/react-ui/src` lists is
+  missing the member;
   the platform law (`packages/registry/src/platforms.test.ts`), the framework law
   (`packages/registry/src/frameworks.test.ts`), each generated vocabulary's map law and the
   native conformance laws red on the rest.
@@ -272,12 +281,12 @@ so a release is uploaded by hand (CONTRIBUTING.md). Browser tests need
 
 | Question | Read |
 | --- | --- |
-| What does this component accept? | `registry/system-card.md`, then `design/components/<name>.md` |
+| What does this component accept? | `registry/system-card.md`, `pnpm polymorph component <Name>`, then `design/components/<name>.md` |
 | Which package owns this? | [docs/architecture.md](docs/architecture.md) |
 | How do themes work / how do I add a palette? | [docs/theming.md](docs/theming.md) |
 | Which rule is this and how do I satisfy it? | [docs/rules.md](docs/rules.md) |
 | How do I add a component? | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| Which test project or gate runs this file? | [docs/verification.md](docs/verification.md), `vitest.config.ts` |
+| Which test project or gate runs this file? | `pnpm which <path>`, then [docs/verification.md](docs/verification.md) |
 | How does another repo use this? | [docs/consuming.md](docs/consuming.md) |
 | What does a strict Content Security Policy need, and what does it refuse? | [docs/content-security-policy.md](docs/content-security-policy.md) |
 | How does a React prop read in Vue, Svelte, Solid, Angular or as an element? | [docs/frameworks.md](docs/frameworks.md) |

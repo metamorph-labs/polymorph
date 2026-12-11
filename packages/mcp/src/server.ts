@@ -382,11 +382,11 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'get_system_card',
     title: 'Get the system card',
     description:
-      'The whole vocabulary in a few thousand tokens: every member with its purpose and lawful ' +
-      'cells, the tokens and axes, the red rules and the exception ladder, and what each ' +
-      'platform renders, adapts or lacks. Read it first. With `runtime: true`, the run-time ' +
-      'card instead: what a product puts in its model’s system prompt for a screen the model ' +
-      'writes while the product runs.',
+      'The whole vocabulary in about 11 thousand tokens: every member with its purpose, props ' +
+      'and short value lists, the tokens and axes, the red rules and the exception ladder, and ' +
+      'what each platform renders, adapts or lacks. Read it first. With `runtime: true`, the ' +
+      'run-time card instead: what a product puts in its model’s system prompt for a screen ' +
+      'the model writes while the product runs.',
     inputSchema: {
       platform: PLATFORM_ARGUMENT,
       framework: FRAMEWORK_ARGUMENT,

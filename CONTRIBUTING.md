@@ -108,9 +108,8 @@ It writes six files: the React member, its recipe, its states fixture, its brows
 and its description (`packages/shells/src/members/<name>.ts`). It then writes every entry the
 member needs elsewhere:
 
-- the four hand-written lists: the export pair in `packages/react-ui/src/index.ts`, the import
-  and array slot in `galleries.ts`, both arrays in `galleries.test.tsx`, and the stylesheet
-  entries in `selectors.test.ts`;
+- the hand-written lists of `packages/react-ui/src`: the export pair in `index.ts`, the import
+  and array slot in `galleries.ts`, and both arrays in `galleries.test.tsx`;
 - an entry in each platform file, `design/platforms/{web,ios,android}.json`;
 - an entry in each framework map, `design/frameworks/{vue,svelte,solid,angular,elements}.json`;
 - the member in each phone platform's pending list (`packages/native/src/pending.ts` for SwiftUI,
@@ -123,6 +122,11 @@ and entries it is missing, which is the repair when a law tells you one is gone.
 to a pending list that already has a rendering or is absent on that platform, and writes no
 description for a member every framework map marks absent.
 `packages/react-ui/new-member.test.ts` runs it against a copy of those files.
+
+The required-selectors law needs no entry: it finds the member's recipe among
+`packages/recipes/src` by the member's route slug. The entries that depend on what the member
+turns out to be, the generator prints at the end, each with its file, its line and the law that
+fails without it. The list below gives the same entries in the order you meet them.
 
 ### 3. Decide
 
@@ -175,6 +179,64 @@ laws refuse the member until each is made.
   platform. Run `pnpm native:contracts` after deciding the platform entries, so the contracts the
   renderings conform to include the member.
 
+**What trips a new member, in the order you meet it.** Each item names the file to change and the
+law that fails without it.
+
+1. **Gallery order.** The generator appends the member last in `galleries.ts` and in both arrays
+   of `galleries.test.tsx`. Move it to its place in the reading order in all three, together;
+   `packages/react-ui/src/galleries.test.tsx` pins the order.
+2. **A behaviour contract's parts.** Each part a `contract` statement names needs a locator in
+   `PARTS`, and an `activates` or `nothing` statement that watches a handler needs the handler in
+   `HANDLERS` (`packages/conformance/src/parts.ts`); the conformance law
+   (`packages/react-ui/src/conformance.test.tsx`) fails without them.
+3. **The platform files are edited as text.** `design/platforms/ios.json` and `android.json` mix
+   escaped (`\u2019`) and literal characters, so rewriting one through a JSON parser changes
+   lines that have nothing to do with the member.
+4. **A compound member's parts.** `pnpm shells` stops with "has no props, and the registry lists
+   none" for a part the registry has no props for. List the parts SwiftUI and Compose render as
+   parts in `FLATTENED_PARTS` (`packages/registry/src/vocabulary.ts`), which also puts them in the
+   native contracts, or declare the part's `props` in the description.
+5. **A part whose element its parent requires.** A table's rows and cells and a list's items are
+   that element in Angular, marked with the part's attribute (`<tr pmTableRow>`), because a custom
+   element between a `<table>` and its rows breaks the table. Name such a part in
+   `ANGULAR_HOST_PARTS` (`packages/spec/src/emit-angular.ts`), or the screen emitter writes it as
+   a custom element; only `packages/spec/src/angular.test.ts` fails, so include `packages/spec`
+   in a focused run.
+6. **A named object type a prop takes.** It needs an entry in `SHAPES`
+   (`packages/native/src/mapping.ts`), or the native contracts write it as an opaque type and the
+   opaque count in `packages/native/src/contracts.test.ts` fails.
+7. **The native contracts and a running suite.** `packages/theme/src/swift-build.test.ts` runs
+   `swift build` over `platforms/ios`, the generated contracts included. Run
+   `pnpm native:contracts` during the logic suite and it rewrites sources that build is reading,
+   and the test can fail. Regenerate first, then run the suite.
+8. **A web prop on a phone.** A contract field a SwiftUI or Compose rendering does not read fails
+   the drawn-props law (`packages/native/src/drawn.ts`, run by `laws.test.ts` and
+   `kotlin-laws.test.ts`) until the rendering reads it or `packages/native/src/undrawn.ts` says
+   why it does not.
+9. **`'use client'` and untracked files.** `packages/rules/src/client-directive.test.ts` lists the
+   vocabulary with `git ls-files`, so it does not read a file until `git add` has staged it: stage
+   the new files before the logic suite. Its hook pattern (`use[A-Z]…(`) also reads comments, so a
+   doc comment that writes a hook call marks a module as needing the directive. A member module
+   that calls no hook and takes no handler carries no directive; its interactive parts live in
+   `<name>-parts.tsx`, which does (Timeline's `timeline-parts.tsx`). A states fixture that passes
+   a handler carries the directive too.
+10. **Types a member module exports.** Each is exported again from
+    `packages/react-ui/src/index.ts`, or `packages/react-ui/consumption.test.ts` fails ("exports
+    every type a member module exports"). The generated indexes get it from `pnpm shells`.
+11. **Another name to search by.** `design/aliases.json` gives every member at least one other
+    name under `members` (`"<another name>": ["<Name>"]`), or
+    `packages/registry/src/search.test.ts` fails.
+12. **The docs site.** `apps/docs/src/components/blurbs.ts` gives every member a line for the
+    site's index, a sentence of 30 to 100 characters (`blurbs.test.ts`), and
+    `apps/docs/src/components/groups.ts` places it in one of its tier's groups (`groups.test.ts`).
+13. **The composer's palette.** `apps/workbench/src/composer/palette.test.ts` pins how many
+    members compose with the mouse (`INSERTABLE`) and how many are code-wired (`CODE_WIRED`), a
+    member whose required prop is a payload or a callback. Raise one of the two counts and add the
+    member to the comment above them, which says which members are which and why.
+14. **The system card.** `packages/registry/src/card.test.ts` holds the card under
+    `CARD_CEILING_CHARS` (`packages/registry/src/card-budget.ts`). An ordinary member fits; when
+    the card does not, the test's message names what to trade before the ceiling is raised.
+
 ### 4. The laws that will judge it
 
 | Law | What it will not let you ship |
@@ -186,7 +248,7 @@ laws refuse the member until each is made.
 | spec staleness (`packages/rules/src/spec-api.test.ts`) | a prop the code ships and the spec does not declare, or the reverse |
 | `'use client'` (`packages/rules/src/client-directive.test.ts`) | a module that needs the directive and lacks it, or has one it does not need |
 | one opener (`polymorph/one-opener`) | a page composing both a `PageHeader` and a `Hero` |
-| wiring (`packages/react-ui/src/wiring.test.ts`) | a member missing from any of the four lists, named with the list it is missing from |
+| wiring (`packages/react-ui/src/wiring.test.ts`) | a member missing from a list of `packages/react-ui/src`, named with the list it is missing from |
 | platforms (`packages/registry/src/platforms.test.ts`) | a member with no entry in a platform file, an entry that still has the scaffold's `DECIDE` placeholder, an adapted entry that does not say how it renders, an absent one without a reason or with a substitute that does not exist, a native one composing a member absent there without a reason, or an absent member on the web |
 | frameworks (`packages/registry/src/frameworks.test.ts`) | a member with no entry in a framework map, a `DECIDE` placeholder, an absent entry without a reason, or a native entry that composes a member absent there |
 | behaviour conformance (`packages/react-ui/src/conformance.test.tsx` and each generated vocabulary's `src/conformance.test.ts`) | a statement in the spec's `contract` fence that does not hold for the member in a web renderer, or a ledger entry that no longer diverges or diverges for another reason; an overlay, control or other member that takes keys or focus, dismisses or announces with no contract is caught by `packages/registry/src/registry.test.ts` |
@@ -225,7 +287,7 @@ green gate for what it touches. Everything `pnpm new:member` writes is part of t
 starts there; the laws then hold its decisions to the same standard as anyone's. A member whose
 need does not recur is answered by the exception ladder, not admitted.
 
-### The four lists, if you ever wire one by hand
+### The lists, if you ever wire one by hand
 
 They are hand-written on purpose. Both arrays in `galleries.test.tsx` could be derived from
 `galleries.ts` in one line, but they would then assert that a list equals itself. That is true
