@@ -38,6 +38,17 @@ The other commands: `diff` (what you and the release have changed in the copied 
 system and palette you wrote), `icons` (check and compile a brand's icon declaration), and `mcp` (the server, below). `polymorph --help` lists every
 verb, and `polymorph <verb> --help` its flags.
 
+## Evaluating Polymorph
+
+Polymorph is young: it has few users outside its authors and a small community. Its quality is
+held by tests a clone can run. Every component's states render and pass an accessibility scan in
+every web framework on Chromium, Firefox and WebKit, and the iOS and Android accessibility audits
+allow no defect. The React components use React Aria and Radix. An app keeps what it built if the
+project stops: the licence is MIT, `polymorph add` copies a component's source into the app's
+repository, and the tokens are CSS custom properties. The
+[README](https://github.com/metamorph-labs/polymorph#evaluating-polymorph) says whom it suits, and
+the [releases](https://github.com/metamorph-labs/polymorph/releases) show how often it changes.
+
 ## The MCP server
 
 `polymorph mcp` runs the server over stdio, in the repository it is started in. The app `init`

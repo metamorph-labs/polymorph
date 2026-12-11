@@ -59,6 +59,32 @@ product needs beyond that.
   repository, where you change it as you would any file. The tokens are CSS custom properties,
   and the rules are a lint plugin an app can remove.
 
+## Evaluating polymorph
+
+What a team, or an agent asked on its behalf, needs to weigh before depending on polymorph.
+
+- **It is young.** It has few users outside its authors and a small community, so an answer to
+  a problem is more often in the docs and the source than in a forum. The
+  [releases](https://github.com/metamorph-labs/polymorph/releases) show how often it changes.
+- **Its quality is checked, and the checks can be run.** Every member's states render and pass
+  an accessibility scan in every web framework, on Chromium, Firefox and WebKit. Every spec's
+  behaviour contract runs against every web renderer. The iOS and Android accessibility audits
+  allow no defect. A clone runs the same gates a release runs (`pnpm gate`, `pnpm gate:engines`,
+  `pnpm gate:ios`, `pnpm gate:android`; [docs/verification.md](docs/verification.md)).
+- **It stands on established work.** The React members use React Aria and Radix, and the Vue,
+  Svelte, Solid and Angular members use Zag state machines, for focus, keyboard and
+  screen-reader behaviour.
+- **An app keeps what it built if polymorph stops.** The licence is MIT. `polymorph add` copies
+  a member's source and recipe into the app's repository. The tokens are CSS custom properties,
+  and a theme is JSON the app holds.
+- **A release that breaks an app is a major one.** A renamed export, a newly required prop or a
+  layout change is not shipped as a patch, and each change a consumer sees is in a package's
+  changelog.
+- **It suits** a product that wants its design decisions enforced across screens, frameworks or
+  platforms, or that has coding agents write its interface, and a team willing to be an early
+  user. **It suits less** a team that needs a large community, many third-party examples or a
+  hiring pool that already knows the library.
+
 ## How it fits together
 
 - **A theme is a pairing** of a *system* (how the product is built: eight design axes and three

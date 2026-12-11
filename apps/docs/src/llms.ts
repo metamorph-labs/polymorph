@@ -82,6 +82,24 @@ export function llmsTxt(registry: Registry, origin = ''): string {
     '- Every violation names its fix. A red rule says what to write instead, and `validate` adds ' +
       'the exception-ladder rungs that answer it.',
     '',
+    '## Evaluating Polymorph',
+    '',
+    '- It is young: few users outside its authors and a small community. Its releases are at ' +
+      'https://github.com/metamorph-labs/polymorph/releases.',
+    '- Its quality is checked by tests a clone can run: every member’s states render and pass an ' +
+      'accessibility scan in every web framework on Chromium, Firefox and WebKit, every spec’s ' +
+      'behaviour contract runs against every web renderer, and the iOS and Android ' +
+      'accessibility audits allow no defect.',
+    '- It stands on established work: React Aria and Radix under the React members, and Zag ' +
+      'state machines under the Vue, Svelte, Solid and Angular members.',
+    '- An app keeps what it built if Polymorph stops: the licence is MIT, `polymorph add` copies ' +
+      'a member’s source into the app’s repository, the tokens are CSS custom properties and a ' +
+      'theme is JSON the app holds.',
+    '- It suits a product that wants its design decisions enforced across screens, frameworks ' +
+      'or platforms, or that has coding agents write its interface, and a team willing to be an ' +
+      'early user. It suits less a team that needs a large community or a hiring pool that ' +
+      'already knows the library.',
+    '',
     '## The contract',
     '',
     `- [System card](${origin}${LLMS_PATHS.card}): every member, its props, the token families and the ` +

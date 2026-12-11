@@ -64,6 +64,17 @@ import, which a vendoring application installs rather than copies. It re-exports
 conventions) and adds the parts that exist only in React: the icon gateway, the motion presence
 components and the hooks. A member imports `@polymorph/react` and nothing deeper.
 
+## Evaluating Polymorph
+
+Polymorph is young: it has few users outside its authors and a small community. Its quality is
+held by tests a clone can run. Every component's states render and pass an accessibility scan in
+every web framework on Chromium, Firefox and WebKit, and the iOS and Android accessibility audits
+allow no defect. The React components use React Aria and Radix. An app keeps what it built if the
+project stops: the licence is MIT, `polymorph add` copies a component's source into the app's
+repository, and the tokens are CSS custom properties. The
+[README](https://github.com/metamorph-labs/polymorph#evaluating-polymorph) says whom it suits, and
+the [releases](https://github.com/metamorph-labs/polymorph/releases) show how often it changes.
+
 ## Entry points
 
 From `exports` in [`package.json`](package.json):
