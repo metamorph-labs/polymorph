@@ -50,6 +50,7 @@ pnpm gate:ios                # the iOS gate: contracts, examples, native laws, s
 pnpm gate:android            # the Android gate: contracts, examples, Kotlin laws, Gradle build and harness, the starter and the app init writes from it (JDK)
 pnpm gate:engines            # the Firefox and WebKit gate: the browser projects and the static-page check again, on both engines
 pnpm gate:next               # the Next.js gate by itself: an App Router app built from the published builds (--no-build, or a stage)
+pnpm gate:astro              # the Astro check: a site with the React integration built from the published builds; installs Astro from npm (--no-build)
 pnpm gate:no-build           # the static-page check: the elements' no-build files on a plain page, three engines (--no-build, or an engine)
 pnpm inventory               # declared exceptions; non-zero on an undeclared one
 pnpm registry                # regenerate registry/ and the system card

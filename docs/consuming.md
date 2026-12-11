@@ -809,6 +809,64 @@ project has when `--framework` is not given, and refuses `--framework elements` 
 use instead; `--force` writes the page with no build all the same, with a warning that points at
 `polymorph prerender`.
 
+### An Astro site
+
+`pnpm gate:astro` builds an Astro site with the React integration (`scripts/astro-app/`) from the
+published builds and holds what this section says ([verification.md](verification.md#the-astro-gate)).
+It differs from a Vite application in three places.
+
+**The theme is compiled at install time**, as for Next.js: `polymorph add theme:plain` writes the
+compiled sheet, the base layer, the theme module and the pre-paint script under
+`src/polymorph/themes/` ([A Next.js app](#a-nextjs-app)). The layout imports the theme module, which
+Astro links in `<head>`, puts the pairing's attributes on `<html>`, and inlines the pre-paint script
+first in `<head>`, so a stored mode applies before the first paint:
+
+```astro
+---
+import '../polymorph/themes'
+import { PREPAINT_SCRIPT } from '../polymorph/themes/prepaint'
+---
+
+<html lang="en" data-system="plain" data-palette="neutral">
+  <head>
+    <script is:inline set:html={PREPAINT_SCRIPT} />
+    <meta charset="utf-8" />
+  </head>
+  <body><slot /></body>
+</html>
+```
+
+A page with no island loads no script, and needs none to be themed. An island that changes the
+mode or the pairing calls `installThemes()` from the theme module before it does.
+
+**The server build bundles the `@polymorph` packages.** A member with no client directive is
+rendered by the server build alone, and Astro links the stylesheets that build's modules import.
+Node resolves a published member by the `node` condition, which imports no stylesheet, so without
+this setting such a member renders with no styles:
+
+```js
+// astro.config.mjs
+const server = {
+  resolve: {
+    noExternal: [/^@polymorph\//],
+    conditions: ['module', 'development|production'],
+  },
+}
+
+export default defineConfig({
+  integrations: [react()],
+  vite: { environments: { ssr: server, prerender: server } },
+})
+```
+
+`prerender` is the environment Astro builds a static page in, and `ssr` the one for a page rendered
+on request. `pnpm gate:astro` fails when a class the server's markup names has no rule in the
+stylesheets the page links.
+
+**A static member and an island are written the same way.** A component a page renders with no
+directive is the server's HTML. One with `client:load` hydrates, and its members keep the boxes
+the server drew. The Vue and Solid integrations are not built by any check.
+
 ## A Next.js app
 
 The React packages run in Next.js's App Router, built by Turbopack or by webpack.

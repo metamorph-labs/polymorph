@@ -1,0 +1,16 @@
+---
+import { Heading, Stack, Text } from '@polymorph/react-ui'
+
+import { Counter } from '../components/Counter'
+import { Landing } from '../components/Landing'
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title="Polymorph on Astro">
+  <Stack gap={6} p={6}>
+    <Landing />
+    <Heading level={2}>Try it</Heading>
+    <Text>The counter below is an island: it hydrates, and the rest of the page loads no script.</Text>
+    <Counter client:load />
+  </Stack>
+</Layout>

@@ -62,6 +62,7 @@
     "gate:android": "pnpm native:contracts --check && pnpm native:version --check && pnpm native:lint --check && pnpm emit:examples --check && vitest run --project logic packages/native/src/kotlin packages/native/src/lint.test.ts packages/cli/starter-android.test.ts && platforms/android/gradlew -p platforms/android :tokens:build :ui:jvmTest :lint:test :examples:relay:jvmTest && node scripts/android-audit.mjs && node scripts/android-publish.mjs",
     "gate:engines": "node scripts/gate-engines.mjs",
     "gate:next": "node scripts/gate-next.mjs",
+    "gate:astro": "node scripts/gate-astro.mjs",
     "gate:no-build": "node scripts/gate-no-build.mjs",
     "eval": "node eval/run.mjs",
     "eval:report": "node eval/report.mjs"
