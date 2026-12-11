@@ -952,7 +952,8 @@ export class PolyElement extends Base {
     if (authored === null) return null
     for (const [attribute, value] of held(this)) {
       const prop = this.#attributes.get(attribute)
-      if (prop === undefined || this.hasAttribute(attribute)) continue
+      // An attribute the page wrote on the element is read already; the member may have taken it off.
+      if (prop === undefined || this.hasAttribute(attribute) || this.#moved.has(attribute)) continue
       this.#write(prop, this.#readText(prop, value, `<${this.#definition.tag} ${attribute}>`))
     }
     return [...authored.childNodes]
