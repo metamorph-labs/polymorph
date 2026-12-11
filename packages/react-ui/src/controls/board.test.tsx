@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
+import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Board, type BoardColumn, type BoardProps } from './Board'
@@ -337,7 +338,10 @@ describe('a press without a drag', () => {
   it('gives the handle focus when the Button pressed reaches the last column', async () => {
     mount()
     await userEvent.click(handle('Move the billing export'))
-    await userEvent.click(await screen.findByRole('button', { name: 'Move to the next column' }))
+    // The Button is focused first, because a mouse press does not focus a button in Safari, and a
+    // Button without focus has none to give.
+    ;(await screen.findByRole('button', { name: 'Move to the next column' })).focus()
+    await userEvent.keyboard('{Enter}')
     await vi.waitFor(() => expect(status().textContent).toMatch(/moved to Done/))
     await vi.waitFor(() => expect(document.activeElement).toBe(handle('Move the billing export')))
     expect(
@@ -633,15 +637,18 @@ describe('cards that open', () => {
     expect(onSelect).toHaveBeenCalledTimes(2)
   })
 
-  it('opens a link from the keyboard, after the handle in the tab order', async () => {
-    const onNavigate = vi.fn()
-    mount({ columns: opening(), onNavigate })
-    handle('Review the copy').focus()
-    await userEvent.tab()
-    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Review the copy' }))
-    await userEvent.keyboard('{Enter}')
-    expect(onNavigate).toHaveBeenCalledExactlyOnceWith('/issues/copy')
-  })
+  it.skipIf(TAB_PASSES_BUTTONS)(
+    'opens a link from the keyboard, after the handle in the tab order',
+    async () => {
+      const onNavigate = vi.fn()
+      mount({ columns: opening(), onNavigate })
+      handle('Review the copy').focus()
+      await userEvent.tab()
+      expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Review the copy' }))
+      await userEvent.keyboard('{Enter}')
+      expect(onNavigate).toHaveBeenCalledExactlyOnceWith('/issues/copy')
+    },
+  )
 
   it('draws a card with neither as text, which takes no press', () => {
     mount({ columns: opening() })
