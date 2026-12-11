@@ -365,6 +365,34 @@
       XCTAssertFalse(enabled(try XCTUnwrap(empty.element(role: .button, named: words.play))))
     }
 
+    /// `position` (`audio-player.md`, Moving the player from the application):
+    /// the first value moves the recording once its file is read; a change to
+    /// another second moves it, held within the recording; the second the
+    /// clock shows is no change; each move is reported, and none plays.
+    func testThePositionMovesTheRecordingWithinItsLength() throws {
+      let seconds = Seconds(12)
+      var reported: [Double] = []
+      let scene = Scene(
+        MovedPlayer(seconds: seconds) { reported.append($0) })
+      defer { scene.close() }
+      XCTAssertTrue(wait(scene) { reported.last == 12 }, "the first value did not move it: \(reported)")
+      XCTAssertNil(state(of: "AudioPlayer", in: scene), "a move started the recording")
+
+      // The second the clock shows, with a fraction, is no change.
+      seconds.value = 12.6
+      scene.settle()
+      XCTAssertEqual(reported, [12], "the shown second moved the recording")
+
+      seconds.value = 3.5
+      XCTAssertTrue(wait(scene) { reported.last == 3 }, "a new second did not move it: \(reported)")
+      seconds.value = 99
+      XCTAssertTrue(wait(scene) { reported.last == 18 }, "past the end is not the end: \(reported)")
+      seconds.value = -4
+      XCTAssertTrue(wait(scene) { reported.last == 0 }, "before the start is not the start: \(reported)")
+      XCTAssertEqual(reported, [12, 3, 18, 0])
+      XCTAssertNil(state(of: "AudioPlayer", in: scene), "a move started or ended the recording")
+    }
+
     // MARK: RecordButton
 
     /// `record-button.md`: a press calls `onStart` at rest and `onStop` while
@@ -445,6 +473,29 @@
 
     private func enabled(_ element: NSObject) -> Bool {
       (element.value(forKey: "accessibilityEnabled") as? Bool) ?? true
+    }
+  }
+
+  /// The second an app asks a player to move to, which a test changes.
+  @MainActor @Observable
+  final class Seconds {
+    var value: Double?
+
+    init(_ value: Double?) {
+      self.value = value
+    }
+  }
+
+  /// An 18-second recording whose `position` is the app's `seconds`.
+  struct MovedPlayer: View {
+    let seconds: Seconds
+    let reported: @MainActor (Double) -> Void
+
+    var body: some View {
+      PMAudioPlayer(
+        props: PMAudioPlayerProps(
+          src: AudioPlayerStates.recording(18), label: "Recorded call", duration: 18,
+          onPositionChange: reported, position: seconds.value))
     }
   }
 #endif
