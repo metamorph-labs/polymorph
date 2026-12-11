@@ -357,10 +357,10 @@ export function writtenOf(element: Element): { written: Written; authored: strin
 
 /**
  * Renders one top-level element: the element with its member's rendering in
- * it, or why it stays as the page wrote it. `index` makes the ids its members
- * generate its own on the page.
+ * it, or why it stays as the page wrote it. Every id its members generate
+ * starts with `idPrefix`, which makes them its own on the page.
  */
-export function renderElement(element: Element, index: number): Outcome {
+export function renderElement(element: Element, idPrefix: string): Outcome {
   const { written, authored } = writtenOf(element)
   const left = LEFT[written.tag]
   if (left !== undefined) return { kind: 'left', reason: left, warnings: [] }
@@ -388,7 +388,7 @@ export function renderElement(element: Element, index: number): Outcome {
             return createComponent(server.component, propsOf(written, server, rendering))
           },
         }),
-      { renderId: `poly-${index}-` },
+      { renderId: idPrefix },
     )
   } catch (thrown) {
     return {

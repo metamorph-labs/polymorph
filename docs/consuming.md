@@ -1500,6 +1500,12 @@ finds them the same ([verification.md](verification.md#the-static-page-check)).
   its tag or its `id` runs after that, or listens on the document. An element inside another keeps
   its tag, marked `data-poly-prerendered`, when its own `hidden`, `class`, `style`, `dir` or `lang`
   decides how it draws.
+- **Ids.** The ids the members generate (a field's, and the label's `for` that names it) start with
+  `poly-` and a hash of what the page wrote, so two different fragments prerendered apart and placed
+  in one page do not share an id, and a page prerendered again keeps its ids. A server that places
+  the same fragment more than once in a page passes each an `idPrefix` of its own
+  (`prerender(fragment, { idPrefix: 'order-7-' })`): a letter, then letters, digits, `-` and `_`.
+  Once an element renders, its member's ids are the browser's.
 - **What a server cannot know.** A property set from script, a listener added by a script (as
   against `listens`), a value a reader types before the script runs, and what a member measures in
   the browser (the line under a selected tab, a chart's size) apply when the member renders.

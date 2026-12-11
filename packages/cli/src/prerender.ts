@@ -34,6 +34,8 @@ export type PrerenderEntry =
 export interface PrerenderOptions {
   /** Called with each entry of the report, in the page's order. */
   readonly report?: (entry: PrerenderEntry) => void
+  /** The start of every id the page's members generate; without it, `poly-` and a hash of the page. */
+  readonly idPrefix?: string
 }
 
 /** The prerenderer's one export: a page in, the page with its elements rendered out. */

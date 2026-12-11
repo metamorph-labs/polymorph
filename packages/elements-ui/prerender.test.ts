@@ -117,6 +117,26 @@ describe('the prerenderer', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
+  it('gives fragments prerendered apart ids of their own, and the ids a caller starts', async () => {
+    const field = (label: string) =>
+      `<poly-form-field label="${label}"><poly-input></poly-input></poly-form-field>`
+    const ids = (out: string) =>
+      [...fragmentElements(out)].flatMap(({ attrs }) =>
+        attrs.filter(({ name }) => name === 'id').map(({ value }) => value),
+      )
+    const name = ids((await run(field('Name'))).out)
+    const email = ids((await run(field('Email'))).out)
+    expect(name.length).toBeGreaterThan(0)
+    expect(email.filter((id) => name.includes(id))).toEqual([])
+    // The same fragment placed twice in a page takes a prefix the server gives each.
+    const first = await prerender(field('Name'), { idPrefix: 'order-7-' })
+    const second = await prerender(field('Name'), { idPrefix: 'order-8-' })
+    expect(ids(first).every((id) => id.startsWith('order-7-'))).toBe(true)
+    expect(ids(second).filter((id) => ids(first).includes(id))).toEqual([])
+    expect(await prerender(first, { idPrefix: 'order-7-' })).toBe(first)
+    await expect(prerender(field('Name'), { idPrefix: 'two words' })).rejects.toThrow(/idPrefix/)
+  })
+
   it('renders a structural part’s root in its place, with the attributes it copies to it', async () => {
     const { out } = await run(`<poly-list label="Recent">
   <poly-list-item title="Invoices" data-testid="first"></poly-list-item>
