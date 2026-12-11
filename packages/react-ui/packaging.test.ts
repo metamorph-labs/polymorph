@@ -110,6 +110,7 @@ describe('a member brings its own styles', () => {
       `${STYLESHEET}base.css`,
       `${STYLESHEET}conventions/focus.css`,
       `${STYLESHEET}conventions/motion.css`,
+      `${STYLESHEET}conventions/forced.css`,
       `${STYLESHEET}overlays/tooltip.css`,
       `${STYLESHEET}controls/button.css`,
     ])

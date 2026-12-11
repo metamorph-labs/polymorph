@@ -182,6 +182,7 @@ describe('the published build', () => {
     expect([...button.matchAll(/^import '([^']+\.css)';/gm)].map((match) => match[1])).toEqual([
       '../conventions/focus.css',
       '../conventions/motion.css',
+      '../conventions/forced.css',
       '../overlays/tooltip.css',
       './button.css',
     ])

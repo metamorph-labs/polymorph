@@ -4,7 +4,7 @@
 - At a glance
 - One registry, thin fronts
 - The registry and the system card: Generating it; Where its facts come from; What the registry contains; The system card
-- The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Themes: `theme propose`; Agents: `mcp` and `agents`
+- The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Writing: `prerender`; Themes: `theme propose`; Agents: `mcp` and `agents`
 - The MCP server: The tools that read; Code checked against the registry; Seeing a screen: `render_screen`; The tools that write; The project; Registering it with a client
 - The screen spec: The format: `polymorph-screen/1`; Validation; Emitting TSX; Emitting SwiftUI and Compose; Where screens live; The agent loop
 - The workbench: Studio; Composer; Component browser and galleries; Sample pages, mood board, tokens; Relay

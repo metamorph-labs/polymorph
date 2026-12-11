@@ -605,7 +605,7 @@ describe('the published build', () => {
     it('hold a base stylesheet with no recipe, and each recipe in a stylesheet its chunk loads before it runs', () => {
       const base = cdn('polymorph-base.css')
       expect(base).toMatch(/^@layer polymorph-base\s*\{/)
-      expect(base).toContain(':state(poly-host):not([hidden])')
+      expect(base).toContain(':is(:state(poly-host),[data-poly-prerendered]):not([hidden])')
       expect(base).toMatch(/poly-dialog:not\(:state\(poly-host\)\)>:not\(\[slot\]\)/)
       // A recipe's classes are hashed names, and the base stylesheet declares no class.
       expect([...classes(base)]).toEqual([])

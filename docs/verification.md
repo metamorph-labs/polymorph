@@ -10,9 +10,14 @@
 - The layout scan
 - The site check
 - The full gate: Browser installs
+- The affected gate: How the plan is made; What the affected gate does not measure
+- Failures under load
+- Gates side by side: Taking turns
+- Hosted CI
 - The engines gate
 - The static-page check
 - The Next.js gate
+- The Astro gate
 - `pnpm proof`: The phone lane
 - The ten guarantees: 1. A redesign touches only the decision layer; 2. A new screen needs no visual decision; 3. One screen, many themes: same structure, no style values, each coherent; 4. Every expressible theme passes the contrast law; 5. An agent can produce a lawful screen from the registry alone; 6. A request the vocabulary cannot express routes to a rung, never a silent override; 7. Motion re-themes with no application diff, and stays legible at `none`; 8. Interrupting a transition never janks, teleports or drops input; 9. Arbitrary brand seeds produce a lawful theme with no human in the loop; 10. Every deviation is declared, and the full list is one command
 - The agent eval: What a run does; Whether the screen meets its brief; The API runner; The CLI runner; The Codex runner; The token ceilings; What it measures; The run-time lane; The project lane; How far a rate can be trusted; Running it; What it costs; When it runs
