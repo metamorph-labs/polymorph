@@ -23,10 +23,8 @@ import {
   type BoardMove,
 } from '@polymorph/react-ui'
 
-import { PRIORITY_LABEL, STATUS_LABEL } from '../data/labels'
+import { STATUS_LABEL } from '../data/labels'
 import { OPEN_STATUSES, PRIORITIES, type Issue, type Status } from '../data/types'
-import { dueText } from '../format'
-import { isOpen } from '../logic/issues'
 import { navigate, paths } from '../router'
 import { DueBadge, issueEntries, PriorityBadge, showIssues } from '../shell/parts'
 import { useUi } from '../shell/ui'
@@ -39,10 +37,11 @@ export interface BoardPageProps {
 }
 
 /**
- * One project's open work in a column for each status. A card moves to another column by a drag
- * of its handle, by the keys on its handle, from its menu, or with the status shortcut while focus
- * is in it. A column keeps its cards in order of priority until a person puts them in another
- * order, which lasts while the page is open.
+ * One project's open work in a column for each status. A card's title opens its issue. A card
+ * moves to another column by a drag of its handle, by the keys on its handle, from its menu, or
+ * with the status shortcut while focus is in it. A column keeps its cards in order of priority
+ * until a person puts them in another order, which lasts while the page is open. Every card is
+ * drawn, so every card can be moved and a column's count is its own.
  */
 export function BoardPage({ projectId }: BoardPageProps) {
   const app = useApp()
@@ -121,33 +120,42 @@ export function BoardPage({ projectId }: BoardPageProps) {
     )
   }
 
-  /** A card on the board: the facts a person reads at a glance, and the issue's menu. */
+  /**
+   * A card on the board: its title opens the issue, its key is under the title, and its priority,
+   * its due day, its assignee and its menu of commands are at its end, as on the issue's card in
+   * the finished list.
+   */
   const boardItem = (issue: Issue): BoardItem => {
     const assignee = person(issue.assigneeId)
     return {
       id: issue.id,
       title: issue.title,
-      description: words.facts(
-        PRIORITY_LABEL[issue.priority],
-        issue.due === null ? null : dueText(issue.due, data.today, isOpen(issue)),
-      ),
-      meta: issue.id,
-      ...(assignee === undefined ? {} : { leading: <Avatar name={assignee.name} size="sm" /> }),
+      href: paths.issue(issue.id),
+      description: issue.id,
+      // The facts wrap among themselves where the card is narrow, and the menu stays at the end
+      // of their first line.
       trailing: (
-        <Menu
-          align="end"
-          trigger={
-            <Button
-              variant="ghost"
-              tone="neutral"
-              size="sm"
-              iconOnly
-              icon="overflow"
-              label={words.actionsFor(issue.id)}
-            />
-          }
-          items={issueEntries(app, ui, [issue.id], () => navigate(paths.issue(issue.id)))}
-        />
+        <Inline gap={2} align="center" justify="end">
+          <Inline gap={2} align="center" justify="end" wrap>
+            <PriorityBadge priority={issue.priority} />
+            <DueBadge issue={issue} />
+            {assignee === undefined ? null : <Avatar name={assignee.name} size="sm" />}
+          </Inline>
+          <Menu
+            align="end"
+            trigger={
+              <Button
+                variant="ghost"
+                tone="neutral"
+                size="sm"
+                iconOnly
+                icon="overflow"
+                label={words.actionsFor(issue.id)}
+              />
+            }
+            items={issueEntries(app, ui, [issue.id], () => navigate(paths.issue(issue.id)))}
+          />
+        </Inline>
       ),
     }
   }
