@@ -33,6 +33,17 @@ export type PrerenderEntry =
       readonly line?: number
       readonly message: string
     }
+  | {
+      /**
+       * The stylesheets a fragment's prerendered members need, which the page
+       * that holds it links after `polymorph-base.css`, in this order: paths
+       * in the directory of the no-build files (`chunks/Button-<hash>.css`).
+       * A whole document that links `polymorph-base.css` has them linked by
+       * the prerenderer, and one that links `polymorph.css` needs none.
+       */
+      readonly kind: 'sheets'
+      readonly sheets: readonly string[]
+    }
 
 export interface PrerenderOptions {
   /** Called with each entry of the report, in the page's order. */

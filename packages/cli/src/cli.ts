@@ -267,7 +267,7 @@ export async function main(cli: Cli, argv: string[], verify?: Verify): Promise<O
   if (!('flags' in parsed)) return refuse(cli, parsed)
   const [, ...items] = parsed.rest
   const { flags } = parsed
-  if (verb.name === 'prerender') return prerenderCommand(cli, items, flags, argv)
+  if (verb.name === 'prerender') return prerenderCommand(cli, verb, items, flags)
   try {
     return await checkCommand(cli, items, flags, verify)
   } catch (error) {
@@ -678,74 +678,28 @@ async function checkCommand(
 /* prerender                                                                  */
 /* -------------------------------------------------------------------------- */
 
-/** The flags `prerender` takes, and whether each takes a value. */
-const PRERENDER_FLAGS = new Map([
-  ['--out', true],
-  ['--write', false],
-  ['--dry-run', false],
-])
-
-/**
- * The first flag of a `prerender` command line the verb does not take, as
- * written, or the reason its `--out` cannot be read; `null` when there is
- * none. A flag the verb does not take is refused, so `--force` or a mistyped
- * flag changes nothing unseen.
- */
-function prerenderFlagFault(argv: string[]): string | null {
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index] as string
-    if (!argument.startsWith('-')) continue
-    const value = PRERENDER_FLAGS.get(argument)
-    if (value === undefined) {
-      return argument.startsWith('--out=')
-        ? '--out takes its directory as the next word: --out <dir>'
-        : `it takes no flag "${argument}"`
-    }
-    if (value) {
-      index += 1
-      const next = argv[index]
-      if (next === undefined || next === '' || next.startsWith('-')) {
-        return `${argument} needs a directory: ${argument} <dir>`
-      }
-    }
-  }
-  return null
-}
-
 /**
  * `polymorph prerender`: each page named, with its elements' renderings
  * written into it (`prerender.ts`). One page with neither `--out` nor
  * `--write` is printed, with the report on `err`; `--dry-run` reports each
  * page and writes and prints none. It exits 1 on a fault: an element the page
- * wrote that no element reads.
+ * wrote that no element reads. Its flags are read against the ones it declares
+ * in `VERBS` (`parse`), which refuses any other before it runs.
  */
 async function prerenderCommand(
   cli: Cli,
+  verb: Verb,
   items: string[],
   flags: Flags,
-  argv: string[],
 ): Promise<Outcome> {
-  const usage = 'usage: polymorph prerender <page.html...> [--out <dir> | --write] [--dry-run]'
-  const fault = prerenderFlagFault(argv)
-  if (fault !== null) {
-    cli.out(`polymorph prerender: ${fault}
-${usage}`)
-    return { code: 2 }
-  }
-  if (items.length === 0) {
-    cli.out(`polymorph prerender: name at least one page
-${usage}`)
-    return { code: 2 }
-  }
+  // A command line the verb cannot run is refused as a flag is, with the usage.
+  const refused = (message: string): Outcome => refuse(cli, { verb, message })
+  if (items.length === 0) return refused('name at least one page')
   if (flags.write && flags.out !== undefined) {
-    cli.out(`polymorph prerender: --out and --write each say where the pages go; name one
-${usage}`)
-    return { code: 2 }
+    return refused('--out and --write each say where the pages go; name one')
   }
   if (!flags.write && flags.out === undefined && items.length > 1) {
-    cli.out(`polymorph prerender: name --out <dir> or --write for more than one page
-${usage}`)
-    return { code: 2 }
+    return refused('name --out <dir> or --write for more than one page')
   }
   const missing = items.filter((page) => !existsSync(resolve(cli.root, page)))
   if (missing.length > 0) {

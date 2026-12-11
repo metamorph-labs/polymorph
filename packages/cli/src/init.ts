@@ -1430,7 +1430,7 @@ function initElements(
   )
   cli.out(
     '  Each element renders once polymorph.js has loaded. For a page that reads before then, ' +
-      'prerender it:',
+      'prerender it; it links the stylesheets of the members it renders after polymorph-base.css:',
   )
   cli.out(
     `  ${commandLine(toolsOf(programs, cli.registry))} prerender ${given}/${staticDir}/index.html --write`,

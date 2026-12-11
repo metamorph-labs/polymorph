@@ -32,6 +32,11 @@ export type PrerenderEntry =
       readonly line?: number
       readonly message: string
     }
+  | {
+      /** The stylesheets a fragment's members need, which the page that holds it links after `polymorph-base.css`. */
+      readonly kind: 'sheets'
+      readonly sheets: readonly string[]
+    }
 
 export interface PrerenderOptions {
   /** Called with each entry of the report, in the page's order. */
@@ -76,6 +81,9 @@ export async function loadPrerenderer(registry: Registry, source: string): Promi
 
 /** One report entry as a line: where it is, the element, and what became of it. */
 export function reportLine(page: string, entry: PrerenderEntry): string {
+  if (entry.kind === 'sheets') {
+    return `${page} is a fragment: the page that holds it links, after polymorph-base.css, ${entry.sheets.join(', ')}`
+  }
   const at = entry.line === undefined ? page : `${page}:${entry.line}`
   const tag = entry.tag === undefined ? '' : ` <${entry.tag}>`
   switch (entry.kind) {
@@ -189,7 +197,7 @@ export async function prerenderPages(run: PrerenderRun): Promise<number> {
   const planned = planPages(run.root, run.pages, run.target)
   let faults = 0
   for (const { name, from, to } of planned) {
-    const counts = { prerendered: 0, left: 0, fault: 0, warning: 0 }
+    const counts = { prerendered: 0, left: 0, fault: 0, warning: 0, sheets: 0 }
     const html = await run.prerender(readFileSync(from, 'utf8'), {
       report: (entry) => {
         counts[entry.kind] += 1

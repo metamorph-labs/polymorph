@@ -233,6 +233,10 @@ describe('init --framework elements in a project a server renders', () => {
   it('tells a plain page how it reads before its script runs, and what a server host uses', () => {
     const { output } = page()
     expect(output).toContain('prerender site/public/index.html --write')
+    // The page links polymorph-base.css, after which prerendering links its members' stylesheets.
+    expect(output).toContain(
+      'it links the stylesheets of the members it renders after polymorph-base.css',
+    )
     expect(output).toContain('use the members of the framework it renders instead')
   })
 

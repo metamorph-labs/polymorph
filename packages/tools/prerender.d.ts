@@ -32,6 +32,17 @@ export type PrerenderEntry =
       readonly line?: number
       readonly message: string
     }
+  | {
+      /**
+       * The stylesheets a fragment's prerendered members need, which the page
+       * that holds it links after `polymorph-base.css`, in this order: paths
+       * in the directory of the no-build files (`chunks/Button-<hash>.css`).
+       * A whole document that links `polymorph-base.css` has them linked by
+       * the prerenderer, and one that links `polymorph.css` needs none.
+       */
+      readonly kind: 'sheets'
+      readonly sheets: readonly string[]
+    }
 
 export interface PrerenderOptions {
   /** Called with each entry of the report. */
@@ -50,6 +61,9 @@ export interface PrerenderOptions {
  * A page with no build, with each `poly-*` element's member rendered into it,
  * so the page reads at its final layout before `polymorph.js` runs. The page
  * is a whole document or a fragment; everything but the elements it renders
- * is returned as it was. Prerendering a prerendered page gives the same page.
+ * is returned as it was. A document whose `<head>` links `polymorph-base.css`
+ * gets a link after it for each stylesheet its prerendered members need; a
+ * fragment's report names them (`kind: 'sheets'`). Prerendering a prerendered
+ * page gives the same page.
  */
 export declare function prerender(html: string, options?: PrerenderOptions): Promise<string>

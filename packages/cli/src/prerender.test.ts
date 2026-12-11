@@ -177,24 +177,45 @@ describe('polymorph prerender', () => {
 
   it('refuses a flag it does not take, and writes nothing', async () => {
     const { source, root } = project({ 'index.html': '<poly-card></poly-card>' })
-    for (const argv of [
-      ['index.html', '--write', '--force'],
-      ['index.html', '--write', '--json'],
-      ['index.html', '--write', '--framework', 'vue'],
-      ['index.html', '--wirte'],
-      ['index.html', '--out=built'],
-      ['index.html', '--out'],
-      ['index.html', '--out', '--write'],
-    ]) {
+    // The verb's flags are read against the ones it declares (`flags.ts`), which say why.
+    const refusals: [string[], string][] = [
+      [
+        ['index.html', '--write', '--force'],
+        'it takes no flag "--force" — its flags are `--out`, `--write`, `--dry-run`',
+      ],
+      [
+        ['index.html', '--write', '--json'],
+        'it takes no flag "--json" — its flags are `--out`, `--write`, `--dry-run`',
+      ],
+      [
+        ['index.html', '--write', '--framework', 'vue'],
+        'it takes no flag "--framework" — its flags are `--out`, `--write`, `--dry-run`',
+      ],
+      [['index.html', '--wirte'], 'it takes no flag "--wirte" — did you mean `--write`?'],
+      [['index.html', '--write=yes'], '`--write` takes no value'],
+      [['index.html', '--out'], '`--out` needs a value: `--out <dir>`'],
+      [['index.html', '--out', '--write'], '`--out` needs a value: `--out <dir>`'],
+      [
+        ['index.html', '--out', 'built', '--write'],
+        '--out and --write each say where the pages go; name one',
+      ],
+    ]
+    for (const [argv, refusal] of refusals) {
       const result = await cli(source, root, argv)
       expect(result.code, argv.join(' ')).toBe(2)
-      expect(result.out, argv.join(' ')).toContain('usage: polymorph prerender')
+      expect(result.out, argv.join(' ')).toBe(
+        `polymorph prerender: ${refusal}\n\nusage: polymorph prerender <page.html...> [--out <dir> | --write] [--dry-run]`,
+      )
     }
-    expect((await cli(source, root, ['index.html', '--force'])).out).toContain(
-      'it takes no flag "--force"',
-    )
     expect(readFileSync(resolve(root, 'index.html'), 'utf8')).toBe('<poly-card></poly-card>')
     expect(existsSync(resolve(root, 'built'))).toBe(false)
+  })
+
+  it('reads --out=<dir> as --out <dir>', async () => {
+    const { source, root } = project({ 'index.html': '<poly-card></poly-card>' })
+    const result = await cli(source, root, ['index.html', '--out=built'])
+    expect(result.code, result.out).toBe(0)
+    expect(existsSync(resolve(root, 'built/index.html'))).toBe(true)
   })
 
   it('refuses pages --out would write to one file, or over each other, before it writes any', async () => {
@@ -242,5 +263,14 @@ describe('polymorph prerender', () => {
     expect(
       reportLine('a.html', { kind: 'warning', tag: 'poly-select', line: 3, message: 'no label' }),
     ).toBe('a.html:3 <poly-select> warning: no label')
+    expect(
+      reportLine('card.html', {
+        kind: 'sheets',
+        sheets: ['chunks/Icon-a.css', 'chunks/Card-b.css'],
+      }),
+    ).toBe(
+      'card.html is a fragment: the page that holds it links, after polymorph-base.css, ' +
+        'chunks/Icon-a.css, chunks/Card-b.css',
+    )
   })
 })
