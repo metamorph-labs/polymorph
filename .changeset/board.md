@@ -50,3 +50,5 @@ SortableList's convention now shares its drag measures with Board's, and behaves
 The native contracts declare `PMBoardProps`, in Swift with `PMBoardRendering` and in Kotlin.
 Board has no SwiftUI or Compose rendering yet, and the platform maps say how each phone will
 draw it.
+
+Compose draws Board on Android, as stacked sections of one list on a phone and as columns side by side from `PMGeometry.expandedWidth` (840dp), with a drag on a card's handle and a menu of moves that a tap on the handle or a long press on the card opens and TalkBack offers as the card's actions.

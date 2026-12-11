@@ -52,7 +52,7 @@
     },
     "Board": {
       "status": "native",
-      "as": "one LazyColumn of sections, each a fixed header row and its column's cards, on a compact or medium window, and a LazyRow of the columns on an expanded one; the handle drags its card with the pointer input SortableList's rendering uses, because dragAndDropSource and dragAndDropTarget carry a drag between apps and do not move a lazy list's rows aside as a card passes, and TalkBack offers Move up, Move down and Move to each column as the card's actions"
+      "as": "one LazyColumn of sections, each a fixed header row and its column's cards, on a compact or medium window, and a Row of the columns that scrolls sideways on an expanded one, because a LazyRow drops a column scrolled out of view while one of its cards is held; the board takes the handle's drag with the pointer input SortableList's rendering uses, because dragAndDropSource and dragAndDropTarget carry a drag between apps and do not move a lazy list's rows aside as a card passes, and a tap on the handle or a long press on the card opens Move up, Move down and Move to each column as a menu, which TalkBack offers as the card's actions"
     },
     "Breadcrumbs": {
       "status": "native"

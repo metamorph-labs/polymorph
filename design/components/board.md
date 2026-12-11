@@ -260,15 +260,19 @@ it is the web's narrow form. In a regular window (iOS) or an expanded one (Andro
   `draggable` and `dropDestination` with its id as a `Transferable`; side by side, each column is
   a drop destination. VoiceOver offers Move up, Move down and Move to {column} as the card's
   custom actions.
-- **Android.** One `LazyColumn` whose columns are sections of a fixed header row and their cards,
-  and side by side a `LazyRow` of columns. The handle drags its card with the pointer input
-  SortableList's rendering uses, across the headers and the columns: `dragAndDropSource` and
-  `dragAndDropTarget` carry a drag between apps, and do not move a lazy list's rows aside as a
-  card passes them. TalkBack offers Move up, Move down and Move to {column} as the card's custom
-  actions.
+- **Android.** One `LazyColumn` whose columns are sections of a fixed header row and their cards.
+  Side by side, which also needs the board to be at least `36rem` wide, the columns are a `Row`
+  that scrolls sideways in a board that scrolls up and down, because a `LazyRow` drops a column
+  scrolled out of view while a card from it is held. The board takes a drag from a card's handle
+  with the pointer input SortableList's rendering uses, so the drag goes on across the headers
+  and the columns: `dragAndDropSource` and `dragAndDropTarget` carry a drag between apps, and do
+  not move a lazy list's rows aside as a card passes them. A tap on the handle, or a long press
+  on the card, opens the card's moves as a menu, Move up, Move down and Move to {column}, which
+  TalkBack offers as the card's custom actions; `messages.handle` names the long press. A drag's
+  drop says `moved` too.
 
 On both, a screen reader moves a card with its actions, each of which says `moved`, so no card is
-lifted, dropped or put back, and the handle's name and the instructions have no phone form;
+lifted, dropped or put back, and the instructions have no phone form, nor the handle's name on iOS;
 `headingLevel` has none either, because a section header is a header without a level.
 
 A card that opens is a row whose tap opens it, as a List item's is on each platform: the tap
