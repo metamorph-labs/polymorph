@@ -79,7 +79,7 @@ describe('Plumbline', () => {
     expect(within(drawer).getAllByText('Choose the account.').length).toBeGreaterThan(0)
     expect(await audit()).toEqual([])
 
-    await userEvent.type(
+    await userEvent.fill(
       within(drawer).getByRole('textbox', { name: /Deal name/ }),
       'Kestrel: Test',
     )

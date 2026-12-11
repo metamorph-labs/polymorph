@@ -54,7 +54,7 @@ describe('A deal', () => {
     open('/deals/d-1001')
     await userEvent.click(await screen.findByRole('button', { name: 'Log activity' }))
     expect((await screen.findAllByText('Write what happened first.')).length).toBeGreaterThan(0)
-    await userEvent.type(
+    await userEvent.fill(
       screen.getByRole('textbox', { name: /What happened/ }),
       'Sent the order form to Bastien.',
     )

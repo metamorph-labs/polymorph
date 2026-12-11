@@ -17,10 +17,10 @@ describe('Accounts', () => {
   it('finds an account by its city, and says so when nothing matches', async () => {
     open('/accounts')
     const search = await screen.findByRole('searchbox', { name: 'Search accounts' })
-    await userEvent.type(search, 'Bergen')
+    await userEvent.fill(search, 'Bergen')
     expect(await screen.findByText('1 of 44 accounts')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Fjordline Cargo' })).toBeTruthy()
-    await userEvent.type(search, 'zzz')
+    await userEvent.fill(search, 'Bergenzzz')
     expect(await screen.findByRole('heading', { name: 'No account matches' })).toBeTruthy()
     await userEvent.click(screen.getAllByRole('button', { name: 'Clear filters' })[0]!)
     expect(await screen.findByText('44 of 44 accounts')).toBeTruthy()
