@@ -24,6 +24,7 @@ import { composeRuntimeCard } from '@polymorph/registry/runtime-card'
 import type { AddressPolicy } from '@polymorph/registry/runtime-members'
 import { compactTable, expandTable, type ScreenTable } from '@polymorph/registry/screen-table'
 import { NEAREST_NAME, searchRegistry, type SearchFilters } from '@polymorph/registry/search'
+import { queryFor, testingRow, type FoundPart } from '@polymorph/registry/testing-reference'
 import { nearest } from '@polymorph/spec'
 import { SPEC_ID } from '@polymorph/spec/schema'
 
@@ -166,6 +167,12 @@ export type MemberReading = Omit<
 > & {
   frameworks: Partial<Record<Framework, Omit<FrameworkEntry, 'shell'>>>
   dependencies: { components: string[]; packages: string[] }
+  /**
+   * The role and name a test finds each part by, with the Testing Library query that finds it,
+   * read from the behaviour contract as the docs site's testing page reads it. Absent when the
+   * contract states no role.
+   */
+  find?: (FoundPart & { query: string })[]
 }
 
 export interface ComponentAnswer {
@@ -297,10 +304,14 @@ function readingOf(component: RegistryComponent, framework: Framework): MemberRe
   } = component
   const { status, reason, shell } = frameworks[framework]
   const depends = shell?.dependencies ?? dependencies
+  const found = testingRow(component)?.parts ?? []
   return {
     ...rest,
     frameworks: { [framework]: reason === undefined ? { status } : { status, reason } },
     dependencies: { components: depends.components, packages: depends.packages },
+    ...(found.length === 0
+      ? {}
+      : { find: found.map((part) => ({ ...part, query: queryFor(part) })) }),
   }
 }
 

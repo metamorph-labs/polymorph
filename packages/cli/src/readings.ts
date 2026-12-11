@@ -212,7 +212,11 @@ export function searchLines(hits: readonly SearchHit[], query: string | undefine
  * leaves out the repository's paths (`spec` among them) and holds one
  * framework's entry, or the registry's whole entry with `full`.
  */
-export type MemberReading = Omit<RegistryComponent, 'spec'> & { spec?: string | null }
+export type MemberReading = Omit<RegistryComponent, 'spec'> & {
+  spec?: string | null
+  /** The role and name a test finds each part by, and the query; absent from an older server. */
+  find?: { part: string; role: string; when: string | null; query: string }[]
+}
 
 /** One member's answer, or several members' (`names`), whose data types come once. */
 export type ComponentReading = {
@@ -344,6 +348,23 @@ function memberLines(member: MemberReading, framework?: Framework): string[] {
       entry.substitute === undefined ? undefined : `use ${entry.substitute}`,
     ].filter((part) => part !== undefined)
     lines.push(`- ${name}: ${entry.status}${detail.length === 0 ? '' : ` — ${detail.join('; ')}`}`)
+  }
+
+  if (member.find !== undefined && member.find.length > 0) {
+    lines.push(
+      '',
+      '## Find it in a test',
+      '',
+      'The Testing Library query for each part, from the behaviour contract. A query’s `name` is ' +
+        'the prop that names the part, or `text` for its own words.',
+      '',
+    )
+    for (const part of member.find) {
+      const which =
+        part.part === 'root' ? 'the member itself' : `its ${part.part.replace(/-/g, ' ')}`
+      const when = part.when === null ? '' : ` in the “${part.when}” state`
+      lines.push(`- ${code(part.query)} finds ${which}${when}.`)
+    }
   }
 
   lines.push('', '## Depends on', '')

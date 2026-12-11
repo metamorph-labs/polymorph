@@ -1123,7 +1123,7 @@ describe('blank-region', () => {
       '<iframe title="Notes, running" srcdoc="<body><p>Two notes</p></body>" style="width: 320px; height: 200px; border: 0"></iframe>'
     const measured = await measure(frames, {}, async () => {
       await page.waitForFunction(() =>
-        [...document.querySelectorAll('iframe')].every(
+        Array.from(document.querySelectorAll('iframe')).every(
           (frame) => frame.contentDocument?.readyState === 'complete',
         ),
       )
