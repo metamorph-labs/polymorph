@@ -255,7 +255,7 @@ describe('keepMounted', () => {
     const trigger = screen.getByRole('button', { name: 'Add a note' })
     await userEvent.click(trigger)
     await userEvent.click(screen.getByLabelText('Note'))
-    await userEvent.keyboard('half-written note')
+    await userEvent.fill(screen.getByLabelText('Note'), 'half-written note')
 
     // The row is opened again only once its region is hidden. While the close keyframes run,
     // Radix keeps the content mounted with or without `keepMounted`, so a reopen in that window
@@ -274,7 +274,7 @@ describe('keepMounted', () => {
 
     await userEvent.click(trigger)
     await userEvent.click(screen.getByLabelText('Note'))
-    await userEvent.keyboard('half-written note')
+    await userEvent.fill(screen.getByLabelText('Note'), 'half-written note')
     await userEvent.click(trigger)
     await vi.waitFor(() => expect(screen.queryByLabelText('Note')).toBeNull())
     await userEvent.click(trigger)

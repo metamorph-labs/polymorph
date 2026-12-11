@@ -138,10 +138,10 @@ describe('An episode', () => {
     const editor = await screen.findByRole('textbox', { name: 'Show notes' })
     await vi.waitFor(() => expect(document.activeElement).toBe(editor))
     expect(await faults(container)).toEqual([])
-    await userEvent.keyboard('Recorded at slack water. ')
+    await userEvent.fill(editor, 'Recorded at slack water. ')
     await userEvent.click(screen.getByRole('button', { name: 'Save the notes' }))
     expect(await screen.findByText('Show notes saved.')).toBeTruthy()
-    expect(screen.getByText(/Recorded at slack water\./)).toBeTruthy()
+    expect(await screen.findByText(/Recorded at slack water\./)).toBeTruthy()
   })
 
   it('attaches a file, and refuses one that is too large', async () => {
@@ -213,7 +213,8 @@ describe('An episode', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Who is on this postcard' })
     expect(await faults(dialog)).toEqual([])
     const guests = within(dialog).getByRole('textbox', { name: /^Guests/ })
-    await userEvent.type(guests, 'Odile Marchetti{Enter}')
+    await userEvent.fill(guests, 'Odile Marchetti')
+    await userEvent.keyboard('{Enter}')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(await screen.findByText(/Odile Marchetti/)).toBeTruthy()
   })

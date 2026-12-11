@@ -39,25 +39,21 @@ describe('Settings', () => {
     expect(await within(dialog).findByText('Enter your current PIN.')).toBeTruthy()
     expect(within(dialog).getByText('Enter a new PIN.')).toBeTruthy()
 
-    await userEvent.click(within(dialog).getByLabelText(/^Current PIN/))
-    await userEvent.keyboard('1111')
-    await userEvent.click(within(dialog).getByLabelText(/^New PIN(?! again)/))
-    await userEvent.keyboard('12ab')
-    await userEvent.click(within(dialog).getByLabelText(/^New PIN again/))
-    await userEvent.keyboard('9')
+    await userEvent.fill(within(dialog).getByLabelText(/^Current PIN/), '1111')
+    await userEvent.fill(within(dialog).getByLabelText(/^New PIN(?! again)/), '12ab')
+    await userEvent.fill(within(dialog).getByLabelText(/^New PIN again/), '9')
     expect(await within(dialog).findByText('That is not your current PIN.')).toBeTruthy()
-    expect(within(dialog).getByText('A PIN is four to six digits, and nothing else.')).toBeTruthy()
-    expect(within(dialog).getByText('The two new PINs do not match.')).toBeTruthy()
+    expect(
+      await within(dialog).findByText('A PIN is four to six digits, and nothing else.'),
+    ).toBeTruthy()
+    expect(await within(dialog).findByText('The two new PINs do not match.')).toBeTruthy()
 
     for (const [label, value] of [
       [/^Current PIN/, '2468'],
       [/^New PIN(?! again)/, '13579'],
       [/^New PIN again/, '13579'],
     ] as const) {
-      const field = within(dialog).getByLabelText(label)
-      await userEvent.clear(field)
-      await userEvent.click(field)
-      await userEvent.keyboard(value)
+      await userEvent.fill(within(dialog).getByLabelText(label), value)
     }
     await userEvent.click(save)
     expect(await screen.findByText('Your PIN is changed')).toBeTruthy()

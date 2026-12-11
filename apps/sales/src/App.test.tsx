@@ -79,15 +79,14 @@ describe('Plumbline', () => {
     expect(within(drawer).getAllByText('Choose the account.').length).toBeGreaterThan(0)
     expect(await audit()).toEqual([])
 
-    await userEvent.type(
+    await userEvent.fill(
       within(drawer).getByRole('textbox', { name: /Deal name/ }),
       'Kestrel: Test',
     )
     await userEvent.click(within(drawer).getByRole('combobox', { name: /Account/ }))
     await userEvent.keyboard('Kestrel')
     await userEvent.click(await screen.findByRole('option', { name: /Kestrel Haulage/ }))
-    await userEvent.click(within(drawer).getByRole('textbox', { name: /Value/ }))
-    await userEvent.keyboard('42000')
+    await userEvent.fill(within(drawer).getByRole('textbox', { name: /Value/ }), '42000')
     await userEvent.tab()
     await userEvent.click(within(drawer).getByRole('button', { name: 'Create deal' }))
     expect(await screen.findByRole('heading', { name: 'Kestrel: Test', level: 1 })).toBeTruthy()

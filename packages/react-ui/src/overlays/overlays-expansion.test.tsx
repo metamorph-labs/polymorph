@@ -560,7 +560,7 @@ describe('Tabs — keepMounted', () => {
     mountKept(true)
     const draft = screen.getByLabelText('Draft')
     await userEvent.click(draft)
-    await userEvent.keyboard('half-written reply')
+    await userEvent.fill(draft, 'half-written reply')
 
     await userEvent.click(screen.getByRole('tab', { name: 'Notes' }))
     await userEvent.click(screen.getByRole('tab', { name: 'Reply' }))

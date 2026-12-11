@@ -314,5 +314,7 @@ describe('pnpm emit, for Solid', () => {
     expect(result.status).toBe(1)
     expect(result.stderr).toContain('--framework solid writes a .tsx file')
     expect(() => readFileSync(resolve(scratch, 'Inbox.vue'))).toThrow()
-  })
+    // The run loads the emitter's modules, which takes about a second alone and
+    // several while the browser suite runs beside it.
+  }, 60_000)
 })

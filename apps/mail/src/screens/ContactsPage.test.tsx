@@ -83,12 +83,11 @@ describe('Contacts', () => {
   it('finds a contact by name, company or address, and counts what it found', async () => {
     openContacts()
     const search = screen.getByRole('searchbox', { name: 'Search contacts' })
-    await userEvent.type(search, 'teasel')
-    expect(names()).toEqual(['Elena Duarte'])
+    await userEvent.fill(search, 'teasel')
+    await vi.waitFor(() => expect(names()).toEqual(['Elena Duarte']))
     expect(screen.getByText('1 of 3 people')).toBeTruthy()
-    await userEvent.clear(search)
-    await userEvent.type(search, 'omar@')
-    expect(names()).toEqual(['Omar Haddad'])
+    await userEvent.fill(search, 'omar@')
+    await vi.waitFor(() => expect(names()).toEqual(['Omar Haddad']))
   })
 
   it('narrows the list to one company', async () => {
@@ -114,7 +113,7 @@ describe('Contacts', () => {
 
   it('says when no one matches, and clears the filters from there', async () => {
     openContacts()
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Search contacts' }), 'zzz')
+    await userEvent.fill(screen.getByRole('searchbox', { name: 'Search contacts' }), 'zzz')
     expect(await screen.findByRole('heading', { name: 'No one matches' })).toBeTruthy()
     const clears = screen.getAllByRole('button', { name: 'Clear filters' })
     await userEvent.click(clears[clears.length - 1] as HTMLElement)
@@ -151,12 +150,12 @@ describe('Contacts', () => {
     openContacts()
     await userEvent.click(screen.getByRole('button', { name: 'New contact' }))
     const dialog = await screen.findByRole('dialog', { name: 'New contact' })
-    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'Rory Callan')
-    await userEvent.type(
+    await userEvent.fill(within(dialog).getByRole('textbox', { name: 'Name' }), 'Rory Callan')
+    await userEvent.fill(
       within(dialog).getByRole('textbox', { name: 'Email address' }),
       'rory@northfoldtimber.example',
     )
-    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Company' }), 'Northfold')
+    await userEvent.fill(within(dialog).getByRole('textbox', { name: 'Company' }), 'Northfold')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add contact' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Rory Callan' })).toBeTruthy()
     expect(await screen.findByText('Rory Callan is in your contacts')).toBeTruthy()
@@ -167,7 +166,7 @@ describe('Contacts', () => {
     await userEvent.click(screen.getByRole('button', { name: 'New contact' }))
     const dialog = await screen.findByRole('dialog', { name: 'New contact' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add contact' }))
-    expect(within(dialog).getByText('Give them a name.')).toBeTruthy()
+    expect(await within(dialog).findByText('Give them a name.')).toBeTruthy()
     expect(
       within(dialog).getByText('Enter their email address, such as name@example.com.'),
     ).toBeTruthy()
@@ -180,14 +179,16 @@ describe('Contacts', () => {
     openContacts()
     await userEvent.click(screen.getByRole('button', { name: 'New contact' }))
     const dialog = await screen.findByRole('dialog', { name: 'New contact' })
-    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'Rory Callan')
-    await userEvent.type(
+    await userEvent.fill(within(dialog).getByRole('textbox', { name: 'Name' }), 'Rory Callan')
+    await userEvent.fill(
       within(dialog).getByRole('textbox', { name: 'Email address' }),
       'rory.northfold',
     )
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add contact' }))
     expect(
-      within(dialog).getByText('“rory.northfold” is not an email address. Check it for a typo.'),
+      await within(dialog).findByText(
+        '“rory.northfold” is not an email address. Check it for a typo.',
+      ),
     ).toBeTruthy()
   })
 
@@ -195,13 +196,13 @@ describe('Contacts', () => {
     openContacts()
     await userEvent.click(screen.getByRole('button', { name: 'New contact' }))
     const dialog = await screen.findByRole('dialog', { name: 'New contact' })
-    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'Ida B.')
-    await userEvent.type(
+    await userEvent.fill(within(dialog).getByRole('textbox', { name: 'Name' }), 'Ida B.')
+    await userEvent.fill(
       within(dialog).getByRole('textbox', { name: 'Email address' }),
       'IDA@northlight.example',
     )
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add contact' }))
-    expect(within(dialog).getByText('Ida Brandt already has this address.')).toBeTruthy()
+    expect(await within(dialog).findByText('Ida Brandt already has this address.')).toBeTruthy()
   })
 
   it('leaves the list as it was when the dialog is cancelled', async () => {
@@ -212,7 +213,7 @@ describe('Contacts', () => {
     add.focus()
     await userEvent.keyboard('{Enter}')
     const dialog = await screen.findByRole('dialog', { name: 'New contact' })
-    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'Rory Callan')
+    await userEvent.fill(within(dialog).getByRole('textbox', { name: 'Name' }), 'Rory Callan')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     await vi.waitFor(() => expect(document.activeElement).toBe(add))
     expect(names()).toEqual(['Elena Duarte', 'Ida Brandt', 'Omar Haddad'])

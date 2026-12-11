@@ -36,7 +36,7 @@ describe('Albums', () => {
     await userEvent.click(within(drawer).getByRole('button', { name: 'Make the album' }))
     expect(await within(drawer).findByText('Give the album a name.')).toBeTruthy()
     expect(await faults(drawer)).toEqual([])
-    await userEvent.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Winter swims')
+    await userEvent.fill(within(drawer).getByRole('textbox', { name: /^Name/ }), 'Winter swims')
     await userEvent.click(within(drawer).getByRole('button', { name: 'Make the album' }))
     expect(await screen.findByText('“Winter swims” is ready.')).toBeTruthy()
     expect(await screen.findByRole('heading', { name: 'Winter swims' })).toBeTruthy()

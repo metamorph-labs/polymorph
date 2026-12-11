@@ -51,7 +51,7 @@ describe('the frame', () => {
     const field = await screen.findByRole('combobox', {
       name: 'Type a page, a person or a command',
     })
-    await userEvent.type(field, 'Maps and col')
+    await userEvent.fill(field, 'Maps and col')
     await userEvent.click(await screen.findByRole('option', { name: /Maps and colour/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Maps and colour' })).toBeTruthy()
   })

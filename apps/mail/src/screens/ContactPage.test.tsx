@@ -136,7 +136,7 @@ describe('A contact', () => {
   it('keeps notes about them once focus leaves the field', async () => {
     openIda()
     const notes = screen.getByRole('textbox', { name: 'Notes about Ida Brandt' })
-    await userEvent.type(notes, 'Prefers a call before nine.')
+    await userEvent.fill(notes, 'Prefers a call before nine.')
     await userEvent.tab()
     expect(await screen.findByText('Notes saved')).toBeTruthy()
     navigate(paths.contacts)
@@ -150,8 +150,7 @@ describe('A contact', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
     const dialog = await screen.findByRole('dialog', { name: 'Edit Ida Brandt' })
     const role = within(dialog).getByRole('textbox', { name: 'Role' })
-    await userEvent.clear(role)
-    await userEvent.type(role, 'Lead architect')
+    await userEvent.fill(role, 'Lead architect')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }))
     expect(await screen.findByText('Lead architect at Northlight')).toBeTruthy()
     expect(await screen.findByText('Changes to Ida Brandt saved')).toBeTruthy()
@@ -162,10 +161,9 @@ describe('A contact', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
     const dialog = await screen.findByRole('dialog', { name: 'Edit Ida Brandt' })
     const email = within(dialog).getByRole('textbox', { name: 'Email address' })
-    await userEvent.clear(email)
-    await userEvent.type(email, OMAR_PARTY.email)
+    await userEvent.fill(email, OMAR_PARTY.email)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }))
-    expect(within(dialog).getByText('Omar Haddad already has this address.')).toBeTruthy()
+    expect(await within(dialog).findByText('Omar Haddad already has this address.')).toBeTruthy()
   })
 
   it('deletes them after asking, and Undo brings them back', async () => {

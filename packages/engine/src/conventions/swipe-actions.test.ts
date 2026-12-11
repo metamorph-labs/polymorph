@@ -89,7 +89,24 @@ function attach(
 
 let pointer = 20
 
-/** A finger's press at `x`, moved through `moves`, lifted after `rest` milliseconds still. */
+/** How far apart, in milliseconds, a swipe's moves are. */
+const MOVE_MS = 8
+
+/**
+ * An event that carries `at` as its time. A release's speed is read from its events' times, and
+ * the events a test dispatches one after another carry the times the browser dispatched them at,
+ * which are equal or far apart depending on the machine's load. So each event is given the time a
+ * finger's would have.
+ */
+function at<Type extends Event>(event: Type, time: number): Type {
+  Object.defineProperty(event, 'timeStamp', { value: time })
+  return event
+}
+
+/**
+ * A finger's press at `x`, moved through `moves` a few milliseconds apart, lifted after `rest`
+ * milliseconds still.
+ */
 async function swipe(
   target: Element,
   x: number,
@@ -108,15 +125,18 @@ async function swipe(
     clientX,
     clientY,
   })
-  target.dispatchEvent(new PointerEvent('pointerdown', init(x)))
+  let time = performance.now()
+  target.dispatchEvent(at(new PointerEvent('pointerdown', init(x)), time))
   let last = x
   moves.forEach((to, index) => {
     last = to
-    target.dispatchEvent(new PointerEvent('pointermove', init(to, options.y?.[index])))
+    time += MOVE_MS
+    target.dispatchEvent(at(new PointerEvent('pointermove', init(to, options.y?.[index])), time))
   })
   // A finger held still before it lifts carries no speed into the release.
   if (rest > 0) await new Promise((resolve) => setTimeout(resolve, rest))
-  target.dispatchEvent(new PointerEvent('pointerup', init(last, options.y?.at(-1))))
+  time = Math.max(time + Math.max(rest, MOVE_MS), performance.now())
+  target.dispatchEvent(at(new PointerEvent('pointerup', init(last, options.y?.at(-1))), time))
   // The settle's promise ends a task later, when the row is cleaned.
   await new Promise((resolve) => setTimeout(resolve, 0))
 }

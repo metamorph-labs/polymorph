@@ -1,8 +1,6 @@
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-
-import { focusAfter } from '@polymorph/engine/testing'
 
 import { open } from '../test/open'
 
@@ -27,10 +25,12 @@ describe('Sign in', () => {
   it('takes a number, then any six digits, and opens Explore', async () => {
     open('/sign-in', signedOut)
     await userEvent.type(screen.getByRole('textbox'), '2079460958')
-    // Enter in the field sends the code, and the new step's title takes focus.
-    const focused = await focusAfter(() => userEvent.keyboard('{Enter}'))
-    expect(screen.getByText(/Any six digits work/)).toBeTruthy()
-    expect(focused).toBe(screen.getByRole('heading', { name: 'Sign in to Outbound' }))
+    // Enter in the field sends the code, and the new step's title takes focus. The field keeps
+    // focus until the new step is drawn, so the step is waited for before focus is read.
+    await userEvent.keyboard('{Enter}')
+    expect(await screen.findByText(/Any six digits work/)).toBeTruthy()
+    const title = screen.getByRole('heading', { name: 'Sign in to Outbound' })
+    await vi.waitFor(() => expect(document.activeElement).toBe(title))
     await userEvent.tab()
     await userEvent.keyboard('123456')
     expect(await screen.findByRole('heading', { name: 'Explore' })).toBeTruthy()
@@ -39,7 +39,7 @@ describe('Sign in', () => {
 
   it('refuses a short code, and goes back to the number', async () => {
     open('/sign-in', signedOut)
-    await userEvent.type(screen.getByRole('textbox'), '2079460958')
+    await userEvent.fill(screen.getByRole('textbox'), '2079460958')
     await userEvent.click(screen.getByRole('button', { name: 'Send code' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Verify' }))
     expect(await screen.findByText('Enter all six digits')).toBeTruthy()

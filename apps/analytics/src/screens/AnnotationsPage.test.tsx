@@ -19,7 +19,7 @@ describe('Annotations', () => {
     await screen.findByRole('grid', { name: 'Annotated dates' })
     await userEvent.click(screen.getByRole('button', { name: 'Annotate a date' }))
     const dialog = await screen.findByRole('dialog', { name: 'Annotate a date' })
-    await userEvent.type(
+    await userEvent.fill(
       within(dialog).getByRole('textbox', { name: /What happened/ }),
       'Price test',
     )
