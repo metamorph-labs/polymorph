@@ -8,7 +8,9 @@
   `.pmBrandIcons([...], filled: [...])` at the root, in Compose
   `ProvidePMBrandIcons(mapOf(...), filled = ...)`. Members keep taking `PMIconRole`, and a role the
   set does not name draws its house glyph. Rating draws a brand's star only when the filled drawing
-  is given too. A brand's own named icons are web only.
+  is given too. A brand's own named icons are web only. Two sets with the same drawings are equal
+  (`PMBrandIcons` is `Equatable` in Swift and has value equality in Kotlin), so a root drawn again
+  with the same drawings redraws nothing under it.
 - Updated dependencies [843a2c8]
 - Updated dependencies [843a2c8]
 - Updated dependencies [843a2c8]

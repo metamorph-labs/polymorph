@@ -20,7 +20,10 @@
   and the neutral hue and tint from the pinned page; `polymorph theme propose` takes them as
   `--pins <file>`. The system card and the `polymorph-theme` skill say that a brand's existing
   palette is pinned, not approximated. `design/examples/damson/palette.json` is the worked example: a
-  cream page and a deep-plum dark mode.
+  cream page and a deep-plum dark mode. The READMEs, the system card, the MCP server's texts, the
+  skills, the `AGENTS.md` block and `init`'s output state that a brand's colours are pinned and its
+  icons declared, and name the override that draws pill controls
+  (`overrides.assign.radius.control`) and the exception that draws pill buttons alone.
 
 - 843a2c8: Admission warns about neutrals nobody chose. A palette that leaves `neutralHue` unset draws its
   page, surfaces, borders and text at the accent's hue, so a plum accent gives lilac greys.

@@ -11,7 +11,9 @@
   an `IconRole`. `polymorph icons <declaration> --out <file>` writes the same registration for an app
   without the plugin, or for a page with no build, whose `polymorph.js` now exports `defineIcons`.
   The compiler refuses a drawing off the 24 grid, painted with a colour, transformed, styled or
-  scripted, and names the file and the fix. New: `defineIcons`, `brandIcon`, `subscribeIcons`,
+  scripted, and names the file and the fix. A shape is painted as its file paints it, by SVG's
+  defaults: filled where the file names no `fill`, and stroked only where it gives a `stroke`, so an
+  outline icon states `fill="none"` and `stroke="currentColor"`. New: `defineIcons`, `brandIcon`, `subscribeIcons`,
   `BrandIcons`, `IconDrawing`, `HouseIconRole` (`@polymorph/engine`), `resetIcons`
   (`@polymorph/engine/testing`) and `@polymorph/engine/icons`. `polymorph/no-external-icons` names the
   brand icon set as the answer for a meaning with no role, and allows `virtual:polymorph/*`. The

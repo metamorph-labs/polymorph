@@ -20,7 +20,10 @@
   and the neutral hue and tint from the pinned page; `polymorph theme propose` takes them as
   `--pins <file>`. The system card and the `polymorph-theme` skill say that a brand's existing
   palette is pinned, not approximated. `design/examples/damson/palette.json` is the worked example: a
-  cream page and a deep-plum dark mode.
+  cream page and a deep-plum dark mode. The READMEs, the system card, the MCP server's texts, the
+  skills, the `AGENTS.md` block and `init`'s output state that a brand's colours are pinned and its
+  icons declared, and name the override that draws pill controls
+  (`overrides.assign.radius.control`) and the exception that draws pill buttons alone.
 
 - 843a2c8: An app brings its own icons on every web renderer without editing Polymorph. An icon declaration
   (`{ "roles": { "delete": "icons/trash.svg" }, "icons": { "damson": "icons/damson.svg" } }`)
@@ -29,7 +32,9 @@
   an `IconRole`. `polymorph icons <declaration> --out <file>` writes the same registration for an app
   without the plugin, or for a page with no build, whose `polymorph.js` now exports `defineIcons`.
   The compiler refuses a drawing off the 24 grid, painted with a colour, transformed, styled or
-  scripted, and names the file and the fix. New: `defineIcons`, `brandIcon`, `subscribeIcons`,
+  scripted, and names the file and the fix. A shape is painted as its file paints it, by SVG's
+  defaults: filled where the file names no `fill`, and stroked only where it gives a `stroke`, so an
+  outline icon states `fill="none"` and `stroke="currentColor"`. New: `defineIcons`, `brandIcon`, `subscribeIcons`,
   `BrandIcons`, `IconDrawing`, `HouseIconRole` (`@polymorph/engine`), `resetIcons`
   (`@polymorph/engine/testing`) and `@polymorph/engine/icons`. `polymorph/no-external-icons` names the
   brand icon set as the answer for a meaning with no role, and allows `virtual:polymorph/*`. The
