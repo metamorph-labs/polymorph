@@ -173,6 +173,10 @@ describe('the published surface exists', () => {
         agentRegistrations: typeof testing.agentRegistrations,
         measureLayout: typeof testing.measureLayout,
         focusAfter: typeof testing.focusAfter,
+        overlayOpenedBy: typeof testing.overlayOpenedBy,
+        overlayClosedBy: typeof testing.overlayClosedBy,
+        resetToasts: typeof testing.resetToasts,
+        accessibilityFaults: typeof testing.accessibilityFaults,
         qrSymbol: typeof qr.qrSymbol,
         linePath: typeof charts.linePath,
         createReading: typeof charts.createReading,
@@ -236,6 +240,12 @@ describe('the published surface exists', () => {
       agentRegistrations: 'function',
       measureLayout: 'function',
       focusAfter: 'function',
+      overlayOpenedBy: 'function',
+      overlayClosedBy: 'function',
+      resetToasts: 'function',
+      // The accessibility check imports axe-core, an optional peer, only when it runs, so
+      // loading the entry does not load it.
+      accessibilityFaults: 'function',
       qrSymbol: 'function',
       linePath: 'function',
       // The chart engine's machines and models, which every framework's charts drive.
@@ -380,13 +390,16 @@ describe('the published surface exists', () => {
    * consumer install it, whatever it renders with. So the engine's imports are
    * held to a list of framework-free packages, not checked against a list of
    * frameworks a new one could be missing from. `@polymorph/theme` is bundled
-   * into the build, and `vite` is the peer the Vite plugin runs inside. The
+   * into the build, and `vite` is the peer the Vite plugin runs inside.
+   * `axe-core` is an optional peer that the testing entry's accessibility check
+   * imports only when a test calls it. The
    * ProseMirror packages are the rich-text editor's, and only its entry imports
    * them (`rich-text-boundary.test.ts`).
    */
   it('imports no UI framework and no icon set: only the packages listed here', () => {
     const allowed = new Set([
       '@internationalized/date',
+      'axe-core',
       'culori',
       'd3-array',
       'd3-scale',

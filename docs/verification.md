@@ -418,8 +418,12 @@ pnpm layout breadcrumbs '^/pages/'   # only the routes a pattern matches
 layout measure on each. The measure is the one `render_screen` answers with
 (`packages/engine/src/testing/measure.ts`). The pages are every member's gallery, the Relay screens
 and the sample pages under `/pages`. A gallery draws every entry of its member's states fixture,
-so the scan reads every state the vocabulary declares. Each page is measured twice, in a 375×812
-window and in a 1440×900 one, with reduced motion, so every state is at rest.
+so the scan reads every state the vocabulary declares. Each page is measured three times: in a
+375×812 window and in a 1440×900 one, light, with reduced motion, so every state is at rest; and
+in a 375×812 window, dark, with motion on, where the measure waits for every finite animation to
+end before it reads the page. The sample pictures the Markdown fixtures name are answered with a
+picture of one pixel, so a picture that does not load is a fault of the page and not of the
+network.
 
 A fault on any page fails the run:
 
@@ -431,6 +435,8 @@ A fault on any page fails the run:
 | `cut-off` | a control or text that a box hides, or that is past the page's edge, with nothing that scrolls to it |
 | `small-target` | a control whose hit area is under 24px, with another control inside the 24px circle centred on it (WCAG 2.5.8) |
 | `no-gap` | a member that touches another member with nothing between them in a box that lays its children out in flow, as a field touches a table in a Card, or whose border lies against the inside of a box's border with no inset |
+| `stretched-control` | a button, or a link drawn as one, that a column stretches past 40rem and to more than three times its label's width |
+| `blank-region` | a picture that did not load, a frame whose page has loaded and draws nothing, or a member or named picture at least 48px each way that draws no text, picture, control or painted box |
 | `unseen-focus` | a control that, with keyboard focus, draws no mark, draws only an outline under 2px, or draws an outline under 3:1 against what it is drawn on or cut by a box that cannot scroll to it (WCAG 2.4.13, 1.4.11) |
 
 A page that throws fails the run too, and so does a gallery that does not draw.
@@ -451,6 +457,23 @@ member has keyboard focus its border is left out, because the focus convention r
 is never reported: a member square at every corner and as long as its box along one axis runs edge
 to edge by design, as Banner does. A member that is positioned is placed by its member's recipe and
 is not reported either.
+
+**`stretched-control`** measures a member whose root is a button, or a link drawn as one: its
+width against the width its label is drawn at, the text and any glyph, with text hidden for a
+screen reader left out. Up to 40rem a control may fill its column: a form on a phone, a dialog's
+footer on a phone, AuthPage's submit and a PricingTable plan's action are columns of that measure.
+Past 40rem a control three times its label's width or more is a column stretching it, as a Button
+in a page-wide `Stack` is, and the answer is a column that does not stretch it (`align="start"`, an
+`Inline`) or a `Grid` whose columns are its measure. A control a member draws as its own part, a
+row of an Accordion or a Menu, carries no `data-member` and is not measured.
+
+**`blank-region`** is read in the page as it stands, with no focus moved, so `pnpm site` runs it on
+its own (`measureBlankRegions`). A picture is a fault once it has finished and has no picture, so a
+lazy picture below the window is not read. A frame is read once its page has loaded, where the
+page is the same origin. A member, or an element whose role is `img`, of at least 48px each way is
+a fault when nothing in it has text, is a picture, canvas, frame or control, or paints a fill,
+border, shadow or background picture: the page around it shows through, as a demo frame on a
+phone in a dark look once did.
 
 **`unseen-focus`** gives each control keyboard focus with `focus({ focusVisible: true })`, which
 makes `:focus-visible` match whatever the last input was, so `render_screen` and the scan get the
