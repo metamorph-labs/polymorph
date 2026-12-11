@@ -53,7 +53,11 @@ export const ADDRESS_KEYS: ReadonlySet<string> = new Set([
   'srcSet',
 ])
 
-/** The schemes an address may name. Anything else, and anything without a scheme that is not relative, is refused. */
+/**
+ * The schemes an address may name. Anything else, and anything without a scheme that is not a
+ * path from `/`, `./` or `../`, a query or a fragment, is refused: the engine's rule for an
+ * address from content (`packages/engine/src/address.ts`).
+ */
 export const ADDRESS_SCHEMES: readonly string[] = ['http:', 'https:', 'mailto:', 'tel:']
 
 /** Every address policy (`AddressPolicy`), the default first. */
@@ -61,7 +65,8 @@ export const ADDRESS_POLICIES = ['allowed', 'refused'] as const
 
 /**
  * Whether a host takes addresses. `allowed`, the default: an address is passed
- * when it is relative, a fragment, or names one of `ADDRESS_SCHEMES`.
+ * when it is a path inside the application, a query, a fragment, or names one
+ * of `ADDRESS_SCHEMES`.
  * `refused`: no address the document writes reaches a member, and a member
  * that cannot be drawn without one is not allowed (`addressNeed`).
  */

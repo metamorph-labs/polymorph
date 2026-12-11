@@ -15,6 +15,13 @@ const BARE_SOURCE = {
   href: 'https://docs.example.org/idempotency',
 }
 
+/** A source whose address content may not hold, as a steered tool result could write it. */
+const REFUSED_SOURCE = {
+  title: 'Retry policy',
+  href: 'javascript:alert(document.cookie)',
+  domain: 'docs.example.org',
+}
+
 /**
  * Citation (`design/components/citation.md`): the `[1]` after a sentence, a
  * real link to the source it rests on, with HoverCard's preview of that
@@ -28,6 +35,12 @@ const BARE_SOURCE = {
  * would follow there goes to the caller with the source's address, with the
  * browser's navigation stopped (`link.md` §Routing). `CitationSource` is
  * SourceList's, the list the numbers refer to.
+ *
+ * A source's address is content a third party can steer, so it passes the
+ * engine's rule for an address from content (`contentAddress`): a refused one
+ * draws the number alone, as a source with no address does, and never reaches
+ * the caller. The preview's domain is the source's when it agrees with where
+ * the link goes, else the link's own host (`sourceDomain`).
  */
 export default describeMember({
   member: 'Citation',
@@ -35,16 +48,18 @@ export default describeMember({
   recipe: 'ai/citation',
   uses: ['CitationSource'],
   derived: {
+    href: 'contentAddress(source.href)',
+    domain: 'sourceDomain(source.href, source.domain)',
     navigatesHere: NAVIGATES_HERE,
     // A routed mark's click that would navigate this tab is the caller's; an unrouted mark opens
     // a new tab, which is the browser's.
     route:
-      "(event: MouseEvent): void => { if (!listening.navigate || !navigatesHere(event)) return; event.preventDefault(); emit('navigate', source.href ?? '') }",
+      "(event: MouseEvent): void => { if (!listening.navigate || !navigatesHere(event)) return; event.preventDefault(); emit('navigate', href ?? '') }",
   },
-  // A source with no address draws the number alone, as text: nothing opens, and a preview
-  // needs a control to open from.
+  // A source with no address, or one content may not hold, draws the number alone, as text:
+  // nothing opens, and a preview needs a control to open from.
   template: cond(
-    'source.href === undefined',
+    'href === null',
     [
       el('span', { part: 'mark', class: ['mark'], attrs: { ...identity('Citation') } }, [
         text('index'),
@@ -63,7 +78,7 @@ export default describeMember({
                   part: 'mark',
                   class: ['mark'],
                   attrs: {
-                    href: 'source.href',
+                    href: 'href',
                     target: when('!listening.navigate', lit('_blank')),
                     rel: when('!listening.navigate', lit('noreferrer')),
                     'aria-label': '`${index}. ${source.title}`',
@@ -77,8 +92,8 @@ export default describeMember({
             content: [
               el('span', { part: 'preview', class: ['preview'] }, [
                 el('span', { class: ['previewTitle'] }, [text('source.title')]),
-                cond('source.domain !== undefined', [
-                  el('span', { class: ['previewDomain'] }, [text('source.domain')]),
+                cond('domain !== undefined', [
+                  el('span', { class: ['previewDomain'] }, [text('domain')]),
                 ]),
                 cond('source.snippet !== undefined', [
                   el('span', { class: ['previewSnippet'] }, [text('source.snippet')]),
@@ -112,6 +127,17 @@ export default describeMember({
           fx('Citation', { index: 1, source: RETRY_SOURCE }),
           ' and the key is the same on every attempt.',
           fx('Citation', { index: 2, source: BARE_SOURCE }),
+        ],
+      },
+    },
+    {
+      name: 'a refused address — the number alone, as text',
+      many: {
+        within: { member: 'Text' },
+        each: [],
+        also: [
+          'A source whose address is not one a reply may link to draws its number with no link.',
+          fx('Citation', { index: 1, source: REFUSED_SOURCE }),
         ],
       },
     },

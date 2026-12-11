@@ -48,6 +48,17 @@ That line is the whole contract.`
 
 export const CITED = `Retries carry the original idempotency key, so a duplicate delivery is refused rather than applied twice [1]. The key is honoured for a day after the first request that carried it [2].`
 
+/** A reply with a picture on the listed host, and one with a picture elsewhere. */
+export const PICTURED = `The schedule doubles the wait after each attempt:
+
+![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)`
+
+export const PICTURED_ELSEWHERE = `The schedule doubles the wait after each attempt:
+
+![Five attempts, each wait twice the one before](https://tracker.example.net/p.png?d=retries)`
+
+export const PICTURE_HOSTS = ['pictures.example.org']
+
 export const states: ComponentStates = {
   component: 'Markdown',
 
@@ -95,6 +106,18 @@ export const states: ComponentStates = {
       name: 'streaming prose — the caret at the end of the last paragraph',
       render: () => <Markdown streaming>{PROSE.slice(0, 90)}</Markdown>,
       expect: { 'data-state': 'streaming' },
+    },
+    {
+      name: 'pictures refused — each picture is its alternative text',
+      render: () => <Markdown images="refused">{PICTURED}</Markdown>,
+    },
+    {
+      name: 'pictures from a named host — that host’s picture is drawn',
+      render: () => <Markdown images={PICTURE_HOSTS}>{PICTURED}</Markdown>,
+    },
+    {
+      name: 'pictures from a host not named — the picture is its alternative text',
+      render: () => <Markdown images={PICTURE_HOSTS}>{PICTURED_ELSEWHERE}</Markdown>,
     },
     {
       name: 'pending — nothing has landed',

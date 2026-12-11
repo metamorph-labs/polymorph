@@ -19,6 +19,13 @@ const BARE_SOURCE: CitationSource = {
   href: 'https://docs.example.org/idempotency',
 }
 
+/** A source whose address content may not hold, as a steered tool result could write it. */
+const REFUSED_SOURCE: CitationSource = {
+  title: 'Retry policy',
+  href: 'javascript:alert(document.cookie)',
+  domain: 'docs.example.org',
+}
+
 export const states: ComponentStates = {
   component: 'Citation',
 
@@ -40,6 +47,15 @@ export const states: ComponentStates = {
           The schedule is exponential
           <Citation index={1} source={RETRY_SOURCE} /> and the key is the same on every attempt.
           <Citation index={2} source={BARE_SOURCE} />
+        </Text>
+      ),
+    },
+    {
+      name: 'a refused address — the number alone, as text',
+      render: () => (
+        <Text>
+          A source whose address is not one a reply may link to draws its number with no link.
+          <Citation index={1} source={REFUSED_SOURCE} />
         </Text>
       ),
     },

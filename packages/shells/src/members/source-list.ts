@@ -26,6 +26,12 @@ export const SOURCES = [
  * SourceList (`design/components/source-list.md`): the numbered list of
  * sources a reply cites, in the order the reply numbers them. An empty list
  * renders nothing. It owns `CitationSource`, the shape Citation shares.
+ *
+ * A source's address is content a third party can steer, so it passes the
+ * engine's rule for an address from content (`contentAddress`): a refused one
+ * draws the title as text, as a source with no address does. The domain is
+ * the source's when it agrees with where the link goes, else the link's own
+ * host (`sourceDomain`).
  */
 export default describeMember({
   member: 'SourceList',
@@ -64,7 +70,7 @@ export default describeMember({
                   // A plain link, not Link, whose external style does not wrap a sentence-long
                   // title; Link's external behaviour is kept: a new tab, the safe `rel`, the glyph.
                   cond(
-                    'source.href !== undefined',
+                    'contentAddress(source.href) !== null',
                     [
                       el(
                         'a',
@@ -72,7 +78,7 @@ export default describeMember({
                           part: 'title',
                           class: ['title'],
                           attrs: {
-                            href: 'source.href',
+                            href: 'contentAddress(source.href)!',
                             target: lit('_blank'),
                             rel: lit('noreferrer'),
                           },
@@ -85,11 +91,14 @@ export default describeMember({
                         ],
                       ),
                     ],
-                    // A source with no address: its title as text, with no link and no glyph.
+                    // A source with no address, or one content may not hold: its title as text,
+                    // with no link and no glyph.
                     [el('span', { part: 'title', class: ['title'] }, [text('source.title')])],
                   ),
-                  cond('source.domain !== undefined', [
-                    el('span', { part: 'domain', class: ['domain'] }, [text('source.domain')]),
+                  cond('sourceDomain(source.href, source.domain) !== undefined', [
+                    el('span', { part: 'domain', class: ['domain'] }, [
+                      text('sourceDomain(source.href, source.domain)'),
+                    ]),
                   ]),
                   cond('source.snippet !== undefined', [
                     el('span', { part: 'snippet', class: ['snippet'] }, [text('source.snippet')]),
@@ -118,6 +127,25 @@ export default describeMember({
       name: 'a source with no address — its title as text',
       props: {
         sources: [SOURCES[0], { title: 'Retry policy (uploaded PDF)', snippet: 'Five attempts.' }],
+        label: 'Sources',
+      },
+    },
+    {
+      name: 'a refused address and a domain that disagrees — a title as text, the host the link opens',
+      props: {
+        sources: [
+          SOURCES[0],
+          {
+            title: 'Retry policy',
+            href: 'javascript:alert(document.cookie)',
+            domain: 'docs.example.org',
+          },
+          {
+            title: 'Delivery guide',
+            href: 'https://elsewhere.example.net/guide',
+            domain: 'docs.example.org',
+          },
+        ],
         label: 'Sources',
       },
     },

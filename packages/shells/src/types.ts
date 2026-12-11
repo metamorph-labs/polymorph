@@ -373,6 +373,10 @@ export const ENGINE_HELPERS: readonly string[] = [
   'markdownHeadingLevel',
   'markdownShallowestHeading',
   'markdownEndsInProse',
+  'markdownImageShown',
+  // The rule for an address from content, and the domain a cited source shows.
+  'contentAddress',
+  'sourceDomain',
   // The syntax highlighter's: a language's grammar, fetched once, and the runs of code it draws.
   'loadCodeLanguage',
   'codeTokens',

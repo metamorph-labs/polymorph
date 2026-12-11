@@ -3,12 +3,14 @@ import {
   type MarkdownBlock,
   markdownEndsInProse,
   markdownHeadingLevel,
+  type MarkdownImages,
+  markdownImageShown,
   type MarkdownInline,
   markdownShallowestHeading,
   memberAttr,
   parseMarkdown,
 } from '@polymorph/react'
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 
 import { Link } from '../controls/Link'
 import { Code } from '../structure/Code'
@@ -36,16 +38,20 @@ import type { CitationSource } from './sources'
  *
  * It tolerates streaming. An open fence renders as a code block of what has
  * arrived, an unclosed `**` renders as two asterisks, and the caret sits at
- * the end of the latest content. A reply that arrives in sixty pieces is
- * parsed sixty times. That is acceptable because the parser is linear in the
- * source and a reply is a few kilobytes.
+ * the end of the latest content. The parse reuses the blocks an earlier parse
+ * of the same reply closed (`reuse`), and parses the open tail only, and each
+ * top-level block is a memoised part, so a closed block is neither parsed nor
+ * drawn again while the reply grows.
  *
- * It refuses raw HTML (rendered as its literal text), `javascript:` and
- * `data:` targets (rendered as their label), and a heading at the page's own
- * level. The reply's shallowest heading is `Heading` level 2, because a reply
- * is content inside a page, never the page. A fence's language reaches
- * CodeBlock's `language`, so a reply's code is highlighted in the theme's code
- * colours as any CodeBlock is.
+ * It refuses raw HTML (rendered as its literal text), an address content may
+ * not hold (`contentAddress`: a link renders as its label, a picture as its
+ * alternative text), and a heading at the page's own level. The reply's
+ * shallowest heading is `Heading` level 2, because a reply is content inside a
+ * page, never the page. Which pictures it draws is the application's decision
+ * (`images`), because a picture is fetched with no press, and a reply a third
+ * party steered can name a picture whose address carries what the reader
+ * said. A fence's language reaches CodeBlock's `language`, so a reply's code
+ * is highlighted in the theme's code colours as any CodeBlock is.
  *
  * No `'use client'` directive, because the render is a pure function of its
  * props. CodeBlock, Citation and Link carry their own directives.
@@ -65,6 +71,12 @@ export interface MarkdownProps {
    * into a Citation to the nth source (without them, `[n]` stays text).
    */
   sources?: CitationSource[]
+  /**
+   * Which pictures it draws: every one (`allowed`, the default), none (`refused`), or those
+   * whose host is in the list, such as `['images.example.org']`. A picture it does not draw is
+   * its alternative text, and is never requested.
+   */
+  images?: MarkdownImages
 }
 
 interface RenderContext {
@@ -72,6 +84,7 @@ interface RenderContext {
   sources: CitationSource[]
   /** The shallowest heading depth in the reply, which maps to level 2. */
   shallowest: number
+  images: MarkdownImages
 }
 
 function renderInlines(nodes: MarkdownInline[], context: RenderContext): ReactNode[] {
@@ -99,16 +112,22 @@ function renderInlines(nodes: MarkdownInline[], context: RenderContext): ReactNo
         )
       case 'image':
         // A model's image is content, not decoration. The alt is the model's
-        // own description, and an empty alt marks the image as decorative.
-        return (
+        // own description, and an empty alt marks the image as decorative. A
+        // picture the application does not draw is its alt, as text, and the
+        // address is never requested. A drawn one sends no referrer, so the
+        // host that serves it does not learn which page showed it.
+        return markdownImageShown(node.src, context.images) ? (
           <img
             key={index}
             className={styles.image}
             src={node.src}
             alt={node.alt}
             loading="lazy"
+            referrerPolicy="no-referrer"
             draggable={false}
           />
+        ) : (
+          node.alt
         )
       case 'citation': {
         const source = context.sources[node.index - 1]
@@ -209,14 +228,53 @@ function renderBlocks(
   })
 }
 
+interface TopBlockProps extends RenderContext {
+  block: MarkdownBlock
+  /** Whether the streaming caret ends this block. */
+  caret: boolean
+}
+
+/** Two lists that hold the same items in the same order. */
+function sameItems<T>(a: readonly T[], b: readonly T[]): boolean {
+  return a.length === b.length && a.every((item, index) => item === b[index])
+}
+
+/**
+ * One top-level block. A closed block keeps its identity from one parse to the
+ * next (`reuse`), so while a reply grows only the open tail is drawn again. The
+ * lists are compared by their items, because a caller often writes them as a
+ * new array on every render.
+ */
+const TopBlock = memo(
+  function TopBlock({ block, caret, ...context }: TopBlockProps) {
+    const tail = caret ? <span className={styles.caret} aria-hidden="true" /> : null
+    return <>{renderBlocks([block], context, tail)}</>
+  },
+  (before, after) =>
+    before.block === after.block &&
+    before.caret === after.caret &&
+    before.size === after.size &&
+    before.shallowest === after.shallowest &&
+    sameItems(before.sources, after.sources) &&
+    (typeof before.images === 'string' || typeof after.images === 'string'
+      ? before.images === after.images
+      : sameItems(before.images, after.images)),
+)
+
 export function Markdown({
   children,
   streaming = false,
   size = 'md',
   sources = [],
+  images = 'allowed',
 }: MarkdownProps) {
-  const blocks = parseMarkdown(children, { citations: sources.length })
-  const context: RenderContext = { size, sources, shallowest: markdownShallowestHeading(blocks) }
+  const blocks = parseMarkdown(children, { citations: sources.length, reuse: true })
+  const context: RenderContext = {
+    size,
+    sources,
+    shallowest: markdownShallowestHeading(blocks),
+    images,
+  }
   const pending = streaming && children.trim() === ''
   const caret = streaming ? <span className={styles.caret} aria-hidden="true" /> : null
 
@@ -233,7 +291,15 @@ export function Markdown({
         <Skeleton shape="text" textStep={size} width={9} />
       ) : (
         <>
-          {renderBlocks(blocks, context, caret)}
+          {blocks.map((block, index) => (
+            // Position is the key: a reply only grows at its end, so a block keeps its place.
+            <TopBlock
+              key={index}
+              block={block}
+              caret={streaming && index === blocks.length - 1}
+              {...context}
+            />
+          ))}
           {streaming && !markdownEndsInProse(blocks) ? (
             <Text size={size}>
               {''}

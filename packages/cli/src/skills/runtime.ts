@@ -363,8 +363,8 @@ Save an answer's document to a file, and draw it, validate it or read a member w
 ## What a document cannot do, and what stays the host's job
 
 Nothing a document holds runs or is inserted as markup, a callback prop takes only a function the
-screen makes, an address is relative, a fragment, or \`http:\`, \`https:\`, \`mailto:\` or \`tel:\`, and a
-fault takes out only the element it is in. These stay the host's job:
+screen makes, an address is a path that starts with \`/\`, \`./\` or \`../\`, a query, a fragment,
+or \`http:\`, \`https:\`, \`mailto:\` or \`tel:\`, and a fault takes out only the element it is in. These stay the host's job:
 
 - What an action means, and confirming one with consequences.
 - The host's own data inside a bound value, addresses included: it is passed as the host gave it.

@@ -34,6 +34,14 @@ interface SourceListProps {
 with no `href` draws its title as text in `--pm-text-primary`, with no glyph and no link, because
 nothing opens.
 
+A source comes from a retrieval step or a model's tool result, which is content a third party can
+steer: text in a page the model read can make a source name any address and any domain. So the
+source's `href` passes the engine's rule for an address from content (`contentAddress`): `http:`,
+`https:`, `mailto:`, `tel:`, or a path inside the application (`/x`, `./x`, `../x`, `?x`, `#x`). A source whose `href` content may not hold
+draws its title as a source with no `href` does. The domain is the source's when it is the link's
+host or a parent of it, ignoring a leading `www.` (`sourceDomain`), and the link's own host
+otherwise, so a row cannot show one domain and open another.
+
 Attributes: none.
 
 ## Recipes (exact tokens)
@@ -61,6 +69,7 @@ close the rows are. A row whose title is one line is taller than the recipe's by
 | three sources | title, host, passage | `aria-label="Sources"` |
 | titles only | no domain, no snippet | — |
 | one source | a single row | — |
+| a refused address and a domain that disagrees | a `javascript:` source, and one whose domain is not its link's host | the first title as text; the second row shows its link's host |
 | empty | `sources={[]}` | renders nothing |
 
 `requiredSelectors`: `:hover`, `:focus-visible`. These are the title link's own states,

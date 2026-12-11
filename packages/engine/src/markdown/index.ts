@@ -13,6 +13,7 @@ export {
   inlineText,
   markdownEndsInProse,
   markdownHeadingLevel,
+  markdownImageShown,
   markdownShallowestHeading,
   parseInlines,
   parseMarkdown,
@@ -20,6 +21,7 @@ export {
 } from './parse'
 export type {
   MarkdownBlock,
+  MarkdownImages,
   MarkdownInline,
   MarkdownParseOptions,
   MarkdownTableAlign,

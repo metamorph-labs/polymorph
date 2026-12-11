@@ -31,6 +31,13 @@ const QUOTE =
 const CITED =
   'Retries carry the original idempotency key, so a duplicate delivery is refused rather than applied twice [1]. The key is honoured for a day after the first request that carried it [2].'
 
+/** A reply with a picture on the listed host, and one with a picture elsewhere. */
+export const PICTURED =
+  'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)'
+export const PICTURED_ELSEWHERE =
+  'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://tracker.example.net/p.png?d=retries)'
+export const PICTURE_HOSTS = ['pictures.example.org']
+
 /** The streaming caret: decorative, at the end of the latest content. */
 const caret: Node = el('span', {
   part: 'caret',
@@ -39,10 +46,17 @@ const caret: Node = el('span', {
 })
 
 /** The props every recursive part passes down. */
-const passed = { size: 'size', sources: 'sources', shallowest: 'shallowest' }
+const passed = { size: 'size', sources: 'sources', shallowest: 'shallowest', images: 'images' }
 
 /** A cell's content, or a paragraph's: the inline nodes, through the inline part. */
-const inlines = (nodes: string): Node => member('MarkdownInlines', { nodes, sources: 'sources' })
+const inlines = (nodes: string): Node =>
+  member('MarkdownInlines', { nodes, sources: 'sources', images: 'images' })
+
+/** Which pictures the member draws, as every part that passes it down declares it. */
+const IMAGES = {
+  type: "'allowed' | 'refused' | readonly string[]",
+  doc: 'Which pictures it draws: every one, none, or those whose host is listed.',
+}
 
 /** A table's cell, right-aligned when its column is (`---:`). */
 const cell = (part: 'TableHeader' | 'TableCell', of: string): Node =>
@@ -66,6 +80,7 @@ const blocks = {
       type: 'number',
       doc: 'The shallowest heading depth in the reply, which is level 2.',
     },
+    images: IMAGES,
     caret: { type: 'boolean', doc: 'Whether the caret ends the last block.' },
   },
   template: each(
@@ -243,6 +258,7 @@ const inline = {
   props: {
     nodes: { type: 'MarkdownInline[]' },
     sources: { type: 'CitationSource[]' },
+    images: IMAGES,
   },
   template: each(
     'nodes',
@@ -271,9 +287,10 @@ const inline = {
             { slots: { default: [text('inlineText(node.children)')] } },
           ),
         ],
-        "node.kind === 'image'",
+        "node.kind === 'image' && markdownImageShown(node.src, images)",
         [
-          // A model's image is content: the alt is its own description, and an empty alt is decoration.
+          // A model's image is content: the alt is its own description, and an empty alt is
+          // decoration. It sends no referrer, so the host that serves it does not learn the page.
           el('img', {
             part: 'image',
             class: ['image'],
@@ -281,10 +298,14 @@ const inline = {
               src: 'node.src',
               alt: 'node.alt',
               loading: lit('lazy'),
+              referrerpolicy: lit('no-referrer'),
               draggable: lit('false'),
             },
           }),
         ],
+        // A picture the caller does not draw is its alt, as text, and is never requested.
+        "node.kind === 'image'",
+        [text('node.alt')],
         "node.kind === 'citation' && sources[node.index - 1] !== undefined",
         [member('Citation', { index: 'node.index', source: 'sources[node.index - 1]!' })],
         "node.kind === 'citation'",
@@ -309,9 +330,12 @@ const body = {
     size: { type: "'sm' | 'md'" },
     sources: { type: 'CitationSource[]' },
     streaming: { type: 'boolean' },
+    images: IMAGES,
   },
   derived: {
-    blocks: 'parseMarkdown(source, { citations: sources.length })',
+    // The parse reuses the blocks an earlier parse of this reply closed, so a growing reply is
+    // parsed in its open tail, and a closed block keeps its identity for the renderer to keep.
+    blocks: 'parseMarkdown(source, { citations: sources.length, reuse: true })',
     shallowest: 'markdownShallowestHeading(blocks)',
   },
   template: [
@@ -334,7 +358,9 @@ const PENDING = `streaming && ${SOURCE}.trim() === ''`
  * caret goes) are the engine's (`@polymorph/engine/markdown`), which the React
  * member renders by too. It tolerates streaming: an open fence is a code block
  * of what has arrived, an unclosed `**` is two asterisks, and the caret sits at
- * the end of the latest content; nothing at all yet is a text Skeleton.
+ * the end of the latest content; nothing at all yet is a text Skeleton. Which
+ * pictures it draws is the caller's (`images`): a refused picture is its
+ * alternative text, and a drawn one sends no referrer.
  */
 export default describeMember({
   member: 'Markdown',
@@ -344,7 +370,7 @@ export default describeMember({
     MarkdownSize: "NonNullable<MarkdownProps['size']>",
   },
   uses: ['CitationSource'],
-  defaults: { streaming: 'false', size: lit('md'), sources: '() => []' },
+  defaults: { streaming: 'false', size: lit('md'), sources: '() => []', images: lit('allowed') },
   template: el(
     'div',
     {
@@ -368,6 +394,7 @@ export default describeMember({
             size: 'size',
             sources: 'sources',
             streaming: 'streaming',
+            images: 'images',
           }),
         ],
       ),
@@ -406,6 +433,21 @@ export default describeMember({
       props: { streaming: true },
       slots: { default: [PROSE.slice(0, 90)] },
       expect: { 'data-state': 'streaming' },
+    },
+    {
+      name: 'pictures refused — each picture is its alternative text',
+      props: { images: 'refused' },
+      slots: { default: [PICTURED] },
+    },
+    {
+      name: 'pictures from a named host — that host’s picture is drawn',
+      props: { images: PICTURE_HOSTS },
+      slots: { default: [PICTURED] },
+    },
+    {
+      name: 'pictures from a host not named — the picture is its alternative text',
+      props: { images: PICTURE_HOSTS },
+      slots: { default: [PICTURED_ELSEWHERE] },
     },
     {
       name: 'pending — nothing has landed',
