@@ -320,10 +320,14 @@ object PMBoard : PMBoardRendering {
                 val bottom = if (row.last) radius else 0.dp
                 val slice = RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
                 val heldHere = row.id != null && board.held?.id == row.id
+                val landingHere = row.id != null && board.landing == row.id
                 Box(
                     Modifier
-                        .animateItem(fadeInSpec = null, placementSpec = if (heldHere) null else placement, fadeOutSpec = null)
-                        .zIndex(if (heldHere || (row.id != null && board.landing == row.id)) 1f else 0f)
+                        // A held or landing card's row takes its new place at once, and the card springs there
+                        // from the finger by its own offset. A placement animation of the row would hold the card
+                        // at the finger until the row arrived, then put it down at once.
+                        .animateItem(fadeInSpec = null, placementSpec = if (heldHere || landingHere) null else placement, fadeOutSpec = null)
+                        .zIndex(if (heldHere || landingHere) 1f else 0f)
                         .fillMaxWidth()
                         // The sections stand apart, outside their panels.
                         .padding(top = if (row.first && row.section > 0) space.s5 else 0.dp)

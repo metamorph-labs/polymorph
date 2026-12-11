@@ -142,6 +142,13 @@ class BoardBehaviourTest {
      * moves to `to` in steps, a frame between each, and lets go.
      */
     private fun ComposeUiTest.drag(id: String, to: Offset, steps: Int = 8) {
+        hold(id, to, steps)
+        onNode(board).performTouchInput { up() }
+        waitForIdle()
+    }
+
+    /** As `drag`, without letting go. */
+    private fun ComposeUiTest.hold(id: String, to: Offset, steps: Int = 8) {
         val from = handle(id)
         val root = onNode(board)
         root.performTouchInput { down(from) }
@@ -152,8 +159,6 @@ class BoardBehaviourTest {
             root.performTouchInput { moveTo(at) }
             waitForIdle()
         }
-        root.performTouchInput { up() }
-        waitForIdle()
     }
 
     /* Moves without a drag ------------------------------------------------- */
@@ -363,6 +368,34 @@ class BoardBehaviourTest {
     }
 
     /* Drags ---------------------------------------------------------------- */
+
+    /**
+     * A card dropped where a controlled board's application refuses it springs
+     * from the finger back to its place: a tenth of a second after the drop it
+     * is on its way, and later it is home.
+     */
+    @Test
+    fun aRefusedDropSpringsTheCardFromTheFingerToItsPlace() = runDesktopComposeUiTest(360, 800) {
+        val seen = Seen()
+        val value = mapOf("todo" to listOf("login", "copy", "invoice"))
+        setContent { Scene { PMBoard(label = "Sprint 14", columns = sprint, value = value, onChange = seen.change) } }
+        waitForIdle()
+        val home = bounds("login").top
+        hold("login", Offset(handle("login").x, bounds("billing").bottom), steps = 12)
+        val dropped = bounds("login").top
+        assertTrue(dropped > home + 100f, "the held card is drawn at the finger")
+        mainClock.autoAdvance = false
+        onNode(board).performTouchInput { up() }
+        mainClock.advanceTimeBy(100)
+        val early = bounds("login").top
+        mainClock.advanceTimeBy(3000)
+        val settled = bounds("login").top
+        mainClock.autoAdvance = true
+        assertEquals(1, seen.moves.size)
+        assertTrue(early < dropped - 1f, "0.1 s after the drop the card is still at the finger, at $early; it was dropped at $dropped")
+        assertTrue(early > home + 1f, "0.1 s after the drop the card is already home: it jumped")
+        assertEquals(home, settled, 0.5f)
+    }
 
     /** A drag on a handle moves the card within its column, reported once when it is let go. */
     @Test
