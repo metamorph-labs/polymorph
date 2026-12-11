@@ -97,7 +97,7 @@ line (`markdown.md`).
 | --- | --- | --- |
 | in a sentence | a Text ending in one mark | the mark after the claim |
 | two marks | two citations in one sentence | numbered 1 and 2 |
-| a refused address | a source whose `href` is `javascript:` | the number as text, no link |
+| a refused address | the mark alone, its source's `href` `javascript:` | the number as text, no link |
 | two digits | `index={11}` | the same square, wider |
 
 `requiredSelectors`: `:hover`, `:focus-visible`. These are the link's own

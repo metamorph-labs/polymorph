@@ -404,7 +404,12 @@ describe('a host that refuses addresses', () => {
       children: [{ component: 'List.Item', props: { title: 'A', href: '#a' } }],
     },
     { component: 'Link', props: { href: '/help' }, children: ['Help'] },
-    { component: 'Markdown', children: ['See [the help](/help).'] },
+    // Markdown's text writes links and pictures, which no address key reaches, so the member is
+    // refused whole: a picture in a reply is never fetched on a host that takes no address.
+    {
+      component: 'Markdown',
+      children: ['See [the help](/help).\n\n![The chart](https://pictures.example.org/a.png)'],
+    },
   ]
   const document = holding(children)
 

@@ -137,6 +137,7 @@ target and keeping them apart would change the paragraph's line spacing.
 | pictures refused | `images="refused"` with a picture | its alt as text, no `<img>` |
 | pictures from a named host | `images` naming the picture's host | the `<img>` |
 | pictures from a host not named | `images` naming another host | its alt as text, no `<img>` |
+| addresses content may not hold | links and pictures at `javascript:`, `data:`, `//host` and a bare name | each link its label, each picture its alt, no `<a>` or `<img>` |
 | pending | `streaming` with `''` | `data-pending` |
 
 `requiredSelectors`: none. Every state is a prop, and the states of the links, the copy control

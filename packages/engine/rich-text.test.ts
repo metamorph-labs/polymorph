@@ -213,9 +213,12 @@ describe('the normal form', () => {
     ])
   })
 
-  it('keeps the cleaned target of a safe link', () => {
-    expect(normalizeRichText(doc(p(t('a', link('  https://a.example/x\n'))))).blocks).toEqual([
+  it('keeps a safe target without the spaces at its ends, and removes one that holds a control character', () => {
+    expect(normalizeRichText(doc(p(t('a', link('  https://a.example/x  '))))).blocks).toEqual([
       p(t('a', link('https://a.example/x'))),
+    ])
+    expect(normalizeRichText(doc(p(t('a', link('https://a.example/x\n'))))).blocks).toEqual([
+      p(t('a')),
     ])
   })
 
