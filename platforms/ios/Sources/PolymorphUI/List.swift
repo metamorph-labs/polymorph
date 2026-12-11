@@ -153,9 +153,7 @@ public struct PMList: PMListRendering {
     let total = items.reduce(0) { $0 + (heights[AnyHashable($1.id)] ?? least) }
     return List {
       ForEach(items) { item in
-        item.onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
-          heights[AnyHashable(item.id)] = $0
-        }
+        item.pmReportsRowHeight { heights[AnyHashable(item.id)] = $0 }
       }
     }
     .listStyle(.plain)
@@ -475,6 +473,20 @@ struct PMListItemActions: ViewModifier {
       } else {
         Text(action.label)
       }
+    }
+  }
+}
+
+extension View {
+  /// Reports the height of a row of the platform's list, measured on a clear
+  /// background. `onGeometryChange` on the row itself hides the row's
+  /// `listRowInsets`, `listRowSeparator` and `listRowBackground` from UIKit's
+  /// list, which then draws its own insets and separator: each row is drawn
+  /// taller than it reported, and the list, as tall as the reports, cuts off
+  /// its last rows.
+  func pmReportsRowHeight(_ report: @escaping (CGFloat) -> Void) -> some View {
+    background {
+      Color.clear.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { report($0) }
     }
   }
 }

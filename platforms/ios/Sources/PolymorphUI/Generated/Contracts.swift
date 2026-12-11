@@ -11693,6 +11693,8 @@ public struct PMBoardMessages {
   public var moveDown: String
   public var movePrevious: String
   public var moveNext: String
+  /// The move to another column, from its title.
+  public var moveTo: @MainActor (String) -> String
   /// What a column with no card shows.
   public var empty: String
   public var count: @MainActor (Double) -> String
@@ -11708,6 +11710,7 @@ public struct PMBoardMessages {
     moveDown: String,
     movePrevious: String,
     moveNext: String,
+    moveTo: @escaping @MainActor (String) -> String,
     empty: String,
     count: @escaping @MainActor (Double) -> String,
     lifted: @escaping @MainActor (String, String, Double, Double) -> String,
@@ -11721,6 +11724,7 @@ public struct PMBoardMessages {
     self.moveDown = moveDown
     self.movePrevious = movePrevious
     self.moveNext = moveNext
+    self.moveTo = moveTo
     self.empty = empty
     self.count = count
     self.lifted = lifted

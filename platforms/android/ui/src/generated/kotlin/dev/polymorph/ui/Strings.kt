@@ -255,8 +255,8 @@ data class PMStrings(
      */
     val boardMoveDown: String = "Move down",
     /**
-     * The action that moves a Board's card to another column, named by the column's title
-     * (`design/components/board.md`).
+     * Board's `messages.moveTo`: the action that moves a card to another column, named by the
+     * column's title (`design/components/board.md`).
      */
     val boardMoveTo: (column: String) -> String = { column -> "Move to ${column}" },
     /** Board's `messages.moved`: said each time a card moves (`design/components/board.md`). */
