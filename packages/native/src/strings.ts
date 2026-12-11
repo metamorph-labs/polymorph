@@ -694,6 +694,15 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     comment: 'Removes every filter from a list.',
   },
   {
+    name: 'boardHandle',
+    spec: 'design/components/board.md',
+    doc: "Board's `messages.handle`: the name of the long press that opens a card's moves.",
+    english: 'Move {title}',
+    parameters: [{ name: 'title', type: 'string' }],
+    comment: 'Opens the ways to move the card of a board it names.',
+    platforms: ['android'],
+  },
+  {
     name: 'results',
     spec: 'design/components/filter-bar.md',
     doc: "FilterBar's `messages.resultCount` for a count without a total.",

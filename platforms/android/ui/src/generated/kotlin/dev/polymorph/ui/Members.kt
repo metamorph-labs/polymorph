@@ -26,6 +26,7 @@ val PMRenderings.names: List<String>
         "Banner",
         "BarChart",
         "Bespoke",
+        "Board",
         "Breadcrumbs",
         "Button",
         "Calendar",
@@ -569,6 +570,24 @@ fun PMBespoke(
     children: PMContent? = null,
 ) {
     PMBespoke.Render(PMBespokeProps(reason = reason, children = children))
+}
+
+/**
+ * Board, drawn by `PMBoard` from its props given as arguments: the properties of `PMBoardProps`.
+ */
+@Composable
+fun PMBoard(
+    label: String,
+    columns: List<PMBoardColumn>,
+    value: Map<String, List<String>>? = null,
+    onChange: ((Map<String, List<String>>, PMBoardMove) -> Unit)? = null,
+    onNavigate: ((String) -> Unit)? = null,
+    orientation: PMBoardOrientation? = null,
+    headingLevel: PMBoardHeadingLevel? = null,
+    disabled: Boolean? = null,
+    messages: PMBoardMessages? = null,
+) {
+    PMBoard.Render(PMBoardProps(label = label, columns = columns, value = value, onChange = onChange, onNavigate = onNavigate, orientation = orientation, headingLevel = headingLevel, disabled = disabled, messages = messages))
 }
 
 /**

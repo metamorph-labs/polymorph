@@ -245,9 +245,36 @@ data class PMStrings(
     val sortableListMoved: (title: String, position: Double, count: Double) -> String =
         { title, position, count -> "${title} moved to position ${position.toInt()} of ${count.toInt()}." },
     /**
+     * Board's `messages.moveUp`: the action that moves a card one place up in its column
+     * (`design/components/board.md`).
+     */
+    val boardMoveUp: String = "Move up",
+    /**
+     * Board's `messages.moveDown`: the action that moves a card one place down in its column
+     * (`design/components/board.md`).
+     */
+    val boardMoveDown: String = "Move down",
+    /**
+     * The action that moves a Board's card to another column, named by the column's title
+     * (`design/components/board.md`).
+     */
+    val boardMoveTo: (column: String) -> String = { column -> "Move to ${column}" },
+    /** Board's `messages.moved`: said each time a card moves (`design/components/board.md`). */
+    val boardMoved: (title: String, column: String, position: Double, count: Double) -> String =
+        { title, column, position, count -> "${title} moved to ${column}, position ${position.toInt()} of ${count.toInt()}." },
+    /**
+     * Board's `messages.empty`: what a column with no card shows (`design/components/board.md`).
+     */
+    val boardEmpty: String = "No cards",
+    /**
      * FilterBar's `messages.clear`: the clear button's label (`design/components/filter-bar.md`).
      */
     val clearFilters: String = "Clear filters",
+    /**
+     * Board's `messages.handle`: the name of the long press that opens a card's moves
+     * (`design/components/board.md`).
+     */
+    val boardHandle: (title: String) -> String = { title -> "Move ${title}" },
     /**
      * FilterBar's `messages.resultCount` for a count without a total
      * (`design/components/filter-bar.md`).

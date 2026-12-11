@@ -407,11 +407,59 @@ object PMRecipe {
     const val sortableListDescriptionLines: Int = 2
 
     /**
+     * The width below which a Board stacks its columns, whatever its orientation. 36rem, from
+     * `controls/board.module.css`.
+     */
+    val boardStackBelow: Dp get() = PMGeometry.rem * 36
+
+    /**
+     * A Board column's least width beside the others, with one `space.7` added. In multiples of
+     * `space.10`: 2, from `controls/board.module.css`.
+     */
+    const val boardColumnMeasure: Int = 2
+
+    /**
+     * A Board column's greatest width beside the others. In multiples of `space.10`: 4, from
+     * `controls/board.module.css`.
+     */
+    const val boardColumnMostMeasure: Int = 4
+
+    /**
+     * The most lines a Board card's description takes before an ellipsis. 2, from
+     * `controls/board.module.css`.
+     */
+    const val boardDescriptionLines: Int = 2
+
+    /**
      * The widest a value chip's label is drawn before it ends in an ellipsis, TagInput's and
      * MultiSelect's. In multiples of `space.10`: 2, from `controls/tag-input.module.css`,
      * `controls/multi-select.module.css`.
      */
     const val chipLabelMeasure: Int = 2
+
+    /**
+     * The width from which a stacked Board's card stands its end beside its text. 30rem, from
+     * `controls/board.module.css`.
+     */
+    val boardRowFrom: Dp get() = PMGeometry.rem * 30
+
+    /**
+     * The width a Board card's text asks for before its meta and trailing part take a line of their
+     * own. In multiples of `space.10`: 2, from `controls/board.module.css`.
+     */
+    const val boardTextMeasure: Int = 2
+
+    /**
+     * The band at each edge of the region that scrolls a drag in which the drag scrolls it. 48px, a
+     * dp each, from `packages/engine/src/conventions/drag.ts`.
+     */
+    val dragEdge: Dp get() = 48.dp
+
+    /**
+     * The most a drag scrolls its region in one frame, at the region’s edge. 16px, a dp each, from
+     * `packages/engine/src/conventions/drag.ts`.
+     */
+    val dragScrollMost: Dp get() = 16.dp
 
     /**
      * The narrowest the text entry after a field's chips is, before it wraps to a line of its own.
