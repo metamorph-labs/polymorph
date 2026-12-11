@@ -287,8 +287,12 @@ export function diffDraftTokens(draft: Draft): TokenAmendment[] {
  */
 let revision = 0
 
-/** The cascade layer a theme sheet opens with (`emitThemeCSS`), which comes before its first selector. */
-const LAYER_OPENING = /^@layer [\w-]+\s*\{\s*/
+/**
+ * What a theme sheet opens with (`emitThemeCSS`) before its first selector: the cascade layer, and
+ * the fallback faces of the pairing's web fonts, which are `@font-face` rules.
+ */
+const LAYER_OPENING =
+  /^(?:\s*@font-face\s*\{[^}]*\}\s*)*(?:@layer [\w-]+\s*\{\s*)?(?:@font-face\s*\{[^}]*\}\s*)*/
 
 function draftBlocks(): HTMLStyleElement[] {
   return [...document.querySelectorAll('style')].filter((style) =>

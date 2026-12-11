@@ -459,23 +459,17 @@
   }
 }
 
-/* The icon set has no directional pair for the columns, so the Buttons that move a card to the
-   column before and after are mirrored where the board reads right to left, where the first
-   column is on the right. */
-[dir='rtl'] .across svg {
-  transform: scaleX(-1);
-}
+/* The arrows to the column before and after are the `previous` and `next` roles, which Icon
+   mirrors where the board reads right to left, so no rule turns them here. */
 
 /* Stacked, the column before is above and the column after below, so those arrows point up and
    down. */
-.root[data-orientation='vertical'] .across svg,
-[dir='rtl'] .root[data-orientation='vertical'] .across svg {
+.root[data-orientation='vertical'] .across svg {
   transform: rotate(90deg);
 }
 
 @container (width < 36rem) {
-  .across svg,
-  [dir='rtl'] .across svg {
+  .across svg {
     transform: rotate(90deg);
   }
 }

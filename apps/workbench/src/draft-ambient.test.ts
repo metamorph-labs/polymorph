@@ -88,7 +88,10 @@ describe('a stored draft is applied at boot', () => {
 
     const blocks = [...document.querySelectorAll('style')].filter((style) =>
       (style.textContent ?? '')
-        .replace(/^@layer [\w-]+\s*\{\s*/, '')
+        .replace(
+          /^(?:\s*@font-face\s*\{[^}]*\}\s*)*(?:@layer [\w-]+\s*\{\s*)?(?:@font-face\s*\{[^}]*\}\s*)*/,
+          '',
+        )
         .startsWith(
           `[${DATA_ATTRS.system}="${DRAFT_SYSTEM}"][${DATA_ATTRS.palette}="${DRAFT_PALETTE}"]`,
         ),
@@ -121,7 +124,10 @@ describe('a stored draft is applied at boot', () => {
     expect(document.documentElement.getAttribute(DATA_ATTRS.system)).toBe(DEFAULT_SYSTEM)
     const blocks = [...document.querySelectorAll('style')].filter((style) =>
       (style.textContent ?? '')
-        .replace(/^@layer [\w-]+\s*\{\s*/, '')
+        .replace(
+          /^(?:\s*@font-face\s*\{[^}]*\}\s*)*(?:@layer [\w-]+\s*\{\s*)?(?:@font-face\s*\{[^}]*\}\s*)*/,
+          '',
+        )
         .startsWith(`[${DATA_ATTRS.system}="${DRAFT_SYSTEM}"]`),
     )
     expect(blocks, 'the draft is installed either way — the toolbar offers it').toHaveLength(1)
