@@ -29,8 +29,10 @@ Terms used on this page:
 | `pnpm typecheck` | every workspace TypeScript project, `tsc --noEmit` (`vue-tsc` for the Vue packages, `svelte-check` for the Svelte packages, `ngc` for the Angular packages, templates included, with the TypeScript 6.0 they install; the Solid packages are TSX that `tsc` reads with Solid's JSX types) | yes |
 | `pnpm lint` | ESLint (including the red rules), Stylelint, Prettier | yes |
 | `pnpm inventory` | no red rule turned off outside a declared `<Bespoke>` zone | yes |
-| `pnpm test` | the `logic`, `core`, `ui`, `vue`, `solid`, `svelte`, `angular`, `elements` and `hosted` test projects, and each product app's | yes, in two steps: `pnpm test --project '!logic'`, every project but `logic`, and `pnpm test:coverage` |
-| `pnpm test:coverage` | the `logic` project, held to coverage thresholds | yes: the gate's one run of the `logic` project |
+| `pnpm test` | the `logic`, `core`, `ui`, `vue`, `solid`, `svelte`, `angular`, `elements` and `hosted` test projects, and each product app's | yes, in two steps: `pnpm test --project '!logic'`, every project but `logic`, and `pnpm test:logic` |
+| `pnpm test:logic` | the `logic` project in two halves that together run every file once: `pnpm test:coverage`, then `pnpm test:unmeasured` ([Coverage ratchet](#coverage-ratchet)) | yes: the gate's one run of the `logic` project |
+| `pnpm test:coverage` | the `logic` project's measured half, held to coverage thresholds | yes, in `pnpm test:logic` |
+| `pnpm test:unmeasured` | the `logic` files `scripts/logic-halves/unmeasured.ts` lists, whose work runs in child processes or in no measured package, without coverage | yes, in `pnpm test:logic` |
 | `pnpm build` | the workbench and docs apps build | yes |
 | `pnpm site` | every page of the built docs site renders in Chromium without an error and links only to pages the site has; the step writes each page as static HTML ([The site check](#the-site-check)) | yes, on the build `pnpm build` made |
 | `pnpm layout` | no page of the built workbench has a layout fault: every member's gallery, the Relay screens and the sample pages, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
@@ -321,7 +323,9 @@ project its path falls under in the table above, unless its row names another ga
 ## Coverage ratchet
 
 ```sh
-pnpm test:coverage    # vitest run --project logic --coverage
+pnpm test:logic       # both halves of the logic project, the measured one first
+pnpm test:coverage    # PM_LOGIC_HALF=measured vitest run --project logic --coverage
+pnpm test:unmeasured  # PM_LOGIC_HALF=unmeasured vitest run --project logic
 ```
 
 Coverage is V8 coverage over `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**`, reported as text
@@ -334,7 +338,21 @@ Chrome DevTools Protocol, which Firefox and WebKit do not support. A threshold o
 projects would therefore mean something different on each engine. The browser projects are gated by
 the law suite instead.
 
-Coverage is measured by the full gate only, where `pnpm test:coverage` is the `logic` project's one
+V8 measures only code that runs in the test's own process, and it slows every file it runs, so the
+`logic` project runs in two halves (`scripts/logic-halves/unmeasured.ts`). `PM_LOGIC_HALF` selects one in
+`vitest.config.ts`; unset, the project is whole. The unmeasured half is the files the list names,
+each with its reason: it spawns (a build, a bin, a compiler or an eval runs in a child process, and
+what it runs in its own process of a measured package is the registry's build, a constant or a
+module's top level, which the measured files run alike), it reads the tree only, or it imports no
+measured package. Every other file is measured, so a new test is measured until it is listed. The
+laws in `scripts/logic-halves/unmeasured.test.ts` hold every entry to a `logic` file, a file of a
+measured package's `src/` to `spawns` or `reads the tree only`, a `spawns` entry to a module that
+starts a child process, and an `imports no measured package` entry to what it imports, read through
+relative paths and the workspace packages' `exports`; and they check that the two halves are every
+`logic` file, once. A file whose own process runs a measured package's code that no measured file
+runs belongs in the measured half: listing it would lower the coverage the thresholds read.
+
+Coverage is measured by the full gate only, where `pnpm test:logic` is the `logic` project's one
 run. `pnpm gate:affected` runs part of the project, so its coverage would be a different number;
 the run's table records coverage as owed at the full gate. The thresholds are held at a release,
 when `pnpm publish:packages` runs the full gate.
@@ -532,15 +550,16 @@ Each platform has its own gate, and a change runs the gate for what it touches. 
 web gate. It runs every step in order and stops at the first failure:
 
 ```sh
-pnpm gate   # typecheck, lint, inventory, test --project '!logic', test:coverage, build, site, layout, build:packages, size, gate:no-build (Chromium), gate:next, gate:astro
+pnpm gate   # typecheck, lint, inventory, test --project '!logic', test:logic, build, site, layout, build:packages, size, gate:no-build (Chromium), gate:next, gate:astro
 ```
 
-The `logic` project runs once, measured with coverage, after the browser projects:
-`pnpm test --project '!logic'` runs every other project, and `pnpm test:coverage` runs `logic`.
+The `logic` project runs once, after the browser projects: `pnpm test --project '!logic'` runs
+every other project, and `pnpm test:logic` runs `logic` in its two halves, the measured one with
+coverage ([Coverage ratchet](#coverage-ratchet)).
 
 `pnpm gate:ios` ([The iOS gate](#the-ios-gate)) and `pnpm gate:android`
 ([The Android gate](#the-android-gate)) are separate, because each needs a native toolchain the
-web loop does not. `pnpm test:coverage` runs their file-reading laws in the `logic` project, so a
+web loop does not. `pnpm test:logic` runs their file-reading laws in the `logic` project, so a
 web change that would break a native contract fails `pnpm gate` too.
 
 `pnpm gate:engines` ([The engines gate](#the-engines-gate)) is separate too. `pnpm gate` runs the
@@ -827,7 +846,7 @@ every job runs only when the repository variable `POLYMORPH_CI` is `on`.
 | `plan` | Ubuntu | `pnpm gate:affected --jobs --full` | `pnpm gate:affected --jobs` against the base branch, which decides the jobs below |
 | `typecheck` | Ubuntu | `pnpm typecheck` | the planned projects |
 | `lint` | Ubuntu | `pnpm lint`, `pnpm inventory` | the planned files |
-| `logic` | Ubuntu | `pnpm test:coverage` | the `logic` project without the slow files that read nothing the change touches, unmeasured |
+| `logic` | Ubuntu | `pnpm test:logic` | the `logic` project without the slow files that read nothing the change touches, unmeasured |
 | `browser`, one job per share | Ubuntu, Chromium | `pnpm test --project '!logic' --shard <i>/<n>` | the planned browser projects, one share each |
 | `apps` | Ubuntu, Chromium | `pnpm build`, `pnpm site --no-build`, `pnpm layout` | the planned builds and stages |
 | `packages` | Ubuntu, Chromium | `pnpm build:packages`, `pnpm size`, `pnpm gate:no-build --no-build chromium`, `pnpm gate:next --no-build`, `pnpm gate:astro --no-build` | the planned builds and stages |

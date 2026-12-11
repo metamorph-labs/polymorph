@@ -168,7 +168,7 @@ export const GATE_STEPS: Record<string, StepKey> = {
   'pnpm lint': 'lint',
   'pnpm inventory': 'inventory',
   "pnpm test --project '!logic'": 'browser',
-  'pnpm test:coverage': 'logic',
+  'pnpm test:logic': 'logic',
   'pnpm build': 'builds',
   'pnpm site --no-build': 'site',
   'pnpm layout': 'layout',
@@ -373,6 +373,12 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
       /^scripts\/(affected\/|flaky\/|ci\/|gate-turn\/|gate-affected\.mjs$|flaky\.mjs$|gate-turn\.mjs$|tsconfig\.json$)/,
     rule: 'the gate tooling',
     effect: { own: 'scripts', typecheck: ['scripts/tsconfig.json'] },
+  },
+  {
+    // `vitest.config.ts` imports the list, so the root project checks it too.
+    match: /^scripts\/logic-halves\//,
+    rule: 'the halves of the logic project',
+    effect: { own: 'scripts', typecheck: ['scripts/tsconfig.json', 'tsconfig.json'] },
   },
 ]
 

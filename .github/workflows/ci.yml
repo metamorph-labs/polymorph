@@ -110,11 +110,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # The logic project runs once: on a pull request without the slow files that read nothing the
-      # change touches, and unmeasured; on a push to main whole, measured with coverage.
+      # change touches, and unmeasured; on a push to main whole, in its two halves, the measured one
+      # with coverage.
       - if: github.event_name == 'pull_request'
         run: pnpm gate:affected --base "$BASE" --only logic
       - if: github.event_name != 'pull_request'
-        run: pnpm test:coverage
+        run: pnpm test:logic
 
   browser:
     needs: plan

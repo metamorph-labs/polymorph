@@ -350,12 +350,13 @@ const commands = {
       ])
   },
   inventory: () => (plan.inventory ? [[pnpm, ['inventory']]] : []),
-  // The logic project runs once: measured with coverage in the full gate, in part or whole and
-  // plain otherwise. Its files are named one by one, which vitest reads as path filters.
+  // The logic project runs once: in the full gate as its two halves, the measured one with
+  // coverage (`scripts/logic-halves/unmeasured.ts`), in part or whole and plain otherwise. Its files
+  // are named one by one, which vitest reads as path filters.
   logic: () => {
     const entry = plan.vitest.find((candidate) => candidate.project === 'logic')
     if (entry === undefined) return []
-    if (plan.coverage) return [[vitest, ['run', '--project', 'logic', '--coverage']]]
+    if (plan.coverage) return [[pnpm, ['test:logic']]]
     return [[vitest, ['run', '--project', 'logic', ...(entry.files === 'all' ? [] : entry.files)]]]
   },
   browser: () =>
