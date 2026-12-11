@@ -58,6 +58,36 @@ as MyApp), \`--id\` is its bundle identifier or application id (by default
 the Kotlin package on Android. Polymorph is named at this release, by URL in \`Package.swift\` or by
 its JitPack coordinates. It installs nothing; the \`polymorph-native\` skill takes over from there.
 
+## A site a server renders, and a page with no build
+
+Choose the package by what renders the page. A host that renders on the server uses the members of
+the framework it renders, which render there and hydrate, so the first paint is the final layout.
+The elements render only in the browser, once \`polymorph.js\` has loaded, so on such a host a page
+shows nothing where an element is and then moves. \`init\` refuses \`--framework elements\` inside
+such a project (\`--force\` writes it all the same, with a warning).
+
+| The host | The package | What shows before script runs |
+| --- | --- | --- |
+| Next.js | \`@polymorph/react-ui\` | every member, hydrated |
+| Astro with \`@astrojs/react\`, \`@astrojs/vue\` or \`@astrojs/solid-js\` | that framework's vocabulary | every member; one with no \`client:*\` directive stays server HTML, an island with \`client:load\` hydrates |
+| Nuxt | \`@polymorph/vue-ui\` | every member, hydrated |
+| SolidStart | \`@polymorph/solid-ui\` | every member, hydrated |
+| Angular SSR | \`@polymorph/angular-ui\` | every member, hydrated with \`provideClientHydration()\` |
+| SvelteKit | \`@polymorph/svelte-ui\` | nothing: the Svelte members render on the server but do not hydrate, so a route that holds them sets \`export const ssr = false\` |
+| A server that writes HTML itself (Rails, Django, Laravel), htmx, Turbo, a static page | the elements | each element's written content as plain HTML, or its rendering once prerendered |
+
+The elements are for a page with no build and for HTML another system writes. A page among them
+that must read before its script runs is prerendered: each element's member is rendered into the
+page, and the element renders in place when the script arrives, with no layout shift.
+
+${commands(run, 'prerender public/index.html --write', 'prerender pages/*.html --out dist')}
+
+It reports each element it leaves as written (a closed overlay at the page's top level,
+\`<poly-screen>\`) and exits 1 on a tag no element defines or an attribute its prop cannot read.
+A server that writes each response calls \`prerender(html)\` from
+\`@metamorph-labs/polymorph/prerender\` instead. Run it again after an edit to the page: a
+prerendered page prerenders to itself.
+
 ## An existing app: vendoring
 
 ${commands(run, 'plan button dialog theme:pastel --framework <framework>', 'add button dialog theme:pastel --framework <framework>', 'diff', 'update')}

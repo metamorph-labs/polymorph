@@ -152,7 +152,7 @@ export const VERBS: readonly Verb[] = [
     usage:
       'polymorph init <dir> [--platform <name>] [--framework <name>] [--system <name>] ' +
       '[--template <name>] [--registry <name>] [--dir <path>] [--name <name>] [--id <id>] ' +
-      '[--package <name>] [--no-install] [--dry-run]',
+      '[--package <name>] [--no-install] [--dry-run] [--force]',
     flags: [
       {
         name: 'platform',
@@ -215,6 +215,12 @@ export const VERBS: readonly Verb[] = [
         summary: 'write the app and do not install it with the package manager that ran this',
       },
       { name: 'dry-run', summary: 'print the plan and write nothing' },
+      {
+        name: 'force',
+        summary:
+          'with `elements`, write the page with no build inside a project a server renders ' +
+          '(Astro, Next.js, Nuxt, SolidStart, Angular SSR, SvelteKit), which is refused without it',
+      },
     ],
     tools: [],
     needs: null,
@@ -438,8 +444,7 @@ export const VERBS: readonly Verb[] = [
   {
     name: 'prerender',
     group: 'write',
-    summary:
-      'Write each poly-* element’s rendering into a page with no build, so it reads before polymorph.js runs.',
+    summary: 'Render a page’s poly-* elements into it, so it reads before polymorph.js runs.',
     usage: 'polymorph prerender <page.html...> [--out <dir> | --write]',
     flags: [
       {

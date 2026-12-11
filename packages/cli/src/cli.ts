@@ -173,6 +173,13 @@ with the rungs that answer it. Where polymorph.json has a \`moved\` list, the
 files of an app that moves to polymorph a screen at a time, it reads only
 those. It exits 1 on any violation and writes nothing.
 
+\`polymorph prerender\` writes the rendering of each poly-* element a page
+holds into the page, so it reads at its final layout before polymorph.js
+runs; each element renders in place once it does. One page is printed, with
+the report on stderr; \`--write\` writes each page over itself and \`--out\`
+into a directory. It reports each element it leaves as written, and exits 1 on
+a tag no element defines or an attribute its prop cannot read.
+
 \`polymorph init\` writes a new app into an empty directory: the packages as
 npm aliases, the Vite theme plugin with a catalogue system, the red rules, an
 MCP config, a system card and a first screen (\`--template app\`: a starter with
@@ -185,7 +192,11 @@ files the page loads the elements from, copied into its static directory, a
 theme sheet, an example page, an MCP config and a system card. \`add\`
 installs no element by name, because the page loads every one;
 \`add theme:<system>\` writes the theme sheet again, and \`update\` copies
-the files again.
+the files again. Inside a project a server renders (Astro, Next.js, Nuxt,
+SolidStart, Angular SSR, SvelteKit) it is refused, because the elements
+render only in the browser: such a project uses the members of the framework
+its host renders, which \`init\` picks when no \`--framework\` is named.
+\`--force\` writes the page all the same.
 With \`--platform ios\` or \`--platform android\` it writes a native app from
 the platform's starter, with the app's name (\`--name\`), identifier (\`--id\`)
 and, on Android, Kotlin package (\`--package\`), and Polymorph named at this
