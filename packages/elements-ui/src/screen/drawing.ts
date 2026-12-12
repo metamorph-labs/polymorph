@@ -5,6 +5,7 @@ import type { ScreenAction, ScreenFault } from '@polymorph/screen/walk'
 
 import { draw, type Drawing, type FaultDisplay } from './draw'
 import { ACTION_EVENT, FAULT_EVENT } from './events'
+import { loadScreenVocabulary } from './vocabulary.gen'
 
 /**
  * What `<poly-screen>` loads the first time one connects, or a script asks
@@ -126,7 +127,7 @@ export interface Controller {
  * is composed; an action's listener can hand the member a promise with
  * `event.waitUntil`.
  */
-export function control(host: HTMLElement, read: () => ScreenState): Controller {
+export async function control(host: HTMLElement, read: () => ScreenState): Promise<Controller> {
   const onAction = (action: ScreenAction): unknown =>
     new PolymorphEvent(ACTION_EVENT, { detail: action, bubbles: true, composed: true }).dispatchOn(
       host,
@@ -138,6 +139,21 @@ export function control(host: HTMLElement, read: () => ScreenState): Controller 
   }
 
   let state = read()
+  let vocabulary = await loadScreenVocabulary(state.members)
+  // Properties can change while their fragments load. Begin with the latest
+  // allowlist, not the one the connection happened to observe first.
+  for (;;) {
+    const latest = read()
+    const same =
+      latest.members === state.members ||
+      (latest.members !== undefined &&
+        state.members !== undefined &&
+        latest.members.length === state.members.length &&
+        latest.members.every((name, at) => name === state.members?.[at]))
+    state = latest
+    if (same) break
+    vocabulary = await loadScreenVocabulary(state.members)
+  }
   let source = sourceOf(host, state)
   /** The fault told last at each of the element's own paths: `$` for the document, `members`. */
   const told = new Map<string, string | null>()
@@ -158,6 +174,7 @@ export function control(host: HTMLElement, read: () => ScreenState): Controller 
       streaming: source.streaming,
       faults: state.faults,
       addresses: state.addresses,
+      vocabulary,
       onAction,
       onFault,
       ...(state.data === undefined ? {} : { data: state.data }),
@@ -192,6 +209,18 @@ export function control(host: HTMLElement, read: () => ScreenState): Controller 
   })
   children.observe(host, { childList: true })
 
+  let load = 0
+  let disposed = false
+  const reopen = async (): Promise<void> => {
+    const ticket = ++load
+    const selected = await loadScreenVocabulary(state.members)
+    if (disposed || ticket !== load) return
+    vocabulary = selected
+    drawing.dispose()
+    drawing = open()
+    tellAll()
+  }
+
   const sync = (): void => {
     const next = read()
     const members = next.members
@@ -204,7 +233,11 @@ export function control(host: HTMLElement, read: () => ScreenState): Controller 
     const changedAddresses = next.addresses !== state.addresses
     state = next
     source = sourceOf(host, state)
-    if (changedMembers || changedAddresses) {
+    if (changedMembers) {
+      // Keep the current drawing until the newly admitted fragments arrive;
+      // only the latest allowlist change replaces it.
+      void reopen()
+    } else if (changedAddresses) {
       // The members a host allows and the addresses it takes decide what the walk draws from the
       // start, so the drawing starts again.
       drawing.dispose()
@@ -231,6 +264,8 @@ export function control(host: HTMLElement, read: () => ScreenState): Controller 
     },
     sync,
     dispose() {
+      disposed = true
+      load += 1
       text.disconnect()
       children.disconnect()
       drawing.dispose()

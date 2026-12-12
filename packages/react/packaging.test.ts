@@ -462,8 +462,7 @@ describe('the declarations typecheck as a strict consumer reads them', () => {
       '@polymorph/engine/webmcp',
     ])
 
-    // A docblock's example (`import * as members from '@polymorph/react-ui'`) is no import, so
-    // comments are left out.
+    // A docblock's example is no import, so comments are left out.
     const named = files('dist/types')
       .filter((path) => path.endsWith('.d.ts'))
       .flatMap((path) =>

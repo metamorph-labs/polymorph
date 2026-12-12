@@ -89,20 +89,46 @@ export function checkScreen(document: unknown, options: ScreenCheckOptions = {})
   const deep = tooDeep(document)
   if (deep !== null) return { ok: false, faults: [{ path: deep, message: TOO_DEEP }] }
   const vocabulary = options.vocabulary ?? VOCABULARY
-  const { faults } = validateSpec(
+  const allowed = allowedMembers(vocabulary, options)
+  const refused: string[] = []
+  const collectRefused = (value: unknown, path: string): void => {
+    if (Array.isArray(value)) {
+      value.forEach((item, at) => collectRefused(item, `${path}[${at}]`))
+      return
+    }
+    if (!isRecord(value)) return
+    if (
+      typeof value['component'] === 'string' &&
+      memberFault(vocabulary, value['component'], allowed, options.addresses) !== null
+    ) {
+      refused.push(path)
+      return
+    }
+    for (const [name, item] of Object.entries(value)) collectRefused(item, `${path}.${name}`)
+  }
+  if (vocabulary.selective === true) collectRefused(document, '$')
+  const withinRefused = (path: string): boolean =>
+    refused.some(
+      (outer) => path === outer || path.startsWith(`${outer}.`) || path.startsWith(`${outer}[`),
+    )
+  const faults = validateSpec(
     vocabulary,
     document,
     {},
     {
       ...(options.framework === undefined ? {} : { framework: options.framework }),
     },
+  ).faults.filter(
+    (fault) =>
+      !withinRefused(fault.path) ||
+      (!fault.message.includes(' has no prop ') && !fault.message.includes(' takes no children')),
   )
   const all = [
     ...faults,
     ...runTimeFaults(
       vocabulary,
       document,
-      allowedMembers(vocabulary, options),
+      allowed,
       new Set(faults.map(({ path }) => path)),
       options.addresses ?? 'allowed',
     ),

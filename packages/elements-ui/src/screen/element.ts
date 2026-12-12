@@ -40,9 +40,10 @@ import type { Controller, ScreenState } from './drawing'
  *   contents`: the screen lays out as content of the element's parent, as a
  *   member's element does, and a host sizes the screen by the element around
  *   it.
- * - **Code.** This module imports nothing at once. The renderer, the
- *   vocabulary table and `parsePartial` load the first time an element
- *   connects; the validator loads the first time `check()` is called.
+ * - **Code.** This module imports nothing at once. The renderer, the small
+ *   member catalogue, the admitted metadata fragments and `parsePartial` load
+ *   the first time an element connects; the validator loads the first time
+ *   `check()` is called.
  */
 
 /** The tag. */
@@ -114,6 +115,7 @@ export class PolyScreen extends Base {
   #faults: FaultDisplay = 'hidden'
   #controller: Controller | null = null
   #loading = false
+  #frame: number | null = null
   readonly #internals: ElementInternals | null = null
 
   constructor() {
@@ -151,7 +153,7 @@ export class PolyScreen extends Base {
   }
   set text(value: string | undefined) {
     this.#text = typeof value === 'string' ? value : undefined
-    this.#sync()
+    this.#sync(true)
   }
 
   /** The host's data, by input name. */
@@ -228,14 +230,13 @@ export class PolyScreen extends Base {
    * says, so an answer that ended before its document did is a fault.
    */
   async check(): Promise<ScreenCheck> {
-    const [{ checkAnswer, checkScreen }, { sourceOf }] = await Promise.all([
-      loadCheck(),
-      loadDrawing(),
-    ])
+    const [{ checkAnswer, checkScreen }, { sourceOf }, { loadScreenVocabulary }] =
+      await Promise.all([loadCheck(), loadDrawing(), import('./vocabulary.gen')])
     const { document, fault } = sourceOf(this, this.#state())
     if (fault !== null) return { ok: false, faults: [{ path: '$', message: fault }] }
     const options = {
       addresses: this.#addresses,
+      vocabulary: await loadScreenVocabulary(this.#members),
       ...(this.#members === undefined ? {} : { members: this.#members }),
     }
     try {
@@ -266,12 +267,21 @@ export class PolyScreen extends Base {
     if (this.#controller !== null || this.#loading) return
     this.#loading = true
     loadDrawing().then(
-      ({ control }) => {
-        this.#loading = false
-        if (!this.isConnected || this.#controller !== null) return
+      async ({ control }) => {
+        if (!this.isConnected || this.#controller !== null) {
+          this.#loading = false
+          return
+        }
         try {
-          this.#controller = control(this, () => this.#state())
+          const controller = await control(this, () => this.#state())
+          this.#loading = false
+          if (!this.isConnected || this.#controller !== null) {
+            controller.dispose()
+            return
+          }
+          this.#controller = controller
         } catch (error) {
+          this.#loading = false
           // Drawing never throws for a document; anything else is the page's to hear.
           reportError(error)
           return
@@ -289,6 +299,8 @@ export class PolyScreen extends Base {
     // A move within the document connects the element again in the same task.
     queueMicrotask(() => {
       if (this.isConnected || this.#controller === null) return
+      if (this.#frame !== null) cancelAnimationFrame(this.#frame)
+      this.#frame = null
       this.#controller.dispose()
       this.#controller = null
       this.#internals?.states.delete('poly-host')
@@ -308,7 +320,17 @@ export class PolyScreen extends Base {
     }
   }
 
-  #sync(): void {
+  #sync(streamChunk = false): void {
+    if (streamChunk && this.#streaming && this.#controller !== null) {
+      if (this.#frame !== null) return
+      this.#frame = requestAnimationFrame(() => {
+        this.#frame = null
+        this.#controller?.sync()
+      })
+      return
+    }
+    if (this.#frame !== null) cancelAnimationFrame(this.#frame)
+    this.#frame = null
     this.#controller?.sync()
   }
 }

@@ -19,9 +19,16 @@ import usageOverview from '../../../screen/fixtures/usage-overview.json'
 import workspaceSettings from '../../../screen/fixtures/workspace-settings.json'
 // The vocabulary by path: the foundation does not depend on it, and its tests draw with it.
 import * as vocabulary from '../../../react-ui/src/index'
+import { VOCABULARY as SCREEN_VOCABULARY } from '../../../screen/src/vocabulary'
+import {
+  Button as ScreenButton,
+  Stack as ScreenStack,
+  Text as ScreenText,
+} from '../../../react-ui/src/screen.gen'
 
 import {
   componentFor,
+  createScreenMembers,
   parsePartial,
   ScreenDrawing,
   ScreenView,
@@ -45,7 +52,13 @@ import {
 beforeAll(installTestTheme)
 afterEach(cleanup)
 
-const members: ScreenMembers = vocabulary
+const members: ScreenMembers = { ...vocabulary, SCREEN_VOCABULARY }
+
+const selectedMembers = createScreenMembers({
+  Button: ScreenButton,
+  Stack: ScreenStack,
+  Text: ScreenText,
+})
 
 const doc = (root: object, inputs: { name: string; type: string }[] = []) => ({
   spec: 'polymorph-screen/1',
@@ -95,6 +108,35 @@ function Mounted({ path, children }: { path: string; children: ReactNode }) {
 const counted = (drawn: ReactNode, node: ScreenNode) => <Mounted path={node.path}>{drawn}</Mounted>
 
 describe('a document is drawn with the host’s members', () => {
+  it('derives the allowlist and vocabulary from the imported member definitions', () => {
+    const told = host()
+    const { container } = render(
+      <ScreenView
+        document={doc({
+          component: 'Stack',
+          children: [
+            { component: 'Button', props: { label: 'Save' } },
+            { component: 'Badge', children: ['Not admitted'] },
+          ],
+        })}
+        members={selectedMembers}
+        onFault={told.onFault}
+      />,
+    )
+    expect(within(container).getByRole('button', { name: 'Save' })).toBeDefined()
+    expect(container.textContent).not.toContain('Not admitted')
+    expect(told.faults.map(({ message }) => message)).toEqual([
+      expect.stringContaining('is not one of the members this host draws'),
+    ])
+    expect(Object.keys(selectedMembers)).toEqual(['Button', 'Stack', 'Text'])
+  })
+
+  it('refuses a definition stored under another member’s name', () => {
+    expect(() => createScreenMembers({ Button: ScreenText })).toThrow(
+      '`Button` contains the definition for `Text`',
+    )
+  })
+
   /**
    * Every lawful screen spec in `design/screens/` and every screen the core's
    * card was checked with, drawn as a picture is: each input with no data
@@ -348,6 +390,22 @@ describe('what the person does reaches the host', () => {
 })
 
 describe('an element stays mounted while what it draws from changes', () => {
+  it('parses and walks only the latest text received in one animation frame', async () => {
+    const answer = (word: string) => JSON.stringify(doc({ component: 'Text', children: [word] }))
+    const view = (word: string, streaming = true) => (
+      <ScreenView text={answer(word)} streaming={streaming} members={selectedMembers} />
+    )
+    const { container, rerender } = render(view('One'))
+    expect(container.textContent).toBe('One')
+    rerender(view('Two'))
+    rerender(view('Three'))
+    expect(container.textContent).toBe('One')
+    await act(() => new Promise<void>((settle) => requestAnimationFrame(() => settle())))
+    expect(container.textContent).toBe('Three')
+    rerender(view('Final', false))
+    expect(container.textContent).toBe('Final')
+  })
+
   it('keeps every element when the host replaces its data', () => {
     mounts.clear()
     const page = doc(
@@ -578,7 +636,11 @@ describe('what cannot be drawn is drawn as nothing, and told', () => {
             { component: 'Text', children: ['Kept'] },
           ],
         })}
-        members={{ Stack: vocabulary.Stack, Text: vocabulary.Text }}
+        members={{
+          Stack: vocabulary.Stack,
+          Text: vocabulary.Text,
+          SCREEN_VOCABULARY,
+        }}
         onFault={told.onFault}
       />,
     )

@@ -42,6 +42,7 @@ stylesheet, as the page `polymorph init --framework elements` writes does, and `
 | `icons` | a React page that draws one icon its code names and one whose role arrives in the address, so no module names it. `vue-icons`, `svelte-icons` and `solid-icons` are the same page in those frameworks. The static-page check opens the four in a browser (`pnpm size <fixture> --emit=<dir>` writes one as a page) |
 | `many-members` | fourteen members that compose from the same conventions (focus, motion), kept in the bundle by a list: what a page with many members carries of each shared recipe |
 | `runtime-engine` | `@polymorph/engine` admitting a theme in the browser, with no React. This is the cost of runtime theming, which an application pays only if it uses it |
+| `runtime-screen-selective` | a React run-time screen with Stack, Heading and Button selected through `createScreenMembers`: the renderer, only those members and only their generated metadata |
 | `vue-button` | Vue's runtime and one member from `@polymorph/vue-ui` (`vue-button.ts`, rendered with `h`), with the Vue foundation's icon gateway and the compiled theme |
 | `svelte-button` | Svelte's runtime and one member from `@polymorph/svelte-ui` (`svelte-button.ts`, mounted with `mount`), with the Svelte foundation's icon gateway and the compiled theme |
 | `svelte-floor` | Svelte alone, one component with one state: the baseline every Svelte application ships |

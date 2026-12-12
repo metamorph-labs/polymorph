@@ -43,13 +43,16 @@ dependencies, and runs in a page, a worker and a server alike.
 | Import                         | What it is                                                                                                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@polymorph/screen/vocabulary` | `VOCABULARY`: the members, their props, parts and lawful cells, generated from the registry of the release you install.                                     |
+| `@polymorph/screen/vocabulary/<Member>` | one member's generated metadata fragment, for a selective renderer. |
+| `@polymorph/screen/select` | `selectVocabulary(fragments)`: combines selected fragments with the small all-name catalogue, preserving typo and refused-member faults without loading every member's metadata. |
 | `@polymorph/screen/check`      | `checkScreen(document, { framework?, members?, addresses? })`: the spec validator's faults, plus a member the host does not allow and an address a screen may not hold. `checkAnswer(text, options)`: the same for a model's whole answer as text, with an answer cut short as a fault. |
 | `@polymorph/screen/partial`    | `parsePartial(text)`: the document a model's answer holds so far, for drawing while it streams, and the prose around it.                                    |
 | `@polymorph/screen/walk`       | `createScreen(options)`: the document, the host's data and the vocabulary, resolved into what a renderer draws, with actions, controlled values and faults. |
 | `@polymorph/screen/card`       | `runtimeCard({ framework?, members?, addresses? })`: the text a host puts in the model's system prompt. `polymorph card --runtime` prints the same text.  |
 
-The root re-exports all of it. Import a subpath to load only what it needs: `parsePartial` loads
-no vocabulary, and the walk loads neither the vocabulary table nor the card.
+The root re-exports the general run-time API. Import a subpath to load only what it needs:
+`parsePartial` loads no vocabulary, the walk loads neither the vocabulary table nor the card, and
+a renderer selects only the metadata fragments its host admits.
 
 ## Drawing a screen
 

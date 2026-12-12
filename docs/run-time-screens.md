@@ -74,7 +74,41 @@ Keep it in a module of its own, so code in the browser can import it without the
 
 ```ts
 // screen-members.ts
-export const MEMBERS = ['Stack', 'Card', 'Heading', 'Text', 'Button', 'FormField', 'Input', 'Textarea']
+export const MEMBERS = ['Stack', 'Card', 'Heading', 'Text', 'Button', 'FormField', 'Input', 'Textarea'] as const
+export type ScreenMemberName = (typeof MEMBERS)[number]
+```
+
+The React page turns that list into the component map it draws. Each import carries only that
+member's generated run-time metadata:
+
+```tsx
+// screen-members.react.ts
+import {
+  Button as ScreenButton,
+  Card as ScreenCard,
+  FormField as ScreenFormField,
+  Heading as ScreenHeading,
+  Input as ScreenInput,
+  Stack as ScreenStack,
+  Text as ScreenText,
+  Textarea as ScreenTextarea,
+} from '@polymorph/react-ui/screen'
+import { createScreenMembers, type ScreenMemberDefinition } from '@polymorph/react/screen'
+
+import type { ScreenMemberName } from './screen-members'
+
+const definitions = {
+  Stack: ScreenStack,
+  Card: ScreenCard,
+  Heading: ScreenHeading,
+  Text: ScreenText,
+  Button: ScreenButton,
+  FormField: ScreenFormField,
+  Input: ScreenInput,
+  Textarea: ScreenTextarea,
+} satisfies Record<ScreenMemberName, ScreenMemberDefinition>
+
+export const screenMembers = createScreenMembers(definitions)
 ```
 
 Build the card where the model is called, usually a server:
@@ -119,16 +153,14 @@ A server that does not run JavaScript writes the card to a file once for each re
 
 ```tsx
 import { useState } from 'react'
-import * as members from '@polymorph/react-ui'
+import { PromptInput, Stack } from '@polymorph/react-ui'
 import { ScreenView, type ScreenAction } from '@polymorph/react/screen'
 
 // Stand-in: your own call to the model, through your server, with SYSTEM as the system prompt.
 // It keeps the conversation, calls `onText` with the answer so far each time more of it
 // arrives, and resolves when the answer has ended.
 import { askModel } from './model'
-import { MEMBERS } from './screen-members'
-
-const { PromptInput, Stack } = members
+import { screenMembers } from './screen-members.react'
 
 export function Assistant({ data }: { data: Record<string, unknown> }) {
   const [answer, setAnswer] = useState('')
@@ -149,8 +181,7 @@ export function Assistant({ data }: { data: Record<string, unknown> }) {
       <ScreenView
         text={answer}
         streaming={!done}
-        members={members}
-        allow={MEMBERS}
+        members={screenMembers}
         data={data}
         onAction={onAction}
         onFault={(fault) => console.warn(fault.path, fault.message)}
@@ -161,9 +192,9 @@ export function Assistant({ data }: { data: Record<string, unknown> }) {
 }
 ```
 
-- `members` is the components the renderer draws with: the vocabulary, a vendored copy, or a map
-  of your own, lazy components included.
-- `allow` is the list of member names a document may use, the list the card was built from.
+- `members` is made with `createScreenMembers`; its imported definitions are both the components
+  the renderer draws and its default allowlist. A custom map may instead pass `vocabulary` and
+  `allow` explicitly.
 - `text` is the answer so far, and the renderer reads the document out of it with `parsePartial`.
 - `streaming` says that more is to come. No fault is reported for what has not arrived, and an
   element still being written waits. With `text` and no `streaming`, it is whether the text's
@@ -940,7 +971,7 @@ it.
 
 | Prop | What it is |
 | --- | --- |
-| `members` | required: the components to draw with, by member name (`import * as members from '@polymorph/react-ui'`, a vendored copy, or a map with lazy components) |
+| `members` | required: the selective map from `createScreenMembers`, a vendored copy, or a custom map with lazy components and an explicit `vocabulary` |
 | `text` | a model's answer so far; the document is read from it |
 | `document` | the document as an object, whole or as far as it has arrived; read when `text` is absent |
 | `cut`, `open` | `parsePartial`'s, beside `document`, for a host that parses the stream itself |
@@ -1039,8 +1070,9 @@ Both bubble and are composed. No member dispatches either (`packages/elements-ui
 ```
 
 With `polymorph.js`, a page that writes no `<poly-screen>` fetches none of the screen's code. The
-first `<poly-screen>` to connect fetches the renderer and the vocabulary table, `check()` fetches
-the validator, and `loadScreen()` fetches the validator and the card. The static-page check holds
+first `<poly-screen>` to connect fetches the renderer, the small member catalogue and one metadata
+fragment per name in its `members` allowlist; with no allowlist it deliberately fetches the full
+vocabulary. `check()` fetches the validator, and `loadScreen()` fetches the validator and the card. The static-page check holds
 each of these ([verification.md](verification.md#the-static-page-check)).
 
 ## What it costs
@@ -1067,11 +1099,12 @@ card for a few dozen members under ceilings (`packages/screen/src/card.test.ts`)
 costs less on every request, and most on the first, which the cache has not seen.
 
 **The page.** Besides what every elements page loads, a page with no build that draws one screen
-fetches the renderer's chunk, the vocabulary table and the chunks of the members the screen draws.
+fetches the renderer's chunk, the small catalogue, the metadata fragments in its allowlist and the chunks of the members the screen draws.
 `pnpm size` measures that page, the `elements-screen` fixture, against its ceiling
 ([verification.md](verification.md#size-budgets)). In React, `@polymorph/react/screen` adds the
-renderer, the walk, `parsePartial` and the vocabulary table to an application's bundle, and the
-card and the validator only where the application imports them.
+renderer, the walk and `parsePartial`; `createScreenMembers` adds the small catalogue and only the
+imported members' metadata. The `runtime-screen-selective` size fixture holds that boundary. The
+card and the validator reach the bundle only where the application imports them.
 
 **The model.** `pnpm eval --mode runtime` measures a model in this lane: one request with no
 tools, the run-time card as the system prompt and a brief as the message. It records how often

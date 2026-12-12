@@ -41,6 +41,21 @@ function filesUnder(dir: string): string[] {
   })
 }
 
+/** The concrete files named by an export target, including a package-map wildcard. */
+function exportFiles(target: string): string[] {
+  const path = resolve(PACKAGE, target)
+  if (!path.includes('*')) return [path]
+  const slash = path.lastIndexOf('/')
+  const directory = path.slice(0, slash)
+  const name = path.slice(slash + 1)
+  const pattern = new RegExp(
+    `^${name.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace('*', '[^/]+')}$`,
+  )
+  return readdirSync(directory)
+    .filter((file) => pattern.test(file))
+    .map((file) => resolve(directory, file))
+}
+
 /** Every specifier a built module imports, statically or dynamically. */
 function importsOf(path: string): string[] {
   const source = readFileSync(path, 'utf8')
@@ -120,7 +135,9 @@ describe('the published build', () => {
   it('writes every file an entry points at', () => {
     for (const [entry, target] of Object.entries(manifest.publishConfig.exports)) {
       for (const file of Object.values(target)) {
-        expect(existsSync(resolve(PACKAGE, file)), `${entry} → ${file}`).toBe(true)
+        const matches = exportFiles(file)
+        expect(matches.length, `${entry} → ${file}`).toBeGreaterThan(0)
+        expect(matches.every(existsSync), `${entry} → ${file}`).toBe(true)
       }
     }
   })
@@ -202,8 +219,8 @@ describe('the published build', () => {
 
   /** As a strict consumer's compiler reads them: no `skipLibCheck`, no DOM, no node. */
   it('has declarations a strict consumer reads with nothing else installed', () => {
-    const entries = Object.values(manifest.publishConfig.exports).map((target) =>
-      resolve(PACKAGE, target['types'] as string),
+    const entries = Object.values(manifest.publishConfig.exports).flatMap((target) =>
+      exportFiles(target['types'] as string),
     )
     const program = ts.createProgram(entries, {
       strict: true,

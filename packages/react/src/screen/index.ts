@@ -11,7 +11,8 @@
  *
  * It is a subpath of its own, so an application that imports the foundation's
  * root loads none of it. The foundation knows no member: the host passes the
- * components it draws with (`import * as members from '@polymorph/react-ui'`).
+ * components it draws with (`createScreenMembers` and the selective exports
+ * from `@polymorph/react-ui/screen`).
  *
  *  - `ScreenView`: draws a document, or a model's answer as text while it
  *    streams.
@@ -23,10 +24,16 @@
 export { ScreenDrawing } from './draw'
 export type { DrawOptions, FaultCause, ScreenDrawingProps } from './draw'
 
-export { componentFor } from './members'
-export type { MemberComponent, ScreenMembers } from './members'
+export { componentFor, createScreenMembers, defineScreenMember } from './members'
+export type {
+  MemberComponent,
+  ScreenMemberDefinition,
+  ScreenMembers,
+  ScreenMemberSelection,
+} from './members'
 
-export { ScreenView, useScreen } from './view'
+export { ScreenView } from './view'
+export { useScreen } from './use'
 export type { ScreenSource, ScreenViewProps } from './view'
 
 export { parsePartial } from '@polymorph/screen/partial'

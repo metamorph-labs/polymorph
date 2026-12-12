@@ -126,12 +126,23 @@ const alias = [
     replacement: dist('engine/dist/$1.js'),
   },
   { find: /^@polymorph\/react$/, replacement: dist('react/dist/index.js') },
+  { find: /^@polymorph\/react\/screen$/, replacement: dist('react/dist/screen.js') },
   { find: /^@polymorph\/react\/motion$/, replacement: dist('react/dist/motion.js') },
   { find: /^@polymorph\/react\/style\.css$/, replacement: dist('react/dist/react.css') },
   { find: /^@polymorph\/react-ui$/, replacement: dist('react-ui/dist/index.js') },
+  { find: /^@polymorph\/react-ui\/screen$/, replacement: dist('react-ui/dist/screen.js') },
   {
     find: /^@polymorph\/react-ui\/(galleries|identity|identity-signup)$/,
     replacement: dist('react-ui/dist/$1.js'),
+  },
+  { find: /^@polymorph\/screen$/, replacement: dist('screen/dist/index.js') },
+  {
+    find: /^@polymorph\/screen\/(check|partial|walk|vocabulary|select|card)$/,
+    replacement: dist('screen/dist/$1.js'),
+  },
+  {
+    find: /^@polymorph\/screen\/vocabulary\/(.+)$/,
+    replacement: dist('screen/dist/vocabulary/$1.js'),
   },
   { find: /^@polymorph\/vue$/, replacement: dist('vue/dist/index.js') },
   { find: /^@polymorph\/vue\/motion$/, replacement: dist('vue/dist/motion.js') },
@@ -309,6 +320,20 @@ function documentComponents(page) {
   return found
 }
 
+/** Every member an explicit `<poly-screen members>` allowlist admits. */
+function allowedScreenMembers(page) {
+  const screens = [...page.matchAll(/<poly-screen\b([^>]*)>/g)]
+  const found = new Set()
+  for (const screen of screens) {
+    const match = /\bmembers="([^"]*)"/.exec(screen[1])
+    if (match === null) return null
+    const value = match[1].trim()
+    const names = value.startsWith('[') ? JSON.parse(value) : value.split(/\s+/)
+    for (const name of names) if (typeof name === 'string' && name !== '') found.add(name)
+  }
+  return found
+}
+
 /** A page with no build's agent setting, `<html data-agent>`, or `null` without one. */
 const agentSetting = (page) => /<html\b[^>]*\bdata-agent="([^"]*)"/.exec(page)?.[1] ?? null
 
@@ -348,7 +373,8 @@ const MOTION_PROSE = 'scaleFromFormula'
  * build fetches a table for whatever its markup names, so those hold it.
  */
 const UNDRAWN_GLYPH = 'M19 18h2a1 1 0 0 0 1-1v-3.65'
-const holdsEveryGlyph = (fixture) => fixture.startsWith('angular-') || isElements(fixture)
+const holdsEveryGlyph = (fixture) =>
+  fixture.startsWith('angular-') || isElements(fixture) || fixture === 'runtime-screen-selective'
 
 /**
  * The fixtures that draw nothing that animates: a Button, or a page of its own. None ships the
@@ -443,6 +469,7 @@ function fetched(fixture, files) {
   // A `<poly-screen>` draws the members its document names, each loaded as its element renders.
   const screens = tags.has('poly-screen')
   if (screens) for (const component of documentComponents(page)) tags.add(tagOf(component))
+  const screenMembers = screens ? allowedScreenMembers(page) : new Set()
   const js = new Set()
   const text = (file) => {
     const found = files.get(file)
@@ -486,6 +513,24 @@ function fetched(fixture, files) {
       for (const match of text(script).matchAll(/\bimport\(["'`](\.\/[^"'`]+)["'`]\)/g)) {
         const chunk = posix.join(posix.dirname(script), match[1])
         if (!table.has(match[1]) && SCREEN_MARKER.test(text(chunk))) reach(chunk)
+      }
+      // The renderer statically reaches the generated metadata loader. It dynamically imports one
+      // fragment per allowed member, so count exactly the allowlist the page gives it.
+      for (const file of [...js]) {
+        if (screenMembers === null) {
+          for (const match of text(file).matchAll(
+            /\bimport\(["'`](\.\/vocabulary-[^"'`]+)["'`]\)/g,
+          )) {
+            reach(posix.join(posix.dirname(file), match[1]))
+          }
+          continue
+        }
+        for (const match of text(file).matchAll(
+          /(?:^|[,{}])(?:"([A-Z][A-Za-z0-9.]*)"|([A-Z][A-Za-z0-9.]*)):\s*\(\)\s*=>\s*import\(["'`](\.\/[^"'`]+)["'`]\)/g,
+        )) {
+          const member = match[1] ?? match[2]
+          if (screenMembers.has(member)) reach(posix.join(posix.dirname(file), match[3]))
+        }
       }
     }
     if (setting !== 'on-call' && setting !== 'eager') continue

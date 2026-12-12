@@ -24,6 +24,11 @@
     "css": 1,
     "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
+  "runtime-screen-selective": {
+    "js": 96,
+    "css": 8,
+    "reason": "A selective run-time screen fixture guards the renderer, three admitted members, and only their generated metadata"
+  },
   "vue-button": {
     "js": 31,
     "css": 8,

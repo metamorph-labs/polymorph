@@ -62,7 +62,8 @@ that allows them.
 A subpath of `@polymorph/react`; the foundation's root loads none of it. It exports
 `ScreenView`, `useScreen` (the screen `ScreenView` draws, to read its
 `values`, `changed`, `faults` and `fills`), `ScreenDrawing` (draws a `Screen`),
-`componentFor` (the component a name resolves to among the members), `parsePartial`, and
+`createScreenMembers` (combines selective definitions from `@polymorph/react-ui/screen`
+and makes them the default allowlist), `componentFor` (the component a name resolves to among the members), `parsePartial`, and
 the types `ScreenAction`, `ScreenFault`, `ScreenViewProps` and `ScreenMembers`.
 
 | `ScreenView` prop | What it is |
@@ -94,10 +95,9 @@ A host that reads the answer itself, to log it or to show the prose before the f
 `text`; without it, every element that has arrived is drawn with the props it has so far.
 
 ```tsx
-import * as members from '@polymorph/react-ui'
 import { parsePartial, ScreenView } from '@polymorph/react/screen'
 
-import { MEMBERS } from './screen-members'
+import { screenMembers } from './screen-members.react'
 
 export function ParsedScreen({ answer, ended }: { answer: string; ended: boolean }) {
   const read = parsePartial(answer)
@@ -107,8 +107,7 @@ export function ParsedScreen({ answer, ended }: { answer: string; ended: boolean
       cut={read.cut}
       open={read.open}
       streaming={!ended && !read.complete}
-      members={members}
-      allow={MEMBERS}
+      members={screenMembers}
     />
   )
 }

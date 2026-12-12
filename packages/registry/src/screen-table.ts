@@ -117,6 +117,8 @@ export interface TableDataType {
 
 /** The table, expanded: the shape `validateSpec` reads, with what the run-time walk and the card add. */
 export interface ScreenTable {
+  /** Complete metadata only for admitted members, over the shared identity catalogue. */
+  readonly selective?: true
   /** The registry's version: the release the table was generated for. */
   readonly version: string
   readonly components: readonly TableMember[]

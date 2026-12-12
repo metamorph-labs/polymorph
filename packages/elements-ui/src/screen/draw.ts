@@ -11,8 +11,7 @@ import {
   type Codec,
   type ElementDefinition,
 } from '@polymorph/elements'
-import type { AddressPolicy, JsonValue } from '@polymorph/screen'
-import { VOCABULARY } from '@polymorph/screen/vocabulary'
+import type { AddressPolicy, JsonValue, ScreenVocabulary } from '@polymorph/screen'
 import {
   createScreen,
   materialize,
@@ -65,6 +64,8 @@ import {
 export type FaultDisplay = 'hidden' | 'inline'
 
 export interface DrawOptions {
+  /** The selected run-time vocabulary. The public API supplies the complete one when absent. */
+  vocabulary?: ScreenVocabulary
   /** The document, whole or as far as it has arrived (`parsePartial`). */
   document?: unknown
   /** The host's data, by input name. */
@@ -220,6 +221,10 @@ function own(target: Record<string, unknown>, key: string, value: unknown): void
  * changes.
  */
 export function draw(container: Element, options: DrawOptions = {}): Drawing {
+  if (options.vocabulary === undefined) {
+    throw new Error('draw: the run-time screen vocabulary was not loaded')
+  }
+  const vocabulary = options.vocabulary
   const page = container.ownerDocument
   let display: FaultDisplay = options.faults ?? 'hidden'
   let onFault = options.onFault
@@ -233,7 +238,7 @@ export function draw(container: Element, options: DrawOptions = {}): Drawing {
   const made = (document: unknown) =>
     createScreen({
       document,
-      vocabulary: VOCABULARY,
+      vocabulary,
       framework: 'elements',
       ...(options.members === undefined ? {} : { members: options.members }),
       ...(options.addresses === undefined ? {} : { addresses: options.addresses }),

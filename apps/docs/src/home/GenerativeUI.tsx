@@ -1,24 +1,31 @@
 import {
-  Badge,
-  BarChart,
   Button,
   Card,
   ChatMessage,
   ChatThread,
-  Checkbox,
-  ChoiceCard,
-  DescriptionList,
-  FormField,
   Inline,
-  Input,
-  NumberInput,
   PromptInput,
-  Select,
   Stack,
   StreamingText,
   Text,
 } from '@polymorph/react-ui'
-import { ScreenView, type ScreenAction, type ScreenMembers } from '@polymorph/react/screen'
+import {
+  Badge as ScreenBadge,
+  BarChart as ScreenBarChart,
+  Button as ScreenButton,
+  Card as ScreenCard,
+  Checkbox as ScreenCheckbox,
+  ChoiceCard as ScreenChoiceCard,
+  DescriptionList as ScreenDescriptionList,
+  FormField as ScreenFormField,
+  Inline as ScreenInline,
+  Input as ScreenInput,
+  NumberInput as ScreenNumberInput,
+  Select as ScreenSelect,
+  Stack as ScreenStack,
+  Text as ScreenText,
+} from '@polymorph/react-ui/screen'
+import { createScreenMembers, ScreenView, type ScreenAction } from '@polymorph/react/screen'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { ChatBox } from '../harness/ChatBox'
@@ -31,24 +38,22 @@ import { ChatBox } from '../harness/ChatBox'
  * model. The replies are written here, because the site calls no model.
  */
 
-const MEMBERS = {
-  Badge,
-  BarChart,
-  Button,
-  Card,
-  Checkbox,
-  ChoiceCard,
-  DescriptionList,
-  FormField,
-  Inline,
-  Input,
-  NumberInput,
-  Select,
-  Stack,
-  Text,
-} as unknown as ScreenMembers
-
-const ALLOW = Object.keys(MEMBERS)
+const MEMBERS = createScreenMembers({
+  Badge: ScreenBadge,
+  BarChart: ScreenBarChart,
+  Button: ScreenButton,
+  Card: ScreenCard,
+  Checkbox: ScreenCheckbox,
+  ChoiceCard: ScreenChoiceCard,
+  DescriptionList: ScreenDescriptionList,
+  FormField: ScreenFormField,
+  Inline: ScreenInline,
+  Input: ScreenInput,
+  NumberInput: ScreenNumberInput,
+  Select: ScreenSelect,
+  Stack: ScreenStack,
+  Text: ScreenText,
+})
 
 const ASSISTANT = 'Planner'
 const PERSON = 'You'
@@ -314,7 +319,6 @@ function Reply({
           text={text}
           streaming={documentShown < turn.document.length}
           members={MEMBERS}
-          allow={ALLOW}
           onAction={onAction}
           onFault={(fault) => {
             if (import.meta.env.DEV) console.warn('generative UI demo:', fault.path, fault.message)
