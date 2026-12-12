@@ -249,7 +249,9 @@ says what happens ("Delete volume", not "OK").
 
 ## Sizes
 
-Conventions §2 exactly. `iconOnly`: width equals the control height token, padding-x 0,
+Conventions §2 exactly. The label takes its size's step at the label weight,
+`--pm-text-label-weight`, in place of the step's weight (conventions §6), at every size and in
+every state. `iconOnly`: width equals the control height token, padding-x 0,
 icon per the size table. A folded Button takes the same width and padding (Folded labels).
 Label text never wraps. Overflow is a caller bug, made visible by ellipsis
 (`text-overflow: ellipsis`). On iOS, at the accessibility text sizes, the label
@@ -300,7 +302,7 @@ inside the edge. No cell draws a glow on focus.
 
 | State | `tone="neutral"` | `tone="accent"` | `tone="danger"` |
 | --- | --- | --- | --- |
-| rest | border `--pm-border-default` · text `--pm-text-primary` · bg transparent | border `--pm-accent-bg` · text `--pm-accent-text` | border `--pm-danger-border` · text `--pm-danger-text` |
+| rest | border `--pm-border-field` *(the control edge held to 3:1, because the edge is all that shows the button)* · text `--pm-text-primary` · bg transparent | border `--pm-accent-bg` · text `--pm-accent-text` | border `--pm-danger-border` · text `--pm-danger-text` |
 | hover | bg `--pm-bg-subtle` · border `--pm-border-strong` | bg `--pm-accent-subtle` | bg `--pm-danger-subtle` |
 | active | hover colors + press | bg `--pm-accent-subtle-hover` + press *(hover enters the ladder and press goes one step deeper; neutral has no wash ladder and keeps the hover colours)* | bg `--pm-danger-subtle-hover` + press |
 | disabled | border `--pm-border-subtle` · text `--pm-text-disabled` · bg transparent | same | same |

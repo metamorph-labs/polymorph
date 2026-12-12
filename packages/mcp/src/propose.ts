@@ -1,10 +1,14 @@
 import {
   admitTheme,
+  type Axes,
   CHROMA_BUDGETS,
+  deriveNonColorTokens,
+  HEADING_WEIGHT_RANGE,
   MAX_NEUTRAL_TINT,
   oklchOf,
   pinsSchema,
   type Pins,
+  RADIUS_ASSIGNMENT_DEFAULT,
 } from '@polymorph/theme'
 import type { Registry, RegistryPalette, RegistrySystem } from '@polymorph/registry'
 
@@ -21,7 +25,8 @@ import type { Registry, RegistryPalette, RegistrySystem } from '@polymorph/regis
  * Three properties hold, and each is tested:
  *
  *  1. **Schema-valid by construction.** Every move is a step along an enum the
- *     registry publishes or a seed clamped into the range the schema allows,
+ *     registry publishes, a seed clamped into the range the schema allows, or
+ *     an override set to a step or weight the engine's own constants bound,
  *     and the candidates go through `parseSystem`/`parsePalette` before they
  *     are returned. A proposal that failed its own schema could not be saved,
  *     which is worse than no proposal.
@@ -60,7 +65,14 @@ interface Candidate {
   neutralHue?: number
   neutralTint: number
   chromaBudget: string
+  /** The corner classes a word pointed at another step (`overrides.assign.radius`). */
+  corners: Partial<Record<CornerClass, string>>
+  /** The title steps' weight, once a word set it (`overrides.type.titleWeight`). */
+  titleWeight?: number
 }
+
+/** The corner classes a word may point at another radius step. */
+type CornerClass = 'control' | 'detail'
 
 /** What the catalogue is, in the shape the moves need it. */
 interface Catalogue {
@@ -71,7 +83,7 @@ interface Catalogue {
 }
 
 export interface Move {
-  /** `axes.motionTemperament`, `palette.neutralTint`, `fonts.display`. */
+  /** `axes.density`, `palette.neutralTint`, `fonts.display`, `overrides.type.titleWeight`. */
   field: string
   from: string
   to: string
@@ -80,7 +92,26 @@ export interface Move {
 export interface Projection {
   /** The canonical word, and every spelling that selects it. */
   words: readonly string[]
+  /**
+   * Nouns the word may qualify, read with it when written straight after it ("pill buttons",
+   * "pill-shaped"), so they are not reported as words the table lacks.
+   */
+  nouns?: readonly string[]
   /** Why this word means these moves: one sentence, kept in the table, not in a doc. */
+  why: string
+  apply: (candidate: Candidate, catalogue: Catalogue) => Move[]
+}
+
+/**
+ * Two words that mean something together that neither means alone: a word, then straight after
+ * it a noun it names ("bold headings"). A phrase is read before its first word's own entry, so
+ * "bold headings" sets the title weight and "bold" alone stays the loudness word.
+ */
+export interface Phrase {
+  /** The words that open it, each spelling. The first is published with the first noun. */
+  words: readonly string[]
+  /** The nouns that close it, each spelling. */
+  nouns: readonly string[]
   why: string
   apply: (candidate: Candidate, catalogue: Catalogue) => Move[]
 }
@@ -158,9 +189,38 @@ function font(candidate: Candidate, slot: 'body' | 'display' | 'mono', family: s
   return [{ field: `fonts.${slot}`, from, to: family }]
 }
 
+/** A corner class pointed at a radius step, from the step the assignment map gives it. */
+function corner(candidate: Candidate, cls: CornerClass, to: string): Move[] {
+  const from = candidate.corners[cls] ?? RADIUS_ASSIGNMENT_DEFAULT[cls]
+  if (from === to) return []
+  candidate.corners[cls] = to
+  return [{ field: `overrides.assign.radius.${cls}`, from, to }]
+}
+
 /**
- * The table. **This is the tool's whole vocabulary**: every word an intent may
- * contain and exactly what it does. It is data instead of a chain of `if`s
+ * The title steps one hundred heavier, up to the heaviest weight a heading takes. The weight
+ * they start from is the one a word already set, or the one the type personality derives.
+ */
+function heavierTitles(candidate: Candidate): Move[] {
+  const from =
+    candidate.titleWeight ?? deriveNonColorTokens(candidate.axes as Axes).text['2xl'].weight
+  const to = Math.min(HEADING_WEIGHT_RANGE.max, from + 100)
+  if (to === from) return []
+  candidate.titleWeight = to
+  return [{ field: 'overrides.type.titleWeight', from: String(from), to: String(to) }]
+}
+
+/** Why a pill is a corner class's step and not the geometry axis. */
+const PILL_WHY =
+  'A pill is the controls’ corner, not the geometry: every control’s corner class points at the ' +
+  'pill step, and cards, dialogs and badges keep the corners the geometry gives them.'
+
+/** The spellings of a pill, which open the corner words and phrases alike. */
+const PILL_WORDS = ['pill', 'pills', 'capsule', 'capsules'] as const
+
+/**
+ * The table. **This is the tool's whole vocabulary**, with `PHRASES` below: every
+ * word an intent may contain and exactly what it does. It is data instead of a chain of `if`s
  * because it is published. The tool's description is built from it, so an
  * agent is told which words it may use, and a word not on this list can only
  * come back `unmapped`.
@@ -268,7 +328,7 @@ export const PROJECTIONS: readonly Projection[] = [
     apply: (candidate) => set(candidate, 'geometry', 'sharp'),
   },
   {
-    words: ['rounded', 'round', 'rounder', 'pill'],
+    words: ['rounded', 'round', 'rounder'],
     /*
      * `soft` is deliberately absent. It names a value on *two* axes (geometry
      * and contrast temperament), so it would have to be guessed, and this
@@ -276,6 +336,23 @@ export const PROJECTIONS: readonly Projection[] = [
      */
     why: 'Geometry at its roundest.',
     apply: (candidate) => set(candidate, 'geometry', 'round'),
+  },
+  {
+    // The roundest geometry is a 12px control corner, not a capsule, so a pill is not geometry.
+    words: PILL_WORDS,
+    nouns: [
+      'button',
+      'buttons',
+      'control',
+      'controls',
+      'field',
+      'fields',
+      'input',
+      'inputs',
+      'shaped',
+    ],
+    why: PILL_WHY,
+    apply: (candidate) => corner(candidate, 'control', 'pill'),
   },
   {
     words: ['stark', 'starker', 'contrasty', 'punchy'],
@@ -357,6 +434,30 @@ export const PROJECTIONS: readonly Projection[] = [
             },
           ]
     },
+  },
+] as const
+
+/**
+ * The phrases, read before the table above. Each word and noun pair selects one phrase at most,
+ * and a phrase's first word may also be a word of the table: alone, it keeps the table's meaning.
+ */
+export const PHRASES: readonly Phrase[] = [
+  {
+    words: ['bold', 'bolder', 'heavy', 'heavier'],
+    nouns: ['headings', 'heading', 'titles', 'title', 'headlines', 'headline'],
+    why:
+      'How heavy headings are is the system’s title weight, not loudness: each time it is written ' +
+      `the title steps are drawn one hundred heavier, up to ${HEADING_WEIGHT_RANGE.max}, and the ` +
+      'heading slot’s family must ship the weight.',
+    apply: (candidate) => heavierTitles(candidate),
+  },
+  {
+    words: PILL_WORDS,
+    nouns: ['badges', 'badge', 'tags', 'tag'],
+    why:
+      'Badges and tags take the detail corner class, so pill badges point that class at the pill ' +
+      'step and leave the controls’ corners as they are.',
+    apply: (candidate) => corner(candidate, 'detail', 'pill'),
   },
 ] as const
 
@@ -480,9 +581,35 @@ function exact(
   }
 }
 
-/** The canonical word of each entry, which the tool's description publishes. */
+/** A phrase as the tool's description publishes it: its first word, then its first noun. */
+export function phraseHead(phrase: Phrase): string {
+  return `${phrase.words[0] ?? ''} ${phrase.nouns[0] ?? ''}`
+}
+
+/** The canonical word of each entry, then each phrase, which the tool's description publishes. */
 export function vocabulary(): string[] {
-  return PROJECTIONS.map((projection) => projection.words[0] as string)
+  return [
+    ...PROJECTIONS.map((projection) => projection.words[0] as string),
+    ...PHRASES.map(phraseHead),
+  ]
+}
+
+/** The phrase a word and the noun after it make, if any. */
+function phraseOf(word: string, noun: string): Phrase | undefined {
+  return PHRASES.find((phrase) => phrase.words.includes(word) && phrase.nouns.includes(noun))
+}
+
+/** A word token straight after another, with nothing between them but spaces or a hyphen. */
+function besideNext(
+  tokens: readonly RegExpMatchArray[],
+  at: number,
+  intent: string,
+): string | undefined {
+  const current = tokens[at]
+  const next = tokens[at + 1]
+  if (current === undefined || next === undefined || next[1] !== undefined) return undefined
+  const end = (current.index ?? 0) + current[0].length
+  return /^[\s-]+$/.test(intent.slice(end, next.index ?? 0)) ? next[0].toLowerCase() : undefined
 }
 
 /* -------------------------------------------------------------------------- */
@@ -652,6 +779,7 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     ...(palette.neutralHue === undefined ? {} : { neutralHue: palette.neutralHue }),
     neutralTint: palette.neutralTint,
     chromaBudget: palette.chromaBudget,
+    corners: {},
   }
 
   const catalogue = catalogueOf(registry)
@@ -665,9 +793,18 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     if (why !== null) unread.push({ word, why })
   }
 
+  // The words as the caller wrote them, from the first token read to the last.
+  const tokens = [...args.intent.matchAll(TOKEN)]
+  const spoken = (first: number, last: number) => {
+    const start = tokens[first]?.index ?? 0
+    const end = (tokens[last]?.index ?? 0) + (tokens[last]?.[0].length ?? 0)
+    return args.intent.slice(start, end).toLowerCase()
+  }
+
   // In the order written, so an exact value and a word that name one axis
   // resolve as two words do: the later one wins.
-  for (const [token, axis, written] of args.intent.matchAll(TOKEN)) {
+  for (let at = 0; at < tokens.length; at += 1) {
+    const [token, axis, written] = tokens[at] as RegExpMatchArray
     if (axis !== undefined) {
       // A value written in quotes, or at the end of a sentence, is the value.
       const value = (written ?? '').replace(/[.!?]+$/, '').replace(/^(["'])(.*)\1$/, '$2')
@@ -687,12 +824,37 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
       notRead(word, degree)
       continue
     }
+    // A phrase before the word alone: "bold headings" is a weight, "bold" loudness.
+    const noun = besideNext(tokens, at, args.intent)
+    const phrase = noun === undefined ? undefined : phraseOf(word, noun)
+    if (phrase !== undefined) {
+      rationale.push({
+        word: spoken(at, at + 1),
+        why: phrase.why,
+        moves: phrase.apply(candidate, catalogue),
+      })
+      const head = phraseHead(phrase).replace(' ', '-')
+      if (!canonical.includes(head)) canonical.push(head)
+      at += 1
+      continue
+    }
     const projection = BY_WORD.get(word)
     if (!projection) {
       notRead(word, null)
       continue
     }
-    rationale.push({ word, why: projection.why, moves: projection.apply(candidate, catalogue) })
+    // The nouns the word qualifies, written straight after it, are read with it.
+    const first = at
+    let next = besideNext(tokens, at, args.intent)
+    while (next !== undefined && (projection.nouns ?? []).includes(next)) {
+      at += 1
+      next = besideNext(tokens, at, args.intent)
+    }
+    rationale.push({
+      word: spoken(first, at),
+      why: projection.why,
+      moves: projection.apply(candidate, catalogue),
+    })
     const head = projection.words[0] as string
     if (!canonical.includes(head)) canonical.push(head)
   }
@@ -716,6 +878,7 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
   }
 
   const name = proposalName(system.name, canonical)
+  const overrides = overridesOf(candidate)
 
   const systemDocument = {
     name,
@@ -727,6 +890,8 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     defaultPalette: name,
     defaultMode: candidate.defaultMode,
     kind: 'designed',
+    // Only what a word set, so a proposal no word moved this way has no `overrides`.
+    ...(overrides === undefined ? {} : { overrides }),
   }
 
   const paletteDocument = {
@@ -754,6 +919,17 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     lawful: faults.length === 0,
     faults,
     warnings: judged.warnings,
+  }
+}
+
+/** The system's `overrides` the words set, in the document's shape, or `undefined` for none. */
+function overridesOf(candidate: Candidate): Record<string, unknown> | undefined {
+  const radius = Object.keys(candidate.corners).length === 0 ? undefined : { ...candidate.corners }
+  const weight = candidate.titleWeight
+  if (radius === undefined && weight === undefined) return undefined
+  return {
+    ...(radius === undefined ? {} : { assign: { radius } }),
+    ...(weight === undefined ? {} : { type: { titleWeight: weight } }),
   }
 }
 

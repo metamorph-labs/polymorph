@@ -44,7 +44,8 @@ Every sized control follows this one table. Heights come from `--pm-control-heig
 | `lg` | `--pm-control-height-lg` (40) | `text.md` | `--pm-space-6` (24) | `--pm-icon-size-lg` | `--pm-space-3` (8) |
 
 `md` is every component's default size. Text inside controls uses the step's full quartet
-(`size`/`line-height`/`weight`/`tracking` + `family: body`).
+(`size`/`line-height`/`weight`/`tracking` + `family: body`), except that a pressable control's
+label takes the label weight in place of the step's weight (§6).
 
 **Minimum target:** every interactive element's hit area is at least
 `--pm-control-height-sm` in both dimensions. That is 28, 32 and 36px at compact, standard
@@ -256,9 +257,23 @@ size with a heading step's weight takes that step's family too, as Heading's lev
 at a heading step that is not a heading or a title takes `text.md`'s family, as Hero's lede and
 Avatar's `lg` initials do.
 
-Emphasis at small sizes uses **case and tracking, never an invented weight**.
-Overline-style labels (Badge, Table header) use `text.xs` + `text-transform: uppercase` +
-the step's own tracking token. `font-weight` may only be `var(--pm-text-*-weight)` /
+Emphasis at small sizes uses **case and tracking, and the label weight; never an invented
+weight**. Overline-style labels (Badge, Table header) use `text.xs` +
+`text-transform: var(--pm-overline-case)` + the step's own tracking token. The case is the
+system's: capitals by default, and the words as written where a system sets
+`overrides.type.overline: none`. The tracking is the step's under both, because it was not
+chosen for capitals.
+
+The labels of pressable controls take their step's size, line height, tracking and family at
+the **label weight**, `var(--pm-text-label-weight)`, in place of the step's weight: Button (and
+every member that composes it), ToggleGroup's chip, SegmentedControl's segment, Tabs' trigger,
+AppShell.NavItem, SectionNav's item and Link's `standalone` form. The label weight is the
+personality's body weight unless a system sets `overrides.type.labelWeight` (400–700), so it
+is never lighter than the text beside it. A state never changes it: a current, selected or on
+label keeps the weight it has at rest. A field's label, a Badge and every other text at a
+control's step keep the step's weight.
+
+`font-weight` may only be `var(--pm-text-*-weight)` (the label weight included) /
 `var(--pm-display-*-weight)`, because the scale owns weight. Stylelint enforces this.
 
 ## 7. Motion bindings

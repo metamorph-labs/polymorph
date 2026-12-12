@@ -199,7 +199,7 @@
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-muted);
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
 }
 
 /* The sheet's rows. A row in the sheet is pressed with a thumb, so it takes the

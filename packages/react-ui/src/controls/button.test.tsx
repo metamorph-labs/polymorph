@@ -106,6 +106,40 @@ describe('sizes', () => {
     }
   })
 
+  it('draws its label at the label weight, the body weight unless the system sets one', () => {
+    // The test theme sets no label weight, so the label takes the weight its step has.
+    const probe = (name: string) => {
+      const element = document.createElement('div')
+      element.style.fontWeight = `var(${name})`
+      document.body.append(element)
+      const weight = getComputedStyle(element).fontWeight
+      element.remove()
+      return weight
+    }
+    const step = { sm: 'xs', md: 'sm', lg: 'md' } as const
+    for (const size of ['sm', 'md', 'lg'] as const) {
+      const weight = getComputedStyle(mount(<Button size={size} label="Save" />)).fontWeight
+      expect(weight, size).toBe(probe('--pm-text-label-weight'))
+      expect(weight, size).toBe(probe(`--pm-text-${step[size]}-weight`))
+    }
+  })
+
+  it('takes a heavier label weight a system chooses, at every size', () => {
+    // The value a system's `overrides.type.labelWeight: 600` is written as, set on an ancestor
+    // as the theme sets it on the root.
+    const { container } = render(
+      <div style={{ ['--pm-text-label-weight' as string]: '600' }}>
+        <Button size="sm" label="Small" />
+        <Button label="Medium" />
+        <Button size="lg" label="Large" />
+        <Button variant="ghost" tone="accent" pressed label="Watching" />
+      </div>,
+    )
+    for (const button of container.querySelectorAll('button')) {
+      expect(getComputedStyle(button).fontWeight, button.textContent ?? '').toBe('600')
+    }
+  })
+
   it('makes an icon-only button square, at every size', () => {
     for (const size of ['sm', 'md', 'lg'] as const) {
       const style = getComputedStyle(

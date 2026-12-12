@@ -34,7 +34,10 @@
   cursor: pointer;
   background: var(--pm-bg-surface);
   border: 1px solid var(--pm-border-subtle);
-  border-radius: var(--pm-radius-lg);
+
+  /* Card's corner, the surface class, so a system's `assign.radius.surface` reaches a choice as
+     it reaches a Card. */
+  border-radius: var(--pm-radius-surface);
 }
 
 /* In a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") the card's padding is

@@ -461,6 +461,82 @@ describe('a window shorter than the content, at phone width', () => {
 })
 
 /**
+ * The footer on a phone (`drawer.md`, the footer row): below `30rem` of window the actions stack
+ * and each is as wide as the footer's content box, in the order they are written, as Dialog's do.
+ * Above it they are a row at the end. Measured at 390 by 844.
+ */
+describe('the footer on a phone', () => {
+  afterEach(async () => {
+    await page.viewport(1280, 800)
+  })
+
+  const footer = () =>
+    (panel() as HTMLElement).querySelector('[data-dialog-part="footer"]') as HTMLElement
+  const action = (name: string) => screen.getByRole('button', { name })
+
+  /** The footer's content box: the box less its padding. */
+  function content(element: HTMLElement) {
+    const box = element.getBoundingClientRect()
+    const style = getComputedStyle(element)
+    return {
+      left: box.left + Number.parseFloat(style.paddingLeft),
+      right: box.right - Number.parseFloat(style.paddingRight),
+    }
+  }
+
+  async function open(side: DrawerProps['side'], width: number) {
+    await page.viewport(width, 844)
+    render(
+      <Drawer
+        defaultOpen
+        side={side}
+        title="Filters"
+        footer={
+          <>
+            <Button variant="outline" tone="neutral" label="Reset" />
+            <Button label="Apply" />
+          </>
+        }
+      >
+        <p>Status</p>
+      </Drawer>,
+    )
+    await vi.waitFor(() => expect(panel()).not.toBeNull())
+  }
+
+  for (const side of ['end', 'start', 'bottom'] as const) {
+    it(`stacks the actions of a ${side} drawer, each the footer’s width, in the order they are written`, async () => {
+      await open(side, 390)
+      expect(getComputedStyle(footer()).flexDirection).toBe('column')
+      // Waits for the slide-in to end, which moves the boxes.
+      await vi.waitFor(() => {
+        const box = content(footer())
+        const reset = action('Reset').getBoundingClientRect()
+        const apply = action('Apply').getBoundingClientRect()
+        for (const each of [reset, apply]) {
+          expect(each.left).toBeCloseTo(box.left, 0)
+          expect(each.right).toBeCloseTo(box.right, 0)
+        }
+        expect(apply.top).toBeGreaterThanOrEqual(reset.bottom)
+      })
+    })
+  }
+
+  it('keeps the actions in a row at the end above 30rem', async () => {
+    await open('end', 1280)
+    expect(getComputedStyle(footer()).flexDirection).toBe('row')
+    await vi.waitFor(() => {
+      const box = content(footer())
+      const reset = action('Reset').getBoundingClientRect()
+      const apply = action('Apply').getBoundingClientRect()
+      expect(reset.top).toBeCloseTo(apply.top, 0)
+      expect(reset.right).toBeLessThanOrEqual(apply.left)
+      expect(apply.right).toBeCloseTo(box.right, 0)
+    })
+  })
+})
+
+/**
  * Fields at the edges of the body. The body scrolls, and a scroll container cuts what it holds
  * at its padding edge on both axes. Its inline padding gives a field's seat shadow room at the
  * sides; at its top, and at its end where the footer follows, the body is larger than its content

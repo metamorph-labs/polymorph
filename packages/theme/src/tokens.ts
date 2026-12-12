@@ -192,6 +192,21 @@ export type NumericVariant = 'tabular-nums' | 'slashed-zero'
 export const NUMERIC_ALIGNS = ['end', 'start'] as const
 export type NumericAlign = (typeof NUMERIC_ALIGNS)[number]
 
+/**
+ * Whether an overline is set in capitals: Badge's text, Card's section title,
+ * Table's header and foot cells, Stat's label, a list's group label and every
+ * other part drawn in the overline style (`design/components/README.md`, type
+ * usage). `uppercase` is the default. `none` sets the words as they are
+ * written. A system chooses it (`overrides.type.overline`), and the emitter
+ * writes it as `--pm-overline-case`, a value each overline rule sets as its
+ * `text-transform`. It is a keyword, not a role, so a value token carries it
+ * and no recipe branches on it. An overline keeps its step's own tracking
+ * under both, because that tracking is the step's and was not chosen for
+ * capitals.
+ */
+export const OVERLINE_CASES = ['uppercase', 'none'] as const
+export type OverlineCase = (typeof OVERLINE_CASES)[number]
+
 export const ICON_SIZES = ['sm', 'md', 'lg'] as const
 export type IconSize = (typeof ICON_SIZES)[number]
 
@@ -326,6 +341,14 @@ export interface NonColorTokens {
    */
   motion: Record<MotionTemperament, MotionTokens>
   text: Record<TextStep, TypeStyle>
+  /**
+   * The weight of a pressable control's label (`--pm-text-label-weight`),
+   * which the label reads in place of its step's weight: the personality's
+   * body weight, or the system's `overrides.type.labelWeight`
+   * (`LABEL_WEIGHT_RANGE` in `derive.ts`). The label keeps its step's size,
+   * line height, tracking and family.
+   */
+  labelWeight: number
   textEntry: TextEntry
   display: Record<DisplayStep, DisplayStyle>
   radius: Record<RadiusStep, string>
@@ -394,6 +417,8 @@ export interface NonColorTokens {
   numericVariants: readonly NumericVariant[]
   /** Which side of its column a numeric column's figures sit on (see `NUMERIC_ALIGNS`). */
   numericAlign: NumericAlign
+  /** Whether an overline is set in capitals (see `OVERLINE_CASES`). */
+  overlineCase: OverlineCase
   /**
    * The shell's region surfaces, pattern-scoped under `--pm-shell-*`.
    *

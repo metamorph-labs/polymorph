@@ -49,7 +49,7 @@ Attributes: none.
 | Part | Tokens |
 | --- | --- |
 | root | column · gap `--pm-space-3` |
-| heading | the overline style (conventions §6): `text.xs` quartet · uppercase · `--pm-text-muted` · Icon `cite` `sm` at gap `--pm-space-1` |
+| heading | the overline style (conventions §6): `text.xs` quartet · the overline case (`--pm-overline-case`) · `--pm-text-muted` · Icon `cite` `sm` at gap `--pm-space-1` |
 | list | column · gap `--pm-space-3` · no markers (the index column draws them) |
 | row | row · gap `--pm-space-3` · aligned to the first line |
 | index | Citation's mark: `text.xs` on a square the size of the `text.xs` line box, `--pm-accent-text` on `--pm-accent-subtle`, radius `--pm-radius-detail`. It is inert, because the title is the row's only link |

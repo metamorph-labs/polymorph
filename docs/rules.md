@@ -738,7 +738,7 @@ The ladder runs from most governed to least. Always use the highest rung that wo
 ### The rungs of the exception ladder
 
 1. **Variant selection** — Pick a variant, size or tone the member already offers. This is the vocabulary's built-in range, and it covers most needs.
-2. **Contextual re-assignment** — A subtree re-assigns a named decision such as density or tone. It is declared with `<DensityScope>` or `<ToneScope>`. Every value still comes from the theme, and every law still checks it.
+2. **Contextual re-assignment** — A subtree re-assigns a named decision such as density or tone (`<ToneScope value="inverse">` draws a section in the opposite mode: a dark band on a light page). It is declared with `<DensityScope>` or `<ToneScope>`. Every value still comes from the theme, and every law still checks it.
 3. **Instance patch** — One instance re-assigns semantic tokens, never raw values. It is declared with the `patch` prop on `Stack`, `Inline`, `Grid` or `Card`. Its values are typed token steps, and the inventory lists it.
 4. **Bespoke zone** — A declared boundary for genuinely one-off composition, or around another library's component. Inside `<Bespoke reason="…">` the vocabulary rules are suspended. `<ThirdParty library="…" reason="…">` hosts a component another library draws, and lifts only what hosting it needs. Either still reads theme tokens for anything it shares with the system, accessibility is never suspended, and its styling applies only to the elements it renders.
 5. **Promotion** — A recurring patch or zone is promoted into the vocabulary or deleted. This is how an exception leaves the ladder. A one-off may occur only once, and the inventory shows when one recurs.

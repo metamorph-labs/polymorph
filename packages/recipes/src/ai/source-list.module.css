@@ -12,8 +12,8 @@
   min-inline-size: 0;
 }
 
-/* The overline style used by Badge and Table's header: `text.xs`, uppercase,
-   with emphasis from case and tracking instead of weight (conventions §6). */
+/* The overline style used by Badge and Table's header: `text.xs` in the overline case, with
+   emphasis from case and tracking instead of weight (conventions §6). */
 .heading {
   display: inline-flex;
   gap: var(--pm-space-1);
@@ -24,7 +24,7 @@
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-muted);
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
 }
 
 .list {

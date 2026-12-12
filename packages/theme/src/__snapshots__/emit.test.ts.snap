@@ -45,6 +45,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-text-3xl-weight: 600;
   --pm-text-3xl-family: var(--pm-font-heading);
   --pm-text-3xl-tracking: -0.01em;
+  --pm-text-label-weight: 400;
   --pm-text-entry-size: 1rem;
   --pm-text-entry-line-height: 1.5;
   --pm-display-sm-size: 3.0625rem;
@@ -70,6 +71,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-display-lg-style: normal;
   --pm-font-numeric: tabular-nums;
   --pm-numeric-align: end;
+  --pm-overline-case: uppercase;
   --pm-radius-none: 0;
   --pm-radius-sm: 4px;
   --pm-radius-md: 8px;

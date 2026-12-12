@@ -151,6 +151,16 @@ function xlWeight(px: number, titleWeight: number): number {
  */
 export const HEADING_WEIGHT_RANGE = { min: 300, max: 900 } as const
 
+/**
+ * The weights a system file may give the labels of pressable controls
+ * (`overrides.type.labelWeight`), in hundreds. 400 is the body weight of every
+ * personality, so a label is never lighter than the text beside it. A heavier
+ * stroke reads at least as well as the body weight at the same size, so no
+ * size law holds a label weight. 700 is the heaviest title weight a
+ * personality sets.
+ */
+export const LABEL_WEIGHT_RANGE = { min: 400, max: 700 } as const
+
 /** TUNED-IN */
 const PERSONALITY: Record<TypePersonality, PersonalityType> = {
   grotesque: {
@@ -1209,6 +1219,9 @@ export function deriveNonColorTokens(
     density,
     motion,
     text,
+    // The body weight unless the system sets one, so a system that sets none
+    // draws its control labels at their steps' weight, as before.
+    labelWeight: overrides.type?.labelWeight ?? PERSONALITY[axes.typePersonality].bodyWeight,
     textEntry: deriveTextEntry(overrides.type?.base ?? TYPE_BASE_PX),
     display: deriveDisplayScale(axes, displayStyle, overrides.type),
     radius: deriveRadii(axes.geometry, overrides.radius),
@@ -1238,6 +1251,9 @@ export function deriveNonColorTokens(
     // A choice, like the hover and field focus choices. `end` is the default,
     // because figures that share their ones column read as one column.
     numericAlign: overrides.numeric?.align ?? 'end',
+    // A keyword choice too. Capitals are the default, the overline style the
+    // vocabulary was drawn in.
+    overlineCase: overrides.type?.overline ?? 'uppercase',
     shell: asVars(shellRef),
     shellRef,
     focus: {

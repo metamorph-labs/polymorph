@@ -303,6 +303,28 @@ describe('structured values', () => {
     expect(start['font.numeric']).toEqual(quiet['font.numeric'])
   })
 
+  it('carries the overline case and the label weight, capitals and the body weight by default', () => {
+    const theme = resolveTheme(exampleQuietTheme)
+    const quiet = emitTokenDocument(theme)
+    expect(quiet.invariant['overline.case']).toBe('uppercase')
+    expect(quiet.invariant['text.label.weight']).toBe(theme.tokens.text.sm.weight)
+    const chosen = emitTokenDocument(
+      resolveTheme(
+        composeTheme(
+          { ...exampleQuietSystem, overrides: { type: { overline: 'none', labelWeight: 700 } } },
+          exampleVioletPalette,
+        ),
+      ),
+    )
+    expect(chosen.invariant['overline.case']).toBe('none')
+    expect(chosen.invariant['text.label.weight']).toBe(700)
+    // The body slot draws the labels, so it names the label weight among its weights. No step
+    // of the quiet example sets 700.
+    expect(quiet.fonts.body.weights).not.toContain(700)
+    expect(chosen.fonts.body.weights).toEqual([...quiet.fonts.body.weights, 700])
+    expect(chosen.fonts.mono.weights).toEqual(quiet.fonts.mono.weights)
+  })
+
   it('gives a gradient its angle and stops, and a solid two equal stops', () => {
     for (const mode of MODES) {
       const gradient = doc.mode[mode].gradient['accent.gradient']

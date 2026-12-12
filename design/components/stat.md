@@ -51,7 +51,7 @@ small-vocabulary law prevents.
 | Part | Tokens |
 | --- | --- |
 | root | Stack gap `--pm-space-2` |
-| label | `text.xs` quartet + uppercase (overline grammar, conventions §6) · `--pm-text-secondary` |
+| label | `text.xs` quartet in the overline case (`--pm-overline-case`) (overline grammar, conventions §6) · `--pm-text-secondary` |
 | icon | `md` · `--pm-text-muted` · right-aligned on the label row |
 | label row end | inline-flex · `flex: none` · gap `--pm-space-2`. Holds the icon, the trend chip, or both, so the number sets the card's width, not the length of the trend label |
 | trend | `<Badge variant="outline" icon={direction}>{label}</Badge>`: Badge unchanged, which brings its overline style |

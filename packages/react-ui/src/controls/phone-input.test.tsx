@@ -11,6 +11,7 @@ import { assertGoverned } from '@polymorph/react'
 import { AuthPage } from '../archetypes/AuthPage'
 import { FormField } from './FormField'
 import { PhoneInput, type PhoneInputProps } from './PhoneInput'
+import { tokenLength } from './token-probe'
 
 /**
  * What a browser settles for PhoneInput: how FormField names and describes the group and its
@@ -353,6 +354,84 @@ describe('PhoneInput — the form and the page', () => {
       await page.viewport(1280, 800)
     },
   )
+
+  /**
+   * The phone register (`phone-input.md`, "The row"): in a container narrower than `30rem` the
+   * number takes the row's room and the country keeps its floor, its code whole and its name
+   * cut. AuthPage's body is the container its card measures, so a sign-in card on a
+   * phone is in the phone register, and the same card on a wide page is not: there the country
+   * takes the room first.
+   */
+  describe('the row in the phone register', () => {
+    afterEach(async () => {
+      await page.viewport(1280, 800)
+    })
+
+    /** The country's floor at `md`: three text-entry ems, the padding, the gap and the chevron. */
+    function countryFloor(): number {
+      const length = (name: string) => Number.parseFloat(tokenLength(name))
+      return (
+        length('--pm-text-entry-size') * 3 +
+        length('--pm-space-5') * 2 +
+        length('--pm-space-3') +
+        length('--pm-icon-size-md')
+      )
+    }
+
+    function signIn() {
+      return render(
+        <AuthPage title="Sign in" onSubmit={() => {}}>
+          <FormField label="Phone number">
+            <PhoneInput defaultValue="+998901234567" locale="en-GB" />
+          </FormField>
+        </AuthPage>,
+      )
+    }
+
+    function parts() {
+      const root = document.querySelector<HTMLElement>('[data-member="phone-input"]') as HTMLElement
+      const [country, number] = [...root.children] as [HTMLElement, HTMLElement]
+      return {
+        row: root.getBoundingClientRect(),
+        country: country.getBoundingClientRect(),
+        number: number.getBoundingClientRect(),
+        code: country.querySelector('input') as HTMLInputElement,
+      }
+    }
+
+    it('gives the number the room on a 390px phone and keeps the country at its floor', async () => {
+      await page.viewport(390, 844)
+      signIn()
+      const { row, country, number, code } = parts()
+      const gap = Number.parseFloat(tokenLength('--pm-space-2'))
+      // One line: the country at its floor, the number the rest of the row.
+      expect(number.top).toBeCloseTo(country.top, 0)
+      expect(country.width).toBeCloseTo(countryFloor(), 0)
+      expect(number.left - country.right).toBeCloseTo(gap, 0)
+      expect(number.right).toBeCloseTo(row.right, 0)
+      expect(number.width).toBeGreaterThan(row.width / 2)
+      // The code shows whole, and the name after it is cut.
+      expect(shown(code)).toBeGreaterThanOrEqual(textWidth(code, '+998') - 0.5)
+      expect(textWidth(code, code.value)).toBeGreaterThan(shown(code))
+    })
+
+    it('still wraps on a 320px phone, where the row cannot hold both floors', async () => {
+      await page.viewport(320, 844)
+      signIn()
+      const { row, country, number } = parts()
+      expect(number.top).toBeGreaterThanOrEqual(country.bottom)
+      expect(country.width).toBeCloseTo(row.width, 0)
+      expect(number.width).toBeCloseTo(row.width, 0)
+    })
+
+    it('gives the country the room first on a wide page', async () => {
+      await page.viewport(1280, 800)
+      signIn()
+      const { country, number } = parts()
+      expect(number.top).toBeCloseTo(country.top, 0)
+      expect(country.width).toBeGreaterThan(countryFloor() + 1)
+    })
+  })
 
   it('shows the country as read-only text when the field is read-only', () => {
     render(<PhoneInput readOnly defaultValue="+442079460958" locale="en-GB" aria-label="Phone" />)

@@ -291,6 +291,8 @@ scale's law is checked against the merged result.
 | `type.ratio` | 1.125–1.4 | derives every step that is not set; the base never moves with it |
 | `type.sm`, `type.xs` | 10–20 px, on the half-pixel grid | xs ≤ sm ≤ base on the merged ladder, xs never under 10px, and each step's line box fits its control at compact density (xs in sm, sm in md, the base in lg); an unset step is judged at the size the ratio derives from the base |
 | `type.titleWeight`, `type.displayWeight` | 300–900, in hundreds | each heading step's weight reads at Lc 75 at the size the merged ladder gives it; in this repository, the family that draws the weight ships it, below |
+| `type.labelWeight` | 400–700, in hundreds | the labels of pressable controls only; never lighter than the body weight, so no size law; in this repository, the body family ships it, below |
+| `type.overline` | `uppercase` or `none` | every overline takes it; the overline keeps its step's tracking either way |
 | `hover` | `unfilled`: `wash` or `none` | a press and a toggle that is on keep their wash |
 | `chip` | `on`: `wash` or `solid` | a chip that is on keeps its check either way |
 | `numeric` | `align`: `end` or `start` | numeric columns keep tabular figures either way |
@@ -333,17 +335,35 @@ The personalities' own weights pass at every base and ratio the schema allows.
 
 A font must ship the weight. In this repository, `pnpm registry` checks each weight against the
 family that draws it, the heading family for `titleWeight` (the body family in a system with no
-heading slot) and the display family for `displayWeight`, in the package each app installs. A static family's loader imports the weight's
+heading slot), the display family for `displayWeight` and the body family for `labelWeight`
+(below), in the package each app installs. A static family's loader imports the weight's
 file beside the three it always loads (400, 500, 600), and generation fails when the package has
 no such file. A variable family's weight must lie inside the weight axis its package's
 `metadata.json` declares, so Lora (400–700) cannot draw a display weight of 300. `display.lg`'s
 lighter weight is not checked: a family that does not reach it draws the nearest weight it ships.
 The check applies to committed systems only. A guest system admitted through `./admit` loads its
-own fonts, and its application must load every heading weight the file sets.
+own fonts, and its application must load every heading and label weight the file sets.
 
 On native platforms the weights arrive as numbers in each step's `weight` (`wght` in Swift):
 SwiftUI reads 300 as `Font.Weight.light`, Compose as `FontWeight(300)`, and a Dart app passes it
 to `FontWeight.w300`.
+
+**Control label weight.** The labels of pressable controls draw at their step's size, line
+height, tracking and family, and at one weight of their own: Button and every member that
+composes it, ToggleGroup's chip, SegmentedControl's segment, Tabs' trigger, AppShell's NavItem,
+SectionNav's item and Link's `standalone` form. The emitter writes it as `--pm-text-label-weight`
+beside the steps' weights, and those recipes read it in place of `--pm-text-<step>-weight`. It is
+the personality's body weight, 400 under every personality, so a system that sets nothing draws
+its labels as before. `type.labelWeight` sets it from 400 to 700 in hundreds: 500 or 600 gives
+the medium or semibold labels many products use on buttons, tabs and chips. A field's label, a
+Badge, a table cell and body text keep their step's weight. A state does not change the weight: a
+current NavItem, an active tab, a checked segment and a chip that is on keep the weight they have
+at rest, so a label never shifts its width when it is chosen. Under 400 a label would be lighter
+than the text beside it, so the schema refuses it, and a heavier weight reads at least as well
+at the same size, so no size law holds it. 700 is the heaviest title weight a personality sets.
+The token document carries it as the `invariant` entry `text.label.weight`, and the body font's
+`weights` list includes it. The SwiftUI and Compose members do not read it: their labels keep
+their step's weight ([native.md](native.md)).
 
 **Where the focus ring sits.** The ring is an outline at `focus.width`. The derived offset is
 minus the width, so the ring lies inside the part's edge, over its border, and nothing is drawn
@@ -376,7 +396,8 @@ a value:
   on keeps its wash, because an on toggle must look on. The neutral tone's border and text changes
   stay.
 - `chip.on: "solid"` fills a ToggleGroup chip that is on with the accent, and draws its label and
-  its check in the accent's contrast colour, as a solid Button is drawn. The default, `wash`, is
+  its check in the accent's contrast colour, as a solid Button is drawn. A person's own reaction in
+  Reactions is filled the same way. The default, `wash`, is
   the accent wash with the accent border. The check is drawn under both, so a chip that is on
   never says so by colour alone.
 
@@ -402,6 +423,22 @@ cells' `text-align`, so every web framework and the elements follow it with no m
 token document carries it as the `invariant` entry `numeric.align`. SwiftUI reads it as
 `theme.numeric.align` (`PMNumericAlign`), and Compose and Dart as `theme.numericAlign`; the native
 Table and DataTable place their numeric headers and cells by it.
+
+**Overline case.** `type.overline` chooses whether an overline is set in capitals: `uppercase`,
+the default, or `none`, which sets its words as they are written. An overline is the `text.xs`
+label the vocabulary draws in place of a heading or a field name: Badge, Card's and
+Dashboard.Panel's title, SettingsRow.Group's title, Table's header and foot cells, Stat's label,
+DescriptionList's term, AppShell's and SiteHeader's group labels, the group labels of Menu,
+ContextMenu, SplitButton's menu, Select, Listbox and Command, TableOfContents' label, SiteFooter's
+column titles, Board's column names, and ToolCall's and SourceList's headings. Each sets
+`text-transform: var(--pm-overline-case)`, so every one follows the choice and none can differ.
+The choice is a keyword, not a role, so it is a value token like `--pm-numeric-align`, and no
+recipe branches on it. The overline keeps its step's own tracking under both, because that
+tracking is `text.xs`'s and was not widened for capitals, so sentence case needs no tracking of
+its own. Avatar's initials stay in capitals: they are a name's letters, not an overline. The
+token document carries the choice as the `invariant` entry `overline.case`. The SwiftUI and
+Compose members do not read it: an overline they set in capitals stays in capitals
+([native.md](native.md)).
 
 ## The palette document
 

@@ -69,7 +69,7 @@ writes one function for its router and passes it to each
 | --- | --- |
 | `inline` rest | color `--pm-accent-text` · `text-decoration: underline` · `text-decoration-thickness: 1px` · `text-underline-offset: 2px` · `text-decoration-color: --pm-accent-underline`, the link's own colour at the temperament's strength (soft 0.4 / standard 0.5 / stark full; `TEMPERAMENT_UNDERLINE_ALPHA`) · inherits surrounding text step |
 | `inline` hover | `text-decoration-thickness: 2px` · `text-decoration-color: --pm-accent-text`; hover restores thickness *and* colour strength at once (there is deliberately no accent-hover text role) |
-| `standalone` rest | color `--pm-accent-text` · no underline · `text.sm` quartet unless inheriting |
+| `standalone` rest | color `--pm-accent-text` · no underline · `text.sm` quartet at the label weight `--pm-text-label-weight` (conventions §6) unless inheriting |
 | `standalone` hover | underline per inline's metrics |
 | `button` costume | Button's recipe cells by reference (`button.md`), never re-derived. `buttonVariant` × `tone` × `size` select the exact cells: rest/hover/active/focus, press feedback, §2 sizing, the lawful grid. Cells with no meaning for navigation are not used: no `loading`, no `disabled` (an `<a>` that cannot be followed is not rendered as a link), no underline (the frame already shows it is clickable). `external`'s glyph uses Button's trailing-icon slot |
 | focus | ring per conventions §4, around the text box with a gap (`focusAround`): `outline-offset` `--pm-space-1`, or the system's own where it is larger. A line inside an inline box would cross the first and last letters, and a line on its edge would touch them. The `button` costume keeps Button's ring inside its edge |

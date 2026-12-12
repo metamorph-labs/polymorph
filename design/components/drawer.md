@@ -25,7 +25,7 @@ render as a sheet cite §12.
   [panel]
     [header: [title] [description?] [close: iconOnly ghost "close"]]
     [body — scrolls]
-    [footer? — actions row, one primary, rightmost]
+    [footer? — actions row, one primary, rightmost; below 30rem stacked, each the footer's width]
 ```
 
 ## API
@@ -50,7 +50,7 @@ Attributes: panel `data-state="open|closed"` (Radix), `data-side`, `data-size`.
 | panel | bg `--pm-bg-overlay` · shadow `--pm-shadow-overlay` (the flat-overlay rule applies: a transient surface keeps its overlay shadow in every system) · start/end: full block-size, border on the *inner* edge only (`1px solid --pm-border-subtle`), radius `--pm-radius-lg` on the two free corners, `0` on the attached edge · bottom: full inline-size, border-top, radius-lg on top corners, plus `padding-block-end: env(safe-area-inset-bottom, 0px)`. The padding clears the home indicator and is zero on screens without a notch. Without it the last row would sit behind the indicator, and adaptation never hides content (`docs/layout.md`) |
 | header | padding `--pm-space-5` `--pm-space-5` `--pm-space-3` · title/description/close exactly Dialog's (title `text.xl` `--pm-text-primary`; description `text.sm` `--pm-text-secondary`) |
 | body | below `30rem` of window a container (`container-type: inline-size`), so what it holds takes the narrow spacing on a phone (`docs/layout.md`, "Narrow spacing"), as Dialog's body does; on a wider window the panel's width is its size, a measure that does not step what it holds · padding-inline `--pm-space-5` · at its top, and at its end when a footer follows, `--pm-space-2` of padding that a negative margin takes back, so a field at the edge draws its whole seat shadow (a scroll container cuts what it holds at its padding edge) and nothing moves · the only scroll region (`overflow-y: auto`); header and footer stay fixed, per Dialog's scrolling-body rule. The panel itself scrolls (`overflow-y: auto`) only when the header and the footer alone are taller than it, as with a long description, so every part stays in reach, as in Dialog |
-| footer | padding `--pm-space-3` `--pm-space-5` `--pm-space-5` · Inline gap `--pm-space-3` justify end · one primary, rightmost |
+| footer | padding `--pm-space-3` `--pm-space-5` `--pm-space-5` · Inline gap `--pm-space-3` justify end · one primary, rightmost · below `30rem` of window (`@media`, the overlay class's exemption) a column, `align-items: stretch`: the actions stack and each is as wide as the footer's content, in the order they are written, so the order they are read and tabbed in is the order they are seen and the primary is the lowest. A Stack or an Inline in the footer does what it does in Dialog's (`dialog.md`, "The footer on a phone") |
 
 ## States
 

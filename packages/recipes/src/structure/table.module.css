@@ -103,7 +103,7 @@
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-secondary);
   text-align: start;
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
 }
 
 .cell {
@@ -172,7 +172,7 @@
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-secondary);
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
   border-block-start: 1px solid var(--pm-border-default);
   border-block-end: 0;
 }

@@ -6,7 +6,7 @@ import styles from '@polymorph/recipes/structure/badge.module.css'
  *
  * An interactive chip is a different component. Every variant works with every
  * tone: a badge has no interactive states, so Button's "no neutral fill" rule
- * does not apply. Overline style: uppercase `text.xs`, emphasis from case and
+ * does not apply. Overline style: `text.xs` in the system's overline case, capitals by default, emphasis from case and
  * tracking, not weight (`design/components/README.md`, "Type usage").
  *
  * Two more forms take the text's place. `count` draws a number, capped at

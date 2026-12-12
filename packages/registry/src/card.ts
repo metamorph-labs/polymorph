@@ -1,3 +1,5 @@
+import { systemJsonSchema } from '@polymorph/theme'
+
 import type { Registry } from './build'
 import { CONVENTION_PROPS, optionsCarrier, TIER_ORDER, TIER_TITLE, wrapped } from './card-parts'
 import { DEFAULT_FRAMEWORK, shippedParts, type Framework } from './frameworks'
@@ -268,6 +270,51 @@ function lookupLines(framework: Framework): string[] {
       'types, parts and states.',
     80,
   )
+}
+
+/**
+ * What each design axis decides, in the words an agent asked for a look searches the card for
+ * ("rounded corners", "no shadows"). An axis this map lacks is listed with its values only.
+ */
+const AXIS_DECIDES: Readonly<Record<string, string>> = {
+  geometry: 'corners',
+  depth: 'shadows, borders or glass',
+  density: 'space, control heights',
+  contrastTemperament: 'edges, secondary text, focus width',
+  typePersonality: 'weights, tracking, icon stroke',
+  colorStrategy: 'tinted surfaces',
+  motionTemperament: 'durations, springs',
+  ornament: 'halos, page texture',
+}
+
+/** The part of a JSON Schema node `overrideRange` reads. */
+interface SchemaNode {
+  properties?: Record<string, SchemaNode>
+  enum?: readonly unknown[]
+  minimum?: number
+  maximum?: number
+}
+
+let systemSchema: SchemaNode | undefined
+
+/**
+ * What a system's `overrides.<path>` accepts, read from the system document's JSON Schema, so a
+ * range the card states is the one `theme validate` holds: `12–20`, or `control|raised|overlay`.
+ * A path the schema lacks throws, so the card cannot name an override that does not exist.
+ */
+function overrideRange(path: string): string {
+  systemSchema ??= systemJsonSchema() as SchemaNode
+  let node = systemSchema
+  for (const key of ['overrides', ...path.split('.')]) {
+    const next = node.properties?.[key]
+    if (next === undefined) throw new Error(`the system schema has no overrides.${path}`)
+    node = next
+  }
+  if (node.enum !== undefined) return node.enum.join('|')
+  if (node.minimum === undefined || node.maximum === undefined) {
+    throw new Error(`the system schema states no range for overrides.${path}`)
+  }
+  return `${node.minimum}–${node.maximum}`
 }
 
 type CardComponent = Registry['components'][number]
@@ -592,7 +639,8 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     '`icon` prop takes an icon role (below). Every component additionally accepts `children`',
     'where it has a slot and the four ARIA hooks a `FormField` wires (`aria-label`,',
     '`aria-labelledby`, `aria-describedby`, `aria-required`). Inside AppShell, each route',
-    'renders one page archetype.',
+    'renders one page archetype. A Button fills a Stack’s column (`align="stretch"`, the default)',
+    'and keeps its own width in an Inline: a full-width button takes no prop.',
     '',
   )
 
@@ -658,7 +706,9 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
 
   for (const axis of registry.theme.axes) {
     const exposed = axis.exposed ? ' *(a flag recipes read)*' : ''
-    write(`- **${axis.name}** — ${axis.values.join(' | ')}${exposed}`)
+    const decides = AXIS_DECIDES[axis.name]
+    const gloss = decides === undefined ? '' : ` (${decides})`
+    write(`- **${axis.name}**${gloss} — ${axis.values.join(' | ')}${exposed}`)
   }
 
   write(
@@ -688,15 +738,26 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     '`"pins": { "light": { "bg.app": "#f7f1e3", "accent.bg": "#6b2d5c" }, "dark": { "bg.app": "#1e0f1f" } }`.',
     `Pinnable: ${byFamily(registry.theme.pinRoles)}.`,
     'A pinned pair under its contrast floor is refused, the pin named. Set `neutralHue` too: unset,',
-    'greys take the accent’s hue. Pill controls: the system’s',
-    '`"overrides": { "assign": { "radius": { "control": "pill" } } }`.',
+    'greys take the accent’s hue.',
     '',
-    '**A brand’s own type.** The heading font is the system’s `heading` slot. How heavy headings',
-    'are, and a filled chip, are its `overrides`:',
-    '`{ "type": { "titleWeight": 800, "displayWeight": 800 }, "chip": { "on": "solid" } }`',
-    '(weights 300–900; `solid` fills a ToggleGroup chip that is on).',
+    `**A brand’s own shape** is the system’s \`overrides\`. Corners take ${overrideRange('assign.radius.control')}:`,
+    '`assign.radius.control` is buttons and fields, `detail` badges and tags, `surface` cards and',
+    'dialogs; `{ "assign": { "radius": { "control": "pill" } } }` gives pill buttons and fields.',
+    'Card and dialog padding: `assign.inset.surface`, a space step. Card shadows:',
+    `\`assign.shadow.resting\` (${overrideRange('assign.shadow.resting')}); \`shadow.throw\` (${overrideRange('shadow.throw')}) scales how far every`,
+    'shadow reaches.',
     '',
-    '**On a phone** a Dialog fills the screen; `presentation="sheet"` draws a bottom sheet.',
+    '**A brand’s own type.** The heading font is the system’s `heading` slot. Its `overrides` set',
+    'text sizes, how heavy (bold) headings and control labels are, capitals and a filled chip:',
+    '`{ "type": { "base": 14, "titleWeight": 800, "labelWeight": 600, "overline": "none" }, "chip": { "on": "solid" } }`',
+    `(\`base\` sizes paragraphs, ${overrideRange('type.base')}px, and \`sm\` controls and table cells; \`titleWeight\` and`,
+    `\`displayWeight\` ${overrideRange('type.titleWeight')}; \`labelWeight\` ${overrideRange('type.labelWeight')}, the labels of buttons, chips, tabs and nav`,
+    'items; `"overline": "none"` draws badges, table headers and group labels without capitals;',
+    '`solid` fills a ToggleGroup chip that is on).',
+    '',
+    '**On a phone** a Dialog fills the screen; `presentation="sheet"` draws a bottom sheet (no drag',
+    'handle or swipe to close). AppShell’s `compactNavigation="bar"` is a bottom tab bar of one to',
+    'five NavItems (more, or a `sidebarFooter`, keep the drawer).',
     '',
     '**A brand’s own icons.** Declared, never imported:',
     '`{ "roles": { "delete": "icons/trash.svg" }, "icons": { "acme": "icons/acme.svg" } }`, compiled by',
@@ -727,7 +788,8 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
   write(
     '',
     `Control heights: sm ${controlHeight['sm']} · md ${controlHeight['md']} · lg ${controlHeight['lg']}. Density rescales space and ` +
-      'controls and nothing else, on a 2px grid.',
+      'controls and nothing else, on a 2px grid. A system’s `overrides.controlHeight` sets them ' +
+      `(${overrideRange('controlHeight.md')}px, sm ≤ md ≤ lg): \`{ "md": 48, "lg": 56 }\` gives 48px buttons and fields.`,
     '',
     `Each token resolves to a \`--pm-*\` custom property — ${registry.theme.customProperties.length} of them ` +
       'across the shipped pairings, and component CSS may reference nothing else.',

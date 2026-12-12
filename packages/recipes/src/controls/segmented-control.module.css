@@ -88,7 +88,7 @@
 .track[data-size='sm'] .segment {
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
-  font-weight: var(--pm-text-xs-weight);
+  font-weight: var(--pm-text-label-weight);
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
   grid-template-columns:
@@ -99,7 +99,7 @@
 .track[data-size='md'] .segment {
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
-  font-weight: var(--pm-text-sm-weight);
+  font-weight: var(--pm-text-label-weight);
   line-height: var(--pm-text-sm-line-height);
   letter-spacing: var(--pm-text-sm-tracking);
   grid-template-columns:

@@ -1,17 +1,18 @@
 import { render, screen } from '@testing-library/react'
-import { userEvent } from 'vitest/browser'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { agentRegistrations, installTestTheme } from '@polymorph/engine/testing'
 import { Button } from '../controls/Button'
+import { tokenLength } from '../controls/token-probe'
 import { ConfirmDialog } from './ConfirmDialog'
 
 /**
- * An agent and the React ConfirmDialog (`design/components/confirm-dialog.md`, Agent): it reads
- * the dialog and cancels it, and it cannot confirm. The confirm Button, the phrase field and the
- * Dialog the member draws are withheld, so no snapshot, query or step reaches them; the trigger
- * stays the application's.
+ * The React ConfirmDialog (`design/components/confirm-dialog.md`): where focus starts, the footer
+ * on a phone, which is Dialog's, and an agent. An agent reads the dialog and cancels it, and it
+ * cannot confirm. The confirm Button, the phrase field and the Dialog the member draws are
+ * withheld, so no snapshot, query or step reaches them; the trigger stays the application's.
  */
 
 beforeAll(installTestTheme)
@@ -81,6 +82,47 @@ describe('initial focus, opened by the application', () => {
     // A description is a paragraph under the title; nothing else in the panel is one.
     expect(dialog.querySelector('p')).toBeNull()
   })
+})
+
+/**
+ * The two Buttons are the footer's own children, so on a phone they take Dialog's footer
+ * (`dialog.md`, "The footer on a phone"): stacked, each the panel's width, cancel above the
+ * confirm, and in the full-screen form at the bottom edge of the screen. Measured at 390 by 844.
+ */
+describe('on a phone', () => {
+  afterEach(async () => {
+    await page.viewport(1280, 800)
+  })
+
+  for (const presentation of ['auto', 'sheet'] as const) {
+    it(`stacks cancel above the confirm, each the panel’s width, in the ${presentation === 'auto' ? 'full-screen form' : 'sheet'}`, async () => {
+      await page.viewport(390, 844)
+      render(
+        <ConfirmDialog
+          open
+          presentation={presentation}
+          title="Discard this ticket?"
+          description="Its replies are deleted with it."
+          confirmLabel="Discard"
+          onConfirm={() => {}}
+        />,
+      )
+      const dialog = await screen.findByRole('alertdialog', { name: 'Discard this ticket?' })
+      const footer = dialog.querySelector('[data-dialog-part="footer"]') as HTMLElement
+      const inset = Number.parseFloat(tokenLength('--pm-inset-surface-narrow'))
+      // Waits for the entrance to end, which moves and scales the boxes.
+      await vi.waitFor(() => {
+        const box = footer.getBoundingClientRect()
+        const cancel = screen.getByRole('button', { name: 'Cancel' }).getBoundingClientRect()
+        const confirm = screen.getByRole('button', { name: 'Discard' }).getBoundingClientRect()
+        expect(box.width).toBeCloseTo(window.innerWidth - inset * 2, 0)
+        expect(cancel.width).toBeCloseTo(box.width, 0)
+        expect(confirm.width).toBeCloseTo(box.width, 0)
+        expect(confirm.top).toBeGreaterThanOrEqual(cancel.bottom)
+        expect(box.bottom).toBeCloseTo(window.innerHeight - inset, 0)
+      })
+    })
+  }
 })
 
 describe('an agent', () => {

@@ -16,9 +16,11 @@ import {
   auditCoherence,
   auditPairings,
   composeTheme,
+  HEADING_WEIGHT_RANGE,
   MAX_NEUTRAL_TINT,
   parsePalette,
   parseSystem,
+  RADIUS_ASSIGNMENT_DEFAULT,
   resolveTheme,
 } from '@polymorph/theme'
 import { describe, expect, it } from 'vitest'
@@ -33,6 +35,8 @@ import {
   getThemeAxes,
   IGNORED,
   NoComponentNamedError,
+  PHRASES,
+  phraseHead,
   PROJECTIONS,
   proposeTheme,
   searchComponents,
@@ -847,6 +851,8 @@ describe('propose_theme', () => {
       'bolder, gradient, layered',
       'monochrome still dense technical',
       'stark warm grain dark',
+      'pill buttons, bold headings',
+      'heavier titles, heavier titles, pill badges, sharp',
       '',
     ]) {
       const answer = proposeTheme(context, { intent })
@@ -1036,6 +1042,106 @@ describe('propose_theme', () => {
     )
   })
 
+  it('reads a pill as the controls’ corner, not as the geometry', () => {
+    // The roundest geometry draws a control at 12px, not as a capsule, so a pill is the corner
+    // class's step in the system's overrides, and the axes stay as they were.
+    const plain = { basedOn: { system: 'plain' } }
+    const axes = (answer: { system: unknown }) => (answer.system as { axes: unknown }).axes
+    const base = proposeTheme(context, { intent: '', ...plain })
+    for (const intent of ['pill', 'pill buttons', 'pill-shaped', 'capsule controls']) {
+      const answer = proposeTheme(context, { intent, ...plain })
+      expect(answer.unmapped, intent).toEqual([])
+      expect(answer.rationale, intent).toEqual([
+        {
+          word: intent,
+          why: expect.stringContaining('pill step'),
+          moves: [
+            {
+              field: 'overrides.assign.radius.control',
+              from: RADIUS_ASSIGNMENT_DEFAULT.control,
+              to: 'pill',
+            },
+          ],
+        },
+      ])
+      expect(axes(answer), intent).toEqual(axes(base))
+      expect(parseSystem(answer.system).overrides, intent).toEqual({
+        assign: { radius: { control: 'pill' } },
+      })
+      expect(answer.lawful, intent).toBe(true)
+    }
+
+    // Badges and tags are the detail class, and the controls keep their corner.
+    const badges = proposeTheme(context, { intent: 'pill badges', ...plain })
+    expect(badges.rationale.map((entry) => [entry.word, entry.moves])).toEqual([
+      [
+        'pill badges',
+        [
+          {
+            field: 'overrides.assign.radius.detail',
+            from: RADIUS_ASSIGNMENT_DEFAULT.detail,
+            to: 'pill',
+          },
+        ],
+      ],
+    ])
+    expect(parseSystem(badges.system).overrides).toEqual({ assign: { radius: { detail: 'pill' } } })
+
+    // A proposal no such word moved has no overrides at all.
+    expect(base.system).not.toHaveProperty('overrides')
+  })
+
+  it('reads bold straight before headings as the title weight, and bold alone as loudness', () => {
+    const plain = { basedOn: { system: 'plain' } }
+    const base = proposeTheme(context, { intent: '', ...plain })
+    const answer = proposeTheme(context, { intent: 'bold headings', ...plain })
+    // Plain's grotesque personality draws titles at 600.
+    expect(answer.rationale).toEqual([
+      {
+        word: 'bold headings',
+        why: expect.stringContaining('title weight'),
+        moves: [{ field: 'overrides.type.titleWeight', from: '600', to: '700' }],
+      },
+    ])
+    expect(answer.unmapped).toEqual([])
+    expect(parseSystem(answer.system).overrides).toEqual({ type: { titleWeight: 700 } })
+    expect((answer.system as { name: string }).name).toBe('plain-bold-headings')
+    expect(answer.lawful).toBe(true)
+    // Neither motion nor colour moved: the axes and the palette's seeds are the base's.
+    expect((answer.system as { axes: unknown }).axes).toEqual(
+      (base.system as { axes: unknown }).axes,
+    )
+    expect({ ...(answer.palette as object), name: '' }).toEqual({
+      ...(base.palette as object),
+      name: '',
+    })
+
+    // Every spelling, and each one again a hundred heavier, from the weight already set.
+    const weight = (intent: string) =>
+      parseSystem(proposeTheme(context, { intent, ...plain }).system).overrides?.type?.titleWeight
+    for (const intent of ['heavier titles', 'bolder headline', 'heavy title', 'BOLD Headings']) {
+      expect(weight(intent), intent).toBe(700)
+    }
+    expect(weight('bold headings, bolder titles')).toBe(800)
+    expect(weight('bold headings '.repeat(8))).toBe(HEADING_WEIGHT_RANGE.max)
+    // From the personality a word before it set: editorial titles are 700.
+    expect(weight('editorial bold headings')).toBe(800)
+
+    // Alone, or apart from the noun, bold is the loudness word it was, and heavy a word the
+    // table lacks.
+    const loud = proposeTheme(context, { intent: 'bold', ...plain })
+    const apart = proposeTheme(context, { intent: 'bold, headings', ...plain })
+    for (const reading of [loud, apart]) {
+      expect(reading.rationale[0]?.word).toBe('bold')
+      expect(reading.rationale[0]?.moves.map((move) => move.field)).toContain(
+        'palette.chromaBudget',
+      )
+      expect(reading.system).not.toHaveProperty('overrides')
+    }
+    expect(apart.unmapped).toEqual(['headings'])
+    expect(proposeTheme(context, { intent: 'heavy', ...plain }).unmapped).toEqual(['heavy'])
+  })
+
   it('starts from a named pair when it is given one', () => {
     const answer = proposeTheme(context, {
       intent: 'denser',
@@ -1076,12 +1182,27 @@ describe('propose_theme', () => {
   })
 
   it('publishes its vocabulary, and every word in it moves something', () => {
-    expect(vocabulary()).toEqual(PROJECTIONS.map((projection) => projection.words[0]))
+    expect(vocabulary()).toEqual([
+      ...PROJECTIONS.map((projection) => projection.words[0]),
+      ...PHRASES.map(phraseHead),
+    ])
 
     // No word may appear in two entries: an intent word that selected two moves
     // would make the answer depend on table order instead of on the sentence.
     const all = PROJECTIONS.flatMap((projection) => [...projection.words])
     expect(new Set(all).size).toBe(all.length)
+    // Nor a word and noun two phrases, or a phrase and the nouns its word reads alone.
+    const pairs = PHRASES.flatMap((phrase) =>
+      phrase.words.flatMap((word) => phrase.nouns.map((noun) => `${word} ${noun}`)),
+    )
+    expect(new Set(pairs).size).toBe(pairs.length)
+    for (const phrase of PHRASES) {
+      for (const word of phrase.words) {
+        const alone = PROJECTIONS.find((projection) => projection.words.includes(word))
+        for (const noun of phrase.nouns)
+          expect(alone?.nouns ?? [], `${word} ${noun}`).not.toContain(noun)
+      }
+    }
 
     // Every canonical word is reachable and changes *some* base. A word in the
     // table that changes nothing would be advertised in the tool's description

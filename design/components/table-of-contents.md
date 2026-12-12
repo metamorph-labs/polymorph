@@ -120,7 +120,7 @@ links do not overlap. iOS reserves its 44-point hit target the same way.
 | Part | Tokens |
 | --- | --- |
 | nav | column · gap `--pm-space-2` |
-| label | the overline: `text.xs` quartet · uppercase · `--pm-text-muted` · padding-inline `--pm-space-3` |
+| label | the overline: `text.xs` quartet · the overline case (`--pm-overline-case`) · `--pm-text-muted` · padding-inline `--pm-space-3` |
 | list | column · gap `--pm-space-1` · no markers |
 | sublist | column · gap `--pm-space-1` · margin-block-start `--pm-space-1` · padding-inline-start `--pm-space-4` |
 | link | min-block-size `--pm-control-height-sm` · padding `--pm-space-2` `--pm-space-3` · `text.sm` quartet · `--pm-text-secondary` · radius `--pm-radius-md` · no underline · wraps · the shared focus ring |

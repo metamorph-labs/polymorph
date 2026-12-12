@@ -385,7 +385,7 @@ them.
 | root, navigation on top | from `48rem`: rows `banner` / `sidebar topbar` / `content content`, columns `auto minmax(min-content, 1fr)` |
 | root, bar | below `48rem` with `data-bar`: rows `banner` / `topbar` / `content` / `sidebar`, one column |
 | sidebar, bar | below `48rem` with `data-bar`: in the grid, not fixed, and visible · a row · padding `--pm-space-1` `--pm-space-2`, with `env(safe-area-inset-bottom, 0px)` added below · bg `--pm-shell-topbar-bg` · border-top `1px solid --pm-shell-topbar-border` · no end border · the head and the foot are not drawn · the nav slot is a row of equal cells, not a scroll container · a NavGroup draws no box of its own and its label is not drawn |
-| nav item, bar | an equal cell (`flex: 1 1 0`) · a grid of the glyph's row over the label's, centred · row gap `--pm-space-1` · padding `--pm-space-1` · min-height `--pm-control-height-lg` · label `text.xs`, one line, ellipsis · `end` in the glyph's row, at its top, `--pm-space-7` past the cell's centre |
+| nav item, bar | an equal cell (`flex: 1 1 0`) · a grid of the glyph's row over the label's, centred · row gap `--pm-space-1` · padding `--pm-space-1` · min-height `--pm-control-height-lg` · label `text.xs` at the label weight, one line, ellipsis · `end` in the glyph's row, at its top, `--pm-space-7` past the cell's centre |
 | sidebar, navigation on top | from `48rem`: a row, centred · padding `--pm-space-2` block, `--pm-space-4` at the start, none at the end · bg `--pm-shell-topbar-bg` · border-bottom `1px solid --pm-shell-topbar-border` · shadow `--pm-shadow-resting` · no end border · `overflow: visible`, so the last item's focus ring is not cut where a system draws the ring outside the edge · the head drops its min-height and the collapse toggle, and takes no room without a brand · the nav slot wraps, and is not a scroll container |
 
 ## AppShell.NavItem
@@ -413,7 +413,8 @@ Attributes: `data-current?`. Root is a real `<button>`, or an `<a>` when `href` 
 
 **Recipe**: start-aligned by construction (`justify-content: flex-start`), full rail
 width, height `--pm-control-height-md`, padding-x `--pm-space-3`, gap `--pm-space-3`,
-radius `--pm-radius-md`, label `text.sm` (truncates with ellipsis), icon `md`:
+radius `--pm-radius-md`, label `text.sm` at the label weight `--pm-text-label-weight`
+(conventions §6; current or not), truncating with an ellipsis, icon `md`:
 
 | State | Tokens |
 | --- | --- |
@@ -458,7 +459,7 @@ one thing.)*
 | Part | Tokens |
 | --- | --- |
 | group | column · gap `--pm-space-2` |
-| label | `text.xs` quartet + uppercase · `--pm-text-muted` · padding `--pm-space-4` `--pm-space-3` `--pm-space-1` (the top value is the space between groups. It sits on the label rather than the group so a group with no drawn heading does not reserve it. The first group's top value collapses) · border-inline 1px transparent (a NavItem's border, drawn in no colour, so the label's words start where a row's glyph and text do) |
+| label | `text.xs` quartet in the overline case (`--pm-overline-case`) · `--pm-text-muted` · padding `--pm-space-4` `--pm-space-3` `--pm-space-1` (the top value is the space between groups. It sits on the label rather than the group so a group with no drawn heading does not reserve it. The first group's top value collapses) · border-inline 1px transparent (a NavItem's border, drawn in no colour, so the label's words start where a row's glyph and text do) |
 | children | NavItems, unchanged |
 
 The reference draws its group labels in sentence case. The house draws every section

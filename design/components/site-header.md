@@ -153,7 +153,7 @@ Drawer from the start edge, as AppShell's navigation on top becomes a drawer fro
 | actions | flex row · gap `--pm-space-3` · at the bar's end (`margin-inline-start: auto`) · their own widths |
 | menu | not drawn from `48rem` · Button `ghost/neutral` `md` `iconOnly` `icon="menu"` |
 | drawer link | the bar's link at the drawer's width · the list pulled out by `--pm-space-3`, so the words line up with the drawer's title |
-| group label | `text.xs` quartet + uppercase · `--pm-text-secondary` · padding `--pm-space-4` `--pm-space-3` `--pm-space-1`, none above the first: the house's section heading, as AppShell's group label |
+| group label | `text.xs` quartet in the overline case (`--pm-overline-case`) · `--pm-text-secondary` · padding `--pm-space-4` `--pm-space-3` `--pm-space-1`, none above the first: the house's section heading, as AppShell's group label |
 | below `48rem` | the navigation not drawn · the menu button drawn first in the bar |
 | below `30rem` | the bar's gap `--pm-space-2`, its inline padding `--pm-space-5` · the actions set `--pm-action-label: folded` · a brand with a mark draws the name visually hidden |
 

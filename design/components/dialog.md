@@ -14,7 +14,7 @@ It uses Radix `@radix-ui/react-dialog`. A modal panel that enters from an edge i
   [header:  [title]  [close: iconOnly ghost Button "close"]]
   [description?]
   [body slot]
-  [footer slot — actions, right-aligned]
+  [footer slot — actions, right-aligned; below 30rem stacked, each the panel's width]
 ```
 
 ## Localization
@@ -93,8 +93,9 @@ viewport.
 | border-radius | `0`, because in this form every panel edge is a display edge, and a radius would cut a curve out of the screen |
 | border | `0`, for the same reason: it would draw a hairline box around the whole window |
 | padding | `--pm-inset-surface-narrow` on every side, the surface inset one step smaller where the system assigns a large step, as a narrow page's spacing is (`docs/layout.md`, "Narrow spacing"); body→footer `--pm-space-5` |
-| body | a container (`container-type: inline-size`), so a member in it takes the narrow spacing (`docs/layout.md`, "Narrow spacing") |
-| unchanged | the scrolling body, the close control, the footer, `role`/`aria-modal`/focus trap/scroll lock. Full-bleed changes shape, not behaviour. Adaptation changes composition, never content (`docs/layout.md`) |
+| body | a container (`container-type: inline-size`), so a member in it takes the narrow spacing (`docs/layout.md`, "Narrow spacing") · `flex: 1 1 auto`: it takes the height the title, the description and the footer leave, so the footer sits at the bottom edge of the screen however short the body is. It still scrolls, and a long body still shrinks first |
+| footer | `flex-direction: column` · `align-items: stretch` · gap `--pm-space-3`: the actions stack and each is as wide as the panel, in the order they are written (§The footer on a phone) |
+| unchanged | the scrolling body, the close control, `role`/`aria-modal`/focus trap/scroll lock. Full-bleed changes shape, not behaviour. Adaptation changes composition, never content (`docs/layout.md`) |
 
 **Why `@media` here.** Container-first responsiveness (`docs/layout.md`) ties every member to
 its container and leaves the viewport to the shell. An overlay counts as shell and gets the
@@ -121,9 +122,11 @@ conventions §12's sheet verbatim instead of filling the screen: bottom-attached
 top corners `--pm-radius-lg`, top border only, as tall as its content up to §12's cap,
 `padding-block-end` meeting `env(safe-area-inset-bottom, 0px)`, and the `sheet` motion binding
 with its reduced-motion snap. It carries `data-presentation="sheet"`. Header, body and footer
-use this spec's rows unchanged, and the padding is the full-screen form's,
-`--pm-inset-surface-narrow`, because a sheet is drawn only below the line. `size` still has no visible effect below the
-line, because a sheet is as tall as its content and not as wide as a card. The scrim, focus
+use this spec's rows, the footer's stacked actions included (§The footer on a phone). The body
+takes no free height, because the sheet is as tall as its content and has none to give. The
+padding is the full-screen form's, `--pm-inset-surface-narrow`, because a sheet is drawn only
+below the line. `size` still has no visible effect below the line, because a sheet is as tall
+as its content and not as wide as a card. The scrim, focus
 trap, `dismissible`, initial focus and return focus are Dialog's own and the same in both
 forms. The sheet changes shape, not behaviour (adaptation changes composition, never content),
 which is why it can be offered as a prop.
@@ -138,7 +141,23 @@ which is why it can be offered as a prop.
 
 Footer convention (hierarchy law): exactly one primary action (`solid`); dismiss/cancel
 is `outline/neutral` or `ghost/neutral`; destructive confirm is `solid/danger`. Primary
-sits rightmost.
+sits rightmost, which is last in the footer.
+
+### The footer on a phone
+
+Below `30rem`, in the full-screen form and in the sheet, the footer is a column: the actions
+stack and each is as wide as the panel. A row of actions at the end of a phone's width gives
+each a narrow target and cuts a long label to an ellipsis. The actions keep the order they are
+written in, so the order a screen reader reads them and Tab reaches them is the order they are
+seen, and the primary, written last, is the lowest. What the footer holds decides the rest:
+
+| Footer | Below `30rem` |
+| --- | --- |
+| Buttons, or one Button | each Button is the panel's width |
+| a `Stack` | the Stack is the panel's width, and its actions fill it (Stack's `align="stretch"`) |
+| an `Inline` | the Inline is the panel's width and keeps its row; its own `justify` places the actions, so `justify="end"` keeps them at the end as above the line |
+
+Above `30rem` the footer is a row with its actions at the end, as the Anatomy draws it.
 
 ## States
 

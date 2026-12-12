@@ -158,6 +158,7 @@ export {
   typeStyleSchema,
   UNFILLED_HOVERS,
   CHIP_ON_FILLS,
+  OVERLINE_CASES,
 } from './tokens'
 export type {
   CubicBezier,
@@ -190,6 +191,7 @@ export type {
   TypeStyle,
   UnfilledHover,
   ChipOnFill,
+  OverlineCase,
 } from './tokens'
 
 export {
@@ -266,6 +268,7 @@ export {
   GLASS_SURFACE_MIX,
   HEADING_WEIGHT_RANGE,
   INSET_ASSIGNMENT_DEFAULT,
+  LABEL_WEIGHT_RANGE,
   MOTION_SCALE,
   narrowSpaceStep,
   RADIUS_ASSIGNMENT_DEFAULT,

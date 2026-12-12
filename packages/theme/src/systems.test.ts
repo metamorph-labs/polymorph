@@ -634,6 +634,28 @@ describe('the system choices, and the base', () => {
     }
   })
 
+  it('accepts the overline case, uppercase or none, and no other value', () => {
+    const chosen = parseSystem({
+      ...exampleQuietSystem,
+      overrides: { type: { overline: 'none' } },
+    })
+    expect(chosen.overrides?.type?.overline).toBe('none')
+    expect(
+      systemSchema.safeParse({
+        ...exampleQuietSystem,
+        overrides: { type: { overline: 'uppercase' } },
+      }).success,
+    ).toBe(true)
+    for (const overline of ['lowercase', 'capitalize', 'small-caps', true]) {
+      const result = systemSchema.safeParse({
+        ...exampleQuietSystem,
+        overrides: { type: { overline } },
+      })
+      expect(result.success, String(overline)).toBe(false)
+      expect(result.error?.issues[0]?.path).toEqual(['overrides', 'type', 'overline'])
+    }
+  })
+
   it('accepts a base between 12 and 20px on the half-pixel grid', () => {
     expect(
       systemSchema.safeParse({ ...exampleQuietSystem, overrides: { type: { base: 13 } } }).success,
@@ -792,6 +814,44 @@ describe('the heading weights', () => {
         ...exampleQuietSystem,
         axes: { ...exampleQuietSystem.axes, typePersonality, density: 'compact' as const },
         overrides: { type: small },
+      }
+      expect(systemSchema.safeParse(system).success, typePersonality).toBe(true)
+    }
+  })
+})
+
+describe('the label weight', () => {
+  it('accepts a weight from 400 to 700 in hundreds', () => {
+    for (const labelWeight of [400, 500, 600, 700]) {
+      const parsed = parseSystem({ ...exampleQuietSystem, overrides: { type: { labelWeight } } })
+      expect(parsed.overrides?.type?.labelWeight).toBe(labelWeight)
+    }
+  })
+
+  it('refuses a weight off the hundreds, under 400 or over 700', () => {
+    const cases: [number, string][] = [
+      [550, 'a label weight is a hundred'],
+      [300, 'stays at or above 400'],
+      [800, 'stays at or under 700'],
+    ]
+    for (const [labelWeight, message] of cases) {
+      const result = systemSchema.safeParse({
+        ...exampleQuietSystem,
+        overrides: { type: { labelWeight } },
+      })
+      expect(result.success, String(labelWeight)).toBe(false)
+      expect(result.error?.issues[0]?.path).toEqual(['overrides', 'type', 'labelWeight'])
+      expect(result.error?.issues[0]?.message).toContain(message)
+    }
+  })
+
+  it('needs no larger step: the heaviest weight is lawful on the smallest ladder', () => {
+    const small = { base: 12, ratio: 1.125, sm: 11, xs: 10 }
+    for (const typePersonality of TYPE_PERSONALITIES) {
+      const system = {
+        ...exampleQuietSystem,
+        axes: { ...exampleQuietSystem.axes, typePersonality, density: 'compact' as const },
+        overrides: { type: { ...small, labelWeight: 700 } },
       }
       expect(systemSchema.safeParse(system).success, typePersonality).toBe(true)
     }

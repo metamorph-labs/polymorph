@@ -246,6 +246,16 @@
   padding: var(--pm-space-3) var(--pm-space-5) var(--pm-space-5);
 }
 
+/* Below `30rem` of window the actions stack and each is as wide as the footer's content, as
+   Dialog's do on a phone, in the order they are written, so the order they are read and tabbed in
+   is the order they are seen. `@media` is the overlay class's exemption (`dialog.md`). */
+@media (width < 30rem) {
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 /* states -------------------------------------------------------------------- */
 
 /* Radix focuses the panel itself when it contains nothing focusable. A ring

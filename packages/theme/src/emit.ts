@@ -433,6 +433,8 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
     ...TEXT_STEPS.flatMap((step: TextStep) =>
       typeDeclarations('text', step, theme.tokens.text[step]),
     ),
+    // The weight a pressable control's label reads in place of its step's.
+    declare('text.label.weight', theme.tokens.labelWeight),
     // The text-entry floor, CSS-only: the focus zoom is a browser behaviour.
     declare('text.entry.size', theme.tokens.textEntry.size),
     declare('text.entry.lineHeight', theme.tokens.textEntry.lineHeight),
@@ -440,8 +442,10 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
       displayDeclarations(step, theme.tokens.display[step]),
     ),
     declare('font.numeric', theme.tokens.numeric),
-    // A system choice that is a value: a numeric column's `text-align`.
+    // System choices that are values: a numeric column's `text-align`, and an
+    // overline's `text-transform`.
     declare('numeric.align', theme.tokens.numericAlign),
+    declare('overline.case', theme.tokens.overlineCase),
     ...RADIUS_STEPS.map((step) => declare(`radius.${step}`, theme.tokens.radius[step])),
     // The assignment classes, as references after the steps they point to.
     ...RADIUS_ASSIGNMENT_CLASSES.map((cls) =>

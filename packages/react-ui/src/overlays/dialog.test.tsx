@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -14,6 +14,8 @@ import { Button } from '../controls/Button'
 import { FormField } from '../controls/FormField'
 import { Input } from '../controls/Input'
 import { RichTextInput } from '../controls/RichTextInput'
+import { Inline } from '../layout/Inline'
+import { Stack } from '../layout/Stack'
 import { Card } from '../structure/Card'
 import {
   reachCuts,
@@ -940,6 +942,154 @@ describe('presentation="sheet" — the bottom sheet, below 30rem', () => {
     expect(node.hasAttribute('data-presentation')).toBe(false)
     expect(node.getBoundingClientRect().width).toBeLessThan(window.innerWidth)
     expect(getComputedStyle(node).borderBottomLeftRadius).toBe(tokenLength('--pm-radius-lg'))
+  })
+})
+
+/**
+ * The footer on a phone (`dialog.md`, "The footer on a phone"): below `30rem`, in the full-screen
+ * form and in the sheet, the actions stack and each is as wide as the panel, in the order they are
+ * written. In the full-screen form the body takes the free height, so the footer sits at the
+ * bottom edge of the screen. Measured on a phone held upright, 390 by 844.
+ */
+describe('the footer on a phone', () => {
+  afterEach(async () => {
+    await page.viewport(1280, 800)
+  })
+
+  const part = (name: 'body' | 'footer') =>
+    (panel() as HTMLElement).querySelector(`[data-dialog-part="${name}"]`) as HTMLElement
+  const action = (name: string) => screen.getByRole('button', { name })
+
+  /** The panel once its entrance has ended: its box the same on two frames in a row. */
+  const settledPanel = () =>
+    vi.waitFor(async () => {
+      const before = (panel() as HTMLElement).getBoundingClientRect().toJSON()
+      await frame()
+      await frame()
+      expect((panel() as HTMLElement).getBoundingClientRect().toJSON()).toEqual(before)
+    })
+
+  async function open(
+    footer: ReactNode,
+    {
+      presentation = 'auto',
+      width = 390,
+    }: { presentation?: 'auto' | 'sheet'; width?: number } = {},
+  ) {
+    await page.viewport(width, 844)
+    render(
+      <Dialog defaultOpen presentation={presentation} title="Leave the workspace?" footer={footer}>
+        <p>You lose access to its projects.</p>
+      </Dialog>,
+    )
+    await vi.waitFor(() => expect(panel()).not.toBeNull())
+    await settledPanel()
+  }
+
+  /** Each action is as wide as the footer, and each is under the one written before it. */
+  function stacked(names: readonly string[]) {
+    const footer = part('footer').getBoundingClientRect()
+    const boxes = names.map((name) => action(name).getBoundingClientRect())
+    for (const [at, box] of boxes.entries()) {
+      expect(box.left, `${names[at]}: its start`).toBeCloseTo(footer.left, 0)
+      expect(box.width, `${names[at]}: its width`).toBeCloseTo(footer.width, 0)
+      const next = boxes[at + 1]
+      if (next !== undefined) {
+        expect(next.top, `${names[at + 1]} is under ${names[at]}`).toBeGreaterThanOrEqual(
+          box.bottom,
+        )
+      }
+    }
+  }
+
+  const pair = (
+    <>
+      <Button variant="outline" tone="neutral" label="Stay" />
+      <Button tone="danger" label="Leave" />
+    </>
+  )
+
+  for (const presentation of ['auto', 'sheet'] as const) {
+    it(`stacks the actions in the ${presentation === 'auto' ? 'full-screen form' : 'sheet'}, each the panel’s width, in the order they are written`, async () => {
+      await open(pair, { presentation })
+      expect(getComputedStyle(part('footer')).flexDirection).toBe('column')
+      stacked(['Stay', 'Leave'])
+      // The footer is the panel's content box: the panel less its inset on each side.
+      const inset = Number.parseFloat(tokenLength('--pm-inset-surface-narrow'))
+      expect(part('footer').getBoundingClientRect().width).toBeCloseTo(
+        (panel() as HTMLElement).getBoundingClientRect().width - inset * 2,
+        0,
+      )
+    })
+  }
+
+  it('puts the footer at the bottom edge of the screen in the full-screen form, and a lone action fills it', async () => {
+    await open(<Button label="Done" />)
+    const inset = Number.parseFloat(tokenLength('--pm-inset-surface-narrow'))
+    expect((panel() as HTMLElement).getBoundingClientRect().height).toBeCloseTo(
+      window.innerHeight,
+      0,
+    )
+    // The panel's block padding is the inset; the safe area is 0 in this harness.
+    expect(part('footer').getBoundingClientRect().bottom).toBeCloseTo(window.innerHeight - inset, 0)
+    // The body takes the free height, and having it does not make the body scroll.
+    const body = part('body')
+    expect(body.getBoundingClientRect().height).toBeGreaterThan(
+      (body.firstElementChild as HTMLElement).getBoundingClientRect().height * 4,
+    )
+    expect(body.scrollHeight).toBeLessThanOrEqual(body.clientHeight + 1)
+    stacked(['Done'])
+  })
+
+  it('keeps the sheet as tall as its content, with the footer at its end', async () => {
+    await open(pair, { presentation: 'sheet' })
+    const node = (panel() as HTMLElement).getBoundingClientRect()
+    expect(node.height).toBeLessThan(window.innerHeight / 2)
+    const inset = Number.parseFloat(tokenLength('--pm-inset-surface-narrow'))
+    expect(part('footer').getBoundingClientRect().bottom).toBeCloseTo(node.bottom - inset, 0)
+  })
+
+  it('fills the footer with a Stack and its actions', async () => {
+    await open(
+      <Stack gap={3}>
+        <Button variant="outline" tone="neutral" label="Stay" />
+        <Button tone="danger" label="Leave" />
+      </Stack>,
+    )
+    stacked(['Stay', 'Leave'])
+  })
+
+  it('fills the footer with an Inline, which keeps its row where its justify puts it', async () => {
+    await open(
+      <Inline gap={3} justify="end">
+        <Button variant="outline" tone="neutral" label="Stay" />
+        <Button tone="danger" label="Leave" />
+      </Inline>,
+    )
+    const footer = part('footer').getBoundingClientRect()
+    const row = (part('footer').firstElementChild as HTMLElement).getBoundingClientRect()
+    expect(row.width).toBeCloseTo(footer.width, 0)
+    const [stay, leave] = ['Stay', 'Leave'].map((name) => action(name).getBoundingClientRect()) as [
+      DOMRect,
+      DOMRect,
+    ]
+    expect(stay.top).toBeCloseTo(leave.top, 0)
+    expect(stay.right).toBeLessThanOrEqual(leave.left)
+    expect(leave.right).toBeCloseTo(footer.right, 0)
+  })
+
+  it('keeps the actions in a row at the end above 30rem', async () => {
+    await open(pair, { width: 1280 })
+    expect(getComputedStyle(part('footer')).flexDirection).toBe('row')
+    const footer = part('footer').getBoundingClientRect()
+    const [stay, leave] = ['Stay', 'Leave'].map((name) => action(name).getBoundingClientRect()) as [
+      DOMRect,
+      DOMRect,
+    ]
+    expect(stay.top).toBeCloseTo(leave.top, 0)
+    expect(stay.right).toBeLessThanOrEqual(leave.left)
+    expect(leave.right).toBeCloseTo(footer.right, 0)
+    expect(stay.width + leave.width).toBeLessThan(footer.width)
   })
 })
 

@@ -99,15 +99,21 @@ scale's law is checked on the result.
 | `overrides.type.ratio` | 1.125 to 1.4 | the step between text sizes |
 | `overrides.type.sm` | 10 to 20 px | controls, table cells, menus and labels |
 | `overrides.type.xs` | 10 to 20 px | captions and badges |
-| `overrides.type.titleWeight` | 300 to 900 | how heavy headings are: the title steps, a font weight from `300` to `900` |
-| `overrides.type.displayWeight` | 300 to 900 | the display steps, a font weight from `300` to `900` |
+| `overrides.type.titleWeight` | 300 to 900 | how heavy (bold) headings are: the title steps, in hundreds |
+| `overrides.type.displayWeight` | 300 to 900 | the display steps, in hundreds |
+| `overrides.type.labelWeight` | 400 to 700 | how heavy the labels of buttons, chips, segments, tabs and nav items are, in hundreds; the body weight unless set |
+| `overrides.type.overline` | `uppercase`, `none` | `none` draws badges, table headers and group labels as written instead of in capitals |
 | `overrides.radius.md` | 0 to 64 px | one corner step; `sm` and `lg` likewise |
-| `overrides.assign.radius.control` | `none`, `sm`, `md`, `lg`, `pill` | the corner step every control takes: buttons, fields, selects and toggles. `pill` draws them as pills; `surface` (cards, dialogs) and `detail` (badges, chips) are assigned likewise |
+| `overrides.assign.radius.control` | `none`, `sm`, `md`, `lg`, `pill` | the corner step every control takes: buttons, fields, selects and toggles. `pill` draws them as pills; `surface` (cards, dialogs) and `detail` (badges, tags) are assigned likewise |
+| `overrides.assign.inset.surface` | 0 to 10 | the padding of cards and dialogs, a space step; `pane` (popovers, toasts) and `list` (menus) likewise |
+| `overrides.assign.shadow.resting` | `control`, `raised`, `overlay` | the shadow cards rest on; `seat` (controls) and `transient` (menus, dialogs) likewise |
+| `overrides.shadow.throw` | 0.5 to 1.75 | how far every shadow reaches, never how dark it is |
 | `overrides.exceptions` | array | one member on another step than its class: `[{ "component": "button", "family": "radius", "class": "control", "step": "pill", "because": "the brand's buttons are capsules" }]` draws pill buttons and leaves fields alone |
 | `overrides.space.5` | 2 to 128 px | one spacing step at standard density; steps 1 to 10 likewise |
-| `overrides.controlHeight.md` | 24 to 64 px | one control height; `sm` and `lg` likewise |
+| `overrides.controlHeight.md` | 24 to 64 px | one control height at standard density; `sm` and `lg` likewise, in order, so 48px buttons and fields are `{ "md": 48, "lg": 56 }` |
 | `overrides.focus.width` | 2 to 6 px | the focus ring |
 | `overrides.focus.offset` | -6 to 4 px | minus the width keeps the ring inside the edge; 0 to 4 moves it outside |
+| `overrides.focus.field` | `ring`, `border` | `border` keeps a focused field’s ring inside its edge when the offset moves it outside |
 | `overrides.hover.unfilled` | `wash`, `none` | `none` takes the hover wash off outline and ghost Buttons |
 | `overrides.chip.on` | `wash`, `solid` | `solid` fills a ToggleGroup chip that is on with the accent, in place of the wash |
 | `overrides.numeric.align` | `end`, `start` | which side numeric table columns sit on |

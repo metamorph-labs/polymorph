@@ -74,8 +74,13 @@ lawful variant and tone pairs, its states, its parts and what it depends on. A w
 answered with suggestions and exit code 1.
 
 - Lay out with `Stack`, `Inline` and `Grid` and their spacing props
-  (`gap`, `p`, `px` and `py`), which take steps of the space scale, never lengths.
+  (`gap`, `p`, `px` and `py`), which take steps of the space scale, never lengths. A `Button` fills a
+  `Stack`'s column under `align="stretch"`, the default, and keeps its own
+  width in an `Inline`: a full-width button takes no prop.
 - Start a page from a page archetype, such as `ListPage`, `DetailPage` or `FormPage`, or from `PageHeader`.
+  A sign-in page beside artwork is `AuthPage` with `layout="illustrated"`
+  and the picture in its `illustration`; on a phone it draws the form without
+  the artwork.
   A collection of cards goes in a `ListPage` with `body="bare"`,
   because cards do not nest and the body's panel is a card's surface. The picture at the top of a
   card or of a detail page is its `media` (`DetailPage`'s

@@ -63,7 +63,7 @@ anchored-surface constant, same as Select).
 | checkbox entry | the item recipe, plus Select's check column unchanged (`select.md`): width `--pm-icon-size-sm` + gap `--pm-space-2`, Icon `confirm` `--pm-accent-text` when checked, empty when not. The check uses the leading slot, so a checkbox entry takes no `icon` |
 | kbd hint | `<Kbd>` right-aligned (margin-left auto), only rendered when `kbd` given |
 | separator | 1px `--pm-border-subtle` rule · margin-block `--pm-space-2` |
-| group label | `text.xs` uppercase quartet · `--pm-text-muted` · padding `--pm-space-2` `--pm-space-3` |
+| group label | `text.xs` quartet in the overline case (`--pm-overline-case`) · `--pm-text-muted` · padding `--pm-space-2` `--pm-space-3` |
 
 ## The sheet, below `30rem`
 

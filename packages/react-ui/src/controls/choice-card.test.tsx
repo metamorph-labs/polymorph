@@ -1,15 +1,17 @@
 import { render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
-import { userEvent } from 'vitest/browser'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
+import { Card } from '../structure/Card'
 import { ErrorSummary } from '../structure/ErrorSummary'
 import { ChoiceCard, type ChoiceCardOption, type ChoiceCardProps } from './ChoiceCard'
 import { FormField } from './FormField'
+import { tokenLength } from './token-probe'
 
 /**
  * ChoiceCard, in a real browser.
@@ -288,6 +290,48 @@ describe('disabled, per option and whole', () => {
       expect(radio(option.label).disabled).toBe(true)
       expect(cardOf(radio(option.label)).hasAttribute('data-disabled')).toBe(true)
     }
+  })
+})
+
+/**
+ * The corner is Card's, the surface class's token, so a system's `assign.radius.surface` reaches
+ * a choice as it reaches a Card. Measured on a phone, 390 by 844.
+ */
+describe('the corner', () => {
+  afterEach(async () => {
+    await page.viewport(1280, 800)
+  })
+
+  it('reads the surface class, which is the large step by default, as a Card does', async () => {
+    await page.viewport(390, 844)
+    render(
+      <>
+        <ChoiceCard mode="single" options={PLANS} label="Plan" />
+        <Card>Starter</Card>
+      </>,
+    )
+    const corner = getComputedStyle(cardOf(radio('Starter'))).borderTopLeftRadius
+    expect(corner).toBe(tokenLength('--pm-radius-surface'))
+    expect(corner).toBe(tokenLength('--pm-radius-lg'))
+    const card = document.querySelector('[data-member="card"]') as HTMLElement
+    expect(getComputedStyle(card).borderTopLeftRadius).toBe(corner)
+  })
+
+  it('follows the surface class where a system assigns it another step', async () => {
+    await page.viewport(390, 844)
+    // The surface class's token as a system's `assign.radius.surface: sm` writes it, set on an
+    // ancestor as the theme sets it on the root.
+    render(
+      <div style={{ ['--pm-radius-surface' as string]: 'var(--pm-radius-sm)' }}>
+        <ChoiceCard mode="single" options={PLANS} label="Plan" />
+        <Card>Starter</Card>
+      </div>,
+    )
+    expect(tokenLength('--pm-radius-sm')).not.toBe(tokenLength('--pm-radius-lg'))
+    const corner = getComputedStyle(cardOf(radio('Starter'))).borderTopLeftRadius
+    expect(corner).toBe(tokenLength('--pm-radius-sm'))
+    const card = document.querySelector('[data-member="card"]') as HTMLElement
+    expect(getComputedStyle(card).borderTopLeftRadius).toBe(corner)
   })
 })
 

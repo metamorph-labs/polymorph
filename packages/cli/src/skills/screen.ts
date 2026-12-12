@@ -73,8 +73,13 @@ lawful variant and tone pairs, its states, its parts and what it depends on. A w
 answered with suggestions and exit code 1.
 
 - Lay out with ${f.m('Stack')}, ${f.m('Inline')} and ${f.m('Grid')} and their spacing props
-  (${spacing}), which take steps of the space scale, never lengths.
+  (${spacing}), which take steps of the space scale, never lengths. A ${f.m('Button')} fills a
+  ${f.m('Stack')}'s column under ${f.v('Stack', 'align', 'stretch')}, the default, and keeps its own
+  width in an ${f.m('Inline')}: a full-width button takes no prop.
 - Start a page from a page archetype, such as ${either(pages)}, or from ${f.m('PageHeader')}.
+  A sign-in page beside artwork is ${f.m('AuthPage')} with ${f.v('AuthPage', 'layout', 'illustrated')}
+  and the picture in its ${f.p('AuthPage', 'illustration')}; on a phone it draws the form without
+  the artwork.
   A collection of cards goes in a ${f.m('ListPage')} with ${f.v('ListPage', 'body', 'bare')},
   because cards do not nest and the body's panel is a card's surface. The picture at the top of a
   card or of a detail page is its ${f.p('Card', 'media')} (${f.m('DetailPage')}'s

@@ -27,9 +27,11 @@
    three text-entry ems, room for a calling code of four characters with its plus sign, at the
    phone floor's size, the largest the field's text takes, beside the frame's padding, the gap and
    the chevron. A cut calling code loses a part of the number, and a cut name loses nothing the
-   code does not say. It takes the row's room before the number does (its grow factor far above
-   the number's), so on a row that holds both floors the country shows its code and as much of
-   its name as fits, and the number keeps its floor until the country reaches its width. */
+   code does not say. In a container `30rem` wide or wider, or with no container, it takes the
+   row's room before the number does (its grow factor far above the number's), so on a row that
+   holds both floors the country shows its code and as much of its name as fits, and the number
+   keeps its floor until the country reaches its width. In a narrower container the number takes
+   the room first (the phone register's rule at the end). */
 .country {
   flex: 1000 1
     calc(
@@ -67,4 +69,20 @@
 
 .root[data-size='lg'] .number {
   flex-basis: calc(var(--pm-text-entry-size) * 9 + var(--pm-space-6) * 2);
+}
+
+/* The phone register (`docs/layout.md`, "Narrow spacing"): in a container narrower than `30rem`
+   the number takes the row's room first and the country keeps its floor. A phone's row is too
+   narrow for the country's name to show whole, and the number is the part the reader types and
+   checks, so the room goes to it. The country's code still shows whole, and its name is cut. The
+   row still wraps when it cannot hold both floors, and a wrapped country grows to its line's
+   width, because it is the only part on the line. */
+@container (width < 30rem) {
+  .country {
+    flex-grow: 1;
+  }
+
+  .number {
+    flex-grow: 1000;
+  }
 }

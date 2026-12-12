@@ -80,6 +80,31 @@
   background: var(--pm-accent-subtle-active);
 }
 
+/* The solid choice, ToggleGroup's: a system that fills a chip that is on with the accent
+   (`overrides.chip.on: solid`, written as the flag `--pm-chip-on`) fills the person's own
+   reaction too, and draws its count in the accent's contrast colour, which every palette holds
+   against the accent. On the fill the accent edge no longer shows, so the edge is kept as a
+   hairline of the contrast colour inside it, and the pill still has an edge the others do not
+   have. Hover and press take the fill's own steps, as a solid Button's do. A disabled pill keeps
+   the wash, as a disabled chip that is on does. */
+@container style(--pm-chip-on: solid) {
+  .pill[data-reacted]:not(:disabled) {
+    color: var(--pm-accent-contrast);
+    background: var(--pm-accent-bg);
+    box-shadow: inset 0 0 0 1px var(--pm-accent-contrast);
+  }
+
+  @media (hover: hover) {
+    .pill[aria-pressed][data-reacted]:not(:disabled):hover {
+      background: var(--pm-accent-bg-hover);
+    }
+  }
+
+  .pill[aria-pressed][data-reacted]:not(:disabled):active {
+    background: var(--pm-accent-bg-active);
+  }
+}
+
 /* Disabled: the words fade, and the emoji is desaturated and faded as a whole, as a
    disabled Button's count is, because its colour would otherwise be the one part at full
    strength. A pressed pill keeps its edge, so the person's reaction still shows. */

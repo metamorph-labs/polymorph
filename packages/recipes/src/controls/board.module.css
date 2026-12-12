@@ -103,7 +103,7 @@
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-secondary);
   overflow-wrap: anywhere;
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
 }
 
 .count {

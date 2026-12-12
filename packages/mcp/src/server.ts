@@ -382,7 +382,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'get_system_card',
     title: 'Get the system card',
     description:
-      'The whole vocabulary in about 11 thousand tokens: every member with its purpose, props ' +
+      'The whole vocabulary in about 12 thousand tokens: every member with its purpose, props ' +
       'and short value lists, the tokens and axes, the red rules and the exception ladder, and ' +
       'what each platform renders, adapts or lacks. Read it first. With `runtime: true`, the ' +
       'run-time card instead: what a product puts in its model’s system prompt for a screen ' +
@@ -430,7 +430,9 @@ export const TOOLS: readonly ToolEntry[] = [
       'The theme’s parameter space: the design axes and their values, the shipped systems and ' +
       'palettes, the colour roles, the roles a palette may pin to a brand’s exact colour ' +
       '(`pinRoles`) and the token scales. A theme is a system paired with a palette, and every ' +
-      'pair is lawful.',
+      'pair is lawful. A system’s `overrides` are not axes and are not listed: text sizes, ' +
+      'heading and label weights, capitals, corners and pill controls, padding, shadows, control ' +
+      'heights, a filled chip; `polymorph theme schema system` prints each with its range.',
     inputSchema: {
       customProperties: z
         .boolean()
@@ -505,7 +507,8 @@ export const TOOLS: readonly ToolEntry[] = [
       'A system and a palette for an intent in plain words ("calmer, more editorial, warmer ' +
       'paper"), with the theme engine’s verdict on the pair. Each word moves an axis one step ' +
       'or sets one value, in the order written, so a later word wins; `<axis>=<value>` ' +
-      '(`geometry=soft`) sets a value `get_theme_axes` lists. A word it lacks, a word of degree ' +
+      '(`geometry=soft`) sets a value `get_theme_axes` lists; `pill` and `bold headings` set ' +
+      'system `overrides`. A word it lacks, a word of degree ' +
       '(slightly, very) and a value the catalogue lacks come back in `unmapped`, with why in ' +
       '`unread`. A brand’s exact colours go in `pins` and are kept exactly. Writes nothing. ' +
       `The words: ${vocabulary().join(', ')}.`,

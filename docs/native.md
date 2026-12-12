@@ -843,6 +843,17 @@ the ring outside the edge, while it has focus; a Button shows it only under a po
 a trackpad, or an Android device with a mouse. The flag `focus.place` is unread too: the focus
 modifier reads where the ring sits from `focus.offset`.
 
+A system's label weight and overline case, `overrides.type.labelWeight` and
+`overrides.type.overline` ([theming.md](theming.md)), reach the web only too. The token document
+carries them as the `invariant` entries `text.label.weight` and `overline.case`, and the body
+font's `weights` list names the label weight, but neither `PMTheme` nor the Compose theme has a
+field for them (`emit-swift.test.ts` and `native-model.test.ts` list them as unread). A SwiftUI or
+Compose control draws its label at its step's weight, and an overline the member sets in
+capitals (`Badge.swift`, `Badge.kt`, a Card's title) stays in capitals, whatever the system
+chooses. A Compose Table's header is the exception it already was: a composable cannot change
+the case of the text inside it, so its case is the app's to write. A system that sets a heavier
+label weight or sentence-case overlines draws its controls and overlines differently on a phone.
+
 ### How the loader is tested
 
 `platforms/ios/Tests/PolymorphTokensTests/TokenDocumentTests.swift` runs

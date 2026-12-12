@@ -50,7 +50,9 @@ npx -y @metamorph-labs/polymorph@1.0.26 axes --values
 ```
 
 `axes` lists the axes and their values, the shipped systems and palettes, the colour roles and the
-scales. `--values` adds each system's token values with its own palette.
+scales. `--values` adds each system's token values with its own palette. It lists no system
+`overrides`, the single settings such as a text size, a heading or label weight, pill controls or
+a control height: the reference (step 4) and `theme schema system` list every one.
 
 ## 3. Propose a theme from words
 
@@ -75,6 +77,11 @@ theme's laws. Each move is a proposal: check it against the axis's values in `ax
   answer lists it under "not read" with why: "slightly rounded" moves geometry to
   `round` and reports "slightly". Name the value meant instead. "More" is read as the word
   after it: "more editorial" is "editorial".
+- Some words set one of the system's `overrides` instead of an axis. Pill or capsule points every
+  control's corner at the pill step (`assign.radius.control`), and pill badges or tags the
+  badges' (`assign.radius.detail`). Bold, bolder, heavy or heavier straight before headings or
+  titles draws the title steps one hundred heavier (`type.titleWeight`); bold or bolder alone is
+  still the direction word above.
 - Words apply in the order written, so of two that set one axis, the later one wins.
 - The starting pairing's own value may already be the answer. `plain` has `soft`
   geometry, one step under `round`.
@@ -141,9 +148,9 @@ values each takes.
 
 | To change | Edit |
 | --- | --- |
-| Corners, shadows, density, contrast, type voice, tinted surfaces, motion, ornament | the system's `axes` |
+| Corners, shadows, density, contrast, type voice, tinted surfaces, motion, ornament, across the system | the system's `axes` |
 | Typefaces | the system's `fonts`: `body` draws text, `heading` the headings and titles from `text.lg` up (in `body` when the system has no `heading`), and `display` only `Hero`'s title |
-| Text sizes, how heavy headings are, a filled chip, one radius, space or control height step | the system's `overrides` |
+| Text sizes, how heavy (bold) headings and control labels are, capitals in badges and table headers, a filled chip, card and dialog padding, how far shadows reach and the shadow cards rest on, one radius, space or control height step (48px buttons) | the system's `overrides` |
 | The accent hue, a gradient, the tint of the greys, how loud colour is | the palette's `accentHue`, `gradientHue`, `neutralHue`, `neutralTint`, `chromaBudget` |
 | A brand's exact colours: the page, the surfaces, the text, the borders, the main button, its label, the links, the focus ring | the palette's `pins`, per mode |
 | The hue of the greys, when the brand has greys of its own or the accent must not tint them | the palette's `neutralHue`: set it on purpose, never leave it to the accent by accident |

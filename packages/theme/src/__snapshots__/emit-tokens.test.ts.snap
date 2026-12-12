@@ -84,6 +84,7 @@ exports[`the quiet example > matches its snapshot 1`] = `
       ]
     },
     "numeric.align": "end",
+    "overline.case": "uppercase",
     "text.xs.size": {
       "value": 0.78125,
       "unit": "rem",
@@ -189,6 +190,7 @@ exports[`the quiet example > matches its snapshot 1`] = `
       "value": -0.01,
       "unit": "em"
     },
+    "text.label.weight": 400,
     "display.sm.size": {
       "value": 3.0625,
       "unit": "rem",

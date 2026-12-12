@@ -59,7 +59,7 @@ Attributes: panel `data-state` (Dialog's); items `data-highlighted`,
 | panel | Dialog's panel surface (`--pm-bg-overlay` · border `1px solid --pm-border-subtle` · `--pm-radius-lg` · `--pm-shadow-overlay`) · **zero body padding**, so rows run edge to edge |
 | search row | height `--pm-control-height-lg` · padding-inline `--pm-space-4` · gap `--pm-space-3` · border-bottom `1px solid --pm-border-subtle` · icon `search` `md` `--pm-text-muted` · input bare, `text.md` `--pm-text-primary`, placeholder `--pm-text-muted`, no border or ring of its own (the panel acts as the field) · trailing `Kbd` "esc" |
 | listbox | max-height `min(60vh, calc(var(--pm-space-10) * 4))` · `overflow-y: auto` · padding `--pm-space-2` |
-| group label | Menu's `groupLabel` verbatim: `text.xs` uppercase `--pm-text-muted` · padding `--pm-space-2` `--pm-space-3` |
+| group label | Menu's `groupLabel` verbatim: `text.xs` in the overline case (`--pm-overline-case`) `--pm-text-muted` · padding `--pm-space-2` `--pm-space-3` |
 | item | Menu's item grammar: height `--pm-control-height-sm` · padding-inline `--pm-space-3` · radius `--pm-radius-sm` · gap `--pm-space-3` · `text.sm` `--pm-text-primary` · icon `sm` `--pm-text-muted` · hint `Kbd`, pushed to the end |
 | item highlighted | bg `--pm-selection-bg` · text `--pm-selection-text` · icon inherits. The active row **is** the pending selection, because Enter runs it, so it uses the selection family. Menu's transient hover keeps the accent wash, so the two always look different |
 | item disabled | `--pm-text-disabled`, no highlight |

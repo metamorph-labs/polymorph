@@ -1,8 +1,9 @@
 # Badge
 
 Badge is a read-only micro-label for status and category, and is never clickable;
-TagInput owns removable chips. It uses the system's overline style: uppercase `text.xs`,
-with emphasis from case and tracking, never an invented weight (conventions §6).
+TagInput owns removable chips. It uses the system's overline style: `text.xs` in the
+overline case (capitals unless the system sets its words as written), with emphasis from case
+and tracking, never an invented weight (conventions §6).
 
 Badge has two more forms, each in the text's place. A **count** is a number, such as the
 unread items in an inbox or behind a bell. A **dot** is a mark with no number, for
@@ -51,7 +52,8 @@ its own name. A Badge is never the only carrier of its meaning, in this form or 
 
 Inline-flex; padding `--pm-space-1` `--pm-space-3` (2×8); radius `--pm-radius-sm` (a
 sharp theme gives a square tag, which is intended); text `text.xs` quartet +
-`text-transform: uppercase`; icon `--pm-icon-size-sm` (14), icon–text gap
+`text-transform: var(--pm-overline-case)` (`uppercase`, or `none` under a system that sets
+`overrides.type.overline: none`); icon `--pm-icon-size-sm` (14), icon–text gap
 `--pm-space-1`. Border, where present, `1px solid`.
 
 | Form | Box |

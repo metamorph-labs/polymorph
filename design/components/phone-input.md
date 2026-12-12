@@ -130,8 +130,8 @@ fills with its calling code (`+44…`) is split by the commit like a typed one.
 | Part | Tokens |
 | --- | --- |
 | root | `display: flex` · `flex-wrap: wrap` · gap `--pm-space-2`, ColorInput's gap between a field's two parts, on both axes · `align-items: center` · as wide as it is given |
-| country | Combobox's recipe verbatim in every state (`combobox.md`), at the field's `size` · never less than `calc(var(--pm-text-entry-size) * 3)` plus the size's padding-x on each side, its gap and its icon: room for a calling code of four characters with its plus sign · at most `calc(var(--pm-space-10) * 3)`, the width ColorInput's picker takes · takes the row's room before the number does (§The row) |
-| number | Input's recipe verbatim in every state (`input.md`), at the field's `size` · takes the rest of the row, and never less than `calc(var(--pm-text-entry-size) * 9)` plus the size's padding-x on each side: room for fourteen digits, the longest national number E.164 allows · at the phone floor's size, as the country's floor is, the largest the field's text takes |
+| country | Combobox's recipe verbatim in every state (`combobox.md`), at the field's `size` · never less than `calc(var(--pm-text-entry-size) * 3)` plus the size's padding-x on each side, its gap and its icon: room for a calling code of four characters with its plus sign · at most `calc(var(--pm-space-10) * 3)`, the width ColorInput's picker takes · `flex-grow: 1000`, so it takes the row's room before the number does, and `flex-grow: 1` in a container narrower than `30rem`, where it keeps its floor (§The row) |
+| number | Input's recipe verbatim in every state (`input.md`), at the field's `size` · `flex-grow: 1`, and `flex-grow: 1000` in a container narrower than `30rem`, where it takes the row's room first (§The row) · takes the rest of the row, and never less than `calc(var(--pm-text-entry-size) * 9)` plus the size's padding-x on each side: room for fourteen digits, the longest national number E.164 allows · at the phone floor's size, as the country's floor is, the largest the field's text takes |
 | list | Combobox's panel and sheet, verbatim |
 
 Invalid, disabled and read-only reach both controls, so both frames show the state together.
@@ -143,10 +143,14 @@ The calling code is never cut and the number keeps room for fourteen digits. A c
 part of the number a person needs, and the region's name after it only repeats what the code
 says, so the name is what a narrow row gives up.
 
-- **A row that holds both floors** is one line. The country takes the row's room first, up to its
-  width, and the number takes the rest: on a phone's row the number keeps its floor and the
-  country shows its code and as much of the name as fits, and on a wide row the country is its
-  width and the number grows.
+- **A row that holds both floors** is one line. In the phone register, a container narrower than
+  `30rem` (`docs/layout.md`, "Narrow spacing"), the number takes the row's room and the country
+  keeps its floor: the code shows whole and the name after it is cut. A phone's row
+  is too narrow to show a long name whole, and the number is the part the reader types and
+  checks, so the room goes to it. In a container `30rem` wide or wider, or with no container,
+  the country takes the row's room first, up to its width, and the number takes the rest: the
+  country shows as much of its name as fits, and on a wide row the country is its width and the
+  number grows.
 - **A row that cannot hold both floors** wraps: the number goes under the country, `--pm-space-2`
   below it, and each is as wide as the row. At the default tokens that is a row under 284px,
   which a sign-in card has on a phone, and a card on a 320px page.
@@ -157,7 +161,9 @@ says, so the name is what a narrow row gives up.
 and the country's is three of it, its padding, its gap and its chevron, because a native field has
 no zoom floor and the themes carry no text-entry size. Both grow with the person's text size,
 Dynamic Type on iOS and the font scale on Android, and the row wraps as it does on the web
-(§The row). A native text field reports no paste, so a number written with a calling code the
+(§The row). On one line the country takes the row's room first, up to its width, at every width,
+as a web row in a container `30rem` wide or wider does: the phone register's order, the number
+first, is the web's only. A native text field reports no paste, so a number written with a calling code the
 table holds that arrives whole, pasted or filled by the system, commits at once, and replaces the digits the field held wherever in
 them it lands, as a paste does on the web. A number the reader types commits when the number
 loses focus, and when a Button or a ProviderButton is pressed, before the press's own action

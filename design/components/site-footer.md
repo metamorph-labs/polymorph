@@ -79,7 +79,7 @@ to add if sites keep asking for it.
 | tagline | `text.sm` quartet · `--pm-text-secondary` · max-inline-size `calc(--pm-space-10 * 3)` |
 | columns | grid · gap `--pm-space-6` · one column below `30rem`, two from `30rem`, every column in one row from `48rem` (`grid-auto-flow: column`, equal tracks) |
 | column | grid · gap `--pm-space-2` |
-| title | the house's section heading, SettingsRow.Group's overline: `text.xs` quartet + uppercase · `--pm-text-secondary` · margin 0 |
+| title | the house's section heading, SettingsRow.Group's overline: `text.xs` quartet in the overline case (`--pm-overline-case`) · `--pm-text-secondary` · margin 0 |
 | link | inline flex · min-block-size `--pm-control-height-sm`, the touch-target floor, so links in a column are one target apart · `text.sm` quartet · `--pm-text-secondary` · no underline · wraps a long label · the focus mark around it (`focusAround`, conventions §4), because its box is its words |
 | link, hover | `--pm-text-primary` · underlined |
 | bottom | flex row that wraps · gap `--pm-space-3` `--pm-space-6` · under a top: padding-block-start `--pm-space-5`, border-block-start `1px solid --pm-border-subtle` |

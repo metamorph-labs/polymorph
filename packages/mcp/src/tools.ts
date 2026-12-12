@@ -133,9 +133,18 @@ export type {
  * Only the laws can say whether a new pair is lawful, so the tool runs them
  * instead of guessing. That verdict is what makes the answer useful.
  */
-export { DEGREES, IGNORED, PROJECTIONS, proposeTheme, vocabulary } from './propose'
+export {
+  DEGREES,
+  IGNORED,
+  PHRASES,
+  phraseHead,
+  PROJECTIONS,
+  proposeTheme,
+  vocabulary,
+} from './propose'
 export type {
   Move,
+  Phrase,
   Projection,
   ProposeAnswer,
   ProposeArgs,

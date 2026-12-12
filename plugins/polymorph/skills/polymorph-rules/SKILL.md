@@ -47,7 +47,7 @@ applies the same rewrites. A violation left after the fix is a decision: take th
 Take the first rung that works. Each rung is more governed than the next.
 
 1. **Variant selection**: Pick a variant, size or tone the member already offers.
-2. **Contextual re-assignment** (`DensityScope`, `ToneScope`): A subtree re-assigns a named decision such as density or tone.
+2. **Contextual re-assignment** (`DensityScope`, `ToneScope`): A subtree re-assigns a named decision such as density or tone (`<ToneScope value="inverse">` draws a section in the opposite mode: a dark band on a light page).
 3. **Instance patch** (`patch`): One instance re-assigns semantic tokens, never raw values.
 4. **Bespoke zone** (`Bespoke`, `ThirdParty`): A declared boundary for genuinely one-off composition, or around another library's component.
 5. **Promotion**: A recurring patch or zone is promoted into the vocabulary or deleted.

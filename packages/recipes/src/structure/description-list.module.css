@@ -27,7 +27,7 @@
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-secondary);
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
 }
 
 /* Plain strings use this style; members keep their own. The UA margin on dd is

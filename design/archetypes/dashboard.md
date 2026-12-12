@@ -63,7 +63,7 @@ than an ad hoc composition:
 ```
 
 Recipe: Card verbatim, with `title` as Card's `title`: an overline heading using **the**
-section-heading recipe (SettingsRow.Group's: `text.xs` quartet + uppercase ·
+section-heading recipe (SettingsRow.Group's: `text.xs` quartet in the overline case ·
 `--pm-text-secondary`) with margin-bottom `--pm-space-4`, rendered as `h2`. A Panel is a
 region of the page, not a record, so it takes none of Card's record parts (`leading`,
 `description`, `trailing`, `card.md` §The record) and its title stays the overline. A Panel

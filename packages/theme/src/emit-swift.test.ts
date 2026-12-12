@@ -347,8 +347,12 @@ describe('emitSwift', () => {
       ],
       [/^floor\//, 'the values already meet the floors; raised is the audit trail'],
       [
-        /^invariant\/(focus\.field|hover\.unfilled)$/,
-        'choices only the web recipes read: the SwiftUI fields draw the ring and the SwiftUI Button washes on hover, whatever they say',
+        /^invariant\/(focus\.field|hover\.unfilled|chip\.on)$/,
+        'choices only the web recipes read: the SwiftUI fields draw the ring, the SwiftUI Button washes on hover and a ToggleGroup chip that is on takes the wash, whatever they say',
+      ],
+      [
+        /^invariant\/(text\.label\.weight|overline\.case)$/,
+        'choices only the web recipes read: a SwiftUI control draws its label at its step’s weight and an overline in capitals, whatever they say',
       ],
       [
         /^invariant\/focus\.place$/,

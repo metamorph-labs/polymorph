@@ -325,7 +325,7 @@ the moves stay custom actions beside it. A card that only reads takes no tap.
 | board, stacked (`vertical`, or narrower than `36rem`) | a column of columns · gap `--pm-space-5` · no scroller |
 | column | `flex: 1 0` (`--pm-space-10` × 2 + `--pm-space-7`), so the columns share the board's width equally · at most `--pm-space-10` × 4 · stacked, the board's width · column · gap `--pm-space-3` · padding `--pm-space-3` · bg `--pm-bg-subtle` · `--pm-radius-lg` · `position: relative`, the slot's containing block |
 | header | row · centred · gap `--pm-space-2` · min block-size `--pm-control-height-sm` · padding-inline-start `--pm-space-2` |
-| title | the section-heading recipe: `text.xs` · uppercase · its tracking · `--pm-text-secondary` · a word longer than the column breaks |
+| title | the section-heading recipe: `text.xs` · the overline case (`--pm-overline-case`) · its tracking · `--pm-text-secondary` · a word longer than the column breaks |
 | count | `text.xs` · `--pm-font-numeric` · `--pm-text-muted` |
 | column trailing | `margin-inline-start: auto` |
 | list | a column of cards · gap `--pm-space-3` · `position: relative`, the offset parent the engine measures the cards in |

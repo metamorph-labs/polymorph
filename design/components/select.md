@@ -108,7 +108,7 @@ from merging into a double-thickness seam. Item-aligned mode is never used.
 | item selected | check icon `confirm` visible, `--pm-accent-text`; label stays `--pm-text-primary` |
 | item disabled | text and check `--pm-text-disabled` · no highlight |
 | item description | Combobox's two-line cell verbatim (`combobox.md`): `text.xs` `--pm-text-muted` under the label; two-line items grow to fit, check column unchanged |
-| group label | Menu's label-entry recipe verbatim (`menu.md`): `text.xs` uppercase quartet · `--pm-text-muted` · padding `--pm-space-2` `--pm-space-3` *(every anchored list uses the same label recipe)* |
+| group label | Menu's label-entry recipe verbatim (`menu.md`): `text.xs` quartet in the overline case (`--pm-overline-case`) · `--pm-text-muted` · padding `--pm-space-2` `--pm-space-3` *(every anchored list uses the same label recipe)* |
 
 ## The sheet, below `30rem`
 

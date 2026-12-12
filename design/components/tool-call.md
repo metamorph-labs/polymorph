@@ -73,7 +73,7 @@ that opens nothing.
 | error | card border `--pm-danger-border` · message `--pm-danger-text` |
 | chevron | Icon `down` `sm` · `--pm-text-muted` · rotates 180° when open |
 | inner | column · gap `--pm-space-3` · padding `--pm-space-2` `--pm-space-3` `--pm-space-3` · `border-block-start 1px solid --pm-border-subtle` |
-| section heading | the overline style: `text.xs` · uppercase · `--pm-text-muted` |
+| section heading | the overline style: `text.xs` · the overline case (`--pm-overline-case`) · `--pm-text-muted` |
 | message | `text.sm` · `--pm-text-secondary` |
 
 ## States

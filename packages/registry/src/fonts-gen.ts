@@ -34,13 +34,15 @@ import { FONT_ROLES, fontPackage, fontSlot, type FontRole, type System } from '@
 const STATIC_WEIGHTS = [400, 500, 600] as const
 
 /**
- * The font slot each heading weight is drawn in. The title steps are heading
- * steps, drawn in the heading slot, which is the body slot in a system that
- * states none (`fontSlot`). The display steps are drawn in the display slot.
+ * The font slot each weight a system file sets is drawn in. The title steps are
+ * heading steps, drawn in the heading slot, which is the body slot in a system
+ * that states none (`fontSlot`). The display steps are drawn in the display
+ * slot, and a control's label in the body slot.
  */
 const HEADING_SLOTS = {
   titleWeight: 'heading',
   displayWeight: 'display',
+  labelWeight: 'body',
 } as const satisfies Record<string, FontRole>
 
 type HeadingKey = keyof typeof HEADING_SLOTS

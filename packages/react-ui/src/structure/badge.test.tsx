@@ -94,3 +94,30 @@ describe('the dot', () => {
     expect(dot.textContent).toBe('')
   })
 })
+
+describe('the overline case', () => {
+  it('sets its words in capitals by default', () => {
+    const badge = mount(<Badge tone="success">Paid</Badge>) as HTMLElement
+    expect(getComputedStyle(badge).textTransform).toBe('uppercase')
+  })
+
+  it('sets its words as written under a system that chooses none', () => {
+    // The value a system's `overrides.type.overline: none` is written as, set on an ancestor as
+    // the theme sets it on the root.
+    const { container } = render(
+      <div style={{ ['--pm-overline-case' as string]: 'none' }}>
+        <Badge tone="success">Paid</Badge>
+      </div>,
+    )
+    const badge = container.querySelector('span') as HTMLElement
+    const style = getComputedStyle(badge)
+    expect(style.textTransform).toBe('none')
+    // The step's own tracking stays: no second token follows the case.
+    const probe = document.createElement('div')
+    probe.style.letterSpacing = 'var(--pm-text-xs-tracking)'
+    probe.style.fontSize = 'var(--pm-text-xs-size)'
+    document.body.append(probe)
+    expect(style.letterSpacing).toBe(getComputedStyle(probe).letterSpacing)
+    probe.remove()
+  })
+})

@@ -29,9 +29,12 @@
   max-inline-size: 100%;
   block-size: var(--pm-control-height-md);
   padding-inline: var(--pm-space-5);
+
+  /* The label takes its size's step, at the system's label weight in place of the step's
+     (`design/components/README.md` §6). */
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
-  font-weight: var(--pm-text-sm-weight);
+  font-weight: var(--pm-text-label-weight);
   line-height: var(--pm-text-sm-line-height);
   letter-spacing: var(--pm-text-sm-tracking);
   color: var(--pm-text-primary);
@@ -138,7 +141,7 @@
   padding-inline: var(--pm-space-4);
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
-  font-weight: var(--pm-text-xs-weight);
+  font-weight: var(--pm-text-label-weight);
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
 }
@@ -148,7 +151,7 @@
   padding-inline: var(--pm-space-6);
   font-family: var(--pm-text-md-family);
   font-size: var(--pm-text-md-size);
-  font-weight: var(--pm-text-md-weight);
+  font-weight: var(--pm-text-label-weight);
   line-height: var(--pm-text-md-line-height);
   letter-spacing: var(--pm-text-md-tracking);
 }

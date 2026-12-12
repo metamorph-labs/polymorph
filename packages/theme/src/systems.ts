@@ -8,6 +8,7 @@ import {
   focusPx,
   GEOMETRY_RADII,
   HEADING_WEIGHT_RANGE,
+  LABEL_WEIGHT_RANGE,
   LINE_HEIGHTS,
   roundEven,
   SPACE_LADDER_PX,
@@ -30,6 +31,7 @@ import {
   FIELD_FOCUS_STYLES,
   INSET_ASSIGNMENT_CLASSES,
   NUMERIC_ALIGNS,
+  OVERLINE_CASES,
   RADIUS_ASSIGNMENT_CLASSES,
   RADIUS_STEPS,
   SHADOW_ASSIGNMENT_CLASSES,
@@ -185,6 +187,15 @@ export const assignOverrideSchema = z.strictObject({
  *   its size reads (`xlWeight`). Each is a hundred from 300 to 900
  *   (`HEADING_WEIGHT_RANGE`), and `systemSchema` holds each step's weight to
  *   the size it needs at the body-text contrast floor.
+ * - **`type.labelWeight`** replaces the weight the labels of pressable
+ *   controls take from their steps: Button, ToggleGroup's chip,
+ *   SegmentedControl's segment, Tabs' trigger, AppShell's NavItem, SectionNav's
+ *   item and Link's `standalone` form. Their size, line height, tracking and
+ *   family stay their step's, and so does every other text at that step. It is
+ *   a hundred from 400 to 700 (`LABEL_WEIGHT_RANGE`); the body weight is the
+ *   default and the floor, so no size law is needed.
+ * - **`type.overline`** chooses whether an overline is set in capitals, the
+ *   default, or as written. Its tracking is the step's own either way.
  * - **`hover.unfilled`** chooses whether an outline or ghost Button washes
  *   under the pointer. The press and an on toggle keep their wash either way,
  *   because a control must answer the click and an on toggle must look on.
@@ -311,6 +322,20 @@ const headingWeightSchema = z
     `a heading weight stays at or under ${HEADING_WEIGHT_RANGE.max} — the heaviest weight a font family names`,
   )
 
+/** A control label's weight: a hundred, for the reason a heading weight is one. */
+const labelWeightSchema = z
+  .number()
+  .int()
+  .multipleOf(100, 'a label weight is a hundred — a static family ships one file per hundred')
+  .min(
+    LABEL_WEIGHT_RANGE.min,
+    `a label weight stays at or above ${LABEL_WEIGHT_RANGE.min} — the body weight, so a label is never lighter than the text beside it`,
+  )
+  .max(
+    LABEL_WEIGHT_RANGE.max,
+    `a label weight stays at or under ${LABEL_WEIGHT_RANGE.max} — the heaviest title weight a type personality sets`,
+  )
+
 export const typeOverrideSchema = z.strictObject({
   ratio: z
     .number()
@@ -324,6 +349,10 @@ export const typeOverrideSchema = z.strictObject({
   titleWeight: headingWeightSchema.optional(),
   /** The display steps, in place of the personality's display weight. */
   displayWeight: headingWeightSchema.optional(),
+  /** The labels of pressable controls, in place of their step's weight. */
+  labelWeight: labelWeightSchema.optional(),
+  /** Whether an overline is set in capitals. See `OVERLINE_CASES`. */
+  overline: z.enum(OVERLINE_CASES).optional(),
 })
 
 /** See `CHIP_ON_FILLS`. */

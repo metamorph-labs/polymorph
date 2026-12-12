@@ -245,8 +245,15 @@
       calc(var(--pm-inset-surface-narrow) + env(safe-area-inset-bottom, 0px));
   }
 
-  /* The room above the actions, one step smaller, as on a narrow page. */
+  /* The room above the actions, one step smaller, as on a narrow page. In both phone forms the
+     actions stack and each is as wide as the panel, because a row of them at the end of a phone's
+     width gives each a narrow target and cuts a long label to an ellipsis. They keep the order
+     they are written in, so the order they are read and tabbed in is the order they are seen, and
+     the primary, written last, is the lowest. A Stack passed as the footer fills it, and its
+     actions fill the Stack. An Inline fills it and keeps its row, which its own `justify` places. */
   .footer {
+    flex-direction: column;
+    align-items: stretch;
     margin-block-start: var(--pm-space-5);
   }
 
@@ -259,6 +266,14 @@
      lose here: it is as wide as the window less the panel's padding. */
   .body {
     container-type: inline-size;
+  }
+
+  /* In the full-screen form the body takes the height the title, the description and the footer
+     leave, so the footer sits at the bottom edge of the screen however short the body is. The
+     body already scrolls, so a long body still shrinks first. The sheet's panel is as tall as
+     its content and has no height to give, so this rule reads the card's panel only. */
+  .panel > .body {
+    flex: 1 1 auto;
   }
 }
 

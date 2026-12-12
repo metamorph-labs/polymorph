@@ -14,7 +14,7 @@
   font-weight: var(--pm-text-xs-weight);
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
   white-space: nowrap;
   border: 1px solid transparent;
   border-radius: var(--pm-radius-detail);

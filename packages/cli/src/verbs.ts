@@ -319,7 +319,8 @@ export const VERBS: readonly Verb[] = [
   {
     name: 'axes',
     group: 'look up',
-    summary: 'Print the theme axes, the systems and palettes, the colour roles and the scales.',
+    summary:
+      'Print the theme axes, the systems and palettes, the colour roles and the scales. A system’s `overrides` are not listed: `theme schema system` prints them.',
     usage: 'polymorph axes [--properties] [--values] [--json]',
     flags: [
       { name: 'properties', summary: 'add every `--pm-*` property a theme emits' },

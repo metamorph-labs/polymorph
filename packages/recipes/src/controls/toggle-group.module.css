@@ -132,7 +132,7 @@
   padding-inline: calc(var(--pm-space-4) + (var(--pm-icon-size-sm) + var(--pm-space-2)) / 2);
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
-  font-weight: var(--pm-text-xs-weight);
+  font-weight: var(--pm-text-label-weight);
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
 }
@@ -142,7 +142,7 @@
   padding-inline: calc(var(--pm-space-5) + (var(--pm-icon-size-md) + var(--pm-space-3)) / 2);
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
-  font-weight: var(--pm-text-sm-weight);
+  font-weight: var(--pm-text-label-weight);
   line-height: var(--pm-text-sm-line-height);
   letter-spacing: var(--pm-text-sm-tracking);
 }

@@ -340,7 +340,7 @@
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-secondary);
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
 }
 
 .drawerGroup:first-child > .groupLabel {

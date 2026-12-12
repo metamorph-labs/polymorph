@@ -25,7 +25,7 @@
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-secondary);
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
 }
 
 /* The label row's end: glyph, trend chip, or both. `flex: none`, so the number

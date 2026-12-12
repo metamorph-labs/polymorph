@@ -391,7 +391,11 @@ describe('the system choices', () => {
         composeTheme(
           {
             ...exampleQuietSystem,
-            overrides: { focus: { field: 'border' }, hover: { unfilled: 'none' }, chip: { on: 'solid' } },
+            overrides: {
+              focus: { field: 'border' },
+              hover: { unfilled: 'none' },
+              chip: { on: 'solid' },
+            },
           },
           exampleVioletPalette,
         ),
@@ -415,6 +419,41 @@ describe('the system choices', () => {
     expect(section(start, `${pair(quiet)} {`)).toContain('--pm-numeric-align: start;')
     // Tabular figures stay whichever side the figures sit on.
     expect(section(start, `${pair(quiet)} {`)).toContain('--pm-font-numeric: tabular-nums;')
+  })
+
+  it('writes the overline case as a value a recipe sets, capitals by default', () => {
+    expect(css).toContain('--pm-overline-case: uppercase;')
+    const none = emitThemeCSS(
+      resolveTheme(
+        composeTheme(
+          { ...exampleQuietSystem, overrides: { type: { overline: 'none' } } },
+          exampleVioletPalette,
+        ),
+      ),
+    )
+    expect(section(none, `${pair(quiet)} {`)).toContain('--pm-overline-case: none;')
+    // The overline keeps its step's own tracking: no second token follows the case.
+    expect(section(none, `${pair(quiet)} {`)).toContain(
+      `--pm-text-xs-tracking: ${quiet.tokens.text.xs.tracking};`,
+    )
+  })
+
+  it('writes the label weight beside the steps, the body weight by default', () => {
+    expect(css).toContain(`--pm-text-label-weight: ${quiet.tokens.text.sm.weight};`)
+    const heavy = emitThemeCSS(
+      resolveTheme(
+        composeTheme(
+          { ...exampleQuietSystem, overrides: { type: { labelWeight: 600 } } },
+          exampleVioletPalette,
+        ),
+      ),
+    )
+    const block = section(heavy, `${pair(quiet)} {`)
+    expect(block).toContain('--pm-text-label-weight: 600;')
+    // The steps keep their own weights, so body text and every other label are unchanged.
+    for (const step of ['xs', 'sm', 'md'] as const) {
+      expect(block).toContain(`--pm-text-${step}-weight: ${quiet.tokens.text[step].weight};`)
+    }
   })
 
   it('writes where the focus mark sits as a flag read from the offset, inside by default', () => {

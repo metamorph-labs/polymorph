@@ -46,7 +46,7 @@ recipe's edge fade reads it.
 | list, wider than its container | scrolls on the inline axis · edge fade `--pm-space-6` wide at an edge with more tabs beyond it · scroll padding `--pm-space-6` plus the focus room · where the fade is not supported, a thin scrollbar on `--pm-border-strong` |
 | list, focus room | padding of how far a trigger's ring reaches outside its box: the ring goes around the trigger, so its offset (`--pm-space-1`, or the system's own where it is larger) plus `--pm-focus-width`, at least `--pm-space-2`, on every side, taken back by negative margins except at the inline end. The floor keeps the list's padding, its scroll padding and the indicator's inset the same whatever the ring's reach below it |
 | vertical list | column · gap `--pm-space-1` · intrinsic block size · start-edge rule `1px solid --pm-border-subtle` ending with the final trigger |
-| trigger | `text.sm` quartet · padding `--pm-space-3` 0 · color `--pm-text-secondary` · gap `--pm-space-2` to icon (`sm`, muted) / count Badge (soft neutral) |
+| trigger | `text.sm` quartet at the label weight `--pm-text-label-weight` (conventions §6), active or not · padding `--pm-space-3` 0 · color `--pm-text-secondary` · gap `--pm-space-2` to icon (`sm`, muted) / count Badge (soft neutral) |
 | trigger hover | color `--pm-text-primary` |
 | trigger active | color `--pm-text-primary` · count Badge → soft accent |
 | indicator | `2px` rule, bg `--pm-accent-bg`, sitting on the list rule under the active trigger |

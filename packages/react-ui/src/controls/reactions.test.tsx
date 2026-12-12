@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
-import { userEvent } from 'vitest/browser'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
@@ -13,7 +13,8 @@ import { Reactions, type ReactionsProps } from './Reactions'
  * Reactions (`design/components/reactions.md`). The sentences, a press, a choice in the picker
  * and the pressed drawing are `@polymorph/conformance/reactions`, which every web shell's
  * Reactions test calls. This file adds what only the React member shows: its closed surface,
- * the tip that lists who reacted, and the agent's handle.
+ * the tip that lists who reacted, and the agent's handle; and the recipe's solid choice, which
+ * every renderer shares.
  */
 
 beforeAll(installTestTheme)
@@ -58,6 +59,88 @@ describe('who reacted', () => {
     )
     const pill = screen.getByRole('button', { name: '2 people reacted with 👍' })
     expect(pill.hasAttribute('data-state')).toBe(false)
+  })
+})
+
+/**
+ * The solid choice (`reactions.md`, the reacted rows): a system that fills a chip that is on fills
+ * the person's own reaction too, as it fills a ToggleGroup chip, and the pill keeps an edge the
+ * others do not have. Measured on a phone, 390 by 844.
+ */
+describe('under a system that chooses the solid chip', () => {
+  afterEach(async () => {
+    await page.viewport(1280, 800)
+  })
+
+  const ROW = [
+    { emoji: '👍', count: 3, reacted: true },
+    { emoji: '🎉', count: 1 },
+  ]
+
+  /**
+   * The flag a system's `overrides.chip.on: solid` is written as, set on an ancestor as the theme
+   * sets it on the root, and a probe that draws the two roles the recipe names.
+   */
+  function solid(disabled = false) {
+    return render(
+      <div style={{ ['--pm-chip-on' as string]: 'solid' }}>
+        <Reactions
+          label="Reactions"
+          reactions={ROW}
+          onToggle={() => undefined}
+          disabled={disabled}
+        />
+        <span
+          data-testid="probe"
+          style={{ color: 'var(--pm-accent-contrast)', background: 'var(--pm-accent-bg)' }}
+        />
+      </div>,
+    )
+  }
+
+  const own = () => screen.getByRole('button', { name: '3 people reacted with 👍, including you' })
+  const other = () => screen.getByRole('button', { name: '1 person reacted with 🎉' })
+
+  it('fills the person’s own reaction with the accent and keeps an edge the others lack', async () => {
+    await page.viewport(390, 844)
+    solid()
+    const probe = getComputedStyle(screen.getByTestId('probe'))
+    const pressed = getComputedStyle(own())
+    expect(pressed.backgroundColor).toBe(probe.backgroundColor)
+    expect(pressed.color).toBe(probe.color)
+    // The accent border is the fill's colour here, so the edge is the line inside it, drawn in
+    // the fill's contrast colour.
+    expect(pressed.boxShadow).toContain('inset')
+    expect(pressed.boxShadow).toContain(probe.color)
+    // A pill that is not the person's is drawn as under the default: no fill of the accent, no edge.
+    const plain = getComputedStyle(other())
+    expect(plain.backgroundColor).not.toBe(probe.backgroundColor)
+    expect(plain.boxShadow).toBe('none')
+    expect(plain.borderTopColor).toBe('rgba(0, 0, 0, 0)')
+  })
+
+  it('keeps the wash on a disabled reaction, whose figures fade', async () => {
+    await page.viewport(390, 844)
+    solid(true)
+    const probe = getComputedStyle(screen.getByTestId('probe'))
+    const pressed = getComputedStyle(own())
+    expect(pressed.backgroundColor).not.toBe(probe.backgroundColor)
+    expect(pressed.boxShadow).toBe('none')
+    expect(pressed.borderTopColor).not.toBe('rgba(0, 0, 0, 0)')
+  })
+
+  it('takes the fill’s own hover step, not the wash’s', async () => {
+    await page.viewport(390, 844)
+    render(
+      <div style={{ ['--pm-chip-on' as string]: 'solid' }}>
+        <Reactions label="Reactions" reactions={ROW} onToggle={() => undefined} />
+        <span data-testid="hover" style={{ background: 'var(--pm-accent-bg-hover)' }} />
+      </div>,
+    )
+    const hover = getComputedStyle(screen.getByTestId('hover')).backgroundColor
+    await userEvent.hover(own())
+    // The fill changes on the state-feedback transition, so it is read once it has ended.
+    await vi.waitFor(() => expect(getComputedStyle(own()).backgroundColor).toBe(hover))
   })
 })
 

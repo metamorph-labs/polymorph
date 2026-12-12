@@ -201,8 +201,12 @@ describe('nativeTheme', () => {
       [/^mode\/(light|dark)\/texture\//, 'texture.page is unsupported on native platforms'],
       [/^inverse\//, 'the inverse tone is the colour and chart roles swapped (tested below)'],
       [
-        /^invariant\/(focus\.field|hover\.unfilled)$/,
-        'choices only the web recipes read: the Compose fields draw the ring and the Compose Button washes on hover, whatever they say',
+        /^invariant\/(focus\.field|hover\.unfilled|chip\.on)$/,
+        'choices only the web recipes read: the Compose fields draw the ring, the Compose Button washes on hover and a ToggleGroup chip that is on takes the wash, whatever they say',
+      ],
+      [
+        /^invariant\/(text\.label\.weight|overline\.case)$/,
+        'choices only the web recipes read: a Compose control draws its label at its step’s weight and an overline in capitals, whatever they say',
       ],
       [
         /^invariant\/focus\.place$/,

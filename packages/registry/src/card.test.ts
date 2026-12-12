@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { systemOverridesSchema, systemSchema } from '@polymorph/theme'
 import { describe, expect, it } from 'vitest'
 
 import { readAgent } from './agent'
@@ -208,6 +209,29 @@ describe('it is the whole vocabulary, compressed', () => {
     expect(card).toContain(
       `sm ${controlHeight['sm']} · md ${controlHeight['md']} · lg ${controlHeight['lg']}`,
     )
+  })
+
+  it('gives override examples that every shipped system admits', () => {
+    // An example the schema refuses teaches an agent a refusal. Control heights stay in order,
+    // so `{ "md": 48 }` alone is refused, and the card's example sets `lg` with it.
+    const examples = [...card.matchAll(/`(\{ "[^`]*\})`/g)]
+      .map((match) => JSON.parse(match[1] ?? '') as Record<string, unknown>)
+      .flatMap((span) =>
+        'md' in span
+          ? [{ controlHeight: span }]
+          : Object.keys(span).every((key) => key in systemOverridesSchema.shape)
+            ? [span]
+            : [],
+      )
+    expect(examples).toHaveLength(3)
+    const dir = resolve(ROOT, 'design/systems')
+    for (const file of readdirSync(dir).filter((name) => name.endsWith('.json'))) {
+      const system = JSON.parse(readFileSync(resolve(dir, file), 'utf8')) as object
+      for (const overrides of examples) {
+        const result = systemSchema.safeParse({ ...system, overrides })
+        expect(result.error?.issues ?? [], `${file}: ${JSON.stringify(overrides)}`).toEqual([])
+      }
+    }
   })
 
   it('says which literals a stylesheet may write, since every other value is a token', () => {

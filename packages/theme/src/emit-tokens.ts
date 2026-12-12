@@ -41,6 +41,7 @@ import {
   ICON_SIZES,
   INSET_ASSIGNMENT_CLASSES,
   NUMERIC_ALIGNS,
+  OVERLINE_CASES,
   RADIUS_ASSIGNMENT_CLASSES,
   RADIUS_STEPS,
   SHADOW_ASSIGNMENT_CLASSES,
@@ -62,6 +63,7 @@ import {
   type IconSize,
   type InsetAssignmentClass,
   type NumericAlign,
+  type OverlineCase,
   type RadiusAssignmentClass,
   type RadiusStep,
   type ShadowAssignmentClass,
@@ -226,7 +228,7 @@ export interface TokenFont {
   variable: boolean
   fallback: FallbackClass
   style: 'normal' | 'italic'
-  /** Every weight a type step sets in this slot, ascending. */
+  /** Every weight a type step sets in this slot, and the body slot's label weight, ascending. */
   weights: number[]
   /** The display slot only: every optical size a display step requests, ascending. */
   opsz?: number[]
@@ -241,6 +243,8 @@ type TypeKey = `text.${TextStep}` | `display.${DisplayStep}`
 export type InvariantTokens = {
   'font.numeric': TokenNumeric
   'numeric.align': NumericAlign
+  'overline.case': OverlineCase
+  'text.label.weight': number
 } & Record<`text.${TextStep}.size` | `display.${DisplayStep}.size`, TokenRem> &
   Record<`${TypeKey}.lineHeight` | `${TypeKey}.weight` | `display.${DisplayStep}.opsz`, number> &
   Record<`${TypeKey}.family`, TokenFamilyRef> &
@@ -496,14 +500,18 @@ export function emitTokenDocument(
     ...TEXT_STEPS.map((step) => tokens.text[step]),
     ...DISPLAY_STEPS.map((step) => tokens.display[step]),
   ]
+  const textWeights = TEXT_STEPS.map((step) => tokens.text[step].weight)
   const weightsOf = (role: FontRole): number[] =>
     // No step names the mono slot. Recipes set it at the text steps (code,
     // kbd, JSON), so it needs the text steps' weights. The body slot needs
     // them too: recipes set it at a heading step's weight (Text's emphasis
-    // takes `text.xl`'s), though no heading step names it.
-    role === 'mono' || role === 'body'
-      ? ascending(TEXT_STEPS.map((step) => tokens.text[step].weight))
-      : ascending(styles.filter((style) => style.family === role).map((style) => style.weight))
+    // takes `text.xl`'s), though no heading step names it. It also draws the
+    // labels of pressable controls, at the label weight.
+    role === 'body'
+      ? ascending([...textWeights, tokens.labelWeight])
+      : role === 'mono'
+        ? ascending(textWeights)
+        : ascending(styles.filter((style) => style.family === role).map((style) => style.weight))
 
   const fonts = Object.fromEntries(
     FONT_ROLES.map((role) => {
@@ -543,7 +551,11 @@ export function emitTokenDocument(
     ],
     // A choice every platform's tables read: which side a numeric column's figures sit on.
     ['numeric.align', tokens.numericAlign],
+    // Two choices only the web recipes read: whether an overline is in capitals, and the
+    // weight a pressable control's label takes in place of its step's.
+    ['overline.case', tokens.overlineCase],
     ...TEXT_STEPS.flatMap((step) => typeEntries(`text.${step}`, tokens.text[step])),
+    ['text.label.weight', tokens.labelWeight],
     ...DISPLAY_STEPS.flatMap((step) => [
       ...typeEntries(`display.${step}`, tokens.display[step]),
       [`display.${step}.opsz`, tokens.display[step].opsz],
@@ -876,7 +888,9 @@ function buildSchema() {
   const invariant = exact([
     ['font.numeric', z.strictObject({ features: z.array(z.enum(['tnum', 'zero'])) })],
     ['numeric.align', z.enum(NUMERIC_ALIGNS)],
+    ['overline.case', z.enum(OVERLINE_CASES)],
     ...TEXT_STEPS.flatMap((step) => typeSchema(`text.${step}`)),
+    ['text.label.weight', z.number().int().min(1).max(1000)],
     ...DISPLAY_STEPS.flatMap((step) => [
       ...typeSchema(`display.${step}`),
       [`display.${step}.opsz`, z.number().positive()] as const,

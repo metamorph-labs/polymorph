@@ -158,7 +158,7 @@
   padding-inline: var(--pm-space-3);
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
-  font-weight: var(--pm-text-sm-weight);
+  font-weight: var(--pm-text-label-weight);
   line-height: var(--pm-text-sm-line-height);
   letter-spacing: var(--pm-text-sm-tracking);
   color: var(--pm-text-secondary);
@@ -215,9 +215,10 @@
 /* NavGroup — `app-shell.md`'s NavGroup recipe, cell by cell.
  *
  * The label uses the system's only section-heading recipe (SettingsRow.Group's
- * overline, also used by Dashboard.Panel): `text.xs`, uppercase, muted. Many
- * sidebars use sentence case for group labels. This system styles every
- * section heading the same way, so the rail matches the settings screen. */
+ * overline, also used by Dashboard.Panel): `text.xs`, in the overline case,
+ * muted. The case is the system's (`--pm-overline-case`): capitals unless the
+ * system sets its words as written. Every section heading takes the same case,
+ * so the rail matches the settings screen. */
 .navGroup {
   display: flex;
   flex-direction: column;
@@ -238,7 +239,7 @@
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-muted);
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
 }
 
 /* The rail's own padding is already above the first group. */
@@ -901,7 +902,7 @@
     padding: var(--pm-space-1);
     font-family: var(--pm-text-xs-family);
     font-size: var(--pm-text-xs-size);
-    font-weight: var(--pm-text-xs-weight);
+    font-weight: var(--pm-text-label-weight);
     line-height: var(--pm-text-xs-line-height);
     letter-spacing: var(--pm-text-xs-tracking);
     text-align: center;

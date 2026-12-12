@@ -121,7 +121,7 @@ descriptions and the group headings are the application's.
 | check | a column `--pm-icon-size-sm` wide on every option, so labels do not move as the choice changes · Icon `confirm` `sm` in `--pm-accent-text` while chosen |
 | text | the free width · padding-block `--pm-space-1` · a long word breaks, so a label never widens the list |
 | description | the `text.xs` quartet · `--pm-text-secondary` |
-| group label | Menu's label entry, as Select's groups use it: the `text.xs` quartet, uppercase · `--pm-text-muted` · padding `--pm-space-2` `--pm-space-3` |
+| group label | Menu's label entry, as Select's groups use it: the `text.xs` quartet in the overline case (`--pm-overline-case`) · `--pm-text-muted` · padding `--pm-space-2` `--pm-space-3` |
 | empty | `--pm-text-muted`, centred · padding `--pm-inset-list` `--pm-space-3` |
 | option, hover | bg `--pm-bg-subtle` |
 | option, chosen | bg `--pm-selection-surface`, and the check: the choice is never colour alone · with hover, `--pm-selection-surface-hover` · the text keeps its colours, because the contrast law holds every text role on the selected surface. Selection takes precedence over hover (`README.md`, Selection treatment) |

@@ -30,7 +30,7 @@
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-muted);
-  text-transform: uppercase;
+  text-transform: var(--pm-overline-case);
 }
 
 .list {

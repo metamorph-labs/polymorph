@@ -37,8 +37,12 @@ typed confirmation adds `confirmWithLabel` and `confirmWithError`, the field's l
 ## Recipe
 
 Dialog `size="sm"` verbatim, with a fixed footer: cancel = `outline/neutral`,
-confirm = `solid/{tone}`, confirm rightmost. With no `description` the panel draws the title
-alone above the footer, and the dialog is described by nothing.
+confirm = `solid/{tone}`, confirm rightmost. The two Buttons are the footer's own children, so
+below `30rem` they take Dialog's footer on a phone (`dialog.md`): they stack, each as wide as the
+panel, cancel above the confirm, in both presentations. In the full-screen form the footer sits
+at the bottom edge of the screen, because Dialog's body takes the height the title and the
+description leave. With no `description` the panel draws the title alone above the footer, and
+the dialog is described by nothing.
 
 ## Initial focus
 

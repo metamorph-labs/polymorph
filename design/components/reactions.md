@@ -93,6 +93,7 @@ that changes keeps its pill's width until it gains a digit, because the figures 
 | emoji | `--pm-text-md-size`, line-height 1 · `font-variant-emoji: emoji` |
 | count | `font-variant-numeric: var(--pm-font-numeric)` |
 | reacted | text `--pm-accent-text` · bg `--pm-accent-subtle` · border `--pm-accent-bg` |
+| reacted, solid | under a system that sets `overrides.chip.on: solid` (the flag `--pm-chip-on`), ToggleGroup's solid chip: text `--pm-accent-contrast` · bg `--pm-accent-bg` · border `--pm-accent-bg` · a `1px` inset line of `--pm-accent-contrast` inside the border (`box-shadow: inset 0 0 0 1px`), the edge the other pills do not have · hover bg `--pm-accent-bg-hover` · pressed bg `--pm-accent-bg-active`. A disabled reacted pill keeps the wash of the row above |
 | hover | under `(hover: hover)`, on a pill that takes a press: border `--pm-border-strong`; reacted: bg `--pm-accent-subtle-hover` |
 | pressed (pointer down) | bg `--pm-accent-subtle-active` |
 | disabled | text `--pm-text-disabled` · emoji desaturated and at half opacity, as a disabled Button's count · cursor not-allowed · a reacted pill keeps its edge |
@@ -101,7 +102,9 @@ that changes keeps its pill's width until it gains a digit, because the figures 
 | panel | Popover's, verbatim, holding the EmojiPicker |
 
 The person's own reaction differs from the others by an edge they do not have, as well as by its
-wash and its figures, so the pressed state is not carried by colour alone. Emoji render in colour
+wash and its figures, so the pressed state is not carried by colour alone. Under the solid choice
+the accent border is the colour of the fill and no longer shows as an edge, so the edge is the
+contrast-coloured line inside it, and the fill and the figures reinforce it. Emoji render in colour
 for the reason EmojiPicker gives (`emoji-picker.md`): the characters carry their emoji
 presentation selector, and the recipe asks for the emoji form.
 
