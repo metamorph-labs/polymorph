@@ -400,10 +400,11 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
   },
   {
     file: 'packages/registry/src/card.test.ts',
-    packages: ['@polymorph/registry'],
+    packages: ['@polymorph/registry', '@polymorph/theme'],
     paths: REGISTRY_INPUTS,
     reasons: [
       'builds the registry and holds the system card to its budget',
+      'parses each system example the card prints against the theme’s system schema',
       'walks what a vendored install copies, and reads each foundation’s index',
     ],
   },
