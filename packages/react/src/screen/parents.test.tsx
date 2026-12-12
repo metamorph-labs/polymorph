@@ -7,7 +7,6 @@ import { installTestTheme } from '@polymorph/engine/testing'
 
 // The vocabulary by path: the foundation does not depend on it, and its tests draw with it.
 import * as vocabulary from '../../../react-ui/src/index'
-import { VOCABULARY as SCREEN_VOCABULARY } from '../../../screen/src/vocabulary'
 
 import { ScreenView, type ScreenAction, type ScreenMembers, type ScreenNode } from './index'
 
@@ -23,7 +22,7 @@ import { ScreenView, type ScreenAction, type ScreenMembers, type ScreenNode } fr
 beforeAll(installTestTheme)
 afterEach(cleanup)
 
-const members: ScreenMembers = { ...vocabulary, SCREEN_VOCABULARY }
+const members: ScreenMembers = vocabulary
 
 const doc = (root: object, inputs: { name: string; type: string }[] = []) => ({
   spec: 'polymorph-screen/1',

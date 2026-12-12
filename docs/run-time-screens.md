@@ -154,7 +154,7 @@ A server that does not run JavaScript writes the card to a file once for each re
 ```tsx
 import { useState } from 'react'
 import { PromptInput, Stack } from '@polymorph/react-ui'
-import { ScreenView, type ScreenAction } from '@polymorph/react/screen'
+import { SelectiveScreenView, type ScreenAction } from '@polymorph/react/screen'
 
 // Stand-in: your own call to the model, through your server, with SYSTEM as the system prompt.
 // It keeps the conversation, calls `onText` with the answer so far each time more of it
@@ -178,7 +178,7 @@ export function Assistant({ data }: { data: Record<string, unknown> }) {
 
   return (
     <Stack gap={4}>
-      <ScreenView
+      <SelectiveScreenView
         text={answer}
         streaming={!done}
         members={screenMembers}
@@ -193,8 +193,12 @@ export function Assistant({ data }: { data: Record<string, unknown> }) {
 ```
 
 - `members` is made with `createScreenMembers`; its imported definitions are both the components
-  the renderer draws and its default allowlist. A custom map may instead pass `vocabulary` and
-  `allow` explicitly.
+  the renderer draws and its default allowlist, and the application ships the metadata of those
+  members and no others. `SelectiveScreenView` draws such a map.
+- `ScreenView` draws any member map against the complete vocabulary:
+  `import * as members from '@polymorph/react-ui'`, a vendored copy, or a map of your own, lazy
+  components included, with `allow` as the list of names a document may use. It takes the same
+  props, and an application that draws with it ships every member's metadata.
 - `text` is the answer so far, and the renderer reads the document out of it with `parsePartial`.
 - `streaming` says that more is to come. No fault is reported for what has not arrived, and an
   element still being written waits. With `text` and no `streaming`, it is whether the text's
@@ -960,18 +964,20 @@ it.
 
 | Export | What it is |
 | --- | --- |
-| `ScreenView` | draws a document, or a model's answer as text while it streams |
+| `ScreenView` | draws a document, or a model's answer as text while it streams, with any member map, against the complete vocabulary |
+| `SelectiveScreenView` | the same view for a map `createScreenMembers` made, with the metadata of that map's members only. It throws for a map that carries no vocabulary |
+| `createScreenMembers(definitions)` | the member map and allowlist made from the selective exports of `@polymorph/react-ui/screen` |
 | `useScreen(source)` | the screen `ScreenView` draws, kept for the component's life: read its `values`, `changed`, `faults` and `fills`, or draw it with `ScreenDrawing` |
 | `ScreenDrawing` | draws a `Screen` with the host's members |
 | `componentFor(members, name)` | the component a name resolves to among the members: `members.Table.Row`, or `members['Table.Row']` |
 | `parsePartial` | the core's |
 | types | `ScreenSource`, `ScreenViewProps`, `DrawOptions`, `ScreenDrawingProps`, `FaultCause`, `ScreenMembers`, `MemberComponent`, `PartialDocument`, `Screen`, `ScreenAction`, `ScreenFault`, `ScreenNode`, `Drawn` |
 
-`ScreenView` takes:
+`ScreenView` and `SelectiveScreenView` take:
 
 | Prop | What it is |
 | --- | --- |
-| `members` | required: the selective map from `createScreenMembers`, a vendored copy, or a custom map with lazy components and an explicit `vocabulary` |
+| `members` | required: the components to draw with, by member name. `ScreenView` takes `import * as members from '@polymorph/react-ui'`, a vendored copy, a map with lazy components, or a map from `createScreenMembers`. `SelectiveScreenView` takes a map from `createScreenMembers`, or a custom map beside an explicit `vocabulary` |
 | `text` | a model's answer so far; the document is read from it |
 | `document` | the document as an object, whole or as far as it has arrived; read when `text` is absent |
 | `cut`, `open` | `parsePartial`'s, beside `document`, for a host that parses the stream itself |
@@ -1102,8 +1108,9 @@ costs less on every request, and most on the first, which the cache has not seen
 fetches the renderer's chunk, the small catalogue, the metadata fragments in its allowlist and the chunks of the members the screen draws.
 `pnpm size` measures that page, the `elements-screen` fixture, against its ceiling
 ([verification.md](verification.md#size-budgets)). In React, `@polymorph/react/screen` adds the
-renderer, the walk and `parsePartial`; `createScreenMembers` adds the small catalogue and only the
-imported members' metadata. The `runtime-screen-selective` size fixture holds that boundary. The
+renderer, the walk and `parsePartial`. `ScreenView` adds the complete vocabulary table.
+`SelectiveScreenView` with `createScreenMembers` adds the small catalogue and only the imported
+members' metadata, and the `runtime-screen-selective` size fixture holds that boundary. The
 card and the validator reach the bundle only where the application imports them.
 
 **The model.** `pnpm eval --mode runtime` measures a model in this lane: one request with no

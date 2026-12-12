@@ -45,7 +45,11 @@ import {
   Text as ScreenText,
   Textarea as ScreenTextarea,
 } from '@polymorph/react-ui/screen'
-import { createScreenMembers, ScreenView, type ScreenAction } from '@polymorph/react/screen'
+import {
+  createScreenMembers,
+  SelectiveScreenView,
+  type ScreenAction,
+} from '@polymorph/react/screen'
 
 import type { Artifact, Version } from '../data/types'
 import { comparable } from '../logic/export'
@@ -295,7 +299,7 @@ export function LiveScreen({ artifact, version, onAnswers }: ScreenViewProps) {
       <Text size="sm" tone="secondary">
         {ARTIFACT.screen.live}
       </Text>
-      <ScreenView
+      <SelectiveScreenView
         // A version is a document of its own. A new one starts with empty fields.
         key={version.number}
         text={version.text}

@@ -305,36 +305,16 @@ export function useScreenWithVocabulary(
 
 export interface ScreenViewProps extends ScreenSource, DrawOptions {}
 
-/**
- * A screen a model wrote, drawn with the host's members in the host's theme.
- *
- * ```tsx
- * import { Button, Heading, Stack } from '@polymorph/react-ui/screen'
- * import { createScreenMembers, ScreenView } from '@polymorph/react/screen'
- *
- * const members = createScreenMembers({ Button, Heading, Stack })
- *
- * <ScreenView
- *   text={answer}
- *   streaming={!done}
- *   members={members}
- *   data={{ tickets }}
- *   onAction={({ name, args, values }) => agent.send({ name, args, values })}
- * />
- * ```
- */
-export function ScreenView(props: ScreenViewProps): ReactNode {
-  const selection = selectionFor(props.members)
-  const vocabulary = props.vocabulary ?? selection?.vocabulary ?? vocabularyFor(props.members)
-  if (vocabulary === null) {
-    throw new Error(
-      'ScreenView: pass a map made by createScreenMembers, or a vocabulary beside a custom member map',
-    )
-  }
+/** Draws `props` against `vocabulary`: what both views below do once each has chosen one. */
+export function ScreenViewWith(
+  props: ScreenViewProps,
+  vocabulary: ScreenVocabulary,
+  allow: readonly string[] | undefined,
+): ReactNode {
   const source: ScreenSource = {
     ...props,
     vocabulary,
-    ...(props.allow === undefined && selection !== null ? { allow: selection.names } : {}),
+    ...(props.allow === undefined && allow !== undefined ? { allow } : {}),
   }
   const screen = useScreenWithVocabulary(source, vocabulary)
   return (
@@ -348,4 +328,41 @@ export function ScreenView(props: ScreenViewProps): ReactNode {
       fallback={props.fallback}
     />
   )
+}
+
+/**
+ * A screen a model wrote, drawn with only the members the host selected, in
+ * the host's theme. It is `ScreenView` without the complete vocabulary: the
+ * map `createScreenMembers` makes carries the metadata of the members it
+ * names, and that map is the allowlist, so an application ships the members
+ * and the metadata it imports and no others.
+ *
+ * ```tsx
+ * import { Button, Heading, Stack } from '@polymorph/react-ui/screen'
+ * import { createScreenMembers, SelectiveScreenView } from '@polymorph/react/screen'
+ *
+ * const members = createScreenMembers({ Button, Heading, Stack })
+ *
+ * <SelectiveScreenView
+ *   text={answer}
+ *   streaming={!done}
+ *   members={members}
+ *   data={{ tickets }}
+ *   onAction={({ name, args, values }) => agent.send({ name, args, values })}
+ * />
+ * ```
+ *
+ * It throws for a member map that carries no vocabulary, because it has none
+ * to fall back on: pass a map made by `createScreenMembers`, a `vocabulary`,
+ * or draw with `ScreenView`, which holds the complete one.
+ */
+export function SelectiveScreenView(props: ScreenViewProps): ReactNode {
+  const selection = selectionFor(props.members)
+  const vocabulary = props.vocabulary ?? selection?.vocabulary ?? vocabularyFor(props.members)
+  if (vocabulary === null) {
+    throw new Error(
+      'SelectiveScreenView: pass a map made by createScreenMembers, or a vocabulary beside a custom member map; ScreenView draws any map with the complete vocabulary',
+    )
+  }
+  return ScreenViewWith(props, vocabulary, selection?.names)
 }

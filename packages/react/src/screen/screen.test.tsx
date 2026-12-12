@@ -19,7 +19,6 @@ import usageOverview from '../../../screen/fixtures/usage-overview.json'
 import workspaceSettings from '../../../screen/fixtures/workspace-settings.json'
 // The vocabulary by path: the foundation does not depend on it, and its tests draw with it.
 import * as vocabulary from '../../../react-ui/src/index'
-import { VOCABULARY as SCREEN_VOCABULARY } from '../../../screen/src/vocabulary'
 import {
   Button as ScreenButton,
   Stack as ScreenStack,
@@ -32,6 +31,7 @@ import {
   parsePartial,
   ScreenDrawing,
   ScreenView,
+  SelectiveScreenView,
   useScreen,
   type Screen,
   type ScreenAction,
@@ -52,7 +52,7 @@ import {
 beforeAll(installTestTheme)
 afterEach(cleanup)
 
-const members: ScreenMembers = { ...vocabulary, SCREEN_VOCABULARY }
+const members: ScreenMembers = vocabulary
 
 const selectedMembers = createScreenMembers({
   Button: ScreenButton,
@@ -111,7 +111,7 @@ describe('a document is drawn with the host’s members', () => {
   it('derives the allowlist and vocabulary from the imported member definitions', () => {
     const told = host()
     const { container } = render(
-      <ScreenView
+      <SelectiveScreenView
         document={doc({
           component: 'Stack',
           children: [
@@ -129,6 +129,41 @@ describe('a document is drawn with the host’s members', () => {
       expect.stringContaining('is not one of the members this host draws'),
     ])
     expect(Object.keys(selectedMembers)).toEqual(['Button', 'Stack', 'Text'])
+  })
+
+  it('draws a selected map with ScreenView too, with the map’s allowlist', () => {
+    const told = host()
+    const { container } = render(
+      <ScreenView
+        document={doc({
+          component: 'Stack',
+          children: [
+            { component: 'Button', props: { label: 'Save' } },
+            { component: 'Badge', children: ['Not admitted'] },
+          ],
+        })}
+        members={selectedMembers}
+        onFault={told.onFault}
+      />,
+    )
+    expect(within(container).getByRole('button', { name: 'Save' })).toBeDefined()
+    expect(container.textContent).not.toContain('Not admitted')
+  })
+
+  it('throws from the selective view for a map that carries no vocabulary', () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      expect(() =>
+        render(
+          <SelectiveScreenView
+            document={doc({ component: 'Text', children: ['Hello'] })}
+            members={{ Text: vocabulary.Text }}
+          />,
+        ),
+      ).toThrow('SelectiveScreenView: pass a map made by createScreenMembers')
+    } finally {
+      quiet.mockRestore()
+    }
   })
 
   it('refuses a definition stored under another member’s name', () => {
@@ -393,7 +428,7 @@ describe('an element stays mounted while what it draws from changes', () => {
   it('parses and walks only the latest text received in one animation frame', async () => {
     const answer = (word: string) => JSON.stringify(doc({ component: 'Text', children: [word] }))
     const view = (word: string, streaming = true) => (
-      <ScreenView text={answer(word)} streaming={streaming} members={selectedMembers} />
+      <SelectiveScreenView text={answer(word)} streaming={streaming} members={selectedMembers} />
     )
     const { container, rerender } = render(view('One'))
     expect(container.textContent).toBe('One')
@@ -636,11 +671,7 @@ describe('what cannot be drawn is drawn as nothing, and told', () => {
             { component: 'Text', children: ['Kept'] },
           ],
         })}
-        members={{
-          Stack: vocabulary.Stack,
-          Text: vocabulary.Text,
-          SCREEN_VOCABULARY,
-        }}
+        members={{ Stack: vocabulary.Stack, Text: vocabulary.Text }}
         onFault={told.onFault}
       />,
     )

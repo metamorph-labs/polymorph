@@ -91,8 +91,10 @@ It contains:
   boundary shows `fallback` (nothing by default) while a member that is not lazy suspends, so a
   host's own Suspense boundary above `ScreenView` does not see it. `useScreen` and `ScreenDrawing` are its two halves, and `componentFor`
   is the rule a name resolves by among the members. The foundation knows no member, so the
-  application selects definitions from `@polymorph/react-ui/screen` with `createScreenMembers`.
-  Those imports carry only their members' generated metadata and form the default allowlist. The subpath is not a
+  application passes them: `import * as members from '@polymorph/react-ui'` to `ScreenView`, or a
+  map `createScreenMembers` makes from `@polymorph/react-ui/screen` to `SelectiveScreenView`.
+  Those selective imports carry only their members' generated metadata and form the default
+  allowlist, where `ScreenView` holds the complete vocabulary. The subpath is not a
   root export, so an application that imports the root loads none of it.
 
 ## Entry points

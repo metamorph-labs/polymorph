@@ -9,7 +9,7 @@ import {
   type ResolvedTheme,
 } from '@polymorph/theme'
 
-import { agentEntries } from './conventions/agent'
+import { agentEntries, retainAgentBridge } from './conventions/agent'
 import { clearToastStores } from './toast/store'
 
 import amethyst from '../../../design/palettes/amethyst.json' with { type: 'json' }
@@ -84,15 +84,22 @@ export function agentRegistrations(): AgentRegistration[] {
       return null
     }
   }
-  return agentEntries().map(({ id, handle }) => {
-    const regions = read(handle.withholds)
-    return {
-      id,
-      member: handle.member,
-      element: read(handle.element),
-      withholds: (Array.isArray(regions) ? regions : [regions]).filter(
-        (region): region is Element => Boolean(region),
-      ),
-    }
-  })
+  // A React member registers only while a bridge exists. The read holds the registry as a bridge
+  // does, so every mounted member registers at once, and lets it go when it has read them.
+  const release = retainAgentBridge()
+  try {
+    return agentEntries().map(({ id, handle }) => {
+      const regions = read(handle.withholds)
+      return {
+        id,
+        member: handle.member,
+        element: read(handle.element),
+        withholds: (Array.isArray(regions) ? regions : [regions]).filter(
+          (region): region is Element => Boolean(region),
+        ),
+      }
+    })
+  } finally {
+    release()
+  }
 }

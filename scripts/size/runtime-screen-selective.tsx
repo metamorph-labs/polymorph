@@ -1,5 +1,5 @@
 import 'virtual:polymorph/theme'
-import { createScreenMembers, ScreenView } from '@polymorph/react/screen'
+import { createScreenMembers, SelectiveScreenView } from '@polymorph/react/screen'
 import {
   Button as ScreenButton,
   Heading as ScreenHeading,
@@ -29,5 +29,5 @@ const spec = {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <ScreenView document={spec} members={members} onAction={() => undefined} />,
+  <SelectiveScreenView document={spec} members={members} onAction={() => undefined} />,
 )

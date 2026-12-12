@@ -11,11 +11,14 @@
  *
  * It is a subpath of its own, so an application that imports the foundation's
  * root loads none of it. The foundation knows no member: the host passes the
- * components it draws with (`createScreenMembers` and the selective exports
- * from `@polymorph/react-ui/screen`).
+ * components it draws with (`import * as members from '@polymorph/react-ui'`,
+ * or a map `createScreenMembers` makes from the selective exports of
+ * `@polymorph/react-ui/screen`).
  *
  *  - `ScreenView`: draws a document, or a model's answer as text while it
- *    streams.
+ *    streams, with any member map, against the complete vocabulary.
+ *  - `SelectiveScreenView`: the same view for a map `createScreenMembers`
+ *    made. It ships the metadata of the members that map names and no others.
  *  - `useScreen` and `ScreenDrawing`: the two halves of `ScreenView`, for a host
  *    that reads the screen's values or draws it in a place of its own.
  *  - `componentFor`: the component a name resolves to among the host's members.
@@ -32,7 +35,8 @@ export type {
   ScreenMemberSelection,
 } from './members'
 
-export { ScreenView } from './view'
+export { SelectiveScreenView } from './view'
+export { ScreenView } from './view-full'
 export { useScreen } from './use'
 export type { ScreenSource, ScreenViewProps } from './view'
 

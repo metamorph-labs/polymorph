@@ -25,7 +25,11 @@ import {
   Stack as ScreenStack,
   Text as ScreenText,
 } from '@polymorph/react-ui/screen'
-import { createScreenMembers, ScreenView, type ScreenAction } from '@polymorph/react/screen'
+import {
+  createScreenMembers,
+  SelectiveScreenView,
+  type ScreenAction,
+} from '@polymorph/react/screen'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { ChatBox } from '../harness/ChatBox'
@@ -315,7 +319,7 @@ function Reply({
     <Stack gap={4}>
       <StreamingText streaming={!proseDone}>{prose}</StreamingText>
       {turn.document !== undefined && text !== '' ? (
-        <ScreenView
+        <SelectiveScreenView
           text={text}
           streaming={documentShown < turn.document.length}
           members={MEMBERS}

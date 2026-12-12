@@ -308,11 +308,23 @@
   "select": {
     "js": 126,
     "css": 7,
+    "requests": 2,
+    "floor": "react-floor",
+    "incremental": {
+      "js": 67,
+      "css": 7
+    },
     "reason": "A field with a popup list and the phone field are measured, so their cost is held to a ceiling"
   },
   "phone": {
     "js": 140,
     "css": 8,
+    "requests": 2,
+    "floor": "react-floor",
+    "incremental": {
+      "js": 81,
+      "css": 8
+    },
     "reason": "A field with a popup list and the phone field are measured, so their cost is held to a ceiling"
   }
 }

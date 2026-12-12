@@ -281,7 +281,11 @@ export async function answer(turns: Turn[], onText: (text: string) => void): Pro
 \`\`\`tsx
 import { useState } from 'react'
 import { PromptInput, Stack, StreamingText } from '@polymorph/react-ui'
-import { parsePartial, ScreenView, type ScreenAction } from '@polymorph/react/screen'
+import {
+  parsePartial,
+  SelectiveScreenView,
+  type ScreenAction,
+} from '@polymorph/react/screen'
 
 import { screenMembers } from './screen-members.react'
 // Stand-in: posts the person's message, or an action, to your server, which adds it to the
@@ -309,7 +313,7 @@ export function Assistant({ data }: { data: Record<string, unknown> }) {
     <Stack gap={4}>
       {prose !== '' && <StreamingText streaming={!done && fence !== 'open'}>{prose}</StreamingText>}
       {document !== undefined && (
-        <ScreenView
+        <SelectiveScreenView
           text={answer}
           streaming={!done}
           members={screenMembers}
@@ -324,7 +328,11 @@ export function Assistant({ data }: { data: Record<string, unknown> }) {
 }
 \`\`\`
 
-- ${react('ScreenView')} applies the selective map's inferred allowlist and the run-time rules as it draws: a member outside the
+- ${react('SelectiveScreenView')} draws a map ${react('createScreenMembers')} made, and the page ships the
+  metadata of that map's members only. ${react('ScreenView')} takes the same props and draws any member
+  map, \`import * as members from '@polymorph/react-ui'\` included, against the complete vocabulary,
+  which the page then ships.
+- Either view applies the allowlist and the run-time rules as it draws: a member outside the
   list, a prop the member lacks, a refused address and a value where a function goes are left out
   and reported. Without \`allow\` it draws every member React draws but ${f.m('ThirdParty')} and
   ${f.m('Toast')}, so the page gets the server's list.
@@ -634,7 +642,7 @@ action does four things:
 \`\`\`tsx
 import { useState } from 'react'
 import { ConfirmDialog, Stack } from '@polymorph/react-ui'
-import { ScreenView, type ScreenAction } from '@polymorph/react/screen'
+import { SelectiveScreenView, type ScreenAction } from '@polymorph/react/screen'
 
 import { screenMembers } from './screen-members.react'
 // Stand-in: your server's refund endpoint, which authorises, checks again and acts once for each
@@ -680,7 +688,7 @@ export function RefundScreen(props: {
 
   return (
     <Stack gap={4}>
-      <ScreenView
+      <SelectiveScreenView
         text={answer}
         streaming={streaming}
         members={screenMembers}
@@ -948,13 +956,15 @@ that allows them.
 ## \`@polymorph/react/screen\`
 
 A subpath of \`@polymorph/react\`; the foundation's root loads none of it. It exports
-${react('ScreenView')}, ${react('useScreen')} (the screen \`ScreenView\` draws, to read its
+${react('ScreenView')} (draws any member map against the complete vocabulary),
+${react('SelectiveScreenView')} (the same view for a map \`createScreenMembers\` made, with those
+members' metadata only), ${react('useScreen')} (the screen \`ScreenView\` draws, to read its
 \`values\`, \`changed\`, \`faults\` and \`fills\`), ${react('ScreenDrawing')} (draws a \`Screen\`),
 ${react('createScreenMembers')} (combines selective definitions from \`@polymorph/react-ui/screen\`
 and makes them the default allowlist), ${react('componentFor')} (the component a name resolves to among the members), \`parsePartial\`, and
 the types \`ScreenAction\`, \`ScreenFault\`, ${react('ScreenViewProps')} and ${react('ScreenMembers')}.
 
-| \`ScreenView\` prop | What it is |
+| \`ScreenView\` and \`SelectiveScreenView\` prop | What it is |
 | --- | --- |
 | \`members\` | required: the components by member name. A part is read as \`members.Table.Row\` or \`members['Table.Row']\` |
 | \`text\` | a model's answer so far |
@@ -983,14 +993,14 @@ A host that reads the answer itself, to log it or to show the prose before the f
 \`text\`; without it, every element that has arrived is drawn with the props it has so far.
 
 \`\`\`tsx
-import { parsePartial, ScreenView } from '@polymorph/react/screen'
+import { parsePartial, SelectiveScreenView } from '@polymorph/react/screen'
 
 import { screenMembers } from './screen-members.react'
 
 export function ParsedScreen({ answer, ended }: { answer: string; ended: boolean }) {
   const read = parsePartial(answer)
   return (
-    <ScreenView
+    <SelectiveScreenView
       document={read.document}
       cut={read.cut}
       open={read.open}

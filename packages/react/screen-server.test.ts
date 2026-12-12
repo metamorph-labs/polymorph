@@ -4,8 +4,6 @@ import { createElement, type ReactNode } from 'react'
 import { renderToPipeableStream, renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { VOCABULARY } from '@polymorph/screen/vocabulary'
-
 import { ScreenView, type ScreenFault } from './src/screen/index'
 
 /**
@@ -32,12 +30,7 @@ const tag =
   ({ children, label }: { children?: ReactNode; label?: string }) =>
     createElement(name, { 'data-member': name }, label ?? children)
 
-const members = {
-  Stack: tag('div'),
-  Text: tag('p'),
-  Button: tag('button'),
-  SCREEN_VOCABULARY: VOCABULARY,
-}
+const members = { Stack: tag('div'), Text: tag('p'), Button: tag('button') }
 
 describe('a server renders a screen', () => {
   it('writes the markup the client draws, and tells the host nothing there', () => {
