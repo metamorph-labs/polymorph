@@ -39,17 +39,18 @@ describe('a member’s fragment', () => {
   })
 
   it('holds the data types its props name, and the types those name, and no other', () => {
-    const all = new Set(table.dataTypes.map(({ name }) => name))
+    const all = new Set((table.dataTypes ?? []).map(({ name }) => name))
     for (const name of names) {
       const fragment = vocabularyFragment(table, name)
-      const held = new Set(fragment.dataTypes.map((type) => type.name))
-      expect(held.size, name).toBe(fragment.dataTypes.length)
+      const types = fragment.dataTypes ?? []
+      const held = new Set(types.map((type) => type.name))
+      expect(held.size, name).toBe(types.length)
       for (const type of held) expect(all.has(type), `${name}: ${type}`).toBe(true)
     }
     // Some member reaches a data type, and none reaches every one.
-    const sizes = names.map((name) => vocabularyFragment(table, name).dataTypes.length)
+    const sizes = names.map((name) => vocabularyFragment(table, name).dataTypes?.length ?? 0)
     expect(Math.max(...sizes)).toBeGreaterThan(0)
-    expect(Math.max(...sizes)).toBeLessThan(table.dataTypes.length)
+    expect(Math.max(...sizes)).toBeLessThan(table.dataTypes?.length ?? 0)
   })
 
   it('is a primitive’s when the name is one', () => {

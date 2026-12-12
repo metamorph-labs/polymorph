@@ -93,6 +93,10 @@ export const WHOLE_PROJECT: readonly WholeEntry[] = [
     reason: 'a mount helper a setup file imports',
   },
   {
+    match: ['packages/conformance/src/warnings.ts'],
+    reason: 'the expected warnings, which every mount helper declares a fixture’s through',
+  },
+  {
     match: ['packages/recipes/src/base.css'],
     reason: 'the base layer every setup file imports',
   },
@@ -117,5 +121,6 @@ export const WHOLE_PROJECT: readonly WholeEntry[] = [
  */
 export const SETUP_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   '@polymorph/recipes/base.css': ['packages/recipes/src/base.css'],
+  '@polymorph/conformance/warnings': ['packages/conformance/src/warnings.ts'],
   '@polymorph/react-ui': ['packages/react-ui/src/overlays/toast-store.ts'],
 }

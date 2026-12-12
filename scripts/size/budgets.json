@@ -39,21 +39,21 @@
     "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "runtime-engine": {
-    "js": 58,
+    "js": 59,
     "css": 1,
     "requests": 1,
-    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "runtime-screen-selective": {
     "js": 96,
-    "css": 8,
+    "css": 9,
     "requests": 2,
     "floor": "react-floor",
     "incremental": {
       "js": 37,
-      "css": 8
+      "css": 9
     },
-    "reason": "A selective run-time screen fixture guards the renderer, three admitted members, and only their generated metadata"
+    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "vue-floor": {
     "js": 24,
@@ -90,7 +90,7 @@
     "reason": "A floor isolates the vocabulary's incremental cost from Solid's runtime"
   },
   "solid-button": {
-    "js": 17,
+    "js": 18,
     "css": 8,
     "requests": 2,
     "floor": "solid-floor",
@@ -98,7 +98,7 @@
       "js": 14,
       "css": 8
     },
-    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "angular-floor": {
     "js": 83,
@@ -108,14 +108,14 @@
   },
   "angular-button": {
     "js": 105,
-    "css": 4,
+    "css": 5,
     "requests": 2,
     "floor": "angular-floor",
     "incremental": {
-      "js": 22,
+      "js": 23,
       "css": 4
     },
-    "reason": "Framework floors apply the standard headroom rule to the measured Angular bundle"
+    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "agent-bridge": {
     "js": 78,
@@ -131,13 +131,13 @@
   "elements-floor": {
     "js": 34,
     "css": 5,
-    "requests": 8,
+    "requests": 5,
     "reason": "A floor isolates each element's incremental cost from the no-build loader and theme"
   },
   "elements-button": {
     "js": 48,
     "css": 9,
-    "requests": 22,
+    "requests": 21,
     "floor": "elements-floor",
     "incremental": {
       "js": 15,
@@ -146,18 +146,18 @@
     "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "elements-all": {
-    "js": 761,
-    "css": 66,
+    "js": 762,
+    "css": 67,
     "requests": 4,
     "floor": "elements-floor",
     "incremental": {
       "js": 728,
-      "css": 62
+      "css": 63
     },
-    "reason": "The all-in-one no-build file includes every selective runtime-screen metadata fragment"
+    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "elements-agent": {
-    "js": 58,
+    "js": 59,
     "css": 9,
     "requests": 25,
     "floor": "elements-floor",
@@ -165,18 +165,18 @@
       "js": 25,
       "css": 5
     },
-    "reason": "The on-call fixture includes the WebMCP registration and tool-definition chunks before the bridge loads"
+    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "elements-screen": {
-    "js": 91,
+    "js": 92,
     "css": 12,
-    "requests": 46,
+    "requests": 49,
     "floor": "elements-floor",
     "incremental": {
-      "js": 57,
+      "js": 59,
       "css": 8
     },
-    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "svelte-floor": {
     "js": 10,
@@ -251,7 +251,7 @@
     "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "solid-screen": {
-    "js": 43,
+    "js": 44,
     "css": 9,
     "requests": 2,
     "floor": "solid-floor",
@@ -259,7 +259,7 @@
       "js": 40,
       "css": 9
     },
-    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "icons": {
     "js": 63,
@@ -274,14 +274,14 @@
   },
   "vue-icons": {
     "js": 27,
-    "css": 4,
+    "css": 5,
     "requests": 2,
     "floor": "vue-floor",
     "incremental": {
       "js": 4,
       "css": 4
     },
-    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "svelte-icons": {
     "js": 22,
