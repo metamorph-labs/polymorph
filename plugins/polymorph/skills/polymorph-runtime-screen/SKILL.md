@@ -59,7 +59,39 @@ polymorph packages, so the card, the check and the renderer read one vocabulary:
 
 ```ts
 // screen-members.ts: the members a document may use. The server and the page both import it.
-export const MEMBERS = ['Stack', 'Heading', 'Text', 'Button', 'FormField', 'NumberInput', 'Textarea']
+export const MEMBERS = ['Stack', 'Heading', 'Text', 'Button', 'FormField', 'NumberInput', 'Textarea'] as const
+export type ScreenMemberName = (typeof MEMBERS)[number]
+```
+
+The React page turns that list into the component map it draws. Each import carries only that
+member's generated run-time metadata:
+
+```tsx
+// screen-members.react.ts
+import {
+  Stack as ScreenStack,
+  Heading as ScreenHeading,
+  Text as ScreenText,
+  Button as ScreenButton,
+  FormField as ScreenFormField,
+  NumberInput as ScreenNumberInput,
+  Textarea as ScreenTextarea
+} from '@polymorph/react-ui/screen'
+import { createScreenMembers, type ScreenMemberDefinition } from '@polymorph/react/screen'
+
+import type { ScreenMemberName } from './screen-members'
+
+const definitions = {
+  Stack: ScreenStack,
+  Heading: ScreenHeading,
+  Text: ScreenText,
+  Button: ScreenButton,
+  FormField: ScreenFormField,
+  NumberInput: ScreenNumberInput,
+  Textarea: ScreenTextarea,
+} satisfies Record<ScreenMemberName, ScreenMemberDefinition>
+
+export const screenMembers = createScreenMembers(definitions)
 ```
 
 The list is what the model may write. It goes to the card and the check (`members`) and to the
@@ -203,16 +235,14 @@ export async function answer(turns: Turn[], onText: (text: string) => void): Pro
 
 ```tsx
 import { useState } from 'react'
-import * as members from '@polymorph/react-ui'
+import { PromptInput, Stack, StreamingText } from '@polymorph/react-ui'
 import { parsePartial, ScreenView, type ScreenAction } from '@polymorph/react/screen'
 
-import { MEMBERS } from './screen-members'
+import { screenMembers } from './screen-members.react'
 // Stand-in: posts the person's message, or an action, to your server, which adds it to the
 // conversation and calls `answer` (step 6). It calls `onText` with the answer so far as it
 // streams back, and resolves when the answer ends.
 import { streamTurn } from './server'
-
-const { PromptInput, Stack, StreamingText } = members
 
 export function Assistant({ data }: { data: Record<string, unknown> }) {
   const [answer, setAnswer] = useState('')
@@ -237,8 +267,7 @@ export function Assistant({ data }: { data: Record<string, unknown> }) {
         <ScreenView
           text={answer}
           streaming={!done}
-          members={members}
-          allow={MEMBERS}
+          members={screenMembers}
           data={data}
           onAction={onAction}
           onFault={(fault) => console.warn(fault.path, fault.message)}
@@ -250,7 +279,7 @@ export function Assistant({ data }: { data: Record<string, unknown> }) {
 }
 ```
 
-- `ScreenView` applies `allow` and the run-time rules as it draws: a member outside the
+- `ScreenView` applies the selective map's inferred allowlist and the run-time rules as it draws: a member outside the
   list, a prop the member lacks, a refused address and a value where a function goes are left out
   and reported. Without `allow` it draws every member React draws but `ThirdParty` and
   `Toast`, so the page gets the server's list.
@@ -350,8 +379,9 @@ once for each release (`> card.md`) and sends that.
 
 The page pays once, in what it loads:
 
-- **React**: `@polymorph/react/screen` adds the renderer and the vocabulary table to the bundle.
-  `import * as members` adds every member; a map of the allowed ones (`{ Stack, Heading, … }`)
-  adds only those. The card and the validator come only where imported.
-- **`<poly-screen>`**: the first to connect fetches the renderer and the vocabulary table, each
+- **React**: `@polymorph/react/screen` adds the renderer. Definitions imported from
+  `@polymorph/react-ui/screen` add only the selected members and their metadata. The card and the
+  validator come only where imported.
+- **`<poly-screen>`**: the first to connect fetches the renderer and only the selected members'
+  metadata; each
   member's code loads when its element first renders, and the validator on the first check.

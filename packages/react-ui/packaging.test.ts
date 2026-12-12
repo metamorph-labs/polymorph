@@ -384,7 +384,7 @@ describe('what the build leaves for the consumer to resolve', () => {
 
   it('ships declarations that name no unpublished workspace package', () => {
     expect(existsSync(dist('dist/types/index.d.ts'))).toBe(true)
-    // Only `@polymorph/react` passes. The engine is only a dev dependency of
+    // Only the two published run-time dependencies pass. The engine is only a dev dependency of
     // this package, for the tests' theme setup. A declaration that named it
     // resolves here through the workspace, and a consumer's compiler resolves it
     // from this package's dependencies, where it is missing. Members reach the
@@ -393,7 +393,7 @@ describe('what the build leaves for the consumer to resolve', () => {
     const internal = files(dist('dist/types'))
       .filter((path) => path.endsWith('.d.ts'))
       .filter((path) =>
-        /(?:\bfrom\s*|\bimport\s*\(\s*)['"]@polymorph\/(?!react['"/])/.test(
+        /(?:\bfrom\s*|\bimport\s*\(\s*)['"]@polymorph\/(?!(?:react|screen)['"/])/.test(
           readFileSync(path, 'utf8'),
         ),
       )

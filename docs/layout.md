@@ -476,7 +476,7 @@ adapts should be added to the lane in the same change.
 | Budget | Limit | Enforced by |
 | --- | --- | --- |
 | Emitted theme CSS per pairing in the eager set (each system with its own default palette) | ≤ 28,000 bytes, uncompressed | [`packages/theme/src/laws.test.ts`](../packages/theme/src/laws.test.ts), "the emitted stylesheet stays within its size budget" |
-| What a consumer ships: fixture apps built against the published packages, the theme compiled at build time | a gzipped JavaScript and CSS ceiling per fixture, in [`scripts/size/budgets.json`](../scripts/size/budgets.json) | `pnpm size` ([`scripts/size.mjs`](../scripts/size.mjs)), in `pnpm gate` ([verification.md](verification.md#size-budgets)) |
+| What a consumer ships: fixture apps built against the published packages, the theme compiled at build time | absolute and framework-relative gzipped JavaScript and CSS ceilings, plus a request-count ceiling, per fixture in [`scripts/size/budgets.json`](../scripts/size/budgets.json) | `pnpm size` ([`scripts/size.mjs`](../scripts/size.mjs)), in `pnpm gate` ([verification.md](verification.md#size-budgets)) |
 | The pre-paint script that sets the theme before first paint (inline, blocks parsing) | ≤ 500 characters | [`packages/theme/src/runtime.test.ts`](../packages/theme/src/runtime.test.ts) |
 | `'use client'` exactly where a module needs the browser — and nowhere else | both directions | [`packages/rules/src/client-directive.test.ts`](../packages/rules/src/client-directive.test.ts) |
 | Chart scale physics stays inside the chart engine | import boundary | `polymorph/no-external-dataviz` ([charts.md](charts.md#why-charts-are-part-of-the-vocabulary)) |
@@ -492,9 +492,11 @@ Reasons:
   loaded or emitted when it is selected ([theming.md](theming.md)).
 - **The size budgets measure the published builds** the way a consumer's Vite bundles them,
   so they catch what a source-level law cannot: a dependency that stops tree-shaking, or
-  the engine ending up in a production bundle. Each fixture's ceiling is a little above
-  what it ships. Raising one requires its reason in the same commit. `pnpm size --why`
-  attributes the bytes to packages.
+  the engine ending up in a production bundle. Framework fixtures report both the total and
+  the cost above that framework's smallest native-control floor; request counts catch a split
+  that preserves bytes but adds round trips. Each byte ceiling is a little above what it ships.
+  Raising one requires its reason in the same commit. `pnpm size --why` attributes the bytes to
+  packages.
 - **The client-directive law checks both directions.** A missing `'use client'` breaks a
   React Server Components consumer's build. An unnecessary one pulls a module and everything
   it imports into the client bundle. `Icon` and `Sparkline` stay server components because
@@ -513,6 +515,12 @@ react-aria, d3 and the rest) on its own is recorded in
 [`design/components/README-substrates.md`](../design/components/README-substrates.md). Each
 figure is a single esbuild-and-gzip measurement. No test re-measures them. `pnpm size` bounds
 what the fixture apps ship in total, not each substrate's share.
+
+`pnpm performance` is the separate, on-demand browser measurement. It reports cold and warm paint
+and settled time, update work and heap for a 250-row `DataTable` and a 10,000-item `VirtualList`,
+plus a `VirtualList` scroll. These numbers vary with the host, so they are recorded under
+`.local/performance/` and are not part of `pnpm gate`. Real-user monitoring belongs to the
+consuming product, which owns the network, data, routes and devices its users actually meet.
 
 On the web the chart tier is drawn as SVG and sized for dashboard scale, on the order of a
 thousand points per series. `ScatterChart`'s nearest-point lookup is a linear scan for that

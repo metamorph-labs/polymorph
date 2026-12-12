@@ -26,6 +26,21 @@ export function ceilingsFor(size) {
   return { js: ceilingFor(size.js), css: ceilingFor(size.css) }
 }
 
+/** The budget written for one measurement, including its framework-relative cost. */
+export function budgetFor(size, floorName, floorSize) {
+  const absolute = { ...ceilingsFor(size), requests: size.requests }
+  if (floorName === undefined) return absolute
+  if (floorSize === undefined) throw new Error(`size: ${floorName} was not measured`)
+  return {
+    ...absolute,
+    floor: floorName,
+    incremental: ceilingsFor({
+      js: Math.max(0, size.js - floorSize.js),
+      css: Math.max(0, size.css - floorSize.css),
+    }),
+  }
+}
+
 /** The share of a ceiling a rebase may add to it unless the fixture is named. */
 export const LARGE_RISE_SHARE = 0.1
 
@@ -45,20 +60,34 @@ export function rebased(budgets, measured, { reason = '', named = [] } = {}) {
   const next = Object.fromEntries(
     Object.entries(budgets).map(([fixture, budget]) => {
       if (measured[fixture] === undefined) return [fixture, budget]
-      const to = ceilingsFor(measured[fixture])
-      const risen = ['js', 'css'].filter((kind) => to[kind] > budget[kind])
-      for (const kind of risen) {
-        rises.push({ fixture, kind, from: budget[kind], to: to[kind] })
+      const to = budgetFor(
+        measured[fixture],
+        budget.floor,
+        budget.floor === undefined ? undefined : measured[budget.floor],
+      )
+      const values = [
+        ['js', budget.js, to.js],
+        ['css', budget.css, to.css],
+        ['requests', budget.requests, to.requests],
+        ...(to.incremental === undefined
+          ? []
+          : [
+              ['incremental.js', budget.incremental?.js, to.incremental.js],
+              ['incremental.css', budget.incremental?.css, to.incremental.css],
+            ]),
+      ]
+      // Adding a newly measured dimension is a schema migration, not evidence that the fixture
+      // grew. Once present, a higher ceiling or request count is a rise like the existing ones.
+      const risen = values.filter(([, from, next]) => from !== undefined && next > from)
+      for (const [kind, from, next] of risen) {
+        rises.push({ fixture, kind, from, to: next })
         if (reason.trim() === '') {
           faults.push(
-            `${fixture} ${kind} would rise from ${budget[kind]} to ${to[kind]} kB: give --reason "<why it grew>"`,
+            `${fixture} ${kind} would rise from ${from ?? 'unset'} to ${next}${kind === 'requests' ? '' : ' kB'}: give --reason "<why it grew>"`,
           )
-        } else if (
-          to[kind] - budget[kind] > Math.max(1, budget[kind] * LARGE_RISE_SHARE) &&
-          !named.includes(fixture)
-        ) {
+        } else if (next - from > Math.max(1, from * LARGE_RISE_SHARE) && !named.includes(fixture)) {
           faults.push(
-            `${fixture} ${kind} would rise from ${budget[kind]} to ${to[kind]} kB, more than ${LARGE_RISE_SHARE * 100}%: name the fixture to rebase it`,
+            `${fixture} ${kind} would rise from ${from ?? 'unset'} to ${next}${kind === 'requests' ? '' : ' kB'}, more than ${LARGE_RISE_SHARE * 100}%: name the fixture to rebase it`,
           )
         }
       }

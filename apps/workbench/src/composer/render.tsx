@@ -53,6 +53,7 @@ export function ComposerCanvas({ spec, decorate }: { spec: ScreenSpec; decorate?
     <ScreenView
       document={spec}
       members={MEMBERS}
+      vocabulary={VOCABULARY}
       allow={EVERY_MEMBER}
       fill="sample"
       faults="inline"

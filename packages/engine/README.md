@@ -128,12 +128,13 @@ It contains:
   `loadCodeLanguage`, `codeTokens`, `codeLines`, `CODE_LANGUAGES`), which fetches the tokenizer
   and a language's grammar the first time that language is asked for. Each foundation re-exports them, so a member reaches them where it reaches
   the rest of the engine.
-- **The agent registry and the agent bridge.** The root keeps the list of mounted members an
-  agent may read and operate: each member whose spec has an `## Agent` section registers a
-  handle while it is mounted (`agentMember`), and its actions write through `agentFill` and
-  `agentPress`, as a person's typing and pressing do. The bridge that reads the list is a
+- **The agent registry and the agent bridge.** The root owns the list of mounted members an
+  agent may read and operate. React members whose specs have an `## Agent` section register their
+  handles only while at least one bridge exists; other renderers register while mounted. Their
+  actions write through `agentFill` and `agentPress`, as a person's typing and pressing do. The
+  bridge that reads the list is a
   subpath (`@polymorph/engine/agent`: `createAgentBridge`, `agentTools`, `registerWebMCP`), so
-  a page that creates no bridge carries the list and nothing else. It reports the states and
+  a React page that creates no bridge keeps no per-member registry entries. It reports the states and
   runs the actions each spec's `agent` fence declares, never returns a secret value, and runs a
   destructive action only after a person confirms it. Another subpath registers the bridge's
   tools with WebMCP before the bridge is loaded, or on a bridge the page already has, and

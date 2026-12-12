@@ -127,6 +127,7 @@ export default defineConfig({
         index: path('./src/index.ts'),
         identity: path('./src/identity.ts'),
         'identity-signup': path('./src/identity-signup.ts'),
+        screen: path('./src/screen.gen.ts'),
         galleries: path('./src/galleries.ts'),
       },
       formats: ['es'],

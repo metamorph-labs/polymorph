@@ -27,10 +27,11 @@ Terms used on this page:
 ### What the bridge is
 
 An agent reads and operates the members on a page by calling the bridge, not by clicking or
-reading screenshots. Each mounted member whose spec has an agent fence registers a handle with
-the engine's root while it is mounted, in every web framework: React, Vue, Svelte, Solid and
-Angular. A custom element renders its Solid member, so the member inside a `poly-*` element
-registers as it does in a Solid application. The bridge reads those handles. It reports the states a member's fence declares and runs
+reading screenshots. Each mounted member whose spec has an agent fence contributes a handle to
+the engine's root. React activates those handles only while at least one bridge exists; Vue,
+Svelte, Solid and Angular register them while mounted. A custom element renders its Solid member,
+so the member inside a `poly-*` element registers as it does in a Solid application. The bridge
+reads those handles. It reports the states a member's fence declares and runs
 the actions it declares, and nothing else. A member with no fence is not visible to an agent.
 
 The bridge does not model modality. While a modal is open, the members behind it are listed and
@@ -43,7 +44,8 @@ an action, and it has no way to add either. A secret value never leaves the brid
 a person must mean waits for that person to confirm it.
 
 The bridge is its own entry point, `@polymorph/engine/agent`, so a page that does not import it
-does not ship it. The root keeps only the list of mounted handles, which the members write to.
+does not ship it. In React the root keeps only the small presence subscription until a bridge
+exists, so a page with no bridge has no per-member registry entries.
 `@polymorph/engine/webmcp` registers the bridge's tools before the bridge is loaded, and holds
 none of it ([Tools and WebMCP](#tools-and-webmcp)).
 A page that builds the elements with a bundler imports `@polymorph/engine/agent` as any

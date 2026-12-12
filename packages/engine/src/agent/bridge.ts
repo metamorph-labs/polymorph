@@ -3,6 +3,7 @@
 import {
   agentEntries,
   followAgentMembers,
+  retainAgentBridge,
   type AgentAction,
   type AgentArgumentType,
   type AgentEntry,
@@ -421,6 +422,9 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
   let acting = false
   let disposed = false
   let queue: Promise<unknown> = Promise.resolve()
+  // React members register synchronously when the first bridge appears, including members that
+  // were already mounted. The last bridge releases them again.
+  const releaseRegistry = retainAgentBridge()
   // A member that unmounts while a step waits for it ends the wait.
   const unfollow = followAgentMembers(() => [...wakers].forEach((wake) => wake()))
 
@@ -897,8 +901,10 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
       return acting
     },
     dispose() {
+      if (disposed) return
       disposed = true
       unfollow()
+      releaseRegistry()
       listeners.clear()
       ;[...wakers].forEach((wake) => wake())
     },

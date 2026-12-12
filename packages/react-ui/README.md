@@ -85,6 +85,7 @@ From `exports` in [`package.json`](package.json):
 | `@polymorph/react-ui/galleries` | `src/galleries.ts` | `GALLERIES` — every states fixture, in gallery order — and `FixtureBox`. For harnesses (the workbench, the docs site) and the laws; kept out of the root so an application never bundles fixtures. |
 | `@polymorph/react-ui/identity` | `src/identity.ts` | The small set an authentication surface needs (`AuthPage`, `Button`, `Input`, `PasswordInput`, `FormField`, `Toaster`, …), so an auth bundle does not pull in the rest. |
 | `@polymorph/react-ui/identity-signup` | `src/identity-signup.ts` | The heavier controls a signup flow adds (`ColorInput`, `ImageEditor`, `Select`). |
+| `@polymorph/react-ui/screen` | generated `src/screen.gen.ts` | Tree-shakeable run-time-screen definitions. Each named export pairs one component with only its generated vocabulary fragment for `createScreenMembers`. |
 
 `publishConfig.exports` maps each subpath onto the build under two conditions: `types`
 (`dist/types/<entry>.d.ts`) and `import` (`dist/<entry>.js`). Every toolchain therefore loads the

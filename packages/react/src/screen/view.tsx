@@ -3,7 +3,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { parsePartial } from '@polymorph/screen/partial'
-import { VOCABULARY } from '@polymorph/screen/vocabulary'
 import {
   createScreen,
   type ScreenOptions,
@@ -12,8 +11,10 @@ import {
   type ScreenFault,
   type ScreenUpdate,
 } from '@polymorph/screen/walk'
+import type { ScreenVocabulary } from '@polymorph/screen'
 
 import { ScreenDrawing, type DrawOptions } from './draw'
+import { selectionFor, vocabularyFor } from './members'
 
 /**
  * `process.env.NODE_ENV` is the bare member expression a bundler replaces, so
@@ -38,6 +39,12 @@ declare const process: { env: { NODE_ENV?: string } }
 
 /** What a screen is drawn from. Each field may change between renders. */
 export interface ScreenSource {
+  /**
+   * The run-time vocabulary to resolve the document against. `ScreenView`
+   * reads it from a map made by `createScreenMembers`; `useScreen` uses the
+   * complete generated vocabulary when this is absent.
+   */
+  vocabulary?: ScreenVocabulary
   /**
    * The document, whole or as far as it has arrived: a `polymorph-screen/1`
    * screen spec. Give `document` or `text`.
@@ -145,15 +152,69 @@ function tellFault(onFault: ((fault: ScreenFault) => void) | undefined, fault: S
 type Given = Required<Pick<ScreenUpdate, 'document' | 'data' | 'streaming' | 'open' | 'cut'>>
 
 /**
+ * The latest text admitted to parsing. While a stream is active, many network
+ * chunks can arrive in one paint; only the newest one is parsed and walked.
+ * Ending a stream is immediate, so its final faults and complete document are
+ * never left waiting for another frame.
+ */
+function useFramedText(text: string | undefined, streaming: boolean): string | undefined {
+  interface FramedText {
+    given: string | undefined
+    streaming: boolean
+    framed: string | undefined
+  }
+  const [remembered, setRemembered] = useState<FramedText>({
+    given: text,
+    streaming,
+    framed: text,
+  })
+  let current = remembered
+  if (remembered.given !== text || remembered.streaming !== streaming) {
+    current = {
+      given: text,
+      streaming,
+      // The first chunk and the final flush are immediate. Only later chunks
+      // in the same active stream wait for its next paint.
+      framed: !streaming || !remembered.streaming ? text : remembered.framed,
+    }
+    setRemembered(current)
+  }
+  const frame = useRef<number | null>(null)
+
+  useLayoutEffect(() => {
+    if (!current.streaming) {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+      frame.current = null
+      return
+    }
+    if (current.given === current.framed) return
+    if (frame.current !== null) return
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null
+      setRemembered((latest) => ({ ...latest, framed: latest.given }))
+    })
+  }, [current.framed, current.given, current.streaming])
+  useEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+    },
+    [],
+  )
+
+  return current.framed
+}
+
+/**
  * A screen for the component's life, kept up to date with `source`: what
  * `ScreenView` draws. Use it to draw the screen with `ScreenDrawing`
  * elsewhere, or to read what the screen knows (`values`, `fills`, `faults`).
  */
-export function useScreen(source: ScreenSource): Screen {
-  const read = useMemo(
-    () => (source.text === undefined ? null : parsePartial(source.text)),
-    [source.text],
-  )
+export function useScreenWithVocabulary(
+  source: ScreenSource,
+  vocabulary: ScreenVocabulary,
+): Screen {
+  const text = useFramedText(source.text, source.streaming === true)
+  const read = useMemo(() => (text === undefined ? null : parsePartial(text)), [text])
   const given: Given = {
     document: read === null ? source.document : read.document,
     data: source.data ?? {},
@@ -171,10 +232,11 @@ export function useScreen(source: ScreenSource): Screen {
   ])
   const make = () => ({
     key,
+    vocabulary,
     given,
     screen: createScreen({
       ...given,
-      vocabulary: VOCABULARY,
+      vocabulary,
       framework: 'react',
       fill: source.fill ?? 'absent',
       addresses: source.addresses ?? 'allowed',
@@ -183,7 +245,7 @@ export function useScreen(source: ScreenSource): Screen {
   })
   const [made, setMade] = useState(make)
   let current = made
-  if (made.key !== key) {
+  if (made.key !== key || made.vocabulary !== vocabulary) {
     current = make()
     setMade(current)
   }
@@ -247,8 +309,10 @@ export interface ScreenViewProps extends ScreenSource, DrawOptions {}
  * A screen a model wrote, drawn with the host's members in the host's theme.
  *
  * ```tsx
- * import * as members from '@polymorph/react-ui'
- * import { ScreenView } from '@polymorph/react/screen'
+ * import { Button, Heading, Stack } from '@polymorph/react-ui/screen'
+ * import { createScreenMembers, ScreenView } from '@polymorph/react/screen'
+ *
+ * const members = createScreenMembers({ Button, Heading, Stack })
  *
  * <ScreenView
  *   text={answer}
@@ -260,7 +324,19 @@ export interface ScreenViewProps extends ScreenSource, DrawOptions {}
  * ```
  */
 export function ScreenView(props: ScreenViewProps): ReactNode {
-  const screen = useScreen(props)
+  const selection = selectionFor(props.members)
+  const vocabulary = props.vocabulary ?? selection?.vocabulary ?? vocabularyFor(props.members)
+  if (vocabulary === null) {
+    throw new Error(
+      'ScreenView: pass a map made by createScreenMembers, or a vocabulary beside a custom member map',
+    )
+  }
+  const source: ScreenSource = {
+    ...props,
+    vocabulary,
+    ...(props.allow === undefined && selection !== null ? { allow: selection.names } : {}),
+  }
+  const screen = useScreenWithVocabulary(source, vocabulary)
   return (
     <ScreenDrawing
       screen={screen}

@@ -12,10 +12,11 @@ resolve by their `solid` export condition to the source they ship in `dist/sourc
 compiles it. The Angular fixture is linked as the Angular CLI links an application: Angular's
 linker (`packages/angular-ui/scripts/linker.mjs`, the CLI's own transformer) turns the partial
 declarations the Angular packages ship, one flat module per entry point (`dist/fesm2022/`), into
-definitions. It fails when a fixture ships more than
-its ceiling in `budgets.json`. A ceiling is the measured size plus the headroom `headroom.mjs`
-states, and `pnpm size --rebase` writes the ceilings from a measurement by that rule. A ceiling
-that rises needs `--reason`, which is kept as the entry's `reason`.
+definitions. It reports absolute size, size above the framework's native-control floor and the
+files requested at load. It fails when a fixture exceeds any ceiling in `budgets.json`. A byte
+ceiling is the measured size plus the headroom `headroom.mjs` states; request counts are exact.
+`pnpm size --rebase` writes them from a measurement. A ceiling that rises needs `--reason`, which
+is kept as the entry's `reason`.
 
 A bundled fixture's JavaScript is what the page fetches as it loads: its entry and every chunk
 the entry imports statically. A chunk only a dynamic import names is fetched when the page asks
@@ -35,6 +36,11 @@ stylesheet, as the page `polymorph init --framework elements` writes does, and `
 | Fixture | What it measures |
 | --- | --- |
 | `react-floor` | React alone: the baseline every React application ships |
+| `vue-floor` | Vue and one native button: the floor subtracted from each Vue fixture |
+| `svelte-floor` | Svelte and one native button: the floor subtracted from each Svelte fixture |
+| `solid-floor` | Solid and one native button: the floor subtracted from each Solid fixture |
+| `angular-floor` | Angular and one native button: the floor subtracted from each Angular fixture |
+| `elements-floor` | the no-build loader and theme with no member: the floor subtracted from each elements fixture |
 | `button` | one member from `@polymorph/react-ui`, with the icon gateway and the compiled theme |
 | `list-page` | an archetype with a table: the motion engine, presence and the layout members |
 | `dialog` | an overlay: the motion engine plus Radix's dialog behaviour |
@@ -44,13 +50,13 @@ stylesheet, as the page `polymorph init --framework elements` writes does, and `
 | `icons` | a React page that draws one icon its code names and one whose role arrives in the address, so no module names it. `vue-icons`, `svelte-icons` and `solid-icons` are the same page in those frameworks. The static-page check opens the four in a browser (`pnpm size <fixture> --emit=<dir>` writes one as a page) |
 | `many-members` | fourteen members that compose from the same conventions (focus, motion), kept in the bundle by a list: what a page with many members carries of each shared recipe |
 | `runtime-engine` | `@polymorph/engine` admitting a theme in the browser, with no React. This is the cost of runtime theming, which an application pays only if it uses it |
+| `runtime-screen-selective` | a React run-time screen with Stack, Heading and Button selected through `createScreenMembers`: the renderer, only those members and only their generated metadata |
 | `vue-button` | Vue's runtime and one member from `@polymorph/vue-ui` (`vue-button.ts`, rendered with `h`), with the Vue foundation's icon gateway and the compiled theme |
 | `svelte-button` | Svelte's runtime and one member from `@polymorph/svelte-ui` (`svelte-button.ts`, mounted with `mount`), with the Svelte foundation's icon gateway and the compiled theme |
-| `svelte-floor` | Svelte alone, one component with one state: the baseline every Svelte application ships |
 | `svelte-dialog` | Svelte's runtime, a Button and a Dialog from `@polymorph/svelte-ui`: the motion engine plus Zag's dialog machine |
 | `svelte-hand` | the `svelte-screen` screen written by hand (`svelte-hand.svelte`): a native `<dialog>`, three chips and a button with a stylesheet of their own. It imports nothing of Polymorph, and is what `svelte-screen` is compared with |
 | `solid-button` | Solid's runtime and one member from `@polymorph/solid-ui` (`solid-button.ts`, rendered with `render` and `createComponent`, which is what `<Button label="Save" />` compiles to), compiled from the source the `solid` condition resolves to, with the Solid foundation's icon gateway and the compiled theme |
-| `elements-button` | a page with no build that writes one `<poly-button>` (`elements-button.html`): `prepaint.js`, `polymorph.js` and the modules it imports, Button's chunk and what Button composes, and the stylesheets the page links, `polymorph.css` and the plain theme sheet |
+| `elements-button` | a page with no build that writes one `<poly-button>` (`elements-button.html`): `prepaint.js`, `polymorph.js` and the modules it imports, Button's chunk and what Button composes, and the stylesheets the page links, `polymorph-base.css` and the plain theme sheet |
 | `elements-all` | the same page loading `polymorph-all.js`, every element in one file, with the same stylesheets. The file fetches nothing later, so it holds the syntax highlighter's tokenizer and every grammar it lists, about 22 kB of its JavaScript, which `polymorph.js` fetches one language at a time |
 | `elements-agent` | the `elements-button` page with `<html data-agent="on-call">`: what it fetches before any tool is called, which is the `elements-button` page and the two chunks the setting fetches, its registration and the tools' definitions |
 | `elements-screen` | a page with no build that writes one `<poly-screen>` holding a document in its `<script type="application/json">` (`elements-screen.html`): what `elements-button` fetches, the chunk the first `<poly-screen>` to connect imports and what that imports (the run-time renderer, the walk, `parsePartial` and the vocabulary table), and the chunk of each member the document names |
@@ -67,8 +73,9 @@ or a tool, and the measure counts what a page fetches without a call. The measur
 setting: with `on-call` it counts the chunks `polymorph.js` imports for it that hold no bridge,
 and with `eager` the bridge's as well. The marker is the name of the event a
 step dispatches (`polymorph:agentchange`), which a minifier keeps. A page without the bridge
-carries the registry in the engine's root, which a member that registers imports, and nothing of
-the bridge.
+carries no React member handles: React begins registering mounted members when the first bridge is
+created and removes those handles when the last bridge is disposed. The root carries only the
+small bridge-presence signal that activates them.
 
 Four more checks fail a fixture whatever its size.
 
@@ -98,7 +105,8 @@ Four more checks fail a fixture whatever its size.
 `pnpm size --why` attributes each fixture's JavaScript to the packages it came from, and with
 `--modules` it lists a bundled fixture's largest modules, each with its bytes in the minified
 bundle and its share of the gzipped size. Naming fixtures (`pnpm size vue-button dialog`) measures
-only those. A ceiling is raised only with the reason in the same commit.
+only those. Naming a fixture also measures its floor. A ceiling is raised only with the reason in
+the same commit.
 
 In `svelte-screen`, of 56.0 kB of JavaScript, Svelte's runtime is about 17 kB, Zag's dialog machine
 with its focus trap about 17 kB, the glyph data of every icon role about 6 kB, the motion engine
@@ -106,23 +114,12 @@ about 5 kB, and the members, the foundation and the engine's conventions the res
 the same screen by hand, is 12.9 kB, all of it Svelte's runtime. `screen`, `vue-screen` and
 `solid-screen` divide the same way over their own runtimes.
 
-`button`'s JavaScript ceiling is 67 kB, and the fixture measures 66.5 kB. React's runtime is most of
-it. About 0.87 kB is the name tip, with which every icon-only Button shows its label on hover and
-keyboard focus (`nameTip` in `@polymorph/engine`, `design/components/button.md`): the behaviour,
-the Button's call to it and the class its bubble is drawn with. Without the tip the fixture is
-65.5 kB, 0.48 kB under 66 kB, which is less than the tip, so the ceiling is the next kilobyte.
-
-`elements-button` carries the same tip. Five elements call it (Button, SplitButton, CopyButton, AvatarButton and Pagination), so the
-build writes it as a chunk of its own, which compresses about 0.1 kB larger than the same code
-inside Button's chunk. Without the tip the fixture is 41.75 kB. Keeping the tip in Button's chunk
-would fit 43 kB, and would make a page with only a CopyButton fetch Button's chunk. The Vue, Svelte,
-Solid and Angular Button fixtures carry the same behaviour under their ceilings.
-
-Four more fixtures draw an icon-only Button and carry the same tip, and each was within a kilobyte
-of its ceiling without it. `dialog` (the close Button) measures 87.6 kB against 86.7 kB without the
-tip, and its ceiling is 88 kB. `agent-bridge` measures 76.9 kB against 76.0 kB, and its ceiling is
-77 kB. `elements-agent` and `elements-screen` are the `elements-button` page with more on it, so
-they grow by what that page grows by: 45.2 kB against 43.8 kB, and 86.1 kB against 84.9 kB.
+`button` and `elements-button` carry the name tip with which every icon-only Button shows its label
+on hover and keyboard focus (`nameTip` in `@polymorph/engine`, `design/components/button.md`). One
+delegated page controller serves every tipped control; mounting another Button adds one map entry,
+not another set of DOM listeners. SplitButton, CopyButton, AvatarButton and Pagination use the same
+controller, and the Vue, Svelte, Solid and Angular Button fixtures carry the same behaviour under
+their ceilings.
 
 The three pages that load `polymorph.js` also carry the theme runtime's mode code, so
 `elements-button`'s JavaScript ceiling is 45 kB, `elements-agent`'s 47 kB and `elements-screen`'s
@@ -181,7 +178,7 @@ Radix behaviour.
 The ceilings of `elements-button` and `elements-all` are set the same way, from the measurement
 of each. In `elements-button`, about four fifths of the JavaScript is what `polymorph.js` brings
 before any member renders: Solid's runtime, the Solid foundation's slot conventions with the motion
-values they read, the bridge and its codecs, and the definitions table, which names every tag's
+values they read, the loader and the definitions table, which names every tag's
 attributes so the page can define every tag at once (`polymorph.js` itself, about a quarter of the
 JavaScript). `@internationalized/date`, which the temporal codecs read ISO dates and times with, is
 not on the page: the codecs are a module of their own, which only a member that takes a date or a
@@ -190,8 +187,8 @@ Badge's, which Button composes, are under two kilobytes, and Icon's chunk is mos
 member's own module rather than by the Solid vocabulary's index, which attaches every compound's
 parts. The page's ceiling is its measurement rounded up to the next kilobyte (above). About a
 quarter of a kilobyte of the page is the Solid foundation's hydration conventions, which the Solid members carry and an element never
-uses, because an element renders its member in the browser. The CSS is `polymorph.css`, every recipe with the forms that reach through an element,
-which a page loads whichever members it uses, and the theme sheet. `elements-all` is the Solid
+uses, because an element renders its member in the browser. The CSS is `polymorph-base.css`, the
+recipes loaded with the member chunks and the theme sheet. `elements-all` is the Solid
 vocabulary whole with Solid's runtime, the elements' bridge and the agent bridge; its largest third-party parts are the
 editing library RichTextInput's editor is built on, about ninety kilobytes of the file, Zod and
 Culori, from the theme engine, and Zag's date picker (`pnpm size --why elements-all`). A page

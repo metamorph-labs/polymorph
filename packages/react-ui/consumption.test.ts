@@ -123,6 +123,7 @@ describe('the exports map', () => {
       './galleries',
       './identity',
       './identity-signup',
+      './screen',
     ])
     // No `./src/*` or `./*` wildcard: a deep import is not part of the contract,
     // and the map makes it a resolution error.

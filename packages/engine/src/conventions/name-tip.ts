@@ -99,22 +99,29 @@ let moving = 0
  * one the reader pointed at.
  */
 let pressedAt: { x: number; y: number } | null = null
-/** True once the window's listeners are added, with the first tip. */
+/** One control whose name tip may open. */
+interface Tip {
+  control: Element
+  label: string
+  className: string | undefined
+  folds: boolean
+  timer: ReturnType<typeof setTimeout> | undefined
+}
+
+/** Every control that currently takes a tip. Events reach these through the window. */
+const tips = new Map<Element, Tip>()
+
+/** True once the window's delegated listeners are added, with the first tip. */
 let listening = false
 
 /**
  * Adds each of `handlers` to `target`, captured, until `signal` aborts. On the
- * window, capturing reads Escape before any listener of the page's; on the
- * control, every event the tip follows targets the control or its glyph, so
- * capturing it there changes nothing.
+ * window, capturing reads Escape before any listener of the page's and sees
+ * the non-bubbling enter, leave, focus and blur events of every tipped control.
  */
-function listen(
-  target: EventTarget,
-  handlers: Record<string, (event: Event) => void>,
-  signal?: AbortSignal,
-): void {
+function listen(target: EventTarget, handlers: Record<string, (event: Event) => void>): void {
   for (const type in handlers) {
-    target.addEventListener(type, handlers[type] as EventListener, { capture: true, signal })
+    target.addEventListener(type, handlers[type] as EventListener, { capture: true })
   }
 }
 
@@ -191,6 +198,121 @@ function open(
   place(button, bubble)
 }
 
+/** The tipped control in an event's path, if it has one. */
+function tipOf(event: Event): Tip | undefined {
+  for (const target of event.composedPath()) {
+    if (target instanceof Element) {
+      const tip = tips.get(target)
+      if (tip) return tip
+    }
+  }
+  return undefined
+}
+
+function wait(tip: Tip): void {
+  clearTimeout(tip.timer)
+  tip.timer = undefined
+}
+
+const mine = (tip: Tip): boolean => owner === tip.control
+
+/** Opens a current tip, after a wait or a keyboard focus. */
+function show(tip: Tip, pointer: boolean): void {
+  if (
+    tips.get(tip.control) !== tip ||
+    !tip.control.isConnected ||
+    (tip.folds && !folded(tip.control))
+  )
+    return
+  open(tip.control, tip.label, tip.className, pointer)
+}
+
+function dismiss(tip: Tip): void {
+  wait(tip)
+  if (mine(tip)) close()
+}
+
+/** Adds the page's one controller for every name tip. */
+function start(): void {
+  if (listening) return
+  listening = true
+  listen(window, {
+    keydown(event) {
+      const { key, isComposing } = event as KeyboardEvent
+      // A synthetic key has no time, and 1 stands for it.
+      moving = /^(Tab|Arrow|Home|End)/.test(key) ? event.timeStamp || 1 : 0
+      // A button that left the document without its Button's leave takes no key from the page.
+      if (owner && !owner.isConnected) close()
+      if (!owner || key !== 'Escape' || isComposing) return
+      event.preventDefault()
+      event.stopPropagation()
+      close()
+    },
+    keyup() {
+      const key = moving
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (moving === key) moving = 0
+        }),
+      )
+    },
+    pointerdown(event) {
+      moving = 0
+      const { clientX: x, clientY: y } = event as PointerEvent
+      pressedAt = { x, y }
+      for (const tip of tips.values()) wait(tip)
+      close()
+    },
+    pointermove(event) {
+      const { clientX: x, clientY: y } = event as PointerEvent
+      if (pressedAt && (pressedAt.x !== x || pressedAt.y !== y)) pressedAt = null
+      if (owner && held && !over(event as PointerEvent)) close()
+    },
+    pointerover(event) {
+      const tip = tipOf(event)
+      if (!tip) return
+      const { pointerType, clientX: x, clientY: y, relatedTarget } = event as PointerEvent
+      if (relatedTarget instanceof Node && tip.control.contains(relatedTarget)) return
+      if (pointerType !== 'mouse' || mine(tip)) return
+      // The browser enters the control again when the page moves under a resting pointer, so
+      // an earlier wait ends before a new one starts. A pointer that has not moved since its
+      // last press starts no wait.
+      wait(tip)
+      if (pressedAt && pressedAt.x === x && pressedAt.y === y) return
+      if (owner || Date.now() - closedAt < TOOLTIP_SKIP_DELAY_MS) show(tip, true)
+      else tip.timer = setTimeout(show, TOOLTIP_DELAY_MS, tip, true)
+    },
+    pointerout(event) {
+      const tip = tipOf(event)
+      if (!tip) return
+      const { relatedTarget } = event as PointerEvent
+      if (!(relatedTarget instanceof Node) || !tip.control.contains(relatedTarget)) wait(tip)
+    },
+    click(event) {
+      const tip = tipOf(event)
+      if (tip) dismiss(tip)
+    },
+    blur(event) {
+      const tip = tipOf(event)
+      if (tip && event.target === tip.control) dismiss(tip)
+    },
+    focus(event) {
+      const tip = tipOf(event)
+      if (!tip || event.target !== tip.control || !moving) return
+      // Open a frame later, once the browser has scrolled the control into view.
+      requestAnimationFrame(() => {
+        if (tips.get(tip.control) !== tip || !tip.control.matches(':focus-visible')) return
+        if (mine(tip)) held = false
+        else show(tip, false)
+      })
+    },
+    scroll(event) {
+      // `contains` is false for no owner.
+      if ((event.target as Node).contains(owner as Element)) close()
+    },
+  })
+}
+
 /**
  * Gives `control` a name tip showing `label`, drawn with `className`, and
  * returns the function that takes it away. With no control or no label it
@@ -206,94 +328,17 @@ export function nameTip(
   folds = false,
 ): () => void {
   if (!control || !label) return () => {}
-  if (!listening) {
-    listening = true
-    listen(window, {
-      keydown(event) {
-        const { key, isComposing } = event as KeyboardEvent
-        // A synthetic key has no time, and 1 stands for it.
-        moving = /^(Tab|Arrow|Home|End)/.test(key) ? event.timeStamp || 1 : 0
-        // A button that left the document without its Button's leave takes no key from the page.
-        if (owner && !owner.isConnected) close()
-        if (!owner || key !== 'Escape' || isComposing) return
-        event.preventDefault()
-        event.stopPropagation()
-        close()
-      },
-      keyup() {
-        const key = moving
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            if (moving === key) moving = 0
-          }),
-        )
-      },
-      pointerdown(event) {
-        moving = 0
-        const { clientX: x, clientY: y } = event as PointerEvent
-        pressedAt = { x, y }
-        close()
-      },
-      pointermove(event) {
-        const { clientX: x, clientY: y } = event as PointerEvent
-        if (pressedAt && (pressedAt.x !== x || pressedAt.y !== y)) pressedAt = null
-        if (owner && held && !over(event as PointerEvent)) close()
-      },
-      scroll(event) {
-        // `contains` is false for no owner.
-        if ((event.target as Node).contains(owner as Element)) close()
-      },
-    })
-  }
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const own = new AbortController()
-  const mine = () => owner === control
-  // A wait that outlives the control opens nothing, and a label the control draws needs no tip.
-  const show = (pointer: boolean) => {
-    if (own.signal.aborted || !control.isConnected || (folds && !folded(control))) return
-    open(control, label, className, pointer)
-  }
-  const wait = () => clearTimeout(timer)
-  const dismiss = () => {
-    wait()
-    if (mine()) close()
-  }
-  listen(
-    control,
-    {
-      pointerenter(event) {
-        const { pointerType, clientX: x, clientY: y } = event as PointerEvent
-        if (pointerType !== 'mouse' || mine()) return
-        // The browser enters the control again when the page moves under a resting pointer, so
-        // an earlier wait ends before a new one starts. A pointer that has not moved since its
-        // last press starts no wait: a press that opens a Menu or a Dialog moves the page under
-        // it, and the trigger or a close button is entered again where it rests.
-        wait()
-        if (pressedAt && pressedAt.x === x && pressedAt.y === y) return
-        if (owner || Date.now() - closedAt < TOOLTIP_SKIP_DELAY_MS) show(true)
-        else timer = setTimeout(show, TOOLTIP_DELAY_MS, true)
-      },
-      // A press closes any tip, through the window's listener, and ends the wait for this one.
-      pointerleave: wait,
-      pointerdown: wait,
-      click: dismiss,
-      blur: dismiss,
-      focus() {
-        // Only focus the reader moved with a key. The tip opens a frame later, once the browser
-        // has scrolled the button into view, so it is placed where the button is and that scroll
-        // does not close it.
-        if (!moving) return
-        requestAnimationFrame(() => {
-          if (own.signal.aborted || !control.matches(':focus-visible')) return
-          if (mine()) held = false
-          else show(false)
-        })
-      },
-    },
-    own.signal,
-  )
+  start()
+  const previous = tips.get(control)
+  if (previous) dismiss(previous)
+  const tip: Tip = { control, label, className, folds, timer: undefined }
+  tips.set(control, tip)
+  let heldByCaller = true
   return () => {
-    own.abort()
-    dismiss()
+    if (!heldByCaller) return
+    heldByCaller = false
+    if (tips.get(control) !== tip) return
+    tips.delete(control)
+    dismiss(tip)
   }
 }

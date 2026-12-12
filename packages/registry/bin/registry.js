@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -39,9 +39,16 @@ const { assertResolvable, assertWeightsShipped, fontLoaders, renderFontLoaders }
   await jiti.import(resolve(ROOT, 'packages/registry/src/fonts-gen.ts'))
 const { readSystems } = await jiti.import(resolve(ROOT, 'packages/registry/src/theme.ts'))
 const { jsonSchema, validate } = await jiti.import(resolve(ROOT, 'packages/registry/src/shape.ts'))
-const { compactTable, renderTableModule } = await jiti.import(
+const { compactTable, expandTable, renderTableModule } = await jiti.import(
   resolve(ROOT, 'packages/registry/src/screen-table.ts'),
 )
+const {
+  renderElementsVocabularyLoader,
+  renderReactScreenMembers,
+  renderVocabularyModule,
+  vocabularyCatalogue,
+  vocabularyFragment,
+} = await jiti.import(resolve(ROOT, 'packages/registry/src/runtime-fragments.ts'))
 
 const registry = loadRegistry(ROOT)
 
@@ -97,8 +104,37 @@ for (const app of ['apps/docs', 'apps/workbench']) {
  * install and never committed.
  */
 const SCREEN_TABLE = 'packages/screen/src/vocabulary.gen.ts'
-const tableModule = renderTableModule(compactTable(registry))
+const compact = compactTable(registry)
+const table = expandTable(compact)
+const tableModule = renderTableModule(compact)
 write(resolve(ROOT, SCREEN_TABLE), tableModule)
+
+const SCREEN_CATALOGUE = 'packages/screen/src/vocabulary-catalogue.gen.ts'
+write(
+  resolve(ROOT, SCREEN_CATALOGUE),
+  renderVocabularyModule(vocabularyCatalogue(table), 'CATALOGUE'),
+)
+
+const SCREEN_MEMBERS = 'packages/screen/src/vocabulary-members'
+const membersDirectory = resolve(ROOT, SCREEN_MEMBERS)
+rmSync(membersDirectory, { recursive: true, force: true })
+mkdirSync(membersDirectory, { recursive: true })
+const screenNames = [
+  ...table.components.map(({ name }) => name),
+  ...table.exceptions.primitives.map(({ name }) => name),
+]
+for (const name of screenNames) {
+  write(
+    resolve(membersDirectory, `${name}.gen.ts`),
+    renderVocabularyModule(vocabularyFragment(table, name), 'VOCABULARY', '../members'),
+  )
+}
+
+const REACT_SCREEN_MEMBERS = 'packages/react-ui/src/screen.gen.ts'
+write(resolve(ROOT, REACT_SCREEN_MEMBERS), renderReactScreenMembers(registry, table))
+
+const ELEMENTS_SCREEN_VOCABULARY = 'packages/elements-ui/src/screen/vocabulary.gen.ts'
+write(resolve(ROOT, ELEMENTS_SCREEN_VOCABULARY), renderElementsVocabularyLoader(table))
 
 const components = registry.components.length
 const properties = registry.theme.customProperties.length
@@ -109,4 +145,7 @@ console.log(
 console.log(`registry: system card ${card.length} chars (~${estimateTokens(card)} tokens)`)
 console.log(`registry: ${loaders.length} font loaders → apps/{docs,workbench}/src/fonts.gen.ts`)
 console.log(`registry: run-time vocabulary table ${tableModule.length} chars → ${SCREEN_TABLE}`)
+console.log(
+  `registry: ${screenNames.length} selective run-time fragments → ${SCREEN_MEMBERS}, React and elements loaders`,
+)
 console.log(`registry: written to ${resolve(OUT)}/ — not committed, by design`)

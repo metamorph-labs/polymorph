@@ -409,6 +409,24 @@ describe('a drawing changes in place', () => {
 })
 
 describe('a document that streams in', () => {
+  it('draws only the latest text received in one animation frame', async () => {
+    const answer = (word: string) => JSON.stringify(doc({ component: 'Text', children: [word] }))
+    const { host: into, element } = screen({
+      text: answer('One'),
+      streaming: true,
+      members: ['Text'],
+    })
+    await vi.waitFor(() => expect(into.textContent).toBe('One'), WAIT)
+    element.text = answer('Two')
+    element.text = answer('Three')
+    expect(into.textContent).toBe('One')
+    await frame()
+    await vi.waitFor(() => expect(into.textContent).toBe('Three'), WAIT)
+    element.text = answer('Final')
+    element.streaming = false
+    expect(into.textContent).toBe('Final')
+  })
+
   /** A document's text, written as a model writes it: indented JSON. */
   const textOf = (document: unknown) => JSON.stringify(document, null, 2)
 

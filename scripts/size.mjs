@@ -11,8 +11,9 @@
  * Angular fixture (`angular-*`) is linked as the Angular CLI links an
  * application: Angular's linker turns the partial declarations the Angular
  * packages ship into definitions. It reports the
- * gzipped JavaScript and CSS. With `--why` it also attributes the JavaScript
- * to the packages it came from.
+ * gzipped JavaScript and CSS, their incremental cost over the framework's
+ * floor, and the number of files the page requests. With `--why` it also
+ * attributes the JavaScript to the packages it came from.
  *
  * An elements fixture (`elements-*.html`) is a page with no build, so it is
  * not built: it is measured from the files `pnpm build:packages` writes into
@@ -88,6 +89,20 @@ const only = process.argv
   .slice(2)
   .filter((arg, index) => !arg.startsWith('--') && index + 2 !== reasonAt + 1)
 const budgets = JSON.parse(readFileSync(resolve(FIXTURES, 'budgets.json'), 'utf8'))
+for (const [fixture, budget] of Object.entries(budgets)) {
+  if (!Number.isInteger(budget.requests) || budget.requests < 1) {
+    throw new Error(`size: ${fixture} has no positive request ceiling`)
+  }
+  if (budget.floor === undefined && budget.incremental !== undefined) {
+    throw new Error(`size: ${fixture} has an incremental ceiling but no floor`)
+  }
+  if (
+    budget.floor !== undefined &&
+    (!Number.isInteger(budget.incremental?.js) || !Number.isInteger(budget.incremental?.css))
+  ) {
+    throw new Error(`size: ${fixture} has a floor but no incremental byte ceilings`)
+  }
+}
 
 const dist = (path) => resolve(ROOT, 'packages', path)
 
@@ -126,12 +141,23 @@ const alias = [
     replacement: dist('engine/dist/$1.js'),
   },
   { find: /^@polymorph\/react$/, replacement: dist('react/dist/index.js') },
+  { find: /^@polymorph\/react\/screen$/, replacement: dist('react/dist/screen.js') },
   { find: /^@polymorph\/react\/motion$/, replacement: dist('react/dist/motion.js') },
   { find: /^@polymorph\/react\/style\.css$/, replacement: dist('react/dist/react.css') },
   { find: /^@polymorph\/react-ui$/, replacement: dist('react-ui/dist/index.js') },
+  { find: /^@polymorph\/react-ui\/screen$/, replacement: dist('react-ui/dist/screen.js') },
   {
     find: /^@polymorph\/react-ui\/(galleries|identity|identity-signup)$/,
     replacement: dist('react-ui/dist/$1.js'),
+  },
+  { find: /^@polymorph\/screen$/, replacement: dist('screen/dist/index.js') },
+  {
+    find: /^@polymorph\/screen\/(check|partial|walk|vocabulary|select|card)$/,
+    replacement: dist('screen/dist/$1.js'),
+  },
+  {
+    find: /^@polymorph\/screen\/vocabulary\/(.+)$/,
+    replacement: dist('screen/dist/vocabulary/$1.js'),
   },
   { find: /^@polymorph\/vue$/, replacement: dist('vue/dist/index.js') },
   { find: /^@polymorph\/vue\/motion$/, replacement: dist('vue/dist/motion.js') },
@@ -309,6 +335,20 @@ function documentComponents(page) {
   return found
 }
 
+/** Every member an explicit `<poly-screen members>` allowlist admits. */
+function allowedScreenMembers(page) {
+  const screens = [...page.matchAll(/<poly-screen\b([^>]*)>/g)]
+  const found = new Set()
+  for (const screen of screens) {
+    const match = /\bmembers="([^"]*)"/.exec(screen[1])
+    if (match === null) return null
+    const value = match[1].trim()
+    const names = value.startsWith('[') ? JSON.parse(value) : value.split(/\s+/)
+    for (const name of names) if (typeof name === 'string' && name !== '') found.add(name)
+  }
+  return found
+}
+
 /** A page with no build's agent setting, `<html data-agent>`, or `null` without one. */
 const agentSetting = (page) => /<html\b[^>]*\bdata-agent="([^"]*)"/.exec(page)?.[1] ?? null
 
@@ -348,7 +388,8 @@ const MOTION_PROSE = 'scaleFromFormula'
  * build fetches a table for whatever its markup names, so those hold it.
  */
 const UNDRAWN_GLYPH = 'M19 18h2a1 1 0 0 0 1-1v-3.65'
-const holdsEveryGlyph = (fixture) => fixture.startsWith('angular-') || isElements(fixture)
+const holdsEveryGlyph = (fixture) =>
+  fixture.startsWith('angular-') || isElements(fixture) || fixture === 'runtime-screen-selective'
 
 /**
  * The fixtures that draw nothing that animates: a Button, or a page of its own. None ships the
@@ -357,6 +398,10 @@ const holdsEveryGlyph = (fixture) => fixture.startsWith('angular-') || isElement
  */
 const STILL = new Set([
   'react-floor',
+  'vue-floor',
+  'solid-floor',
+  'angular-floor',
+  'elements-floor',
   'button',
   'vue-button',
   'svelte-floor',
@@ -443,6 +488,7 @@ function fetched(fixture, files) {
   // A `<poly-screen>` draws the members its document names, each loaded as its element renders.
   const screens = tags.has('poly-screen')
   if (screens) for (const component of documentComponents(page)) tags.add(tagOf(component))
+  const screenMembers = screens ? allowedScreenMembers(page) : new Set()
   const js = new Set()
   const text = (file) => {
     const found = files.get(file)
@@ -487,6 +533,24 @@ function fetched(fixture, files) {
         const chunk = posix.join(posix.dirname(script), match[1])
         if (!table.has(match[1]) && SCREEN_MARKER.test(text(chunk))) reach(chunk)
       }
+      // The renderer statically reaches the generated metadata loader. It dynamically imports one
+      // fragment per allowed member, so count exactly the allowlist the page gives it.
+      for (const file of [...js]) {
+        if (screenMembers === null) {
+          for (const match of text(file).matchAll(
+            /\bimport\(["'`](\.\/vocabulary-[^"'`]+)["'`]\)/g,
+          )) {
+            reach(posix.join(posix.dirname(file), match[1]))
+          }
+          continue
+        }
+        for (const match of text(file).matchAll(
+          /(?:^|[,{}])(?:"([A-Z][A-Za-z0-9.]*)"|([A-Z][A-Za-z0-9.]*)):\s*\(\)\s*=>\s*import\(["'`](\.\/[^"'`]+)["'`]\)/g,
+        )) {
+          const member = match[1] ?? match[2]
+          if (screenMembers.has(member)) reach(posix.join(posix.dirname(file), match[3]))
+        }
+      }
     }
     if (setting !== 'on-call' && setting !== 'eager') continue
     for (const match of text(script).matchAll(/\bimport\(["'`](\.\/[^"'`]+)["'`]\)/g)) {
@@ -516,7 +580,13 @@ function measureElements(fixture) {
   const files = filesOf(CDN)
   const { js, css } = fetched(fixture, files)
   const sum = (list) => list.reduce((total, file) => total + gzip(files.get(file)), 0)
-  return { js: sum(js), css: sum(css), files: { js, css }, all: files }
+  return {
+    js: sum(js),
+    css: sum(css),
+    requests: js.length + css.length,
+    files: { js, css },
+    all: files,
+  }
 }
 
 /** Which package a region of the unminified no-build files belongs to. */
@@ -614,7 +684,12 @@ function attribute(js) {
   return [...sizes].sort((a, b) => b[1] - a[1])
 }
 
-const fixtures = Object.keys(budgets).filter((name) => only.length === 0 || only.includes(name))
+const selected = Object.keys(budgets).filter((name) => only.length === 0 || only.includes(name))
+// A named fixture also measures its floor, so an incremental result never depends on an earlier
+// run. Floors appear first even when their entries sit later in the file.
+const fixtures = [
+  ...new Set(selected.flatMap((name) => [budgets[name].floor, name]).filter(Boolean)),
+]
 let over = 0
 const measuredSizes = {}
 
@@ -624,9 +699,22 @@ for (const fixture of fixtures) {
   if (emit !== undefined && built !== null) written(resolve(emit, fixture), built.files)
   const size =
     built === null
-      ? { js: measured.js, css: measured.css }
-      : { js: gzip(built.js), css: gzip(built.css) }
+      ? { js: measured.js, css: measured.css, requests: measured.requests }
+      : {
+          js: gzip(built.js),
+          css: gzip(built.css),
+          requests:
+            built.chunks.length +
+            built.files.filter((file) => file.type === 'asset' && file.fileName.endsWith('.css'))
+              .length,
+        }
   const budget = budgets[fixture]
+  const floor = budget.floor === undefined ? undefined : measuredSizes[budget.floor]
+  if (budget.floor !== undefined && floor === undefined) {
+    throw new Error(`size: ${fixture}'s floor ${budget.floor} was not measured first`)
+  }
+  const incremental =
+    floor === undefined ? undefined : { js: size.js - floor.js, css: size.css - floor.css }
   const bridged = importsBridge(fixture)
   // The JavaScript the page runs: the bundle, or each file a page with no build fetches.
   const js = built?.js ?? measured.files.js.map((file) => measured.all.get(file)).join('\n')
@@ -639,12 +727,27 @@ for (const fixture of fixtures) {
   const undrawn = !holdsEveryGlyph(fixture) && js.includes(UNDRAWN_GLYPH)
   measuredSizes[fixture] = size
   const heavy = size.js > budget.js * 1024 || size.css > budget.css * 1024
+  const heavyIncrement =
+    incremental !== undefined &&
+    (incremental.js > budget.incremental.js * 1024 ||
+      incremental.css > budget.incremental.css * 1024)
+  const manyRequests = size.requests > budget.requests
   const fails =
-    (heavy && !rebase) || marked !== bridged || twice.length > 0 || prose || moves || undrawn
+    ((heavy || heavyIncrement || manyRequests) && !rebase) ||
+    marked !== bridged ||
+    twice.length > 0 ||
+    prose ||
+    moves ||
+    undrawn
   if (fails) over += 1
   console.log(
-    `${fails ? '✗' : '✓'} ${basename(fixture).padEnd(14)} js ${kb(size.js).padStart(9)} / ${budget.js} kB` +
-      `   css ${kb(size.css).padStart(8)} / ${budget.css} kB`,
+    `${fails ? '✗' : '✓'} ${basename(fixture).padEnd(24)} js ${kb(size.js).padStart(9)} / ${budget.js} kB` +
+      `   css ${kb(size.css).padStart(8)} / ${budget.css} kB` +
+      `   requests ${String(size.requests).padStart(2)} / ${budget.requests}` +
+      (incremental === undefined
+        ? ''
+        : `   over ${budget.floor}: js ${kb(incremental.js)} / ${budget.incremental.js} kB` +
+          ` css ${kb(incremental.css)} / ${budget.incremental.css} kB`),
   )
   if (marked && !bridged) {
     console.error(`    ships the agent bridge, and neither imports it nor loads polymorph-all.js`)

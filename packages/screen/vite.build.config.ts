@@ -1,8 +1,17 @@
 import { fileURLToPath } from 'node:url'
+import { readdirSync } from 'node:fs'
 
 import { defineConfig } from 'vite'
 
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url))
+const vocabularyMembers = Object.fromEntries(
+  readdirSync(path('./src/vocabulary-members'))
+    .filter((name) => name.endsWith('.gen.ts'))
+    .map((name) => [
+      `vocabulary/${name.slice(0, -'.gen.ts'.length)}`,
+      path(`./src/vocabulary-members/${name}`),
+    ]),
+)
 
 /**
  * The published build of `@polymorph/screen`: `pnpm --filter @polymorph/screen
@@ -31,7 +40,9 @@ export default defineConfig({
         partial: path('./src/partial.ts'),
         walk: path('./src/walk.ts'),
         vocabulary: path('./src/vocabulary.ts'),
+        select: path('./src/select.ts'),
         card: path('./src/card.ts'),
+        ...vocabularyMembers,
       },
       formats: ['es'],
     },

@@ -1,15 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import * as members from '@polymorph/react-ui'
-import { ScreenView, type ScreenAction } from '@polymorph/react/screen'
-
-import type { Artifact, Version } from '../data/types'
-import { comparable } from '../logic/export'
-import { readSheet, toDocument, toMarkdown, type Sheet } from '../logic/text'
-import { useApp } from '../state/store'
-import { ARTIFACT } from '../words'
-
-const {
+import {
   Alert,
   BarChart,
   Button,
@@ -29,7 +20,38 @@ const {
   Table,
   Text,
   toast,
-} = members
+} from '@polymorph/react-ui'
+import {
+  Alert as ScreenAlert,
+  Badge as ScreenBadge,
+  Button as ScreenButton,
+  Card as ScreenCard,
+  Checkbox as ScreenCheckbox,
+  CheckboxGroup as ScreenCheckboxGroup,
+  FormField as ScreenFormField,
+  Grid as ScreenGrid,
+  Heading as ScreenHeading,
+  Inline as ScreenInline,
+  Input as ScreenInput,
+  NumberInput as ScreenNumberInput,
+  RadioGroup as ScreenRadioGroup,
+  Rating as ScreenRating,
+  SegmentedControl as ScreenSegmentedControl,
+  Select as ScreenSelect,
+  Separator as ScreenSeparator,
+  Slider as ScreenSlider,
+  Stack as ScreenStack,
+  Switch as ScreenSwitch,
+  Text as ScreenText,
+  Textarea as ScreenTextarea,
+} from '@polymorph/react-ui/screen'
+import { createScreenMembers, ScreenView, type ScreenAction } from '@polymorph/react/screen'
+
+import type { Artifact, Version } from '../data/types'
+import { comparable } from '../logic/export'
+import { readSheet, toDocument, toMarkdown, type Sheet } from '../logic/text'
+import { useApp } from '../state/store'
+import { ARTIFACT } from '../words'
 
 /**
  * How each kind of artifact is drawn: a document, code, a table, a chart and a screen, each from
@@ -38,30 +60,30 @@ const {
  */
 
 /** The members a screen spec may use here. The scripted assistant writes with these. */
-const SCREEN_MEMBERS = [
-  'Stack',
-  'Inline',
-  'Grid',
-  'Card',
-  'Heading',
-  'Text',
-  'Badge',
-  'Alert',
-  'Separator',
-  'Button',
-  'FormField',
-  'Input',
-  'Textarea',
-  'NumberInput',
-  'Select',
-  'RadioGroup',
-  'Checkbox',
-  'CheckboxGroup',
-  'Switch',
-  'SegmentedControl',
-  'Rating',
-  'Slider',
-]
+const SCREEN_MEMBERS = createScreenMembers({
+  Stack: ScreenStack,
+  Inline: ScreenInline,
+  Grid: ScreenGrid,
+  Card: ScreenCard,
+  Heading: ScreenHeading,
+  Text: ScreenText,
+  Badge: ScreenBadge,
+  Alert: ScreenAlert,
+  Separator: ScreenSeparator,
+  Button: ScreenButton,
+  FormField: ScreenFormField,
+  Input: ScreenInput,
+  Textarea: ScreenTextarea,
+  NumberInput: ScreenNumberInput,
+  Select: ScreenSelect,
+  RadioGroup: ScreenRadioGroup,
+  Checkbox: ScreenCheckbox,
+  CheckboxGroup: ScreenCheckboxGroup,
+  Switch: ScreenSwitch,
+  SegmentedControl: ScreenSegmentedControl,
+  Rating: ScreenRating,
+  Slider: ScreenSlider,
+})
 
 export interface ViewProps {
   artifact: Artifact
@@ -278,8 +300,7 @@ export function LiveScreen({ artifact, version, onAnswers }: ScreenViewProps) {
         key={version.number}
         text={version.text}
         streaming={version.streaming === true}
-        members={members}
-        allow={SCREEN_MEMBERS}
+        members={SCREEN_MEMBERS}
         addresses="refused"
         onAction={(action) => {
           setSent(action)

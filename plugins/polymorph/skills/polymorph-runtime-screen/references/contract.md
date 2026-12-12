@@ -21,15 +21,13 @@ action does four things:
 
 ```tsx
 import { useState } from 'react'
-import * as members from '@polymorph/react-ui'
+import { ConfirmDialog, Stack } from '@polymorph/react-ui'
 import { ScreenView, type ScreenAction } from '@polymorph/react/screen'
 
-import { MEMBERS } from './screen-members'
+import { screenMembers } from './screen-members.react'
 // Stand-in: your server's refund endpoint, which authorises, checks again and acts once for each
 // key. It resolves with what the server did, in the host's words.
 import { refund } from './refunds'
-
-const { ConfirmDialog, Stack } = members
 
 interface Order {
   id: string
@@ -73,8 +71,7 @@ export function RefundScreen(props: {
       <ScreenView
         text={answer}
         streaming={streaming}
-        members={members}
-        allow={MEMBERS}
+        members={screenMembers}
         data={{ order: order.number }}
         onAction={onAction}
       />

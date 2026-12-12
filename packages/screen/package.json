@@ -22,6 +22,8 @@
     "./partial": "./src/partial.ts",
     "./walk": "./src/walk.ts",
     "./vocabulary": "./src/vocabulary.ts",
+    "./vocabulary/*": "./src/vocabulary-members/*.gen.ts",
+    "./select": "./src/select.ts",
     "./card": "./src/card.ts"
   },
   "files": [
@@ -63,6 +65,14 @@
       "./vocabulary": {
         "types": "./dist/types/vocabulary.d.ts",
         "import": "./dist/vocabulary.js"
+      },
+      "./vocabulary/*": {
+        "types": "./dist/types/vocabulary-members/*.gen.d.ts",
+        "import": "./dist/vocabulary/*.js"
+      },
+      "./select": {
+        "types": "./dist/types/select.d.ts",
+        "import": "./dist/select.js"
       },
       "./card": {
         "types": "./dist/types/card.d.ts",

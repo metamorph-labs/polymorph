@@ -9,6 +9,7 @@ import {
 } from '@polymorph/registry/runtime-members'
 import type {
   ScreenTable,
+  TableDataType,
   TableMember,
   TablePart,
   TablePrimitive,
@@ -28,7 +29,7 @@ import type {
 
 /** The vocabulary a screen is checked and drawn with: the generated table (`vocabulary.ts`) or another of its shape. */
 export type ScreenVocabulary = ScreenTable
-export type { TableMember, TablePart, TablePrimitive, TableProp }
+export type { TableDataType, TableMember, TablePart, TablePrimitive, TableProp }
 export { addressNeed, allowedMembers, CODE_HOSTS, defaultMembers }
 export type { AddressPolicy, MemberOptions }
 

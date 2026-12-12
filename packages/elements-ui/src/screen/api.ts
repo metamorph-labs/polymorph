@@ -3,6 +3,7 @@ import {
   runtimeCard as cardWith,
   type CardOptions,
 } from '@polymorph/screen/card'
+import { VOCABULARY } from '@polymorph/screen/vocabulary'
 
 import {
   checkAnswer,
@@ -43,7 +44,7 @@ export interface ScreenDrawing extends Drawing {
 export function drawScreen(container: Element, options: DrawOptions = {}): ScreenDrawing {
   let document = options.document
   const { members, addresses } = options
-  const drawing = draw(container, options)
+  const drawing = draw(container, { ...options, vocabulary: options.vocabulary ?? VOCABULARY })
   return {
     get values() {
       return drawing.values
