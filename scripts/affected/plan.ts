@@ -408,6 +408,13 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
     effect: {},
   },
   {
+    // `pnpm performance` is run by hand and by no gate. Its fixture is TypeScript the scripts'
+    // project checks.
+    match: /^scripts\/(performance\.mjs$|performance\/)/,
+    rule: 'the performance measure, which a person runs',
+    effect: { own: 'scripts', typecheck: ['scripts/tsconfig.json'] },
+  },
+  {
     match:
       /^scripts\/(affected\/|flaky\/|ci\/|gate-turn\/|gate-affected\.mjs$|flaky\.mjs$|gate-turn\.mjs$|tsconfig\.json$)/,
     rule: 'the gate tooling',

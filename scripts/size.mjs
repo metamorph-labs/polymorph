@@ -526,7 +526,26 @@ function fetched(fixture, files) {
     )) {
       table.set(match[1], match[2])
     }
-    const entries = new Set(table.values())
+    const entries = new Set(
+      [...table.values()].map((specifier) => posix.join(posix.dirname(script), specifier)),
+    )
+    // The chunks the script, or a module it imports statically, imports on demand. The loader's
+    // own code is in a chunk beside the script, so the imports are read from both.
+    const loaded = new Set()
+    const onDemand = (file) => {
+      if (loaded.has(file)) return []
+      loaded.add(file)
+      const found = [...text(file).matchAll(/\bimport\(["'`](\.\/[^"'`]+)["'`]\)/g)].map((match) =>
+        posix.join(posix.dirname(file), match[1]),
+      )
+      for (const match of text(file).matchAll(
+        /(?:^|[;}\s])(?:import|export)\s*(?:[^'"`();]*?from\s*)?["'`](\.[^"'`]+)["'`]/g,
+      )) {
+        found.push(...onDemand(posix.join(posix.dirname(file), match[1])))
+      }
+      return found
+    }
+    const demanded = [...new Set(onDemand(script))].filter((chunk) => !entries.has(chunk))
     for (const tag of tags) {
       const specifier = table.get(tag)
       if (specifier === undefined) continue
@@ -540,9 +559,8 @@ function fetched(fixture, files) {
     }
     // The renderer's chunk, which the first `<poly-screen>` to connect imports, and what it imports.
     if (screens) {
-      for (const match of text(script).matchAll(/\bimport\(["'`](\.\/[^"'`]+)["'`]\)/g)) {
-        const chunk = posix.join(posix.dirname(script), match[1])
-        if (!entries.has(match[1]) && SCREEN_MARKER.test(text(chunk))) reach(chunk)
+      for (const chunk of demanded) {
+        if (SCREEN_MARKER.test(text(chunk))) reach(chunk)
       }
       // The renderer statically reaches the generated metadata loader. It dynamically imports one
       // fragment per allowed member, so count exactly the allowlist the page gives it.
@@ -564,9 +582,7 @@ function fetched(fixture, files) {
       }
     }
     if (setting !== 'on-call' && setting !== 'eager') continue
-    for (const match of text(script).matchAll(/\bimport\(["'`](\.\/[^"'`]+)["'`]\)/g)) {
-      if (entries.has(match[1])) continue
-      const chunk = posix.join(posix.dirname(script), match[1])
+    for (const chunk of demanded) {
       if (screenCode(chunk)) continue
       if (setting === 'eager' || !text(chunk).includes(BRIDGE_MARKER)) reach(chunk)
     }

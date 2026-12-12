@@ -482,12 +482,10 @@ describe('the published build', () => {
     /** The chunks `polymorph.js` imports when something asks, other than a tag's. */
     const imported = (): string[] => {
       const tags = new Set(chunks().values())
+      // The loader's own code is in a chunk beside `polymorph.js`, so the imports are read from
+      // the script and from every module it imports statically.
       return [
-        ...new Set(
-          [...cdn('polymorph.js').matchAll(/import\(["'`](\.\/chunks\/[^"'`]+)["'`]\)/g)].map(
-            (match) => relative(CDN, resolve(CDN, match[1] as string)),
-          ),
-        ),
+        ...new Set([...reached('polymorph.js')].flatMap((file) => dynamicImports(file))),
       ].filter((file) => !tags.has(file))
     }
 
@@ -612,9 +610,9 @@ describe('the published build', () => {
         .map((name) => `chunks/${name}`)
         .filter((file) => tools.test(cdn(file)) && !bridge.test(cdn(file)))
       expect(holding).toEqual(definitions)
-      // `polymorph.js` reads the setting and imports the setting's chunk; `polymorph-all.js` reads
-      // it too, and holds what it would fetch.
-      expect(cdn('polymorph.js')).toContain('data-agent')
+      // What every page loads at once reads the setting and imports the setting's chunk;
+      // `polymorph-all.js` reads it too, and holds what it would fetch.
+      expect([...first].some((file) => cdn(file).includes('data-agent'))).toBe(true)
       expect(cdn('polymorph-all.js')).toContain('data-agent')
     })
 

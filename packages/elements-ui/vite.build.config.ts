@@ -358,24 +358,27 @@ function chunkSheets(): Plugin {
       const chunks = Object.values(bundle).filter((output) => output.type === 'chunk')
       const entry = bundle['polymorph.js']
       if (entry?.type !== 'chunk') this.error('elements: the build wrote no polymorph.js chunk')
-      const entryCss = [...(entry.viteMetadata?.importedCss ?? [])]
-      if (entryCss.length !== 1)
-        this.error(`elements: polymorph.js has ${entryCss.length} stylesheets`)
-      const baseFile = entryCss[0] as string
-      const base = bundle[baseFile]
-      if (base?.type !== 'asset') this.error(`elements: ${baseFile} is not in the build`)
-      delete bundle[baseFile]
-      this.emitFile({ type: 'asset', fileName: BASE_SHEET, source: base.source })
+      // What every page loads at once: `polymorph.js` and the chunks it imports statically.
       const bootstrap = new Set<string>()
+      const bootstrapCss = new Set<string>()
       const collectBootstrap = (chunk: (typeof chunks)[number]) => {
         if (bootstrap.has(chunk.fileName)) return
         bootstrap.add(chunk.fileName)
+        for (const css of chunk.viteMetadata?.importedCss ?? []) bootstrapCss.add(css)
         for (const imported of chunk.imports) {
           const next = bundle[imported]
           if (next?.type === 'chunk') collectBootstrap(next)
         }
       }
       collectBootstrap(entry)
+      // Their one stylesheet is the base one, which the page links itself.
+      if (bootstrapCss.size !== 1)
+        this.error(`elements: polymorph.js has ${bootstrapCss.size} stylesheets`)
+      const baseFile = [...bootstrapCss][0] as string
+      const base = bundle[baseFile]
+      if (base?.type !== 'asset') this.error(`elements: ${baseFile} is not in the build`)
+      delete bundle[baseFile]
+      this.emitFile({ type: 'asset', fileName: BASE_SHEET, source: base.source })
       const holding = (id: string) =>
         chunks.find((chunk) => chunk.facadeModuleId === id) ??
         chunks.find((chunk) => chunk.moduleIds.includes(id))
@@ -601,6 +604,24 @@ function noBuild(form: 'split' | 'whole' | 'all'): UserConfig {
           // A library build keeps its whitespace and comments; a page fetches these files as they are.
           minify: true,
           ...(all ? { codeSplitting: false } : {}),
+          // What `polymorph.js` imports statically from other packages is one chunk beside it. Left to the bundler,
+          // each module the members share with it becomes a file of its own, some a few bytes
+          // long, and every page requests all of them before it draws anything.
+          ...(form === 'split'
+            ? {
+                codeSplitting: {
+                  groups: [
+                    {
+                      name: 'runtime',
+                      tags: ['$initial'],
+                      // The vocabulary's own modules stay in `polymorph.js`: the table of tags
+                      // and the functions a page imports from it.
+                      test: (id: string) => !id.startsWith(ELEMENTS_UI_SRC),
+                    },
+                  ],
+                },
+              }
+            : {}),
         },
       },
     },
