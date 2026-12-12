@@ -504,11 +504,19 @@ describe('the published build', () => {
       validator: /did you mean/,
       card: /# Writing a screen/,
     }
-    /** The chunks `polymorph.js` imports for a run-time screen: the ones that reach its renderer or its validator. */
+    /** The table's loader: the module that imports one fragment of the table for each member. */
+    const FRAGMENTS = /import\(["'`]\.\/Alert\.gen-[\w-]+\.js["'`]\)/
+    /**
+     * The chunks `polymorph.js` imports for a run-time screen: the ones that reach its renderer,
+     * its validator or its table's loader.
+     */
     const screenImports = (): string[] =>
       imported().filter((file) =>
         [...reached(file)].some(
-          (reach) => SCREEN.renderer.test(cdn(reach)) || SCREEN.validator.test(cdn(reach)),
+          (reach) =>
+            SCREEN.renderer.test(cdn(reach)) ||
+            SCREEN.validator.test(cdn(reach)) ||
+            FRAGMENTS.test(cdn(reach)),
         ),
       )
 
@@ -529,8 +537,9 @@ describe('the published build', () => {
       // `<poly-screen>` is defined by polymorph.js, and draws through a chunk it imports.
       expect(cdn('polymorph.js')).toMatch(/["'`]poly-screen["'`]/)
       const imports = screenImports()
-      // The drawing, the validator `check()` fetches, and what `loadScreen` resolves to.
-      expect(imports).toHaveLength(3)
+      // The drawing, the validator `check()` fetches, what `loadScreen` resolves to, and the
+      // table's loader, which an element with no `members` starts beside the first two.
+      expect(imports).toHaveLength(4)
       const holding = (file: string, marker: RegExp) =>
         [...reached(file)].some((reach) => !first.has(reach) && marker.test(cdn(reach)))
       const drawing = imports.filter(
@@ -539,8 +548,17 @@ describe('the published build', () => {
       expect(drawing).toHaveLength(1)
       // It is the chunk that dispatches `<poly-screen>`'s events.
       expect(cdn(drawing[0] as string)).toMatch(/["'`]poly-action["'`]/)
-      // A page that only draws fetches the renderer and the table, and neither the validator nor the card.
-      expect(holding(drawing[0] as string, SCREEN.table)).toBe(true)
+      // A page that only draws fetches the renderer and the table's loader, and neither the
+      // validator nor the card. The table is a fragment for each member, which the loader imports
+      // for the members the element allows: Alert's fragment holds Alert's purpose.
+      expect(holding(drawing[0] as string, SCREEN.table)).toBe(false)
+      const loader = [...reached(drawing[0] as string)].filter((file) => FRAGMENTS.test(cdn(file)))
+      expect(loader).toHaveLength(1)
+      const alert = dynamicImports(loader[0] as string).filter((file) =>
+        /^chunks\/Alert\.gen-/.test(file),
+      )
+      expect(alert).toHaveLength(1)
+      expect(cdn(alert[0] as string)).toMatch(SCREEN.table)
       expect(holding(drawing[0] as string, SCREEN.validator)).toBe(false)
       expect(holding(drawing[0] as string, SCREEN.card)).toBe(false)
       // What `loadScreen` resolves to holds all four.
