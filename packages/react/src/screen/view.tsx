@@ -312,8 +312,11 @@ export function useScreenWithVocabulary(
 
 export interface ScreenViewProps extends ScreenSource, DrawOptions {}
 
-/** Draws `props` against `vocabulary`: what both views below do once each has chosen one. */
-export function ScreenViewWith(
+/**
+ * Draws `props` against `vocabulary`: what each view does once it has chosen one. It is a hook,
+ * since it keeps the screen in state, so the module of a view that calls it runs on the client.
+ */
+export function useScreenDrawing(
   props: ScreenViewProps,
   vocabulary: ScreenVocabulary,
   allow: readonly string[] | undefined,
@@ -371,5 +374,5 @@ export function SelectiveScreenView(props: ScreenViewProps): ReactNode {
       'SelectiveScreenView: pass a map made by createScreenMembers, or a vocabulary beside a custom member map; ScreenView draws any map with the complete vocabulary',
     )
   }
-  return ScreenViewWith(props, vocabulary, selection?.names)
+  return useScreenDrawing(props, vocabulary, selection?.names)
 }

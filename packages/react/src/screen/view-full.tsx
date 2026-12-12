@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { VOCABULARY } from '@polymorph/screen/vocabulary'
 
 import { selectionFor, vocabularyFor } from './members'
-import { ScreenViewWith, type ScreenViewProps } from './view'
+import { useScreenDrawing, type ScreenViewProps } from './view'
 
 /**
  * A screen a model wrote, drawn with the host's members in the host's theme.
@@ -35,5 +35,5 @@ export function ScreenView(props: ScreenViewProps): ReactNode {
   const selection = selectionFor(props.members)
   const vocabulary =
     props.vocabulary ?? selection?.vocabulary ?? vocabularyFor(props.members) ?? VOCABULARY
-  return ScreenViewWith(props, vocabulary, selection?.names)
+  return useScreenDrawing(props, vocabulary, selection?.names)
 }
