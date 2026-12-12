@@ -222,7 +222,9 @@ watch(() => props.value, effect3, { flush: 'post' })
       :tabindex="undefined"
       :aria-label="named"
       :data-travel="travel"
-      @keydown="$event.key === 'Escape' && cancel()"
+      @keydown="
+        $event.key === 'Escape' && ($event.currentTarget as Element).isConnected && cancel()
+      "
     >
       <thead aria-hidden="true">
         <tr>

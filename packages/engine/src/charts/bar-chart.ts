@@ -309,6 +309,9 @@ export function barChartModel(input: BarChartInput): BarChartModel {
    * the warning is reversed, because signed data is expected there. Each case
    * renders a correct fallback instead of silently clamping, because a chart
    * that quietly drops data is worse than one that falls back and logs why.
+   * Whether diverging data is all one sign is read over every bar series, the
+   * hidden ones included: a reader who isolates one side in the legend has not
+   * changed the data the application gave.
    */
   const signs = hasMixedSigns(
     data,
@@ -317,8 +320,11 @@ export function barChartModel(input: BarChartInput): BarChartModel {
   const mixed = mode === 'stacked' && signs
   const oneSided =
     divergingMode &&
-    !signs &&
-    data.some((row) => visibleBars.some((entry) => valueAt(row, entry.key) !== null))
+    !hasMixedSigns(
+      data,
+      paintedBars.map((entry) => entry.key),
+    ) &&
+    data.some((row) => paintedBars.some((entry) => valueAt(row, entry.key) !== null))
   const warnings: string[] = []
   if (resolution.warnings.length > 0) warnings.push(resolution.warnings.join(' '))
   if (misnamed !== undefined) warnings.push(misnamed)

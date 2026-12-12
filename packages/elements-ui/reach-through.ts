@@ -46,6 +46,8 @@
  * recipe through `reachThroughCss`.
  */
 
+import MagicString, { type SourceMap } from 'magic-string'
+
 /** An element's host mark, inside `:where()` so it adds no specificity. */
 export const ELEMENT_HOST = ':where(:state(poly-host))'
 
@@ -343,24 +345,59 @@ export function reachThrough(selector: string, host: string = ELEMENT_HOST): str
   return forms
 }
 
+/**
+ * Text the transform adds, and the offset in its source that it goes at. The
+ * transform only adds text: every character of the source is kept, in order.
+ */
+export interface Insertion {
+  at: number
+  text: string
+}
+
+/** `text` with each insertion written at its offset. The insertions are in the order of their offsets. */
+function inserted(text: string, insertions: readonly Insertion[]): string {
+  let out = ''
+  let from = 0
+  for (const insertion of insertions) {
+    out += `${text.slice(from, insertion.at)}${insertion.text}`
+    from = insertion.at
+  }
+  return out + text.slice(from)
+}
+
+/** What `transformList` adds to a selector list: after each selector, each of its forms with a comma before it. */
+function listInsertions(list: string, host: string): Insertion[] {
+  const insertions: Insertion[] = []
+  let end = 0
+  for (const selector of splitList(list)) {
+    end += selector.length
+    const forms = reachThrough(selector, host)
+    if (forms.length > 0) {
+      insertions.push({ at: end, text: forms.map((form) => `, ${form}`).join('') })
+    }
+    // The comma that ends the selector.
+    end += 1
+  }
+  return insertions
+}
+
 /** A selector list with every form `reachThrough` adds after each selector. */
 export function transformList(list: string, host: string = ELEMENT_HOST): string {
-  return splitList(list)
-    .flatMap((selector) => [selector, ...reachThrough(selector, host).map((form) => ` ${form}`)])
-    .join(',')
+  return inserted(list, listInsertions(list, host))
 }
 
 /** The at-rules whose blocks hold rules rather than keyframes or declarations. */
 const GROUPING = /^@(media|supports|container|layer|scope|document|starting-style)\b/i
 
 /**
- * A stylesheet with every rule's selector list transformed. Everything else
- * is written as it is: comments, declarations, at-rule preludes, and the
- * selectors of `@keyframes`.
+ * What `reachThroughCss` adds to a stylesheet: the forms of each rule's
+ * selectors, at the end of each selector. Comments, declarations, at-rule
+ * preludes and the selectors of `@keyframes` get none.
  */
-export function reachThroughCss(css: string, host: string = ELEMENT_HOST): string {
-  let out = ''
-  let prelude = ''
+export function reachThroughInsertions(css: string, host: string = ELEMENT_HOST): Insertion[] {
+  const insertions: Insertion[] = []
+  /** Where the prelude being read starts: after the last `{`, `;` or `}` outside a comment or a string. */
+  let start = 0
   /** For each open block, whether its rules' preludes are selectors. */
   const blocks: boolean[] = []
   const selectors = () => blocks.length === 0 || (blocks.at(-1) as boolean)
@@ -368,37 +405,37 @@ export function reachThroughCss(css: string, host: string = ELEMENT_HOST): strin
     const char = css[index] as string
     if (char === '/' && css[index + 1] === '*') {
       const end = css.indexOf('*/', index + 2)
-      const stop = end === -1 ? css.length : end + 2
-      prelude += css.slice(index, stop)
-      index = stop - 1
+      index = (end === -1 ? css.length : end + 2) - 1
     } else if (char === '"' || char === "'") {
-      const end = skip(css, index)
-      prelude += css.slice(index, end)
-      index = end - 1
+      index = skip(css, index) - 1
     } else if (char === '{') {
+      const prelude = css.slice(start, index)
       const text = prelude.trimStart()
-      if (text.startsWith('@')) {
-        out += `${prelude}{`
-        blocks.push(GROUPING.test(text))
-      } else if (selectors()) {
-        const lead = prelude.slice(0, prelude.length - prelude.trimStart().length)
-        const body = prelude.trimStart()
-        const trail = body.slice(body.trimEnd().length)
-        out += `${lead}${transformList(body.trimEnd(), host)}${trail}{`
+      if (text.startsWith('@')) blocks.push(GROUPING.test(text))
+      else if (selectors()) {
+        const lead = start + prelude.length - text.length
+        for (const insertion of listInsertions(text.trimEnd(), host)) {
+          insertions.push({ at: lead + insertion.at, text: insertion.text })
+        }
         // A style rule's block holds declarations and, under nesting, rules.
         blocks.push(true)
-      } else {
-        out += `${prelude}{`
-        blocks.push(false)
-      }
-      prelude = ''
+      } else blocks.push(false)
+      start = index + 1
     } else if (char === ';' || char === '}') {
-      out += `${prelude}${char}`
-      prelude = ''
+      start = index + 1
       if (char === '}') blocks.pop()
-    } else prelude += char
+    }
   }
-  return out + prelude
+  return insertions
+}
+
+/**
+ * A stylesheet with every rule's selector list transformed. Everything else
+ * is written as it is: comments, declarations, at-rule preludes, and the
+ * selectors of `@keyframes`.
+ */
+export function reachThroughCss(css: string, host: string = ELEMENT_HOST): string {
+  return inserted(css, reachThroughInsertions(css, host))
 }
 
 /**
@@ -406,11 +443,15 @@ export function reachThroughCss(css: string, host: string = ELEMENT_HOST): strin
  * transformed before Vite reads it (and its CSS Modules classes), for a build
  * or a test project that renders the elements, or, with `ANGULAR_HOST`, the
  * Angular members.
+ *
+ * It returns a source map with the stylesheet. The transform only adds text,
+ * so every character of the recipe keeps a mapping to its line and column, and
+ * a build that writes source maps maps the compiled stylesheet to the recipe.
  */
 export function reachThroughPlugin(host: string = ELEMENT_HOST): {
   name: string
   enforce: 'pre'
-  transform(code: string, id: string): string | null
+  transform(code: string, id: string): { code: string; map: SourceMap } | null
 } {
   return {
     name: 'polymorph:reach-through',
@@ -418,7 +459,14 @@ export function reachThroughPlugin(host: string = ELEMENT_HOST): {
     transform(code, id) {
       const path = id.split('?')[0] ?? id
       if (!/[\\/](packages|@polymorph)[\\/]recipes[\\/]src[\\/].+\.css$/.test(path)) return null
-      return reachThroughCss(code, host)
+      const out = new MagicString(code)
+      for (const insertion of reachThroughInsertions(code, host)) {
+        out.appendLeft(insertion.at, insertion.text)
+      }
+      return {
+        code: out.toString(),
+        map: out.generateMap({ source: path, includeContent: true, hires: true }),
+      }
     },
   }
 }

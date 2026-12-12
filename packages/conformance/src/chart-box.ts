@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import type { Mounted, MountAdapter } from './run'
+import { expectWarnings } from './warnings'
 
 /**
  * The law for a chart's box (`docs/charts.md`, the frame), which every web
@@ -27,8 +28,11 @@ export interface ChartBoxLaw {
   readonly shell: string
   /** The chart member, as the shell's galleries name it: `BarChart`. */
   readonly member: string
-  /** The member's states fixture entries. The law draws every one. */
-  readonly entries: readonly { readonly name: string }[]
+  /**
+   * The member's states fixture entries. The law draws every one, and expects
+   * the warnings each names in `warns`.
+   */
+  readonly entries: readonly { readonly name: string; readonly warns?: readonly string[] }[]
   /** The shell's mount adapter. */
   readonly adapter: MountAdapter
   /**
@@ -207,6 +211,7 @@ export function chartBoxLaw({
           document.body.style.setProperty('inline-size', `${width}px`)
           const drawnEntries: { name: string; chart: Element }[] = []
           for (const entry of entries) {
+            expectWarnings(entry.warns)
             const mount = await adapter.mount(member, { state: entry.name })
             mounted.push(mount)
             const chart = mount.root.querySelector(`[data-member="${slug}"]`)

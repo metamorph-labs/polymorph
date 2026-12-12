@@ -226,7 +226,7 @@ watchEffect(effect3, { watch: () => value, mount: false })
     /></div
     >{#key api.visibleRange.start.toString()
       }<table
-        {...attributes(mergeParts(api.getTableProps(), { onKeydown: (event: KeyboardEvent) => { if (event.key === 'Escape') cancel() } }))}
+        {...attributes(mergeParts(api.getTableProps(), { onKeydown: (event: KeyboardEvent) => { if (event.key === 'Escape' && (event.currentTarget as Element).isConnected) cancel() } }))}
         class={styles.grid}
         tabindex={(undefined) as never}
         aria-label={named}

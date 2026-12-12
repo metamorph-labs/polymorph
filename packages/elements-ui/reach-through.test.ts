@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { SourceMap } from 'node:module'
 import { join, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -225,11 +226,42 @@ describe('the transform as a plugin', () => {
     const plugin = reachThroughPlugin()
     expect(plugin.enforce).toBe('pre')
     expect(
-      plugin.transform('.grid > * {}', '/repo/packages/recipes/src/layout/layout.module.css'),
+      plugin.transform('.grid > * {}', '/repo/packages/recipes/src/layout/layout.module.css')?.code,
     ).toBe(`.grid > *, .grid > ${HOST} > * {}`)
     expect(
       plugin.transform('.grid > * {}', '/repo/packages/recipes/src/base.css?direct'),
     ).not.toBeNull()
     expect(plugin.transform('.grid > * {}', '/repo/apps/workbench/src/app.css')).toBeNull()
+  })
+
+  it('maps each character it keeps to its line and column in the recipe', () => {
+    const file = '/repo/packages/recipes/src/layout/layout.module.css'
+    const css = '.a {}\n.row > .marker,\n.grid > * {\n  color: red;\n}\n'
+    const result = reachThroughPlugin().transform(css, `${file}?used`)
+    expect(result?.code).toBe(reachThroughCss(css))
+    const map = result?.map
+    expect(map?.sources).toEqual([file])
+    expect(map?.sourcesContent).toEqual([css])
+    const decoded = new SourceMap({
+      version: 3,
+      file,
+      sourceRoot: '',
+      sources: map?.sources ?? [],
+      sourcesContent: map?.sourcesContent ?? [],
+      names: [],
+      mappings: map?.mappings ?? '',
+    })
+    const lines = (result?.code ?? '').split('\n')
+    /** Where the output's character at `line` and `column` came from in the recipe. */
+    const origin = (line: number, column: number) => {
+      const entry = decoded.findEntry(line, column)
+      return 'originalLine' in entry ? [entry.originalLine, entry.originalColumn] : null
+    }
+    const output = (line: number) => lines[line] ?? ''
+    // The comma the recipe wrote, after the forms added before it.
+    expect(origin(1, output(1).lastIndexOf(','))).toEqual([1, 14])
+    expect(origin(2, 0)).toEqual([2, 0])
+    expect(origin(2, output(2).indexOf('{'))).toEqual([2, 10])
+    expect(origin(3, output(3).indexOf('color'))).toEqual([3, 2])
   })
 })

@@ -234,6 +234,7 @@ export class MemberContext<P extends object = Record<string, unknown>> {
   private readonly incoming = signal<readonly Forward[]>([])
   private readonly version = signal(0)
   private readonly unlisten: (() => void)[] = []
+  private destroyed = false
 
   constructor(
     readonly host: HTMLElement,
@@ -277,8 +278,15 @@ export class MemberContext<P extends object = Record<string, unknown>> {
    * a runner's override. An Angular output's listener returns nothing to the
    * member, so a caller's `(confirm)` binding cannot hand a promise back
    * (`docs/frameworks.md`).
+   *
+   * A member that is destroyed emits nothing. Angular removes an output's
+   * listeners as it destroys the member, and the slot's handler belongs to a
+   * member that is gone. A timer, a microtask or a machine's exit can still
+   * call back after that: Combobox reports its blur in a timer, after the
+   * dismissal it waits for.
    */
   invoke(output: Output, key: string, ...args: unknown[]): unknown {
+    if (this.destroyed) return undefined
     let result: unknown
     const overrides = untracked(this.overrides)
     if (overrides !== null && key in overrides) {
@@ -461,8 +469,12 @@ export class MemberContext<P extends object = Record<string, unknown>> {
     host.claims.update((list) => [...list, claim])
   }
 
-  /** @internal Leaves its slot, lets its probes go and removes its host listeners. */
+  /**
+   * @internal Leaves its slot, lets its probes go and removes its host listeners. From then on
+   * it emits nothing (`invoke`).
+   */
   release(): void {
+    this.destroyed = true
     for (const remove of this.unlisten.splice(0)) remove()
     const claim = this.claim
     if (claim !== null) claim.host.claims.update((list) => list.filter((other) => other !== claim))

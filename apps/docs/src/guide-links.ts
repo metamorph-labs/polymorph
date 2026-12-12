@@ -1,4 +1,4 @@
-import { guidePath } from './guide-catalogue'
+import { guidePath } from './guide-catalogue.ts'
 
 /**
  * What the site does to a guide's markdown before a reader gets it: the

@@ -169,6 +169,7 @@ export default describeMember({
       name: 'invalid — no moment, so nothing renders',
       props: { until: 'not-a-moment', label: LABEL },
       rendersNothing: true,
+      warns: ['Countdown could not read "not-a-moment"'],
     },
   ],
 })

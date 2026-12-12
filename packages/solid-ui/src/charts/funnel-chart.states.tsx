@@ -106,6 +106,7 @@ export const states: ComponentStates = {
           {...overrides}
         />
       ),
+      warns: ['"Invited a teammate" is larger than the stage before'],
     },
     {
       name: 'long labels',

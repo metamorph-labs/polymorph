@@ -1,5 +1,6 @@
 import { flushSync, mount as mountRoot, tick, unmount as unmountRoot, type Component } from 'svelte'
 
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import type { Overrides, StateEntry } from '@polymorph/svelte'
 
 import MountedEntry from './MountedEntry.svelte'
@@ -8,17 +9,19 @@ import MountedEntry from './MountedEntry.svelte'
  * Mounts a states fixture entry for a test, the way an application mounts its
  * root, with `overrides` spread over its member's props, and remembers it so
  * the test setup unmounts every one after each test. The first update and the
- * effects it starts have run when it returns.
+ * effects it starts have run when it returns. The test expects the development
+ * warnings the entry declares (`@polymorph/conformance/warnings`).
  */
 const mounted = new Set<() => void>()
 
 let hosts = 0
 
 export async function mount(
-  entry: Pick<StateEntry, 'render'>,
+  entry: Pick<StateEntry, 'render' | 'warns'>,
   overrides: Overrides = {},
   within: HTMLElement = document.body,
 ): Promise<{ host: HTMLElement; unmount(): void }> {
+  expectWarnings(entry.warns)
   return render(MountedEntry, { render: entry.render, overrides }, within)
 }
 

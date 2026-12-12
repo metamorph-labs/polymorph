@@ -1,4 +1,4 @@
-import { createEffect, getOwner, on, onCleanup, untrack, type Accessor } from 'solid-js'
+import { createEffect, createRoot, getOwner, on, onCleanup, untrack, type Accessor } from 'solid-js'
 
 /**
  * An effect a description runs when a value it watches changes: once when the
@@ -20,14 +20,36 @@ import { createEffect, getOwner, on, onCleanup, untrack, type Accessor } from 's
  * handler that opens MultiSelect's list and highlights a row has highlighted it
  * before the effect asks whether anything is highlighted. An effect never runs
  * after its member is disposed.
+ *
+ * A run in the microtask has the member as its owner, through a root of its
+ * own that is disposed before the next run and when the member is disposed.
+ * Reading a prop can create a computation: Solid compiles a prop its caller
+ * writes as a condition, such as `label={open() ? 'Hide' : 'Show'}`, into a
+ * getter that makes a memo on each read. Without an owner that memo is never
+ * disposed and stays subscribed to what it read. The run at the mount is
+ * owned by the watching effect already.
  */
 export function watchEffect(watch: Accessor<unknown>, run: () => void, mount: boolean): void {
   let first = true
   let live = true
-  if (getOwner() !== null) {
+  const owner = getOwner()
+  let disposeRun: (() => void) | undefined
+  if (owner !== null) {
     onCleanup(() => {
       live = false
+      disposeRun?.()
     })
+  }
+  const runOwned = (): void => {
+    if (owner === null) {
+      run()
+      return
+    }
+    disposeRun?.()
+    createRoot((dispose) => {
+      disposeRun = dispose
+      run()
+    }, owner)
   }
   let pending = false
   const later = (): void => {
@@ -35,7 +57,7 @@ export function watchEffect(watch: Accessor<unknown>, run: () => void, mount: bo
     pending = true
     queueMicrotask(() => {
       pending = false
-      if (live) run()
+      if (live) runOwned()
     })
   }
   const setUp = untrack(watch)

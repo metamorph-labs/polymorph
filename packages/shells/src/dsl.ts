@@ -550,6 +550,12 @@ export interface StateEntry extends FixtureInstance {
   /** The entry renders nothing at all, by design (one page is not a paginated list). */
   rendersNothing?: boolean
   /**
+   * The development warnings the entry provokes on purpose, each as the words its message starts
+   * with after `polymorph: ` (Treemap's three levels). A test that mounts the entry expects them
+   * (`@polymorph/conformance/warnings`), and fails if one does not come.
+   */
+  warns?: readonly string[]
+  /**
    * A compound part the entry renders instead of the member, by the part's
    * name (`NavItem` for `AppShell.NavItem`): `props` and `slots` are the
    * part's, and the runner's overrides reach it. For a part on its own, as the

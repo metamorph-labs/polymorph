@@ -1,5 +1,5 @@
 import { GALLERIES } from '../galleries'
-import { mount } from '../mount'
+import { mountEntry } from '../mount'
 
 /*
  * The runner's adapter interface (`@polymorph/conformance`), written out
@@ -35,7 +35,7 @@ export const solidAdapter: MountAdapter = {
       (candidate) => candidate.name === state,
     )
     if (entry === undefined) throw new Error(`conformance: ${member} has no entry "${state}"`)
-    const { host, unmount } = await mount(() => entry.render(overrides ?? {}), within)
+    const { host, unmount } = await mountEntry(entry, overrides, within)
     return { root: host, unmount }
   },
 }

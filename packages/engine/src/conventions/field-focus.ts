@@ -52,13 +52,17 @@ export interface FieldFocusHooks {
  * editor ending an input method's composition) never left, and focus that
  * stays on the field while the window loses it has not left either. When
  * focus is already in the field as it starts following, `entered` runs at
- * once. Returns the function that stops following.
+ * once. Returns the function that stops following, after which a leave that
+ * was still being read is not reported: a field removed while it holds focus
+ * loses it as it leaves the document, and the member stops following as it is
+ * destroyed.
  */
 export function followFieldFocus(root: HTMLElement, hooks: FieldFocusHooks): () => void {
   const owner = root.ownerDocument
   const within = (node: unknown) => inField(root, node, hooks.panels?.() ?? [])
   let inside = within(owner.activeElement)
   let moves = 0
+  let following = true
   if (inside) hooks.entered()
   const focusin = (event: FocusEvent) => {
     moves += 1
@@ -74,7 +78,7 @@ export function followFieldFocus(root: HTMLElement, hooks: FieldFocusHooks): () 
     moves += 1
     const move = moves
     queueMicrotask(() => {
-      if (moves !== move || !inside || within(owner.activeElement)) return
+      if (!following || moves !== move || !inside || within(owner.activeElement)) return
       inside = false
       hooks.left()
     })
@@ -82,6 +86,7 @@ export function followFieldFocus(root: HTMLElement, hooks: FieldFocusHooks): () 
   owner.addEventListener('focusin', focusin, true)
   owner.addEventListener('focusout', focusout, true)
   return () => {
+    following = false
     owner.removeEventListener('focusin', focusin, true)
     owner.removeEventListener('focusout', focusout, true)
   }

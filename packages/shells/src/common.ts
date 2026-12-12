@@ -291,6 +291,12 @@ export function entrySubject(shell: MemberShell, entry: StateEntry): string {
   return `${shell.member}${entry.part}`
 }
 
+/** An entry's `warns` field in a fixture module, or nothing for an entry that warns of nothing. */
+export function warnsField(entry: StateEntry): string[] {
+  if (entry.warns === undefined || entry.warns.length === 0) return []
+  return [`warns: [${entry.warns.map(jsString).join(', ')}]`]
+}
+
 /** The entries the registry's lawful grid gives a member, one per cell, before its own. */
 export function gridEntries(shell: MemberShell, component: RegistryMemberLike): StateEntry[] {
   if (shell.grid === undefined || component.grid === null) return []

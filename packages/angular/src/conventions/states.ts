@@ -18,6 +18,12 @@ export interface StateEntry {
   expect?: Readonly<Record<string, string | null>>
   /** The entry renders nothing at all, by design. */
   rendersNothing?: true
+  /**
+   * The development warnings the entry provokes on purpose, each as the words its message starts
+   * with after `polymorph: `. A test that mounts the entry expects them
+   * (`@polymorph/conformance/warnings`).
+   */
+  warns?: readonly string[]
 }
 
 export interface ComponentStates {

@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./harness": "./src/harness.ts",
     "./law": "./src/law.ts",
+    "./warnings": "./src/warnings.ts",
     "./tabs-overflow": "./src/tabs-overflow.ts",
     "./tabs-ids": "./src/tabs-ids.ts",
     "./pager-hold": "./src/pager-hold.ts",

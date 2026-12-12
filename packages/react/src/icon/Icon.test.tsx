@@ -1,4 +1,5 @@
 import { brandIconLaw } from '@polymorph/conformance/icon-brand'
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import { mirrorIconLaw } from '@polymorph/conformance/icon-mirror'
 import { unknownIconLaw } from '@polymorph/conformance/icon-unknown'
 import { defineIcons, leftOutIcons, type IconDrawing, type IconRole } from '@polymorph/engine'
@@ -167,6 +168,7 @@ describe('a brand icon rendered on a server', () => {
     const html = renderToString(app)
     resetIcons()
     // The unknown-name warning for `damson` is the development build's, and is not the mismatch.
+    expectWarnings(['Icon: "damson" is not an icon role'])
     const { reported } = await hydrate(html)
     expect(reported.some((message) => /hydrat/i.test(message))).toBe(true)
   })
@@ -184,6 +186,9 @@ describe('a brand icon rendered on a server', () => {
     const late = <Icon name={'orchard' as IconRole} label="Orchard" />
 
     it('keeps the server’s drawing while its own is fetched, draws it after, and reports no mismatch', async () => {
+      // `orchard` stands in for a role, and the browser's set does not name it, so a development
+      // build says it is not one.
+      expectWarnings(['Icon: "orchard" is not an icon role'])
       defineIcons({ orchard: ORCHARD })
       const html = renderToString(late)
       expect(html).toContain('<path d="M12 21V9"')

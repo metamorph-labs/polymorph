@@ -128,6 +128,7 @@ export const states: ComponentStates = {
           label="Storage by kind, in gigabytes"
         />
       ),
+      warns: ['A part of a whole cannot be negative'],
     },
     {
       // A third level is summed into the second, with a dev warning.
@@ -157,6 +158,7 @@ export const states: ComponentStates = {
           label="Seats by team"
         />
       ),
+      warns: ['Treemap draws two levels'],
     },
     {
       name: 'format',

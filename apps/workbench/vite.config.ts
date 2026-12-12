@@ -2,15 +2,21 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import react from '@vitejs/plugin-react'
+import { createJiti } from 'jiti'
 import { defineConfig, type Plugin } from 'vite'
 
-// Imported by path rather than by package name so Vite's config loader inlines
-// the TypeScript source instead of handing it to Node.
-import { prepaintScript } from '../../packages/theme/src/runtime'
-import { composerSave } from './src/composer/save-endpoint'
-import { studioSave } from './src/studio/save-endpoint'
+import type * as themeRuntime from '../../packages/theme/src/runtime.ts'
+
+import { composerSave } from './src/composer/save-endpoint.ts'
+import { studioSave } from './src/studio/save-endpoint.ts'
 
 const src = (p: string) => fileURLToPath(new URL(p, import.meta.url))
+
+// The theme's runtime is TypeScript whose imports name no file extension, which node cannot load
+// as it is, so the config loads it through jiti, as the save endpoints load the theme's schemas.
+const { prepaintScript } = await createJiti(import.meta.url).import<typeof themeRuntime>(
+  src('../../packages/theme/src/runtime.ts'),
+)
 
 /**
  * Resolves the persisted theme and mode before first paint. The script is injected rather than
@@ -111,6 +117,14 @@ export default defineConfig({
     },
   },
   build: {
+    /**
+     * Vite's notice for a file over 500 kB, raised for two files that are each one piece. The
+     * workbench draws every member, so the file its pages share holds the whole vocabulary, and
+     * the registry data is one JSON module. Splitting either into more files would not reduce what
+     * the workbench loads. Both grow with the vocabulary, so the limit sits above the larger with
+     * room for some growth, and a file past it is a reason to look again.
+     */
+    chunkSizeWarningLimit: 2_400,
     rolldownOptions: {
       /**
        * Two HTML entries. `index.html` is the workbench. `screen.html` is the screen page: the

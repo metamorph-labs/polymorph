@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vite'
 
-import { motionRuntimeData } from './motion-runtime-data'
+import { motionRuntimeData } from './motion-runtime-data.ts'
 
 const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 

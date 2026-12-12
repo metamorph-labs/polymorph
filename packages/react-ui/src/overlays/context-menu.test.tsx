@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
 import { contextMenuLayoutLaw } from '@polymorph/conformance/context-menu-layout'
+import { harness } from '@polymorph/conformance/harness'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Grid } from '../layout/Grid'
@@ -254,6 +255,32 @@ describe('the sheet, below 30rem', () => {
     await summon(getByText('The surface'))
     expect(sheetPanel()).toBeNull()
     expect(panel()?.getAttribute('data-side')).toBeTruthy()
+  })
+})
+
+describe('the menu’s name', () => {
+  afterEach(async () => {
+    await page.viewport(1280, 800)
+  })
+
+  // The surface the menu opened from names it, as the trigger names Menu's, and as the Zag
+  // shells name theirs. React Aria's sheet list asks for a name, which it then has.
+  it('is the surface’s, at the press point and in the sheet', async () => {
+    const { getByText } = render(
+      <ContextMenu entries={ENTRIES}>
+        <div>The ticket surface</div>
+      </ContextMenu>,
+    )
+    expect(harness.nameOf(await summon(getByText('The ticket surface')))).toBe('The ticket surface')
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(panel()).toBeNull())
+
+    await page.viewport(420, 800)
+    await userEvent.click(getByText('The ticket surface'), { button: 'right' })
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-presentation="sheet"] [role="menu"]')).not.toBeNull(),
+    )
+    expect(harness.nameOf(panel() as HTMLElement)).toBe('The ticket surface')
   })
 })
 

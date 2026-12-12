@@ -393,7 +393,7 @@ let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
   const run = () => {
-    requestAnimationFrame(() => refit())
+    requestAnimationFrame(() => root?.isConnected === true && refit())
   }
   const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
   for (const element of [root]) if (element) resize?.observe(element)

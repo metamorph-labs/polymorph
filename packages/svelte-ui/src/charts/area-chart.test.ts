@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { areaChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import { areaChartMeasureLaw } from '@polymorph/conformance/chart-measure'
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { render } from '../mount'
@@ -95,6 +96,8 @@ describe('AreaChart', () => {
   })
 
   it('breaks the band at a gap, and keeps a negative value off the stack and in the twin', async () => {
+    // The member says a stack cannot carry the negative value.
+    expectWarnings(['A stack cannot honestly carry a value below zero'])
     const { host } = await chart('Signed', {
       data: [
         { week: 'W30', urgent: 12, high: 34 },

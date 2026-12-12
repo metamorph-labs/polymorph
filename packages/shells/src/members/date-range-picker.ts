@@ -614,7 +614,14 @@ export default describeMember({
                 'aria-label': 'named',
                 'data-travel': 'travel',
               },
-              on: { keydown: run('cancel()', "$event.key === 'Escape'") },
+              // An Escape the sheet's dismiss took first, in its capture, has removed the grid by
+              // the time it reaches it, and there is no span to cancel.
+              on: {
+                keydown: run(
+                  'cancel()',
+                  "$event.key === 'Escape' && ($event.currentTarget as Element).isConnected",
+                ),
+              },
             },
             [
               // Hidden from assistive software: each day's name already says its weekday.

@@ -106,6 +106,7 @@ export const states: ComponentStates = {
       name: 'invalid — no moment, so nothing renders',
       render: () => <Countdown until="not-a-moment" label="Time until the code expires" />,
       rendersNothing: true,
+      warns: ['Countdown could not read "not-a-moment"'],
     },
   ],
 

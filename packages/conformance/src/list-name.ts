@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { harness } from './harness'
+import { expectLibraryWarnings } from './warnings'
 
 /**
  * The law for the name of a field's popup list, which MultiSelect's
@@ -39,6 +40,13 @@ export interface ListNameLaw {
   mount(props: ListNameLawProps): Promise<unknown>
   /** Mounts one member with these props as the control of the shell's FormField. */
   mountInField(field: ListNameLawField, props: ListNameLawProps): Promise<unknown>
+  /**
+   * The warnings the shell's substrate says when the list opens in the sheet
+   * as the member mounts, named only by a `<label for>`. React's MultiSelect
+   * reads the label's id from the field once the field is in the document,
+   * and React Aria warns about the list's first render, before then.
+   */
+  readonly sheetOnMountWarns?: readonly string[]
 }
 
 /** The member a list's name is read from. */
@@ -82,7 +90,7 @@ const lists = () => [...document.querySelectorAll<HTMLElement>('[role="listbox"]
 
 export function listNameLaw(
   { member, field: fieldSelector, readsField, focusesList }: ListNameMember,
-  { shell, mount, mountInField }: ListNameLaw,
+  { shell, mount, mountInField, sheetOnMountWarns = [] }: ListNameLaw,
 ): void {
   /** The list of the member mounted last, once it is open. */
   async function list(): Promise<HTMLElement> {
@@ -162,6 +170,7 @@ export function listNameLaw(
     it('is the label’s words in the sheet a narrow window draws', async () => {
       await page.viewport(PHONE.width, PHONE.height)
       labelFor('Assignee')
+      expectLibraryWarnings(sheetOnMountWarns)
       await mount({ options: OPTIONS, defaultOpen: true, id: FIELD_ID })
       await vi.waitFor(
         () => expect(document.querySelector('[data-presentation="sheet"]')).not.toBeNull(),

@@ -1,6 +1,7 @@
 import { render } from 'solid-js/web'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import { PolyElement } from '@polymorph/elements'
 import { CODE_LANGUAGES, loadCodeLanguage } from '@polymorph/engine/syntax'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -193,6 +194,7 @@ export function parityLaw(first: string, last: string): void {
           const beforeSolid = new Set(document.body.children)
           const host = document.createElement('div')
           document.body.append(host)
+          expectWarnings(solid?.warns)
           const dispose = render(() => solid?.render(), host)
           await selected(entry.selects?.text)
           const expected = await settled(addedTo(beforeSolid, host))

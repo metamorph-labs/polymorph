@@ -5,7 +5,7 @@ import { relative, resolve, sep } from 'node:path'
 import { createJiti } from 'jiti'
 import type { Plugin } from 'vite'
 
-import { COMPOSER_SAVE_ROUTE, slugOf, type ComposerSaveResult } from './protocol'
+import { COMPOSER_SAVE_ROUTE, slugOf, type ComposerSaveResult } from './protocol.ts'
 
 /**
  * `POST /__composer/save`, the composer's only write.

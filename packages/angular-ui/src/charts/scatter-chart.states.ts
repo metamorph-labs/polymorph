@@ -996,7 +996,7 @@ export const states: ComponentStates = {
     { name: 'handle time vs CSAT', expect: { 'data-size': 'md' } },
     { name: 'two teams' },
     { name: 'bubble' },
-    { name: 'cap warning' },
+    { name: 'cap warning', warns: ["4 series, and this palette's any-neighbour cap is"] },
     { name: 'dense' },
     { name: 'time x' },
     { name: 'annotations' },

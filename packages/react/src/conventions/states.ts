@@ -34,6 +34,13 @@ export interface StateEntry {
    * "rendered nothing" as a bug, which it usually is.
    */
   rendersNothing?: true
+  /**
+   * The development warnings the entry provokes on purpose, each as the words its message starts
+   * with after `polymorph: `: Treemap's third level is summed into the second, and the member says
+   * so. A test that mounts the entry expects them (`@polymorph/conformance/warnings`), so they stay
+   * off the console and the test fails if one does not come.
+   */
+  warns?: readonly string[]
 }
 
 export interface ComponentStates {

@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { areaChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import { areaChartMeasureLaw } from '@polymorph/conformance/chart-measure'
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import { assertGoverned, type ChartDatum } from '@polymorph/react'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { reactAdapter } from '../conformance/react'
@@ -99,6 +100,7 @@ describe('AreaChart', () => {
   })
 
   it('keeps a negative value off the stack and in the twin', async () => {
+    expectWarnings(['A stack cannot honestly carry a value below zero'])
     const { container } = render(
       <AreaChart
         data={[

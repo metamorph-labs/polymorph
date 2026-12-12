@@ -10,7 +10,11 @@
     "types": ["node"],
     // `vite.test.ts` drives the theme plugin, which imports the theme, and the
     // theme's runtime is typed against the DOM.
-    "lib": ["ES2023", "DOM"]
+    "lib": ["ES2023", "DOM"],
+    // `vite.config.ts` and `motion-runtime-data.ts` name the files they import with their
+    // extension, so Vite's native config loader, which hands them to node as they are, can load
+    // them.
+    "allowImportingTsExtensions": true
   },
   "include": ["*.test.ts", "dist-lock.ts", "motion-runtime-data.ts", "vite.config.ts"]
 }

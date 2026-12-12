@@ -5,6 +5,7 @@ import { installTestTheme } from '@polymorph/engine/testing'
 
 import { harness } from './harness'
 import { expectInReach } from './list-reach'
+import { expectLibraryWarnings } from './warnings'
 
 /**
  * The law for the name of a Combobox's list (`design/components/combobox.md`,
@@ -42,6 +43,12 @@ export interface ComboboxListLaw {
    * reference names the field: the React member's, through React Aria.
    */
   readonly namedByChevron?: boolean
+  /**
+   * The warnings the shell's substrate says while only a `<label for>` names
+   * the field. React Aria reads a field's name from its props alone, so it
+   * sees no such label, and warns that the field has no name it can see.
+   */
+  readonly labelElementWarns?: readonly string[]
 }
 
 const OPTIONS = [
@@ -68,7 +75,12 @@ async function list(): Promise<HTMLElement> {
   )
 }
 
-export function comboboxListLaw({ shell, mount, namedByChevron = false }: ComboboxListLaw): void {
+export function comboboxListLaw({
+  shell,
+  mount,
+  namedByChevron = false,
+  labelElementWarns = [],
+}: ComboboxListLaw): void {
   /** The list's name where no reference names the field. */
   const alone = (word: string) => (namedByChevron ? `${word} Show options` : word)
 
@@ -120,6 +132,7 @@ export function comboboxListLaw({ shell, mount, namedByChevron = false }: Combob
 
     it('is the list’s word where only a label element names the field, as FormField names it', async () => {
       labelled('label')
+      expectLibraryWarnings(labelElementWarns)
       await mount({ options: OPTIONS, defaultOpen: true, id: FIELD_ID })
       // The label names the field: the field is the control it labels. A substrate may hide the
       // page outside the open list, the label included, so its name is not computed here.
@@ -129,6 +142,7 @@ export function comboboxListLaw({ shell, mount, namedByChevron = false }: Combob
 
     it('is the host’s word where only a label element names the field', async () => {
       labelled('label')
+      expectLibraryWarnings(labelElementWarns)
       await mount({ options: OPTIONS, defaultOpen: true, id: FIELD_ID, messages: HOST })
       expect(harness.nameOf(await list())).toBe(alone('Propositions'))
     })

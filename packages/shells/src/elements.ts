@@ -53,6 +53,7 @@ import {
   typeParameters,
   type RegistryMemberLike,
   type RegistryPropLike,
+  warnsField,
 } from './common'
 
 /**
@@ -1321,6 +1322,7 @@ function entryCode(
     )
   }
   if (entry.rendersNothing) fields.push('rendersNothing: true')
+  fields.push(...warnsField(entry))
   return `{ ${fields.join(', ')} }`
 }
 

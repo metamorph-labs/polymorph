@@ -32,7 +32,7 @@ import { states } from './radar-chart.states'
         [series]="law.series"
         [label]="law.label"
         [locale]="law.locale"
-        (select)="law.onSelect?.($event)"
+        (select)="law.onSelect($event)"
       />
     } @else {
       <pm-radar-chart

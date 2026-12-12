@@ -175,3 +175,27 @@ describe('a waiter that cannot break an abandoned lock', () => {
     expect(existsSync(file)).toBe(false)
   })
 })
+
+describe('the locks one process holds', () => {
+  // `conformance` and `shells` have no build test, so no other file locks them.
+  const files = ['conformance', 'shells'].map((directory) =>
+    resolve(import.meta.dirname, '..', directory, '.dist-lock'),
+  )
+  afterEach(() => {
+    for (const file of files) rmSync(file, { force: true })
+  })
+
+  it('share one exit listener, which goes with the last release', async () => {
+    const before = process.listenerCount('exit')
+    const releases = [
+      await distLock('conformance').lock('the first lock'),
+      await distLock('shells').lock('the second lock'),
+    ]
+    expect(process.listenerCount('exit')).toBe(before + 1)
+    releases[0]?.()
+    expect(process.listenerCount('exit')).toBe(before + 1)
+    releases[1]?.()
+    expect(process.listenerCount('exit')).toBe(before)
+    for (const file of files) expect(existsSync(file)).toBe(false)
+  })
+})

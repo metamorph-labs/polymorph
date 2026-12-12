@@ -1,6 +1,9 @@
 import type { JSX } from 'solid-js'
 import { render } from 'solid-js/web'
 
+import { expectWarnings } from '@polymorph/conformance/warnings'
+import type { StateEntry } from '@polymorph/solid'
+
 /**
  * Mounts an element for a test, the way an application mounts its root, and
  * remembers it so the test setup unmounts every one after each test.
@@ -31,6 +34,20 @@ export async function mount(
   }
   mounted.add(unmount)
   return { host, unmount }
+}
+
+/**
+ * Mounts a states fixture entry, with the props a runner sets over the
+ * fixture's own, as `mount` mounts an element. The test expects the
+ * development warnings the entry declares (`@polymorph/conformance/warnings`).
+ */
+export function mountEntry(
+  entry: StateEntry,
+  overrides: Readonly<Record<string, unknown>> = {},
+  within?: HTMLElement,
+): Promise<{ host: HTMLElement; unmount(): void }> {
+  expectWarnings(entry.warns)
+  return mount(() => entry.render(overrides), within)
 }
 
 export function unmountAll(): void {

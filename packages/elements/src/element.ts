@@ -253,12 +253,18 @@ let scheduled = false
  * has adopted. While a member's code is still loading for one of them or for
  * an element inside one, every element waits for it, so the outermost still
  * renders first and adopts the ones inside it.
+ *
+ * An element that left the document since it was scheduled renders nothing,
+ * so it is left out before the sort. A browser orders it against an element
+ * in the document by an order of its own, which need not agree with the
+ * document's, and with it in the list a part could sort before the member
+ * that adopts it, render first, and say it is outside that member.
  */
 function flush(): void {
   scheduled = false
-  const elements = [...PENDING].sort((a, b) =>
-    a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
-  )
+  const elements = [...PENDING]
+    .filter((element) => element.isConnected)
+    .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
   if (unloaded > 0) {
     const loads = new Set<Promise<void>>()
     // The elements are in document order, so the ones inside an element follow it directly.

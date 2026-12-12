@@ -35,6 +35,7 @@ export const states: ComponentStates = {
       name: 'an empty value — nothing at all, because there is nothing to scan',
       render: () => <QRCode value="" label="Nothing" />,
       rendersNothing: true,
+      warns: ['QRCode: `value` is empty'],
     },
   ],
 

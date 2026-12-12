@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { donutChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import { donutCentreLaw } from '@polymorph/conformance/donut-centre'
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import { assertGoverned } from '@polymorph/react'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { reactAdapter } from '../conformance/react'
@@ -60,6 +61,7 @@ describe('DonutChart', () => {
   })
 
   it('keeps a negative segment off the ring and in the twin', async () => {
+    expectWarnings(['A share cannot be negative'])
     const { container } = render(
       <DonutChart
         segments={[

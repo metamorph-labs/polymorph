@@ -48,6 +48,7 @@ export const states: ComponentStates = {
       name: 'rising stage',
       html: `<poly-funnel-chart stages='[{"key":"trial","label":"Started a trial","value":400},{"key":"invited","label":"Invited a teammate","value":520},{"key":"paid","label":"Paid","value":180}]' label="Workspaces from trial to paid"></poly-funnel-chart>`,
       subject: 'poly-funnel-chart',
+      warns: ['"Invited a teammate" is larger than the stage before'],
     },
     {
       name: 'long labels',

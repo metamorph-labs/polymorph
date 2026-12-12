@@ -15,6 +15,11 @@ import { Combobox } from './Combobox'
 comboboxListLaw({
   shell: 'React',
   namedByChevron: true,
+  // The label element names the field, and React Aria, which reads the name from props, says it
+  // sees none. FormField gives the field `aria-labelledby` as well, which React Aria reads.
+  labelElementWarns: [
+    'If you do not provide a visible label, you must specify an aria-label or aria-labelledby',
+  ],
   async mount(props) {
     render(
       <I18nProvider locale="en-US">

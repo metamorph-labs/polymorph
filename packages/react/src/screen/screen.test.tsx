@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import inbox from '../../../../design/screens/inbox.json'
@@ -645,6 +646,11 @@ describe('what cannot be drawn is drawn as nothing, and told', () => {
   })
 
   it('shows each fault in place when the host asks, with a drawing of its own', () => {
+    // It gives no `onFault`, so a development build also says each fault.
+    expectWarnings([
+      'ScreenView: a fault at $.root.children[0]: no component called `Buton`',
+      'ScreenView: a fault at $.root.children[1]: `ThirdParty` hosts another library’s code',
+    ])
     const { container } = render(
       <ScreenView
         document={mixed}
@@ -740,6 +746,9 @@ describe('what cannot be drawn is drawn as nothing, and told', () => {
   })
 
   it('draws a document that holds something other than props where props go', () => {
+    expectWarnings([
+      'ScreenView: a fault at $.root.children[0]: `Link` is missing its required prop `href`',
+    ])
     const page = doc({
       component: 'Stack',
       children: [

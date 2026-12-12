@@ -72,6 +72,7 @@ export default describeMember({
       name: 'invalid — no honest phrase, so nothing renders',
       props: { value: 'not-a-date' },
       rendersNothing: true,
+      warns: ['RelativeTime could not parse "not-a-date"'],
     },
   ],
 })

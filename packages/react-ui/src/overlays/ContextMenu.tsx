@@ -1,7 +1,7 @@
 'use client'
 
 import * as ContextMenuPrimitive from '@radix-ui/react-context-menu'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import {
   chooseMenuEntry,
@@ -124,6 +124,9 @@ export function ContextMenu({
   // left-to-right.
   const surfaceRef = useRef<HTMLSpanElement>(null)
   const dir = useDirection(surfaceRef)
+  // The surface names the menu on both lanes, as the trigger names Menu's: the menu offers the
+  // commands of what was pressed.
+  const surfaceId = useId()
   /**
    * The sheet presentation's width threshold, resolved once. Submenus also
    * move into the sheet, which flattens them (as `design/components/menu.md`
@@ -223,6 +226,7 @@ export function ContextMenu({
          */}
         <ContextMenuPrimitive.Trigger
           ref={surfaceRef}
+          id={surfaceId}
           className={styles.surface}
           {...memberAttr('ContextMenu')}
         >
@@ -234,7 +238,11 @@ export function ContextMenu({
             {/* Menu's panel at the press point, with no `sideOffset`. The 2px
                 anchored-surface constant keeps a panel border from merging with
                 a trigger border, and a pointer has no border. */}
-            <ContextMenuPrimitive.Content className={styles.content} {...memberAttr('ContextMenu')}>
+            <ContextMenuPrimitive.Content
+              className={styles.content}
+              aria-labelledby={surfaceId}
+              {...memberAttr('ContextMenu')}
+            >
               {menuRows(entries, PARTS, ROW_STYLES)}
             </ContextMenuPrimitive.Content>
           </ContextMenuPrimitive.Portal>
@@ -246,6 +254,7 @@ export function ContextMenu({
       <SheetMenu
         open={sheetOpen}
         member="ContextMenu"
+        labelledBy={surfaceId}
         entries={entries}
         onDismiss={dismissSheet}
         styles={SHEET_STYLES}

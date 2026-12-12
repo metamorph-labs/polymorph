@@ -168,6 +168,7 @@ export const states: ComponentStates = {
           {...overrides}
         />
       ),
+      warns: ["4 series, and this palette's any-neighbour cap is"],
     },
     {
       name: 'dense',

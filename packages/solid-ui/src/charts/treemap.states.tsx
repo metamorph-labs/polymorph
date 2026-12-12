@@ -181,6 +181,7 @@ export const states: ComponentStates = {
           {...overrides}
         />
       ),
+      warns: ['A part of a whole cannot be negative'],
     },
     {
       name: 'three levels',
@@ -210,6 +211,7 @@ export const states: ComponentStates = {
           {...overrides}
         />
       ),
+      warns: ['Treemap draws two levels'],
     },
     {
       name: 'format',

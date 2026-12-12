@@ -642,13 +642,18 @@ export default describeMember({
   // The columns are measured after every change that can alter what they ask for or which
   // column is kept, and in the frame after the table's size changes. A column that leaves or
   // comes back changes the table's height, and a size change in the frame that reported one
-  // is a notification the observer cannot deliver, which the browser reports as an error.
+  // is a notification the observer cannot deliver, which the browser reports as an error. The
+  // frame measures nothing once the table has left the document: the member is gone, and what
+  // it would read is stale.
   effects: [
     {
       watch: '[data, columns, sort?.key, overflow, hidden, loading, columnWidths, drag, resizable]',
       run: 'refit()',
     },
-    { resize: ['root'], run: 'requestAnimationFrame(() => refit())' },
+    {
+      resize: ['root'],
+      run: 'requestAnimationFrame(() => root?.isConnected === true && refit())',
+    },
   ],
   // The spec's `agent` fence. A column is a choice by its key, and one that is not sortable is
   // disabled; a sort asks as a header's press does, unless the column is sorted that way already.

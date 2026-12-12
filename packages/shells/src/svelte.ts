@@ -77,6 +77,7 @@ import {
   wrapDoc,
   type Location,
   type RegistryMemberLike,
+  warnsField,
 } from './common'
 
 /**
@@ -1988,6 +1989,7 @@ export function renderSvelteStates(
       )
     }
     if (entry.rendersNothing) entryFields.push('rendersNothing: true')
+    entryFields.push(...warnsField(entry))
     fields.push(`{ ${entryFields.join(', ')} }`)
   })
 

@@ -2,7 +2,7 @@ import { polymorphTheme } from '@polymorph/engine/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-import { THEME_OPTIONS } from './theme.config'
+import { THEME_OPTIONS } from './theme.config.ts'
 
 /**
  * Understory builds as an application that installs polymorph does: the React plugin, one copy of
@@ -28,7 +28,7 @@ export default defineConfig({
               test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
               priority: 2,
             },
-            { name: 'app', tags: ['$initial'], maxSize: 1_500_000, priority: 1 },
+            { name: 'app', tags: ['$initial'], maxSize: 1_300_000, priority: 1 },
           ],
         },
       },

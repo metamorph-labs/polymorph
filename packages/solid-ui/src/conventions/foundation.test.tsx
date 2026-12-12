@@ -1,9 +1,12 @@
 import * as dialog from '@zag-js/dialog'
 import {
+  createComponent,
   createComputed,
   createMemo,
   createSignal,
   For,
+  getOwner,
+  mergeProps,
   onCleanup,
   onMount,
   type JSX,
@@ -13,6 +16,7 @@ import { page } from 'vitest/browser'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
+  claimSlot,
   Each,
   hostMember,
   itemOf,
@@ -34,7 +38,8 @@ import Badge from '../structure/Badge'
 /**
  * The Solid foundation's conventions that the members' own tests reach only
  * through a member: when a machine applies an event, when a watched effect
- * runs, what a keyed row hands a callback, when keyed content is made again,
+ * runs and what owns it, what a prop read outside an owner leaves behind,
+ * what a keyed row hands a callback, when keyed content is made again,
  * which source wins an attribute two
  * spell differently, when a slot resolved in a branch is made, what a
  * slot's plain elements keep once a member stops handing them an attribute,
@@ -171,6 +176,86 @@ describe('watchEffect', () => {
     expect(drawn).toHaveLength(2)
     expect(drawn.at(-1)).toBe(2)
   })
+
+  it('owns a later run by its member, and disposes what a run made before the next run and with the member', async () => {
+    const [count, setCount] = createSignal(0)
+    const owned: boolean[] = []
+    let disposed = 0
+    function Probe(): JSX.Element {
+      watchEffect(
+        createMemo(() => count()),
+        () => {
+          owned.push(getOwner() !== null)
+          onCleanup(() => (disposed += 1))
+        },
+        false,
+      )
+      return null
+    }
+    const { unmount } = await mount(() => <Probe />)
+    setCount(1)
+    await Promise.resolve()
+    expect(owned).toEqual([true])
+    expect(disposed).toBe(0)
+    setCount(2)
+    await Promise.resolve()
+    expect(owned).toEqual([true, true])
+    expect(disposed).toBe(1)
+    unmount()
+    expect(disposed).toBe(2)
+  })
+})
+
+describe('a member’s props read outside an owner', () => {
+  /*
+   * A prop as Solid compiles one its caller writes as a condition: a getter that makes a memo
+   * of the condition each time it is read. `evaluated` counts the memo's runs.
+   */
+  function conditional(busy: () => boolean, evaluated: { count: number }) {
+    return {
+      get label() {
+        return createMemo(() => {
+          evaluated.count += 1
+          return busy()
+        })()
+          ? 'Saving'
+          : 'Save'
+      },
+    }
+  }
+
+  const shapes = [
+    ['an object of getters', (props: { label: string }) => props],
+    [
+      'a proxy, as a spread of another proxy hands them',
+      (props: { label: string }) => mergeProps(() => ({}), props),
+    ],
+  ] as const
+
+  for (const [shape, hand] of shapes) {
+    it(`leave no memo subscribed to the caller, handed as ${shape}`, async () => {
+      const [busy, setBusy] = createSignal(false)
+      const evaluated = { count: 0 }
+      let props: { label: string } | undefined
+      function Probe(given: { label: string }): JSX.Element {
+        props = claimSlot(given)
+        return null
+      }
+      const warn = vi.spyOn(console, 'warn')
+      try {
+        await mount(() => createComponent(Probe, hand(conditional(busy, evaluated))))
+        // The test body has no owner, as an event handler and the agent bridge have none.
+        expect(props?.label).toBe('Save')
+        const afterRead = evaluated.count
+        setBusy(true)
+        expect(evaluated.count).toBe(afterRead)
+        expect(props?.label).toBe('Saving')
+        expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('computations created'))
+      } finally {
+        warn.mockRestore()
+      }
+    })
+  }
 })
 
 describe('Each', () => {

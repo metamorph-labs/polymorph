@@ -1673,12 +1673,14 @@ public struct RichTextContentStates: PMStates {
         "entities drawn by the app — a person as a Link, an issue left to the token",
         expect: ["contains": "Link"]
       ) {
-        Self.content(Self.entities) { entity in
-          entity.kind == "user"
-            ? PMContent(
-              PMLink(props: PMLinkProps(href: "/people/\(entity.id)", children: entity.label)))
-            : PMRichTextContent.entityToken(entity)
-        }
+        Self.content(
+          Self.entities,
+          entity: { entity in
+            entity.kind == "user"
+              ? PMContent(
+                PMLink(props: PMLinkProps(href: "/people/\(entity.id)", children: entity.label)))
+              : PMRichTextContent.entityToken(entity)
+          })
       },
       PMStateEntry(
         "sm — the secondary step, for a note beside its subject", expect: ["size": "sm"]

@@ -125,6 +125,7 @@ export const states: ComponentStates = {
       render: (overrides = {}) =>
         h(Countdown, { until: 'not-a-moment', label: 'Time until the code expires', ...overrides }),
       rendersNothing: true,
+      warns: ['Countdown could not read "not-a-moment"'],
     },
   ],
 }

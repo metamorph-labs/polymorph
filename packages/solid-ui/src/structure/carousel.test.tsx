@@ -1,4 +1,4 @@
-import { createSignal } from 'solid-js'
+import { createSignal, type JSX } from 'solid-js'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -119,9 +119,16 @@ describe('what the machine leaves to the member', () => {
   })
 
   it('stays a tab stop when its slides hold focusable content', async () => {
-    await show({
-      slides: TOUR.map((slide) => ({ ...slide, content: <a href="#">{slide.label}</a> })),
-    })
+    // The links are made inside the mount, so the mount owns them and disposes them.
+    function LinkedTour(): JSX.Element {
+      const slides = TOUR.map((slide) => ({ ...slide, content: <a href="#">{slide.label}</a> }))
+      return <Carousel slides={slides} {...LABELS} />
+    }
+    await mount(() => (
+      <div style={{ 'inline-size': '320px' }}>
+        <LinkedTour />
+      </div>
+    ))
     await settled()
     expect(viewport().getAttribute('tabindex')).toBe('0')
   })

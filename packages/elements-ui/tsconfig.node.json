@@ -7,7 +7,10 @@
     // `tsconfig.json` so the vocabulary itself keeps `"types": []`. DOM is here for
     // `@polymorph/theme`'s runtime, which the laws reach through the engine.
     "lib": ["ES2023", "DOM"],
-    "types": ["node"]
+    "types": ["node"],
+    // `vite.build.config.ts` reads the engine's `motion-runtime-data.ts`, which names the file it
+    // imports with its extension for Vite's native config loader.
+    "allowImportingTsExtensions": true
   },
   "include": ["*.test.ts", "dist-lock.ts", "reach-through.ts", "vite.build.config.ts"]
 }

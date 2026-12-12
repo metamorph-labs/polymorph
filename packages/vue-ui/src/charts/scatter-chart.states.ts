@@ -166,6 +166,7 @@ export const states: ComponentStates = {
           label: 'Four teams — past the cap',
           ...overrides,
         }),
+      warns: ["4 series, and this palette's any-neighbour cap is"],
     },
     {
       name: 'dense',

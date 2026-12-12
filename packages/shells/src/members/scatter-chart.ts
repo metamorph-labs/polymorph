@@ -299,6 +299,7 @@ export default describeMember({
         x: { key: 'minutes', label: 'Handle minutes' },
         label: 'Four teams — past the cap',
       },
+      warns: ["4 series, and this palette's any-neighbour cap is"],
     },
     {
       // The linear scan's intended range: marks stay 8px and the twin holds every row.

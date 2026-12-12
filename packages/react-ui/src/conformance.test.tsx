@@ -29,6 +29,7 @@ import { searchFocusLaw } from '@polymorph/conformance/search-input-focus'
 import { heroMediaLaw } from '@polymorph/conformance/hero-media'
 import { pricingCurrentLaw } from '@polymorph/conformance/pricing-current'
 import { gridFloorLaw } from '@polymorph/conformance/grid-floor'
+import { expectingWarnings } from '@polymorph/conformance/warnings'
 import {
   agentConformanceLaw,
   FALSE_IN_RIGHT_TO_LEFT,
@@ -56,8 +57,11 @@ import { CONFORMANCE_LEDGER } from './conformance/ledger'
 import { reactAdapter as adapter } from './conformance/react'
 import { GALLERIES } from './galleries'
 
-/** The React adapter, held to the runner's interface. */
-const reactAdapter: MountAdapter = adapter
+/**
+ * The React adapter, held to the runner's interface, expecting the warnings an entry names in
+ * `warns`.
+ */
+const reactAdapter: MountAdapter = expectingWarnings(adapter, GALLERIES)
 
 /**
  * The behaviour conformance law (`docs/conformance.md`).

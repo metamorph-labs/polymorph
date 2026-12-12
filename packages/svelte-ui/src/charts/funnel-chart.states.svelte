@@ -18,7 +18,11 @@ export const states: ComponentStates = {
     { name: 'first stage zero', render: entry4 },
     { name: 'zero in the middle', render: entry5 },
     { name: 'equal stages', render: entry6 },
-    { name: 'rising stage', render: entry7 },
+    {
+      name: 'rising stage',
+      render: entry7,
+      warns: ['"Invited a teammate" is larger than the stage before'],
+    },
     { name: 'long labels', render: entry8 },
     { name: 'twelve stages', render: entry9 },
     { name: 'format', render: entry10 },

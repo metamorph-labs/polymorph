@@ -89,6 +89,7 @@
     "@polymorph/shells": "workspace:*",
     "@testing-library/dom": "^10.4.1",
     "axe-core": "^4.12.1",
+    "magic-string": "^0.30.21",
     "parse5": "8.0.1",
     "typescript": "^5.9.3",
     "vite": "^8.1.5",

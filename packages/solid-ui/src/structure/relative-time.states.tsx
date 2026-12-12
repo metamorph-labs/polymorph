@@ -84,6 +84,7 @@ export const states: ComponentStates = {
       name: 'invalid — no honest phrase, so nothing renders',
       render: (overrides = {}) => <RelativeTime value="not-a-date" {...overrides} />,
       rendersNothing: true,
+      warns: ['RelativeTime could not parse "not-a-date"'],
     },
   ],
 }
