@@ -476,7 +476,7 @@ function fetched(fixture, files) {
     // The loader's table: each tag's chunk, imported the first time one of its elements renders.
     const table = new Map()
     for (const match of text(script).matchAll(
-      /"(poly-[a-z-]+)":\s*\(\)\s*=>\s*import\(["'`](\.\/[^"'`]+)["'`]\)/g,
+      /"(poly-[a-z0-9-]+)":\s*\(\)\s*=>\s*import\(["'`](\.\/[^"'`]+)["'`]\)/g,
     )) {
       table.set(match[1], match[2])
     }

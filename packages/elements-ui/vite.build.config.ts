@@ -515,6 +515,9 @@ function flatDynamicEntries(): Plugin {
             return `\nimport ${JSON.stringify(to.startsWith('.') ? to : `./${to}`)};`
           })
           .join('')
+        // Keep the bundle graph truthful for later output hooks and tooling. The imports above
+        // are real module dependencies even though Rollup did not render them from source.
+        chunk.imports.push(...extra)
       }
     },
   }

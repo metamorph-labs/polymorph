@@ -726,6 +726,12 @@ describe('the published build', () => {
       for (const [tag, root] of chunks()) {
         const members = dynamicImports(root)
         expect(members, tag).toHaveLength(tag === 'poly-icon' ? 0 : 1)
+        if (members.length > 0 && preloadedSheetsOf(root).length > 0) {
+          const code = cdn(root)
+          expect(code.indexOf('polymorph.preloadSheets'), `${tag} preload order`).toBeLessThan(
+            code.indexOf('import('),
+          )
+        }
         const rootRounds = rounds(root, bootstrap)
         expect(rootRounds, `${tag} definition`).toBeLessThanOrEqual(2)
         const memberRounds = members.map((member) => rounds(member, bootstrap))
