@@ -248,6 +248,9 @@ const LOADERS_FILE = path('./src/loaders.ts')
 /** The file in `dist/cdn/` that names each tag's stylesheets, which the prerenderer links. */
 const SHEET_MANIFEST = 'sheets.json'
 
+/** The page-global stylesheet preloader that `polymorph.js` installs for its member chunks. */
+const SHEET_PRELOAD = 'polymorph.preloadSheets'
+
 /**
  * Each tag of the loaders table, with the specifier its loader imports. `pnpm shells` writes the
  * table, one `'poly-tag': () => import('specifier')` a line.
@@ -258,6 +261,44 @@ function loaderSpecifiers(): [string, string][] {
     match[1] as string,
     match[2] as string,
   ])
+}
+
+/**
+ * Starts a no-build member's Solid module from its definition chunk instead
+ * of making the browser discover the whole member graph through static
+ * imports. `chunkSheets` starts the member's complete stylesheet set beside
+ * this import, and `flatDynamicEntries` makes the imported member name every
+ * static dependency directly.
+ */
+function lazyNoBuildMembers(): Plugin {
+  const memberImport =
+    /^import\s+([A-Z][A-Za-z0-9]*)(?:,\s*\{\s*type\s+([A-Z][A-Za-z0-9]*Props)\s*\})?\s+from\s+['"](@polymorph\/solid-ui\/[^'"]+)['"];?$/m
+  return {
+    name: 'polymorph:lazy-no-build-members',
+    apply: 'build',
+    transform(code, id) {
+      if (!id.startsWith(ELEMENTS_UI_SRC) || !/\/[A-Z][A-Za-z0-9]*\.ts$/.test(id)) return
+      const match = memberImport.exec(code)
+      if (match === null) return
+      const [statement, component, props, specifier] = match as [
+        string,
+        string,
+        string | undefined,
+        string,
+      ]
+      const typeImport = props === undefined ? '' : `import type { ${props} } from '${specifier}'\n`
+      const loading = `${component}Module`
+      const withoutImport = code.replace(
+        statement,
+        `${typeImport}const ${loading} = import('${specifier}')`,
+      )
+      const call = `define(definition, ${component}`
+      if (!withoutImport.includes(call)) {
+        this.error(`elements: ${id} imports ${component}, but does not define it`)
+      }
+      return withoutImport.replace(call, `define(definition, (await ${loading}).default`)
+    },
+  }
 }
 
 /** The stylesheet a page links when each chunk loads its own recipes. */
@@ -276,10 +317,15 @@ const WHOLE_SHEET = ':root{--poly-recipes:all}'
  * has stylesheets, a call that loads them and waits (`src/cdn/sheets.ts`), so
  * the chunk's elements render with their recipes applied.
  *
- * It also writes `sheets.json`: for each tag, the stylesheets its chunk and
- * every chunk that chunk imports load, in the order they apply, as paths in
- * `dist/cdn/`. A chunk a module imports runs before it, so the list is the
- * chunks' stylesheets depth first, each chunk's after the chunks it imports.
+ * It also writes `sheets.json`: for each tag, the stylesheets its definition
+ * chunk, its member import and every static dependency load, in the order they
+ * apply, as paths in `dist/cdn/`. The definition chunk starts that full set in
+ * parallel with the member import, before the member graph evaluates. Each
+ * member chunk still waits for its own sheets, so a failed sheet and a module
+ * loaded without `polymorph.js` keep their existing behaviour.
+ *
+ * A chunk a module imports runs before it, so the list is the chunks'
+ * stylesheets depth first, each chunk's after the chunks it imports.
  * The prerenderer links them in a page it renders those tags into, and a
  * server that places a prerendered fragment in a page links them itself. The
  * build fails on a tag whose chunk it cannot find and on a file it did not
@@ -310,6 +356,26 @@ function chunkSheets(): Plugin {
     },
     generateBundle(_, bundle) {
       const chunks = Object.values(bundle).filter((output) => output.type === 'chunk')
+      const entry = bundle['polymorph.js']
+      if (entry?.type !== 'chunk') this.error('elements: the build wrote no polymorph.js chunk')
+      const entryCss = [...(entry.viteMetadata?.importedCss ?? [])]
+      if (entryCss.length !== 1)
+        this.error(`elements: polymorph.js has ${entryCss.length} stylesheets`)
+      const baseFile = entryCss[0] as string
+      const base = bundle[baseFile]
+      if (base?.type !== 'asset') this.error(`elements: ${baseFile} is not in the build`)
+      delete bundle[baseFile]
+      this.emitFile({ type: 'asset', fileName: BASE_SHEET, source: base.source })
+      const bootstrap = new Set<string>()
+      const collectBootstrap = (chunk: (typeof chunks)[number]) => {
+        if (bootstrap.has(chunk.fileName)) return
+        bootstrap.add(chunk.fileName)
+        for (const imported of chunk.imports) {
+          const next = bundle[imported]
+          if (next?.type === 'chunk') collectBootstrap(next)
+        }
+      }
+      collectBootstrap(entry)
       const holding = (id: string) =>
         chunks.find((chunk) => chunk.facadeModuleId === id) ??
         chunks.find((chunk) => chunk.moduleIds.includes(id))
@@ -322,21 +388,33 @@ function chunkSheets(): Plugin {
           if (next?.type === 'chunk') sheetsOf(next, seen, out)
         }
         // The entry's stylesheet is the base one, which the page links itself.
-        if (chunk.isEntry && chunk.fileName === 'polymorph.js') return
-        for (const css of chunk.viteMetadata?.importedCss ?? []) out.push(css)
+        if (bootstrap.has(chunk.fileName)) return
+        for (const css of chunk.viteMetadata?.importedCss ?? []) {
+          if (css !== baseFile) out.push(css)
+        }
+      }
+      /** A tag's definition chunk and the one member import this build gives it. */
+      const tagSheets = (chunk: (typeof chunks)[number]): string[] => {
+        const out: string[] = []
+        const seen = new Set<string>()
+        sheetsOf(chunk, seen, out)
+        for (const imported of chunk.dynamicImports) {
+          const member = bundle[imported]
+          if (member?.type === 'chunk') sheetsOf(member, seen, out)
+        }
+        return out
       }
       const manifest = [...modules]
         .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
         .map(([tag, id]) => {
           const chunk = holding(id)
           if (chunk === undefined) this.error(`elements: no chunk holds <${tag}>'s module ${id}`)
-          const out: string[] = []
-          sheetsOf(chunk, new Set(), out)
+          const out = tagSheets(chunk)
           for (const file of out) {
             if (bundle[file]?.type !== 'asset')
               this.error(`elements: <${tag}> names ${file}, which the build did not write`)
           }
-          return [tag, out] as const
+          return [tag, out, chunk] as const
         })
       this.emitFile({
         type: 'asset',
@@ -346,17 +424,8 @@ function chunkSheets(): Plugin {
       const helper = this.getFileName(sheets)
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== 'chunk') continue
-        const css = [...(chunk.viteMetadata?.importedCss ?? [])]
+        const css = [...(chunk.viteMetadata?.importedCss ?? [])].filter((file) => file !== baseFile)
         if (css.length === 0) continue
-        if (chunk.isEntry && chunk.fileName === 'polymorph.js') {
-          if (css.length !== 1)
-            throw new Error(`elements: polymorph.js has ${css.length} stylesheets`)
-          const base = bundle[css[0] as string]
-          if (base?.type !== 'asset') throw new Error(`elements: ${css[0]} is not in the build`)
-          delete bundle[css[0] as string]
-          this.emitFile({ type: 'asset', fileName: BASE_SHEET, source: base.source })
-          continue
-        }
         const from = dirname(chunk.fileName)
         const near = (file: string) => {
           const to = relative(from, file)
@@ -365,6 +434,90 @@ function chunkSheets(): Plugin {
         chunk.code =
           `import{loadSheets as __polySheets}from${JSON.stringify(near(helper))};` +
           `await __polySheets(${JSON.stringify(css.map(near))},import.meta.url);\n${chunk.code}`
+        if (!chunk.imports.includes(helper)) chunk.imports.unshift(helper)
+      }
+      entry.code =
+        `const __polySheetPreload=Symbol.for(${JSON.stringify(SHEET_PRELOAD)});` +
+        'globalThis[__polySheetPreload]??=(files,from)=>{' +
+        `if(getComputedStyle(document.documentElement).getPropertyValue("--poly-recipes").trim()==="all")return;` +
+        'const linked=new Set([...document.querySelectorAll(\'link[rel~="stylesheet" i]\')].map(link=>link.href));' +
+        'for(const file of files){const href=new URL(file,from).href;if(linked.has(href))continue;' +
+        'linked.add(href);const link=document.createElement("link");link.rel="stylesheet";link.href=href;' +
+        'link.addEventListener("error",()=>console.error(`polymorph: could not load ${href}, so its members render without their styles`),{once:true});' +
+        'document.head.append(link)}};\n' +
+        entry.code
+      const preloaded = new Set<string>()
+      for (const [, css, chunk] of manifest) {
+        if (css.length === 0 || preloaded.has(chunk.fileName)) continue
+        preloaded.add(chunk.fileName)
+        const from = dirname(chunk.fileName)
+        const near = (file: string) => {
+          const to = relative(from, file)
+          return to.startsWith('.') ? to : `./${to}`
+        }
+        chunk.code =
+          `globalThis[Symbol.for(${JSON.stringify(SHEET_PRELOAD)})]?.(${JSON.stringify(css.map(near))},import.meta.url);\n` +
+          chunk.code
+      }
+    },
+  }
+}
+
+/**
+ * Makes every entry and dynamic-entry chunk name its complete static module
+ * closure directly. The browser can then request that closure in one
+ * discovery round instead of finding another request after each response.
+ * Empty imports are appended, so the graph's evaluation order is unchanged.
+ */
+function flatDynamicEntries(): Plugin {
+  return {
+    name: 'polymorph:flat-dynamic-entries',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const chunks = new Map(
+        Object.values(bundle)
+          .filter((output) => output.type === 'chunk')
+          .map((chunk) => [chunk.fileName, chunk]),
+      )
+      const entry = chunks.get('polymorph.js')
+      if (entry === undefined) this.error('elements: the build wrote no polymorph.js chunk')
+      const bootstrap = new Set<string>()
+      const collect = (file: string, seen: Set<string>, out: string[]) => {
+        if (seen.has(file)) return
+        seen.add(file)
+        const chunk = chunks.get(file)
+        if (chunk === undefined) return
+        for (const imported of chunk.imports) {
+          collect(imported, seen, out)
+          out.push(imported)
+        }
+      }
+      collect(entry.fileName, bootstrap, [])
+      for (const chunk of chunks.values()) {
+        if (!chunk.isEntry && !chunk.isDynamicEntry) continue
+        const closure: string[] = []
+        collect(chunk.fileName, new Set(), closure)
+        const direct = new Set(chunk.imports)
+        const known = chunk.isEntry ? new Set<string>() : bootstrap
+        const extra = [
+          ...new Set(
+            closure.filter(
+              (file) => file !== chunk.fileName && !direct.has(file) && !known.has(file),
+            ),
+          ),
+        ]
+        if (extra.length === 0) continue
+        const from = dirname(chunk.fileName)
+        chunk.code += extra
+          .map((file) => {
+            const to = relative(from, file)
+            return `\nimport ${JSON.stringify(to.startsWith('.') ? to : `./${to}`)};`
+          })
+          .join('')
+        // Keep the bundle graph truthful for later output hooks and tooling. The imports above
+        // are real module dependencies even though Rollup did not render them from source.
+        chunk.imports.push(...extra)
       }
     },
   }
@@ -417,12 +570,13 @@ function noBuild(form: 'split' | 'whole' | 'all'): UserConfig {
     plugins: [
       motionRuntimeData(),
       reachThroughPlugin(),
+      ...(form === 'split' ? [lazyNoBuildMembers()] : []),
       solid({ hot: false }),
       ...(form === 'all'
         ? [sharedStylesheet()]
         : form === 'whole'
           ? [dedupedStylesheet(), wholeStylesheet()]
-          : [noBuildAssets(), dedupedStylesheet(), chunkSheets()]),
+          : [noBuildAssets(), dedupedStylesheet(), chunkSheets(), flatDynamicEntries()]),
     ],
     resolve: { dedupe: ['solid-js'] },
     build: {

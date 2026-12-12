@@ -1616,9 +1616,10 @@ elements with no download and no `init`:
 
 - **The stylesheets are linked by the page,** before the elements are defined.
   `polymorph-base.css` holds the base layer and the elements' own rules; `theme.css` holds the
-  pairing. A member's recipe is a stylesheet beside its chunk, which the chunk loads and waits for
-  before its elements render, so a page fetches the recipes of the members it draws and no member
-  paints unstyled. A page that links `polymorph.css` in place of `polymorph-base.css` has every
+  pairing. A member's recipes are stylesheets beside its chunks. Its definition starts the whole
+  ordered set in parallel with the member's code, and the member waits for them before its elements
+  render, so a page fetches the recipes of the members it draws and no member paints unstyled. A
+  page that links `polymorph.css` in place of `polymorph-base.css` has every
   recipe in one file, and its chunks fetch no stylesheet. A page that loads `polymorph-all.js`, or
   that is served under a policy that refuses a stylesheet a script adds, links `polymorph.css`. A
   chunk fetches no stylesheet the page already links, as a prerendered page links its members'
@@ -1636,9 +1637,11 @@ elements with no download and no `init`:
   `prepaint.js` or lists the inline script's hash
   ([content-security-policy.md](content-security-policy.md#a-page-with-no-build)).
 - **`polymorph.js` is a module script.** It defines every `poly-*` tag at once and loads each
-  member's code, a chunk of its own, the first time one of its elements renders, so a page loads
-  the members it uses. `polymorph-all.js` loads every member in one file. A module script does not
-  load from a `file://` URL, so the page is served.
+  member's definition and implementation the first time one of its elements renders, so a page
+  loads the members it uses. Each stage names its static dependencies directly, bounding the
+  first-render graph at six request rounds even when a member composes others. `polymorph-all.js`
+  loads every member in one file. A module script does not load from a `file://` URL, so the page
+  is served.
 - **The page's own module script imports from the same file.** Both scripts export `restore`,
   `toast`, `loadAgentBridge`, `loadScreen` and `defineIcons`, and nothing else a page needs:
   `import { restore, toast } from './polymorph/polymorph.js'`. A module script runs after the

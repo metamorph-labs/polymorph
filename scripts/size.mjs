@@ -520,18 +520,29 @@ function fetched(fixture, files) {
   for (const script of scripts) {
     reach(script)
     // The loader's table: each tag's chunk, imported the first time one of its elements renders.
-    const table = new Set()
+    const table = new Map()
     for (const match of text(script).matchAll(
-      /"(poly-[a-z-]+)":\s*\(\)\s*=>\s*import\(["'`](\.\/[^"'`]+)["'`]\)/g,
+      /"(poly-[a-z0-9-]+)":\s*\(\)\s*=>\s*import\(["'`](\.\/[^"'`]+)["'`]\)/g,
     )) {
-      table.add(match[2])
-      if (tags.has(match[1])) reach(posix.join(posix.dirname(script), match[2]))
+      table.set(match[1], match[2])
+    }
+    const entries = new Set(table.values())
+    for (const tag of tags) {
+      const specifier = table.get(tag)
+      if (specifier === undefined) continue
+      const root = posix.join(posix.dirname(script), specifier)
+      reach(root)
+      // A definition root starts the member it renders. The member root names its complete
+      // static closure directly; later dynamic imports remain conditional.
+      for (const match of text(root).matchAll(/\bimport\(["'`](\.[^"'`]+)["'`]\)/g)) {
+        reach(posix.join(posix.dirname(root), match[1]))
+      }
     }
     // The renderer's chunk, which the first `<poly-screen>` to connect imports, and what it imports.
     if (screens) {
       for (const match of text(script).matchAll(/\bimport\(["'`](\.\/[^"'`]+)["'`]\)/g)) {
         const chunk = posix.join(posix.dirname(script), match[1])
-        if (!table.has(match[1]) && SCREEN_MARKER.test(text(chunk))) reach(chunk)
+        if (!entries.has(match[1]) && SCREEN_MARKER.test(text(chunk))) reach(chunk)
       }
       // The renderer statically reaches the generated metadata loader. It dynamically imports one
       // fragment per allowed member, so count exactly the allowlist the page gives it.
@@ -554,7 +565,7 @@ function fetched(fixture, files) {
     }
     if (setting !== 'on-call' && setting !== 'eager') continue
     for (const match of text(script).matchAll(/\bimport\(["'`](\.\/[^"'`]+)["'`]\)/g)) {
-      if (table.has(match[1])) continue
+      if (entries.has(match[1])) continue
       const chunk = posix.join(posix.dirname(script), match[1])
       if (screenCode(chunk)) continue
       if (setting === 'eager' || !text(chunk).includes(BRIDGE_MARKER)) reach(chunk)
@@ -564,9 +575,15 @@ function fetched(fixture, files) {
   const css = new Set(sheets)
   if (!sheets.includes('polymorph.css')) {
     for (const file of js) {
-      const call = /__polySheets\((\[[^\]]*\])/.exec(text(file))
-      if (call === null) continue
-      for (const sheet of JSON.parse(call[1])) css.add(posix.join(posix.dirname(file), sheet))
+      const calls = [
+        ...text(file).matchAll(/__polySheets\((\[[^\]]*\])/g),
+        ...text(file).matchAll(
+          /Symbol\.for\(["'`]polymorph\.preloadSheets["'`]\)\]\?\.\((\[[^\]]*\]),import\.meta\.url\)/g,
+        ),
+      ]
+      for (const call of calls) {
+        for (const sheet of JSON.parse(call[1])) css.add(posix.join(posix.dirname(file), sheet))
+      }
     }
   }
   return { js: [...js].sort(), css: [...css] }

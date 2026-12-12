@@ -17,8 +17,8 @@ import { ELEMENTS_DIR, ELEMENTS_THEME_SHEET, planInstall } from './plan'
  *
  * A page loads every element from a few files the elements vocabulary's build
  * writes (`registry.vendor.frameworks.elements.noBuild`): `polymorph.js`, which
- * defines every `poly-*` tag and loads each member's code the first time one
- * of its elements connects, its chunks and their stylesheets, `polymorph-all.js`, `polymorph-base.css`,
+ * defines every `poly-*` tag and loads each member's definition and implementation the first time
+ * one of its elements connects, their chunks and stylesheets, `polymorph-all.js`, `polymorph-base.css`,
  * `polymorph.css`, `prepaint.js` and a theme stylesheet per house system. No public URL serves
  * them, because the packages are published to a restricted registry, so the
  * install copies them into the app's static directory, beside the theme sheet

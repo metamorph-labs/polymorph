@@ -295,15 +295,29 @@ describe('the published build', () => {
 
   describe('the files a page with no build loads', () => {
     const cdn = (file: string) => readFileSync(resolve(CDN, file), 'utf8')
+    /** The relative modules a module imports statically. */
+    const staticImports = (file: string): string[] =>
+      [
+        ...cdn(file).matchAll(
+          /(?:^|[;}\s])(?:import|export)\s*(?:[^'"`();]*?from\s*)?["'`](\.[^"'`]+)["'`]/g,
+        ),
+      ].map((match) => relative(CDN, resolve(CDN, dirname(file), match[1] as string)))
     /** The relative modules a module imports statically, as a browser fetches them. */
     const reached = (file: string, seen = new Set<string>()): Set<string> => {
       if (seen.has(file)) return seen
       seen.add(file)
-      for (const match of cdn(file).matchAll(
-        /(?:^|[;}\s])(?:import|export)\s*(?:[^'"`();]*?from\s*)?["'`](\.[^"'`]+)["'`]/g,
-      )) {
-        reached(relative(CDN, resolve(CDN, dirname(file), match[1] as string)), seen)
-      }
+      for (const imported of staticImports(file)) reached(imported, seen)
+      return seen
+    }
+    /** The relative modules a module imports dynamically. */
+    const dynamicImports = (file: string): string[] =>
+      [...cdn(file).matchAll(/\bimport\(["'`](\.[^"'`]+)["'`]\)/g)].map((match) =>
+        relative(CDN, resolve(CDN, dirname(file), match[1] as string)),
+      )
+    /** A tag's definition root, the member it starts, and both static closures. */
+    const reachedTag = (file: string, seen = new Set<string>()): Set<string> => {
+      reached(file, seen)
+      for (const member of dynamicImports(file)) reached(member, seen)
       return seen
     }
     /** Each tag's chunk, as the loader imports it. */
@@ -384,7 +398,7 @@ describe('the published build', () => {
     it('load a Button page with no other member than what Button composes', () => {
       // A shared chunk holding the vocabulary's index would bring every compound's parts.
       const button = chunks().get('poly-button') as string
-      const page = reached(button, reached('polymorph.js'))
+      const page = reachedTag(button, reached('polymorph.js'))
       const others = [...chunks()]
         .filter(([tag]) => !['poly-button', 'poly-icon', 'poly-badge'].includes(tag))
         .map(([, chunk]) => chunk)
@@ -401,7 +415,7 @@ describe('the published build', () => {
       // property names, and writes a string in any of the three quotes.
       const library = /\bidentifier\s*=\s*["'`]gregory["'`]/
       const holding = (tag: string) =>
-        [...reached(chunks().get(tag) as string, reached('polymorph.js'))].filter((file) =>
+        [...reachedTag(chunks().get(tag) as string, reached('polymorph.js'))].filter((file) =>
           library.test(cdn(file)),
         )
       expect(holding('poly-button')).toEqual([])
@@ -535,7 +549,7 @@ describe('the published build', () => {
       for (const marker of Object.values(SCREEN))
         expect(holding(api[0] as string, marker)).toBe(true)
       // A Button's chunk holds none of it.
-      const button = reached(chunks().get('poly-button') as string, first)
+      const button = reachedTag(chunks().get('poly-button') as string, first)
       for (const marker of Object.values(SCREEN)) {
         expect([...button].filter((file) => marker.test(cdn(file)))).toEqual([])
       }
@@ -548,7 +562,7 @@ describe('the published build', () => {
       expect(bridged).toHaveLength(1)
       // Nothing a page loads at once, and nothing a Button's chunk loads, holds the bridge or the
       // tools' definitions.
-      const loaded = reached(chunks().get('poly-button') as string, reached('polymorph.js'))
+      const loaded = reachedTag(chunks().get('poly-button') as string, reached('polymorph.js'))
       expect([...loaded].filter((file) => bridge.test(cdn(file)) || tools.test(cdn(file)))).toEqual(
         [],
       )
@@ -598,6 +612,18 @@ describe('the published build', () => {
             relative(CDN, resolve(CDN, dirname(file), sheet)),
           )
     }
+    /** The stylesheets a tag's definition root starts before it starts the member. */
+    const preloadedSheetsOf = (file: string): string[] => {
+      const call =
+        /globalThis\[Symbol\.for\(["'`]polymorph\.preloadSheets["'`]\)\]\?\.\((\[[^\]]*\]),import\.meta\.url\)/.exec(
+          cdn(file),
+        )
+      return call === null
+        ? []
+        : (JSON.parse(call[1] as string) as string[]).map((sheet) =>
+            relative(CDN, resolve(CDN, dirname(file), sheet)),
+          )
+    }
     /** Every class name a stylesheet declares. */
     const classes = (css: string): Set<string> =>
       new Set([...css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((match) => match[1] as string))
@@ -622,7 +648,7 @@ describe('the published build', () => {
       // The script every page loads waits for no stylesheet: the page links the base one itself.
       expect(sheetsOf('polymorph.js')).toEqual([])
       // A Button's chunk reaches its recipe.
-      const button = [...reached(chunks().get('poly-button') as string)].flatMap(sheetsOf)
+      const button = [...reachedTag(chunks().get('poly-button') as string)].flatMap(sheetsOf)
       expect(button.some((sheet) => /^chunks\/Button-/.test(sheet))).toBe(true)
 
       // Every class a chunk's stylesheet declares is one `polymorph.css` declares, so a page reads
@@ -656,11 +682,64 @@ describe('the published build', () => {
       }
       const tags = chunks()
       expect(tags.size).toBe(Object.keys(manifest).length)
-      for (const [tag, chunk] of tags) expect(manifest[tag], tag).toEqual(applied(chunk))
+      for (const [tag, chunk] of tags) {
+        const seen = new Set<string>()
+        const loaded = applied(chunk, seen)
+        for (const member of dynamicImports(chunk)) applied(member, seen, loaded)
+        expect(manifest[tag], `${tag} manifest`).toEqual(loaded)
+        expect(preloadedSheetsOf(chunk), `${tag} preload`).toEqual(manifest[tag])
+      }
       for (const file of new Set(Object.values(manifest).flat())) {
         expect(existsSync(resolve(CDN, file)), file).toBe(true)
       }
       expect(manifest['poly-button']?.at(-1)).toMatch(/^chunks\/Button-[\w-]+\.css$/)
+    })
+
+    it('bound every dynamic stage to two request rounds and every tag’s first render to six', () => {
+      /** The root response and the furthest shortest static-import path from it. */
+      const rounds = (root: string, known = new Set<string>()): number => {
+        const distance = new Map([[root, 0]])
+        const queue = [root]
+        while (queue.length > 0) {
+          const file = queue.shift() as string
+          const nextDistance = (distance.get(file) as number) + 1
+          for (const imported of staticImports(file)) {
+            if (known.has(imported)) continue
+            const prior = distance.get(imported)
+            if (prior !== undefined && prior <= nextDistance) continue
+            distance.set(imported, nextDistance)
+            queue.push(imported)
+          }
+        }
+        return Math.max(...distance.values()) + 1
+      }
+      const bootstrap = reached('polymorph.js')
+      const bootstrapRounds = rounds('polymorph.js')
+      expect(bootstrapRounds).toBeLessThanOrEqual(2)
+      const dynamicRoots = new Set(
+        filesUnder(CDN)
+          .filter((file) => file.endsWith('.js'))
+          .flatMap((file) => dynamicImports(relative(CDN, file))),
+      )
+      expect(dynamicRoots.size).toBeGreaterThan(chunks().size)
+      for (const root of dynamicRoots) expect(rounds(root, bootstrap), root).toBeLessThanOrEqual(2)
+      for (const [tag, root] of chunks()) {
+        const members = dynamicImports(root)
+        expect(members, tag).toHaveLength(tag === 'poly-icon' ? 0 : 1)
+        if (members.length > 0 && preloadedSheetsOf(root).length > 0) {
+          const code = cdn(root)
+          expect(code.indexOf('polymorph.preloadSheets'), `${tag} preload order`).toBeLessThan(
+            code.indexOf('import('),
+          )
+        }
+        const rootRounds = rounds(root, bootstrap)
+        expect(rootRounds, `${tag} definition`).toBeLessThanOrEqual(2)
+        const memberRounds = members.map((member) => rounds(member, bootstrap))
+        expect(
+          bootstrapRounds + rootRounds + Math.max(0, ...memberRounds),
+          tag,
+        ).toBeLessThanOrEqual(6)
+      }
     })
 
     it('tell a chunk the whole stylesheet is linked, so it fetches none', () => {

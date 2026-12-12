@@ -1,9 +1,9 @@
 /**
  * `polymorph.js`, the elements for a page with no build (`dist/cdn/`).
  *
- * It defines every `poly-*` tag at once and loads each member's code, a chunk
- * of its own, the first time one of its elements renders, so a page loads the
- * members it uses. A page loads it as a module script, after it has linked
+ * It defines every `poly-*` tag at once and loads each member's definition and
+ * implementation the first time one of its elements renders, so a page loads
+ * the members it uses. A page loads it as a module script, after it has linked
  * `polymorph-base.css` or `polymorph.css`, and a theme, and its own module script imports
  * `restore`, `toast`, `defineIcons`, `loadAgentBridge` and `loadScreen` from it.
  *
