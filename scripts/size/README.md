@@ -26,9 +26,10 @@ An elements fixture (`elements-*.html`) is a page with no build, so it is not bu
 reads the files `@polymorph/elements-ui`'s build writes to `dist/cdn/` and measures what a browser
 fetches for the page, each file gzipped on its own because each is a request of its own: the
 scripts the page names and every module they import, the chunk the loader imports for each
-`poly-*` tag the page writes and what that imports, and the stylesheets it links. A page that links
-`polymorph-base.css` also fetches the stylesheet each of those chunks loads, which the measure
-reads from the chunk. `elements-button`, `elements-agent` and `elements-screen` link the base
+`poly-*` tag the page writes, the implementation that definition starts and both static closures,
+and the stylesheets it links. A page that links `polymorph-base.css` also fetches the stylesheets
+the definition starts and each chunk waits for, which the measure reads from the chunks.
+`elements-button`, `elements-agent` and `elements-screen` link the base
 stylesheet, as the page `polymorph init --framework elements` writes does, and `elements-all` links
 `polymorph.css`, which a page that loads `polymorph-all.js` needs.
 
