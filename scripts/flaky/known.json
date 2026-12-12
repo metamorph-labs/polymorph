@@ -84,5 +84,13 @@
     "verdict": "load",
     "lastSeen": "2026-12-12",
     "timesSeen": 1
+  },
+  {
+    "project": "core",
+    "file": "packages/engine/src/rich-text-editor/editor.test.ts",
+    "test": "history > undoes and redoes with the keys and the commands, and says when each applies",
+    "verdict": "load",
+    "lastSeen": "2026-12-12",
+    "timesSeen": 1
   }
 ]
