@@ -48,11 +48,13 @@ export const states: ComponentStates = {
       name: 'absent items',
       html: `<poly-treemap items='[{"key":"attachments","label":"Attachments","value":420},{"key":"images","label":"Inline images","value":260},{"key":"exports","label":"Exports","value":180},{"key":"trash","label":"Trash","value":0},{"key":"credit","label":"Storage credit","value":-40}]' label="Storage by kind, in gigabytes"></poly-treemap>`,
       subject: 'poly-treemap',
+      warns: ['A part of a whole cannot be negative'],
     },
     {
       name: 'three levels',
       html: `<poly-treemap items='[{"key":"engineering","label":"Engineering","value":90,"children":[{"key":"platform","label":"Platform","value":60,"children":[{"key":"databases","label":"Databases","value":35},{"key":"network","label":"Network","value":25}]},{"key":"apps","label":"Apps","value":30}]},{"key":"design","label":"Design","value":40}]' label="Seats by team"></poly-treemap>`,
       subject: 'poly-treemap',
+      warns: ['Treemap draws two levels'],
     },
     {
       name: 'format',

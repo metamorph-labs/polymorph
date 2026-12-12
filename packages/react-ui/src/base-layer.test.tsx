@@ -1,6 +1,7 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { GALLERIES } from './galleries'
 
@@ -99,6 +100,7 @@ describe('a member under an application’s rules for bare elements', () => {
     const reached = new Set<string>()
     for (const states of GALLERIES) {
       for (const entry of states.entries) {
+        expectWarnings(entry.warns)
         render(<>{entry.render()}</>)
         // A member's element carries its recipe's class. A fixture's own paragraph carries none.
         for (const element of document.body.querySelectorAll(FLOW)) {

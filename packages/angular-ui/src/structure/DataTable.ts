@@ -1414,7 +1414,7 @@ export class DataTable<Row> {
   private effect2(): void {
     this.release2?.()
     const run = () => {
-      requestAnimationFrame(() => this.refit.value())
+      requestAnimationFrame(() => this.root.value?.isConnected === true && this.refit.value())
     }
     const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
     for (const element of [this.root.value]) if (element) resize?.observe(element)

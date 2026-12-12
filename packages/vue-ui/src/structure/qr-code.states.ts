@@ -59,6 +59,7 @@ export const states: ComponentStates = {
       name: 'an empty value — nothing at all, because there is nothing to scan',
       render: (overrides = {}) => h(QRCode, { value: '', label: 'Nothing', ...overrides }),
       rendersNothing: true,
+      warns: ['QRCode: `value` is empty'],
     },
   ],
 }

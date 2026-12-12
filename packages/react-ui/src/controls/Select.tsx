@@ -242,17 +242,21 @@ export function Select({
    * The list's name, in the popper and in the sheet, is the field's own: `aria-labelledby`,
    * else `aria-label`, else the labels that name the trigger. A `<label for>` names the
    * trigger alone, as FormField's label does, so the list refers to those labels by id
-   * (`fieldLabelIds`), read once the list is in the document, each time it opens. Radix names
-   * its list from nothing, so the popper's takes the name as props, which Radix sets on it.
+   * (`fieldLabelIds`). They are read once the trigger is in the document, so the list has its
+   * name in its first render, where React Aria's sheet list asks for one, and again once the
+   * list is in the document, each time it opens, so a label drawn later names it too. Radix
+   * names its list from nothing, so the popper's takes the name as props, which Radix sets on it.
    */
   const unnamed = ariaLabel === undefined && labelledBy === undefined
   const [fieldLabels, setFieldLabels] = useState<string>()
   const readLabels = useCallback(
-    (list: HTMLElement | null) => {
-      if (list !== null && unnamed) setFieldLabels(fieldLabelIds(triggerRef.current, generatedId))
+    (element: HTMLElement | null) => {
+      if (element !== null && unnamed)
+        setFieldLabels(fieldLabelIds(triggerRef.current, generatedId))
     },
     [unnamed, generatedId],
   )
+  useLayoutEffect(() => readLabels(triggerRef.current), [readLabels])
   const listLabel = labelledBy === undefined ? ariaLabel : undefined
   const listLabelledBy = unnamed ? fieldLabels : labelledBy
 

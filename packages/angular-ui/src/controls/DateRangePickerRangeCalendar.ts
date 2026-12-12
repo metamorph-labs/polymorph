@@ -346,7 +346,7 @@ export class DateRangePickerRangeCalendar {
   }
 
   protected h3($event: KeyboardEvent): void {
-    if ($event.key === 'Escape') {
+    if ($event.key === 'Escape' && ($event.currentTarget as Element).isConnected) {
       this.cancel.value()
     }
   }

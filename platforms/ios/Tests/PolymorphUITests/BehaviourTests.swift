@@ -1497,14 +1497,14 @@
       }
       let pause = PMButton(
         props: PMButtonProps(label: "Pause live updates", appearance: .outlineNeutral, size: .sm))
-      func widths(_ view: some View) throws -> [CGFloat] {
+      func widths(_ view: some View) -> [CGFloat] {
         let scene = Scene(view.fixedSize(), size: CGSize(width: 800, height: 200))
         defer { scene.close() }
-        return try ["Environment", "Window", "Pause live updates"].compactMap { name in
+        return ["Environment", "Window", "Pause live updates"].compactMap { name in
           scene.element(named: name).map(frame)?.width
         }
       }
-      let together = try widths(
+      let together = widths(
         PMInline(
           props: PMInlineProps(
             gap: .s3,
@@ -1514,7 +1514,7 @@
                 select("Window", "1 hour")
                 pause
               }))))
-      let alone = try widths(
+      let alone = widths(
         HStack(spacing: 40) {
           select("Environment", "Production").fixedSize()
           select("Window", "1 hour").fixedSize()

@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import type { MountAdapter } from './run'
+import { expectWarnings } from './warnings'
 
 /**
  * The law for a right-to-left document (`readDirection` in `@polymorph/engine`
@@ -28,10 +29,13 @@ export interface DirectionLaw {
   readonly shell: string
   /** The shell's mount adapter. */
   readonly adapter: MountAdapter
-  /** The shell's galleries: every member with its states fixture entries. */
+  /**
+   * The shell's galleries: every member with its states fixture entries. The
+   * law expects the warnings an entry names in `warns`.
+   */
   readonly galleries: readonly {
     readonly component: string
-    readonly entries: readonly { readonly name: string }[]
+    readonly entries: readonly { readonly name: string; readonly warns?: readonly string[] }[]
   }[]
   /** The members that say `dir="ltr"` on purpose, each with the reason. */
   readonly leftToRight?: Readonly<Record<string, string>>
@@ -65,6 +69,7 @@ export function directionLaw({ shell, adapter, galleries, leftToRight = {} }: Di
         document.documentElement.setAttribute('dir', 'rtl')
         const said: string[] = []
         for (const entry of gallery.entries) {
+          expectWarnings(entry.warns)
           const mounted = await adapter.mount(gallery.component, { state: entry.name })
           try {
             // The whole document, so a surface the member portals out is read too.

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { followFormReset } from './field-focus'
+import { followFieldFocus, followFormReset } from './field-focus'
 import { followFieldset, followForm, inDisabledFieldset } from './fieldset'
 
 /**
@@ -157,6 +157,25 @@ describe('followFieldset', () => {
     await heard()
     expect(third.mock.calls).toEqual([[false], [true]])
     stopThird()
+  })
+})
+
+describe('followFieldFocus', () => {
+  it('reports a leave once the code running now has finished, and none after it is stopped', async () => {
+    const field = page('<div id="field"><input id="text" /></div><button id="away">Away</button>')
+    const text = document.getElementById('text') as HTMLInputElement
+    const left = vi.fn()
+    text.focus()
+    const stop = followFieldFocus(field, { entered: () => {}, left })
+    text.blur()
+    await Promise.resolve()
+    expect(left).toHaveBeenCalledTimes(1)
+
+    text.focus()
+    text.blur()
+    stop()
+    await Promise.resolve()
+    expect(left).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -41,6 +41,7 @@ export const states: ComponentStates = {
       html: `<poly-qr-code value label="Nothing"></poly-qr-code>`,
       subject: 'poly-qr-code',
       rendersNothing: true,
+      warns: ['QRCode: `value` is empty'],
     },
   ],
 }

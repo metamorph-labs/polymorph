@@ -6,6 +6,7 @@ import { assertGoverned, type ChartDatum } from '@polymorph/react'
 import { barLinesLaw } from '@polymorph/conformance/bar-lines'
 import { barRowsLaw } from '@polymorph/conformance/bar-rows'
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import { barChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import { barChartMeasureLaw } from '@polymorph/conformance/chart-measure'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -187,6 +188,7 @@ describe('BarChart', () => {
   it('renders grouped when a stack is handed values on both sides of zero', () => {
     // Nothing is silently clamped. Mixed signs belong to mode "diverging", and
     // the fallback here is grouped, which can draw both signs.
+    expectWarnings(['A stacked bar cannot honestly carry values on both sides of zero'])
     const { container } = render(
       <BarChart
         data={[{ day: 'Mon', a: 4, b: -2 }]}

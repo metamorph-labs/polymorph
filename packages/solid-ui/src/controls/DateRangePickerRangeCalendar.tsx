@@ -244,7 +244,10 @@ export default function DateRangePickerRangeCalendar(
                 tabindex: undefined,
                 'aria-label': named.value,
                 'data-travel': travel.value,
-                onkeydown: ($event: KeyboardEvent) => $event.key === 'Escape' && cancel.value(),
+                onkeydown: ($event: KeyboardEvent) =>
+                  $event.key === 'Escape' &&
+                  ($event.currentTarget as Element).isConnected &&
+                  cancel.value(),
               })}
             >
               <thead aria-hidden="true">

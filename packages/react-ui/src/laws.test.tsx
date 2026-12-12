@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { gallerySlug, type StateEntry } from '@polymorph/react'
 import { GALLERIES } from './galleries'
 import { disabledLaw } from '@polymorph/conformance/disabled'
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 /**
@@ -114,6 +115,7 @@ describe('state completeness — every fixture entry renders what it promises', 
   for (const states of GALLERIES) {
     for (const entry of states.entries) {
       it(`${states.component} — ${entry.name}`, () => {
+        expectWarnings(entry.warns)
         const { container } = render(<>{entry.render()}</>)
         const root = container.firstElementChild
 
@@ -147,6 +149,7 @@ describe('every member carries its name — the identity law', () => {
       const slug = gallerySlug(states.component)
       for (const entry of states.entries) {
         if (entry.rendersNothing) continue
+        expectWarnings(entry.warns)
         render(<>{entry.render()}</>)
         // Portals render into `document.body`, so the document is the correct
         // search scope; testing-library renders into it either way.
@@ -210,6 +213,7 @@ describe('axe — every fixture entry, zero violations', () => {
   for (const states of GALLERIES) {
     for (const entry of states.entries) {
       it(`${states.component} — ${entry.name}`, async () => {
+        expectWarnings(entry.warns)
         const { container } = render(<>{entry.render()}</>)
 
         // The whole body, not just the container: overlays portal out of it, and
@@ -232,7 +236,10 @@ describe('axe — every fixture entry, zero violations', () => {
 disabledLaw({
   shell: 'React',
   galleries: GALLERIES,
-  mount: (_states, entry) => render(<>{entry.render()}</>),
+  mount: (_states, entry) => {
+    expectWarnings(entry.warns)
+    return render(<>{entry.render()}</>)
+  },
 })
 
 describe('the axe pass detects faults', () => {

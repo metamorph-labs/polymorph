@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { gallerySlug } from '@polymorph/react'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { NO_MEDIA_EMULATION } from '@polymorph/conformance/engines'
+import { expectWarnings } from '@polymorph/conformance/warnings'
 
 import { GALLERIES } from './galleries'
 import { Slider } from './controls/Slider'
@@ -274,6 +275,7 @@ describe.skipIf(NO_MEDIA_EMULATION)('forced colours', () => {
       const lost: string[] = []
       const slug = gallerySlug(states.component)
       for (const entry of states.entries) {
+        expectWarnings(entry.warns)
         const { unmount } = render(<>{entry.render()}</>)
         const elements = [...document.body.querySelectorAll('*')].filter(
           (element) =>
@@ -294,6 +296,7 @@ describe.skipIf(NO_MEDIA_EMULATION)('forced colours', () => {
     it(`${gallerySlug(states.component)}: focus is drawn under forced colours`, async () => {
       const unseen: string[] = []
       for (const entry of states.entries) {
+        expectWarnings(entry.warns)
         const { container, unmount } = render(<>{entry.render()}</>)
         const targets = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(drawable)
         for (const target of targets.slice(0, 4)) {
@@ -389,6 +392,7 @@ describe.skipIf(NO_MEDIA_EMULATION)('forced colours: quantities, the current pag
 async function highlightedRow(slug: string): Promise<Element | null> {
   const states = GALLERIES.find((gallery) => gallerySlug(gallery.component) === slug)
   for (const entry of states?.entries ?? []) {
+    expectWarnings(entry.warns)
     const { container } = render(<>{entry.render()}</>)
     const trigger = container.querySelector<HTMLElement>(
       '[aria-haspopup="menu"], [aria-haspopup="listbox"], [role="combobox"]',

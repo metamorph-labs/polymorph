@@ -41,7 +41,7 @@ chartBoxLaw({
         [value]="law.value"
         [label]="law.label"
         [locale]="law.locale"
-        (select)="law.onSelect?.($event)"
+        (select)="law.onSelect($event)"
       />
     } @else {
       <pm-heatmap

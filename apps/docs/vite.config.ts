@@ -3,14 +3,21 @@ import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import react from '@vitejs/plugin-react'
+import { createJiti } from 'jiti'
 import { defineConfig, type Plugin } from 'vite'
 
-// Imported by path rather than by package name so Vite's config loader inlines
-// the TypeScript source instead of handing it to Node. The workbench does the same.
-import { prepaintScript } from '../../packages/theme/src/runtime'
-import { llmsPaths, readLlmsFiles } from './src/llms'
+import type * as themeRuntime from '../../packages/theme/src/runtime.ts'
+
+import { llmsPaths, readLlmsFiles } from './src/llms.ts'
 
 const src = (p: string) => fileURLToPath(new URL(p, import.meta.url))
+
+// The theme's runtime is TypeScript whose imports name no file extension, which node cannot load
+// as it is, so the config loads it through jiti, as the repository's scripts load their
+// TypeScript. The workbench does the same.
+const { prepaintScript } = await createJiti(import.meta.url).import<typeof themeRuntime>(
+  src('../../packages/theme/src/runtime.ts'),
+)
 
 /**
  * Resolves the persisted theme and mode before first paint, so no unthemed flash shows. It is
@@ -203,13 +210,13 @@ export default defineConfig({
   },
   build: {
     /**
-     * Vite's notice for a file over 500 kB, raised to 1,700 kB for two files that are each one
-     * piece. The registry data is one JSON module of 1,605 kB (208 kB gzipped), which the site's
-     * pages read. The galleries file holds every member's states for the component pages
-     * (1,205 kB, 348 kB gzipped). Splitting either into more files would not reduce what a page
-     * loads.
+     * Vite's notice for a file over 500 kB, raised for two files that are each one piece. The
+     * registry data is one JSON module, which the site's pages read. The galleries file holds
+     * every member's states for the component pages. Splitting either into more files would not
+     * reduce what a page loads. Both grow with the vocabulary, so the limit sits above the larger
+     * with room for some growth, and a file past it is a reason to look again.
      */
-    chunkSizeWarningLimit: 1_700,
+    chunkSizeWarningLimit: 2_200,
     rolldownOptions: {
       /**
        * Two HTML entries. `index.html` is the docs application. `frame.html` is the fixture

@@ -239,7 +239,6 @@ export function InvoicesPage() {
             size="sm"
             aria-label={words.client.label}
             emptyOption={words.client.all}
-            placeholder={words.client.all}
             options={[...account.clients]
               .sort((a, b) => a.name.localeCompare(b.name))
               .map((client) => ({ value: client.id, label: client.name }))}

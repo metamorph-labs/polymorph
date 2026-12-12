@@ -5,7 +5,7 @@ import { relative, resolve, sep } from 'node:path'
 import { createJiti } from 'jiti'
 import type { Plugin } from 'vite'
 
-import { STUDIO_SAVE_ROUTE, type SaveResult } from './protocol'
+import { STUDIO_SAVE_ROUTE, type SaveResult } from './protocol.ts'
 
 /**
  * `POST /__studio/save`, the studio's only write.

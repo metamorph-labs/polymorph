@@ -68,6 +68,7 @@ import {
   wrapDoc,
   type Location,
   type RegistryMemberLike,
+  warnsField,
 } from './common'
 import { freeNames } from './expr'
 import {
@@ -2696,6 +2697,7 @@ export function renderAngularStates(
       )
     }
     if (entry.rendersNothing) fieldsOf.push('rendersNothing: true')
+    fieldsOf.push(...warnsField(entry))
     entryLines.push(`{ ${fieldsOf.join(', ')} }`)
   })
 

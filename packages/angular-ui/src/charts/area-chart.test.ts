@@ -38,7 +38,7 @@ chartBoxLaw({
         [x]="law.x"
         [label]="law.label"
         [locale]="law.locale"
-        (select)="law.onSelect?.($event)"
+        (select)="law.onSelect($event)"
       />
     } @else if (law.onBrushEnd) {
       <pm-area-chart
@@ -47,7 +47,7 @@ chartBoxLaw({
         [x]="law.x"
         [label]="law.label"
         [locale]="law.locale"
-        (brushEnd)="law.onBrushEnd?.($event)"
+        (brushEnd)="law.onBrushEnd($event)"
       />
     } @else {
       <pm-area-chart

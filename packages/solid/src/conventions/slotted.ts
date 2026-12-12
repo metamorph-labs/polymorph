@@ -1,6 +1,8 @@
 import {
+  $PROXY,
   createContext,
   createMemo,
+  createRoot,
   createSignal,
   getOwner,
   mergeProps,
@@ -110,16 +112,76 @@ export function scope(render: () => JSX.Element): JSX.Element {
 }
 
 /**
+ * A read of a prop outside an owner, made in a root of its own that is
+ * disposed once the value is read. Inside an owner it is the read itself.
+ */
+function readOutsideOwner<T>(read: () => T): T {
+  if (getOwner() !== null) return read()
+  return createRoot((dispose) => {
+    try {
+      return read()
+    } finally {
+      dispose()
+    }
+  })
+}
+
+/**
+ * A member's props, which leave no computation behind when the member reads
+ * them outside an owner: in an event handler, in a callback a promise or an
+ * observer calls, and when the agent bridge reads the member's state.
+ *
+ * Solid compiles a prop its caller writes as a condition or a logical
+ * expression (`loading={pending() && asked() === 'next'}`) into a getter that
+ * makes a memo each time it is read. A memo made outside an owner is never
+ * disposed and stays subscribed to the caller's signals, so it runs again on
+ * each of their changes for as long as they live. Such a read is made in a
+ * root of its own, disposed once the value is read (`readOutsideOwner`).
+ *
+ * A getter is wrapped and a plain value is kept. Props Solid hands as a proxy
+ * (a caller's spread of another proxy) are read through a proxy.
+ */
+function readAnywhere<P extends object>(given: P): P {
+  if ($PROXY in given) {
+    return new Proxy(given, {
+      get: (target, key, receiver) =>
+        key === $PROXY
+          ? receiver
+          : readOutsideOwner(() => Reflect.get(target, key, receiver) as unknown),
+    })
+  }
+  const props = {} as P
+  for (const key of Reflect.ownKeys(given)) {
+    const descriptor = Object.getOwnPropertyDescriptor(given, key) as PropertyDescriptor
+    const get = descriptor.get
+    Object.defineProperty(
+      props,
+      key,
+      get === undefined
+        ? descriptor
+        : {
+            enumerable: descriptor.enumerable,
+            configurable: true,
+            get: () => readOutsideOwner(() => get.call(given) as unknown),
+          },
+    )
+  }
+  return props
+}
+
+/**
  * A member's props as the slot it was created in sets them: its own, with the
  * props the slot hands it over them (a handler runs after the member's own),
  * and an `undefined` passed value leaving the member's own. Outside a slot
  * that hands anything, the props as given. Called first in every generated
  * member, with its `controlKind`. It is also where a member a server did not
- * render leaves a hydration (`claimKeys`).
+ * render leaves a hydration (`claimKeys`). Every prop is read through
+ * `readAnywhere`.
  */
-export function claimSlot<P extends object>(given: P, kind?: string): P {
+export function claimSlot<P extends object>(caller: P, kind?: string): P {
   claimKeys()
   claiming = null
+  const given = readAnywhere(caller)
   const host = useContext(SLOT)
   if (host === null) return given
   const entry: Claim = { kind, props: given as Readonly<Record<string, unknown>> }

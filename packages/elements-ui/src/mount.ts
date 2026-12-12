@@ -1,3 +1,4 @@
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import {
   assign,
   create,
@@ -19,7 +20,8 @@ import {
  * `poly-click`), called with the event's `detail`, and any other value is set
  * as a page's script sets it (`assign`): through the element's property
  * (`aria-label` is `ariaLabel`), or the attribute of a prop named as an
- * inherited method.
+ * inherited method. The test expects the development warnings the entry
+ * declares (`@polymorph/conformance/warnings`).
  */
 const mounted = new Set<() => void>()
 
@@ -98,6 +100,7 @@ export async function mount(
   overrides: Readonly<Record<string, unknown>> = {},
   within: HTMLElement = document.body,
 ): Promise<{ host: HTMLElement; unmount(): void }> {
+  expectWarnings(entry.warns)
   const host = document.createElement('div')
   // An id, so a pointer harness that addresses an element by a selector built
   // from its ancestors finds the host however portals come and go beside it.

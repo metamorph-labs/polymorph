@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { defineIcons, MIRRORED_ICON_ROLES, type IconDrawing } from '@polymorph/engine'
 import { installTestTheme, resetIcons } from '@polymorph/engine/testing'
@@ -57,7 +57,11 @@ export function mirrorIconLaw({ shell, mount }: MirrorIconLaw): void {
     afterEach(() => {
       if (before === null) root.removeAttribute('dir')
       else root.setAttribute('dir', before)
-      resetIcons()
+    })
+    // The set is reset once the shell has unmounted what the test mounted. An Icon still mounted
+    // would draw again without the brand's names and say each is not an icon role.
+    beforeEach(({ onTestFinished }) => {
+      onTestFinished(resetIcons)
     })
     const turn = (dir: 'ltr' | 'rtl') => {
       before = root.getAttribute('dir')

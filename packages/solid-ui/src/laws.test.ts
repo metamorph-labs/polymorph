@@ -6,7 +6,7 @@ import { installTestTheme } from '@polymorph/engine/testing'
 import { gallerySlug, type StateEntry } from '@polymorph/solid'
 
 import { GALLERIES } from './galleries'
-import { mount } from './mount'
+import { mountEntry } from './mount'
 
 /**
  * State completeness, identity and the accessibility pass, over every states
@@ -82,7 +82,7 @@ describe('state completeness — every fixture entry renders what it promises', 
   for (const states of GALLERIES) {
     for (const entry of states.entries) {
       it(`${states.component} — ${entry.name}`, async () => {
-        const { host } = await mount(() => entry.render())
+        const { host } = await mountEntry(entry)
         const root = host.firstElementChild
         if (entry.rendersNothing) {
           expect(root, `${states.component}/${entry.name} claims to render nothing`).toBeNull()
@@ -101,7 +101,7 @@ describe('every member carries its name — the identity law', () => {
       const slug = gallerySlug(states.component)
       for (const entry of states.entries) {
         if (entry.rendersNothing) continue
-        const { unmount } = await mount(() => entry.render())
+        const { unmount } = await mountEntry(entry)
         const found = document.querySelector(`[data-member="${slug}"]`) !== null
         unmount()
         if (found) return
@@ -141,7 +141,7 @@ describe('axe — every fixture entry, zero violations', () => {
   for (const states of GALLERIES) {
     for (const entry of states.entries) {
       it(`${states.component} — ${entry.name}`, async () => {
-        await mount(() => entry.render())
+        await mountEntry(entry)
         expect(await audit(document.body), `${states.component}/${entry.name}`).toEqual([])
       })
     }
@@ -156,7 +156,7 @@ describe('axe — every fixture entry, zero violations', () => {
 disabledLaw({
   shell: 'Solid',
   galleries: GALLERIES,
-  mount: (_states, entry) => mount(() => entry.render()),
+  mount: (_states, entry) => mountEntry(entry),
 })
 
 describe('the axe pass detects faults', () => {

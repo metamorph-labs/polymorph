@@ -88,6 +88,7 @@ export default describeMember({
       name: 'an empty value — nothing at all, because there is nothing to scan',
       props: { value: '', label: 'Nothing' },
       rendersNothing: true,
+      warns: ['QRCode: `value` is empty'],
     },
   ],
 })

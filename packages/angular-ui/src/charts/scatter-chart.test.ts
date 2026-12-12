@@ -41,7 +41,7 @@ chartBoxLaw({
         [x]="law.x"
         [label]="law.label"
         [locale]="law.locale"
-        (select)="law.onSelect?.($event)"
+        (select)="law.onSelect($event)"
       />
     } @else {
       <pm-scatter-chart

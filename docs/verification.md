@@ -2,7 +2,7 @@
 
 <!-- Sections of this page, kept by `pnpm docs:index` from its headings.
 - The gates at a glance
-- Test projects: Running a subset
+- Test projects: Running a subset; Warnings a test expects
 - The laws: The theme; The red rules and the repository; The React vocabulary; The registry and the maps; The generated vocabularies; The native members; The tools and the eval; The run-time screens
 - Coverage ratchet
 - Lint, types and the inventory
@@ -207,6 +207,30 @@ parity law shows one that reaches it differently from the Solid member.
 ```sh
 pnpm exec vitest run --project solid --project elements    # a change to the Solid shell or its foundation
 ```
+
+### Warnings a test expects
+
+A member says through `console.warn`, in a development build, that it was given input it cannot
+draw honestly: a negative part of a whole, a funnel whose counts rise, an empty QR payload. A test
+that gives such input on purpose declares the warnings with `expectWarnings`
+(`@polymorph/conformance/warnings`), before the input. Each declared warning is kept off the
+console, the test fails if one has not come by the time it finishes, and every other warning still
+reaches the console, so a warning in a test run is one no test expected. Nothing fails a test for
+a warning it did not declare.
+
+A states fixture entry that shows such a state names its warnings in `warns`, each as the words its
+message starts with after `polymorph: `. A description writes the field, `pnpm shells` writes it
+into every generated fixture, and the React fixture writes it by hand. Each shell's way of mounting
+an entry expects them: `mountEntry` in the Solid and Vue shells, `mount` in the Svelte, Angular and
+elements shells, and `expectWarnings(entry.warns)` beside each React render of an entry. The
+chart-box and direction laws expect them for each entry they draw. React's conformance adapter sits
+in the vendorable tree, which cannot import the module, so its law wraps the adapter with
+`expectingWarnings`.
+
+A library a member is built on may warn about a member that is right: React Aria reads a field's
+name from its props, so it says a field named only by a `<label for>` has no name. A test that
+provokes such a warning declares it with `expectLibraryWarnings`, by the words the whole message
+starts with, beside a comment that says why the member is right.
 
 ## The laws
 

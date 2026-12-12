@@ -396,7 +396,7 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
     const effect2 = () => {
       release2?.()
       const run = () => {
-        requestAnimationFrame(() => refit.value())
+        requestAnimationFrame(() => root.value?.isConnected === true && refit.value())
       }
       const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
       for (const element of [root.value]) if (element) resize?.observe(element)

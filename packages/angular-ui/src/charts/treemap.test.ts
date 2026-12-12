@@ -28,7 +28,7 @@ import { states } from './treemap.states'
         [items]="law.items"
         [label]="law.label"
         [size]="law.size"
-        (select)="law.onSelect?.($event)"
+        (select)="law.onSelect($event)"
       />
     } @else {
       <pm-treemap [items]="law.items" [label]="law.label" [size]="law.size" />

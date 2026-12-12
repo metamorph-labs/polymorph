@@ -112,6 +112,10 @@ export const states: ComponentStates = {
     { name: 'absolute — the moment itself, in the reader’s zone' },
     { name: 'absolute calendar date — the date alone', expect: { datetime: '2026-08-04' } },
     { name: 'both — the moment, then how long ago' },
-    { name: 'invalid — no honest phrase, so nothing renders', rendersNothing: true },
+    {
+      name: 'invalid — no honest phrase, so nothing renders',
+      rendersNothing: true,
+      warns: ['RelativeTime could not parse "not-a-date"'],
+    },
   ],
 }

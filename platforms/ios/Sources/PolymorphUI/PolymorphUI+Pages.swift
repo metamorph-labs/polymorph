@@ -541,8 +541,10 @@ struct PMPageRefreshCleared: ViewModifier {
 final class PMPageRefreshBridge {
   /// How long a pull waits for the app to say that its refresh began. An app
   /// that sets `refreshing` in `onRefresh`, or in a task it starts there, is
-  /// drawn within a frame or two, well inside it.
-  static let start: Duration = .milliseconds(300)
+  /// drawn within a frame or two, well inside it. It is a constant and isolated
+  /// to no actor, because `pull`'s default argument reads it outside the main
+  /// actor.
+  nonisolated static let start: Duration = .milliseconds(300)
 
   /// The app's `refreshing`, as the page last drew it.
   private(set) var refreshing = false

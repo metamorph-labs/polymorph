@@ -107,6 +107,7 @@ export const states: ComponentStates = {
           label="Workspaces from trial to paid"
         />
       ),
+      warns: ['"Invited a teammate" is larger than the stage before'],
     },
     {
       name: 'long labels',

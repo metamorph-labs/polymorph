@@ -129,6 +129,29 @@ export interface DistLock {
   build(): void
 }
 
+/**
+ * The release of each lock this process holds. One `exit` listener runs them
+ * all, because a test that builds every package holds a dozen locks at once,
+ * and Node reports more than ten listeners for one event as a possible leak.
+ */
+const holdings = new Set<() => void>()
+
+const dropHoldings = (): void => {
+  for (const drop of holdings) drop()
+}
+
+/** Adds a lock's release to what the `exit` listener runs, and adds the listener with the first one. */
+function onExit(drop: () => void): void {
+  if (holdings.size === 0) process.on('exit', dropHoldings)
+  holdings.add(drop)
+}
+
+/** Takes a lock's release out of what the `exit` listener runs, and removes the listener with the last one. */
+function offExit(drop: () => void): void {
+  holdings.delete(drop)
+  if (holdings.size === 0) process.off('exit', dropHoldings)
+}
+
 function alive(pid: number): boolean {
   try {
     process.kill(pid, 0)
@@ -199,9 +222,9 @@ export function distLock(directory: string): DistLock {
         // Releases the lock for a worker that exits without running its
         // `afterAll`. A killed worker runs nothing, and the pid check above
         // handles that case.
-        process.on('exit', drop)
+        onExit(drop)
         return () => {
-          process.off('exit', drop)
+          offExit(drop)
           drop()
         }
       }

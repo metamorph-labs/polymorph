@@ -4,6 +4,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { installTestTheme } from '@polymorph/engine/testing'
 
+import { expectWarnings } from './warnings'
+
 /**
  * The law for what a FunnelChart draws and says (`design/components/funnel-chart.md`),
  * which every web shell's FunnelChart test calls with a mount of its own. The
@@ -148,11 +150,13 @@ export function funnelChartLaw({ shell, mount }: FunnelLaw): void {
       ])
     })
 
-    for (const [name, stages] of [
-      ['stages that fall', LIFECYCLE],
-      ['a stage that rises', RISING],
+    for (const [name, stages, warns] of [
+      ['stages that fall', LIFECYCLE, []],
+      // A count that rises is drawn as given, and the member says it does not fall.
+      ['a stage that rises', RISING, ['"Invited a teammate" is larger than the stage before']],
     ] as const) {
       it(`draws each bar from one start, its length its value against the largest stage, for ${name}`, async () => {
+        expectWarnings(warns)
         await mount({ stages: [...stages], label: 'Lengths' })
         await drawn(stages.length)
         const boxes = bars().map((bar) => bar.getBBox())

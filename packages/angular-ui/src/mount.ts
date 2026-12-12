@@ -9,13 +9,16 @@ import {
 import { createApplication } from '@angular/platform-browser'
 
 import type { ComponentStates } from '@polymorph/angular'
+import { expectWarnings } from '@polymorph/conformance/warnings'
 
 /**
  * Mounts a states fixture entry for a test, the way an application mounts its
  * root: the fixture component in its own host element at the end of the body,
  * attached to one zoneless application, with the entry chosen and the
  * runner's overrides set as its inputs. The test setup unmounts every one
- * after each test, and every component `mountComponent` mounts.
+ * after each test, and every component `mountComponent` mounts. The test
+ * expects the development warnings the entry declares
+ * (`@polymorph/conformance/warnings`).
  */
 const mounted = new Set<() => void>()
 
@@ -44,6 +47,7 @@ export async function mount(
 ): Promise<Mounted> {
   const entry = states.entries.findIndex((candidate) => candidate.name === name)
   if (entry === -1) throw new Error(`mount: ${states.component} has no entry "${name}"`)
+  expectWarnings(states.entries[entry]?.warns)
   return mountComponent(states.fixture, { entry, overrides }, within)
 }
 

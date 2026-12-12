@@ -15,7 +15,11 @@ export const states: ComponentStates = {
     { name: 'handle time vs CSAT', render: entry1, expect: { 'data-size': 'md' } },
     { name: 'two teams', render: entry2 },
     { name: 'bubble', render: entry3 },
-    { name: 'cap warning', render: entry4 },
+    {
+      name: 'cap warning',
+      render: entry4,
+      warns: ["4 series, and this palette's any-neighbour cap is"],
+    },
     { name: 'dense', render: entry5 },
     { name: 'time x', render: entry6 },
     { name: 'annotations', render: entry7 },

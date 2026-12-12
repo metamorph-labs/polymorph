@@ -8,9 +8,9 @@ import { playwright } from '@vitest/browser-playwright'
 import solid from 'vite-plugin-solid'
 import { configDefaults, defineConfig } from 'vitest/config'
 
-import { angularPlugins } from './packages/angular-ui/vitest.plugins'
-import { ANGULAR_HOST, reachThroughPlugin } from './packages/elements-ui/reach-through'
-import { logicHalf, logicPatterns } from './scripts/logic-halves/unmeasured'
+import { angularPlugins } from './packages/angular-ui/vitest.plugins.ts'
+import { ANGULAR_HOST, reachThroughPlugin } from './packages/elements-ui/reach-through.ts'
+import { logicHalf, logicPatterns } from './scripts/logic-halves/unmeasured.ts'
 
 const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 
@@ -551,6 +551,33 @@ const elementsProject = (engine: Engine) => ({
   },
 })
 
+/** One engine's browser projects. */
+const browserProjects = (engine: Engine) => [
+  coreProject(engine),
+  uiProject(engine),
+  vueProject(engine),
+  solidProject(engine),
+  svelteProject(engine),
+  angularProject(engine),
+  elementsProject(engine),
+  hostedProject(engine),
+  ...PRODUCT_APPS.map((name) => appProject(name, engine)),
+]
+
+const BROWSER_PROJECTS = [
+  ...browserProjects('chromium'),
+  ...(process.env.PM_BROWSER_MATRIX === '1' ? MATRIX_ENGINES.flatMap(browserProjects) : []),
+]
+
+/*
+ * Each browser project's Playwright provider adds a `SIGTERM` listener to this process while its
+ * browser runs, and removes it when the browser closes. A run of every browser project holds one
+ * per project at once, beside Vitest's and Vite's own, which is more than Node's default of ten
+ * listeners for one event, and Node then reports a possible leak that is not one. The limit is
+ * raised by the number of projects, so a listener past those is still reported.
+ */
+process.setMaxListeners(Math.max(process.getMaxListeners(), 10 + BROWSER_PROJECTS.length))
+
 export default defineConfig({
   test: {
     /**
@@ -587,6 +614,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**'],
+      // The emitters' snapshot files are emitted screens in other languages (Kotlin, Swift,
+      // Svelte, Vue), not modules a test runs.
+      exclude: ['**/__snapshots__/**'],
       reporter: ['text', 'html'],
       // The measured coverage behind these thresholds: statements 89.28%,
       // branches 81.17%, functions 94.36%, lines 91.69%.
@@ -683,28 +713,7 @@ export default defineConfig({
           ),
         },
       },
-      coreProject('chromium'),
-      uiProject('chromium'),
-      vueProject('chromium'),
-      solidProject('chromium'),
-      svelteProject('chromium'),
-      angularProject('chromium'),
-      elementsProject('chromium'),
-      hostedProject('chromium'),
-      ...PRODUCT_APPS.map((name) => appProject(name, 'chromium')),
-      ...(process.env.PM_BROWSER_MATRIX === '1'
-        ? MATRIX_ENGINES.flatMap((engine) => [
-            coreProject(engine),
-            uiProject(engine),
-            vueProject(engine),
-            solidProject(engine),
-            svelteProject(engine),
-            angularProject(engine),
-            elementsProject(engine),
-            hostedProject(engine),
-            ...PRODUCT_APPS.map((name) => appProject(name, engine)),
-          ])
-        : []),
+      ...BROWSER_PROJECTS,
     ],
   },
 })

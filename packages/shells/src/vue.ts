@@ -54,6 +54,7 @@ import {
   wrapDoc,
   type Location,
   type RegistryMemberLike,
+  warnsField,
 } from './common'
 import { freeNames, rewrite } from './expr'
 import {
@@ -1403,6 +1404,7 @@ function entryCode(
     )
   }
   if (entry.rendersNothing) fields.push('rendersNothing: true')
+  fields.push(...warnsField(entry))
   return `{ ${fields.join(', ')} }`
 }
 

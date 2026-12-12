@@ -26,7 +26,12 @@ export const states: ComponentStates = {
     { name: 'locale — the locale’s numerals and words', render: entry5 },
     { name: 'announced — a polite line at one minute and at ten seconds', render: entry6 },
     { name: 'beside a Button — the application enables it at the end', render: entry7 },
-    { name: 'invalid — no moment, so nothing renders', render: entry8, rendersNothing: true },
+    {
+      name: 'invalid — no moment, so nothing renders',
+      render: entry8,
+      rendersNothing: true,
+      warns: ['Countdown could not read "not-a-moment"'],
+    },
   ],
 }
 </script>

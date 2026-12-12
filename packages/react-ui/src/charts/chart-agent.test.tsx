@@ -14,6 +14,7 @@ import {
   type AgentBridge,
   type AgentSnapshotMember,
 } from '@polymorph/engine/agent'
+import { expectWarnings } from '@polymorph/conformance/warnings'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { BarChart } from './BarChart'
 import { Heatmap } from './Heatmap'
@@ -609,6 +610,8 @@ describe.each(BRUSHES)('an agent and the brush of a %s', (member) => {
   })
 
   it('has no brush on a band x, even with onBrushEnd', async () => {
+    // A development build says that a band has no continuum to brush.
+    expectWarnings(['onBrushEnd needs a time'])
     const bridge = createAgentBridge()
     try {
       const onBrushEnd = vi.fn()

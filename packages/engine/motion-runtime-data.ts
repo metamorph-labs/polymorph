@@ -1,6 +1,6 @@
 import type { Plugin } from 'vite'
 
-import { motionRuntimeValues } from './src/motion/runtime-values'
+import { motionRuntimeValues } from './src/motion/runtime-values.ts'
 
 /**
  * Writes `design/motion/motion.json` into a build as the values a page ships
@@ -19,7 +19,12 @@ export function motionRuntimeData(): Plugin {
     enforce: 'pre',
     transform(code, id) {
       if (!id.split('?')[0]?.endsWith('/design/motion/motion.json')) return null
-      return { code: JSON.stringify(motionRuntimeValues(JSON.parse(code))), map: null }
+      return {
+        code: JSON.stringify(motionRuntimeValues(JSON.parse(code))),
+        // The file is written anew on one line, so no position in it is a position in the source,
+        // and it maps to none.
+        map: { mappings: '' },
+      }
     },
   }
 }

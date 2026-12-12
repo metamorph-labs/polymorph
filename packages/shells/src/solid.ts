@@ -69,6 +69,7 @@ import {
   wrapDoc,
   type Location,
   type RegistryMemberLike,
+  warnsField,
 } from './common'
 import { freeNames } from './expr'
 import { ENGINE_HELPERS, FOUNDATION_TYPES, renderParameter, rewriteType } from './types'
@@ -1995,6 +1996,7 @@ function entryCode(shell: MemberShell, entry: StateEntry, needs: FixtureNeeds): 
     )
   }
   if (entry.rendersNothing) fields.push('rendersNothing: true')
+  fields.push(...warnsField(entry))
   return `{ ${fields.join(', ')} }`
 }
 

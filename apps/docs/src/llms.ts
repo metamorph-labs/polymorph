@@ -3,9 +3,9 @@ import { resolve } from 'node:path'
 
 import type { Registry } from '@polymorph/registry'
 
-import { GUIDE_GROUPS, GUIDES, guideMarkdownPath, guidesInGroup } from './guide-catalogue'
-import { rewriteLinks, stripComments } from './guide-links'
-import { TOOLS_NAME } from './reference/facts'
+import { GUIDE_GROUPS, GUIDES, guideMarkdownPath, guidesInGroup } from './guide-catalogue.ts'
+import { rewriteLinks, stripComments } from './guide-links.ts'
+import { TOOLS_NAME } from './reference/facts.ts'
 
 /**
  * The plain-text files an agent fetches first, in the `llms.txt` convention

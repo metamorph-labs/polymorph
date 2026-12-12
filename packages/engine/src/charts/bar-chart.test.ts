@@ -354,6 +354,11 @@ describe('barChartModel: diverging', () => {
     expect(model.warnings).toHaveLength(1)
     expect(model.warnings[0]).toContain('signed data is the point')
   })
+
+  it('does not warn when the reader hides one side of signed data', () => {
+    const model = barChartModel(likert({ hidden: new Set(['strongly', 'disagree']) }))
+    expect(model.warnings).toEqual([])
+  })
 })
 
 describe('barChartModel: warnings', () => {

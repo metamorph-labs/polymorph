@@ -93,6 +93,7 @@ export const states: ComponentStates = {
       html: `<poly-countdown until="not-a-moment" label="Time until the code expires"></poly-countdown>`,
       subject: 'poly-countdown',
       rendersNothing: true,
+      warns: ['Countdown could not read "not-a-moment"'],
     },
   ],
 }

@@ -4,7 +4,10 @@
     "incremental": true,
     "tsBuildInfoFile": "../../node_modules/.cache/tsbuildinfo/tracker.tsbuildinfo",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    // `vite.config.ts` names `theme.config.ts` with its extension, so Vite's native config
+    // loader, which hands the file to node as it is, can load it.
+    "allowImportingTsExtensions": true
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts", "theme.config.ts"]
 }

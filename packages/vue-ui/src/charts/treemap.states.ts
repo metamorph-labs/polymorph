@@ -176,6 +176,7 @@ export const states: ComponentStates = {
           label: 'Storage by kind, in gigabytes',
           ...overrides,
         }),
+      warns: ['A part of a whole cannot be negative'],
     },
     {
       name: 'three levels',
@@ -204,6 +205,7 @@ export const states: ComponentStates = {
           label: 'Seats by team',
           ...overrides,
         }),
+      warns: ['Treemap draws two levels'],
     },
     {
       name: 'format',

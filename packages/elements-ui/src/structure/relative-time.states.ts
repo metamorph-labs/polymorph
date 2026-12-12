@@ -94,6 +94,7 @@ export const states: ComponentStates = {
       html: `<poly-relative-time value="not-a-date"></poly-relative-time>`,
       subject: 'poly-relative-time',
       rendersNothing: true,
+      warns: ['RelativeTime could not parse "not-a-date"'],
     },
   ],
 }

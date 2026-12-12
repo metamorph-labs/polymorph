@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type FocusEvent,
@@ -248,6 +249,19 @@ export function MultiSelect({
   const inputId = id ?? generatedId
   const listboxId = `${generatedId}-listbox`
   const countId = `${generatedId}-count`
+
+  /**
+   * The labels that name the field, for its list where neither `aria-label` nor
+   * `aria-labelledby` names the field (`MultiSelectListBox`). They are read once the field is in
+   * the document, so a list that opens later has its name in its first render, where React Aria
+   * asks for one, and again each time the list is in the document.
+   */
+  const unnamed = ariaLabel === undefined && labelledBy === undefined
+  const [fieldLabels, setFieldLabels] = useState<string>()
+  const readLabels = useCallback(() => {
+    if (unnamed) setFieldLabels(fieldLabelIds(inputRef.current, listboxId))
+  }, [unnamed, listboxId])
+  useLayoutEffect(readLabels, [readLabels])
 
   const [uncontrolled, setUncontrolled] = useState<string[]>(defaultValue ?? [])
   const values = value ?? uncontrolled
@@ -735,9 +749,10 @@ export function MultiSelect({
         state={state}
         listBoxRef={listBoxRef}
         listboxId={listboxId}
-        inputRef={inputRef}
         label={ariaLabel}
         labelledBy={labelledBy}
+        fieldLabels={fieldLabels}
+        onList={readLabels}
         mintKey={mint}
         onScroll={onLoadMore === undefined ? undefined : handleListScroll}
       />
@@ -982,38 +997,39 @@ export function MultiSelect({
  *
  * It takes the field's own name, as the input has it: `aria-labelledby`, else `aria-label`,
  * else the labels that name the input. A `<label for>` names the input alone, as FormField's
- * label does, so the list refers to those labels by id (`fieldLabelIds`), and a label whose
- * words change is heard with its new words. The ids are read once the list is in the document,
- * each time it opens, so a label drawn after the field mounted names it too. A second render
- * names the list, and React makes it before the browser paints.
+ * label does, so the list refers to those labels by id (`fieldLabelIds`, read by the member),
+ * and a label whose words change is heard with its new words. They are read again once the list
+ * is in the document, each time it opens (`onList`), so a label drawn after the field mounted
+ * names it too.
  */
 function MultiSelectListBox({
   state,
   listBoxRef,
   listboxId,
-  inputRef,
   label,
   labelledBy,
+  fieldLabels,
+  onList,
   mintKey,
   onScroll,
 }: {
   state: ListState<MultiSelectOption>
   listBoxRef: RefObject<HTMLUListElement | null>
   listboxId: string
-  inputRef: RefObject<HTMLInputElement | null>
   label: string | undefined
   labelledBy: string | undefined
+  fieldLabels: string | undefined
+  onList: () => void
   mintKey: string | null
   onScroll?: (event: UIEvent<HTMLUListElement>) => void
 }) {
   const unnamed = label === undefined && labelledBy === undefined
-  const [fieldLabels, setFieldLabels] = useState<string>()
   const attachList = useCallback(
     (node: HTMLUListElement | null) => {
       listBoxRef.current = node
-      if (node !== null && unnamed) setFieldLabels(fieldLabelIds(inputRef.current, listboxId))
+      if (node !== null) onList()
     },
-    [listBoxRef, inputRef, listboxId, unnamed],
+    [listBoxRef, onList],
   )
 
   const { listBoxProps } = useListBox(

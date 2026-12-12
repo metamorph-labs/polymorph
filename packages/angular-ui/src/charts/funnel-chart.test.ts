@@ -28,7 +28,7 @@ import { states } from './funnel-chart.states'
         [stages]="law.stages"
         [label]="law.label"
         [size]="law.size"
-        (select)="law.onSelect?.($event)"
+        (select)="law.onSelect($event)"
       />
     } @else {
       <pm-funnel-chart [stages]="law.stages" [label]="law.label" [size]="law.size" />

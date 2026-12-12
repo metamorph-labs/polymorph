@@ -1,4 +1,13 @@
-import { afterEach, beforeAll, describe, expect, it, vi, type MockInstance } from 'vitest'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type MockInstance,
+} from 'vitest'
 
 import { defineIcons, leftOutIcons, type IconDrawing } from '@polymorph/engine'
 import { installTestTheme, resetIcons } from '@polymorph/engine/testing'
@@ -94,7 +103,11 @@ export function brandIconLaw({
     afterEach(() => {
       warn?.mockRestore()
       warn = undefined
-      resetIcons()
+    })
+    // The set is reset once the shell has unmounted what the test mounted. An Icon still mounted
+    // would draw again without the brand's names and say each is not an icon role.
+    beforeEach(({ onTestFinished }) => {
+      onTestFinished(resetIcons)
     })
 
     it('draws the set’s drawing for a role it holds, in the gateway’s own <svg>', async () => {

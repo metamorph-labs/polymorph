@@ -11,6 +11,11 @@ import { MultiSelect } from './MultiSelect'
  */
 multiSelectListLaw({
   shell: 'React',
+  // A list that opens in the sheet as the field mounts renders once before the field is in the
+  // document, where its label is found, and React Aria says the list has no name then.
+  sheetOnMountWarns: [
+    'If you do not provide a visible label, you must specify an aria-label or aria-labelledby',
+  ],
   async mount(props) {
     render(<MultiSelect {...props} />)
   },

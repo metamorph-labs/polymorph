@@ -34,6 +34,7 @@ export const states: ComponentStates = {
       name: 'invalid — no honest phrase, so nothing renders',
       render: entry11,
       rendersNothing: true,
+      warns: ['RelativeTime could not parse "not-a-date"'],
     },
   ],
 }

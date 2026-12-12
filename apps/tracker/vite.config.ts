@@ -2,7 +2,7 @@ import { polymorphTheme } from '@polymorph/engine/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-import { THEME_OPTIONS } from './theme.config'
+import { THEME_OPTIONS } from './theme.config.ts'
 
 /**
  * Cairn builds as an application that installs polymorph does: the React plugin, one copy of

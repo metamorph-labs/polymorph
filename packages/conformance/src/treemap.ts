@@ -4,6 +4,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { installTestTheme } from '@polymorph/engine/testing'
 
+import { expectWarnings } from './warnings'
+
 /**
  * The law for what a Treemap draws and says (`design/components/treemap.md`),
  * which every web shell's Treemap test calls with a mount of its own. The
@@ -309,6 +311,7 @@ export function treemapLaw({ shell, mount }: TreemapLaw): void {
     })
 
     it('leaves out an item with no positive value, and lists and counts it', async () => {
+      expectWarnings(['A part of a whole cannot be negative'])
       await mount({
         items: [
           { key: 'a', label: 'Kept', value: 40 },

@@ -269,7 +269,7 @@ export const states: ComponentStates = {
     { name: 'first stage zero' },
     { name: 'zero in the middle' },
     { name: 'equal stages' },
-    { name: 'rising stage' },
+    { name: 'rising stage', warns: ['"Invited a teammate" is larger than the stage before'] },
     { name: 'long labels' },
     { name: 'twelve stages' },
     { name: 'format' },
