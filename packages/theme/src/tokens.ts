@@ -165,6 +165,17 @@ export type FocusPlace = (typeof FOCUS_PLACES)[number]
 export const UNFILLED_HOVERS = ['wash', 'none'] as const
 export type UnfilledHover = (typeof UNFILLED_HOVERS)[number]
 
+/**
+ * How a chip that is on is filled (ToggleGroup). `wash` is the default: the
+ * accent wash, the accent border and the check. `solid` fills the chip with
+ * the accent and draws its label and check in the accent's contrast colour,
+ * as a solid Button is drawn. The check stays in both, so on is never colour
+ * alone. A system chooses it (`overrides.chip.on`), the emitter writes it as
+ * the flag `--pm-chip-on`, and `toggle-group.module.css` branches on the flag.
+ */
+export const CHIP_ON_FILLS = ['wash', 'solid'] as const
+export type ChipOnFill = (typeof CHIP_ON_FILLS)[number]
+
 /** The `font-variant-numeric` keywords the derivation uses. */
 export type NumericVariant = 'tabular-nums' | 'slashed-zero'
 
@@ -407,6 +418,8 @@ export interface NonColorTokens {
   focus: { width: string; offset: string; place: FocusPlace; field: FieldFocusStyle }
   /** Whether an unfilled control washes under the pointer (see `UNFILLED_HOVERS`). */
   hover: { unfilled: UnfilledHover }
+  /** How a chip that is on is filled (see `CHIP_ON_FILLS`). */
+  chip: { on: ChipOnFill }
   /**
    * The minimum pressable size (`--pm-hit-target`): the web's floor, WCAG 2.5.8's
    * 24px (`PLATFORM_FLOORS` in `platforms.ts`). The same at every density,

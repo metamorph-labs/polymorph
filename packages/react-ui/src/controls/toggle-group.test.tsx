@@ -198,6 +198,30 @@ describe('on is a shape as well as a colour', () => {
     expect(on.borderTopColor).not.toBe(off.borderTopColor)
     expect(on.borderTopWidth).toBe(off.borderTopWidth)
   })
+
+  it('fills an on chip with the accent under a system that chooses the solid chip', () => {
+    // The flag a system's `overrides.chip.on: solid` is written as, set on an ancestor as the
+    // theme sets it on the root. The probe draws the two roles the recipe names.
+    const { container } = render(
+      <div style={{ ['--pm-chip-on' as string]: 'solid' }}>
+        <ToggleGroup options={FILTERS} label="Filter tickets" defaultValue={['open']} />
+        <span
+          data-testid="probe"
+          style={{ color: 'var(--pm-accent-contrast)', background: 'var(--pm-accent-bg)' }}
+        />
+      </div>,
+    )
+    const probe = getComputedStyle(container.querySelector('[data-testid="probe"]') as HTMLElement)
+    const on = getComputedStyle(toggle('Open'))
+    expect(on.backgroundColor).toBe(probe.backgroundColor)
+    expect(on.color).toBe(probe.color)
+    // The check stays, in the label's colour, so on is not said by colour alone.
+    const check = toggle('Open').querySelector('svg') as SVGElement
+    expect(check).not.toBeNull()
+    expect(getComputedStyle(check).color).toBe(probe.color)
+    // A chip that is off is drawn as under the default.
+    expect(getComputedStyle(toggle('Mine')).backgroundColor).not.toBe(probe.backgroundColor)
+  })
 })
 
 describe('the keyboard', () => {

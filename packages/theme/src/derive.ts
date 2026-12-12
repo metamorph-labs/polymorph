@@ -143,13 +143,13 @@ function xlWeight(px: number, titleWeight: number): number {
 /**
  * The weights a system file may give the heading steps
  * (`overrides.type.titleWeight`, `overrides.type.displayWeight`), in hundreds.
- * 700 is the heaviest weight a personality sets. 300 is the lightest at which
+ * 900 is the heaviest weight a font family names. 300 is the lightest at which
  * the smallest title step, `text.2xl`, can still read at the body-text
  * contrast floor at the size the standard ratio gives it (`systemSchema` holds
  * each step to `minSizeForWeight`). The display steps never go under 300
  * either, so `DISPLAY_WEIGHT_DELTA` cannot take one there.
  */
-export const HEADING_WEIGHT_RANGE = { min: 300, max: 700 } as const
+export const HEADING_WEIGHT_RANGE = { min: 300, max: 900 } as const
 
 /** TUNED-IN */
 const PERSONALITY: Record<TypePersonality, PersonalityType> = {
@@ -1251,6 +1251,7 @@ export function deriveNonColorTokens(
       field: overrides.focus?.field ?? 'ring',
     },
     hover: { unfilled: overrides.hover?.unfilled ?? 'wash' },
+    chip: { on: overrides.chip?.on ?? 'wash' },
     // The web's floor at every density (see `NonColorTokens.hitTarget`).
     hitTarget: `${PLATFORM_FLOORS.web.hitTarget}px`,
     icon: deriveIcons(axes, text),

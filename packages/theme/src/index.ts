@@ -157,6 +157,7 @@ export {
   TEXT_STEPS,
   typeStyleSchema,
   UNFILLED_HOVERS,
+  CHIP_ON_FILLS,
 } from './tokens'
 export type {
   CubicBezier,
@@ -188,6 +189,7 @@ export type {
   TextureSpec,
   TypeStyle,
   UnfilledHover,
+  ChipOnFill,
 } from './tokens'
 
 export {

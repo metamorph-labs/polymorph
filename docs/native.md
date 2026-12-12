@@ -831,13 +831,14 @@ reads it as `theme.numeric.align` and Compose as `theme.numericAlign`. `Table.sw
 column unless the system chooses `start`, with tabular figures either way. The list form on a
 phone stacks a row's cells under its title, as it does for every system.
 
-A system's two drawing choices, `overrides.focus.field` and `overrides.hover.unfilled`
-([theming.md](theming.md)), reach the web only. The token document carries both as `invariant`
-entries, and neither `PMTheme` nor the Compose theme has a field for them (`emit-swift.test.ts` and
+A system's three drawing choices, `overrides.focus.field`, `overrides.hover.unfilled` and
+`overrides.chip.on` ([theming.md](theming.md)), reach the web only. The token document carries them
+as `invariant` entries, and neither `PMTheme` nor the Compose theme has a field for them (`emit-swift.test.ts` and
 `native-model.test.ts` list them as unread), so no member can branch on them. A SwiftUI or Compose
 field (`Input.swift`, `Input.kt`) draws its focus ring at the system's offset, and an outline or
 ghost Button washes under a pointer (`.onHover` in `Button.swift`, `PMButtonPhase.Hover` in
-`Button.kt`), whatever the system chooses. A field shows the difference only in a system that moves
+`Button.kt`), whatever the system chooses. A ToggleGroup chip that is on takes the accent wash
+under `chip.on: solid` too, so a system that chooses it draws its chips differently on a phone. A field shows the difference only in a system that moves
 the ring outside the edge, while it has focus; a Button shows it only under a pointer: an iPad with
 a trackpad, or an Android device with a mouse. The flag `focus.place` is unread too: the focus
 modifier reads where the ring sits from `focus.offset`.

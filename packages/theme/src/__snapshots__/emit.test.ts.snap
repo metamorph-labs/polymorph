@@ -94,6 +94,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-focus-place: inside;
   --pm-focus-field: ring;
   --pm-hover-unfilled: wash;
+  --pm-chip-on: wash;
   --pm-hit-target: 24px;
   --pm-icon-size-sm: 14px;
   --pm-icon-size-md: 16px;

@@ -464,12 +464,13 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
     declare('focus.width', theme.tokens.focus.width),
     declare('focus.offset', theme.tokens.focus.offset),
     // Flags a recipe branches on with a style query: where the focus mark
-    // sits, read from the offset, and two system choices. A value cannot carry
+    // sits, read from the offset, and three system choices. A value cannot carry
     // them: each switches which role a rule reads, and a reference token would
     // not follow `[data-tone="inverse"]`.
     declare('focus.place', theme.tokens.focus.place),
     declare('focus.field', theme.tokens.focus.field),
     declare('hover.unfilled', theme.tokens.hover.unfilled),
+    declare('chip.on', theme.tokens.chip.on),
     // The same at every density, so the base block is its only declaration.
     declare('hitTarget', theme.tokens.hitTarget),
     ...ICON_SIZES.map((size) => declare(`icon.size.${size}`, theme.tokens.icon.size[size])),

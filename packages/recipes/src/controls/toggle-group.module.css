@@ -83,6 +83,22 @@
   border-color: var(--pm-accent-bg);
 }
 
+/* The solid choice. A system may fill a chip that is on with the accent
+   (`overrides.chip.on: solid` in the system file, written as the flag `--pm-chip-on`), as a solid
+   Button is filled. The label and the check take the accent's contrast colour, which every
+   palette holds against the accent. The check stays, so on is still never colour alone. The rule
+   comes before the disabled rules, so a disabled chip that is on keeps their subtle fill. */
+@container style(--pm-chip-on: solid) {
+  .toggle[data-state='on'] {
+    color: var(--pm-accent-contrast);
+    background: var(--pm-accent-bg);
+  }
+
+  .toggle[data-state='on'] .check {
+    color: var(--pm-accent-contrast);
+  }
+}
+
 .toggle[data-disabled] {
   color: var(--pm-text-disabled);
   cursor: not-allowed;

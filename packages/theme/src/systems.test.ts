@@ -602,11 +602,16 @@ describe('the system choices, and the base', () => {
   it('accepts the field focus style and the unfilled hover choice, and no other value', () => {
     const chosen = parseSystem({
       ...exampleQuietSystem,
-      overrides: { focus: { field: 'border' }, hover: { unfilled: 'none' } },
+      overrides: { focus: { field: 'border' }, hover: { unfilled: 'none' }, chip: { on: 'solid' } },
     })
     expect(chosen.overrides?.focus?.field).toBe('border')
     expect(chosen.overrides?.hover?.unfilled).toBe('none')
-    for (const overrides of [{ focus: { field: 'glow' } }, { hover: { unfilled: 'fade' } }]) {
+    expect(chosen.overrides?.chip?.on).toBe('solid')
+    for (const overrides of [
+      { focus: { field: 'glow' } },
+      { hover: { unfilled: 'fade' } },
+      { chip: { on: 'outline' } },
+    ]) {
       expect(systemSchema.safeParse({ ...exampleQuietSystem, overrides }).success).toBe(false)
     }
   })
@@ -698,11 +703,11 @@ describe('the heading weights', () => {
     overrides: { type: { titleWeight: 300, displayWeight: 300 } },
   }
 
-  it('accepts a title and a display weight from 300 to 700 in hundreds', () => {
+  it('accepts a title and a display weight from 300 to 900 in hundreds', () => {
     const parsed = parseSystem(light)
     expect(parsed.overrides?.type?.titleWeight).toBe(300)
     expect(parsed.overrides?.type?.displayWeight).toBe(300)
-    for (const weight of [400, 500, 600, 700]) {
+    for (const weight of [400, 500, 600, 700, 800, 900]) {
       const type = { titleWeight: weight, displayWeight: weight }
       expect(
         systemSchema.safeParse({ ...exampleQuietSystem, overrides: { type } }).success,
@@ -711,11 +716,11 @@ describe('the heading weights', () => {
     }
   })
 
-  it('refuses a weight off the hundreds, under 300 or over 700, for either key', () => {
+  it('refuses a weight off the hundreds, under 300 or over 900, for either key', () => {
     const cases: [number, string][] = [
       [350, 'a heading weight is a hundred'],
       [200, 'stays at or above 300'],
-      [800, 'stays at or under 700'],
+      [1000, 'stays at or under 900'],
     ]
     for (const key of ['titleWeight', 'displayWeight'] as const) {
       for (const [weight, message] of cases) {

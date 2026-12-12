@@ -68,6 +68,7 @@ Attributes: root `data-size`, `data-disabled?`; each toggle `data-state="on|off"
 | label | one line · ends in an ellipsis where the chip is narrower than its label (a chip at most the row's width, at 320px) |
 | toggle hover (off) | bg `--pm-bg-subtle` · border `--pm-border-strong` (§11's ghost wash, Button outline's hover) |
 | **toggle on** | §11's selection treatment: bg `--pm-accent-subtle` · border `--pm-accent-bg` at the same `1px` · the `confirm` glyph in `--pm-accent-text`. The label keeps `--pm-text-primary` |
+| toggle on, solid | under a system that sets `overrides.chip.on: solid` (the flag `--pm-chip-on`): bg `--pm-accent-bg` · border `--pm-accent-bg` · the label and the `confirm` glyph in `--pm-accent-contrast`, as Button's solid accent is drawn. The glyph stays |
 | toggle on hover | nothing changes (§11: the chip is already chosen) |
 | toggle disabled | text `--pm-text-disabled` · border `--pm-border-subtle` · bg transparent · no hover, no press · `cursor: not-allowed` |
 | on + disabled | bg `--pm-bg-subtle` · border `--pm-border-subtle` · the glyph kept, in `--pm-text-disabled`, so the state stays legible while the emphasis drops (ChoiceCard's rule) |

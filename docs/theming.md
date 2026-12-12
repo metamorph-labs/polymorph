@@ -186,7 +186,7 @@ can require a structurally different recipe, not only a different value:
 ```
 
 The other five axes affect token values only. `laws.test.ts` asserts this list. The two drawing
-choices in `overrides` (`--pm-focus-field`, `--pm-hover-unfilled`) and where the focus ring sits
+choices in `overrides` (`--pm-focus-field`, `--pm-hover-unfilled`, `--pm-chip-on`) and where the focus ring sits
 (`--pm-focus-place`, read from the offset) are flags of the same kind, each read by the one
 convention it belongs to.
 
@@ -290,8 +290,9 @@ scale's law is checked against the merged result.
 | `type.base` | 12–20 px, on the half-pixel grid | the text-entry floor stays at 16px or the base, whichever is larger |
 | `type.ratio` | 1.125–1.4 | derives every step that is not set; the base never moves with it |
 | `type.sm`, `type.xs` | 10–20 px, on the half-pixel grid | xs ≤ sm ≤ base on the merged ladder, xs never under 10px, and each step's line box fits its control at compact density (xs in sm, sm in md, the base in lg); an unset step is judged at the size the ratio derives from the base |
-| `type.titleWeight`, `type.displayWeight` | 300–700, in hundreds | each heading step's weight reads at Lc 75 at the size the merged ladder gives it; in this repository, the family that draws the weight ships it, below |
+| `type.titleWeight`, `type.displayWeight` | 300–900, in hundreds | each heading step's weight reads at Lc 75 at the size the merged ladder gives it; in this repository, the family that draws the weight ships it, below |
 | `hover` | `unfilled`: `wash` or `none` | a press and a toggle that is on keep their wash |
+| `chip` | `on`: `wash` or `solid` | a chip that is on keeps its check either way |
 | `numeric` | `align`: `end` or `start` | numeric columns keep tabular figures either way |
 | `assign` | radius classes `control`/`detail`/`surface`, shadow classes `seat`/`resting`/`transient`, inset classes `surface`/`pane`/`list`. `"assign": { "radius": { "control": "pill" } }` draws every button and field as a pill | each class points at an existing step |
 | `exceptions` | one member re-points one class token to one step, with a `because` | one entry per member × family × class |
@@ -313,7 +314,7 @@ decides its insets.
 
 **Heading weights.** The type personality sets two heading weights: a title weight for `text.2xl`
 and `text.3xl`, and a display weight for the display steps, between 500 and 700.
-`type.titleWeight` and `type.displayWeight` replace them, from 300 to 700 in hundreds. Body text and
+`type.titleWeight` and `type.displayWeight` replace them, from 300 to 900 in hundreds. Body text and
 the working sizes keep their weights, and no size moves. `text.xl` is 500 under every personality.
 A title weight under 500 lightens it too, so a subheading is not heavier than the titles above it:
 `text.xl` takes the title weight where its size reads at that weight, and otherwise the lightest
@@ -360,7 +361,7 @@ control too small for it or a part whose box is its text, draws it around itself
 out or at the offset. Outside the edge, the fill's colour and gap do not apply and
 the ring keeps the focus colour and the system's offset.
 
-**Two choices.** `focus.field` and `hover.unfilled` choose between two drawings rather than change
+**Three choices.** `focus.field`, `hover.unfilled` and `chip.on` choose between two drawings rather than change
 a value:
 
 - `focus.field: "border"` draws a focused field's ring inside its edge whatever the offset. The
@@ -374,15 +375,20 @@ a value:
   The press still washes one step, because a control must answer the click, and a toggle that is
   on keeps its wash, because an on toggle must look on. The neutral tone's border and text changes
   stay.
+- `chip.on: "solid"` fills a ToggleGroup chip that is on with the accent, and draws its label and
+  its check in the accent's contrast colour, as a solid Button is drawn. The default, `wash`, is
+  the accent wash with the accent border. The check is drawn under both, so a chip that is on
+  never says so by colour alone.
 
-Each is emitted as a flag (`--pm-focus-field`, `--pm-hover-unfilled`) that `focus.module.css` and
-`button.module.css` branch on with a style query, as they branch on the exposed axis flags below.
-A value token cannot carry either choice: each changes which role a rule reads, and a token that
-referenced a role would keep the outer scope's value inside `[data-tone="inverse"]`. The token
-document carries both as `invariant` entries, with `focus.place`. The SwiftUI and Compose members
-do not read them: their fields draw the ring at the system's offset and their Buttons wash on hover
-whatever the system chooses, because no native theme has a field for either choice, and they read
-where the ring sits from `focus.offset` itself ([native.md](native.md)).
+Each is emitted as a flag (`--pm-focus-field`, `--pm-hover-unfilled`, `--pm-chip-on`) that
+`focus.module.css`, `button.module.css` and `toggle-group.module.css` branch on with a style query,
+as they branch on the exposed axis flags below. A value token cannot carry any of them: each
+changes which role a rule reads, and a token that referenced a role would keep the outer scope's
+value inside `[data-tone="inverse"]`. The token document carries each as an `invariant` entry, with
+`focus.place`. The SwiftUI and Compose members do not read them: their fields draw the ring at the
+system's offset, their Buttons wash on hover and their chips take the wash whatever the system
+chooses, because no native theme has a field for any of the choices, and they read where the ring
+sits from `focus.offset` itself ([native.md](native.md)).
 
 **Numeric columns.** `numeric.align` chooses which side of its column a numeric column's figures
 sit on: `end`, the default, so the ones, tens and hundreds line up, or `start`, where the column's

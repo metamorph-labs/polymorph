@@ -49,6 +49,7 @@ import {
   SPRING_ROLES,
   TEXT_STEPS,
   UNFILLED_HOVERS,
+  CHIP_ON_FILLS,
   Z_STEPS,
   type AmbientRole,
   type CubicBezier,
@@ -72,6 +73,7 @@ import {
   type TextureSpec,
   type TypeStyle,
   type UnfilledHover,
+  type ChipOnFill,
   type ZStep,
 } from './tokens'
 
@@ -252,7 +254,8 @@ export type InvariantTokens = {
   Record<'material.saturate' | `icon.stroke.${IconSize}` | `z.${ZStep}`, number> &
   Record<'focus.place', FocusPlace> &
   Record<'focus.field', FieldFocusStyle> &
-  Record<'hover.unfilled', UnfilledHover>
+  Record<'hover.unfilled', UnfilledHover> &
+  Record<'chip.on', ChipOnFill>
 
 export type DensityTokens = Record<
   `space.${SpaceStep}` | `controlHeight.${ControlSize}` | 'hitTarget',
@@ -572,6 +575,7 @@ export function emitTokenDocument(
     ['focus.place', tokens.focus.place],
     ['focus.field', tokens.focus.field],
     ['hover.unfilled', tokens.hover.unfilled],
+    ['chip.on', tokens.chip.on],
     ...ICON_SIZES.map((size) => [`icon.size.${size}`, px(tokens.icon.size[size])]),
     ...ICON_SIZES.map((size) => [`icon.stroke.${size}`, readNumber(tokens.icon.stroke[size])]),
     ...Z_STEPS.map((step) => [`z.${step}`, readNumber(tokens.z[step])]),
@@ -890,6 +894,7 @@ function buildSchema() {
     ['focus.place', z.enum(FOCUS_PLACES)],
     ['focus.field', z.enum(FIELD_FOCUS_STYLES)],
     ['hover.unfilled', z.enum(UNFILLED_HOVERS)],
+    ['chip.on', z.enum(CHIP_ON_FILLS)],
     ...ICON_SIZES.map((size) => [`icon.size.${size}`, pxValue] as const),
     ...ICON_SIZES.map((size) => [`icon.stroke.${size}`, z.number().positive()] as const),
     ...Z_STEPS.map((step) => [`z.${step}`, z.number().int()] as const),

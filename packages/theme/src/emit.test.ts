@@ -385,12 +385,13 @@ describe('the system choices', () => {
   it('writes the field focus style and the unfilled hover choice as flags, defaults first', () => {
     expect(css).toContain('--pm-focus-field: ring;')
     expect(css).toContain('--pm-hover-unfilled: wash;')
+    expect(css).toContain('--pm-chip-on: wash;')
     const chosen = emitThemeCSS(
       resolveTheme(
         composeTheme(
           {
             ...exampleQuietSystem,
-            overrides: { focus: { field: 'border' }, hover: { unfilled: 'none' } },
+            overrides: { focus: { field: 'border' }, hover: { unfilled: 'none' }, chip: { on: 'solid' } },
           },
           exampleVioletPalette,
         ),
@@ -398,6 +399,7 @@ describe('the system choices', () => {
     )
     expect(section(chosen, `${pair(quiet)} {`)).toContain('--pm-focus-field: border;')
     expect(section(chosen, `${pair(quiet)} {`)).toContain('--pm-hover-unfilled: none;')
+    expect(section(chosen, `${pair(quiet)} {`)).toContain('--pm-chip-on: solid;')
   })
 
   it('writes the numeric column alignment as a value a recipe sets, the end by default', () => {

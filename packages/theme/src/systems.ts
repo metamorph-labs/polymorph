@@ -35,6 +35,7 @@ import {
   SHADOW_ASSIGNMENT_CLASSES,
   SHADOW_STEPS,
   UNFILLED_HOVERS,
+  CHIP_ON_FILLS,
 } from './tokens'
 
 /**
@@ -181,12 +182,14 @@ export const assignOverrideSchema = z.strictObject({
  *   personality's two heading weights, on the steps each already governs:
  *   `text.2xl` and `text.3xl`, and the display steps. Body and the working
  *   sizes keep theirs, and a title weight under 500 lightens `xl` as far as
- *   its size reads (`xlWeight`). Each is a hundred from 300 to 700
+ *   its size reads (`xlWeight`). Each is a hundred from 300 to 900
  *   (`HEADING_WEIGHT_RANGE`), and `systemSchema` holds each step's weight to
  *   the size it needs at the body-text contrast floor.
  * - **`hover.unfilled`** chooses whether an outline or ghost Button washes
  *   under the pointer. The press and an on toggle keep their wash either way,
  *   because a control must answer the click and an on toggle must look on.
+ * - **`chip.on`** chooses how a chip that is on is filled: the accent wash, or
+ *   the accent itself as a solid Button is filled. The check stays either way.
  * - **`numeric.align`** chooses which side of its column a numeric column's
  *   figures sit on, the end or the start. Tabular figures stay either way,
  *   because the choice is where the column's figures sit, not how they are
@@ -305,7 +308,7 @@ const headingWeightSchema = z
   )
   .max(
     HEADING_WEIGHT_RANGE.max,
-    `a heading weight stays at or under ${HEADING_WEIGHT_RANGE.max} — the heaviest weight a type personality sets`,
+    `a heading weight stays at or under ${HEADING_WEIGHT_RANGE.max} — the heaviest weight a font family names`,
   )
 
 export const typeOverrideSchema = z.strictObject({
@@ -321,6 +324,11 @@ export const typeOverrideSchema = z.strictObject({
   titleWeight: headingWeightSchema.optional(),
   /** The display steps, in place of the personality's display weight. */
   displayWeight: headingWeightSchema.optional(),
+})
+
+/** See `CHIP_ON_FILLS`. */
+export const chipOverrideSchema = z.strictObject({
+  on: z.enum(CHIP_ON_FILLS).optional(),
 })
 
 /** See `UNFILLED_HOVERS`. */
@@ -398,6 +406,7 @@ export const systemOverridesSchema = z.strictObject({
   focus: focusOverrideSchema.optional(),
   type: typeOverrideSchema.optional(),
   hover: hoverOverrideSchema.optional(),
+  chip: chipOverrideSchema.optional(),
   numeric: numericOverrideSchema.optional(),
   assign: assignOverrideSchema.optional(),
   exceptions: z.array(componentExceptionSchema).optional(),

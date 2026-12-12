@@ -68,8 +68,8 @@ const OVERRIDES: [path: string, unit: string, changes: string][] = [
   ['type.ratio', '', 'the step between text sizes'],
   ['type.sm', 'px', 'controls, table cells, menus and labels'],
   ['type.xs', 'px', 'captions and badges'],
-  ['type.titleWeight', '', 'the title steps, a font weight such as `600`'],
-  ['type.displayWeight', '', 'the display steps, a font weight such as `600`'],
+  ['type.titleWeight', '', 'how heavy headings are: the title steps, a font weight from `300` to `900`'],
+  ['type.displayWeight', '', 'the display steps, a font weight from `300` to `900`'],
   ['radius.md', 'px', 'one corner step; `sm` and `lg` likewise'],
   [
     'assign.radius.control',
@@ -86,6 +86,7 @@ const OVERRIDES: [path: string, unit: string, changes: string][] = [
   ['focus.width', 'px', 'the focus ring'],
   ['focus.offset', 'px', 'minus the width keeps the ring inside the edge; 0 to 4 moves it outside'],
   ['hover.unfilled', '', '`none` takes the hover wash off outline and ghost Buttons'],
+  ['chip.on', '', '`solid` fills a ToggleGroup chip that is on with the accent, in place of the wash'],
   ['numeric.align', '', 'which side numeric table columns sit on'],
 ]
 

@@ -216,6 +216,7 @@ export {
   TYPE_PERSONALITIES,
   TYPE_STEP_FLOOR_PX,
   UNFILLED_HOVERS,
+  CHIP_ON_FILLS,
   VISIBLE_NEUTRAL_TINT,
   watchMode,
 } from '@polymorph/theme'
@@ -353,6 +354,7 @@ export type {
   TypePersonality,
   TypeStyle,
   UnfilledHover,
+  ChipOnFill,
 } from '@polymorph/theme'
 
 /*
