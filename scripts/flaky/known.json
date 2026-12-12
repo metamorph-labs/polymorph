@@ -76,5 +76,13 @@
     "verdict": "load",
     "lastSeen": "2026-12-11",
     "timesSeen": 1
+  },
+  {
+    "project": "core",
+    "file": "packages/engine/src/conventions/name-tip.test.ts",
+    "test": "before first use > makes no element until a tip opens",
+    "verdict": "load",
+    "lastSeen": "2026-12-12",
+    "timesSeen": 1
   }
 ]
