@@ -158,6 +158,31 @@ describe('nativeTheme', () => {
     expect(() => nativeClasses([clash])).toThrow(/PMFocus is built with two field lists/)
   })
 
+  it('carries the label weight, the overline case and the chip fill a system chooses', () => {
+    const field = (tree: NativeValue, name: string) =>
+      tree.kind === 'object' ? tree.fields.find(([key]) => key === name)?.[1] : undefined
+    for (const theme of themes) {
+      const doc = emitTokenDocument(theme, { platform: 'android' })
+      const tree = nativeTheme(doc)
+      expect(field(tree, 'labelWeight'), theme.name).toEqual({
+        kind: 'int',
+        value: doc.invariant['text.label.weight'],
+      })
+      expect(field(tree, 'overlineCase'), theme.name).toEqual({
+        kind: 'string',
+        value: doc.invariant['overline.case'],
+      })
+      expect(field(tree, 'chipOn'), theme.name).toEqual({
+        kind: 'string',
+        value: doc.invariant['chip.on'],
+      })
+    }
+    const probeTree = nativeTheme(emitTokenDocument(probe, { platform: 'android' }))
+    expect(field(probeTree, 'labelWeight')).toEqual({ kind: 'int', value: 600 })
+    expect(field(probeTree, 'overlineCase')).toEqual({ kind: 'string', value: 'none' })
+    expect(field(probeTree, 'chipOn')).toEqual({ kind: 'string', value: 'solid' })
+  })
+
   it('marks every alpha exact, so a printer refuses one it would have to round', () => {
     const doc = emitTokenDocument(quiet, { platform: 'dart' })
     const color = { ...doc.mode.light.color['bg.scrim'], alpha: 0.123456 }
@@ -201,12 +226,12 @@ describe('nativeTheme', () => {
       [/^mode\/(light|dark)\/texture\//, 'texture.page is unsupported on native platforms'],
       [/^inverse\//, 'the inverse tone is the colour and chart roles swapped (tested below)'],
       [
-        /^invariant\/(focus\.field|hover\.unfilled|chip\.on)$/,
-        'choices only the web recipes read: the Compose fields draw the ring, the Compose Button washes on hover and a ToggleGroup chip that is on takes the wash, whatever they say',
+        /^invariant\/(focus\.field|hover\.unfilled)$/,
+        'choices only the web recipes read: the Compose fields draw the ring and the Compose Button washes on hover, whatever they say',
       ],
       [
-        /^invariant\/(text\.label\.weight|overline\.case)$/,
-        'choices only the web recipes read: a Compose control draws its label at its step’s weight and an overline in capitals, whatever they say',
+        /^invariant\/(nav\.current|shell\.rail)$/,
+        "choices only the web recipes read: no Compose member branches on how a current navigation item or the shell's rail is filled",
       ],
       [
         /^invariant\/focus\.place$/,

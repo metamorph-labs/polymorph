@@ -20,7 +20,8 @@
 // choice is the check in `accent.text`, never a fill, as Material's list of
 // choices shows it. A disabled option, and every option of a disabled list, is
 // drawn in `text.disabled` and takes no press. A group is a heading row
-// (Menu's label entry: `text.xs` `text.muted`, upper case) over its options.
+// (Menu's label entry: `text.xs` `text.muted`, in the system's overline case)
+// over its options.
 //
 // The list is as tall as its rows, up to eight rows of the least height
 // (`PMRecipe.listboxRows`); past that it scrolls inside its box, and it starts
@@ -322,7 +323,7 @@ object PMListbox : PMListboxRendering {
         }
     }
 
-    /** A group's heading: Menu's label entry, `text.xs` in `text.muted`, upper case. */
+    /** A group's heading: Menu's label entry, `text.xs` in `text.muted`, in the system's overline case. */
     @Composable
     private fun Heading(label: String, ruled: Boolean, size: PMControlSize) {
         val theme = PM.theme
@@ -330,7 +331,7 @@ object PMListbox : PMListboxRendering {
         Column(Modifier.fillMaxWidth()) {
             if (ruled) PMRule(theme.colors.borderSubtle)
             Text(
-                text = label.uppercase(),
+                text = theme.overline(label),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(

@@ -44,10 +44,12 @@ export const DATA_ATTRS = {
 
 /**
  * The member identity attribute. Every component root and portaled surface has
- * `data-member="<slug>"` (its gallery spelling). Its only lawful selector is
- * the emitter's exception blocks, which re-point a class token for one named
- * member inside one pairing. Recipes must never select it, because a
- * component branching on itself would take a decision from the system.
+ * `data-member="<slug>"` (its gallery spelling). Only the emitter selects it:
+ * the exception blocks, which re-point a class token for one named member
+ * inside one pairing, and the inverse rail, which gives AppShell's rail the
+ * inverse tone for a system that chooses it (`SHELL_RAILS`). Recipes must
+ * never select it, because a component branching on itself would take a
+ * decision from the system.
  * `polymorph/no-member-selectors` enforces this.
  */
 export const MEMBER_ATTR = 'data-member'

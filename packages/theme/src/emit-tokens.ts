@@ -51,6 +51,8 @@ import {
   TEXT_STEPS,
   UNFILLED_HOVERS,
   CHIP_ON_FILLS,
+  NAV_CURRENT_FILLS,
+  SHELL_RAILS,
   Z_STEPS,
   type AmbientRole,
   type CubicBezier,
@@ -76,6 +78,8 @@ import {
   type TypeStyle,
   type UnfilledHover,
   type ChipOnFill,
+  type NavCurrentFill,
+  type ShellRail,
   type ZStep,
 } from './tokens'
 
@@ -259,7 +263,9 @@ export type InvariantTokens = {
   Record<'focus.place', FocusPlace> &
   Record<'focus.field', FieldFocusStyle> &
   Record<'hover.unfilled', UnfilledHover> &
-  Record<'chip.on', ChipOnFill>
+  Record<'chip.on', ChipOnFill> &
+  Record<'nav.current', NavCurrentFill> &
+  Record<'shell.rail', ShellRail>
 
 export type DensityTokens = Record<
   `space.${SpaceStep}` | `controlHeight.${ControlSize}` | 'hitTarget',
@@ -551,7 +557,7 @@ export function emitTokenDocument(
     ],
     // A choice every platform's tables read: which side a numeric column's figures sit on.
     ['numeric.align', tokens.numericAlign],
-    // Two choices only the web recipes read: whether an overline is in capitals, and the
+    // Two choices every platform's members read: whether an overline is in capitals, and the
     // weight a pressable control's label takes in place of its step's.
     ['overline.case', tokens.overlineCase],
     ...TEXT_STEPS.flatMap((step) => typeEntries(`text.${step}`, tokens.text[step])),
@@ -588,6 +594,8 @@ export function emitTokenDocument(
     ['focus.field', tokens.focus.field],
     ['hover.unfilled', tokens.hover.unfilled],
     ['chip.on', tokens.chip.on],
+    ['nav.current', tokens.nav.current],
+    ['shell.rail', tokens.shellRail],
     ...ICON_SIZES.map((size) => [`icon.size.${size}`, px(tokens.icon.size[size])]),
     ...ICON_SIZES.map((size) => [`icon.stroke.${size}`, readNumber(tokens.icon.stroke[size])]),
     ...Z_STEPS.map((step) => [`z.${step}`, readNumber(tokens.z[step])]),
@@ -909,6 +917,8 @@ function buildSchema() {
     ['focus.field', z.enum(FIELD_FOCUS_STYLES)],
     ['hover.unfilled', z.enum(UNFILLED_HOVERS)],
     ['chip.on', z.enum(CHIP_ON_FILLS)],
+    ['nav.current', z.enum(NAV_CURRENT_FILLS)],
+    ['shell.rail', z.enum(SHELL_RAILS)],
     ...ICON_SIZES.map((size) => [`icon.size.${size}`, pxValue] as const),
     ...ICON_SIZES.map((size) => [`icon.stroke.${size}`, z.number().positive()] as const),
     ...Z_STEPS.map((step) => [`z.${step}`, z.number().int()] as const),

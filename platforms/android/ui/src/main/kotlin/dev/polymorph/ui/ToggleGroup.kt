@@ -8,10 +8,14 @@
 //
 // A chip is the control height of `sm` or `md`, at the control radius, with a
 // hairline of `border.field` on no fill and its label in `text.primary` at the
-// size's type step. The pointer over a chip that is off washes it in
+// size's type step and the system's label weight (`theme.labelWeight`). The
+// pointer over a chip that is off washes it in
 // `bg.subtle` behind `border.strong`; a chip that is on is `accent.subtle`
 // behind `accent.bg`, with the `confirm` check in `accent.text` in its glyph
-// lane, in place of the option's icon, so on is never colour alone. A chip
+// lane, in place of the option's icon, so on is never colour alone. Under a
+// system that fills a chip that is on solid (`theme.chipOn`), it is `accent.bg`
+// behind `accent.bg`, its label and check in `accent.contrast`, as a solid
+// Button is drawn; the check stays. A chip
 // with no glyph pads half the lane on each side, so it is the same width on and
 // off and the row never reflows when a chip is pressed, where Material's chip
 // grows by its check. A disabled chip is `text.disabled` inside
@@ -119,9 +123,12 @@ object PMToggleGroup : PMToggleGroupRendering {
         val pressed by interaction.collectIsPressedAsState()
         val focused by interaction.collectIsFocusedAsState()
         val shape = theme.rounded(theme.radius.control)
+        // A chip that is on, filled with the accent under a system that fills it solid
+        // (`theme.chipOn`). A disabled chip keeps the disabled rules.
+        val solid = on && !disabled && theme.chipOn == "solid"
         val fill = when {
             disabled -> if (on) colors.bgSubtle else null
-            on -> colors.accentSubtle
+            on -> if (solid) colors.accentBg else colors.accentSubtle
             hovered -> colors.bgSubtle
             else -> null
         }
@@ -131,7 +138,17 @@ object PMToggleGroup : PMToggleGroupRendering {
             hovered || pressed -> colors.borderStrong
             else -> colors.borderField
         }
-        val text = (if (disabled) colors.textDisabled else colors.textPrimary).color
+        val text = when {
+            disabled -> colors.textDisabled
+            solid -> colors.accentContrast
+            else -> colors.textPrimary
+        }.color
+        // The check: the accent's text colour, or its contrast colour on a solid chip.
+        val check = when {
+            disabled -> colors.textDisabled
+            solid -> colors.accentContrast
+            else -> colors.accentText
+        }.color
         val glyph = if (on) PMIconRole.Confirm else option.icon
         val icon = when (size) {
             PMControlSize.Sm -> theme.icon.sm.size
@@ -180,13 +197,13 @@ object PMToggleGroup : PMToggleGroupRendering {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (on) {
-                    Check(size, (if (disabled) colors.textDisabled else colors.accentText).color)
+                    Check(size, check)
                 } else if (glyph != null) {
                     PMIconView(glyph, size, tint = text)
                 }
                 Text(
                     text = option.label,
-                    style = metrics.text.textStyle,
+                    style = metrics.label.textStyle,
                     color = text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

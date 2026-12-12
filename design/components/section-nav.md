@@ -58,8 +58,10 @@ report nothing. So `/identity/users/`, `/identity/users?page=2` and
 | --- | --- |
 | list | gap `--pm-space-1` · wraps onto further lines, so every item is on screen at any width |
 | item | block-size `--pm-control-height-sm` · padding-inline `--pm-space-3` · `text.sm` quartet at the label weight `--pm-text-label-weight` (conventions §6), current or not · `--pm-text-secondary` · radius `--pm-radius-md` · no underline · the shared focus ring (conventions §4) |
-| item, hover | `--pm-text-primary` on `--pm-bg-subtle`, not on the current item |
-| item, current | `--pm-selection-text` on `--pm-selection-bg`: the selection treatment the AppShell rail gives its current item (`README.md` §11), so a current location looks the same at both levels · focused, the ring lies inside the fill with a gap, in `--pm-selection-text` (§4, inside a fill) |
+| item, hover | `--pm-text-primary` on `--pm-bg-subtle`, not on the current item · under `--pm-nav-current: neutral`, `--pm-text-primary` with no fill, because in light mode the neutral wash is the colour of `bg.subtle` |
+| item, current | `--pm-selection-text` on `--pm-selection-bg`: the selection treatment the AppShell rail gives its current item (`README.md` §11), so a current location looks the same at both levels · focused, the ring lies inside the fill with a gap, in the current item's text colour (§4, inside a fill) |
+| item, current, `solid` | the system's `nav.current: solid` (the flag `--pm-nav-current`): `--pm-accent-contrast` on `--pm-accent-bg`, as a solid Button |
+| item, current, `neutral` | the system's `nav.current: neutral`: `--pm-text-primary` on `--pm-neutral-subtle`, the neutral wash, which stands past every surface the row is drawn on |
 | label | one line, clipped with an ellipsis when it is wider than the row |
 
 **On Android**: each item reserves the 48dp hit target in the layout and its pill stays
@@ -93,7 +95,8 @@ None.
 
 `<nav aria-label>` around a `<ul>`, so a screen reader announces the landmark by name and the
 number of pages. Each item is a real `<a href>`. The current item carries `aria-current="page"`
-and is marked by a filled shape as well as a colour.
+and is marked by a filled shape as well as a colour, under every `nav.current` value: it is the
+only filled item, and forced colours frame it.
 
 ```contract
 role root navigation

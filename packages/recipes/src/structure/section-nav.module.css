@@ -82,3 +82,31 @@
   --pm-focus-mark: currentcolor;
   --pm-focus-inset: var(--pm-focus-width);
 }
+
+/* How the current item is filled is the system's choice (`overrides.nav.current`, written as
+   the flag `--pm-nav-current`), and the AppShell rail reads the same one, so a current location
+   still looks the same at both levels. `solid` is the accent with its contrast colour, as a solid
+   Button is drawn. `neutral` is the neutral wash, which the wash law holds past every surface the
+   row is drawn on, in primary text. In light mode that wash is the colour of `bg.subtle`, the
+   hover fill, so under `neutral` an item under the pointer changes its text alone and hover never
+   draws the current item's fill. Under every value the current item is the only filled item, so
+   current is not said by colour alone, and the focus hooks above hold on each fill. */
+@container style(--pm-nav-current: solid) {
+  .link[aria-current='page'] {
+    color: var(--pm-accent-contrast);
+    background: var(--pm-accent-bg);
+  }
+}
+
+@container style(--pm-nav-current: neutral) {
+  .link[aria-current='page'] {
+    color: var(--pm-text-primary);
+    background: var(--pm-neutral-subtle);
+  }
+
+  @media (hover: hover) {
+    .link:hover:not([aria-current='page']) {
+      background: transparent;
+    }
+  }
+}

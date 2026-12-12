@@ -55,10 +55,13 @@ public struct PMStat: PMStatRendering {
     VStack(alignment: .leading, spacing: space.s2) {
       HStack(spacing: space.s3) {
         // The label keeps its words whole: it stops growing before a word
-        // would break (`PMWholeWords`), measured in the capitals it is drawn in.
-        PMWholeWords(text: props.label.localizedUppercase, style: theme.text.xs) {
+        // would break (`PMWholeWords`), measured in the case it is drawn in.
+        PMWholeWords(
+          text: theme.overlineCase == .uppercase ? props.label.localizedUppercase : props.label,
+          style: theme.text.xs
+        ) {
           Text(props.label)
-            .textCase(.uppercase)
+            .textCase(theme.overlineCase.textCase)
             .pmTextStyle(theme.text.xs)
             .foregroundStyle(colors.textSecondary.color)
             .accessibilityLabel(Text(props.label))

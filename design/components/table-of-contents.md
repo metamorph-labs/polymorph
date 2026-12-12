@@ -124,8 +124,10 @@ links do not overlap. iOS reserves its 44-point hit target the same way.
 | list | column · gap `--pm-space-1` · no markers |
 | sublist | column · gap `--pm-space-1` · margin-block-start `--pm-space-1` · padding-inline-start `--pm-space-4` |
 | link | min-block-size `--pm-control-height-sm` · padding `--pm-space-2` `--pm-space-3` · `text.sm` quartet · `--pm-text-secondary` · radius `--pm-radius-md` · no underline · wraps · the shared focus ring |
-| link, hover | `--pm-text-primary` on `--pm-bg-subtle`, not on the current link |
-| link, current | `--pm-selection-text` on `--pm-selection-bg`: SectionNav's and the AppShell rail's selection treatment (`README.md`), so a current location looks the same at every level · focused, the ring lies inside the fill with a gap, in `--pm-selection-text` (§4, inside a fill) |
+| link, hover | `--pm-text-primary` on `--pm-bg-subtle`, not on the current link · under `--pm-nav-current: neutral`, `--pm-text-primary` with no fill, because in light mode the neutral wash is the colour of `bg.subtle` |
+| link, current | `--pm-selection-text` on `--pm-selection-bg`: SectionNav's and the AppShell rail's selection treatment (`README.md`), so a current location looks the same at every level · focused, the ring lies inside the fill with a gap, in the current link's text colour (§4, inside a fill) |
+| link, current, `solid` | the system's `nav.current: solid` (the flag `--pm-nav-current`): `--pm-accent-contrast` on `--pm-accent-bg`, as SectionNav |
+| link, current, `neutral` | the system's `nav.current: neutral`: `--pm-text-primary` on `--pm-neutral-subtle`, as SectionNav |
 
 ## States
 
@@ -156,7 +158,8 @@ None.
 and the number of sections. A section's subsections are a nested `<ul>` in its `<li>`, so the
 outline is read as one. Each item is a real `<a href="#id">`. The current one carries
 `aria-current="location"`, the value for the current place within a page, where SectionNav's
-`page` is the current page of a set. It is marked by a filled shape as well as a colour. A click
+`page` is the current page of a set. It is marked by a filled shape as well as a colour, under
+every `nav.current` value: it is the only filled link. A click
 moves focus to the section (Behaviour).
 
 `watchSections` and its rules are held for every web renderer by the law in

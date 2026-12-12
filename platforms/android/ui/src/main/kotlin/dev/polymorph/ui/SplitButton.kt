@@ -91,7 +91,7 @@ object PMSplitButton : PMSplitButtonRendering {
                         }
                         Text(
                             text = props.label,
-                            style = metrics.text.textStyle,
+                            style = metrics.label.textStyle,
                             color = text,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -133,7 +133,7 @@ object PMSplitButton : PMSplitButtonRendering {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = "",
-                style = metrics.text.textStyle,
+                style = metrics.label.textStyle,
                 modifier = Modifier.width(PMGeometry.hairline).heightIn(min = metrics.height),
             )
             content()

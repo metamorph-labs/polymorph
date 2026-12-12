@@ -419,7 +419,7 @@ private struct PMMenuRowView: View {
         .padding(.vertical, space.s2)
     case .label(let label):
       Text(label)
-        .textCase(.uppercase)
+        .textCase(theme.overlineCase.textCase)
         .pmTextStyle(theme.text.xs)
         .foregroundStyle(theme.colors.textMuted.color)
         .padding(.vertical, space.s2)

@@ -138,7 +138,7 @@ object PMButton : PMButtonRendering {
                     props.icon != null -> PMIconView(props.icon, size, tint = text)
                 }
                 if (!iconOnly) {
-                    PMButtonLabel(props.label, metrics.text.textStyle, text)
+                    PMButtonLabel(props.label, metrics.label.textStyle, text)
                     props.trailingIcon?.let { PMIconView(it, size, tint = text) }
                     count?.let { PMButtonCountBadge(it.value, disabled) }
                 }

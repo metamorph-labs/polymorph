@@ -34,7 +34,8 @@
 // `PMAppShell.NavItem` is a row of the rail, the web's `AppShell.NavItem`:
 // start-aligned, a `Link` with an `href` (routed through `onNavigate`, or the
 // environment's `openURL`) or a Button with `onSelect` alone, its glyph in
-// `text.muted`, its label in `text.sm` `text.secondary` on one line, and its
+// `text.muted`, its label in `text.sm` `text.secondary` at the system's label
+// weight (`theme.labelWeight`) on one line, and its
 // `end`, `space.3` apart and `space.3` in, the medium control height tall
 // inside the hit target, on `radius.md`. Under the pointer and while pressed
 // it is `text.primary` on `bg.surface`; the current item is `selection.text`
@@ -425,7 +426,7 @@ private struct PMNavItemLabel: View {
           .foregroundStyle(tone.glyph.color)
       }
       Text(label)
-        .pmTextStyle(theme.text.sm)
+        .pmTextStyle(theme.text.sm.label(in: theme))
         .foregroundStyle(tone.label.color)
         .lineLimit(1)
         .truncationMode(.tail)

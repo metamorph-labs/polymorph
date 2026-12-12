@@ -217,7 +217,9 @@ export {
   TYPE_STEP_FLOOR_PX,
   UNFILLED_HOVERS,
   CHIP_ON_FILLS,
+  NAV_CURRENT_FILLS,
   OVERLINE_CASES,
+  SHELL_RAILS,
   VISIBLE_NEUTRAL_TINT,
   watchMode,
 } from '@polymorph/theme'
@@ -356,7 +358,9 @@ export type {
   TypeStyle,
   UnfilledHover,
   ChipOnFill,
+  NavCurrentFill,
   OverlineCase,
+  ShellRail,
 } from '@polymorph/theme'
 
 /*

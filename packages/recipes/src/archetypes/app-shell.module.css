@@ -88,10 +88,14 @@
   }
 }
 
-/* Region surfaces are theme data. The rail is one step off the page, and the
-   region borders use the theme's emphasis (a flat system draws them at
-   `border.default`, a shadowed one keeps them subtle). So a dark rail on a
-   light app is a value a theme sets, not a separate recipe. */
+/* Region surfaces are theme data. The rail is one step off the page unless the
+   system puts it on the surface or in the inverse tone (`overrides.shell.rail`),
+   and the region borders use the theme's emphasis (a flat system draws them at
+   `border.default`, a shadowed one keeps them subtle). An inverse rail's
+   colours are declared on the rail by the theme, so a dark rail on a light app
+   is a choice the system makes, not a separate recipe. The rail sets its own
+   text colour, so text a slot writes with no colour of its own takes the rail's
+   tone. */
 .sidebar {
   display: flex;
   flex-direction: column;
@@ -101,6 +105,7 @@
   min-block-size: 0;
   padding: var(--pm-space-4);
   overflow: hidden;
+  color: var(--pm-text-primary);
   background: var(--pm-shell-rail-bg);
   border-inline-end: 1px solid var(--pm-shell-rail-border);
 }
@@ -305,7 +310,8 @@
 /* The current item uses the selection treatment (`design/components/README.md`),
    not a persistent hover. The selection colours sit one step below the hover
    wash and have their own text colour, so the current location reads as
-   chosen, not hovered. */
+   chosen, not hovered. It is the default of a system choice: the other two
+   fills are at the end of this file, after the layouts they also apply to. */
 .navItem[data-current] {
   color: var(--pm-selection-text);
   background: var(--pm-selection-bg);
@@ -1213,6 +1219,93 @@
   .shell[data-navigation='top'] > .sidebar .nav > :first-child > .navGroup {
     padding-inline-start: 0;
     border-inline-start: 0;
+  }
+}
+
+/* The system's choices ---------------------------------------------------------
+ *
+ * Two choices a system makes, each written by the theme as a flag the rules
+ * below branch on with a style query. They come after the layouts, because the
+ * bar on a phone and the row along the top restyle a row's hover with selectors
+ * these must follow.
+ *
+ * - `--pm-shell-rail` (`overrides.shell.rail`) is what the rail is drawn on.
+ *   Its fill is the theme's reference, `--pm-shell-rail-bg`. On `surface` a
+ *   row's hover steps to `bg.subtle`, as along the top. The inverse rail's
+ *   colours are declared on the rail by the theme, so every rule in this file
+ *   reads the other mode's roles there and none branches on it.
+ * - `--pm-nav-current` (`overrides.nav.current`) is how the current row is
+ *   filled. `selection`, the default, is the rule above. `solid` is the accent
+ *   with its contrast colour, as a solid Button is drawn. `neutral` is a
+ *   neutral fill one step from what the row sits on, in primary text:
+ *   `bg.raised` on the rail's `bg.subtle`, as SegmentedControl's checked
+ *   segment sits on its track, and the neutral wash on a surface, which the
+ *   wash law holds past every surface. In light mode the only neutral fill one
+ *   step from the rail, or from a surface, is the one a hovered row takes, so
+ *   under `neutral` a row under the pointer changes its text alone, as
+ *   SegmentedControl's segments do, and hover never draws the current row's
+ *   fill (`design/components/README.md`, the selection treatment).
+ *
+ * Under every value the current row is the only filled row, so current is not
+ * said by colour alone, and forced colours frame it (`forced.module.css`). The
+ * focus mark keeps the fill hooks above: it lies inside the fill in the label's
+ * colour, which the contrast law holds on each of these fills. */
+@container style(--pm-shell-rail: surface) {
+  @media (hover: hover) {
+    .navItem:hover:not([data-current]) {
+      background: var(--pm-bg-subtle);
+    }
+  }
+}
+
+@container style(--pm-nav-current: solid) {
+  .navItem[data-current],
+  .navItem[data-current] .navGlyph {
+    color: var(--pm-accent-contrast);
+  }
+
+  .navItem[data-current] {
+    background: var(--pm-accent-bg);
+  }
+}
+
+@container style(--pm-nav-current: neutral) {
+  .navItem[data-current],
+  .navItem[data-current] .navGlyph {
+    color: var(--pm-text-primary);
+  }
+
+  .navItem[data-current] {
+    background: var(--pm-bg-raised);
+  }
+
+  /* On a surface the neutral fill is the neutral wash, because `bg.raised` is
+     the surface's own colour in light mode: the rail on the surface, the bar on
+     a phone and the row along the top, which are on the topbar's surface. */
+  @container style(--pm-shell-rail: surface) {
+    .navItem[data-current] {
+      background: var(--pm-neutral-subtle);
+    }
+  }
+
+  @media (width < 48rem) {
+    .shell[data-bar] > .sidebar .navItem[data-current] {
+      background: var(--pm-neutral-subtle);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .shell[data-navigation='top'] > .sidebar .navItem[data-current] {
+      background: var(--pm-neutral-subtle);
+    }
+  }
+
+  @media (hover: hover) {
+    .navItem:hover:not([data-current]),
+    .shell[data-bar] > .sidebar .navItem:hover:not([data-current]),
+    .shell[data-navigation='top'] > .sidebar .navItem:hover:not([data-current]) {
+      background: transparent;
+    }
   }
 }
 

@@ -96,6 +96,49 @@ describe('the bar', () => {
     expect(nav().querySelectorAll('[aria-current]')).toHaveLength(0)
   })
 
+  it.each([
+    ['solid', '--pm-accent-bg', '--pm-accent-contrast', '--pm-accent-contrast'],
+    ['neutral', '--pm-neutral-subtle', '--pm-text-primary', '--pm-text-secondary'],
+  ])(
+    'fills the current link, group and entry as a system that chooses `nav.current: %s` says',
+    async (choice, fill, text, described) => {
+      // The flag a system's `overrides.nav.current` is written as, set on an ancestor as the
+      // theme sets it on the root, beside probes that draw the roles the recipe names.
+      const drawn = (current: string) => (
+        <div style={{ ['--pm-nav-current' as string]: choice }}>
+          <SiteHeader name="Lumen" links={LINKS} current={current} />
+          <span data-testid="probe" style={{ color: `var(${text})`, background: `var(${fill})` }} />
+          <span data-testid="described" style={{ color: `var(${described})` }} />
+        </div>
+      )
+      const { rerender } = render(drawn('docs'))
+      const probe = getComputedStyle(screen.getByTestId('probe'))
+      const docs = getComputedStyle(within(nav()).getByRole('link', { name: 'Docs' }))
+      expect(docs.backgroundColor).toBe(probe.backgroundColor)
+      expect(docs.color).toBe(probe.color)
+      // The current link is the only filled one.
+      expect(
+        getComputedStyle(within(nav()).getByRole('link', { name: 'Pricing' })).backgroundColor,
+      ).toBe('rgba(0, 0, 0, 0)')
+
+      // A group and an entry that become current run the colour feedback's transition first.
+      rerender(drawn('analytics'))
+      const group = trigger('Product')
+      await expect.poll(() => getComputedStyle(group).backgroundColor).toBe(probe.backgroundColor)
+      await expect.poll(() => getComputedStyle(group).color).toBe(probe.color)
+      const entry = within(panelOf(group)).getByRole('link', { name: /Analytics/, hidden: true })
+      await expect.poll(() => getComputedStyle(entry).backgroundColor).toBe(probe.backgroundColor)
+      await expect.poll(() => getComputedStyle(entry).color).toBe(probe.color)
+      // The description takes the one text the law holds on the fill: the accent's contrast
+      // colour on the accent, and its own secondary text on the neutral wash.
+      const description = entry.lastElementChild as HTMLElement
+      expect(description.textContent).toBe('Visits.')
+      await expect
+        .poll(() => getComputedStyle(description).color)
+        .toBe(getComputedStyle(screen.getByTestId('described')).color)
+    },
+  )
+
   it('takes the localized names', () => {
     render(
       <SiteHeader

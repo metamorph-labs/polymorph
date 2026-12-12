@@ -36,7 +36,8 @@ final class TokenDocumentTests: XCTestCase {
   }
 
   /// The probe holds what no catalogue pairing does: a tenant, an italic
-  /// display face, a heading face of its own, glass, a gradient partner and an
+  /// display face, a heading face of its own, glass, a gradient partner, a
+  /// heavier label weight, overlines as written, chips filled solid and an
   /// exception of each family.
   func testTheProbeDecodesToItsStatic() throws {
     let probe = try TokenDocuments.shared().example("example-probe")
@@ -44,6 +45,9 @@ final class TokenDocumentTests: XCTestCase {
     assertSame(theme, .exampleProbe_exampleDusk)
 
     XCTAssertEqual(theme.kind, .tenant)
+    XCTAssertGreaterThan(theme.labelWeight, theme.text.md.wght)
+    XCTAssertEqual(theme.overlineCase, PMOverlineCase.none)
+    XCTAssertEqual(theme.chipOn, .solid)
     XCTAssertTrue(theme.display.md.italic)
     XCTAssertNotEqual(theme.fonts.heading.family, theme.fonts.body.family)
     XCTAssertEqual(theme.text.lg.family, theme.fonts.heading.family)
@@ -115,6 +119,25 @@ final class TokenDocumentTests: XCTestCase {
     }
     let theme = try PMTheme(tokenDocument: older)
     XCTAssertEqual(theme.colors.neutralSubtle, theme.colors.bgSubtle)
+  }
+
+  /// A document written before the three choices has no `text.label.weight`,
+  /// `overline.case` or `chip.on`. Its engine drew a control's label at its
+  /// step's weight, an overline in capitals and a chip that is on in the wash,
+  /// which are the first catalogue pairing's choices, so it decodes to the same
+  /// theme as that pairing's document.
+  func testADocumentWithNoChoicesReadsTheDefaultsAsThem() throws {
+    let entry = try TokenDocuments.shared().catalogue[0]
+    let older = try edited(entry.document) { root in
+      for key in ["text.label.weight", "overline.case", "chip.on"] {
+        root[path: ["invariant", key]] = nil
+      }
+    }
+    let theme = try PMTheme(tokenDocument: older)
+    XCTAssertEqual(theme.labelWeight, theme.text.md.wght)
+    XCTAssertEqual(theme.overlineCase, .uppercase)
+    XCTAssertEqual(theme.chipOn, .wash)
+    assertSame(theme, try XCTUnwrap(PMTheme.named(system: entry.system, palette: entry.palette)))
   }
 
   // MARK: Refusals

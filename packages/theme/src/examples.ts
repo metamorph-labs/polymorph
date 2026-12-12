@@ -100,7 +100,8 @@ export const exampleInkTheme: Theme = composeTheme(exampleQuietSystem, exampleIn
  * The probe: one pairing that holds every kind of value the native emitters
  * write and no house pairing does. A tenant, an italic display face, a heading
  * face of its own, glass, a grid texture, a gradient partner, numeric columns
- * aligned to the start, and a member exception of each family (radius,
+ * aligned to the start, a heavier label weight, overlines as written, chips
+ * that are on filled solid, and a member exception of each family (radius,
  * shadow, inset). The Swift, Kotlin and Dart emitters' tests, the
  * native tree's test and the iOS loader's fixtures
  * (`platforms/ios/Tests/fixtures/token-documents.mjs`) all read this one, so a
@@ -122,6 +123,8 @@ export const exampleProbeSystem: System = {
   },
   overrides: {
     numeric: { align: 'start' },
+    type: { labelWeight: 600, overline: 'none' },
+    chip: { on: 'solid' },
     exceptions: [
       { component: 'button', family: 'radius', class: 'control', step: 'sm', because: 'A probe.' },
       {

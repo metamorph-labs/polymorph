@@ -38,6 +38,8 @@ import {
   SHADOW_STEPS,
   UNFILLED_HOVERS,
   CHIP_ON_FILLS,
+  NAV_CURRENT_FILLS,
+  SHELL_RAILS,
 } from './tokens'
 
 /**
@@ -201,6 +203,13 @@ export const assignOverrideSchema = z.strictObject({
  *   because a control must answer the click and an on toggle must look on.
  * - **`chip.on`** chooses how a chip that is on is filled: the accent wash, or
  *   the accent itself as a solid Button is filled. The check stays either way.
+ * - **`nav.current`** chooses how the current item of a navigation is filled:
+ *   the selection fill, a neutral fill one step from its surface, or the
+ *   accent as a solid Button is filled. The current item stays the only
+ *   filled item either way.
+ * - **`shell.rail`** chooses what AppShell's rail is drawn on: `bg.subtle`,
+ *   `bg.surface`, or the inverse tone, which brings every colour role on the
+ *   rail with it.
  * - **`numeric.align`** chooses which side of its column a numeric column's
  *   figures sit on, the end or the start. Tabular figures stay either way,
  *   because the choice is where the column's figures sit, not how they are
@@ -360,6 +369,16 @@ export const chipOverrideSchema = z.strictObject({
   on: z.enum(CHIP_ON_FILLS).optional(),
 })
 
+/** See `NAV_CURRENT_FILLS`. */
+export const navOverrideSchema = z.strictObject({
+  current: z.enum(NAV_CURRENT_FILLS).optional(),
+})
+
+/** See `SHELL_RAILS`. */
+export const shellOverrideSchema = z.strictObject({
+  rail: z.enum(SHELL_RAILS).optional(),
+})
+
 /** See `UNFILLED_HOVERS`. */
 export const hoverOverrideSchema = z.strictObject({
   unfilled: z.enum(UNFILLED_HOVERS).optional(),
@@ -436,6 +455,8 @@ export const systemOverridesSchema = z.strictObject({
   type: typeOverrideSchema.optional(),
   hover: hoverOverrideSchema.optional(),
   chip: chipOverrideSchema.optional(),
+  nav: navOverrideSchema.optional(),
+  shell: shellOverrideSchema.optional(),
   numeric: numericOverrideSchema.optional(),
   assign: assignOverrideSchema.optional(),
   exceptions: z.array(componentExceptionSchema).optional(),

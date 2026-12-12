@@ -107,6 +107,31 @@
   --pm-focus-inset: var(--pm-focus-width);
 }
 
+/* The system's choice of how a navigation's current item is filled (`overrides.nav.current`,
+   the flag `--pm-nav-current`), read as SectionNav reads it: `solid` is the accent with its
+   contrast colour, and `neutral` is the neutral wash in primary text, under which an item under
+   the pointer changes its text alone, because in light mode the wash is the hover's colour.
+   Under every value the current item is the only filled item. */
+@container style(--pm-nav-current: solid) {
+  .link[aria-current='location'] {
+    color: var(--pm-accent-contrast);
+    background: var(--pm-accent-bg);
+  }
+}
+
+@container style(--pm-nav-current: neutral) {
+  .link[aria-current='location'] {
+    color: var(--pm-text-primary);
+    background: var(--pm-neutral-subtle);
+  }
+
+  @media (hover: hover) {
+    .link:hover:not([aria-current='location']) {
+      background: transparent;
+    }
+  }
+}
+
 /* Fixture boxes ------------------------------------------------------------- */
 
 /* The states fixture's page: the list beside a box that scrolls, holding the

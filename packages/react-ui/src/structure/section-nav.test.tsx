@@ -184,6 +184,38 @@ describe('the row', () => {
     expect(getComputedStyle(link('Groups')).backgroundColor).toBe('rgba(0, 0, 0, 0)')
     probe.remove()
   })
+
+  it.each([
+    ['selection', '--pm-selection-bg', '--pm-selection-text'],
+    ['solid', '--pm-accent-bg', '--pm-accent-contrast'],
+    ['neutral', '--pm-neutral-subtle', '--pm-text-primary'],
+  ])(
+    'fills the current item as a system that chooses `nav.current: %s` says',
+    async (choice, fill, text) => {
+      // The flag a system's `overrides.nav.current` is written as, set on an ancestor as the theme
+      // sets it on the root. The probe draws the two roles the recipe names for that value.
+      render(
+        <div style={{ ['--pm-nav-current' as string]: choice }}>
+          <SectionNav label="Identity sections" items={ITEMS} current="#users" />
+          <span data-testid="probe" style={{ color: `var(${text})`, background: `var(${fill})` }} />
+        </div>,
+      )
+      const probe = getComputedStyle(screen.getByTestId('probe'))
+      const current = getComputedStyle(link('Users'))
+      expect(current.backgroundColor).toBe(probe.backgroundColor)
+      expect(current.color).toBe(probe.color)
+      // The current item is the only filled item, so current is not said by colour alone.
+      expect(getComputedStyle(link('Groups')).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+      expect(current.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+      if (choice !== 'neutral') return
+      // Under `neutral`, an item under the pointer changes its text and takes no fill, because in
+      // light mode the neutral wash is the colour of the hover's `bg.subtle`.
+      await userEvent.hover(link('Groups'))
+      await vi.waitFor(() => expect(getComputedStyle(link('Groups')).color).toBe(probe.color))
+      expect(getComputedStyle(link('Groups')).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+      await userEvent.unhover(link('Groups'))
+    },
+  )
 })
 
 describe('routing', () => {

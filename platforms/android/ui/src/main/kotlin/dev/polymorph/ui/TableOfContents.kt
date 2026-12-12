@@ -3,7 +3,7 @@
 // It is not SectionNav, whose items are pages, and not Tree, which a reader
 // opens level by level.
 //
-// A column `space.2` apart: the overline (`label`, `text.xs`, uppercase,
+// A column `space.2` apart: the overline (`label`, `text.xs`, in the overline case,
 // `text.muted`, `space.3` in), then the links `space.1` apart. A level-2 item
 // sits in a sublist under the item before it, `space.1` below it and
 // `space.4` in from the start edge, its links `space.1` apart; a level-2 item
@@ -78,8 +78,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 
@@ -113,7 +111,7 @@ object PMTableOfContents : PMTableOfContentsRendering {
             verticalArrangement = Arrangement.spacedBy(space.s2),
         ) {
             Text(
-                text = props.label.toUpperCase(LocaleList.current),
+                text = theme.overline(props.label),
                 style = theme.text.xs.textStyle,
                 color = theme.colors.textMuted.color,
                 modifier = Modifier.padding(horizontal = space.s3).semantics { hideFromAccessibility() },

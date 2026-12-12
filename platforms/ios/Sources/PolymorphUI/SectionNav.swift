@@ -4,7 +4,8 @@
 //
 // A row of items `space.1` apart that wraps onto further lines, so every item
 // is on screen at any width and none is behind a scroll. An item is a SwiftUI
-// `Link`: its label in `text.sm`, `text.secondary`, on one line that ends in
+// `Link`: its label in `text.sm` at the system's label weight
+// (`theme.labelWeight`), `text.secondary`, on one line that ends in
 // an ellipsis when it is wider than the row, `space.3` across inside a pill of
 // `radius.md` at least the small control height tall. Under the pointer and
 // while pressed, an item other than the current one is `text.primary` on
@@ -161,7 +162,7 @@ private struct SectionNavItemChrome<Label: View>: View {
     let fill = current ? colors.selectionBg.color : active ? colors.bgSubtle.color : .clear
 
     label()
-      .pmTextStyle(theme.text.sm)
+      .pmTextStyle(theme.text.sm.label(in: theme))
       .foregroundStyle(text.color)
       .padding(.horizontal, density.space.s3)
       .frame(minHeight: density.controlHeight.sm)

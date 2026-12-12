@@ -96,7 +96,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -364,6 +366,16 @@ fun centringInset(outer: Float, inner: Float): Dp = (kotlin.math.max(0f, outer -
 fun PMTextStyle.weighted(like: PMTextStyle): PMTextStyle = copy(weight = like.weight)
 
 /**
+ * This step as a pressable control's label: its size, line height, tracking
+ * and face, at the system's label weight (`theme.labelWeight`) in place of its
+ * own, as the recipes set `--pm-text-label-weight` on the labels of Button,
+ * ToggleGroup, SegmentedControl, Tabs, AppShell's NavItem, SectionNav and a
+ * standalone Link. A state does not change it, so a label keeps its width when
+ * it is chosen.
+ */
+fun PMTextStyle.label(theme: PMTheme): PMTextStyle = copy(weight = theme.labelWeight)
+
+/**
  * This step drawn as a heading: another step's weight and its face, the slot
  * that step names. A heading at a body size (Heading's level 4) borrows both
  * from `text.xl`, so every heading is in the heading slot's face.
@@ -399,6 +411,16 @@ fun TextStyle.tabular(theme: PMTheme, on: Boolean = true): TextStyle =
  */
 val PMTheme.numericAtEnd: Boolean
     get() = numericAlign != "start"
+
+/**
+ * An overline's words in the system's case (`theme.overlineCase`): in capitals
+ * in the reader's locale, the default, or as written. Badge, a Card's section
+ * title, a table's headers, Stat's label, a list's group label and every other
+ * part in the overline style draw their words through it. A member that draws
+ * capitals still speaks the words as written.
+ */
+fun PMTheme.overline(text: String): String =
+    if (overlineCase == "none") text else text.toUpperCase(LocaleList.current)
 
 /* Gradients ---------------------------------------------------------------- */
 
@@ -1542,6 +1564,9 @@ class PMControlMetrics(size: PMControlSize, theme: PMTheme) {
     val gap: Dp
     val text: PMTextStyle
 
+    /** [text] as a pressable control's label, at the system's label weight. A field's value keeps [text]. */
+    val label: PMTextStyle
+
     init {
         val density = theme.defaultDensity
         val space = density.spacing
@@ -1551,6 +1576,7 @@ class PMControlMetrics(size: PMControlSize, theme: PMTheme) {
             PMControlSize.Md -> { padding = space.s5; gap = space.s3; text = theme.text.sm }
             PMControlSize.Lg -> { padding = space.s6; gap = space.s3; text = theme.text.md }
         }
+        label = text.label(theme)
     }
 }
 

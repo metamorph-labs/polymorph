@@ -51,9 +51,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -285,7 +283,7 @@ private fun PMMenuRowView(row: PMMenuRow, index: Int, close: () -> Unit) {
             fade.padding(vertical = space.s2).clearAndSetSemantics {},
         )
         is PMMenuRow.Label -> Text(
-            text = row.label.toUpperCase(LocaleList.current),
+            text = theme.overline(row.label),
             style = theme.text.xs.textStyle,
             color = theme.colors.textMuted.color,
             maxLines = 1,

@@ -158,6 +158,8 @@ internal object Journal_Umber {
                 style = "normal",
             ),
         ),
+        labelWeight = 400,
+        overlineCase = "uppercase",
         radius = PMRadius(
             none = 0f,
             sm = 4f,
@@ -263,6 +265,7 @@ internal object Journal_Umber {
             ),
         ),
         focus = PMFocus(width = 2f, offset = -2f),
+        chipOn = "wash",
         icon = PMIcons(
             sm = PMIconScale(size = 14f, stroke = 1.43f),
             md = PMIconScale(size = 16f, stroke = 1.25f),

@@ -8,10 +8,14 @@
 //
 // A chip is the control height of `sm` or `md`, at the control radius, with a
 // hairline of `border.field` on no fill and its label in `text.primary` at the
-// size's type step. The pointer over a chip that is off washes it in
+// size's type step and the system's label weight (`theme.labelWeight`). The
+// pointer over a chip that is off washes it in
 // `bg.subtle` behind `border.strong`; a chip that is on is `accent.subtle`
 // behind `accent.bg`, with the `confirm` check in `accent.text` in its glyph
-// lane, in place of the option's icon, so on is never colour alone. A chip
+// lane, in place of the option's icon, so on is never colour alone. Under a
+// system that fills a chip that is on solid (`theme.chipOn`), it is
+// `accent.bg` behind `accent.bg`, its label and check in `accent.contrast`, as
+// a solid Button is drawn; the check stays. A chip
 // with no glyph pads half the lane on each side, so it is the same width on and
 // off and the row never reflows when a chip is pressed. A disabled chip is
 // `text.disabled` inside `border.subtle`; one that is on keeps its check in
@@ -119,12 +123,13 @@ private struct PMToggleChipLabel: View {
     // Half the glyph lane, on each side of a chip that draws no glyph.
     let halfLane = (theme.icon.size[controlSize] + metrics.gap) / 2
 
+    // The check: the accent's text colour, or its contrast colour on a solid chip.
+    let check = !enabled ? colors.textDisabled : solid ? colors.accentContrast : colors.accentText
+
     HStack(spacing: metrics.gap) {
       if let glyph {
         PMIconView(glyph, size: controlSize)
-          .foregroundStyle(
-            (on ? (enabled ? colors.accentText : colors.textDisabled) : textColor).color
-          )
+          .foregroundStyle((on ? check : textColor).color)
           .id(glyph)
           // The check fades in each time it is drawn; it goes at once.
           .transition(.asymmetric(insertion: .opacity, removal: .identity))
@@ -141,8 +146,15 @@ private struct PMToggleChipLabel: View {
     )
   }
 
+  /// Whether the chip is filled with the accent: on, enabled, under a system
+  /// that fills a chip that is on solid (`theme.chipOn`).
+  private var solid: Bool {
+    on && enabled && theme.chipOn == .solid
+  }
+
   private var textColor: PMDynamicColor {
-    enabled ? theme.colors.textPrimary : theme.colors.textDisabled
+    if !enabled { return theme.colors.textDisabled }
+    return solid ? theme.colors.accentContrast : theme.colors.textPrimary
   }
 }
 
@@ -175,7 +187,7 @@ private struct PMToggleChip<Label: View>: View {
     let shape = RoundedRectangle(cornerRadius: theme.radius.control)
 
     label()
-      .pmTextStyle(metrics.text)
+      .pmTextStyle(metrics.label)
       .padding(.horizontal, metrics.padding)
       .frame(minHeight: metrics.height)
       .background(shape.fill((fill?.color) ?? .clear))
@@ -191,7 +203,7 @@ private struct PMToggleChip<Label: View>: View {
   private var fill: PMDynamicColor? {
     let colors = theme.colors
     if !enabled { return on ? colors.bgSubtle : nil }
-    if on { return colors.accentSubtle }
+    if on { return theme.chipOn == .solid ? colors.accentBg : colors.accentSubtle }
     return hovering || pressed ? colors.bgSubtle : nil
   }
 

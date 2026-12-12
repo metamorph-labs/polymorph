@@ -39,9 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.dp
 
 object PMDashboard : PMDashboardRendering {
@@ -112,9 +110,8 @@ object PMDashboard : PMDashboardRendering {
         val measurer = rememberTextMeasurer()
         val style = theme.text.xs.textStyle
         val inset = with(LocalDensity.current) { theme.defaultDensity.inset.surface.dp.roundToPx() }
-        val locale = LocaleList.current
         val words = stats.flatMap { stat ->
-            stat.label.toUpperCase(locale).split(' ') + (stat.description?.split(' ') ?: emptyList())
+            theme.overline(stat.label).split(' ') + (stat.description?.split(' ') ?: emptyList())
         }
         val widest = words.filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, maxLines = 1).size.width } ?: 0
         return widest + inset * 2

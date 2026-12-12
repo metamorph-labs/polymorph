@@ -616,6 +616,31 @@ describe('the system choices, and the base', () => {
     }
   })
 
+  it('accepts how a navigation draws its current item and what the rail is on, and no other value', () => {
+    for (const current of ['selection', 'neutral', 'solid'] as const) {
+      const chosen = parseSystem({ ...exampleQuietSystem, overrides: { nav: { current } } })
+      expect(chosen.overrides?.nav?.current).toBe(current)
+    }
+    for (const rail of ['subtle', 'surface', 'inverse'] as const) {
+      const chosen = parseSystem({ ...exampleQuietSystem, overrides: { shell: { rail } } })
+      expect(chosen.overrides?.shell?.rail).toBe(rail)
+    }
+    // A colour is not a choice: the rail and the current item take roles, never a value.
+    for (const overrides of [
+      { nav: { current: 'accent' } },
+      { nav: { current: '#6b2d5c' } },
+      { nav: { hover: 'none' } },
+      { shell: { rail: 'dark' } },
+      { shell: { rail: 'bg.raised' } },
+      { shell: { topbar: 'inverse' } },
+    ]) {
+      expect(
+        systemSchema.safeParse({ ...exampleQuietSystem, overrides }).success,
+        JSON.stringify(overrides),
+      ).toBe(false)
+    }
+  })
+
   it('accepts the numeric column alignment, end or start, and no other value', () => {
     const chosen = parseSystem({
       ...exampleQuietSystem,

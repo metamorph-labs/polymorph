@@ -15,7 +15,8 @@
 // to `text.xs`), as UIKit's segmented control shrinks its titles, and only then
 // does a label truncate, with the Large Content Viewer for the whole label. A
 // segment is its icon and its label at the size's
-// type step and padding, `text.secondary`, `text.primary` under the pointer;
+// type step and padding, at the system's label weight (`theme.labelWeight`),
+// `text.secondary`, `text.primary` under the pointer;
 // the chosen one is a raised chip, `bg.raised` with the control shadow and
 // `radius.sm`, inset half `space-2` on every side, its text `text.primary`. The
 // chip is the selection's second channel, so no accent is needed. A disabled
@@ -186,7 +187,7 @@ private struct PMSegment<Label: View>: View {
     let chip = RoundedRectangle(cornerRadius: theme.radius.sm)
 
     label()
-      .pmTextStyle(metrics.text)
+      .pmTextStyle(metrics.label)
       .foregroundStyle(text.color)
       // The least padding; the rest is room the layout gives the segment
       // (`PMEqualSegments.giving`), and the label is centred in it.

@@ -348,6 +348,65 @@ function inverseDeclarations(
   ]
 }
 
+/**
+ * AppShell's rail, the `<nav>` that is the shell root's own child. The rail along the top
+ * (`data-navigation="top"`) is left out: it continues the topbar, so it keeps the page's tone.
+ */
+const SHELL_RAIL = `[${MEMBER_ATTR}="app-shell"]:not([data-navigation="top"]) > nav`
+
+/**
+ * The inverse rail (`SHELL_RAILS`), as a donut scope per pairing whose system chooses it.
+ *
+ * The rail takes the inverse tone on its own element: `declarations(mode)` is what a
+ * `[data-tone="inverse"]` region declares in that mode, so every colour role on the rail is the
+ * other mode's and its text, glyphs, washes, borders, focus mark and current item follow without a
+ * rule of their own. The emitter writes it, not the shell's markup, so no renderer writes a tone
+ * attribute on the rail, and a system that does not choose it emits nothing.
+ *
+ * The scope stops at a nested pairing, as the exception blocks do (`exceptionBlocks`), because a
+ * shell in a nested pairing whose system keeps its rail would otherwise take this one's. Each mode
+ * is written for the scope's own element (`:scope[data-mode]`) and for a mode below it, the two
+ * forms `scoped` writes, and a page with no mode attribute draws the rail in the page's tone, as it
+ * draws a `[data-tone="inverse"]` region.
+ */
+function inverseRailBlock(theme: ResolvedTheme, declarations: (mode: Mode) => string[]): string {
+  if (theme.tokens.shellRail !== 'inverse') return ''
+  const rules = MODES.map((mode) =>
+    block(
+      [
+        `:scope[${DATA_ATTRS.mode}="${mode}"] ${SHELL_RAIL}`,
+        `[${DATA_ATTRS.mode}="${mode}"] ${SHELL_RAIL}`,
+      ],
+      declarations(mode),
+    ),
+  )
+  const body = rules
+    .join('')
+    .split('\n')
+    .map((line) => (line === '' ? line : INDENT + line))
+    .join('\n')
+  const boundary = `[${DATA_ATTRS.system}][${DATA_ATTRS.palette}]`
+  return `@scope (${pairSelector(theme)}) to (${boundary}) {\n${body}}\n`
+}
+
+/**
+ * What the inverse rail declares in one mode: the inverse tone's roles and scheme, and the
+ * references that read colour roles (the glows and the shell's surfaces), declared again so they
+ * resolve against the rail's roles. A reference declared on the pairing keeps the page's colours,
+ * and the rail's own fill is one.
+ */
+function inverseRailDeclarations(theme: ResolvedTheme, mode: Mode): string[] {
+  return [
+    ...inverseDeclarations(theme, mode),
+    ...GLOW_STEPS.map((step) => declare(`glow.${step}`, theme.tokens.glow[step])),
+    declare('shell.topbar.bg', theme.tokens.shell.topbarBg),
+    declare('shell.rail.bg', theme.tokens.shell.railBg),
+    declare('shell.topbar.border', theme.tokens.shell.topbarBorder),
+    declare('shell.rail.border', theme.tokens.shell.railBorder),
+    scheme(mode === 'light' ? 'dark' : 'light'),
+  ]
+}
+
 export { MORE_CONTRAST_QUERY }
 
 /**
@@ -357,10 +416,10 @@ export { MORE_CONTRAST_QUERY }
  * Only colour changes between a palette and its partner on one system: every
  * other token comes from the system. So the block re-declares what a mode
  * declares (colour, gradient and chart roles, the glass surface) for the
- * fallback mode, each mode and each inverse region, with the same selectors as
- * the blocks above it. Equal specificity and a later position let it win while
- * the query matches. The references (glows, shell surfaces) resolve against
- * the roles it declares, so they follow without being restated.
+ * fallback mode, each mode, each inverse region and an inverse rail, with the
+ * same selectors as the blocks above it. Equal specificity and a later position
+ * let it win while the query matches. The references (glows, shell surfaces)
+ * resolve against the roles it declares, so they follow without being restated.
  */
 function moreContrastBlock(theme: ResolvedTheme, partner: ResolvedTheme): string {
   const fallbackMode: Mode = theme.defaultMode === 'dark' ? 'dark' : 'light'
@@ -381,6 +440,7 @@ function moreContrastBlock(theme: ResolvedTheme, partner: ResolvedTheme): string
         inverseDeclarations(partner, mode, theme),
       ),
     ),
+    inverseRailBlock(theme, (mode) => inverseDeclarations(partner, mode, theme)),
   ].filter(Boolean)
   const body = blocks
     .join('\n')
@@ -468,13 +528,17 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
     declare('focus.width', theme.tokens.focus.width),
     declare('focus.offset', theme.tokens.focus.offset),
     // Flags a recipe branches on with a style query: where the focus mark
-    // sits, read from the offset, and three system choices. A value cannot carry
+    // sits, read from the offset, and the system choices. A value cannot carry
     // them: each switches which role a rule reads, and a reference token would
     // not follow `[data-tone="inverse"]`.
     declare('focus.place', theme.tokens.focus.place),
     declare('focus.field', theme.tokens.focus.field),
     declare('hover.unfilled', theme.tokens.hover.unfilled),
     declare('chip.on', theme.tokens.chip.on),
+    declare('nav.current', theme.tokens.nav.current),
+    // What the shell's rail is drawn on. The inverse rail's colours are a block of their own
+    // (`inverseRailBlock`); the flag tells the shell's recipe which fills its rows take.
+    declare('shell.rail', theme.tokens.shellRail),
     // The same at every density, so the base block is its only declaration.
     declare('hitTarget', theme.tokens.hitTarget),
     ...ICON_SIZES.map((size) => declare(`icon.size.${size}`, theme.tokens.icon.size[size])),
@@ -523,6 +587,7 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
         [...inverseDeclarations(theme, mode), scheme(mode === 'light' ? 'dark' : 'light')],
       ),
     ),
+    inverseRailBlock(theme, (mode) => inverseRailDeclarations(theme, mode)),
     partner === undefined ? '' : moreContrastBlock(theme, partner),
     exceptionBlocks(theme),
   ]

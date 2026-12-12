@@ -4,7 +4,7 @@
 // the control radius, taller when a larger font scale makes its labels taller,
 // as Material's segmented buttons grow, and the segments divide it equally, the
 // widest label setting their width. A segment is its icon and its label at the size's type
-// step, padding and gap, in `text.secondary`, `text.primary` under the
+// step, padding and gap, at the system's label weight (`theme.labelWeight`), in `text.secondary`, `text.primary` under the
 // pointer; the chosen one is a raised chip, `bg.raised` with the control
 // shadow and `radius.sm`, inset half `space-2` on every side, its text
 // `text.primary`. `bg.raised` is `bg.surface` in light mode and a step lighter
@@ -286,7 +286,7 @@ object PMSegmentedControl : PMSegmentedControlRendering {
                 option.icon?.let { PMIconView(it, size, tint = text) }
                 Text(
                     text = option.label,
-                    style = metrics.text.textStyle,
+                    style = metrics.label.textStyle,
                     color = text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

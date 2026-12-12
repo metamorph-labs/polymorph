@@ -3,7 +3,7 @@
 // It is not SectionNav, whose items are pages, and not Tree, which a reader
 // opens level by level.
 //
-// A column `space.2` apart: the overline (`label`, `text.xs`, uppercase,
+// A column `space.2` apart: the overline (`label`, `text.xs`, in the overline case,
 // `text.muted`, `space.3` in), then the links `space.1` apart. A level-2 item
 // sits in a sublist under the item before it, `space.1` below it and
 // `space.4` in from the leading edge, its links `space.1` apart; a level-2
@@ -60,7 +60,7 @@ public struct PMTableOfContents: PMTableOfContentsRendering {
 
     VStack(alignment: .leading, spacing: space.s2) {
       Text(props.label)
-        .textCase(.uppercase)
+        .textCase(theme.overlineCase.textCase)
         .pmTextStyle(theme.text.xs)
         .foregroundStyle(theme.colors.textMuted.color)
         .padding(.horizontal, space.s3)

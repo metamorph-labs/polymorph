@@ -230,9 +230,9 @@ extension PMSettingsRow {
       let shape = RoundedRectangle(cornerRadius: theme.radius.surface)
 
       VStack(alignment: .leading, spacing: space.s2) {
-        // The uppercase is drawn only: the title is spoken as written.
+        // Capitals are drawn only: the title is spoken as written.
         Text(props.title)
-          .textCase(.uppercase)
+          .textCase(theme.overlineCase.textCase)
           .pmTextStyle(theme.text.xs)
           .foregroundStyle(theme.colors.textSecondary.color)
           .accessibilityLabel(Text(props.title))

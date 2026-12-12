@@ -573,6 +573,10 @@ export function swiftDocumentExpression(doc: TokenDocument): SwiftExpr {
         typeStyle(`display.${step}`, true),
       ),
     ],
+    // Two choices the members read: the weight of a pressable control's label,
+    // and whether an overline is in capitals.
+    ['labelWeight', num(invariant['text.label.weight'])],
+    ['overlineCase', enumCase(invariant['overline.case'])],
     [
       'radius',
       steps('PMRadius', 'radius', [...RADIUS_STEPS, ...RADIUS_ASSIGNMENT_CLASSES], (step) =>
@@ -607,6 +611,8 @@ export function swiftDocumentExpression(doc: TokenDocument): SwiftExpr {
         ['offset', num(invariant['focus.offset'].value)],
       ]),
     ],
+    // A choice ToggleGroup and Reactions read: how a chip that is on is filled.
+    ['chipOn', enumCase(invariant['chip.on'])],
     [
       'icon',
       init('PMIconScale', [

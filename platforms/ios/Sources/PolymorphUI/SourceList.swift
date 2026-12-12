@@ -5,8 +5,8 @@
 // empty list draws nothing: a heading over no sources would announce sources
 // that do not exist.
 //
-// The heading is the overline style, `cite` and the label in uppercase `text.xs`
-// `text.muted`. Each row is the index and the body, `space-3` apart, aligned
+// The heading is the overline style, `cite` and the label in `text.xs`
+// `text.muted`, in the system's overline case. Each row is the index and the body, `space-3` apart, aligned
 // to the title's first line. The index is Citation's mark exactly, so the `2`
 // here and a `[2]` in the prose look like one number: `text.xs` in
 // `accent.text` on `accent.subtle`, `radius.detail`, at least as wide as it is
@@ -56,7 +56,7 @@ public struct PMSourceList: PMSourceListRendering {
       VStack(alignment: .leading, spacing: space.s3) {
         HStack(spacing: space.s1) {
           PMIconView(.cite, size: .sm)
-          Text(props.label).textCase(.uppercase)
+          Text(props.label).textCase(theme.overlineCase.textCase)
         }
         .pmTextStyle(theme.text.xs)
         .foregroundStyle(theme.colors.textMuted.color)

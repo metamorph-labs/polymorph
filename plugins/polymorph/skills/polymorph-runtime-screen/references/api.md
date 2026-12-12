@@ -60,13 +60,15 @@ that allows them.
 ## `@polymorph/react/screen`
 
 A subpath of `@polymorph/react`; the foundation's root loads none of it. It exports
-`ScreenView`, `useScreen` (the screen `ScreenView` draws, to read its
+`ScreenView` (draws any member map against the complete vocabulary),
+`SelectiveScreenView` (the same view for a map `createScreenMembers` made, with those
+members' metadata only), `useScreen` (the screen `ScreenView` draws, to read its
 `values`, `changed`, `faults` and `fills`), `ScreenDrawing` (draws a `Screen`),
 `createScreenMembers` (combines selective definitions from `@polymorph/react-ui/screen`
 and makes them the default allowlist), `componentFor` (the component a name resolves to among the members), `parsePartial`, and
 the types `ScreenAction`, `ScreenFault`, `ScreenViewProps` and `ScreenMembers`.
 
-| `ScreenView` prop | What it is |
+| `ScreenView` and `SelectiveScreenView` prop | What it is |
 | --- | --- |
 | `members` | required: the components by member name. A part is read as `members.Table.Row` or `members['Table.Row']` |
 | `text` | a model's answer so far |
@@ -95,14 +97,14 @@ A host that reads the answer itself, to log it or to show the prose before the f
 `text`; without it, every element that has arrived is drawn with the props it has so far.
 
 ```tsx
-import { parsePartial, ScreenView } from '@polymorph/react/screen'
+import { parsePartial, SelectiveScreenView } from '@polymorph/react/screen'
 
 import { screenMembers } from './screen-members.react'
 
 export function ParsedScreen({ answer, ended }: { answer: string; ended: boolean }) {
   const read = parsePartial(answer)
   return (
-    <ScreenView
+    <SelectiveScreenView
       document={read.document}
       cut={read.cut}
       open={read.open}

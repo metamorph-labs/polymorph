@@ -9,7 +9,7 @@
 //
 // Each pair is one element, read as the term then the detail, as a screen
 // reader reads a `<dt>` and its `<dd>`; the term is spoken as written, not as
-// its uppercase. An empty list draws nothing: the empty message is
+// the capitals it may be drawn in. An empty list draws nothing: the empty message is
 // EmptyState's.
 
 import PolymorphTokens
@@ -62,7 +62,7 @@ public struct PMDescriptionList: PMDescriptionListRendering {
 
   private func term(_ text: String) -> some View {
     Text(text)
-      .textCase(.uppercase)
+      .textCase(theme.overlineCase.textCase)
       .pmTextStyle(theme.text.xs)
       .foregroundStyle(theme.colors.textSecondary.color)
       .fixedSize(horizontal: false, vertical: true)

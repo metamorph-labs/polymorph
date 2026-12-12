@@ -3,7 +3,8 @@
 // `border.subtle` rule, and one accent rule, twice the hairline, under the
 // active trigger, which slides between triggers on the `default` spring and
 // jumps under Reduce Motion. A trigger is its icon (`sm`, muted), its label in
-// `text.sm` and its count as a Badge, soft neutral, soft accent while its tab
+// `text.sm` at the system's label weight (`theme.labelWeight`) and its count
+// as a Badge, soft neutral, soft accent while its tab
 // is active; the label is `text.secondary` at rest, `text.primary` under the
 // pointer and while active, and `text.disabled` on a disabled tab. Vertical is
 // the same strip on its side: a column of triggers beside the content, the
@@ -337,7 +338,7 @@ private struct PMTabsTrigger<Label: View>: View {
       !enabled
       ? colors.textDisabled : active || hovering || pressed ? colors.textPrimary : colors.textSecondary
     label()
-      .pmTextStyle(theme.text.sm)
+      .pmTextStyle(theme.text.sm.label(in: theme))
       .foregroundStyle(color.color)
       .padding(.vertical, vertical ? space.s2 : space.s3)
       .padding(.horizontal, vertical ? space.s4 : 0)

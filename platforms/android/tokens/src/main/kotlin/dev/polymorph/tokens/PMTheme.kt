@@ -29,10 +29,23 @@ data class PMTheme(
     val floor: PMFloor,
     val text: PMTextScale,
     val display: PMDisplayScale,
+    /**
+     * The weight of a pressable control's label, in place of its step's (`text.label.weight`):
+     * Button's, ToggleGroup's chip's, SegmentedControl's segment's, Tabs' trigger's, a NavItem's,
+     * SectionNav's item's and a standalone Link's. The body weight unless the system sets one.
+     */
+    val labelWeight: Int,
+    /** Whether an overline is set in capitals or as written: `uppercase` or `none` (`overline.case`). */
+    val overlineCase: String,
     val radius: PMRadius,
     val shadows: PMShadows,
     val material: PMMaterial,
     val focus: PMFocus,
+    /**
+     * How a chip that is on is filled, ToggleGroup's chip and the reader's own reaction in
+     * Reactions: `wash` or `solid` (`chip.on`).
+     */
+    val chipOn: String,
     val icon: PMIcons,
     val z: PMZ,
     /** All three densities, whichever the system selects (`pairing.axes.density`). */

@@ -831,28 +831,46 @@ reads it as `theme.numeric.align` and Compose as `theme.numericAlign`. `Table.sw
 column unless the system chooses `start`, with tabular figures either way. The list form on a
 phone stacks a row's cells under its title, as it does for every system.
 
-A system's three drawing choices, `overrides.focus.field`, `overrides.hover.unfilled` and
-`overrides.chip.on` ([theming.md](theming.md)), reach the web only. The token document carries them
-as `invariant` entries, and neither `PMTheme` nor the Compose theme has a field for them (`emit-swift.test.ts` and
+A system's chip fill, label weight and overline case, `overrides.chip.on`,
+`overrides.type.labelWeight` and `overrides.type.overline` ([theming.md](theming.md)), reach every
+platform. The token document carries them as the `invariant` entries `chip.on`,
+`text.label.weight` and `overline.case`. SwiftUI reads them as `theme.chipOn` (`PMChipOnFill`),
+`theme.labelWeight` and `theme.overlineCase` (`PMOverlineCase`), and Compose as `theme.chipOn`,
+`theme.labelWeight` and `theme.overlineCase`. The iOS loader reads a document written before them
+with the defaults: the body weight, capitals and the wash.
+
+- Under `chip.on: solid`, a ToggleGroup chip that is on (`ToggleGroup.swift`, `ToggleGroup.kt`)
+  is `accent.bg` with its label and check in `accent.contrast`. The reader's own reaction in
+  Reactions (`Reactions.swift`, `Reactions.kt`) is `accent.bg` with its count in
+  `accent.contrast`, a hairline of `accent.contrast` inside its edge, and the accent's own hover
+  and press steps. A disabled chip keeps the disabled fill and a disabled pill keeps the wash.
+- The label weight sets the label of Button and of every member that draws its label in Button's
+  cell (SplitButton, ProviderButton, Link's `button` variant, Pagination, CursorPagination),
+  ToggleGroup's chip, SegmentedControl's segment, Tabs' trigger, AppShell's NavItem, SectionNav's
+  item and a standalone Link. Both platforms read it through `PMControlMetrics.label` and
+  `PMTextStyle.label`. CopyButton and AvatarButton draw no label. On an iPhone, AppShell's bar is
+  the system's `TabView`, which draws its labels at the system's weight; Compose's
+  `NavigationBarItem` label takes the label weight.
+- An overline is drawn in the system's case: SwiftUI sets `.textCase(theme.overlineCase.textCase)`
+  and Compose draws `theme.overline(text)`, capitals in the reader's locale or the words as
+  written. Badge, Board's column header, Card's title, DataTable's headers, DescriptionList's
+  terms, Listbox's group heading, Menu's label row, SettingsRow's section title, SourceList's
+  heading, Stat's label, TableOfContents' label and ToolCall's section headings read it on both
+  platforms; SwiftUI's Table headers and Compose's Select group labels read it on theirs, and
+  Compose's Dashboard measures its least column width in the case the label is drawn in. A Compose
+  Table's header is the exception it already was: a composable cannot change the case of the text
+  inside it, so its case is the app's to write. Every overline is spoken as written.
+
+A system's other two drawing choices, `overrides.focus.field` and `overrides.hover.unfilled`
+([theming.md](theming.md)), reach the web only. The token document carries them as `invariant`
+entries, and neither `PMTheme` nor the Compose theme has a field for them (`emit-swift.test.ts` and
 `native-model.test.ts` list them as unread), so no member can branch on them. A SwiftUI or Compose
 field (`Input.swift`, `Input.kt`) draws its focus ring at the system's offset, and an outline or
 ghost Button washes under a pointer (`.onHover` in `Button.swift`, `PMButtonPhase.Hover` in
-`Button.kt`), whatever the system chooses. A ToggleGroup chip that is on takes the accent wash
-under `chip.on: solid` too, so a system that chooses it draws its chips differently on a phone. A field shows the difference only in a system that moves
-the ring outside the edge, while it has focus; a Button shows it only under a pointer: an iPad with
-a trackpad, or an Android device with a mouse. The flag `focus.place` is unread too: the focus
-modifier reads where the ring sits from `focus.offset`.
-
-A system's label weight and overline case, `overrides.type.labelWeight` and
-`overrides.type.overline` ([theming.md](theming.md)), reach the web only too. The token document
-carries them as the `invariant` entries `text.label.weight` and `overline.case`, and the body
-font's `weights` list names the label weight, but neither `PMTheme` nor the Compose theme has a
-field for them (`emit-swift.test.ts` and `native-model.test.ts` list them as unread). A SwiftUI or
-Compose control draws its label at its step's weight, and an overline the member sets in
-capitals (`Badge.swift`, `Badge.kt`, a Card's title) stays in capitals, whatever the system
-chooses. A Compose Table's header is the exception it already was: a composable cannot change
-the case of the text inside it, so its case is the app's to write. A system that sets a heavier
-label weight or sentence-case overlines draws its controls and overlines differently on a phone.
+`Button.kt`), whatever the system chooses. A field shows the difference only in a system that
+moves the ring outside the edge, while it has focus; a Button shows it only under a pointer: an
+iPad with a trackpad, or an Android device with a mouse. The flag `focus.place` is unread too: the
+focus modifier reads where the ring sits from `focus.offset`.
 
 ### How the loader is tested
 
@@ -865,13 +883,17 @@ checks:
 - the engine's quiet example and its probe (`exampleProbeSystem` with `exampleDuskPalette` in
   `packages/theme/src/examples.ts`, the pairing the emitters' tests read too), which holds a
   tenant, an italic display face, a heading face of its own, glass, a gradient partner, numeric
-  columns aligned to the start and an exception of each family, decode to their statics. These two
+  columns aligned to the start, a heavier label weight, overlines as written, chips that are on
+  filled solid and an exception of each family, decode to their statics. These two
   are not in the catalogue, so their statics are test sources in
   `Tests/PolymorphTokensTests/Examples/`, written by
   `node platforms/ios/Tests/fixtures/token-documents.mjs --write-statics`. The test fails,
   naming that command, when they differ from what the emitter writes;
 - a document with no `fonts.heading`, as one written before the heading slot is, decodes with
   the body slot as its heading slot, to the same theme as today's document for the pairing;
+- a document with no `text.label.weight`, `overline.case` or `chip.on`, as one written before
+  those choices is, decodes with the body weight, capitals and the wash, to the same theme as
+  today's document for the pairing;
 - the loader rounds as the emitter does, over several hundred numbers the script rounds with the
   emitter's own `swiftNumber`;
 - another format, a format that is not a string, another platform, a malformed value, a

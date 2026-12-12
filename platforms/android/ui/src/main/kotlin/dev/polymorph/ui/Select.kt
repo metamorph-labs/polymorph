@@ -63,9 +63,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.dp
 
 object PMSelect : PMSelectRendering {
@@ -213,13 +211,13 @@ object PMSelect : PMSelectRendering {
         )
     }
 
-    /** A group's label: Menu's label recipe, `text.xs` uppercase in the muted colour. */
+    /** A group's label: Menu's label recipe, `text.xs` in the system's overline case and the muted colour. */
     @Composable
     private fun GroupLabel(label: String) {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         Text(
-            text = label.toUpperCase(LocaleList.current),
+            text = theme.overline(label),
             style = theme.text.xs.textStyle,
             color = theme.colors.textMuted.color,
             modifier = Modifier.padding(horizontal = space.s3, vertical = space.s2),

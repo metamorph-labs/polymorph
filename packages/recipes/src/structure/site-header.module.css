@@ -289,6 +289,70 @@
   --pm-focus-inset: var(--pm-focus-width);
 }
 
+/* the system's choice ------------------------------------------------------ */
+
+/* How the current link, group and entry are filled is the system's choice
+   (`overrides.nav.current`, written as the flag `--pm-nav-current`), and AppShell
+   and SectionNav read the same one, so a current location still looks the same in
+   each. The selection treatment above is the default.
+
+   `solid` is the accent with its contrast colour, as a solid Button is drawn. The
+   contrast colour is the one text the law holds on the accent, so an entry's
+   description takes it too.
+
+   `neutral` is the neutral wash, which the wash law holds past the bar's surface
+   and the panel's overlay, in primary text, and an entry's description keeps its
+   secondary text, which the law also holds on the wash. In light mode the wash is
+   the colour of `bg.subtle`, the fill of a hovered link and an open group, so under
+   `neutral` neither takes a fill: a link under the pointer changes its text, an
+   open group its text and its turned chevron, and a panel's entry, whose label is
+   primary text at rest, underlines its label, as a breadcrumb does. A fill under
+   the pointer would draw the current item's.
+
+   Under every value the current item is the only filled one, so current is not
+   said by colour alone, and the focus hooks above hold on each fill. */
+@container style(--pm-nav-current: solid) {
+  .link[aria-current],
+  .trigger[aria-current],
+  .entry[aria-current] {
+    color: var(--pm-accent-contrast);
+    background: var(--pm-accent-bg);
+  }
+
+  .entry[aria-current] .description {
+    color: var(--pm-accent-contrast);
+  }
+}
+
+@container style(--pm-nav-current: neutral) {
+  .link[aria-current],
+  .trigger[aria-current],
+  .entry[aria-current] {
+    color: var(--pm-text-primary);
+    background: var(--pm-neutral-subtle);
+  }
+
+  .entry[aria-current] .description {
+    color: var(--pm-text-secondary);
+  }
+
+  .trigger[aria-expanded='true']:not([aria-current]) {
+    background: transparent;
+  }
+
+  @media (hover: hover) {
+    .link:hover:not([aria-current]),
+    .trigger:hover:not([aria-current]),
+    .entry:hover:not([aria-current]) {
+      background: transparent;
+    }
+
+    .entry:hover:not([aria-current]) .entryLabel {
+      text-decoration-line: underline;
+    }
+  }
+}
+
 /* the actions -------------------------------------------------------------- */
 
 /* At the bar's end, at their own widths. A bar with no links still ends with them. */

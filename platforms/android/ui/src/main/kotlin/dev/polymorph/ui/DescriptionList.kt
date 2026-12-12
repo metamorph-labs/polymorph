@@ -4,14 +4,14 @@
 // term over its detail, `space.1` apart and `space.4` between pairs, and works
 // at any width; horizontal puts a term column, as wide as its widest term,
 // beside the details, `space.6` across and `space.3` down, as the web's
-// `max-content 1fr` grid does. Terms are the overline style (uppercase
-// `text.xs`, secondary) and start aligned in both. A detail is the app's
+// `max-content 1fr` grid does. Terms are the overline style (`text.xs`,
+// secondary, in the system's overline case) and start aligned in both. A detail is the app's
 // content: bare `Text` takes the detail style (`text.sm`, primary) as
 // Material's text style and content colour, and a member inside keeps its own.
 //
 // Each pair is one node, read as the term then the detail, as a screen reader
-// reads a `<dt>` and its `<dd>`; the term is spoken as written, not as its
-// uppercase. An empty list draws nothing: the empty message is EmptyState's.
+// reads a `<dt>` and its `<dd>`; the term is spoken as written, not as the
+// capitals it may be drawn in. An empty list draws nothing: the empty message is EmptyState's.
 
 package dev.polymorph.ui
 
@@ -29,8 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.max
 
@@ -101,7 +99,7 @@ object PMDescriptionList : PMDescriptionListRendering {
     private fun Term(term: String, modifier: Modifier = Modifier) {
         val theme = PM.theme
         Text(
-            text = term.toUpperCase(LocaleList.current),
+            text = theme.overline(term),
             style = theme.text.xs.textStyle,
             color = theme.colors.textSecondary.color,
             modifier = modifier.semantics { contentDescription = term },

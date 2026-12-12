@@ -144,12 +144,14 @@ Drawer from the start edge, as AppShell's navigation on top becomes a drawer fro
 | navigation | `flex: 1 1 auto` · min-inline-size 0 |
 | list | flex row that wraps · gap `--pm-space-1` |
 | link, trigger | block-size `--pm-control-height-md` · padding-inline `--pm-space-3` · gap `--pm-space-1` · `text.sm` quartet · `--pm-text-secondary` · no underline · radius `--pm-radius-md` · the shared focus ring · AppShell's NavItem along the top |
-| link, trigger, hover | `--pm-text-primary` on `--pm-bg-subtle`, because the bar is on `bg.surface`; not on a current one |
+| link, trigger, hover | `--pm-text-primary` on `--pm-bg-subtle`, because the bar is on `bg.surface`; not on a current one · under `--pm-nav-current: neutral`, `--pm-text-primary` with no fill, because in light mode the neutral wash is the colour of `bg.subtle` |
 | trigger, open | the hover's colours while its panel shows · its chevron turned over |
-| link, trigger, current | `--pm-selection-text` on `--pm-selection-bg`, the selection treatment the AppShell rail and SectionNav give their current item · focused, the ring lies inside the fill with a gap, in `--pm-selection-text` (§4, inside a fill) |
+| link, trigger, current | `--pm-selection-text` on `--pm-selection-bg`, the selection treatment the AppShell rail and SectionNav give their current item · focused, the ring lies inside the fill with a gap, in the current item's text colour (§4, inside a fill) |
+| link, trigger, current, `solid` | the system's `nav.current: solid` (the flag `--pm-nav-current`): `--pm-accent-contrast` on `--pm-accent-bg`, as a solid Button |
+| link, trigger, current, `neutral` | the system's `nav.current: neutral`: `--pm-text-primary` on `--pm-neutral-subtle`, the neutral wash, which stands past the bar's surface |
 | chevron | `expand` `sm` · `--pm-text-muted`, `currentcolor` on a current trigger · turns over on `--pm-motion-duration-control` × `--pm-motion-easing-standard` |
 | panel | Menu's panel: bg `--pm-bg-overlay` · border `1px solid --pm-border-subtle` · radius `--pm-radius-lg` · shadow `--pm-shadow-overlay` · padding `--pm-space-2` · gap `--pm-space-1` · `--pm-space-1` under its item, hung from the item's start edge; the last group of a row hangs from its end edge · as wide as its links, from `calc(--pm-space-10 * 2)` to `calc(--pm-space-10 * 4)`, and never wider than the header less its padding · `z-index --pm-z-overlay` |
-| item | grid of the label over the description · gap `--pm-space-1` · min-block-size `--pm-control-height-sm` · padding `--pm-space-2` `--pm-space-3` · label `text.sm` `--pm-text-primary` · description `text.xs` `--pm-text-secondary` · radius `--pm-radius-md` · hover `--pm-bg-subtle` · current: `--pm-selection-text` on `--pm-selection-bg`, the description too |
+| item | grid of the label over the description · gap `--pm-space-1` · min-block-size `--pm-control-height-sm` · padding `--pm-space-2` `--pm-space-3` · label `text.sm` `--pm-text-primary` · description `text.xs` `--pm-text-secondary` · radius `--pm-radius-md` · hover `--pm-bg-subtle`; under `nav.current: neutral`, no fill and the label underlined, because its label is already primary text · current: `--pm-selection-text` on `--pm-selection-bg`, the description too; under `nav.current: solid`, `--pm-accent-contrast` on `--pm-accent-bg`, the description too; under `neutral`, `--pm-text-primary` on `--pm-neutral-subtle`, which stands past the panel's overlay, and the description keeps `--pm-text-secondary` |
 | actions | flex row · gap `--pm-space-3` · at the bar's end (`margin-inline-start: auto`) · their own widths |
 | menu | not drawn from `48rem` · Button `ghost/neutral` `md` `iconOnly` `icon="menu"` |
 | drawer link | the bar's link at the drawer's width · the list pulled out by `--pm-space-3`, so the words line up with the drawer's title |
@@ -201,7 +203,8 @@ Drawer's.
 The root is a `<header>`, a `banner` landmark at the top of the page. The links are a `<nav>`
 named by `messages.primaryNavigation`, around a `<ul>`, so a screen reader announces the
 landmark and the number of links. Each page is a real `<a href>`. The current link carries
-`aria-current="page"`, and is marked by a filled shape as well as a colour. A group's button
+`aria-current="page"`, and is marked by a filled shape as well as a colour, under every
+`nav.current` value: it is the only filled link, and forced colours frame it. A group's button
 carries `aria-expanded` and `aria-controls` naming its panel, and `aria-current="true"` when its
 item is current, so a reader on the button hears which section the page is in. The brand is a
 link named by `name`, and the mark beside it is `aria-hidden`.

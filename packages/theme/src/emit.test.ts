@@ -406,6 +406,47 @@ describe('the system choices', () => {
     expect(section(chosen, `${pair(quiet)} {`)).toContain('--pm-chip-on: solid;')
   })
 
+  it('writes how a navigation draws its current item as a flag, the selection by default', () => {
+    expect(section(css, `${pair(quiet)} {`)).toContain('--pm-nav-current: selection;')
+    for (const current of ['neutral', 'solid'] as const) {
+      const chosen = emitThemeCSS(
+        resolveTheme(
+          composeTheme(
+            { ...exampleQuietSystem, overrides: { nav: { current } } },
+            exampleVioletPalette,
+          ),
+        ),
+      )
+      expect(section(chosen, `${pair(quiet)} {`)).toContain(`--pm-nav-current: ${current};`)
+      // The recipes branch on the flag, so the sheet is otherwise the default's, line for line.
+      const lines = (text: string) => text.split('\n')
+      expect(lines(chosen).filter((line) => !lines(css).includes(line))).toEqual([
+        `  --pm-nav-current: ${current};`,
+      ])
+    }
+  })
+
+  it('writes what the rail is on as a flag, and points the rail at the surface for `surface`', () => {
+    expect(section(css, `${pair(quiet)} {`)).toContain('--pm-shell-rail: subtle;')
+    expect(quiet.tokens.shellRef.railBg).toBe('bg.subtle')
+    const surface = resolveTheme(
+      composeTheme(
+        { ...exampleQuietSystem, overrides: { shell: { rail: 'surface' } } },
+        exampleVioletPalette,
+      ),
+    )
+    const sheet = emitThemeCSS(surface)
+    expect(section(sheet, `${pair(quiet)} {`)).toContain('--pm-shell-rail: surface;')
+    expect(surface.tokens.shellRef.railBg).toBe('bg.surface')
+    // A reference, declared on the pairing and every scope, so the rail follows a nested mode.
+    expect(
+      section(sheet, `${pair(quiet)},\n:where(${pair(quiet)}) :is([data-density], [data-mode]) {`),
+    ).toContain('--pm-shell-rail-bg: var(--pm-bg-surface);')
+    // The topbar keeps its own surface: the choice is the rail's.
+    expect(surface.tokens.shellRef.topbarBg).toBe(quiet.tokens.shellRef.topbarBg)
+    expect(sheet).not.toContain('@scope')
+  })
+
   it('writes the numeric column alignment as a value a recipe sets, the end by default', () => {
     expect(css).toContain('--pm-numeric-align: end;')
     const start = emitThemeCSS(
@@ -470,6 +511,92 @@ describe('the system choices', () => {
     )
     expect(section(outside, `${pair(quiet)} {`)).toContain('--pm-focus-offset: 0px;')
     expect(section(outside, `${pair(quiet)} {`)).toContain('--pm-focus-place: outside;')
+  })
+})
+
+describe('the inverse rail', () => {
+  const railed = resolveTheme(
+    composeTheme(
+      { ...exampleQuietSystem, overrides: { shell: { rail: 'inverse' } } },
+      exampleVioletPalette,
+    ),
+  )
+  const sheet = emitThemeCSS(railed)
+  const RAIL = '[data-member="app-shell"]:not([data-navigation="top"]) > nav'
+  /** The rail's rule for one mode, with the scope's indent taken off. */
+  const rule = (text: string, mode: 'light' | 'dark') =>
+    section(text.replace(/\n {2}/g, '\n'), `:scope[data-mode="${mode}"] ${RAIL},`)
+
+  it('writes the flag, and keeps the rail’s fill a reference to `bg.subtle`', () => {
+    expect(section(sheet, `${pair(railed)} {`)).toContain('--pm-shell-rail: inverse;')
+    // The token document carries the same reference, so a renderer that reads it draws its rail.
+    expect(railed.tokens.shellRef.railBg).toBe('bg.subtle')
+  })
+
+  it('gives the rail the inverse tone in a donut scope that stops at a nested pairing', () => {
+    expect(sheet).toContain(`@scope (${pair(railed)}) to ([data-system][data-palette]) {`)
+    for (const mode of MODES) {
+      // On the scope's own element, and on a mode below it.
+      expect(sheet).toContain(
+        `  :scope[data-mode="${mode}"] ${RAIL},\n  [data-mode="${mode}"] ${RAIL} {`,
+      )
+    }
+    // The rail along the top continues the topbar, so it is left out.
+    expect(RAIL).toContain(':not([data-navigation="top"])')
+  })
+
+  it('declares on the rail what an inverse region declares, and the references that read colour', () => {
+    for (const mode of MODES) {
+      const opposite = mode === 'light' ? 'dark' : 'light'
+      const inverse = section(sheet, `${pair(railed)}[data-mode="${mode}"] [data-tone="inverse"],`)
+      const onRail = rule(sheet, mode)
+      // Every declaration of the inverse tone, so the text, glyphs, washes, borders, focus mark
+      // and current item on the rail all take the other mode's roles.
+      for (const declaration of inverse.split('\n').filter((line) => line.includes(':'))) {
+        expect(onRail, `${mode}: ${declaration}`).toContain(declaration.trim())
+      }
+      expect(onRail).toContain(`--pm-bg-subtle: ${railed.color[opposite]['bg.subtle']};`)
+      expect(onRail).toContain(`--pm-text-primary: ${railed.color[opposite]['text.primary']};`)
+      expect(onRail).toContain(`color-scheme: ${opposite};`)
+      // A reference resolves where it is declared, so the rail's fill, its edge and the halos are
+      // declared again on the rail, to resolve against its roles.
+      expect(onRail).toContain('--pm-shell-rail-bg: var(--pm-bg-subtle);')
+      expect(onRail).toContain(`--pm-shell-rail-border: ${railed.tokens.shell.railBorder};`)
+      expect(onRail).toContain(`--pm-shell-topbar-bg: ${railed.tokens.shell.topbarBg};`)
+      expect(onRail).toContain(`--pm-glow-focus: ${railed.tokens.glow.focus};`)
+    }
+  })
+
+  it('adds no property names, so the identical-set law still holds', () => {
+    const names = (text: string) =>
+      new Set([...text.matchAll(/(--pm-[a-z0-9-]+):/g)].map((match) => match[1]))
+    expect(names(sheet)).toEqual(names(css))
+  })
+
+  it('declares the partner’s roles on the rail under the more-contrast query', () => {
+    const partner = resolveTheme(
+      composeTheme(
+        { ...exampleQuietSystem, overrides: { shell: { rail: 'inverse' } } },
+        exampleJadePalette,
+      ),
+    )
+    const contrasted = emitThemeCSS(railed, { moreContrast: partner })
+    const query = '@media (prefers-contrast: more), (forced-colors: active) {'
+    const inside = contrasted.slice(contrasted.indexOf(query)).replace(/\n {2}/g, '\n')
+    expect(inside).toContain(`@scope (${pair(railed)}) to ([data-system][data-palette]) {`)
+    for (const mode of MODES) {
+      const opposite = mode === 'light' ? 'dark' : 'light'
+      expect(rule(inside, mode)).toContain(
+        `--pm-text-primary: ${partner.color[opposite]['text.primary']};`,
+      )
+    }
+    // The pairing's own blocks come first, unchanged, as for any pairing with a partner.
+    expect(contrasted.startsWith(sheet.replace(/\n\}\n$/, ''))).toBe(true)
+  })
+
+  it('matches its snapshot', () => {
+    const start = sheet.indexOf('@scope')
+    expect(sheet.slice(start)).toMatchSnapshot()
   })
 })
 

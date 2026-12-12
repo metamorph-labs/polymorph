@@ -22,7 +22,7 @@ action does four things:
 ```tsx
 import { useState } from 'react'
 import { ConfirmDialog, Stack } from '@polymorph/react-ui'
-import { ScreenView, type ScreenAction } from '@polymorph/react/screen'
+import { SelectiveScreenView, type ScreenAction } from '@polymorph/react/screen'
 
 import { screenMembers } from './screen-members.react'
 // Stand-in: your server's refund endpoint, which authorises, checks again and acts once for each
@@ -68,7 +68,7 @@ export function RefundScreen(props: {
 
   return (
     <Stack gap={4}>
-      <ScreenView
+      <SelectiveScreenView
         text={answer}
         streaming={streaming}
         members={screenMembers}

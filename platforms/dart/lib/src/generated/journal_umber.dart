@@ -158,6 +158,8 @@ const PMTheme theme = PMTheme(
       style: 'normal',
     ),
   ),
+  labelWeight: 400,
+  overlineCase: 'uppercase',
   radius: PMRadius(
     none: 0.0,
     sm: 4.0,
@@ -260,6 +262,7 @@ const PMTheme theme = PMTheme(
     surface: PMDynamicColor(light: PMRgba(255, 255, 255, 1.0), dark: PMRgba(25, 23, 20, 1.0)),
   ),
   focus: PMFocus(width: 2.0, offset: -2.0),
+  chipOn: 'wash',
   icon: PMIcons(
     sm: PMIcon(size: 14.0, stroke: 1.43),
     md: PMIcon(size: 16.0, stroke: 1.25),

@@ -49,8 +49,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.toUpperCase
 
 object PMStat : PMStatRendering {
     @Composable
@@ -81,7 +79,7 @@ object PMStat : PMStatRendering {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(space.s3), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = props.label.toUpperCase(LocaleList.current),
+                    text = theme.overline(props.label),
                     style = theme.text.xs.textStyle,
                     color = colors.textSecondary.color,
                     modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = props.label },

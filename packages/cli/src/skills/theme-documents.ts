@@ -121,6 +121,16 @@ const OVERRIDES: [path: string, unit: string, changes: string][] = [
     '',
     '`solid` fills a ToggleGroup chip that is on with the accent, in place of the wash',
   ],
+  [
+    'nav.current',
+    '',
+    '`solid` fills the current item of AppShell, SectionNav, SiteHeader and TableOfContents with the accent; `neutral` with a grey one step from the rail, and hover then changes text only',
+  ],
+  [
+    'shell.rail',
+    '',
+    '`surface` puts AppShell’s rail on the surface; `inverse` draws it dark on a light page and light on a dark one',
+  ],
   ['numeric.align', '', 'which side numeric table columns sit on'],
 ]
 

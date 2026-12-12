@@ -1,13 +1,22 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { page, userEvent } from 'vitest/browser'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { appShellBarLaw } from '@polymorph/conformance/app-shell-bar'
 import { appShellFoldLaw } from '@polymorph/conformance/app-shell-fold'
 import { appShellResizeLaw } from '@polymorph/conformance/app-shell-resize'
 import { appShellTopLaw } from '@polymorph/conformance/app-shell-top'
-import { assertGoverned } from '@polymorph/react'
+import {
+  assertGoverned,
+  composeTheme,
+  DATA_ATTRS,
+  emitThemesCSS,
+  exampleQuietSystem,
+  exampleVioletPalette,
+  installThemeCSS,
+  resolveTheme,
+} from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { Button } from '../controls/Button'
 import { Input } from '../controls/Input'
@@ -857,6 +866,171 @@ describe('AppShell.NavItem', () => {
     // standard tooltip misuse.
     await new Promise((resolve) => setTimeout(resolve, 800))
     expect(bubble()).toBeNull()
+  })
+})
+
+/**
+ * The current row as the system chooses it (`overrides.nav.current`, written as the flag
+ * `--pm-nav-current`). Each test sets the flag on an ancestor, as the theme sets it on the root,
+ * and measures the current row against a probe that draws the two roles the recipe names.
+ */
+describe('AppShell.NavItem — the current row as the system chooses it', () => {
+  afterEach(cleanup)
+
+  function drawn(flags: Record<string, string>, fill: string, text: string) {
+    render(
+      <div style={flags as CSSProperties}>
+        <AppShell.NavItem icon="inbox" label="Inbox" current />
+        <AppShell.NavItem icon="archive" label="Archive" />
+        <span data-testid="probe" style={{ color: `var(${text})`, background: `var(${fill})` }} />
+      </div>,
+    )
+    const current = screen.getByRole('button', { name: 'Inbox' })
+    return {
+      current,
+      rest: screen.getByRole('button', { name: 'Archive' }),
+      probe: getComputedStyle(screen.getByTestId('probe')),
+      glyph: getComputedStyle(current.querySelector('svg') as SVGElement),
+    }
+  }
+
+  it('fills the current row with the selection by default', () => {
+    // No flag of its own: the installed theme writes the default, `selection`.
+    const { current, rest, probe, glyph } = drawn({}, '--pm-selection-bg', '--pm-selection-text')
+    expect(getComputedStyle(current).backgroundColor).toBe(probe.backgroundColor)
+    expect(getComputedStyle(current).color).toBe(probe.color)
+    expect(glyph.color).toBe(probe.color)
+    expect(getComputedStyle(rest).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+  })
+
+  it('fills the current row with the accent under `solid`, as a solid Button', () => {
+    const { current, rest, probe, glyph } = drawn(
+      { '--pm-nav-current': 'solid' },
+      '--pm-accent-bg',
+      '--pm-accent-contrast',
+    )
+    expect(getComputedStyle(current).backgroundColor).toBe(probe.backgroundColor)
+    expect(getComputedStyle(current).color).toBe(probe.color)
+    expect(glyph.color).toBe(probe.color)
+    expect(getComputedStyle(rest).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+  })
+
+  it('fills the current row one neutral step from the rail under `neutral`, and hover takes no fill', async () => {
+    // On the rail's `bg.subtle` the step is `bg.raised`, SegmentedControl's checked segment.
+    const { current, rest, probe, glyph } = drawn(
+      { '--pm-nav-current': 'neutral' },
+      '--pm-bg-raised',
+      '--pm-text-primary',
+    )
+    expect(getComputedStyle(current).backgroundColor).toBe(probe.backgroundColor)
+    expect(getComputedStyle(current).color).toBe(probe.color)
+    expect(glyph.color).toBe(probe.color)
+    // In light mode the hover's `bg.surface` is the colour of `bg.raised`, so a row under the
+    // pointer changes its text alone and never looks current.
+    await userEvent.hover(rest)
+    await vi.waitFor(() => expect(getComputedStyle(rest).color).toBe(probe.color))
+    expect(getComputedStyle(rest).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    await userEvent.unhover(rest)
+  })
+
+  it('fills the current row with the neutral wash under `neutral` on a rail on the surface', () => {
+    // `bg.raised` is the surface's own colour in light mode, so on the surface the step is the
+    // neutral wash, which the wash law holds past every surface.
+    const { current, probe } = drawn(
+      { '--pm-nav-current': 'neutral', '--pm-shell-rail': 'surface' },
+      '--pm-neutral-subtle',
+      '--pm-text-primary',
+    )
+    expect(getComputedStyle(current).backgroundColor).toBe(probe.backgroundColor)
+    expect(getComputedStyle(current).color).toBe(probe.color)
+  })
+})
+
+/**
+ * The inverse rail (`overrides.shell.rail: inverse`). The theme writes it as a block of its own,
+ * so the test installs a pairing whose system chooses it, and restores the house test theme after.
+ */
+describe('AppShell — the inverse rail', () => {
+  const railed = resolveTheme(
+    composeTheme(
+      { ...exampleQuietSystem, overrides: { shell: { rail: 'inverse' } } },
+      exampleVioletPalette,
+    ),
+  )
+
+  beforeAll(() => {
+    installThemeCSS(emitThemesCSS([railed]))
+    document.documentElement.setAttribute(DATA_ATTRS.system, railed.system)
+    document.documentElement.setAttribute(DATA_ATTRS.palette, railed.palette)
+    document.documentElement.setAttribute(DATA_ATTRS.mode, 'light')
+  })
+
+  afterAll(installTestTheme)
+  afterEach(cleanup)
+
+  it('draws the rail in the other mode’s roles, and its labels with them', () => {
+    render(
+      <>
+        <AppShell
+          sidebar={
+            <>
+              <AppShell.NavItem icon="inbox" label="Inbox" current />
+              <AppShell.NavItem icon="archive" label="Archive" />
+            </>
+          }
+        >
+          <p>page</p>
+        </AppShell>
+        {/* What an inverse region draws, and what the page draws, for the rail to be measured
+            against. */}
+        <div data-tone="inverse">
+          <span
+            data-testid="inverse"
+            style={{ color: 'var(--pm-text-secondary)', background: 'var(--pm-bg-subtle)' }}
+          />
+          <span
+            data-testid="inverse-current"
+            style={{ color: 'var(--pm-selection-text)', background: 'var(--pm-selection-bg)' }}
+          />
+        </div>
+        <span
+          data-testid="page"
+          style={{ color: 'var(--pm-text-secondary)', background: 'var(--pm-bg-subtle)' }}
+        />
+      </>,
+    )
+    const inverse = getComputedStyle(screen.getByTestId('inverse'))
+    const inverseCurrent = getComputedStyle(screen.getByTestId('inverse-current'))
+    const page = getComputedStyle(screen.getByTestId('page'))
+    const rail = screen.getByRole('navigation', { name: 'Primary' })
+
+    // The rail's fill is `bg.subtle`, resolved in the other mode: a dark rail on a light page.
+    expect(page.backgroundColor).not.toBe(inverse.backgroundColor)
+    expect(getComputedStyle(rail).backgroundColor).toBe(inverse.backgroundColor)
+    expect(getComputedStyle(rail).colorScheme).toBe('dark')
+    // A label in it resolves to the inverse text role, not the page's.
+    const label = screen.getByRole('button', { name: 'Archive' })
+    expect(page.color).not.toBe(inverse.color)
+    expect(getComputedStyle(label).color).toBe(inverse.color)
+    // The current row comes with it, in the other mode's selection roles.
+    const current = screen.getByRole('button', { name: 'Inbox' })
+    expect(getComputedStyle(current).backgroundColor).toBe(inverseCurrent.backgroundColor)
+    expect(getComputedStyle(current).color).toBe(inverseCurrent.color)
+    // The content region keeps the page's tone: the choice is the rail's.
+    expect(getComputedStyle(screen.getByRole('main')).colorScheme).toBe('light')
+  })
+
+  it('leaves the row along the top in the page’s tone', () => {
+    render(
+      <AppShell navigation="top" sidebar={<AppShell.NavItem icon="inbox" label="Inbox" />}>
+        <p>page</p>
+      </AppShell>,
+    )
+    const rail = screen.getByRole('navigation', { name: 'Primary' })
+    expect(getComputedStyle(rail).colorScheme).toBe('light')
+    expect(getComputedStyle(rail).getPropertyValue('--pm-bg-subtle').trim()).toBe(
+      railed.color.light['bg.subtle'],
+    )
   })
 })
 

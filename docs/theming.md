@@ -185,8 +185,9 @@ can require a structurally different recipe, not only a different value:
 }
 ```
 
-The other five axes affect token values only. `laws.test.ts` asserts this list. The two drawing
-choices in `overrides` (`--pm-focus-field`, `--pm-hover-unfilled`, `--pm-chip-on`) and where the focus ring sits
+The other five axes affect token values only. `laws.test.ts` asserts this list. The drawing
+choices in `overrides` (`--pm-focus-field`, `--pm-hover-unfilled`, `--pm-chip-on`,
+`--pm-nav-current`, `--pm-shell-rail`) and where the focus ring sits
 (`--pm-focus-place`, read from the offset) are flags of the same kind, each read by the one
 convention it belongs to.
 
@@ -295,6 +296,8 @@ scale's law is checked against the merged result.
 | `type.overline` | `uppercase` or `none` | every overline takes it; the overline keeps its step's tracking either way |
 | `hover` | `unfilled`: `wash` or `none` | a press and a toggle that is on keep their wash |
 | `chip` | `on`: `wash` or `solid` | a chip that is on keeps its check either way |
+| `nav` | `current`: `selection`, `neutral` or `solid` | the current item stays the only filled item, in the text colour the contrast law holds on its fill |
+| `shell` | `rail`: `subtle`, `surface` or `inverse` | a role on the rail is the pairing's own; on an inverse rail, the other mode's |
 | `numeric` | `align`: `end` or `start` | numeric columns keep tabular figures either way |
 | `assign` | radius classes `control`/`detail`/`surface`, shadow classes `seat`/`resting`/`transient`, inset classes `surface`/`pane`/`list`. `"assign": { "radius": { "control": "pill" } }` draws every button and field as a pill | each class points at an existing step |
 | `exceptions` | one member re-points one class token to one step, with a `because` | one entry per member × family × class |
@@ -362,8 +365,9 @@ at rest, so a label never shifts its width when it is chosen. Under 400 a label 
 than the text beside it, so the schema refuses it, and a heavier weight reads at least as well
 at the same size, so no size law holds it. 700 is the heaviest title weight a personality sets.
 The token document carries it as the `invariant` entry `text.label.weight`, and the body font's
-`weights` list includes it. The SwiftUI and Compose members do not read it: their labels keep
-their step's weight ([native.md](native.md)).
+`weights` list includes it. SwiftUI and Compose read it as `theme.labelWeight`, and the same
+members' labels take it on a phone ([native.md](native.md)), except an iPhone's AppShell bar,
+which is the system's `TabView` and draws its labels at the system's weight.
 
 **Where the focus ring sits.** The ring is an outline at `focus.width`. The derived offset is
 minus the width, so the ring lies inside the part's edge, over its border, and nothing is drawn
@@ -381,8 +385,8 @@ control too small for it or a part whose box is its text, draws it around itself
 out or at the offset. Outside the edge, the fill's colour and gap do not apply and
 the ring keeps the focus colour and the system's offset.
 
-**Three choices.** `focus.field`, `hover.unfilled` and `chip.on` choose between two drawings rather than change
-a value:
+**Five choices.** `focus.field`, `hover.unfilled`, `chip.on`, `nav.current` and `shell.rail` choose
+between drawings rather than change a value:
 
 - `focus.field: "border"` draws a focused field's ring inside its edge whatever the offset. The
   indicator is still the outline at `focus.width` in `border.focusSolid`: it lies inside the
@@ -400,16 +404,39 @@ a value:
   Reactions is filled the same way. The default, `wash`, is
   the accent wash with the accent border. The check is drawn under both, so a chip that is on
   never says so by colour alone.
+- `nav.current` chooses how a navigation's current item is filled: AppShell's NavItem, SectionNav's
+  and TableOfContents' current link, and SiteHeader's current link, group and panel entry. The
+  default, `selection`, is the selection fill and text. `solid` is the accent with its contrast
+  colour, as a solid Button is drawn. `neutral` is a neutral fill one step from what the item sits
+  on, in `text.primary`: `bg.raised` on the rail's `bg.subtle`, and `neutral.subtle` on a surface
+  (a rail on the surface, the shell's row along the top and its bar on a phone, SectionNav,
+  TableOfContents, SiteHeader's bar and its panel). In light mode the only neutral fill one step
+  from the rail or a surface is the one a hovered item takes, so under `neutral` an item under the
+  pointer changes its text alone, as SegmentedControl's segments do, and a SiteHeader panel's entry,
+  whose label is already primary text, underlines it. Under every value the current item is the
+  only filled item and the focus ring lies inside its fill in its text colour, so current is never
+  said by colour alone.
+- `shell.rail` chooses what AppShell's rail is drawn on. The default, `subtle`, is `bg.subtle`.
+  `surface` points `--pm-shell-rail-bg` at `bg.surface`, and a row's hover steps to `bg.subtle`.
+  `inverse` draws the rail in the inverse tone, a dark rail on a light page and a light one on a
+  dark page: the stylesheet declares on the rail's own element what a `[data-tone="inverse"]`
+  region declares, with `color-scheme` and the shell surfaces and glows declared again there, so
+  the rail's fill, text, icons, washes, borders, focus ring and current item all take the other
+  mode's roles. It is written in an `@scope` block that stops at a nested pairing, as an exception
+  is, only for a system that chooses it. The row along the top keeps the topbar's tone. There is no
+  choice for the topbar.
 
-Each is emitted as a flag (`--pm-focus-field`, `--pm-hover-unfilled`, `--pm-chip-on`) that
-`focus.module.css`, `button.module.css` and `toggle-group.module.css` branch on with a style query,
+Each is emitted as a flag (`--pm-focus-field`, `--pm-hover-unfilled`, `--pm-chip-on`,
+`--pm-nav-current`, `--pm-shell-rail`) that `focus.module.css`, `button.module.css`,
+`toggle-group.module.css` and the navigation recipes branch on with a style query,
 as they branch on the exposed axis flags below. A value token cannot carry any of them: each
 changes which role a rule reads, and a token that referenced a role would keep the outer scope's
 value inside `[data-tone="inverse"]`. The token document carries each as an `invariant` entry, with
-`focus.place`. The SwiftUI and Compose members do not read them: their fields draw the ring at the
-system's offset, their Buttons wash on hover and their chips take the wash whatever the system
-chooses, because no native theme has a field for any of the choices, and they read where the ring
-sits from `focus.offset` itself ([native.md](native.md)).
+`focus.place`. SwiftUI and Compose read `chip.on` as `theme.chipOn`, and their ToggleGroup and
+Reactions fill a chip that is on as the web does ([native.md](native.md)). They do not read
+`focus.field`, `hover.unfilled` or `focus.place`: their fields draw the ring at the system's
+offset and their Buttons wash on hover whatever the system chooses, because no native theme has a
+field for either choice, and they read where the ring sits from `focus.offset` itself.
 
 **Numeric columns.** `numeric.align` chooses which side of its column a numeric column's figures
 sit on: `end`, the default, so the ones, tens and hundreds line up, or `start`, where the column's
@@ -436,9 +463,10 @@ The choice is a keyword, not a role, so it is a value token like `--pm-numeric-a
 recipe branches on it. The overline keeps its step's own tracking under both, because that
 tracking is `text.xs`'s and was not widened for capitals, so sentence case needs no tracking of
 its own. Avatar's initials stay in capitals: they are a name's letters, not an overline. The
-token document carries the choice as the `invariant` entry `overline.case`. The SwiftUI and
-Compose members do not read it: an overline they set in capitals stays in capitals
-([native.md](native.md)).
+token document carries the choice as the `invariant` entry `overline.case`. SwiftUI and Compose
+read it as `theme.overlineCase`, and their overlines follow it ([native.md](native.md)), except a
+Compose Table's header, whose case is the app's to write because a composable cannot change the
+case of the text inside it.
 
 ## The palette document
 
@@ -919,7 +947,7 @@ custom properties (snapshot-tested in `emit.test.ts`), structured as:
 | `… [data-mode="light\|dark"]` | colours, gradients, chart roles, glass surface, and the texture when it differs between modes |
 | `… [data-mode] [data-tone="inverse"]` | the opposite mode's differing colours |
 | `@media (prefers-contrast: more), (forced-colors: active)` | the more-contrast partner's colours under the selectors above, when the palette names one |
-| `@scope (pairing) to ([data-system][data-palette])` | declared member exceptions, if any |
+| `@scope (pairing) to ([data-system][data-palette])` | declared member exceptions, if any, and the inverse rail, when the system chooses it |
 
 Every scoped rule is written twice: once for the element that carries the pairing, and once as
 `:where(pairing) [data-…]` for any descendant. The second form lets nested scopes work by attribute
@@ -1526,6 +1554,7 @@ package is shaped for SwiftUI, and the same document path reaches a different pl
 | `space.4` | `density.space.s4` (`density.space[4]` reads the same) | `density.space[4]`, a list |
 | `font.numeric` | `theme.numeric`, a `PMNumeric` (`tabular`, `slashedZero`) | `theme.numeric`, a list of feature tags (`["tnum"]`) |
 | `numeric.align` | `theme.numeric.align`, a `PMNumericAlign` (`.end`, `.start`) | `theme.numericAlign`, a `String` (`"end"`) |
+| `overline.case`, `chip.on` | `theme.overlineCase`, a `PMOverlineCase` (`.uppercase`, `.none`); `theme.chipOn`, a `PMChipOnFill` (`.wash`, `.solid`) | `theme.overlineCase` and `theme.chipOn`, each a `String` (`"uppercase"`, `"wash"`) |
 | `glow.focus`, `accent.gradient` | one geometry with a dynamic colour per layer or stop | a light and a dark value (`PMDynamicShadow`, `PMDynamicGradient`) |
 | `motion.duration.*`, `motion.ambient.*`, `motion.stagger.*` | seconds | whole milliseconds |
 | `floor` | not emitted | `theme.floor` |

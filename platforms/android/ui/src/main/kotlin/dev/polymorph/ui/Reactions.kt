@@ -12,7 +12,12 @@
 // with tabular figures, `space-2` apart, `space-3` across, the small control
 // height tall, on `bg.subtle` in `text.secondary` at `radius.pill`. The
 // reader's own takes `accent.subtle`, `accent.text` and an `accent.bg`
-// hairline, so it differs by an edge as well as by colour. Under a pointer a
+// hairline, so it differs by an edge as well as by colour. Under a system that
+// fills a chip that is on solid (`theme.chipOn`), the reader's own is
+// `accent.bg` with its count in `accent.contrast`, a hairline of
+// `accent.contrast` inside its `accent.bg` edge, `accent.bg.hover` under a
+// pointer and a ripple of `accent.bg.active`; a disabled one keeps the wash.
+// Under a pointer a
 // pill draws a `border.strong` hairline, or a reacted one deepens to
 // `accent.subtle.hover`; a press is a ripple of `accent.subtle.active`; each
 // colour change takes the control duration. A disabled pill's count is
@@ -68,9 +73,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -262,8 +272,14 @@ object PMReactions : PMReactionsRendering {
         val motion = theme.defaultMotion
         val spec = motion.easing.standard.tween<Color>(motion.duration.control)
         val shape = theme.rounded(theme.radius.pill)
+        // The reader's own reaction under a system that fills a chip that is on solid
+        // (`theme.chipOn`): the accent and its own hover and press steps. A disabled one
+        // keeps the wash.
+        val solid = pill.reacted && !disabled && theme.chipOn == "solid"
         val fill by animateColorAsState(
             when {
+                solid && hovered -> colors.accentBgHover
+                solid -> colors.accentBg
                 pill.reacted && hovered -> colors.accentSubtleHover
                 pill.reacted -> colors.accentSubtle
                 else -> colors.bgSubtle
@@ -282,6 +298,7 @@ object PMReactions : PMReactionsRendering {
         )
         val text = when {
             disabled -> colors.textDisabled
+            solid -> colors.accentContrast
             pill.reacted -> colors.accentText
             else -> colors.textSecondary
         }.color
@@ -292,11 +309,16 @@ object PMReactions : PMReactionsRendering {
                     .clip(shape)
                     .background(fill)
                     .border(PMGeometry.hairline, edge, shape)
+                    .then(if (solid) Modifier.innerEdge(colors.accentContrast.color, shape) else Modifier)
                     .heightIn(min = theme.defaultDensity.controlHeight.sm.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 if (interaction != null && !disabled) {
-                    PMPressLayer(interaction, colors.accentSubtleActive.color, Modifier.matchParentSize())
+                    PMPressLayer(
+                        interaction,
+                        (if (solid) colors.accentBgActive else colors.accentSubtleActive).color,
+                        Modifier.matchParentSize(),
+                    )
                 }
                 Row(
                     Modifier.padding(horizontal = space.s3),
@@ -315,6 +337,19 @@ object PMReactions : PMReactionsRendering {
                     Text(text = figure(pill.count), style = theme.text.sm.textStyle.tabular(theme), color = text, maxLines = 1)
                 }
             }
+        }
+    }
+
+    /**
+     * A hairline of `color` just inside the pill's own hairline edge, as the
+     * recipe's inset shadow draws it: on the solid fill the accent edge does not
+     * show, so the reader's own pill keeps an edge the others do not have.
+     */
+    private fun Modifier.innerEdge(color: Color, shape: Shape): Modifier = drawBehind {
+        val line = PMGeometry.hairline.toPx()
+        // The stroke is centred on its path, so the path lies half a line in past the edge's hairline.
+        inset(line + line / 2) {
+            drawOutline(shape.createOutline(size, layoutDirection, this), color, style = Stroke(line))
         }
     }
 

@@ -116,6 +116,8 @@ scale's law is checked on the result.
 | `overrides.focus.field` | `ring`, `border` | `border` keeps a focused field’s ring inside its edge when the offset moves it outside |
 | `overrides.hover.unfilled` | `wash`, `none` | `none` takes the hover wash off outline and ghost Buttons |
 | `overrides.chip.on` | `wash`, `solid` | `solid` fills a ToggleGroup chip that is on with the accent, in place of the wash |
+| `overrides.nav.current` | `selection`, `neutral`, `solid` | `solid` fills the current item of AppShell, SectionNav, SiteHeader and TableOfContents with the accent; `neutral` with a grey one step from the rail, and hover then changes text only |
+| `overrides.shell.rail` | `subtle`, `surface`, `inverse` | `surface` puts AppShell’s rail on the surface; `inverse` draws it dark on a light page and light on a dark one |
 | `overrides.numeric.align` | `end`, `start` | which side numeric table columns sit on |
 
 ## The palette

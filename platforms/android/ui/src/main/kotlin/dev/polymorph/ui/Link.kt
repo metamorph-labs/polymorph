@@ -12,7 +12,8 @@
 // `inline` is accent text in the type of the text around it
 // (`LocalTextStyle`), underlined at rest in the softened `accent.underline`, a
 // hairline `PMGeometry.underlineOffset` under the baseline; `standalone` is
-// `text.sm` accent text with no underline at rest. Under the pointer, while
+// `text.sm` accent text at the system's label weight (`theme.labelWeight`)
+// with no underline at rest. Under the pointer, while
 // pressed and while focused, both draw Compose's underline in the full text
 // colour, the web's hover; the line is the font's own, so the web's thicker
 // hover line is its colour alone. Keyboard focus also draws the focus ring
@@ -184,7 +185,7 @@ object PMLink : PMLinkRendering {
         ) {
             Text(
                 text = annotated,
-                style = if (standalone) theme.text.sm.textStyle else LocalTextStyle.current,
+                style = if (standalone) theme.text.sm.label(theme).textStyle else LocalTextStyle.current,
                 color = accent,
                 inlineContent = inline,
                 maxLines = if (external) 1 else Int.MAX_VALUE,

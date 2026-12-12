@@ -63,8 +63,8 @@
 // dragged and it offers no move. A closed column takes no drop and is not
 // offered as a place to move to.
 //
-// The header is the column's title in the overline style (`text.xs`,
-// uppercase, `text.secondary`), a heading at `headingLevel` for VoiceOver,
+// The header is the column's title in the overline style (`text.xs`, in the
+// system's overline case, `text.secondary`), a heading at `headingLevel` for VoiceOver,
 // whose value is the count; the count beside it in `text.xs` `text.muted`
 // with tabular figures, from `messages.count`; and the column's `trailing`
 // control at its end. A column with no card shows `messages.empty` in
@@ -245,12 +245,12 @@ public struct PMBoard: PMBoardRendering {
     let count = Double(lane.items.count)
     let counted = props.messages?.count(count) ?? count.formatted()
     return HStack(spacing: space.s2) {
-      // The uppercase is drawn only: the title is spoken as written. The text
-      // publishes its drawn words as its label, uppercase, whatever label it
+      // Capitals are drawn only: the title is spoken as written. The text
+      // publishes its drawn words as its label, in their case, whatever label it
       // is given, so the heading is an element of its own over it, named with
       // the title.
       Text(lane.column.title)
-        .textCase(.uppercase)
+        .textCase(theme.overlineCase.textCase)
         .pmTextStyle(theme.text.xs)
         .foregroundStyle(colors.textSecondary.color)
         .fixedSize(horizontal: false, vertical: true)

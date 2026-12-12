@@ -158,7 +158,9 @@ export {
   typeStyleSchema,
   UNFILLED_HOVERS,
   CHIP_ON_FILLS,
+  NAV_CURRENT_FILLS,
   OVERLINE_CASES,
+  SHELL_RAILS,
 } from './tokens'
 export type {
   CubicBezier,
@@ -191,7 +193,9 @@ export type {
   TypeStyle,
   UnfilledHover,
   ChipOnFill,
+  NavCurrentFill,
   OverlineCase,
+  ShellRail,
 } from './tokens'
 
 export {

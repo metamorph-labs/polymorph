@@ -344,7 +344,11 @@ item with a trailing control, a bar of actions) fills with `--pm-selection-surfa
 its content keeps its colours: the law holds every text role on that fill, as on a
 background. Both fills stand a lightness step past `--pm-bg-subtle`, the hover fill and the
 surface a navigation rail is drawn in, so a selected item differs from a hovered one and from
-the rail in lightness as well as hue (`docs/theming.md`). The split exists because an achromatic system draws `--pm-selection-bg` as its
+the rail in lightness as well as hue (`docs/theming.md`). A navigation's current item (AppShell's
+NavItem, SectionNav, SiteHeader, TableOfContents) is the one selected part whose fill a system
+chooses (`overrides.nav.current`): this fill by default, the accent as a solid Button is drawn, or
+a neutral fill one step from the surface, under which a hovered item takes no fill, because in
+light mode that neutral fill is the hover's. The split exists because an achromatic system draws `--pm-selection-bg` as its
 ink, the colour of primary text. That system has no hue to mark the selected surface with,
 so the surface is a neutral wash, and a law holds it a lightness step from the hover fill
 and from every surface (`docs/theming.md`). The **choice controls**, whose job

@@ -108,7 +108,7 @@ public struct PMProviderButton: PMProviderButtonRendering {
     // beside this one, so Apple's button is never the shorter.
     return Text(props.label)
       .pmButtonLine(wraps: typeSize.isAccessibilitySize)
-      .pmTextStyle(metrics.text)
+      .pmTextStyle(metrics.label)
       .padding(.horizontal, metrics.padding)
       .frame(
         minWidth: PMGeometry.appleButtonMinimumWidth, maxWidth: .infinity,

@@ -4,7 +4,8 @@
 //
 // A row of items `space.1` apart that wraps onto further lines, so every item
 // is on screen at any width and none is behind a scroll. An item is its label
-// in `text.sm`, `text.secondary`, on one line that ends in an ellipsis when it
+// in `text.sm` at the system's label weight (`theme.labelWeight`),
+// `text.secondary`, on one line that ends in an ellipsis when it
 // is wider than the row, `space.3` across inside a pill of `radius.md` at
 // least the small control height tall. Under the pointer an item other than
 // the current one is `text.primary` on `bg.subtle`, over the control duration;
@@ -162,7 +163,7 @@ object PMSectionNav : PMSectionNavRendering {
             if (!current) PMPressLayer(interaction, colors.bgSubtle.color, Modifier.matchParentSize())
             Text(
                 text = item.label,
-                style = theme.text.sm.textStyle,
+                style = theme.text.sm.label(theme).textStyle,
                 color = text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

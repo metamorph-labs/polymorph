@@ -24,9 +24,11 @@ import { CHART_ROLES, COLOR_ROLES, GRADIENT_ROLES } from './roles'
 import { FALLBACK_CLASSES } from './seeds'
 import { MODE_PREFERENCES, MODES, THEME_KINDS } from './theme'
 import {
+  CHIP_ON_FILLS,
   DURATION_ROLES,
   GLOW_STEPS,
   NUMERIC_ALIGNS,
+  OVERLINE_CASES,
   SPACE_STEPS,
   SPRING_ROLES,
   TEXT_STEPS,
@@ -285,6 +287,25 @@ describe('emitSwift', () => {
     }
   })
 
+  it('writes the label weight, the overline case and the chip fill a system chooses', () => {
+    for (const theme of themes) {
+      const doc = emitTokenDocument(theme, { platform: 'ios' })
+      const expr = swiftThemeExpression(theme)
+      expect(number(arg(expr, 'labelWeight')), theme.name).toBe(doc.invariant['text.label.weight'])
+      expect(code(arg(expr, 'overlineCase')), theme.name).toBe(`.${doc.invariant['overline.case']}`)
+      expect(code(arg(expr, 'chipOn')), theme.name).toBe(`.${doc.invariant['chip.on']}`)
+    }
+    // The defaults, and the probe's other choice of each.
+    expect(number(arg(swiftThemeExpression(quiet), 'labelWeight'))).toBe(
+      quiet.tokens.text.md.weight,
+    )
+    expect(code(arg(swiftThemeExpression(quiet), 'overlineCase'))).toBe('.uppercase')
+    expect(code(arg(swiftThemeExpression(quiet), 'chipOn'))).toBe('.wash')
+    expect(number(arg(swiftThemeExpression(probe), 'labelWeight'))).toBe(600)
+    expect(code(arg(swiftThemeExpression(probe), 'overlineCase'))).toBe('.none')
+    expect(code(arg(swiftThemeExpression(probe), 'chipOn'))).toBe('.solid')
+  })
+
   it('resolves each declared exception into its own case', () => {
     const exceptions = items(arg(swiftThemeExpression(probe), 'exceptions'))
     expect(exceptions.map((entry) => code(arg(entry, 'token')))).toEqual([
@@ -347,12 +368,12 @@ describe('emitSwift', () => {
       ],
       [/^floor\//, 'the values already meet the floors; raised is the audit trail'],
       [
-        /^invariant\/(focus\.field|hover\.unfilled|chip\.on)$/,
-        'choices only the web recipes read: the SwiftUI fields draw the ring, the SwiftUI Button washes on hover and a ToggleGroup chip that is on takes the wash, whatever they say',
+        /^invariant\/(focus\.field|hover\.unfilled)$/,
+        'choices only the web recipes read: the SwiftUI fields draw the ring and the SwiftUI Button washes on hover, whatever they say',
       ],
       [
-        /^invariant\/(text\.label\.weight|overline\.case)$/,
-        'choices only the web recipes read: a SwiftUI control draws its label at its step’s weight and an overline in capitals, whatever they say',
+        /^invariant\/(nav\.current|shell\.rail)$/,
+        "choices only the web recipes read: no SwiftUI member branches on how a current navigation item or the shell's rail is filled",
       ],
       [
         /^invariant\/focus\.place$/,
@@ -484,6 +505,8 @@ describe('the type file', () => {
     expect(declaredEnum(source, 'PMMotionTemperament')).toEqual([...MOTION_TEMPERAMENTS])
     expect(declaredEnum(source, 'PMFontFallback')).toEqual([...FALLBACK_CLASSES])
     expect(declaredEnum(source, 'PMNumericAlign')).toEqual([...NUMERIC_ALIGNS])
+    expect(declaredEnum(source, 'PMOverlineCase')).toEqual([...OVERLINE_CASES])
+    expect(declaredEnum(source, 'PMChipOnFill')).toEqual([...CHIP_ON_FILLS])
   })
 })
 

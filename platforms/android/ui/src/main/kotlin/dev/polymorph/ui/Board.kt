@@ -23,8 +23,8 @@
 //   does not scroll on its own, so a card that leaves it is never cut off by
 //   it.
 //
-// A column's header is its title in the overline style (`text.xs`, uppercase
-// drawn, spoken as written, `text.secondary`) and its count in `text.xs`
+// A column's header is its title in the overline style (`text.xs`, in the
+// system's overline case, spoken as written, `text.secondary`) and its count in `text.xs`
 // `text.muted` with tabular figures, `space.2` apart, then the column's
 // `trailing` at its end; TalkBack reads the title and the count as one
 // heading. A card is a `bg.surface` box with a `border.subtle` hairline at
@@ -184,10 +184,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -451,9 +449,9 @@ object PMBoard : PMBoardRendering {
                 horizontalArrangement = Arrangement.spacedBy(space.s2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // The uppercase is drawn only: the title is spoken as written.
+                // Capitals are drawn only: the title is spoken as written.
                 Text(
-                    text = column.title.toUpperCase(LocaleList.current),
+                    text = theme.overline(column.title),
                     style = theme.text.xs.textStyle,
                     color = colors.textSecondary.color,
                     modifier = Modifier

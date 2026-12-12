@@ -12,7 +12,11 @@
 // with tabular figures, `space-2` apart, `space-3` across, the small control
 // height tall, on `bg.subtle` in `text.secondary` at `radius.pill`. The
 // reader's own takes `accent.subtle`, `accent.text` and an `accent.bg`
-// hairline, so it differs by an edge as well as by colour. Under an iPad's
+// hairline, so it differs by an edge as well as by colour. Under a system that
+// fills a chip that is on solid (`theme.chipOn`), the reader's own is
+// `accent.bg` with its count in `accent.contrast`, a hairline of
+// `accent.contrast` inside its `accent.bg` edge, and the accent's own hover
+// and press steps; a disabled one keeps the wash. Under an iPad's
 // pointer a pill draws a `border.strong` hairline, or a reacted one deepens to
 // `accent.subtle.hover`; a press is `accent.subtle.active`; each change takes
 // the control duration. A disabled pill's count is `text.disabled` and its
@@ -219,11 +223,20 @@ private struct PMReactionPill: View {
     let space = theme.defaultDensity.space
     let motion = theme.defaultMotion
     let shape = Capsule()
-    let text = disabled ? colors.textDisabled : reacted ? colors.accentText : colors.textSecondary
+    // The reader's own reaction under a system that fills a chip that is on
+    // solid (`theme.chipOn`): the accent, its own hover and press steps, and
+    // the count in the accent's contrast colour. A disabled one keeps the wash.
+    let solid = reacted && !disabled && theme.chipOn == .solid
+    let text =
+      disabled
+      ? colors.textDisabled
+      : solid ? colors.accentContrast : reacted ? colors.accentText : colors.textSecondary
     let fill =
-      pressed
-      ? colors.accentSubtleActive
-      : reacted ? (hovering ? colors.accentSubtleHover : colors.accentSubtle) : colors.bgSubtle
+      solid
+      ? (pressed ? colors.accentBgActive : hovering ? colors.accentBgHover : colors.accentBg)
+      : pressed
+        ? colors.accentSubtleActive
+        : reacted ? (hovering ? colors.accentSubtleHover : colors.accentSubtle) : colors.bgSubtle
     let border: PMDynamicColor? = reacted ? colors.accentBg : hovering ? colors.borderStrong : nil
     HStack(spacing: space.s2) {
       Text(pill.emoji)
@@ -241,6 +254,12 @@ private struct PMReactionPill: View {
     .frame(minHeight: theme.defaultDensity.controlHeight.sm)
     .background { shape.fill(fill.color) }
     .overlay { shape.strokeBorder(border?.color ?? .clear, lineWidth: PMRule.thickness) }
+    // On the solid fill the accent edge does not show, so a hairline of the
+    // contrast colour inside it is the edge the other pills do not have.
+    .overlay {
+      shape.inset(by: PMRule.thickness)
+        .strokeBorder(solid ? colors.accentContrast.color : .clear, lineWidth: PMRule.thickness)
+    }
     .animation(
       motion.easing.standard.animation(duration: motion.duration.control),
       value: [hovering, pressed, reacted])

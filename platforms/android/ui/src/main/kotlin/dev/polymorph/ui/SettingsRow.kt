@@ -57,8 +57,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 
@@ -168,9 +166,9 @@ object PMSettingsRow : PMSettingsRowRendering {
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(space.s2),
         ) {
-            // The uppercase is drawn only: the title is spoken as written.
+            // Capitals are drawn only: the title is spoken as written.
             Text(
-                text = props.title.toUpperCase(LocaleList.current),
+                text = theme.overline(props.title),
                 style = theme.text.xs.textStyle,
                 color = theme.colors.textSecondary.color,
                 modifier = Modifier.semantics {

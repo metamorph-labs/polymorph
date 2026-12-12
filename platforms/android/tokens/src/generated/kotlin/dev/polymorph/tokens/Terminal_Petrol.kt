@@ -158,6 +158,8 @@ internal object Terminal_Petrol {
                 style = "normal",
             ),
         ),
+        labelWeight = 400,
+        overlineCase = "uppercase",
         radius = PMRadius(
             none = 0f,
             sm = 0f,
@@ -208,6 +210,7 @@ internal object Terminal_Petrol {
             ),
         ),
         focus = PMFocus(width = 3f, offset = -3f),
+        chipOn = "wash",
         icon = PMIcons(
             sm = PMIconScale(size = 14f, stroke = 2f),
             md = PMIconScale(size = 16f, stroke = 1.75f),

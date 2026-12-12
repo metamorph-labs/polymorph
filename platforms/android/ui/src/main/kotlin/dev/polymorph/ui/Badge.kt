@@ -1,6 +1,7 @@
 // Badge (`design/components/badge.md`): a read-only micro-label for status and
-// category, never pressable. The system's overline style: uppercase `text.xs`,
-// emphasis from case and tracking, never an invented weight. Every variant works
+// category, never pressable. The system's overline style: `text.xs` in the
+// system's overline case (`theme.overlineCase`, capitals unless the system sets
+// its words as written), emphasis from case and tracking, never an invented weight. Every variant works
 // with every tone: a badge has no interactive states, so Button's "no neutral
 // fill" rule does not apply, and the contract has no grid to narrow.
 //
@@ -27,8 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.dp
 import dev.polymorph.tokens.PMColors
 import dev.polymorph.tokens.PMDynamicColor
@@ -93,7 +92,7 @@ object PMBadge : PMBadgeRendering {
         Row(
             modifier = Modifier
                 .pmMember("Badge", attributes)
-                // One element, spoken as written: the uppercase it draws may be
+                // One element, spoken as written: the capitals it may draw may be
                 // read letter by letter.
                 .clearAndSetSemantics { contentDescription = words }
                 .background(recipe.fill?.color ?: Color.Transparent, shape)
@@ -106,7 +105,7 @@ object PMBadge : PMBadgeRendering {
         ) {
             props.icon?.let { PMIconView(it, PMControlSize.Sm, tint = text) }
             Text(
-                text = words.toUpperCase(LocaleList.current),
+                text = theme.overline(words),
                 style = theme.text.xs.textStyle,
                 color = text,
                 maxLines = 1,

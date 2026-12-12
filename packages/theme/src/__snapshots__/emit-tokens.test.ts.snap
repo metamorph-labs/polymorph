@@ -507,6 +507,8 @@ exports[`the quiet example > matches its snapshot 1`] = `
     "focus.field": "ring",
     "hover.unfilled": "wash",
     "chip.on": "wash",
+    "nav.current": "selection",
+    "shell.rail": "subtle",
     "icon.size.sm": {
       "value": 14,
       "unit": "px"

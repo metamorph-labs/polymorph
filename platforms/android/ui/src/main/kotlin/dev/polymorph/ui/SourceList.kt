@@ -4,7 +4,7 @@
 // an empty list draws nothing.
 //
 // A column `space.3` apart: the heading (the `cite` glyph and the label in the
-// overline style, `text.xs`, uppercase, `text.muted`, `space.1` apart), then a
+// overline style, `text.xs`, in the overline case, `text.muted`, `space.1` apart), then a
 // row per source, `space.3` apart and `space.3` across: the index in
 // Citation's mark (`text.xs` in `accent.text` on `accent.subtle`, a square of
 // the `text.xs` line box at `radius.detail`), inert, because the title is the
@@ -58,9 +58,7 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.dp
 
 object PMSourceList : PMSourceListRendering {
@@ -87,7 +85,7 @@ object PMSourceList : PMSourceListRendering {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PMIconView(PMIconRole.Cite, PMControlSize.Sm, tint = muted)
-                Text(props.label.toUpperCase(LocaleList.current), style = theme.text.xs.textStyle, color = muted)
+                Text(theme.overline(props.label), style = theme.text.xs.textStyle, color = muted)
             }
             props.sources.forEachIndexed { index, source -> Source(index + 1, source) }
         }

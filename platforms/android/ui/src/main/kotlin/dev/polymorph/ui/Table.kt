@@ -36,7 +36,8 @@
 // The caption names the table (`label` when there is none); `captionVisible`
 // draws it above in `text.sm`, secondary. A header's label is the app's
 // content, drawn in the overline's step and colour: a composable cannot change
-// the case of the text inside it, so the web's uppercase is the app's to write.
+// the case of the text inside it, so the overline case (`theme.overlineCase`)
+// is the app's to write.
 // `grid` and `multiselectable` set the web's keyboard grid model and
 // `aria-multiselectable`; Compose moves focus between the rows' own controls,
 // so they change nothing here. `stickyHeader` pins a header row only inside a

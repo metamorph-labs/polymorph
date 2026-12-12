@@ -65,9 +65,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.dp
 
 object PMToolCall : PMToolCallRendering {
@@ -231,7 +229,7 @@ object PMToolCall : PMToolCallRendering {
         val theme = PM.theme
         Column(verticalArrangement = Arrangement.spacedBy(theme.defaultDensity.spacing.s2)) {
             Text(
-                text = title.toUpperCase(LocaleList.current),
+                text = theme.overline(title),
                 style = theme.text.xs.textStyle,
                 color = theme.colors.textMuted.color,
                 modifier = Modifier.semantics {

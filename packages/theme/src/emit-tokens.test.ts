@@ -325,6 +325,29 @@ describe('structured values', () => {
     expect(chosen.fonts.mono.weights).toEqual(quiet.fonts.mono.weights)
   })
 
+  it('carries how a navigation draws its current item and what the rail is on, the defaults first', () => {
+    const quiet = emitTokenDocument(resolveTheme(exampleQuietTheme))
+    expect(quiet.invariant['nav.current']).toBe('selection')
+    expect(quiet.invariant['shell.rail']).toBe('subtle')
+    const chosen = (overrides: System['overrides']) =>
+      emitTokenDocument(
+        resolveTheme(composeTheme({ ...exampleQuietSystem, overrides }, exampleVioletPalette)),
+      )
+    expect(chosen({ nav: { current: 'solid' } }).invariant['nav.current']).toBe('solid')
+    const surface = chosen({ shell: { rail: 'surface' } })
+    const inverse = chosen({ shell: { rail: 'inverse' } })
+    expect(surface.invariant['shell.rail']).toBe('surface')
+    expect(inverse.invariant['shell.rail']).toBe('inverse')
+    for (const mode of MODES) {
+      // A rail on the surface is a reference to it, as the stylesheet writes it.
+      expect(surface.mode[mode].shell['shell.rail.bg'].ref).toBe('bg.surface')
+      // The inverse rail keeps its reference: the other mode's colours are the flag's to apply.
+      expect(inverse.mode[mode].shell['shell.rail.bg']).toEqual(
+        quiet.mode[mode].shell['shell.rail.bg'],
+      )
+    }
+  })
+
   it('gives a gradient its angle and stops, and a solid two equal stops', () => {
     for (const mode of MODES) {
       const gradient = doc.mode[mode].gradient['accent.gradient']

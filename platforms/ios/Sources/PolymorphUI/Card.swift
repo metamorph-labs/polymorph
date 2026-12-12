@@ -24,8 +24,8 @@
 // takes opens the card, as List's trailing box hands its taps to the row.
 //
 // `title` is the card's one heading, before the content: the section-heading
-// recipe Dashboard.Panel's title uses (`text.xs` uppercase in the secondary
-// colour, `space.4` above the content), spoken as written, a header at
+// recipe Dashboard.Panel's title uses (`text.xs` in the system's overline case
+// and the secondary colour, `space.4` above the content), spoken as written, a header at
 // `headingLevel` (2 by default) for VoiceOver's headings rotor. The level
 // changes the outline, never the look.
 //
@@ -213,9 +213,9 @@ extension PMCard {
         .accessibilityAddTraits(.isHeader)
         .accessibilityHeading(level)
     } else {
-      // The uppercase is drawn only: the title is spoken as written.
+      // Capitals are drawn only: the title is spoken as written.
       Text(title)
-        .textCase(.uppercase)
+        .textCase(theme.overlineCase.textCase)
         .pmTextStyle(theme.text.xs)
         .foregroundStyle(theme.colors.textSecondary.color)
         .fixedSize(horizontal: false, vertical: true)

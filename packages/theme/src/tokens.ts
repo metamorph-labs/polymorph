@@ -176,6 +176,41 @@ export type UnfilledHover = (typeof UNFILLED_HOVERS)[number]
 export const CHIP_ON_FILLS = ['wash', 'solid'] as const
 export type ChipOnFill = (typeof CHIP_ON_FILLS)[number]
 
+/**
+ * How the current item of a navigation is drawn: AppShell's NavItem, SectionNav's
+ * current link, SiteHeader's current link, group button and panel entry, and
+ * TableOfContents' current entry. `selection` is the default: the selection
+ * fill with the selection text, an accent wash where the palette has a hue.
+ * `neutral` fills the item with a neutral fill one step from the surface it sits
+ * on and draws it in `text.primary`, and a row under the pointer then changes
+ * its text alone, because in light mode the only neutral fill one step from a
+ * surface is the one hover takes. `solid` fills it with the accent and draws it
+ * in the accent's contrast colour, as a solid Button is drawn. Under every value
+ * the current item is a filled shape and no other item is filled, so current is
+ * not said by colour alone. A system chooses it (`overrides.nav.current`), the
+ * emitter writes it as the flag `--pm-nav-current`, and each of those recipes
+ * branches on the flag.
+ */
+export const NAV_CURRENT_FILLS = ['selection', 'neutral', 'solid'] as const
+export type NavCurrentFill = (typeof NAV_CURRENT_FILLS)[number]
+
+/**
+ * What AppShell's rail is drawn on. `subtle` is the default: `bg.subtle`, one
+ * step off the page. `surface` puts the rail on `bg.surface`. `inverse` draws
+ * the rail in the inverse tone, a dark rail on a light page and a light rail on
+ * a dark page: the emitter declares the opposite mode's value of every colour
+ * role that differs between the modes on the rail's own element, as
+ * `[data-tone="inverse"]` does on a region, so the rail's text, glyphs, washes,
+ * borders, focus mark and current item all take the other mode's roles. The
+ * rail's fill stays a reference to `bg.subtle`, resolved on the rail. The row
+ * of navigation along the top keeps the topbar's surface under every value,
+ * because it continues the topbar. A system chooses it (`overrides.shell.rail`),
+ * and the emitter writes it as the flag `--pm-shell-rail`, which the shell's
+ * recipe branches on for its rows' fills.
+ */
+export const SHELL_RAILS = ['subtle', 'surface', 'inverse'] as const
+export type ShellRail = (typeof SHELL_RAILS)[number]
+
 /** The `font-variant-numeric` keywords the derivation uses. */
 export type NumericVariant = 'tabular-nums' | 'slashed-zero'
 
@@ -422,10 +457,13 @@ export interface NonColorTokens {
   /**
    * The shell's region surfaces, pattern-scoped under `--pm-shell-*`.
    *
-   * Values, not recipe code, so "dark rail on a light page", "seated topbar"
-   * and "paper rail" are three values, not three edits to
-   * `app-shell.module.css`. They are role references, so the contrast law
-   * still applies when a system points a region at another surface.
+   * Values, not recipe code, so a rail on the surface is a value, not an edit
+   * to `app-shell.module.css`. They are role references, so the contrast law
+   * still applies when a system points a region at another surface. A dark
+   * rail on a light page is not one of these values: a reference keeps the
+   * outer scope's colours, so the rail's text would keep them too. It is the
+   * `inverse` rail (`SHELL_RAILS`), which the emitter writes as a block of its
+   * own.
    */
   shell: { topbarBg: string; railBg: string; topbarBorder: string; railBorder: string }
   /** The colour role each `shell` value references. */
@@ -435,6 +473,8 @@ export interface NonColorTokens {
     topbarBorder: ColorRole
     railBorder: ColorRole
   }
+  /** What the shell's rail is drawn on (see `SHELL_RAILS`). */
+  shellRail: ShellRail
   /**
    * The focus mark's width and offset, tunable per system. The mark is one
    * global convention. `place` is read from the offset (see `FOCUS_PLACES`),
@@ -445,6 +485,8 @@ export interface NonColorTokens {
   hover: { unfilled: UnfilledHover }
   /** How a chip that is on is filled (see `CHIP_ON_FILLS`). */
   chip: { on: ChipOnFill }
+  /** How the current item of a navigation is drawn (see `NAV_CURRENT_FILLS`). */
+  nav: { current: NavCurrentFill }
   /**
    * The minimum pressable size (`--pm-hit-target`): the web's floor, WCAG 2.5.8's
    * 24px (`PLATFORM_FLOORS` in `platforms.ts`). The same at every density,

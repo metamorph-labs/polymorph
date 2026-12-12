@@ -885,7 +885,7 @@ describe('the tenant reuses its base system and adds only its brand', () => {
  * borrows). A mode-invariant value such as `--pm-chart-cap` is written three
  * times, because it is never borrowed.
  *
- * The ceiling is 29,251 bytes, the size of the largest eager sheet, so the
+ * The ceiling is 29,309 bytes, the size of the largest eager sheet, so the
  * next token family has to fit a tight budget. 26 of those bytes are the
  * cascade layer `polymorph-base` around the sheet, which lets an application's
  * own rules outweigh the sheet's `color-scheme` on `<html>`. 120 are for
@@ -902,8 +902,10 @@ describe('the tenant reuses its base system and adds only its brand', () => {
  * text laid out before the web fonts arrive keeps its line breaks
  * (`font-fallback.ts`), each held to Latin text by its `unicode-range`. A pairing with three web
  * fonts writes three faces, about 870 bytes, and the ceiling is the largest house sheet's size.
- * 86 are for three system choices, each one declaration written once in the base block:
- * `--pm-chip-on` (22), `--pm-text-label-weight` (31) and `--pm-overline-case` (33). A choice
+ * 144 are for five system choices, each one declaration written once in the base block:
+ * `--pm-chip-on` (22), `--pm-text-label-weight` (31), `--pm-overline-case` (33),
+ * `--pm-nav-current` (31) and `--pm-shell-rail` (27). An inverse rail's block is written only
+ * for a system that chooses it, and no house system does. A choice
  * is written even where the system leaves it at its default, because every pairing emits the
  * same properties. It is measured uncompressed and per pairing, because that is
  * what the browser parses and a registry consumer downloads. Gzip would hide
@@ -914,7 +916,7 @@ describe('the tenant reuses its base system and adds only its brand', () => {
  * selected and costs the same per block.
  */
 describe('the emitted stylesheet stays within its size budget', () => {
-  const CEILING_BYTES = 29_251
+  const CEILING_BYTES = 29_309
 
   for (const pair of DEFAULT_PAIRINGS) {
     it(`${pair.id} fits the per-pairing budget`, () => {

@@ -236,7 +236,11 @@ export async function answer(turns: Turn[], onText: (text: string) => void): Pro
 ```tsx
 import { useState } from 'react'
 import { PromptInput, Stack, StreamingText } from '@polymorph/react-ui'
-import { parsePartial, ScreenView, type ScreenAction } from '@polymorph/react/screen'
+import {
+  parsePartial,
+  SelectiveScreenView,
+  type ScreenAction,
+} from '@polymorph/react/screen'
 
 import { screenMembers } from './screen-members.react'
 // Stand-in: posts the person's message, or an action, to your server, which adds it to the
@@ -264,7 +268,7 @@ export function Assistant({ data }: { data: Record<string, unknown> }) {
     <Stack gap={4}>
       {prose !== '' && <StreamingText streaming={!done && fence !== 'open'}>{prose}</StreamingText>}
       {document !== undefined && (
-        <ScreenView
+        <SelectiveScreenView
           text={answer}
           streaming={!done}
           members={screenMembers}
@@ -279,7 +283,11 @@ export function Assistant({ data }: { data: Record<string, unknown> }) {
 }
 ```
 
-- `ScreenView` applies the selective map's inferred allowlist and the run-time rules as it draws: a member outside the
+- `SelectiveScreenView` draws a map `createScreenMembers` made, and the page ships the
+  metadata of that map's members only. `ScreenView` takes the same props and draws any member
+  map, `import * as members from '@polymorph/react-ui'` included, against the complete vocabulary,
+  which the page then ships.
+- Either view applies the allowlist and the run-time rules as it draws: a member outside the
   list, a prop the member lacks, a refused address and a value where a function goes are left out
   and reported. Without `allow` it draws every member React draws but `ThirdParty` and
   `Toast`, so the page gets the server's list.

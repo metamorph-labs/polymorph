@@ -412,7 +412,7 @@ public struct PMDataTable<Row>: PMDataTableRendering {
                 ForEach(Array(rest.enumerated()), id: \.offset) { _, column in
                   GridRow {
                     Text(column.header)
-                      .textCase(.uppercase)
+                      .textCase(theme.overlineCase.textCase)
                       .pmTextStyle(theme.text.xs)
                       .foregroundStyle(theme.colors.textSecondary.color)
                     cell(column, row)
@@ -523,7 +523,7 @@ public struct PMDataTable<Row>: PMDataTableRendering {
     let colors = theme.colors
     let direction = props.sort?.key == column.key ? props.sort?.direction : nil
     let title = Text(column.header)
-      .textCase(.uppercase)
+      .textCase(theme.overlineCase.textCase)
       .pmTextStyle(theme.text.xs)
     if column.sortable == true, let onSortChange = props.onSortChange {
       Button {

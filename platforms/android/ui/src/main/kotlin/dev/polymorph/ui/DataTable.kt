@@ -126,9 +126,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -542,7 +540,7 @@ object PMDataTable : PMDataTableRendering {
                 content = {
                     for (column in columns) {
                         Text(
-                            text = column.header.toUpperCase(LocaleList.current),
+                            text = theme.overline(column.header),
                             style = theme.text.xs.textStyle,
                             color = term,
                         )
@@ -648,7 +646,7 @@ object PMDataTable : PMDataTableRendering {
             val theme = PM.theme
             val colors = theme.colors
             val direction = if (props.sort?.key == column.key) props.sort.direction else null
-            val title = column.header.toUpperCase(LocaleList.current)
+            val title = theme.overline(column.header)
             val sort = props.onSortChange
             if (column.sortable == true && sort != null) {
                 val spoken = direction?.let { PMSort.spoken(it) }

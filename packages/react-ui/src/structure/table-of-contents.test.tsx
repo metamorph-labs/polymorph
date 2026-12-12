@@ -88,6 +88,32 @@ describe('the recipe', () => {
     box.remove()
   })
 
+  it.each([
+    ['solid', '--pm-accent-bg', '--pm-accent-contrast'],
+    ['neutral', '--pm-neutral-subtle', '--pm-text-primary'],
+  ])(
+    'fills the current link as a system that chooses `nav.current: %s` says',
+    async (choice, fill, text) => {
+      // The flag a system's `overrides.nav.current` is written as, set on an ancestor as the
+      // theme sets it on the root, beside a probe that draws the two roles the recipe names.
+      const box = sections()
+      render(
+        <div style={{ ['--pm-nav-current' as string]: choice }}>
+          <TableOfContents label="On this page" items={ITEMS} />
+          <span data-testid="probe" style={{ color: `var(${text})`, background: `var(${fill})` }} />
+        </div>,
+      )
+      await expect.poll(() => link('Overview').getAttribute('aria-current')).toBe('location')
+      const probe = getComputedStyle(screen.getByTestId('probe'))
+      await expect
+        .poll(() => getComputedStyle(link('Overview')).backgroundColor)
+        .toBe(probe.backgroundColor)
+      await expect.poll(() => getComputedStyle(link('Overview')).color).toBe(probe.color)
+      expect(getComputedStyle(link('Install')).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+      box.remove()
+    },
+  )
+
   it('draws the label above the list as the landmark’s name', () => {
     render(<TableOfContents label="On this page" items={ITEMS} />)
     const nav = screen.getByRole('navigation', { name: 'On this page' })

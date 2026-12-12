@@ -219,7 +219,8 @@ and a frame that does not pass `navigation` is unchanged.
   be opened in a new tab or reached without a second press.
 - **Items** are NavItems as in the rail, as wide as their glyph, label and count. Hover steps to
   `bg.subtle`, because the bar is on `bg.surface`, which is the rail's hover fill. The current
-  item keeps the selection treatment. Content in `sidebar` that is not a shell part keeps its
+  item keeps the rail's treatment; under `nav.current: neutral` its fill is the neutral wash, the
+  neutral fill one step from a surface. Content in `sidebar` that is not a shell part keeps its
   own layout: a Stack of NavItems stays a column, so the items go into `sidebar` directly.
 - **`collapsed`**, `defaultCollapsed` and `onCollapsedChange` narrow a rail, and a row has no
   rail to narrow. The collapse toggle is not drawn, `data-collapsed` is not set and no item shows
@@ -262,11 +263,12 @@ not pass `compactNavigation` is unchanged.
 - **The bar.** A row of its own at the frame's foot, under the content region, on the topbar's
   surface with the topbar's border along its top edge. Each item is an equal cell: its glyph over
   its label in `text.xs`, on one line, ending in an ellipsis when it does not fit. The current
-  item keeps the selection treatment, as in the rail. An item's `end` (a count or a dot) sits at
-  its glyph's top end, and is read with the item's label. The items go into `sidebar` directly or
-  in NavGroups, as with the navigation on top: a NavGroup's items join the bar, its overline is
-  removed, and the group keeps `role="group"` and its name. A Stack around the items keeps its
-  column.
+  item keeps the rail's treatment, with the neutral wash under `nav.current: neutral`, as along
+  the top. An inverse rail draws the bar in the inverse tone too. An item's `end` (a count or a
+  dot) sits at its glyph's top end, and is read with the item's label. The items go into
+  `sidebar` directly or in NavGroups, as with the navigation on top: a NavGroup's items join the
+  bar, its overline is removed, and the group keeps `role="group"` and its name. A Stack around
+  the items keeps its column.
 - **The topbar** keeps its slots and loses its `menu` button, because there is no drawer.
 - **What sits above the bar.** The bar is a row of the frame, not a layer over the page, so the
   content region ends where the bar starts: a page's last line, ConversationPage's composer and
@@ -357,12 +359,24 @@ Four more shell tokens are **emitted by the theme**, not declared here:
 where a shadowed theme keeps `border.subtle`. The shell consumes them and never re-derives
 them.
 
+What the rail is drawn on is the system's choice, `overrides.shell.rail`, which the theme writes
+as the flag `--pm-shell-rail`. `subtle` is the default. `surface` points `--pm-shell-rail-bg` at
+`bg.surface`, and a row's hover steps to `bg.subtle`. `inverse` draws the rail in the inverse
+tone: the theme declares the other mode's colour roles on the rail's own element
+(`[data-member="app-shell"] > nav`), as `[data-tone="inverse"]` does on a region, with
+`color-scheme` and the shell's references declared again there, so the rail's fill, text, icons,
+washes, borders, focus ring and current item all take the other mode's values. No renderer's
+markup changes for it. The row along the top (`navigation="top"`), and its drawer below the
+breakpoint, keep the page's tone, because the row continues the topbar. The rail's handle and the
+tooltips of a collapsed rail are outside the rail and keep the page's tone too. The topbar has no
+such choice.
+
 ## Recipe (exact tokens)
 
 | Part | Tokens |
 | --- | --- |
 | root | grid: `var(--pm-shell-sidebar-width) 1fr` (collapsed: `-collapsed` width) · the topbar's row is `auto`, so a topbar that is not drawn takes no height · height `100dvh` *(not `100vh`: on phones `100vh` includes the collapsed browser chrome, which puts the shell's bottom edge behind the URL bar; see `docs/layout.md`. It uses the fallback pattern: a `100vh` base, with the `100dvh` override inside an `@supports (height: 1dvh)` gate, so engines without `dvh` still get a full-height shell. Two same-property lines side by side would be collapsed by a deduplicating minifier)* · bg `var(--pm-texture-page) var(--pm-bg-app)` *(the substrate carries the theme's texture, `none` where ornament says so)* |
-| sidebar | bg `--pm-shell-rail-bg` · border at the inline end `1px solid --pm-shell-rail-border` · padding `--pm-space-4` · row gap `--pm-space-2` *(region surfaces from the shell tokens above)* |
+| sidebar | bg `--pm-shell-rail-bg` · text `--pm-text-primary` · border at the inline end `1px solid --pm-shell-rail-border` · padding `--pm-space-4` · row gap `--pm-space-2` *(region surfaces from the shell tokens above; the text colour is the rail's own, so text a slot writes with no colour follows an inverse rail)* |
 | sidebar, drawer | below `48rem` with the drawer: fixed over the frame at the inline start, full height, `--pm-shell-sidebar-width` wide · `z-index --pm-z-shell` · shadow `--pm-shadow-transient` · closed: hidden, and moved its own width past the inline start, past the left edge in a page read left to right and past the right edge in one read right to left, so it slides in from the side it is pinned to · open: in place |
 | rail head | min-height `--pm-shell-topbar-height` · align center · gap `--pm-space-2` · holds the brand slot (`flex: 1`) and the collapse toggle · **collapsed:** stacks to a column · **on Android**, a brand wider than the room beside the toggle takes a line of its own and the toggle sits at the end of the line under it, so the brand is drawn whole where Compose would cut it |
 | brand row | inside the head · `flex: 1` · align center · padding-x `--pm-space-3` · **collapsed:** centred, no inset |
@@ -419,10 +433,15 @@ radius `--pm-radius-md`, label `text.sm` at the label weight `--pm-text-label-we
 | State | Tokens |
 | --- | --- |
 | rest | bg transparent · label `--pm-text-secondary` · icon `--pm-text-muted` |
-| hover | bg `--pm-bg-surface` · label `--pm-text-primary` · icon `--pm-text-secondary` *(not `bg.subtle`: the rail itself sits on it, so hover steps up to the surface level in both modes)* |
+| hover | bg `--pm-bg-surface` · label `--pm-text-primary` · icon `--pm-text-secondary` *(not `bg.subtle`: the rail itself sits on it, so hover steps up to the surface level in both modes)* · on a rail on the surface (`--pm-shell-rail: surface`), bg `--pm-bg-subtle`, as along the top · under `--pm-nav-current: neutral`, no fill, the label and icon colours alone |
 | active | hover colours + press-feedback |
 | current | bg `--pm-selection-bg` · label + icon `--pm-selection-text` · `aria-current="page"`; hover on current changes nothing (selection outranks hover, as in Table) *(the current item is a selection, not a stuck hover)* |
-| focus | ring per conventions §4; on the current item the ring lies inside the fill with a gap, in `--pm-selection-text` (§4, inside a fill) |
+| current, `solid` | the system's `nav.current: solid` (the flag `--pm-nav-current`): bg `--pm-accent-bg` · label + icon `--pm-accent-contrast`, as a solid Button |
+| current, `neutral` | the system's `nav.current: neutral`: label + icon `--pm-text-primary` · bg `--pm-bg-raised` on the rail's `bg.subtle` (SegmentedControl's checked segment on its track), `--pm-neutral-subtle` on a surface: a rail on the surface, the bar on a phone and the row along the top *(in light mode the only neutral fill one step from the rail or a surface is the hover's, so hover takes no fill under this value)* |
+| focus | ring per conventions §4; on the current item the ring lies inside the fill with a gap, in the current label's colour (§4, inside a fill) |
+
+Under every `nav.current` value the current item is the only filled row and `aria-current`
+names it, so current is not said by colour alone; forced colours frame it in `Highlight`.
 
 Colour transitions `--pm-motion-duration-control` × `--pm-motion-easing-standard`. No
 per-item entrance motion, because rails do not animate their nav.

@@ -158,6 +158,8 @@ internal object Dew_Verdigris {
                 style = "normal",
             ),
         ),
+        labelWeight = 400,
+        overlineCase = "uppercase",
         radius = PMRadius(
             none = 0f,
             sm = 4f,
@@ -295,6 +297,7 @@ internal object Dew_Verdigris {
             ),
         ),
         focus = PMFocus(width = 2f, offset = -2f),
+        chipOn = "wash",
         icon = PMIcons(
             sm = PMIconScale(size = 14f, stroke = 2f),
             md = PMIconScale(size = 16f, stroke = 1.75f),

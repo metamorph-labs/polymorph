@@ -191,6 +191,13 @@ public struct PMTheme: Sendable, Hashable {
   public let numeric: PMNumeric
   public let text: PMTextStyles
   public let display: PMDisplayStyles
+  /// The weight of a pressable control's label, in place of its step's (`text.label.weight`):
+  /// Button's, ToggleGroup's chip's, SegmentedControl's segment's, Tabs' trigger's, a
+  /// NavItem's, SectionNav's item's and a standalone Link's. The body weight unless the
+  /// system sets one.
+  public let labelWeight: Int
+  /// Whether an overline is set in capitals or as written (`overline.case`).
+  public let overlineCase: PMOverlineCase
   public let radius: PMRadius
   public let shadows: PMShadows
   /// The top highlight drawn inside raised surfaces; no layers when the depth has none.
@@ -198,6 +205,9 @@ public struct PMTheme: Sendable, Hashable {
   public let glow: PMGlow
   public let material: PMMaterial
   public let focus: PMFocus
+  /// How a chip that is on is filled (`chip.on`): ToggleGroup's chip and the reader's own
+  /// reaction in Reactions.
+  public let chipOn: PMChipOnFill
   public let icon: PMIconScale
   public let z: PMZ
   public let colors: PMColors
@@ -213,6 +223,8 @@ public struct PMTheme: Sendable, Hashable {
   /// Token paths iOS cannot draw. They are listed and not emitted.
   public let unsupported: [String]
 
+  /// `labelWeight` defaults to `text.md`'s weight, the body weight, `overlineCase` to capitals
+  /// and `chipOn` to the wash: what a theme written before the three choices draws.
   public init(
     name: String,
     system: String,
@@ -225,12 +237,15 @@ public struct PMTheme: Sendable, Hashable {
     numeric: PMNumeric,
     text: PMTextStyles,
     display: PMDisplayStyles,
+    labelWeight: Int? = nil,
+    overlineCase: PMOverlineCase = .uppercase,
     radius: PMRadius,
     shadows: PMShadows,
     insetTop: PMShadow,
     glow: PMGlow,
     material: PMMaterial,
     focus: PMFocus,
+    chipOn: PMChipOnFill = .wash,
     icon: PMIconScale,
     z: PMZ,
     colors: PMColors,
@@ -253,12 +268,15 @@ public struct PMTheme: Sendable, Hashable {
     self.numeric = numeric
     self.text = text
     self.display = display
+    self.labelWeight = labelWeight ?? text.md.wght
+    self.overlineCase = overlineCase
     self.radius = radius
     self.shadows = shadows
     self.insetTop = insetTop
     self.glow = glow
     self.material = material
     self.focus = focus
+    self.chipOn = chipOn
     self.icon = icon
     self.z = z
     self.colors = colors
@@ -391,6 +409,30 @@ public enum PMNumericAlign: String, Sendable, Hashable, CaseIterable {
     case .start: .leading
     }
   }
+}
+
+/// Whether an overline is set in capitals, the default, or as its words are
+/// written: Badge's text, a Card's section title, a table's headers, Stat's
+/// label, a list's group label and every other part drawn in the overline
+/// style. Its tracking is the step's own either way.
+public enum PMOverlineCase: String, Sendable, Hashable, CaseIterable {
+  case uppercase, none
+
+  /// For `.textCase(_:)`: capitals, or `nil`, which leaves the words as written.
+  public var textCase: Text.Case? {
+    switch self {
+    case .uppercase: .uppercase
+    case .none: nil
+    }
+  }
+}
+
+/// How a chip that is on is filled: the accent wash behind the accent border,
+/// the default, or the accent itself, with the label and the check in the
+/// accent's contrast colour, as a solid Button is drawn. The check is drawn
+/// either way, so on is never said by colour alone.
+public enum PMChipOnFill: String, Sendable, Hashable, CaseIterable {
+  case wash, solid
 }
 
 /// The text steps. `2xl` and `3xl` start with a digit, so they are `text2xl` and `text3xl`.

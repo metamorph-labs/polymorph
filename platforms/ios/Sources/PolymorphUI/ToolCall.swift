@@ -228,7 +228,7 @@ private struct ToolCallStatusGlyph: View {
   }
 }
 
-/// A section of the body: the overline heading (`text.xs`, uppercase,
+/// A section of the body: the overline heading (`text.xs`, in the overline case,
 /// `text.muted`), spoken as written, over its content.
 private struct ToolCallSection<Content: View>: View {
   @Environment(\.pmTheme) private var theme
@@ -238,7 +238,7 @@ private struct ToolCallSection<Content: View>: View {
   var body: some View {
     VStack(alignment: .leading, spacing: theme.defaultDensity.space.s2) {
       Text(heading)
-        .textCase(.uppercase)
+        .textCase(theme.overlineCase.textCase)
         .pmTextStyle(theme.text.xs)
         .foregroundStyle(theme.colors.textMuted.color)
         .accessibilityLabel(Text(heading))

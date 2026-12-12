@@ -62,7 +62,7 @@ object PMProviderButton : PMProviderButtonRendering {
             } else {
                 PMBrandMark(props.provider, size, disabled = disabled, tint = text)
             }
-            PMButtonLabel(props.label, metrics.text.textStyle, text)
+            PMButtonLabel(props.label, metrics.label.textStyle, text)
         }
     }
 }

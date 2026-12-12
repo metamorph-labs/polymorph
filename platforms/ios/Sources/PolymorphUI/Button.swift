@@ -275,7 +275,8 @@ private struct PMButtonChrome<Label: View>: View {
       topTrailingRadius: trailing)
 
     label()
-      .pmTextStyle(metrics.text)
+      // The size's step at the system's label weight.
+      .pmTextStyle(metrics.label)
       .foregroundStyle(cell.text.color)
       .padding(.horizontal, style.iconOnly ? 0 : metrics.padding)
       // The density's height, and square when icon-only. Larger text grows

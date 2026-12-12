@@ -158,6 +158,8 @@ internal object Press_Carmine {
                 style = "italic",
             ),
         ),
+        labelWeight = 400,
+        overlineCase = "uppercase",
         radius = PMRadius(
             none = 0f,
             sm = 2f,
@@ -263,6 +265,7 @@ internal object Press_Carmine {
             ),
         ),
         focus = PMFocus(width = 3f, offset = -3f),
+        chipOn = "wash",
         icon = PMIcons(
             sm = PMIconScale(size = 14f, stroke = 1.71f),
             md = PMIconScale(size = 16f, stroke = 1.5f),

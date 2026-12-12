@@ -159,6 +159,8 @@ extension PMTheme {
         opsz: 76.5
       )
     ),
+    labelWeight: 400,
+    overlineCase: .uppercase,
     radius: PMRadius(none: 0, sm: 2, md: 4, lg: 8, pill: 9999, control: 4, detail: 2, surface: 8),
     shadows: PMShadows(
       control: PMShadow(
@@ -278,6 +280,7 @@ extension PMTheme {
       surface: PMDynamicColor(light: PMRGBA(255, 255, 255), dark: PMRGBA(24, 23, 23))
     ),
     focus: PMFocus(width: 3, offset: -3),
+    chipOn: .wash,
     icon: PMIconScale(
       size: PMSizeSteps(sm: 14, md: 16, lg: 20),
       stroke: PMSizeSteps(sm: 1.71, md: 1.5, lg: 1.2)

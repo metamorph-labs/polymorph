@@ -88,8 +88,9 @@ export function dataFlag(name: string, present: boolean | undefined): StateAttri
  *
  * `<button {...dataAttrs({…})} {...memberAttr('Button')}>`
  *
- * Its only reader is the theme emitter's exception blocks, which re-point a
- * class token for one named member inside one pairing. Recipes must not select
+ * Its readers are in the theme emitter: the exception blocks, which re-point a
+ * class token for one named member inside one pairing, and the inverse rail,
+ * which gives AppShell's rail the other mode's colours. Recipes must not select
  * it (`polymorph/no-member-selectors`), because class tokens replace components
  * branching on their own name. A law checks coverage: every rendered fixture
  * must contain its member's attribute (`laws.test.tsx`).

@@ -17,14 +17,14 @@
 //   along its top edge. The shell composes `sidebar` in the bar's row, where
 //   each NavItem is a `NavigationBarItem`: its glyph with its `end` at the
 //   glyph's top, past its centre, as the recipe places a count, its label in
-//   `text.xs` on one line, Material's indicator in `selection.bg` behind the
+//   `text.xs` at the system's label weight (`theme.labelWeight`) on one line, Material's indicator in `selection.bg` behind the
 //   current glyph, `Role.Tab` with its selected state. The NavItems count themselves as they are composed: a
 //   rail of more than five (`PMRecipe.appShellBarMost`), or one with a
 //   `sidebarFooter`, is the drawer, so a phone loses no destination.
 //
 // `PMAppShellNavItem` is a row of the rail, the web's `AppShell.NavItem`:
 // start-aligned, its glyph in `text.muted`, its label in `text.sm`
-// `text.secondary` on one line, and its `end`, `space.3` apart and `space.3`
+// `text.secondary` at the system's label weight (`theme.labelWeight`) on one line, and its `end`, `space.3` apart and `space.3`
 // in, the medium control height tall inside the hit target, on `radius.md`.
 // Under the pointer it is `text.primary` on `bg.surface`; the current item is
 // `selection.text` on `selection.bg`, and selected. A press runs `onSelect`,
@@ -429,7 +429,7 @@ object PMAppShell : PMAppShellRendering {
                 },
                 modifier = Modifier.pmMember("AppShell", navItemAttributes(current)),
                 label = {
-                    Text(props.label, style = theme.text.xs.textStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(props.label, style = theme.text.xs.label(theme).textStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = colors.selectionText.color,
@@ -562,7 +562,7 @@ object PMAppShell : PMAppShellRendering {
             } else {
                 Text(
                     props.label,
-                    style = theme.text.sm.textStyle,
+                    style = theme.text.sm.label(theme).textStyle,
                     color = label,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

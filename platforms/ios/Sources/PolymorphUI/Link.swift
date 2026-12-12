@@ -8,7 +8,8 @@
 //
 // `inline` is accent text with the softened underline (`accent.underline`)
 // and takes the type of the text around it; `standalone` is `text.sm` accent
-// text with no underline at rest. Under the pointer and while pressed both
+// text at the system's label weight (`theme.labelWeight`) with no underline at
+// rest. Under the pointer and while pressed both
 // draw the underline in full `accent.text`, the web's hover; SwiftUI draws one
 // underline thickness, so the web's thicker hover line is its colour alone.
 // `button` wears Button's recipe by reference (`PMButtonStyle`): the
@@ -183,7 +184,7 @@ private struct PMLinkTextChrome<Label: View>: View {
 
     if standalone {
       label()
-        .pmTextStyle(theme.text.sm)
+        .pmTextStyle(theme.text.sm.label(in: theme))
         .foregroundStyle(colors.accentText.color)
         .underline(line != nil, color: line?.color)
         .onHover { hovering = $0 }

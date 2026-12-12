@@ -23,8 +23,8 @@
 // takes opens the card. The focus ring is then drawn around the whole card.
 //
 // `title` is the card's one heading, before the content: the section-heading
-// recipe Dashboard.Panel's title uses (`text.xs` uppercase in the secondary
-// colour, `space.4` above the content), spoken as written and marked a
+// recipe Dashboard.Panel's title uses (`text.xs` in the system's overline case
+// and the secondary colour, `space.4` above the content), spoken as written and marked a
 // heading. Android's semantics carry no level, so `headingLevel` (2 by
 // default) is the member's `headingLevel` attribute; it never changes the look.
 //
@@ -72,8 +72,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.polymorph.tokens.PMTheme
@@ -220,9 +218,9 @@ object PMCard : PMCardRendering {
                 modifier = Modifier.semantics { heading() },
             )
         } else {
-            // The uppercase is drawn only: the title is spoken as written.
+            // Capitals are drawn only: the title is spoken as written.
             Text(
-                text = title.toUpperCase(LocaleList.current),
+                text = theme.overline(title),
                 style = theme.text.xs.textStyle,
                 color = theme.colors.textSecondary.color,
                 modifier = Modifier.semantics {

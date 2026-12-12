@@ -376,6 +376,12 @@ private struct TokenDocumentReader {
         md: textStyle("display.md", display: true),
         lg: textStyle("display.lg", display: true)
       ),
+      // A document written before the three choices has no `text.label.weight`,
+      // `overline.case` or `chip.on`. Its engine drew a control's label at its
+      // step's weight, the body weight, an overline in capitals and a chip that
+      // is on in the wash, so those are read as its choices.
+      labelWeight: invariant.has("text.label.weight") ? invariant["text.label.weight"].int() : nil,
+      overlineCase: invariant.has("overline.case") ? invariant["overline.case"].oneOf() : .uppercase,
       radius: PMRadius(
         none: px("radius.none"),
         sm: px("radius.sm"),
@@ -402,6 +408,7 @@ private struct TokenDocumentReader {
         surface: dynamic(mode("light")["materialSurface"], mode("dark")["materialSurface"])
       ),
       focus: PMFocus(width: px("focus.width"), offset: px("focus.offset")),
+      chipOn: invariant.has("chip.on") ? invariant["chip.on"].oneOf() : .wash,
       icon: PMIconScale(
         size: PMSizeSteps(sm: px("icon.size.sm"), md: px("icon.size.md"), lg: px("icon.size.lg")),
         stroke: PMSizeSteps(

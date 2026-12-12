@@ -43,6 +43,7 @@ import {
   type ShadowAssignmentClass,
   type ShadowLayerValue,
   type ShadowStep,
+  type ShellRail,
   type SpaceStep,
   type TextEntry,
   type TextStep,
@@ -1091,12 +1092,17 @@ function deriveMotion(temperament: MotionTemperament): MotionTokens {
  *
  * Flat relies on borders for every separation, so its region edges use
  * `border.default`. Systems with shadows use `border.subtle`.
+ *
+ * The rail is `bg.subtle` unless the system puts it on the surface
+ * (`overrides.shell.rail`). An `inverse` rail keeps `bg.subtle`: the emitter
+ * declares the reference again on the rail with the other mode's roles, so it
+ * resolves to the other mode's `bg.subtle` there (`SHELL_RAILS`).
  */
-function deriveShellRef(depth: Depth): NonColorTokens['shellRef'] {
+function deriveShellRef(depth: Depth, rail: ShellRail): NonColorTokens['shellRef'] {
   const edge = depth === 'flat' ? 'border.default' : 'border.subtle'
   return {
     topbarBg: 'bg.surface',
-    railBg: 'bg.subtle',
+    railBg: rail === 'surface' ? 'bg.surface' : 'bg.subtle',
     topbarBorder: edge,
     railBorder: edge,
   }
@@ -1209,7 +1215,8 @@ export function deriveNonColorTokens(
   const shadowLayers = deriveShadowLayers(axes.depth, overrides.shadow)
   const glowLayers = deriveGlowLayers(axes.ornament)
   const insetTopLayer = deriveInsetTopLayer(axes.depth)
-  const shellRef = deriveShellRef(axes.depth)
+  const shellRail = overrides.shell?.rail ?? 'subtle'
+  const shellRef = deriveShellRef(axes.depth, shellRail)
   const focus = focusPx(axes.contrastTemperament, overrides.focus)
   // Tabular figures, plus `slashed-zero` for mono, where zero is ambiguous.
   const numericVariants: NumericVariant[] =
@@ -1256,6 +1263,8 @@ export function deriveNonColorTokens(
     overlineCase: overrides.type?.overline ?? 'uppercase',
     shell: asVars(shellRef),
     shellRef,
+    // A choice: `subtle` is the default, the rail one step off the page.
+    shellRail,
     focus: {
       // Overridable. The schema's 2px floor (the softest temperament's width)
       // keeps the mark visible.
@@ -1268,6 +1277,8 @@ export function deriveNonColorTokens(
     },
     hover: { unfilled: overrides.hover?.unfilled ?? 'wash' },
     chip: { on: overrides.chip?.on ?? 'wash' },
+    // A choice: `selection` is the default, the selection treatment the vocabulary was drawn in.
+    nav: { current: overrides.nav?.current ?? 'selection' },
     // The web's floor at every density (see `NonColorTokens.hitTarget`).
     hitTarget: `${PLATFORM_FLOORS.web.hitTarget}px`,
     icon: deriveIcons(axes, text),

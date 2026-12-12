@@ -4,7 +4,8 @@
 // under the active trigger, which slides between triggers on the `default`
 // spring. A row wider than the screen scrolls sideways, as Android's
 // scrollable tab row does. A trigger is its icon (`sm`, muted), its label in
-// `text.sm` and its count as a Badge, soft neutral, soft accent while its tab
+// `text.sm` at the system's label weight (`theme.labelWeight`) and its count
+// as a Badge, soft neutral, soft accent while its tab
 // is active; the label is `text.secondary` at rest, `text.primary` under the
 // pointer, while pressed and while active, and `text.disabled` on a disabled
 // tab, and keyboard focus draws the focus ring around it. Vertical is the same
@@ -367,7 +368,7 @@ object PMTabs : PMTabsRendering {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tab.icon?.let { PMIconView(it, PMControlSize.Sm, tint = (if (disabled) colors.textDisabled else colors.textMuted).color) }
-            Text(text = tab.label, style = theme.text.sm.textStyle, color = text, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+            Text(text = tab.label, style = theme.text.sm.label(theme).textStyle, color = text, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
             tab.count?.let { count ->
                 PMBadge(children = count.toInt().toString(), tone = if (active) PMBadgeTone.Accent else PMBadgeTone.Neutral, variant = PMBadgeVariant.Soft)
             }

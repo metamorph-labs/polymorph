@@ -442,6 +442,10 @@ export function nativeTheme(doc: TokenDocument): NativeObject {
     display: named('PMDisplayScale', DISPLAY_STEPS, 'display', (step) =>
       typeStyle(`display.${step}`),
     ),
+    // Two choices the members read: the weight of a pressable control's label,
+    // and whether an overline is in capitals.
+    labelWeight: int(invariant['text.label.weight']),
+    overlineCase: string(invariant['overline.case']),
     radius: named(
       'PMRadius',
       [...RADIUS_STEPS, ...RADIUS_ASSIGNMENT_CLASSES].map((step) => `radius.${step}` as const),
@@ -467,6 +471,8 @@ export function nativeTheme(doc: TokenDocument): NativeObject {
       width: float(invariant['focus.width'].value),
       offset: float(invariant['focus.offset'].value),
     }),
+    // A choice ToggleGroup and Reactions read: how a chip that is on is filled.
+    chipOn: string(invariant['chip.on']),
     icon: named('PMIcons', ICON_SIZES, '', (size) =>
       object('PMIcon', {
         size: float(invariant[`icon.size.${size}`].value),

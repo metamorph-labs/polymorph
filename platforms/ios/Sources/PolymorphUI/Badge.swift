@@ -1,6 +1,7 @@
 // Badge (`design/components/badge.md`): a read-only micro-label for status and
-// category, never pressable. The system's overline style: uppercase `text.xs`,
-// emphasis from case and tracking, never an invented weight. Every variant works
+// category, never pressable. The system's overline style: `text.xs` in the
+// system's overline case (`theme.overlineCase`, capitals unless the system sets
+// its words as written), emphasis from case and tracking, never an invented weight. Every variant works
 // with every tone: a badge has no interactive states, so Button's "no neutral
 // fill" rule does not apply, and the contract has no grid to narrow.
 //
@@ -71,7 +72,7 @@ public struct PMBadge: PMBadgeRendering {
           PMIconView(icon, size: .sm)
         }
         Text(words)
-          .textCase(.uppercase)
+          .textCase(theme.overlineCase.textCase)
       }
       .pmTextStyle(theme.text.xs)
       // One line, as wide as its words where they fit and before any sibling
@@ -88,7 +89,7 @@ public struct PMBadge: PMBadgeRendering {
       // one size; `strokeBorder` draws inside the shape and changes no size.
       .overlay { shape.strokeBorder(recipe.border?.color ?? .clear, lineWidth: 1) }
       // One element, spoken as written: `textCase` would hand assistive
-      // technology the uppercase it draws, which may be read letter by letter.
+      // technology the capitals it may draw, which may be read letter by letter.
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(words))
       .accessibilityAddTraits(.isStaticText)

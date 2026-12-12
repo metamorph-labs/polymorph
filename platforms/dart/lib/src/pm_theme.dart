@@ -24,10 +24,13 @@ final class PMTheme {
     required this.floor,
     required this.text,
     required this.display,
+    required this.labelWeight,
+    required this.overlineCase,
     required this.radius,
     required this.shadows,
     required this.material,
     required this.focus,
+    required this.chipOn,
     required this.icon,
     required this.z,
     required this.density,
@@ -53,10 +56,21 @@ final class PMTheme {
   final PMFloor floor;
   final PMTextScale text;
   final PMDisplayScale display;
+
+  /// The weight of a pressable control's label, in place of its step's
+  /// (`text.label.weight`). The body weight unless the system sets one.
+  final int labelWeight;
+
+  /// Whether an overline is set in capitals or as written: `uppercase` or
+  /// `none` (`overline.case`).
+  final String overlineCase;
   final PMRadius radius;
   final PMShadows shadows;
   final PMMaterial material;
   final PMFocus focus;
+
+  /// How a chip that is on is filled: `wash` or `solid` (`chip.on`).
+  final String chipOn;
   final PMIcons icon;
   final PMZ z;
 

@@ -1738,16 +1738,22 @@ struct PMControlMetrics {
   let padding: CGFloat
   let gap: CGFloat
   let text: PMTextStyle
+  /// `text` as a pressable control's label: at the system's label weight
+  /// (`label(in:)`). A field's value and placeholder keep `text`.
+  let label: PMTextStyle
 
   init(_ size: PMControlSize, _ theme: PMTheme) {
     let density = theme.defaultDensity
     let space = density.space
     height = density.controlHeight[size]
+    let step: PMTextStyle
     switch size {
-    case .sm: (padding, gap, text) = (space.s4, space.s2, theme.text.xs)
-    case .md: (padding, gap, text) = (space.s5, space.s3, theme.text.sm)
-    case .lg: (padding, gap, text) = (space.s6, space.s3, theme.text.md)
+    case .sm: (padding, gap, step) = (space.s4, space.s2, theme.text.xs)
+    case .md: (padding, gap, step) = (space.s5, space.s3, theme.text.sm)
+    case .lg: (padding, gap, step) = (space.s6, space.s3, theme.text.md)
     }
+    text = step
+    label = step.label(in: theme)
   }
 }
 
@@ -1935,6 +1941,18 @@ extension PMTextStyle {
     PMTextStyle(
       size: size, lineHeight: lineHeight, wght: wght, tracking: tracking, family: font.family,
       fallback: font.fallback, italic: false, opsz: nil)
+  }
+
+  /// This step as a pressable control's label: its size, line height, tracking
+  /// and face, at the system's label weight (`theme.labelWeight`) in place of
+  /// its own, as the recipes set `--pm-text-label-weight` on the labels of
+  /// Button, ToggleGroup, SegmentedControl, Tabs, AppShell's NavItem, SectionNav
+  /// and a standalone Link. A state does not change it, so a label keeps its
+  /// width when it is chosen.
+  func label(in theme: PMTheme) -> PMTextStyle {
+    PMTextStyle(
+      size: size, lineHeight: lineHeight, wght: theme.labelWeight, tracking: tracking,
+      family: family, fallback: fallback, italic: italic, opsz: opsz)
   }
 }
 

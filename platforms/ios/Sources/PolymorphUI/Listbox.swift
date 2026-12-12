@@ -336,7 +336,7 @@ private struct PMListboxHeading: View {
 
   var body: some View {
     Text(label)
-      .textCase(.uppercase)
+      .textCase(theme.overlineCase.textCase)
       .pmTextStyle(theme.text.xs)
       .foregroundStyle(theme.colors.textMuted.color)
       .padding(.horizontal, PMControlMetrics(size, theme).padding)

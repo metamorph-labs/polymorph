@@ -10,7 +10,7 @@
 //   (`theme.numeric.align`, the end unless the system file says start).
 // - **The list** (a compact width class): a body row's cells stack, the first
 //   as the row's title, so a narrow screen drops no column. Each later value is
-//   named by its column: the header's content, `text.xs` secondary in capitals,
+//   named by its column: the header's content, `text.xs` secondary in the overline case,
 //   drawn before it in one aligned column of terms, as DataTable's list does,
 //   on the value's first baseline. A numeric value sits at the system's side of
 //   its line, and a cell that draws nothing takes no line. The terms are drawn
@@ -149,7 +149,7 @@ extension PMTable {
           ForEach(Array(terms.enumerated()), id: \.offset) { column, term in
             PMTableTermBox {
               term.content
-                .textCase(.uppercase)
+                .textCase(theme.overlineCase.textCase)
                 .pmTextStyle(theme.text.xs)
                 .foregroundStyle(theme.colors.textSecondary.color)
                 .fixedSize()
@@ -208,7 +208,7 @@ extension PMTable {
       let space = theme.defaultDensity.space
       let direction = props.sortDirection
       let label = (props.children ?? AnyView(EmptyView()))
-        .textCase(.uppercase)
+        .textCase(theme.overlineCase.textCase)
         .pmTextStyle(theme.text.xs)
         .pmTabularFigures(props.numeric == true && theme.numeric.tabular)
 
