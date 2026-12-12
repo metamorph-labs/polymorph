@@ -165,7 +165,7 @@ values each takes.
 | --- | --- |
 | Corners, shadows, density, contrast, type voice, tinted surfaces, motion, ornament | the system's \`axes\` |
 | Typefaces | the system's \`fonts\`: \`body\` draws text, \`heading\` the headings and titles from \`text.lg\` up (in \`body\` when the system has no \`heading\`), and \`display\` only ${f.m('Hero')}'s title |
-| Text sizes, heading weights, one radius, space or control height step | the system's \`overrides\` |
+| Text sizes, how heavy headings are, a filled chip, one radius, space or control height step | the system's \`overrides\` |
 | The accent hue, a gradient, the tint of the greys, how loud colour is | the palette's \`accentHue\`, \`gradientHue\`, \`neutralHue\`, \`neutralTint\`, \`chromaBudget\` |
 | A brand's exact colours: the page, the surfaces, the text, the borders, the main button, its label, the links, the focus ring | the palette's \`pins\`, per mode |
 | The hue of the greys, when the brand has greys of its own or the accent must not tint them | the palette's \`neutralHue\`: set it on purpose, never leave it to the accent by accident |

@@ -38,6 +38,8 @@ stylesheet, as the page `polymorph init --framework elements` writes does, and `
 | `button` | one member from `@polymorph/react-ui`, with the icon gateway and the compiled theme |
 | `list-page` | an archetype with a table: the motion engine, presence and the layout members |
 | `dialog` | an overlay: the motion engine plus Radix's dialog behaviour |
+| `select` | a field with a popup list: Radix's select behaviour and its positioning, which a page pays once for every such field |
+| `phone` | PhoneInput: a text field and the country picker, a Combobox, so React Aria's combobox and Radix's popover |
 | `screen` | a small screen: three Badges, a Button and a Dialog with a description and a footer, in a Stack and an Inline. `vue-screen`, `svelte-screen` and `solid-screen` are the same screen in those frameworks, so the four compare |
 | `icons` | a React page that draws one icon its code names and one whose role arrives in the address, so no module names it. `vue-icons`, `svelte-icons` and `solid-icons` are the same page in those frameworks. The static-page check opens the four in a browser (`pnpm size <fixture> --emit=<dir>` writes one as a page) |
 | `many-members` | fourteen members that compose from the same conventions (focus, motion), kept in the bundle by a list: what a page with many members carries of each shared recipe |

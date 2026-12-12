@@ -128,5 +128,15 @@
     "js": 12,
     "css": 5,
     "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "select": {
+    "js": 126,
+    "css": 7,
+    "reason": "A field with a popup list and the phone field are measured, so their cost is held to a ceiling"
+  },
+  "phone": {
+    "js": 140,
+    "css": 8,
+    "reason": "A field with a popup list and the phone field are measured, so their cost is held to a ceiling"
   }
 }

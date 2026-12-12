@@ -99,8 +99,8 @@ scale's law is checked on the result.
 | `overrides.type.ratio` | 1.125 to 1.4 | the step between text sizes |
 | `overrides.type.sm` | 10 to 20 px | controls, table cells, menus and labels |
 | `overrides.type.xs` | 10 to 20 px | captions and badges |
-| `overrides.type.titleWeight` | 300 to 700 | the title steps, a font weight such as `600` |
-| `overrides.type.displayWeight` | 300 to 700 | the display steps, a font weight such as `600` |
+| `overrides.type.titleWeight` | 300 to 900 | how heavy headings are: the title steps, a font weight from `300` to `900` |
+| `overrides.type.displayWeight` | 300 to 900 | the display steps, a font weight from `300` to `900` |
 | `overrides.radius.md` | 0 to 64 px | one corner step; `sm` and `lg` likewise |
 | `overrides.assign.radius.control` | `none`, `sm`, `md`, `lg`, `pill` | the corner step every control takes: buttons, fields, selects and toggles. `pill` draws them as pills; `surface` (cards, dialogs) and `detail` (badges, chips) are assigned likewise |
 | `overrides.exceptions` | array | one member on another step than its class: `[{ "component": "button", "family": "radius", "class": "control", "step": "pill", "because": "the brand's buttons are capsules" }]` draws pill buttons and leaves fields alone |
@@ -109,6 +109,7 @@ scale's law is checked on the result.
 | `overrides.focus.width` | 2 to 6 px | the focus ring |
 | `overrides.focus.offset` | -6 to 4 px | minus the width keeps the ring inside the edge; 0 to 4 moves it outside |
 | `overrides.hover.unfilled` | `wash`, `none` | `none` takes the hover wash off outline and ghost Buttons |
+| `overrides.chip.on` | `wash`, `solid` | `solid` fills a ToggleGroup chip that is on with the accent, in place of the wash |
 | `overrides.numeric.align` | `end`, `start` | which side numeric table columns sit on |
 
 ## The palette
