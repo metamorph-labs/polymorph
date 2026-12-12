@@ -436,12 +436,14 @@ pnpm size --why                    # also attribute each fixture's JavaScript to
 pnpm size --why --modules          # and list a bundled fixture's largest modules
 pnpm size button dialog            # only the named fixtures
 pnpm size --rebase --reason "…"    # write each measured fixture's ceilings from its size
+pnpm performance                   # on-demand paint, update, scroll and heap measurements
 ```
 
 `pnpm size` (`scripts/size.mjs`) builds each fixture app in `scripts/size/` the way a consumer's
 Vite would: against the published builds in each package's `dist/`, minified for production, with
 the theme compiled at build time by `@polymorph/engine/vite`. It reports the gzipped JavaScript and
-CSS of each, and fails when one is over its ceiling in `scripts/size/budgets.json`. It also fails
+CSS of each, the incremental bytes above its framework floor and the number of files requested at
+load. It fails when one is over any ceiling in `scripts/size/budgets.json`. It also fails
 when a fixture ships the agent bridge without importing `@polymorph/engine/agent`, when a
 fixture's stylesheet states a rule twice, when its JavaScript holds the prose that describes a
 motion pattern, and when a fixture that draws nothing that animates ships the motion engine.
@@ -461,9 +463,17 @@ it names and every module they import, the chunk of each `poly-*` tag it writes,
 stylesheets it links. Its `--why` lists those files, then attributes them to packages from the same
 build written again without minifying.
 
+`pnpm performance` is intentionally outside the gate. It opens production-built fixtures in
+Chromium and records cold and warm paint/settled timing, updates and heap for a 250-row DataTable
+and a 10,000-item VirtualList, plus a VirtualList scroll, under `.local/performance/`. Those
+machine-sensitive measurements are useful before deeper per-instance work but are not stable CI
+ceilings. Product real-user monitoring is the consuming application's responsibility.
+
 | Fixture | What it measures |
 | --- | --- |
 | `react-floor` | React alone: the minimum every React application ships |
+| `vue-floor`, `svelte-floor`, `solid-floor`, `angular-floor` | each framework and one native button: the floor for its vocabulary fixtures |
+| `elements-floor` | the no-build loader and theme, with no member: the floor for elements fixtures |
 | `button` | one member, with the icon gateway and the compiled theme |
 | `list-page` | an archetype with a table: the motion engine, presence and the layout members |
 | `dialog` | an overlay: the motion engine plus Radix's dialog behaviour |
@@ -472,13 +482,12 @@ build written again without minifying.
 | `runtime-engine` | the theme engine admitted in the browser: the cost of runtime theming, paid only by an application that uses it |
 | `vue-button` | Vue's runtime and one member of `@polymorph/vue-ui`, with the Vue icon gateway and the compiled theme |
 | `svelte-button` | Svelte's runtime and one member of `@polymorph/svelte-ui`, compiled by the fixture's own Svelte, with the Svelte icon gateway and the compiled theme |
-| `svelte-floor` | Svelte alone: the minimum every Svelte application ships |
 | `svelte-dialog` | Svelte's runtime, a Button and a Dialog: the motion engine plus Zag's dialog machine |
 | `svelte-hand` | the `svelte-screen` screen written by hand, with a native `<dialog>` and its own stylesheet: what the vocabulary's screen is compared with |
 | `solid-button` | Solid's runtime and one member of `@polymorph/solid-ui`, compiled by Solid's Vite plugin from the source its `solid` export condition resolves to (`dist/source/`), with the Solid icon gateway and the compiled theme |
 | `angular-button` | Angular's runtime, zoneless, and one member of `@polymorph/angular-ui`, linked from the partial declarations the packages ship, with the Angular icon gateway and the compiled theme |
 | `agent-bridge` | a React page with a Checkbox and a Button that creates an agent bridge and registers its tools: the cost of `@polymorph/engine/agent`, paid only by an application that imports it |
-| `elements-button` | a page with no build that writes one `<poly-button>`: `prepaint.js`, `polymorph.js` and what it imports (Solid's runtime, the bridge and the definitions table), the chunks of Button and what it composes, `polymorph.css` and the plain theme sheet |
+| `elements-button` | a page with no build that writes one `<poly-button>`: `prepaint.js`, `polymorph.js` and what it imports (including Solid's runtime), the chunks of Button and what it composes, `polymorph-base.css` and the plain theme sheet |
 | `elements-all` | the same page loading `polymorph-all.js`, every element in one file |
 | `elements-agent` | the `elements-button` page with `<html data-agent="on-call">`: what it fetches before any tool is called |
 | `elements-screen` | a page with no build that writes one `<poly-screen>` holding a document in its script child: what `elements-button` fetches, the run-time renderer's chunk and the vocabulary table, and the chunk of each member the document names ([run-time-screens.md](run-time-screens.md#what-it-costs)) |

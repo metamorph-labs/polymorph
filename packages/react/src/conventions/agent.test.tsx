@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { agentFill, agentPress } from '@polymorph/engine'
 import { createAgentBridge, type AgentBridge } from '@polymorph/engine/agent'
+import { agentRegistrations } from '@polymorph/engine/testing'
 
 import { useAgentMember } from './agent'
 
@@ -74,6 +75,22 @@ function Counter({
 }
 
 describe('useAgentMember', () => {
+  it('registers only while at least one bridge can read the registry', () => {
+    render(<Counter />)
+    expect(agentRegistrations()).toEqual([])
+
+    const first = bridgeOf()
+    expect(first.snapshot().members.map((member) => member.member)).toEqual(['Counter'])
+    expect(agentRegistrations()).toHaveLength(1)
+
+    const second = bridgeOf()
+    expect(agentRegistrations()).toHaveLength(1)
+    first.dispose()
+    expect(second.snapshot().members.map((member) => member.member)).toEqual(['Counter'])
+    second.dispose()
+    expect(agentRegistrations()).toEqual([])
+  })
+
   it('registers a member on mount and removes it on unmount', () => {
     const bridge = bridgeOf()
     const { unmount } = render(<Counter />)

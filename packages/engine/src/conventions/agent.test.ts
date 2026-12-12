@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { agentEntries, agentFill, agentMember, agentPress, followAgentMembers } from './agent'
+import {
+  agentEntries,
+  agentFill,
+  agentMember,
+  agentPress,
+  followAgentBridge,
+  followAgentMembers,
+  retainAgentBridge,
+} from './agent'
 
 /**
  * The agent registry and the two DOM helpers a member's actions write
@@ -65,6 +73,24 @@ describe('the registry', () => {
     releases.push(stop)
     releases.push(agentMember(handle()))
     expect(agentEntries()).toHaveLength(1)
+  })
+
+  it('reports only the transitions between no bridge and at least one', () => {
+    const follower = vi.fn()
+    const stop = followAgentBridge(follower)
+    const releaseFirst = retainAgentBridge()
+    const releaseSecond = retainAgentBridge()
+    expect(follower.mock.calls).toEqual([[false], [true]])
+
+    releaseFirst()
+    expect(follower).toHaveBeenCalledTimes(2)
+    releaseSecond()
+    releaseSecond()
+    expect(follower.mock.calls).toEqual([[false], [true], [false]])
+
+    stop()
+    retainAgentBridge()()
+    expect(follower).toHaveBeenCalledTimes(3)
   })
 })
 

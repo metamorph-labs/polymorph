@@ -82,6 +82,14 @@ describe('before first use', () => {
     expect(document.querySelectorAll('[popover]')).toHaveLength(0)
   })
 
+  it('adds no listener to each tipped control', () => {
+    const button = document.createElement('button')
+    document.body.append(button)
+    const add = vi.spyOn(button, 'addEventListener')
+    releases.push(nameTip(button, 'Archive', 'tip'))
+    expect(add).not.toHaveBeenCalled()
+  })
+
   it('gives nothing without a control or a label', () => {
     expect(nameTip(null, 'Archive', 'tip')).toBeTypeOf('function')
     const button = document.createElement('button')

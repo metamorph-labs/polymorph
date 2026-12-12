@@ -679,7 +679,7 @@ export type {
 /* The agent registry: each mounted member's handle, which the bridge
    (`@polymorph/engine/agent`) reads, and the two DOM helpers a member's
    actions write through. The bridge itself is a subpath. */
-export { agentFill, agentMember, agentPress } from './conventions/agent'
+export { agentFill, agentMember, agentPress, followAgentBridge } from './conventions/agent'
 export {
   chooseMenuEntry,
   chooseMenubarEntry,

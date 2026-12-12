@@ -73,6 +73,7 @@ pnpm spec:reference          # regenerate docs/screen-spec.md from the spec form
 pnpm docs:index              # rewrite the index of sections at the top of each long guide in docs/ (--check)
 pnpm build:packages          # the published builds of the engine, rules, the run-time core, react and each framework's packages
 pnpm size                    # what a consumer ships, against budgets, a page with no build included (needs build:packages; --why)
+pnpm performance             # on-demand Chromium paint, update, scroll and heap measurements; not a gate (needs build:packages)
 pnpm layout                  # the layout measure over every gallery and sample page, at two widths (needs build)
 pnpm new:member <Name> --tier <tier>   # scaffold a new member and every entry it needs (see CONTRIBUTING.md)
 pnpm eval                    # the agent eval against a real model: ANTHROPIC_API_KEY, or --runner cli with Claude Code signed in, or --runner codex --model <id> with Codex signed in (--claude/--codex <path> for another CLI; --mode runtime for the run-time lane; --mode project for a harness in an app the tools set up); costs money or plan usage
@@ -228,13 +229,17 @@ so a release is uploaded by hand (CONTRIBUTING.md). Browser tests need
   for a bundler as for the page.
 - **Size budgets are ceilings, with headroom.** `pnpm size` measures the published builds in
   fixture apps (`scripts/size/`), and a page with no build from `dist/cdn/`, file by file. A
+  fixture is held to its total, its bytes above its framework floor and its request count. A byte
   ceiling sits 3% above what its fixture measured, and at least half a kilobyte, rounded up to a
-  whole kilobyte (`scripts/size/headroom.mjs`), so an ordinary change passes and a heavy
-  dependency does not. Over budget means something heavy may have reached a consumer's bundle:
+  whole kilobyte (`scripts/size/headroom.mjs`), so an ordinary change passes and a heavy dependency
+  does not. Over budget means something heavy may have reached a consumer's bundle:
   find it with `pnpm size --why`. When the growth is what the change is for,
   `pnpm size --rebase --reason "<why>"` writes the ceilings from the measurement and keeps the
   reason on the fixture. It refuses a rise with no reason, and a rise of more than a tenth unless
   the fixture is named.
+- **Browser performance is on demand.** `pnpm performance` records host-sensitive cold/warm paint,
+  update, scroll and heap numbers for representative DataTable and VirtualList screens. It is not
+  a gate; product RUM belongs to consuming applications.
 - **Wiring lists.** A new member must appear in the hand-written lists of `packages/react-ui/src`
   (`index.ts`, `galleries.ts`, both arrays of `galleries.test.tsx`), in the three platform
   files (`design/platforms/{web,ios,android}.json`), in every framework map

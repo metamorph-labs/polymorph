@@ -78,3 +78,6 @@ packages/elements-ui/src/screen/vocabulary.gen.ts
 # are output to look at, not sources.
 *.render/
 polymorph-render/
+
+# On-demand, machine-local measurements such as `pnpm performance`.
+/.local/

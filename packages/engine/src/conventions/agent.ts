@@ -10,10 +10,11 @@ import { gallerySlug } from './slug'
  * states an agent reads and the actions it may run. The bridge
  * (`@polymorph/engine/agent`) reads this registry and is the only reader.
  *
- * This module is all a page without a bridge carries: a list of handles, a way
- * for a bridge to follow additions and removals, and the two DOM helpers a
- * member's actions write through. It holds no runtime logic, so an application
- * that never creates a bridge pays for the list and each member's closures.
+ * This module is all a page without a bridge carries: the empty registry, a
+ * signal that says whether a bridge is present, and the two DOM helpers a
+ * member's actions write through. React uses the signal to leave its members
+ * unregistered until a bridge is created. Other renderers may register before
+ * one exists; the registry stays the common boundary for all of them.
  */
 
 /** The type of the one argument an action takes. */
@@ -90,7 +91,9 @@ export interface AgentEntry {
 
 const entries = new Set<AgentEntry>()
 const followers = new Set<() => void>()
+const bridgeFollowers = new Set<(active: boolean) => void>()
 let registered = 0
+let bridges = 0
 
 function changed(): void {
   for (const follower of [...followers]) {
@@ -98,6 +101,16 @@ function changed(): void {
       follower()
     } catch {
       // A bridge's follower never stops a member from mounting or unmounting.
+    }
+  }
+}
+
+function bridgeChanged(active: boolean): void {
+  for (const follower of [...bridgeFollowers]) {
+    try {
+      follower(active)
+    } catch {
+      // One renderer's follower never stops a bridge from activating the others.
     }
   }
 }
@@ -126,6 +139,32 @@ export function followAgentMembers(follower: () => void): () => void {
   followers.add(follower)
   return () => {
     followers.delete(follower)
+  }
+}
+
+/**
+ * Calls `follower` now and whenever the page changes between having no agent
+ * bridge and having at least one. A renderer uses this to avoid registering
+ * mounted members while nothing can read them.
+ */
+export function followAgentBridge(follower: (active: boolean) => void): () => void {
+  bridgeFollowers.add(follower)
+  follower(bridges > 0)
+  return () => {
+    bridgeFollowers.delete(follower)
+  }
+}
+
+/** Holds the agent registry active for one bridge, until the returned function runs. */
+export function retainAgentBridge(): () => void {
+  bridges += 1
+  if (bridges === 1) bridgeChanged(true)
+  let held = true
+  return () => {
+    if (!held) return
+    held = false
+    bridges -= 1
+    if (bridges === 0) bridgeChanged(false)
   }
 }
 

@@ -11,8 +11,9 @@
  * Angular fixture (`angular-*`) is linked as the Angular CLI links an
  * application: Angular's linker turns the partial declarations the Angular
  * packages ship into definitions. It reports the
- * gzipped JavaScript and CSS. With `--why` it also attributes the JavaScript
- * to the packages it came from.
+ * gzipped JavaScript and CSS, their incremental cost over the framework's
+ * floor, and the number of files the page requests. With `--why` it also
+ * attributes the JavaScript to the packages it came from.
  *
  * An elements fixture (`elements-*.html`) is a page with no build, so it is
  * not built: it is measured from the files `pnpm build:packages` writes into
@@ -88,6 +89,20 @@ const only = process.argv
   .slice(2)
   .filter((arg, index) => !arg.startsWith('--') && index + 2 !== reasonAt + 1)
 const budgets = JSON.parse(readFileSync(resolve(FIXTURES, 'budgets.json'), 'utf8'))
+for (const [fixture, budget] of Object.entries(budgets)) {
+  if (!Number.isInteger(budget.requests) || budget.requests < 1) {
+    throw new Error(`size: ${fixture} has no positive request ceiling`)
+  }
+  if (budget.floor === undefined && budget.incremental !== undefined) {
+    throw new Error(`size: ${fixture} has an incremental ceiling but no floor`)
+  }
+  if (
+    budget.floor !== undefined &&
+    (!Number.isInteger(budget.incremental?.js) || !Number.isInteger(budget.incremental?.css))
+  ) {
+    throw new Error(`size: ${fixture} has a floor but no incremental byte ceilings`)
+  }
+}
 
 const dist = (path) => resolve(ROOT, 'packages', path)
 
@@ -383,6 +398,10 @@ const holdsEveryGlyph = (fixture) =>
  */
 const STILL = new Set([
   'react-floor',
+  'vue-floor',
+  'solid-floor',
+  'angular-floor',
+  'elements-floor',
   'button',
   'vue-button',
   'svelte-floor',
@@ -561,7 +580,13 @@ function measureElements(fixture) {
   const files = filesOf(CDN)
   const { js, css } = fetched(fixture, files)
   const sum = (list) => list.reduce((total, file) => total + gzip(files.get(file)), 0)
-  return { js: sum(js), css: sum(css), files: { js, css }, all: files }
+  return {
+    js: sum(js),
+    css: sum(css),
+    requests: js.length + css.length,
+    files: { js, css },
+    all: files,
+  }
 }
 
 /** Which package a region of the unminified no-build files belongs to. */
@@ -659,7 +684,12 @@ function attribute(js) {
   return [...sizes].sort((a, b) => b[1] - a[1])
 }
 
-const fixtures = Object.keys(budgets).filter((name) => only.length === 0 || only.includes(name))
+const selected = Object.keys(budgets).filter((name) => only.length === 0 || only.includes(name))
+// A named fixture also measures its floor, so an incremental result never depends on an earlier
+// run. Floors appear first even when their entries sit later in the file.
+const fixtures = [
+  ...new Set(selected.flatMap((name) => [budgets[name].floor, name]).filter(Boolean)),
+]
 let over = 0
 const measuredSizes = {}
 
@@ -669,9 +699,22 @@ for (const fixture of fixtures) {
   if (emit !== undefined && built !== null) written(resolve(emit, fixture), built.files)
   const size =
     built === null
-      ? { js: measured.js, css: measured.css }
-      : { js: gzip(built.js), css: gzip(built.css) }
+      ? { js: measured.js, css: measured.css, requests: measured.requests }
+      : {
+          js: gzip(built.js),
+          css: gzip(built.css),
+          requests:
+            built.chunks.length +
+            built.files.filter((file) => file.type === 'asset' && file.fileName.endsWith('.css'))
+              .length,
+        }
   const budget = budgets[fixture]
+  const floor = budget.floor === undefined ? undefined : measuredSizes[budget.floor]
+  if (budget.floor !== undefined && floor === undefined) {
+    throw new Error(`size: ${fixture}'s floor ${budget.floor} was not measured first`)
+  }
+  const incremental =
+    floor === undefined ? undefined : { js: size.js - floor.js, css: size.css - floor.css }
   const bridged = importsBridge(fixture)
   // The JavaScript the page runs: the bundle, or each file a page with no build fetches.
   const js = built?.js ?? measured.files.js.map((file) => measured.all.get(file)).join('\n')
@@ -684,12 +727,27 @@ for (const fixture of fixtures) {
   const undrawn = !holdsEveryGlyph(fixture) && js.includes(UNDRAWN_GLYPH)
   measuredSizes[fixture] = size
   const heavy = size.js > budget.js * 1024 || size.css > budget.css * 1024
+  const heavyIncrement =
+    incremental !== undefined &&
+    (incremental.js > budget.incremental.js * 1024 ||
+      incremental.css > budget.incremental.css * 1024)
+  const manyRequests = size.requests > budget.requests
   const fails =
-    (heavy && !rebase) || marked !== bridged || twice.length > 0 || prose || moves || undrawn
+    ((heavy || heavyIncrement || manyRequests) && !rebase) ||
+    marked !== bridged ||
+    twice.length > 0 ||
+    prose ||
+    moves ||
+    undrawn
   if (fails) over += 1
   console.log(
-    `${fails ? '✗' : '✓'} ${basename(fixture).padEnd(14)} js ${kb(size.js).padStart(9)} / ${budget.js} kB` +
-      `   css ${kb(size.css).padStart(8)} / ${budget.css} kB`,
+    `${fails ? '✗' : '✓'} ${basename(fixture).padEnd(24)} js ${kb(size.js).padStart(9)} / ${budget.js} kB` +
+      `   css ${kb(size.css).padStart(8)} / ${budget.css} kB` +
+      `   requests ${String(size.requests).padStart(2)} / ${budget.requests}` +
+      (incremental === undefined
+        ? ''
+        : `   over ${budget.floor}: js ${kb(incremental.js)} / ${budget.incremental.js} kB` +
+          ` css ${kb(incremental.css)} / ${budget.incremental.css} kB`),
   )
   if (marked && !bridged) {
     console.error(`    ships the agent bridge, and neither imports it nor loads polymorph-all.js`)

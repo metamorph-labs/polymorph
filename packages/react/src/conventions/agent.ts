@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
 
-import { agentMember, type AgentHandle } from '@polymorph/engine'
+import { agentMember, followAgentBridge, type AgentHandle } from '@polymorph/engine'
 
 /**
  * Registers a member with the agent registry while it is mounted
@@ -12,9 +12,11 @@ import { agentMember, type AgentHandle } from '@polymorph/engine'
  * The member passes a new handle each render, with closures over that
  * render's values. The registry holds one handle per mount, whose functions
  * call the latest render's, so an agent reads the value on screen and an
- * action calls the setter that is current. The member is registered once,
- * when it mounts, and removed when it unmounts; a render does not register it
- * again.
+ * action calls the setter that is current. With no bridge on the page, it is
+ * not registered. The first bridge registers every mounted member
+ * synchronously, and the last bridge removes them. While a bridge is present,
+ * a member is registered once when it mounts and removed when it unmounts; a
+ * render does not register it again.
  *
  * The latest handle is kept in a layout effect, which runs after each commit
  * and before the registration effect, so a render React discards never
@@ -33,11 +35,13 @@ export function useAgentMember(handle: AgentHandle, { unless = false } = {}): vo
     latest.current = handle
   })
 
-  useEffect(
-    () =>
-      unless
-        ? undefined
-        : agentMember({
+  useEffect(() => {
+    if (unless) return undefined
+    let release: (() => void) | undefined
+    const follow = followAgentBridge((active) => {
+      release?.()
+      release = active
+        ? agentMember({
             member: latest.current.member,
             element: () => latest.current.element(),
             state: () => latest.current.state(),
@@ -49,7 +53,12 @@ export function useAgentMember(handle: AgentHandle, { unless = false } = {}): vo
             },
             destructive: () => latest.current.destructive?.() ?? false,
             withholds: () => latest.current.withholds?.(),
-          }),
-    [unless],
-  )
+          })
+        : undefined
+    })
+    return () => {
+      follow()
+      release?.()
+    }
+  }, [unless])
 }

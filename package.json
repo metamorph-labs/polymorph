@@ -27,6 +27,7 @@
     "publish:packages": "node scripts/publish-packages.mjs",
     "release:push": "node scripts/release-push.mjs",
     "size": "node scripts/size.mjs",
+    "performance": "node scripts/performance.mjs",
     "layout": "node scripts/layout.mjs",
     "site": "node scripts/site.mjs",
     "changeset": "changeset",
