@@ -1,5 +1,87 @@
 # @polymorph/react-ui
 
+## 1.0.27
+
+### Patch Changes
+
+- 950fc35: A system file decides six more things, each with the look every system had as its default:
+
+  - `overrides.chip.on: "solid"` fills a ToggleGroup chip that is on, and a person's own reaction in
+    Reactions, with the accent, as a solid Button is drawn. The check stays.
+  - `overrides.type.labelWeight` (400 to 700) sets how heavy the labels of Buttons, chips, segments,
+    tabs and navigation items are.
+  - `overrides.type.overline: "none"` draws badges, table headers and group labels without capitals.
+  - `overrides.type.titleWeight` and `overrides.type.displayWeight` may be 800 or 900.
+  - `overrides.nav.current` fills a navigation's current item with the accent (`solid`) or a grey
+    (`neutral`), in AppShell, SectionNav, SiteHeader and TableOfContents.
+  - `overrides.shell.rail` draws AppShell's rail on the surface (`surface`) or in the other mode's
+    colours (`inverse`): a dark sidebar on a light page.
+
+  The SwiftUI and Compose members read `chip.on`, `labelWeight` and `overline` too: a ToggleGroup
+  chip that is on and a person's own reaction are filled with the accent, the same controls' labels
+  take the label weight, and overlines follow the case. An iPhone's AppShell bar is the system's tab
+  bar and keeps the system's label weight, and a Compose Table's header keeps the case the app
+  writes. `PMTheme` gains `labelWeight`, `overlineCase` and `chipOn` on iOS, Android and Dart. The
+  Swift initializer gives each a default, and the iOS loader reads a token document written without
+  them with the defaults; a Kotlin or Dart theme built by hand passes all three.
+
+  On a phone, a Dialog's and a Drawer's footer actions stack and each fills the width, and a
+  full-screen Dialog's footer sits at the bottom of the screen. PhoneInput gives the row's room to
+  the number in a narrow container, and its country part keeps its least width. A ChoiceCard's corner
+  follows `assign.radius.surface`, as a Card's does.
+
+  The system card, the theme and screen skills and the theme tools name settings an agent looks for
+  by its own words: a full-width Button, taller controls, heading and label weights, a bottom tab bar,
+  a bottom sheet, card padding and shadows. `theme propose` reads "pill" as pill controls
+  (`overrides.assign.radius.control`) and "bold headings" as a heavier `titleWeight`.
+
+- b9251ad: A Solid member no longer leaves computations that are never disposed. A prop the caller gives
+  as a conditional expression is read through a memo, and a member read it outside any owner:
+  in a `watchEffect` run, in an event handler, in a callback after a promise, and when the agent
+  bridge read the member's state. Each such read made a memo that stayed subscribed to the
+  caller's signals, and a development build warned `computations created outside a createRoot`.
+  A `watchEffect` run is now owned by its member, and a prop read outside an owner is read inside
+  a root disposed at once.
+
+  React's ContextMenu names its menu by the surface it opened from, in the popper and in the
+  sheet, as the other web renderers do. React's Select and MultiSelect name the list in the sheet
+  from its first render when a `<label for>` names the field.
+
+  An Angular member that is destroyed emits nothing. Combobox reported its blur in a timer, and
+  RichTextInput reported focus leaving after its field was removed, each after Angular had
+  destroyed the output (NG0953). `followFieldFocus` reports no leave after it is stopped.
+
+  The elements' render queue leaves out an element that has left the document. WebKit orders such
+  an element against the document by an order of its own, so a part could render before the
+  member that adopts it and warn that it is outside that member.
+
+  DataTable measures its columns in a frame only while it is in the document, and the range
+  calendar's Escape cancels a span only while its grid is in the document, in the Vue, Svelte,
+  Solid, Angular and elements renderings.
+
+  BarChart in `mode: "diverging"` warns that its data is all one sign only when the data the
+  application gave is, not when a reader hides one side in the legend.
+
+  A states fixture entry may name the development warnings it provokes in `warns`, and
+  `@polymorph/conformance/warnings` lets a test expect them: each is kept off the console, and the
+  test fails if one does not come.
+
+- a319300: A run-time screen can load only the members and the generated vocabulary fragments its host admits.
+  A React host selects tree-shakeable definitions from `@polymorph/react-ui/screen` with
+  `createScreenMembers` and draws them with `SelectiveScreenView`; that selection is the view's
+  default allowlist. `ScreenView` is unchanged: it draws any member map against the complete
+  vocabulary, and a map from `createScreenMembers` too. `<poly-screen members="…">` loads the same
+  selective metadata, and the complete vocabulary with no `members`. Streaming text updates are
+  coalesced to one render per animation frame, and the final update still flushes at once. React
+  member handles enter the agent registry only while a bridge exists, and name tips share one
+  delegated page controller instead of listeners on each control.
+- Updated dependencies [950fc35]
+- Updated dependencies [b9251ad]
+- Updated dependencies [a319300]
+  - @polymorph/recipes@1.0.27
+  - @polymorph/react@1.0.27
+  - @polymorph/screen@1.0.27
+
 ## 1.0.26
 
 ### Patch Changes

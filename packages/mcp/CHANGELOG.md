@@ -1,5 +1,16 @@
 # @polymorph/mcp
 
+## 1.0.27
+
+### Patch Changes
+
+- Updated dependencies [a319300]
+  - @polymorph/cli@1.0.27
+  - @polymorph/rules@1.0.27
+  - @polymorph/registry@1.0.27
+  - @polymorph/spec@1.0.27
+  - @polymorph/theme@1.0.27
+
 ## 1.0.26
 
 ### Patch Changes
