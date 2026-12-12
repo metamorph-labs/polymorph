@@ -115,13 +115,25 @@ function bridgeChanged(active: boolean): void {
   }
 }
 
+/** The id each handle had last, so a handle registered again after it was removed is the entry it was. */
+const ids = new WeakMap<AgentHandle, string>()
+
 /**
  * Registers a mounted member and returns the function that removes it. Each
- * registration gets its own id, so a member mounted again is a new entry.
+ * registration gets its own id, so a member mounted again is a new entry. One
+ * case keeps an id: a handle that was removed and is registered again. A
+ * renderer that removes its members while no bridge reads them registers each
+ * with the handle it had, and an agent's ids hold from one bridge to the next.
  */
 export function agentMember(handle: AgentHandle): () => void {
-  registered += 1
-  const entry: AgentEntry = { id: `${gallerySlug(handle.member)}-${registered}`, handle }
+  const last = ids.get(handle)
+  let id = last
+  if (id === undefined || [...entries].some((entry) => entry.id === last)) {
+    registered += 1
+    id = `${gallerySlug(handle.member)}-${registered}`
+    ids.set(handle, id)
+  }
+  const entry: AgentEntry = { id, handle }
   entries.add(entry)
   changed()
   return () => {

@@ -26,6 +26,13 @@ import { selectionFor, vocabularyFor } from './members'
 declare const process: { env: { NODE_ENV?: string } }
 
 /**
+ * The frame timer, declared for the same reason: the browser's, which an effect calls, and no
+ * render on a server does.
+ */
+declare function requestAnimationFrame(callback: () => void): number
+declare function cancelAnimationFrame(handle: number): void
+
+/**
  * A screen kept for a component's life, and `ScreenView`, which draws one.
  *
  * The screen is made once, from the first render's props, with no handler: a

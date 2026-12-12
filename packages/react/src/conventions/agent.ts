@@ -38,23 +38,24 @@ export function useAgentMember(handle: AgentHandle, { unless = false } = {}): vo
   useEffect(() => {
     if (unless) return undefined
     let release: (() => void) | undefined
+    // One handle for the mount: the registry gives a handle the id it had before, so the member
+    // keeps its id when the last bridge goes and another is created.
+    const mounted: AgentHandle = {
+      member: latest.current.member,
+      element: () => latest.current.element(),
+      state: () => latest.current.state(),
+      get actions() {
+        return latest.current.actions
+      },
+      get secret() {
+        return latest.current.secret
+      },
+      destructive: () => latest.current.destructive?.() ?? false,
+      withholds: () => latest.current.withholds?.(),
+    }
     const follow = followAgentBridge((active) => {
       release?.()
-      release = active
-        ? agentMember({
-            member: latest.current.member,
-            element: () => latest.current.element(),
-            state: () => latest.current.state(),
-            get actions() {
-              return latest.current.actions
-            },
-            get secret() {
-              return latest.current.secret
-            },
-            destructive: () => latest.current.destructive?.() ?? false,
-            withholds: () => latest.current.withholds?.(),
-          })
-        : undefined
+      release = active ? agentMember(mounted) : undefined
     })
     return () => {
       follow()

@@ -100,6 +100,17 @@ describe('useAgentMember', () => {
     expect(agentEntries()).toEqual([])
   })
 
+  it('keeps a mounted member’s id from one bridge to the next', () => {
+    render(<Counter />)
+    const [before] = agentRegistrations()
+    const bridge = bridgeOf()
+    const [first] = bridge.snapshot().members
+    bridge.dispose()
+    const [second] = bridgeOf().snapshot().members
+    expect(first?.id).toBe(before?.id)
+    expect(second?.id).toBe(before?.id)
+  })
+
   it('registers a member on mount and removes it on unmount', () => {
     const bridge = bridgeOf()
     const { unmount } = render(<Counter />)

@@ -280,7 +280,7 @@ function lazyNoBuildMembers(): Plugin {
       if (!id.startsWith(ELEMENTS_UI_SRC) || !/\/[A-Z][A-Za-z0-9]*\.ts$/.test(id)) return
       const match = memberImport.exec(code)
       if (match === null) return
-      const [statement, component, props, specifier] = match as [
+      const [statement, component, props, specifier] = match as unknown as [
         string,
         string,
         string | undefined,

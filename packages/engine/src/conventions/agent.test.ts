@@ -46,6 +46,15 @@ describe('the registry', () => {
     expect(agentEntries().map((entry) => entry.id)).toEqual([b?.id])
   })
 
+  it('gives a handle that was removed the id it had when it is registered again', () => {
+    const one = handle()
+    const remove = agentMember(one)
+    const id = agentEntries()[0]?.id
+    remove()
+    releases.push(agentMember(one))
+    expect(agentEntries().map((entry) => entry.id)).toEqual([id])
+  })
+
   it("spells an id from the member's name as its data-member is spelled", () => {
     releases.push(agentMember(handle('DatePicker')))
     expect(agentEntries()[0]?.id).toMatch(/^date-picker-\d+$/)

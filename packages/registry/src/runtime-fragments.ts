@@ -133,7 +133,7 @@ function reactSource(file: string): string {
  * three names retains three fragments, not the complete vocabulary table.
  */
 export function renderReactScreenMembers(source: ReactTableSource, table: ScreenTable): string {
-  const full = new Map([
+  const full = new Map<string, { readonly files: { readonly source: string } }>([
     ...source.components.map((entry) => [entry.name, entry] as const),
     ...source.exceptions.primitives.map((entry) => [entry.name, entry] as const),
   ])
