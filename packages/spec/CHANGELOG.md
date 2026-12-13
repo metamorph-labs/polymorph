@@ -1,5 +1,13 @@
 # @polymorph/spec
 
+## 1.0.28
+
+### Patch Changes
+
+- Updated dependencies [5a5b4cd]
+  - @polymorph/rules@1.0.28
+  - @polymorph/registry@1.0.28
+
 ## 1.0.27
 
 ### Patch Changes

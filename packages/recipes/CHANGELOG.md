@@ -1,5 +1,78 @@
 # @polymorph/recipes
 
+## 1.0.28
+
+### Patch Changes
+
+- 5a5b4cd: A product's own system and palette come first, before the first screen:
+
+  - `polymorph init <dir> --brief "<words>"` writes a system and a palette of the product's own,
+    proposed from the brief, to `src/theme/<name>.system.json` and `.palette.json`, names them in
+    `vite.config.ts`, and adds the font packages the system names to the app's dependencies.
+    `--name` names the pair, after the app's directory when it is left out; `--system` names the
+    house system the proposal starts from.
+    On a terminal, `init` with neither `--brief` nor `--system` asks for the brief, and an empty
+    answer keeps the house system. Without a terminal it wears `plain` as before and prints how to
+    write the product's own pair. A page with no build (`--framework elements`) takes no `--brief`.
+  - The skills, the `AGENTS.md` block `polymorph agents` writes, the MCP server's instructions and
+    the system card's opening make the brand step the first one: write the system and palette from
+    the brief with `theme propose "<brief>" --name <product> --save` (`propose_theme`), because a
+    house pairing makes every product look the same.
+
+  In development, the theme runtime warns once in the console for each font family the system a
+  page wears names and the page has not loaded, with the package to install and, for a page with no
+  build, the stylesheet to link. The Vite plugin's theme module, the module `polymorph emit` vendors
+  and the no-build files run it (`watchFonts`, `checkFonts` in `@polymorph/engine/runtime`); a
+  production build leaves it out.
+
+  The packages describe Polymorph as a UI library, and carry the `ui-library` keyword.
+
+- 5a5b4cd: A system can separate with a heavy outline and hard shadows, and set its type in a rounded face:
+
+  - `depth: "outlined"` draws every surface and control with a 2px outline, one step stronger in
+    colour, and each shadow step as a hard copy of the surface, offset with no blur, in ink. The
+    other depths keep their look.
+  - The outline's width is a token, `--pm-border-width` (`border.width` in the token document):
+    2px under `outlined` and 1px under every other depth. Every member's surface and control outline
+    reads it, and a focus mark inside an invalid field's or a selected cell's border moves in by it.
+    Dividers between rows and the focus mark keep their widths.
+  - `typePersonality: "rounded"` is for a rounded face: titles at 700, display at 800, a looser
+    tracking and a heavier icon stroke. Nunito and Baloo 2 are measured, so a system that names
+    either gets a fallback face scaled to it.
+
+  `PMTheme` gains `borderWidth` on iOS, Android and Dart. The Swift initializer defaults it to 1,
+  and the iOS loader reads a token document written without it as 1; a Kotlin or Dart theme built by
+  hand passes it. The SwiftUI and Compose members do not read it yet.
+
+  `polymorph theme propose` (`propose_theme`) defines a product's own system from its brief:
+
+  - It reads colours by name ("teal", "hot pink", "sunny yellow") or as CSS writes them (`#ff69b4`,
+    `rgb()`, `hsl()`): the first seeds the accent's hue, the second the gradient's, and one before
+    "background" or too pale for a fill seeds the neutrals.
+  - It reads a font family the engine measures ("Nunito", "Fraunces headings") or a mood of type
+    ("rounded type", "serif headings") into the font slots and the type personality.
+  - It reads "sticker", "outlined" and "cartoon" as `depth: outlined`, and "bouncy" as expressive
+    motion.
+  - `--name` (the tool's `name`), or "for Classmates" in the brief, names the system and the palette
+    after the product.
+  - Without `--based-on`, it starts from the house system the words move least, and its answer's
+    `basedOn.why` says why. It still reports every word it could not place.
+
+- 11eeb96: On a phone, a Combobox or MultiSelect sheet no longer sits under the keyboard or under its own
+  field. The sheet runs from the field's bottom edge to the top of the keyboard, and the field
+  scrolls up when the space under it is short. A press on the field opens the whole list without
+  the keyboard, and a second press raises the keyboard to type. A row tapped on a touch screen
+  leaves focus in the field's input. This also applies to PhoneInput's country.
+
+  A MultiSelect or TagInput chip no longer cuts its label short in Safari on iOS. A Combobox or
+  MultiSelect value that is cut short ends in an ellipsis, as Input's does, so PhoneInput's country
+  on a phone reads "+91 I…" in place of "+91 In". An Alert's ghost action starts its label in the
+  text's column.
+
+  AppShell warns in development when `contentLayout="page"` holds a page archetype (ListPage,
+  FormPage and the others), which insets the page twice. The engine exports `holdSheetKeyboard`,
+  `followSheetField` and `watchArchetypeInPage`.
+
 ## 1.0.27
 
 ### Patch Changes
