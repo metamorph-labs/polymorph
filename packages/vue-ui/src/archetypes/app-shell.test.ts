@@ -218,13 +218,17 @@ describe('AppShell.NavItem — the application’s navigation (Vue)', () => {
         { onNavigate: app },
         {
           default: () => [
-            h(AppShell, { contentLayout: 'page' }, {
-              sidebar: () => [
-                h(AppShellNavItem, { label: 'Inbox', href: '/inbox' }),
-                h(AppShellNavItem, { label: 'Archive', href: '/archive', onNavigate: own }),
-              ],
-              default: () => [h('p', 'page')],
-            }),
+            h(
+              AppShell,
+              { contentLayout: 'page' },
+              {
+                sidebar: () => [
+                  h(AppShellNavItem, { label: 'Inbox', href: '/inbox' }),
+                  h(AppShellNavItem, { label: 'Archive', href: '/archive', onNavigate: own }),
+                ],
+                default: () => [h('p', 'page')],
+              },
+            ),
           ],
         },
       ),
