@@ -424,7 +424,7 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
   },
   {
     match:
-      /^scripts\/(affected\/|flaky\/|ci\/|gate-turn\/|gate-affected\.mjs$|gate-record\.(mjs|test\.ts)$|flaky\.mjs$|gate-turn\.mjs$|tsconfig\.json$)/,
+      /^scripts\/(affected\/|flaky\/|ci\/|gate-turn\/|gate-affected\.mjs$|gate-record\.(mjs|d\.mts|test\.ts)$|flaky\.mjs$|gate-turn\.mjs$|tsconfig\.json$)/,
     rule: 'the gate tooling',
     effect: { own: 'scripts', typecheck: ['scripts/tsconfig.json'] },
   },
