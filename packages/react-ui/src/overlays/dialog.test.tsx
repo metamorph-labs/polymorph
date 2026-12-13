@@ -898,7 +898,8 @@ describe('presentation="sheet" — the bottom sheet, below 30rem', () => {
     expect(style.borderBottomLeftRadius).toBe('0px')
     expect(style.borderTopWidth).toBe('1px')
     expect(style.borderBottomWidth).toBe('0px')
-    expect(Number.parseFloat(style.maxBlockSize)).toBeCloseTo(window.innerHeight * 0.66, 0)
+    const cap = /^min\(([\d.]+)px, 100%\)$/.exec(style.maxBlockSize)
+    expect(Number.parseFloat(cap?.[1] ?? '')).toBeCloseTo(window.innerHeight * 0.66, 0)
 
     // The sheet presentation's safe-area padding, added to this member's
     // inset, the surface inset's narrow companion.

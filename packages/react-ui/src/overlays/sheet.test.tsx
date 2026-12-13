@@ -117,8 +117,10 @@ describe('Menu — the sheet, below 30rem', () => {
     expect(style.borderBottomLeftRadius).toBe('0px')
     expect(style.borderTopWidth).toBe('1px')
     expect(style.borderBottomWidth).toBe('0px')
-    // The 66dvh cap (the vh rule above it serves engines without dvh).
-    expect(Number.parseFloat(style.maxBlockSize)).toBeCloseTo(window.innerHeight * 0.66, 0)
+    // The 66dvh cap (the vh rule above it serves engines without dvh), and no taller than the
+    // positioner, which a field and a keyboard can make shorter.
+    const cap = /^min\(([\d.]+)px, 100%\)$/.exec(style.maxBlockSize)
+    expect(Number.parseFloat(cap?.[1] ?? '')).toBeCloseTo(window.innerHeight * 0.66, 0)
 
     // The sheet presentation's motion: the `sheet` pattern, whose
     // reduced-motion projection the engine laws pin (see the header).
@@ -309,8 +311,8 @@ describe('Menu — the sheet, below 30rem', () => {
     // parsed and applied; the source line checks the env term inside it.
     expect(getComputedStyle(list).paddingBlockEnd).toBe(tokenLength('--pm-space-2'))
     expect(menuCss).toContain('env(safe-area-inset-bottom, 0px)')
-    expect(sheetCss).toContain('max-block-size: 66vh')
-    expect(sheetCss).toContain('max-block-size: 66dvh')
+    expect(sheetCss).toContain('max-block-size: min(66vh, 100%)')
+    expect(sheetCss).toContain('max-block-size: min(66dvh, 100%)')
   })
 
   it('passes axe open', async () => {
