@@ -5,10 +5,11 @@
  *
  * The prompt is the same for everyone. It asks the agent to find out what to make first, and how
  * it should look, so a reader pastes it as it is. Then it names the steps: start an app with the
- * published `init`, which needs no token and asks no questions, read the AGENTS.md it writes,
- * give the app a look of its own from the reader's answers before the first screen, because the
- * look `init` starts from is the same for every app, build from the members, check the work and
- * open the app. `--template app` starts from a frame with navigation
+ * published `init`, which needs no token, with a name and a brief from the reader's answers, so
+ * `init` writes a system and a palette of the app's own and asks no questions; read the AGENTS.md
+ * it writes, correct the system and palette where the brief was read wrong before the first
+ * screen, because a house look is the same for every app; build from the members, check the work
+ * and open the app. `--template app` starts from a frame with navigation
  * and a light and dark switch, so the first thing the reader sees already has a look they can
  * change, and the prompt asks the agent to keep that switch.
  *
@@ -35,8 +36,8 @@ First, ask me a few short questions about what to make: who it's for, what they 
 
 Then:
 1. Make sure Node.js 24 or later is installed. If it isn't, install it for me or tell me how.
-2. In this folder, run: ${TOOLS} init my-app --template app
-3. Read my-app/AGENTS.md and follow it. Before the first screen, give the app a look of its own from what I told you, so it doesn't look like every other app that starts from Polymorph's ready-made look. Build every screen from Polymorph's components, and keep the light and dark switch the app starts with.
+2. Pick a short name for the app, and write a brief of a few words from my answers: who it's for, its colours, its fonts and its mood. In this folder, run: ${TOOLS} init my-app --template app --name <the name> --brief "<the brief>"
+3. That gives the app a look of its own. Read my-app/AGENTS.md and follow it. Before the first screen, open the app's system and palette files, and change anything that doesn't match what I told you, so the app doesn't look like every other app made with Polymorph. Build every screen from Polymorph's components, and keep the light and dark switch the app starts with.
 4. Before you show me anything, run npm run typecheck, npm run lint and npm run build in my-app, and fix everything they report.
 5. Start the app and open it so I can see it. If you can open it in a browser yourself, first look at each screen at a phone's width and a desktop's, and fix anything that is empty, cut off or crowded.
 
@@ -70,7 +71,7 @@ export const NEXT_ASKS: readonly string[] = [
   'Add a page where people can edit their profile.',
   'Make it feel calmer, with more space and softer corners.',
   'Use our brand colour for buttons and links. (Paste its hex code here.)',
-  "Make a design system of our own, with our brand's fonts and colours.",
+  'Make it bolder: heavier outlines, rounder type and livelier motion.',
   'Show me how it looks on a phone, and in dark mode.',
   'Fill it with realistic example data.',
 ]
