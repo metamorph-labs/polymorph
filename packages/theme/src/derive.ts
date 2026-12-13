@@ -202,6 +202,18 @@ const PERSONALITY: Record<TypePersonality, PersonalityType> = {
     bodyTracking: '0.005em',
     iconStroke: 1.25,
   },
+  rounded: {
+    // Rounded faces have thick, soft terminals, so the titles and display
+    // steps go heavier to keep their hierarchy, and the icon stroke matches
+    // the weight of the letters beside it.
+    bodyWeight: 400,
+    titleWeight: 700,
+    displayWeight: 800,
+    tightTracking: '-0.01em',
+    looseTracking: '0.01em',
+    bodyTracking: '0em',
+    iconStroke: 2,
+  },
 }
 
 /** Type sizes round to a half-pixel grid. Finer differences are invisible. */
@@ -574,12 +586,23 @@ function deriveRadii(
  * lighter (elevation as lightness), so the shadow is a secondary cue there.
  * TUNED-IN
  */
-/** One shadow layer, as numbers so a throw can scale it. */
+/**
+ * One shadow layer, as numbers so a throw can scale it. `x` is the offset
+ * toward the inline end, absent for a layer cast straight down.
+ */
 interface ShadowLayer {
+  x?: number
   y: number
   blur: number
   alpha: number
 }
+
+/**
+ * The alpha of `outlined`'s hard shadows: black at 0.9, an ink that reads as
+ * near-black on a white page and keeps a trace of a tinted page under it.
+ * TUNED-IN
+ */
+const INK_SHADOW_ALPHA = 0.9
 
 /**
  * Numbers, because the throw override scales them and parsing our own strings
@@ -606,6 +629,16 @@ const DEPTH_SHADOW_LAYERS: Record<Depth, Record<ShadowStep, readonly ShadowLayer
     control: [{ y: 1, blur: 1, alpha: 0.04 }],
     raised: [{ y: 1, blur: 2, alpha: 0.06 }],
     overlay: [{ y: 4, blur: 12, alpha: 0.1 }],
+  },
+  /**
+   * A copy of the surface in ink, offset down and to the inline end with no
+   * blur. The offset grows with the step: an overlay's is larger than a
+   * card's, and a card's larger than a button's.
+   */
+  outlined: {
+    control: [{ x: 2, y: 2, blur: 0, alpha: INK_SHADOW_ALPHA }],
+    raised: [{ x: 4, y: 4, blur: 0, alpha: INK_SHADOW_ALPHA }],
+    overlay: [{ x: 6, y: 6, blur: 0, alpha: INK_SHADOW_ALPHA }],
   },
   elevated: {
     // A contact line plus a wider ambient shadow, so cards sit on the page.
@@ -676,7 +709,7 @@ function deriveShadowLayers(
   const throwFactor = override?.throw ?? 1
   const scaled = (layers: readonly ShadowLayer[]): ShadowLayerValue[] =>
     layers.map((layer) => ({
-      x: 0,
+      x: trimmed((layer.x ?? 0) * throwFactor),
       y: trimmed(layer.y * throwFactor),
       blur: trimmed(layer.blur * throwFactor),
       spread: 0,
@@ -696,11 +729,13 @@ function deriveShadowLayers(
  * that makes a fill look lit instead of printed. It is drawn above the fill,
  * so it composes with a gradient.
  *
- * `flat` has no resting shadows, so it has no highlight either.
+ * `flat` has no resting shadows, so it has no highlight either. `outlined`
+ * draws its fills flat, with no highlight, beside its hard shadows.
  */
 const DEPTH_INSET_TOP_ALPHA: Record<Depth, number | null> = {
   flat: null,
   borders: 0.06,
+  outlined: null,
   elevated: 0.12,
   // The specular edge is where glass catches the light, so it is brighter than
   // any lit fill.
@@ -745,6 +780,7 @@ const OPAQUE_MATERIAL: NonColorTokens['material'] = { blur: '0px', saturate: '1'
 const DEPTH_MATERIAL: Record<Depth, NonColorTokens['material']> = {
   flat: OPAQUE_MATERIAL,
   borders: OPAQUE_MATERIAL,
+  outlined: OPAQUE_MATERIAL,
   elevated: OPAQUE_MATERIAL,
   glass: { blur: '24px', saturate: '1.5' },
 }
@@ -904,6 +940,25 @@ export function focusPx(
 ): { width: number; offset: number } {
   const width = override?.width ?? TEMPERAMENT_FOCUS_WIDTH[temperament]
   return { width, offset: override?.offset ?? -width }
+}
+
+// -------------------------------------------------------------------- border
+
+/**
+ * The width of an outline in px (`--pm-border-width`): the border a surface
+ * (a card, a dialog, a menu) or a control (a field, an outline button) draws
+ * around itself. It follows the depth, because the weight of the line is how
+ * strongly a system separates with it: `outlined` draws 2px, every other depth
+ * 1px. A divider between rows and the focus mark are not outlines and do not
+ * read it: a divider stays a hairline, and the focus mark has its own width
+ * (`focus.width`).
+ */
+export const DEPTH_BORDER_WIDTH: Record<Depth, number> = {
+  flat: 1,
+  borders: 1,
+  outlined: 2,
+  elevated: 1,
+  glass: 1,
 }
 
 // ------------------------------------------------------------------ stacking
@@ -1090,8 +1145,8 @@ function deriveMotion(temperament: MotionTemperament): MotionTokens {
  * Shell chrome surfaces as data. Values are role references, so the contrast
  * law still covers them. A raw colour would bypass it.
  *
- * Flat relies on borders for every separation, so its region edges use
- * `border.default`. Systems with shadows use `border.subtle`.
+ * Flat and outlined rely on borders for every separation, so their region
+ * edges use `border.default`. Systems with soft shadows use `border.subtle`.
  *
  * The rail is `bg.subtle` unless the system puts it on the surface
  * (`overrides.shell.rail`). An `inverse` rail keeps `bg.subtle`: the emitter
@@ -1099,7 +1154,7 @@ function deriveMotion(temperament: MotionTemperament): MotionTokens {
  * resolves to the other mode's `bg.subtle` there (`SHELL_RAILS`).
  */
 function deriveShellRef(depth: Depth, rail: ShellRail): NonColorTokens['shellRef'] {
-  const edge = depth === 'flat' ? 'border.default' : 'border.subtle'
+  const edge = depth === 'flat' || depth === 'outlined' ? 'border.default' : 'border.subtle'
   return {
     topbarBg: 'bg.surface',
     railBg: rail === 'surface' ? 'bg.surface' : 'bg.subtle',
@@ -1251,6 +1306,7 @@ export function deriveNonColorTokens(
     insetTop: renderLayers(insetTopLayer === null ? [] : [insetTopLayer]),
     insetTopLayer,
     material: DEPTH_MATERIAL[axes.depth],
+    border: { width: `${DEPTH_BORDER_WIDTH[axes.depth]}px` },
     texture: deriveTexture(axes.ornament),
     textureSpec: deriveTextureSpec(axes.ornament),
     numeric: numericVariants.join(' '),

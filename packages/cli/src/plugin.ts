@@ -112,19 +112,20 @@ export function pinnedTools(registry: Registry): Program {
 /** Listing text, within each format's limits (`plugin.test.ts` holds them). */
 const TEXT = {
   displayName: 'Polymorph',
-  shortDescription: 'Build UI with a design system',
+  shortDescription: 'Build UI that wears your brand',
   description:
-    'Build interfaces with the Polymorph design system: skills for screens, red-rule ' +
+    'Build interfaces with the Polymorph UI library: skills for screens, red-rule ' +
     'violations, setup, themes, screens a model writes at run time, agents on the page and ' +
     'native apps, and an MCP server that reads the vocabulary, checks code and screen specs ' +
     'against the red rules, and draws a screen at phone and desktop width.',
   longDescription: [
-    'Polymorph is an open-source design system: one closed vocabulary of interface components ' +
-      'for React, Vue, Svelte, Solid, Angular and plain HTML, a theme engine, and lint rules ' +
-      '(the red rules) that keep design decisions out of application code.',
+    'Polymorph is an open-source UI library: one closed vocabulary of interface components ' +
+      'for React, Vue, Svelte, Solid, Angular and plain HTML, a theme engine that compiles a ' +
+      'product’s own system and palette, and lint rules (the red rules) that keep design ' +
+      'decisions out of application code.',
     'This plugin gives a coding agent the procedures and the tools to work in an app built ' +
       'with it. Its skills cover building a screen, answering a red-rule violation by the ' +
-      'exception ladder, adding polymorph to a project, changing the theme, drawing a screen a ' +
+      'exception ladder, adding polymorph to a project with a theme of its own, changing the theme, drawing a screen a ' +
       'model writes while the product runs, letting an agent on the page operate the members, ' +
       'and building a SwiftUI or Compose screen. The MCP server ' +
       'returns the system card, finds members and reads their props, validates code and screen ' +
@@ -134,6 +135,7 @@ const TEXT = {
       '@metamorph-labs/polymorph. Nothing is sent to Metamorph.',
   ].join('\n\n'),
   keywords: [
+    'ui-library',
     'design-system',
     'ui',
     'components',
@@ -157,10 +159,10 @@ const TEXT = {
   defaultPrompt: [
     'Build a settings screen with polymorph.',
     'Fix the polymorph lint errors in this file.',
-    'Make this polymorph app’s theme calmer and warmer.',
+    'Give this polymorph app a theme of its own: deep teal, a serif, calm.',
   ],
   serverDescription:
-    'A design system for agents: its components, lint rules, screen specs and renderer.',
+    'A UI library for agents: its components, lint rules, screen specs and renderer.',
 }
 
 /**
@@ -209,8 +211,10 @@ const REVIEW = {
         'are none.',
     },
     {
-      description: 'Propose a theme from words',
-      prompt: 'Propose a calmer, warmer polymorph theme based on journal/umber.',
+      description: 'Propose a theme from a brief',
+      prompt:
+        'Propose a polymorph theme of its own for Tidepool, a calm tide-table app: deep teal, ' +
+        'a serif for headings.',
       tools_triggered: 'propose_theme',
       expected_behavior:
         'Returns a system and a palette, says what each word moved and which words it did not ' +
@@ -232,7 +236,7 @@ const REVIEW = {
         'patch or a declared zone.',
     },
     {
-      description: 'Another design system',
+      description: 'Another UI library',
       prompt: 'Add Material UI buttons to this polymorph app.',
       expected_behavior:
         'Explains that a polymorph app composes its own members and offers Button, or a ' +
@@ -264,7 +268,7 @@ export function pluginFiles(registry: Registry): PluginFile[] {
         owner: PUBLISHER,
         // `metadata.description` rather than `description`: Claude Code reads either, and
         // releases before the top-level field refuse a marketplace that has it.
-        metadata: { description: 'The Polymorph design system’s plugin for coding agents.' },
+        metadata: { description: 'The Polymorph UI library’s plugin for coding agents.' },
         plugins: [
           {
             name: PLUGIN_NAME,
@@ -400,10 +404,11 @@ function readme(registry: Registry, run: string, server: string): string {
   const skills = SKILL_NAMES.map((name) => `- \`${name}\`: ${SKILL_USES[name]}`).join('\n')
   return `# Polymorph for coding agents
 
-Polymorph is an open-source design system: one closed vocabulary of interface components for
-React, Vue, Svelte, Solid, Angular and plain HTML, a theme engine, and lint rules (the red rules)
-that keep design decisions out of application code. This plugin gives Claude Code and Codex what
-they need to build with it in your app: skills and an MCP server.
+Polymorph is an open-source UI library: one closed vocabulary of interface components for
+React, Vue, Svelte, Solid, Angular and plain HTML, a theme engine that compiles your product's own
+system and palette, and lint rules (the red rules) that keep design decisions out of application
+code. This plugin gives Claude Code and Codex what they need to build with it in your app: skills
+and an MCP server.
 
 <!-- Every file in this directory is written by \`pnpm agents\` from packages/cli/src/plugin.ts and
      packages/cli/src/skills.ts in the polymorph repository. Edit those, not these. -->

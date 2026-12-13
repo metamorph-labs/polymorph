@@ -139,7 +139,7 @@
   padding: var(--pm-space-2);
   overflow: hidden;
   background: var(--pm-bg-overlay);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-surface);
   box-shadow: var(--pm-shadow-transient);
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);

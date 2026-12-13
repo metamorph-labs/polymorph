@@ -754,10 +754,12 @@ describe('the always-loaded text', () => {
         options(framework, 'published', framework === 'elements' ? null : RULES_LINT),
       )
       const block = plan.steps.find((step) => step.path === 'AGENTS.md')?.piece ?? ''
-      // One line of the ceiling is the brand's: an agent that reads only this block still learns
-      // that a brand's colours are pinned and its icons declared, and does not rule the system out.
+      // Two lines of the ceiling are the brand step's: an agent that reads only this block still
+      // writes the product's own theme before the first screen, and learns that a brand's colours
+      // are pinned, so it does not wear a house pairing or rule the system out.
       expect(block.split('\n').length, framework).toBeLessThanOrEqual(46)
       expect(block, framework).toContain('the palette’s `pins`')
+      expect(block, framework).toContain('`theme propose "<brief>" --name <product> --save`')
       expect(block, framework).toContain('`polymorph/system-card.md`')
       for (const name of SKILL_NAMES) expect(block, framework).toContain(`\`${name}\``)
     }

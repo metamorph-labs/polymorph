@@ -26,13 +26,16 @@ import '@polymorph/elements/host.css'
 import '@polymorph/elements/pending.css'
 import '../index'
 
-import { hydrateMode } from '@polymorph/engine/runtime'
+import { hydrateMode, watchFonts } from '@polymorph/engine/runtime'
 import { AGENT_ATTRIBUTE, applyAgentSetting } from '@polymorph/engine/webmcp'
 
 import { definePolyScreen } from '../screen/element'
 import { HOUSE_MODES } from './house-modes'
 
 hydrateMode(HOUSE_MODES)
+// The no-build files are a development build, so a page is warned of each font the system it
+// wears names and the page did not link.
+watchFonts()
 definePolyScreen()
 
 export { restore, toast } from '@polymorph/elements'

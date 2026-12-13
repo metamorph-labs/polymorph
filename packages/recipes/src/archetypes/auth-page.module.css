@@ -283,7 +283,7 @@
 }
 
 .frame {
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: calc(var(--pm-radius-lg) * 2);
   padding: calc(var(--pm-space-6) + var(--pm-space-5) + var(--pm-space-1));
 }

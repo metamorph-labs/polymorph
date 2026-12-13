@@ -40,11 +40,12 @@
     "vue-eslint-parser": ">=10"
   },
   "license": "MIT",
-  "description": "The Polymorph design system's lint rules, the red rules: the ESLint and Stylelint plugins that keep application code from making design decisions, with the exception ladder and the inventory.",
+  "description": "The Polymorph UI library's lint rules, the red rules: the ESLint and Stylelint plugins that keep application code from making design decisions, with the exception ladder and the inventory.",
   "homepage": "https://polymorph.dev",
   "keywords": [
     "polymorph",
     "design-system",
+    "ui-library",
     "eslint",
     "eslintplugin",
     "eslint-plugin",

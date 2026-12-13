@@ -75,7 +75,7 @@
   color: var(--pm-text-primary);
   cursor: pointer;
   user-select: none;
-  border: 1px solid transparent;
+  border: var(--pm-border-width) solid transparent;
   border-radius: var(--pm-radius-sm);
   outline: none;
   font-variant-numeric: var(--pm-font-numeric);

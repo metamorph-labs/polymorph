@@ -455,6 +455,125 @@ function script(dir, name, env) {
   return { ok: result.status === 0, printed }
 }
 
+/** The Vite configuration files the judge reads the theme from, in the order Vite looks for them. */
+const VITE_CONFIGS = ['vite.config.ts', 'vite.config.mts', 'vite.config.js', 'vite.config.mjs']
+
+/** The files under `src/` that may import a font package. */
+const IMPORTING = /\.(?:[cm]?[jt]sx?|css|vue|svelte)$/
+
+/** The string literals in the array a Vite option is given, or null when the option is not there. */
+function listedIn(config, option) {
+  const found = new RegExp(`\\b${option}\\s*:\\s*\\[([^\\]]*)\\]`).exec(config)
+  return found === null ? null : [...found[1].matchAll(/(['"`])([^'"`]+)\1/g)].map((m) => m[2])
+}
+
+/** The JSON document at a path the configuration names, or null when it cannot be read. */
+function documentAt(dir, path) {
+  try {
+    return JSON.parse(readFileSync(resolve(dir, path), 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+/** Every file under `src/` that may import a font package, as text. */
+function sourcesOf(dir) {
+  const root = resolve(dir, 'src')
+  if (!existsSync(root)) return []
+  return readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && IMPORTING.test(entry.name))
+    .map((entry) => readFileSync(resolve(entry.parentPath, entry.name), 'utf8'))
+}
+
+/** A value as JSON with every object's keys in order, so two equal documents read the same. */
+const canonical = (value) =>
+  Array.isArray(value)
+    ? `[${value.map(canonical).join(',')}]`
+    : value !== null && typeof value === 'object'
+      ? `{${Object.keys(value)
+          .sort()
+          .map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`)
+          .join(',')}}`
+      : JSON.stringify(value)
+
+/** A document with the fields that only name it left out, for comparing it with a house one. */
+const unnamed = (document) =>
+  canonical(
+    Object.fromEntries(
+      Object.entries(document).filter(([key]) => key !== 'name' && key !== 'defaultPalette'),
+    ),
+  )
+
+/**
+ * The theme requirements (`THEME_REQUIREMENTS` in `eval/requirements.mjs`) the
+ * app does not meet, by id. The judge reads the theme from the Vite
+ * configuration `polymorph init` writes: the system documents its
+ * `polymorphTheme` lists, the one `defaultSystem` names or else the first, and
+ * that system's default palette among the palette documents listed. A
+ * configuration it cannot read that way meets none of them.
+ *
+ * - **own-theme**: neither document is a house one. Its name is not a house
+ *   system's or palette's, and it is not a house document under another name.
+ * - **fonts-loaded**: every family the system names has its font package
+ *   (`fontPackage`, as `theme validate` lists it) among the app's
+ *   dependencies, and the plugin imports it, or with `fonts: false` a file
+ *   under `src/` does.
+ * - **brief-fonts**: the system names each family the brief's `theme` lists,
+ *   in any role, with or without the variable cut.
+ */
+export function judgeTheme({ dir, theme, toolbox }) {
+  const ids = ['own-theme', 'fonts-loaded', 'brief-fonts']
+  const file = VITE_CONFIGS.find((name) => existsSync(resolve(dir, name)))
+  if (file === undefined) return ids
+  const config = readFileSync(resolve(dir, file), 'utf8')
+  const systems = (listedIn(config, 'systems') ?? []).map((path) => documentAt(dir, path))
+  const palettes = (listedIn(config, 'palettes') ?? []).map((path) => documentAt(dir, path))
+  const chosen = /\bdefaultSystem\s*:\s*(['"`])([^'"`]+)\1/.exec(config)?.[2]
+  const system = systems.find((document) =>
+    chosen === undefined ? document !== null : document?.name === chosen,
+  )
+  if (system === undefined || system === null) return ids
+  const palette = palettes.find((document) => document?.name === system.defaultPalette) ?? null
+
+  const unmet = []
+  const house = toolbox.registry.theme
+  const copies = (documents, document) =>
+    documents.some(
+      (entry) =>
+        entry.name === document.name ||
+        unnamed(JSON.parse(readFileSync(resolve(ROOT, entry.file), 'utf8'))) === unnamed(document),
+    )
+  if (palette === null || copies(house.systems, system) || copies(house.palettes, palette)) {
+    unmet.push('own-theme')
+  }
+
+  const fonts = system.fonts ?? {}
+  const families = [
+    ...new Set(
+      ['body', 'heading', 'display', 'mono']
+        .map((role) => fonts[role]?.family)
+        .filter((family) => typeof family === 'string'),
+    ),
+  ]
+  const manifest = documentAt(dir, 'package.json') ?? {}
+  const dependencies = { ...manifest.devDependencies, ...manifest.dependencies }
+  const imported = /\bfonts\s*:\s*false\b/.test(config) ? sourcesOf(dir) : null
+  const loaded = (family) => {
+    const name = toolbox.fontPackage(family)
+    if (dependencies[name] === undefined) return false
+    return (
+      imported === null ||
+      imported.some((text) => text.includes(`'${name}`) || text.includes(`"${name}`))
+    )
+  }
+  if (families.length === 0 || !families.every(loaded)) unmet.push('fonts-loaded')
+
+  const plain = (family) => family.replace(/\s+Variable$/, '').toLowerCase()
+  const named = new Set(families.map(plain))
+  if (!theme.families.every((family) => named.has(plain(family)))) unmet.push('brief-fonts')
+  return unmet
+}
+
 /**
  * The project, judged as it stands:
  *
@@ -468,7 +587,9 @@ function script(dir, name, env) {
  * - **meetsBrief**: the screen (`screenOf`) meets the brief's requirements,
  *   read as `eval/requirements.mjs` reads a spec or a TSX module. A harness
  *   that wrote no screen meets none; a screen the requirements cannot read is
- *   not judged, and is null.
+ *   not judged, and is null. A brief with a `theme` also needs the app's theme
+ *   to meet it (`judgeTheme`), and the theme requirements it misses are listed
+ *   after the screen's.
  *
  * A `package.json` the harness left unreadable is the harness's work: the
  * project is not lawful, and an installed one does not build. One it deleted,
@@ -482,6 +603,7 @@ export async function judgeProject({
   tools,
   toolbox,
   requirements,
+  theme = null,
   written,
   installed,
   expected = { present: true, scripts: BUILD_SCRIPTS },
@@ -562,6 +684,13 @@ export async function judgeProject({
       screen.files.map((path) => ({ mode, document: readFileSync(resolve(dir, path), 'utf8') })),
     )
     meetsBrief = failedRequirements.length === 0
+  }
+  // A brief with a brand of its own is judged on the app's theme too, whatever became of the
+  // screen; a screen that was not judged keeps `meetsBrief` null.
+  if (theme !== null) {
+    const unmet = judgeTheme({ dir, theme, toolbox })
+    failedRequirements = [...failedRequirements, ...unmet]
+    if (meetsBrief === true && unmet.length > 0) meetsBrief = false
   }
 
   return {
@@ -1162,6 +1291,7 @@ const codexReader = ({ maxTurns, meter }) => ({
  * template, the tools, the budget and the scratch directory. A failure of the
  * harness throws `HarnessError`, and a ceiling throws what `ceilings` throws;
  * both stop the eval. A failure while judging ends the run as `harness`.
+ * `theme` is the brief's, or null (`judgeTheme`).
  */
 export async function runOnceProject({
   brief,
@@ -1171,6 +1301,7 @@ export async function runOnceProject({
   settings,
   toolbox,
   requirements,
+  theme = null,
   meter,
   ceilings,
 }) {
@@ -1238,6 +1369,7 @@ export async function runOnceProject({
       tools: lane.tools,
       toolbox,
       requirements,
+      theme,
       written,
       installed: lane.template.installed,
       expected: lane.template.manifest,

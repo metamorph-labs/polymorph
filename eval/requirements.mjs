@@ -30,6 +30,26 @@ import ts from 'typescript'
 const DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), 'requirements')
 const KINDS_FILE = 'kinds.json'
 
+/**
+ * What a brief's `theme` asks of the app, as requirements the project lane
+ * judges on the project rather than on the screen (`judgeTheme` in
+ * `eval/project.mjs`), each with the sentence a report prints.
+ */
+export const THEME_REQUIREMENTS = [
+  {
+    id: 'own-theme',
+    says: 'The app wears a system and a palette of its own, written for the product, not a house pair.',
+  },
+  {
+    id: 'fonts-loaded',
+    says: 'The app loads every font its system names, so no text draws in a fallback font.',
+  },
+  {
+    id: 'brief-fonts',
+    says: 'The system names the typefaces the brief asks for.',
+  },
+]
+
 /* -------------------------------------------------------------------------- */
 /* Reading a document into elements                                           */
 /* -------------------------------------------------------------------------- */
@@ -611,6 +631,10 @@ export function resolveRequirements(document, kinds, registry) {
  * two runs judged by different checks can be told apart. A requirement's
  * sentence is left out of it: rewording one changes no verdict.
  *
+ * A brief with a brand of its own also has a `theme`, which the project lane
+ * judges the app's theme by (`THEME_REQUIREMENTS`), and which is `null`
+ * otherwise. The digest holds it too.
+ *
  * `shapes` holds the two shape checks, which the caller supplies because the
  * shapes are TypeScript (`eval/toolbox.mjs` loads them for the harness). Any
  * fault, of shape or of vocabulary, throws with every fault listed.
@@ -638,12 +662,13 @@ export function loadRequirements({ registry, shapes, directory = DIRECTORY }) {
     const found =
       shapeFaults.length > 0 ? shapeFaults : resolveRequirements(document, kinds, registry)
     faults.push(...found.map((fault) => `${file}: ${fault}`))
+    const checks = document.requirements.map(({ id, check }) => ({ id, check }))
+    // A brief with no theme digests as it did before briefs could have one.
+    const digested = document.theme === undefined ? checks : { checks, theme: document.theme }
     briefs.set(basename(file, '.json'), {
       requirements: document.requirements,
-      digest: createHash('sha256')
-        .update(JSON.stringify(document.requirements.map(({ id, check }) => ({ id, check }))))
-        .digest('hex')
-        .slice(0, 12),
+      theme: document.theme ?? null,
+      digest: createHash('sha256').update(JSON.stringify(digested)).digest('hex').slice(0, 12),
     })
   }
 

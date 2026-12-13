@@ -48,6 +48,13 @@ Then look for screen specs: JSON files with \`"spec": "polymorph-screen/1"\`, us
 \`src/screens/\`, each beside the component emitted from it. If the app has them, write the new
 screen as a spec (step 4). Otherwise write it in the framework's own code (step 5).
 
+Last, find the system the app wears: the documents \`vite.config\` names, or \`data-system\` on
+\`<html>\`. A shipped system, such as \`${DEFAULT_SYSTEM}\`, is an example, and every product that
+wears one looks the same. Before the first screen of a product, write its own system and palette
+from its brief, then compile them (the \`polymorph-theme\` skill):
+
+${commands(run, 'theme propose "<brief>" --name <product> --save')}
+
 ## 2. Read the card
 
 ${commands(run, 'card --framework <framework>')}
@@ -258,7 +265,7 @@ only when its ESLint config loads them: it imports \`@polymorph/rules\` or sprea
       contents: skill(
         'polymorph-screen',
         'Build or change a screen, page, form, dialog or layout in an app that uses the polymorph ' +
-          'design system, in React, Vue, Svelte, Solid, Angular or an HTML page. Use for any UI ' +
+          'UI library, in React, Vue, Svelte, Solid, Angular or an HTML page. Use for any UI ' +
           'work in a repository whose package.json depends on a @polymorph/* or ' +
           '@metamorph-labs/polymorph-* package, or that has a polymorph.json or ' +
           'polymorph/system-card.md. Covers reading the system card, choosing members, writing a ' +

@@ -51,7 +51,7 @@
   block-size: var(--pm-control-height-lg);
   pointer-events: none;
   background: var(--pm-bg-surface);
-  border: 1px solid var(--pm-border-field);
+  border: var(--pm-border-width) solid var(--pm-border-field);
   border-radius: var(--pm-radius-control);
   box-shadow: var(--pm-shadow-seat);
 }
@@ -104,7 +104,7 @@
    in past the border, as the convention moves it on an invalid field. */
 @container style(--pm-focus-place: inside) {
   .root[data-invalid]:focus-within .cell[data-caret] {
-    outline-offset: calc(var(--pm-focus-offset) - 1px);
+    outline-offset: calc(var(--pm-focus-offset) - var(--pm-border-width));
   }
 }
 
@@ -118,7 +118,7 @@
   }
 
   .root[data-invalid]:focus-within .cell[data-caret] {
-    outline-offset: calc(var(--pm-focus-width) * -1 - 1px);
+    outline-offset: calc(var(--pm-focus-width) * -1 - var(--pm-border-width));
   }
 }
 

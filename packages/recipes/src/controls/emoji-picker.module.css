@@ -42,7 +42,7 @@
   line-height: 1;
   cursor: pointer;
   background: transparent;
-  border: 1px solid transparent;
+  border: var(--pm-border-width) solid transparent;
   border-radius: var(--pm-radius-sm);
 }
 

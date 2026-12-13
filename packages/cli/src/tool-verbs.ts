@@ -863,6 +863,7 @@ async function propose(verb: Verb, asked: Asked): Promise<Outcome> {
 
   const proposal = await ask('propose_theme', {
     intent,
+    ...passed(args, 'name'),
     ...(start === undefined ? {} : { basedOn: basedOn(start) }),
     ...(pins === undefined ? {} : { pins }),
   })

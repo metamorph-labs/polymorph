@@ -174,7 +174,9 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 A page that keeps the pre-paint script inline, as `polymorph init` writes it, lists its hash in
 `script-src`: the SHA-256 of the text between the tags, as the page holds it, in base64. A font the
 page loads from another origin adds that origin to `style-src` for its stylesheet and to
-`font-src` for its files.
+`font-src` for its files. The page `polymorph init` writes links its system's fonts from
+jsDelivr, so its policy adds `https://cdn.jsdelivr.net` to both, or the page serves the font
+files itself.
 
 ## What a strict policy refuses
 

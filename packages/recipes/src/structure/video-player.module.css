@@ -76,7 +76,7 @@
   display: flex;
   align-items: center;
   background: var(--pm-bg-overlay);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   box-shadow: var(--pm-shadow-transient);
 }
 

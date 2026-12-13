@@ -1,6 +1,6 @@
 # Polymorph
 
-A design system built as a **decision system**. Every design decision (a colour, a spacing
+A UI library built as a **decision system**. Every design decision (a colour, a spacing
 step, a focus ring, how a dialog enters) is made once, in the place that owns it. It is
 referenced everywhere it applies, checked automatically, and safe to change.
 

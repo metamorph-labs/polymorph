@@ -5,7 +5,7 @@
  * Card's lift, because elevation on hover signals navigation and would imply a destination.
  *
  * Checked applies the conventions' selection treatment to this anatomy: the accent wash on the
- * surface, the border *colour* changed to the accent at the same 1px, and the `confirm` glyph at
+ * surface, the border *colour* changed to the accent at the same width, and the `confirm` glyph at
  * the top right. The colour changes and the width never does. Selection is never shown by colour
  * alone. The glyph stays visible to a user who cannot see the tint, and the wash and border
  * reinforce it rather than replace it. */
@@ -33,7 +33,7 @@
   padding: var(--pm-space-6);
   cursor: pointer;
   background: var(--pm-bg-surface);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
 
   /* Card's corner, the surface class, so a system's `assign.radius.surface` reaches a choice as
      it reaches a Card. */

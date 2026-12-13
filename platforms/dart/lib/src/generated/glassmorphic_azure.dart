@@ -293,6 +293,7 @@ const PMTheme theme = PMTheme(
     saturate: 1.5,
     surface: PMDynamicColor(light: PMRgba(246, 251, 255, 0.96), dark: PMRgba(17, 24, 31, 0.91)),
   ),
+  borderWidth: 1.0,
   focus: PMFocus(width: 2.0, offset: -2.0),
   chipOn: 'wash',
   icon: PMIcons(

@@ -604,6 +604,8 @@ export function swiftDocumentExpression(doc: TokenDocument): SwiftExpr {
         ['surface', dynamic(light.materialSurface, dark.materialSurface)],
       ]),
     ],
+    // The width of a surface's or a control's outline, which follows the depth.
+    ['borderWidth', num(invariant['border.width'].value)],
     [
       'focus',
       init('PMFocus', [

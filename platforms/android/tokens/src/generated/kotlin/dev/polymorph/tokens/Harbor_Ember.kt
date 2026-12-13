@@ -209,6 +209,7 @@ internal object Harbor_Ember {
                 dark = PMRgba(30, 21, 19, 1f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 3f, offset = -3f),
         chipOn = "wash",
         icon = PMIcons(

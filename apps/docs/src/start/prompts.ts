@@ -3,10 +3,12 @@
  * The home page's Get started section and the Get started page both read them, so the two never
  * show different words.
  *
- * The prompt is the same for everyone. It asks the agent to find out what to make first, so a
- * reader pastes it as it is. Then it names the steps: start an app with the published `init`,
- * which needs no token and asks no questions, read the AGENTS.md it writes, build from the
- * members, check the work and open the app. `--template app` starts from a frame with navigation
+ * The prompt is the same for everyone. It asks the agent to find out what to make first, and how
+ * it should look, so a reader pastes it as it is. Then it names the steps: start an app with the
+ * published `init`, which needs no token and asks no questions, read the AGENTS.md it writes,
+ * give the app a look of its own from the reader's answers before the first screen, because the
+ * look `init` starts from is the same for every app, build from the members, check the work and
+ * open the app. `--template app` starts from a frame with navigation
  * and a light and dark switch, so the first thing the reader sees already has a look they can
  * change, and the prompt asks the agent to keep that switch.
  *
@@ -29,12 +31,12 @@ import { TOOLS } from '../reference/install'
 
 export const START_PROMPT = `I want to build an app with Polymorph, the UI library at github.com/metamorph-labs/polymorph.
 
-First, ask me a few short questions about what to make: who it's for, and what they do in it.
+First, ask me a few short questions about what to make: who it's for, what they do in it, and how it should look and feel (its colours, its fonts, its mood).
 
 Then:
 1. Make sure Node.js 24 or later is installed. If it isn't, install it for me or tell me how.
 2. In this folder, run: ${TOOLS} init my-app --template app
-3. Read my-app/AGENTS.md and follow it. Build every screen from Polymorph's components, and keep the light and dark switch the app starts with.
+3. Read my-app/AGENTS.md and follow it. Before the first screen, give the app a look of its own from what I told you, so it doesn't look like every other app that starts from Polymorph's ready-made look. Build every screen from Polymorph's components, and keep the light and dark switch the app starts with.
 4. Before you show me anything, run npm run typecheck, npm run lint and npm run build in my-app, and fix everything they report.
 5. Start the app and open it so I can see it. If you can open it in a browser yourself, first look at each screen at a phone's width and a desktop's, and fix anything that is empty, cut off or crowded.
 

@@ -188,11 +188,12 @@ const SPEC = z
 const THEME_DOCUMENT = z.union([z.string(), z.record(z.string(), z.unknown())])
 
 const READ_INSTRUCTIONS =
-  'Polymorph is a design system where style is not a call-site decision. Application code ' +
+  'Polymorph is a UI library where style is not a call-site decision. Application code ' +
   'composes components and binds content. It may not express a colour, a spacing, a raw ' +
-  'interactive element or any motion. A product’s brand goes in its theme: a palette’s `pins` ' +
-  'hold its exact colours (`propose_theme` takes them), the system its shape and type, and an ' +
-  'icon declaration its own icons (`polymorph icons`).\n\n' +
+  'interactive element or any motion. Before the first screen, write the product’s own system ' +
+  'and palette from its brief with `propose_theme`, named by the product: a house pairing is an ' +
+  'example, and every product that wears one looks the same. A brand’s exact colours are a ' +
+  'palette’s `pins`, and its own icons an icon declaration (`polymorph icons`).\n\n' +
   'Call `get_system_card` first: it holds the whole vocabulary in one read. ' +
   '`search_components` finds a member by its name, its purpose or another system’s word for ' +
   'it, and `get_component` reads one member or several. Call `validate` on code or a screen ' +
@@ -504,26 +505,29 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'propose_theme',
     title: 'Propose a theme',
     description:
-      'A system and a palette for an intent in plain words ("calmer, more editorial, warmer ' +
-      'paper"), with the theme engine’s verdict on the pair. Each word moves an axis one step ' +
-      'or sets one value, in the order written, so a later word wins; `<axis>=<value>` ' +
-      '(`geometry=soft`) sets a value `get_theme_axes` lists; `pill` and `bold headings` set ' +
-      'system `overrides`. A word it lacks, a word of degree ' +
-      '(slightly, very) and a value the catalogue lacks come back in `unmapped`, with why in ' +
-      '`unread`. A brand’s exact colours go in `pins` and are kept exactly. Writes nothing. ' +
+      'A product’s own system and palette from its brief in plain words, with the theme ' +
+      'engine’s verdict. Each word moves an axis one step or sets one value, in order, so a ' +
+      'later word wins; `<axis>=<value>` sets a value `get_theme_axes` lists; `pill` and `bold ' +
+      'headings` set `overrides`. Colours (`teal`, `#ff69b4`) seed the accent, then the ' +
+      'gradient’s partner, and before `background` the neutrals; a font family (`Nunito`) or ' +
+      'mood (`rounded type`) fills the font slots. Words it lacks, words of degree and values ' +
+      'the catalogue lacks come back in `unmapped`, with why in `unread`. Writes nothing. ' +
       `The words: ${vocabulary().join(', ')}.`,
     inputSchema: {
       intent: z.string().min(1).describe('Plain words, and `<axis>=<value>` for an exact value.'),
+      name: z
+        .string()
+        .optional()
+        .describe(
+          'The product’s name, for both documents; omitted, one the intent gives ("for X").',
+        ),
       basedOn: z
         .object({
           system: z.string().optional(),
           palette: z.string().optional(),
         })
         .optional()
-        .describe(
-          'The shipped system and palette to start from. Omitted, the first designed system ' +
-            'and its palette.',
-        ),
+        .describe('The house pair to start from; omitted, the system the words move least.'),
       pins: z
         .object({
           light: z.record(z.string(), z.string()).optional(),

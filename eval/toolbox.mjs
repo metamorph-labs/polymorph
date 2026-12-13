@@ -61,6 +61,7 @@ export async function loadToolbox({ registry: built, importModule } = {}) {
   const { ENDINGS, PROJECT_ENDINGS, RESULTS_SHAPE, RUNTIME_ENDINGS } =
     await load('eval/results-shape.ts')
   const { KINDS_SHAPE, REQUIREMENTS_SHAPE } = await load('eval/requirements-shape.ts')
+  const { fontPackage } = await load('packages/theme/src/seeds.ts')
 
   const registry = built ?? (await load('packages/registry/src/cache.ts')).loadRegistry(ROOT)
   const context = { registry, root: ROOT }
@@ -214,6 +215,9 @@ export async function loadToolbox({ registry: built, importModule } = {}) {
       requirements: (document) => validateShape(REQUIREMENTS_SHAPE, document),
       kinds: (document) => validateShape(KINDS_SHAPE, document),
     },
+    // The package a font family installs from, as `theme validate` names it: the project lane
+    // judges an app's fonts by it (`judgeTheme` in `eval/project.mjs`).
+    fontPackage,
   }
 }
 

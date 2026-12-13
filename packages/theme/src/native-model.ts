@@ -467,6 +467,8 @@ export function nativeTheme(doc: TokenDocument): NativeObject {
       saturate: float(invariant['material.saturate']),
       surface: dynamicColor((section) => section.materialSurface),
     }),
+    // The width of a surface's or a control's outline, which follows the depth.
+    borderWidth: float(invariant['border.width'].value),
     focus: object('PMFocus', {
       width: float(invariant['focus.width'].value),
       offset: float(invariant['focus.offset'].value),

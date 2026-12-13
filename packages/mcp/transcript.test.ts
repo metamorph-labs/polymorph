@@ -434,7 +434,7 @@ describe('an agent uses the system', () => {
   interface Proposal {
     system: { name: string; axes: Record<string, string>; fonts: Record<string, unknown> }
     palette: { name: string; accentHue: number; neutralTint: number; chromaBudget: string }
-    basedOn: { system: string; palette: string }
+    basedOn: { system: string; palette: string; why: string }
     rationale: { word: string; why: string; moves: { field: string; from: string; to: string }[] }[]
     unmapped: string[]
     lawful: boolean
@@ -452,7 +452,7 @@ describe('an agent uses the system', () => {
     proposed = answer
 
     // Two complete documents, not advice about how to write them.
-    expect(answer.basedOn).toEqual({ system: 'pop', palette: 'orchid' })
+    expect(answer.basedOn).toEqual({ system: 'pop', palette: 'orchid', why: 'The system named.' })
     expect(Object.keys(answer.system.axes)).toHaveLength(8)
     expect(Object.keys(answer.system.fonts)).toEqual(['body', 'display', 'mono'])
     expect(answer.system.name).toBe(answer.palette.name)
@@ -479,11 +479,11 @@ describe('an agent uses the system', () => {
 
   it('11. is told which of its words the system does not have', async () => {
     const answer = await callJson<Proposal>('propose_theme', {
-      intent: 'something zesty and brutalist',
+      intent: 'something zesty and quixotic',
     })
     // Not guessed at, and not silently dropped: an agent that reads this knows
     // it asked for something the vocabulary cannot express.
-    expect(answer.unmapped).toEqual(['zesty', 'brutalist'])
+    expect(answer.unmapped).toEqual(['zesty', 'quixotic'])
     expect(answer.rationale).toEqual([])
   })
 

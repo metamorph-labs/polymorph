@@ -444,6 +444,13 @@ export interface NonColorTokens {
    */
   material: { blur: string; saturate: string }
   /**
+   * The width of the outline a surface or a control draws around itself
+   * (`--pm-border-width`), from the depth: 2px under `outlined`, 1px under every
+   * other depth (`DEPTH_BORDER_WIDTH` in `derive.ts`). Dividers between rows
+   * and the focus mark do not read it.
+   */
+  border: { width: string }
+  /**
    * `font-variant-numeric` for data surfaces. Tables need tabular numerals,
    * and switching to the mono family would change the whole column's look.
    */

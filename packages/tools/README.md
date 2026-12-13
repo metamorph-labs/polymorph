@@ -1,7 +1,7 @@
 # @metamorph-labs/polymorph
 
 The command line and the MCP server of [Polymorph](https://github.com/metamorph-labs/polymorph), a
-design system that keeps every screen to the decisions your theme holds: application code composes
+UI library that keeps every screen to the decisions your theme holds: application code composes
 a set of components, lint rules report a value that would not follow the theme, and a one-off has a
 declared place. This one package writes a new app, copies components into an app you
 have, checks an app's code against the rules, and gives a coding agent the whole system as tools.

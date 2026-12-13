@@ -209,6 +209,7 @@ internal object Terminal_Petrol {
                 dark = PMRgba(21, 24, 24, 1f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 3f, offset = -3f),
         chipOn = "wash",
         icon = PMIcons(

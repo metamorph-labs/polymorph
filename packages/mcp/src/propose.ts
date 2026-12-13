@@ -1,8 +1,12 @@
 import {
   admitTheme,
   type Axes,
+  type CatalogueFont,
   CHROMA_BUDGETS,
   deriveNonColorTokens,
+  type FallbackClass,
+  FONT_CATALOGUE,
+  type FontMood,
   HEADING_WEIGHT_RANGE,
   MAX_NEUTRAL_TINT,
   oklchOf,
@@ -11,6 +15,15 @@ import {
   RADIUS_ASSIGNMENT_DEFAULT,
 } from '@polymorph/theme'
 import type { Registry, RegistryPalette, RegistrySystem } from '@polymorph/registry'
+import {
+  ACHROMATIC_NAMES,
+  COLOUR_MODIFIERS,
+  COLOUR_NAMES,
+  colourLiterals,
+  type ColourReading,
+  PAGE_NOUNS,
+  readColour,
+} from './propose-colours'
 
 /**
  * `propose_theme`: takes an intent and returns a checked candidate theme.
@@ -41,6 +54,13 @@ import type { Registry, RegistryPalette, RegistrySystem } from '@polymorph/regis
  *     it cannot apply, and it never writes a file. Saving a proposal is the job
  *     of `save_theme` or the studio.
  *
+ * Besides the table's words, an intent may name colours (`propose-colours.ts`),
+ * which seed the palette's hues, and fonts: a family the font catalogue
+ * measures (`FONT_CATALOGUE`), or a mood of type ("rounded type"), which
+ * fills the font slots and sets the type personality. Without a named system,
+ * the proposal starts from the house system the words move least, so a
+ * playful brief starts from a playful register.
+ *
  * **What the catalogue can and cannot carry.** A `basedOn` system is rebuilt
  * from `registry.theme.systems`, which publishes each font slot's *family*,
  * because that is what an install needs. It does not publish a slot's fallback
@@ -54,11 +74,20 @@ import type { Registry, RegistryPalette, RegistrySystem } from '@polymorph/regis
 /* The projection table                                                       */
 /* -------------------------------------------------------------------------- */
 
+/** A font slot as a system file writes it: the family, and its fallback class once a word set it. */
+interface FontSlot {
+  family: string
+  fallback?: FallbackClass
+}
+
+/** The font slots a word may fill. */
+type SlotName = 'body' | 'display' | 'mono' | 'heading'
+
 /** A candidate pair, mid-projection. Axis values stay strings until the schema runs. */
 interface Candidate {
   axes: Record<string, string>
-  /** `heading` only where the system states a heading face of its own. */
-  fonts: Record<'body' | 'display' | 'mono', { family: string }> & { heading?: { family: string } }
+  /** `heading` only where the system states a heading face of its own, or a word set one. */
+  fonts: Record<'body' | 'display' | 'mono', FontSlot> & { heading?: FontSlot }
   defaultMode: string
   accentHue: number
   gradientHue?: number
@@ -69,6 +98,8 @@ interface Candidate {
   corners: Partial<Record<CornerClass, string>>
   /** The title steps' weight, once a word set it (`overrides.type.titleWeight`). */
   titleWeight?: number
+  /** A colour named the gradient's partner hue, which `gradient` then keeps. */
+  gradientNamed?: boolean
 }
 
 /** The corner classes a word may point at another radius step. */
@@ -182,11 +213,15 @@ function temperature(candidate: Candidate, band: number, tintStep: number): Move
   return moves
 }
 
-function font(candidate: Candidate, slot: 'body' | 'display' | 'mono', family: string): Move[] {
-  const from = candidate.fonts[slot].family
-  if (from === family) return []
-  candidate.fonts[slot] = { family }
-  return [{ field: `fonts.${slot}`, from, to: family }]
+function font(
+  candidate: Candidate,
+  slot: SlotName,
+  family: string,
+  fallback?: FallbackClass,
+): Move[] {
+  const from = candidate.fonts[slot]?.family ?? 'unset'
+  candidate.fonts[slot] = fallback === undefined ? { family } : { family, fallback }
+  return from === family ? [] : [{ field: `fonts.${slot}`, from, to: family }]
 }
 
 /** A corner class pointed at a radius step, from the step the assignment map gives it. */
@@ -323,12 +358,21 @@ export const PROJECTIONS: readonly Projection[] = [
     apply: (candidate) => set(candidate, 'depth', 'glass'),
   },
   {
+    words: ['outlined', 'sticker', 'stickers', 'cartoon', 'cartoony', 'comic', 'brutalist'],
+    why:
+      'Depth as an outline: every surface and control takes a 2px outline, and a raised ' +
+      'surface casts a hard copy of itself, offset with no blur.',
+    apply: (candidate) => set(candidate, 'depth', 'outlined'),
+  },
+  {
     words: ['sharp', 'sharper', 'angular', 'geometric'],
+    nouns: ['corners', 'corner', 'edges'],
     why: 'Geometry at zero radius.',
     apply: (candidate) => set(candidate, 'geometry', 'sharp'),
   },
   {
     words: ['rounded', 'round', 'rounder'],
+    nouns: ['corners', 'corner', 'edges'],
     /*
      * `soft` is deliberately absent. It names a value on *two* axes (geometry
      * and contrast temperament), so it would have to be guessed, and this
@@ -398,6 +442,11 @@ export const PROJECTIONS: readonly Projection[] = [
     apply: (candidate) => set(candidate, 'motionTemperament', 'none'),
   },
   {
+    words: ['bouncy', 'springy', 'lively', 'peppy'],
+    why: 'Bounce is movement, so the motion temperament goes to its most expressive value.',
+    apply: (candidate) => set(candidate, 'motionTemperament', 'expressive'),
+  },
+  {
     words: ['dark', 'darker', 'night', 'nocturnal'],
     why: 'The mode a first visit opens in, whatever the device’s mode. Both modes are always emitted; this is the default.',
     apply: (candidate) => {
@@ -419,8 +468,11 @@ export const PROJECTIONS: readonly Projection[] = [
   },
   {
     words: ['gradient', 'duotone', 'blended'],
-    why: 'Seeds the partner hue gradient roles run to. Without one every gradient role resolves to its own solid.',
+    why:
+      'Seeds the partner hue gradient roles run to, 40° on from the accent, unless a colour ' +
+      'named before it already did. Without one every gradient role resolves to its own solid.',
     apply: (candidate) => {
+      if (candidate.gradientNamed === true) return []
       const to = (candidate.accentHue + 40) % 360
       const from = candidate.gradientHue
       candidate.gradientHue = to
@@ -552,6 +604,41 @@ const BY_WORD = new Map<string, Projection>(
   PROJECTIONS.flatMap((projection) => projection.words.map((word) => [word, projection] as const)),
 )
 
+/** A piece of the intent: a word, an exact value, or a colour written as CSS writes one. */
+interface Token {
+  /** As written. */
+  text: string
+  /** Where it starts in the intent. */
+  index: number
+  /** For `<axis>=<value>`: the axis and the value, as written. */
+  exact?: { axis: string; value: string }
+  /** For a colour literal: its `#rrggbb`. */
+  hex?: string
+}
+
+/**
+ * The intent's tokens in the order written. A colour literal is read first and blanked, so
+ * `#ff69b4` is one colour and not the words `ff` and `b`.
+ */
+function tokensOf(intent: string): Token[] {
+  const literals = colourLiterals(intent)
+  let blanked = intent
+  for (const { start, end } of literals) {
+    blanked = blanked.slice(0, start) + ' '.repeat(end - start) + blanked.slice(end)
+  }
+  const words: Token[] = [...blanked.matchAll(TOKEN)].map((match) => ({
+    text: match[0],
+    index: match.index ?? 0,
+    ...(match[1] === undefined ? {} : { exact: { axis: match[1], value: match[2] ?? '' } }),
+  }))
+  const colours: Token[] = literals.map(({ start, written, hex }) => ({
+    text: written,
+    index: start,
+    hex,
+  }))
+  return [...words, ...colours].sort((a, b) => a.index - b.index)
+}
+
 /**
  * `<axis>=<value>` applied: the axis set to the value, when the catalogue has
  * both, or why it moved nothing. The axis and its values are the registry's
@@ -599,17 +686,387 @@ function phraseOf(word: string, noun: string): Phrase | undefined {
   return PHRASES.find((phrase) => phrase.words.includes(word) && phrase.nouns.includes(noun))
 }
 
-/** A word token straight after another, with nothing between them but spaces or a hyphen. */
+/**
+ * A word token straight after another, with nothing between them but spaces or a hyphen. `end`
+ * is where the first ends when it is longer than its token, as "Baloo 2" is.
+ */
 function besideNext(
-  tokens: readonly RegExpMatchArray[],
+  tokens: readonly Token[],
   at: number,
   intent: string,
+  end?: number,
 ): string | undefined {
   const current = tokens[at]
   const next = tokens[at + 1]
-  if (current === undefined || next === undefined || next[1] !== undefined) return undefined
-  const end = (current.index ?? 0) + current[0].length
-  return /^[\s-]+$/.test(intent.slice(end, next.index ?? 0)) ? next[0].toLowerCase() : undefined
+  if (current === undefined || next === undefined) return undefined
+  if (next.exact !== undefined || next.hex !== undefined) return undefined
+  const from = end ?? current.index + current.text.length
+  return /^[\s-]+$/.test(intent.slice(from, next.index)) ? next.text.toLowerCase() : undefined
+}
+
+/** A value of a record keyed by words, for its own keys only: "constructor" is a word. */
+function own<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.hasOwn(record, key) ? record[key] : undefined
+}
+
+/* -------------------------------------------------------------------------- */
+/* Colours                                                                    */
+/* -------------------------------------------------------------------------- */
+
+/** Under this chroma a colour has no hue worth seeding a palette from. */
+const SEEDABLE_ACCENT_CHROMA = 0.02
+
+/** What the words have seeded so far: the accent and the gradient's partner take one colour each. */
+interface Seeding {
+  colours: number
+  /** Families written alone: the first fills the body, the second the headings. */
+  families: number
+  /** A word gave the headings a face, which a later family alone keeps. */
+  headingNamed: boolean
+}
+
+/** A palette seed set to a value, and the move, if it changed. */
+function seed(
+  candidate: Candidate,
+  field: 'accentHue' | 'gradientHue' | 'neutralHue' | 'neutralTint',
+  to: number,
+): Move[] {
+  const from = candidate[field]
+  if (from === to) return []
+  candidate[field] = to
+  return [
+    {
+      field: `palette.${field}`,
+      from: from === undefined ? 'unset' : String(from),
+      to: String(to),
+    },
+  ]
+}
+
+/** The colour that starts at `at`: a literal, a two-word name, a modifier and a name, or a name. */
+function colourAt(
+  tokens: readonly Token[],
+  at: number,
+  intent: string,
+): { hex: string; last: number } | undefined {
+  const token = tokens[at]
+  if (token === undefined || token.exact !== undefined) return undefined
+  if (token.hex !== undefined) return { hex: token.hex, last: at }
+  const word = token.text.toLowerCase()
+  const next = besideNext(tokens, at, intent)
+  if (next !== undefined) {
+    const pair = own(COLOUR_NAMES, `${word} ${next}`)
+    if (pair !== undefined) return { hex: pair, last: at + 1 }
+    const qualified = own(COLOUR_NAMES, next)
+    if (qualified !== undefined && COLOUR_MODIFIERS.includes(word)) {
+      return { hex: qualified, last: at + 1 }
+    }
+  }
+  const named = own(COLOUR_NAMES, word)
+  return named === undefined ? undefined : { hex: named, last: at }
+}
+
+/** Why a colour after the accent and the partner moves nothing. */
+const THIRD_COLOUR =
+  'a palette seeds two brand hues, the accent and the gradient’s partner, and both are named: ' +
+  'pin a third colour to a role (`pins`), or name it before a page noun ("cream background") ' +
+  'for the neutrals'
+
+/** What a colour with no hue can still say, which a word for it moves nothing toward. */
+const NO_HUE =
+  'a palette with no hue is chromaBudget none (`monochrome`), and a page with none is a ' +
+  'neutral ramp with no tint ("white background")'
+
+/**
+ * A colour read into the palette. A colour named before a page noun, or one too pale to carry a
+ * fill with a label on it, seeds the neutrals. Otherwise the first colour seeds the accent, and
+ * neutrals that took the accent's hue keep taking it; the second seeds the gradient's partner;
+ * a third has no seed left. A budget with no colour to show a hue (none, ink) is raised to
+ * medium.
+ */
+function colourMoves(
+  candidate: Candidate,
+  reading: ColourReading,
+  label: string,
+  page: boolean,
+  seeding: Seeding,
+): { moves: Move[]; why: string } | { unread: string } {
+  const named = `${label} is hue ${reading.hue}°`
+  if (page || reading.pale) {
+    const tint = Math.min(MAX_NEUTRAL_TINT, Number(reading.chroma.toFixed(3)))
+    return {
+      moves: [
+        ...seed(candidate, 'neutralHue', reading.hue),
+        ...seed(candidate, 'neutralTint', tint),
+      ],
+      why:
+        `${named}, read as the page: the neutral ramp takes its hue, and its chroma up to the ` +
+        `most a neutral carries (${MAX_NEUTRAL_TINT}).` +
+        (page
+          ? ''
+          : ' It is too pale to carry a fill with a label on it, so it is the page and not the accent.'),
+    }
+  }
+  if (reading.chroma < SEEDABLE_ACCENT_CHROMA) {
+    return { unread: `${label} is almost grey, so it has no hue to seed: ${NO_HUE}` }
+  }
+  if (seeding.colours >= 2) return { unread: THIRD_COLOUR }
+
+  const first = seeding.colours === 0
+  seeding.colours += 1
+  const moves: Move[] = []
+  if (first) {
+    const before = candidate.accentHue
+    moves.push(...seed(candidate, 'accentHue', reading.hue))
+    if (candidate.neutralHue === before) moves.push(...seed(candidate, 'neutralHue', reading.hue))
+  } else {
+    moves.push(...seed(candidate, 'gradientHue', reading.hue))
+    candidate.gradientNamed = true
+  }
+  const raised = candidate.chromaBudget === 'none' || candidate.chromaBudget === 'ink'
+  if (raised) {
+    moves.push({ field: 'palette.chromaBudget', from: candidate.chromaBudget, to: 'medium' })
+    candidate.chromaBudget = 'medium'
+  }
+  const why = first
+    ? `${named}. The first colour named seeds the accent. The accent fill takes the lightness ` +
+      'and chroma its label’s contrast floor allows, so a light colour such as yellow is drawn ' +
+      'darker; to keep the colour itself, pin it (`pins`).'
+    : `${named}. The second colour named seeds the partner hue gradient roles run to from the ` +
+      'accent (`gradientHue`).'
+  return {
+    moves,
+    why: raised
+      ? `${why} The budget had no colour to show a hue with, so it is raised to medium.`
+      : why,
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Fonts                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/** The nouns that name a font slot, and the slots each fills. */
+const SLOT_NOUNS: Readonly<Record<string, readonly SlotName[]>> = {
+  body: ['body'],
+  heading: ['heading', 'display'],
+  headings: ['heading', 'display'],
+  title: ['heading', 'display'],
+  titles: ['heading', 'display'],
+  headline: ['heading', 'display'],
+  headlines: ['heading', 'display'],
+  display: ['display'],
+}
+
+/** The slot nouns a family may take, the mono slot's included. */
+const FAMILY_SLOT_NOUNS: Readonly<Record<string, readonly SlotName[]>> = {
+  ...SLOT_NOUNS,
+  mono: ['mono'],
+  code: ['mono'],
+}
+
+/** Nouns that name type as a whole: a face named before one is read as written alone. */
+const TYPE_NOUNS: readonly string[] = [
+  'type',
+  'typeface',
+  'typefaces',
+  'font',
+  'fonts',
+  'lettering',
+  'letters',
+  'letterforms',
+  'typography',
+]
+
+/** The nouns after which a capitalised word is a family's name. */
+const FAMILY_HINTS: readonly string[] = [...TYPE_NOUNS, 'heading', 'headings', 'body']
+
+/** The words of a mood of type, and the catalogue's mood each reads as. */
+const MOODS: Readonly<Record<string, FontMood>> = {
+  rounded: 'rounded',
+  geometric: 'geometric',
+  grotesque: 'grotesque',
+  grotesk: 'grotesque',
+  humanist: 'humanist',
+  serif: 'serif',
+  mono: 'mono',
+  monospace: 'mono',
+  monospaced: 'mono',
+}
+
+/** Moods of type the font catalogue has no family for. */
+const FACELESS: readonly string[] = ['handwritten', 'script', 'cursive', 'calligraphic']
+
+/** Why a family the catalogue lacks, or a mood it has no face for, moves nothing. */
+const UNMEASURED =
+  `the font catalogue measures ${FONT_CATALOGUE.map((font) => font.family.replace(/ Variable$/, '')).join(', ')}; ` +
+  'a system file may name any other family, with its metrics (`fonts.body.metrics`) for the ' +
+  'fallback face'
+
+/**
+ * Each family of the font catalogue as an intent writes it: its name without "Variable", with
+ * the number after it optional ("Baloo" or "Baloo 2"). Longest first, so "Geist Mono" is not
+ * read as "Geist".
+ */
+const FAMILIES = FONT_CATALOGUE.map((font) => {
+  const words = font.family.replace(/ Variable$/, '').split(' ')
+  const last = words.at(-1) ?? ''
+  const numbered = /^\d+$/.test(last)
+  const stem = (numbered ? words.slice(0, -1) : words).join('[\\s-]+')
+  const number = numbered ? `(?:[\\s-]*${last})?` : ''
+  return { font, pattern: new RegExp(`^${stem}${number}(?:[\\s-]+variable)?\\b`, 'i') }
+}).sort((a, b) => b.font.family.length - a.font.family.length)
+
+/**
+ * The catalogue family written at `at`, with a capital as its name is spelled, its last token,
+ * and where its name ends: a number in a name ("Baloo 2") is not a token.
+ */
+function familyAt(
+  tokens: readonly Token[],
+  at: number,
+  intent: string,
+): { font: CatalogueFont; last: number; end: number } | undefined {
+  const token = tokens[at]
+  if (token === undefined || token.exact !== undefined || token.hex !== undefined) return undefined
+  if (!/^[A-Z]/.test(token.text)) return undefined
+  const rest = intent.slice(token.index)
+  for (const { font, pattern } of FAMILIES) {
+    const match = pattern.exec(rest)
+    if (match === null) continue
+    const end = token.index + match[0].length
+    let last = at
+    while ((tokens[last + 1]?.index ?? end) < end) last += 1
+    return { font, last, end }
+  }
+  return undefined
+}
+
+/**
+ * A family put in the slots a noun after it names. Written alone, the first family takes the
+ * body and display slots and the headings follow the body; a second takes the headings and the
+ * display steps; a monospaced family takes the mono slot. A family in the body slot sets the type
+ * personality to the family's, so the weights and the tracking suit the face.
+ */
+function faceMoves(
+  candidate: Candidate,
+  face: CatalogueFont,
+  asked: readonly SlotName[] | null,
+  seeding: Seeding,
+): { moves: Move[]; why: string } {
+  const written = face.family.replace(/ Variable$/, '')
+  let slots: readonly SlotName[]
+  let why: string
+  if (asked !== null) {
+    slots = asked
+    why = `${written}, a family the font catalogue measures, in the ${slots.join(' and ')} ${slots.length === 1 ? 'slot' : 'slots'}.`
+  } else if (face.personality === 'mono') {
+    slots = ['mono']
+    why = `${written} is monospaced, so it takes the mono slot.`
+  } else if (seeding.families === 0) {
+    slots = ['body', 'display']
+    why = `${written}, the first family named, takes the body and display slots, and the headings follow the body.`
+  } else {
+    slots = ['heading', 'display']
+    why = `${written}, a second family, takes the headings and the display steps, and the first keeps the body.`
+  }
+  if (asked === null && face.personality !== 'mono') seeding.families += 1
+
+  const moves: Move[] = []
+  for (const slot of slots) moves.push(...font(candidate, slot, face.family, face.fallback))
+  if (slots.includes('heading')) seeding.headingNamed = true
+  const heading = candidate.fonts.heading
+  if (asked === null && slots.includes('body') && heading !== undefined && !seeding.headingNamed) {
+    moves.push({ field: 'fonts.heading', from: heading.family, to: 'unset' })
+    delete candidate.fonts.heading
+  }
+  if (slots.includes('body')) {
+    moves.push(...set(candidate, 'typePersonality', face.personality))
+    why += ` A family in the body slot sets the type personality to its own (${face.personality}).`
+  }
+  return { moves, why }
+}
+
+/** A mood of type read into the font slots: the catalogue's first family with the mood. */
+function moodMoves(
+  candidate: Candidate,
+  mood: FontMood,
+  noun: string,
+  seeding: Seeding,
+): { moves: Move[]; why: string } {
+  const slots = own(SLOT_NOUNS, noun) ?? null
+  if (mood === 'mono' && slots === null) {
+    return {
+      moves: [
+        ...set(candidate, 'typePersonality', 'mono'),
+        ...font(candidate, 'display', candidate.fonts.mono.family, 'mono'),
+      ],
+      why:
+        'Monospaced type is the mono personality with the mono face in the display slot; the ' +
+        'body keeps its face, which is set for reading.',
+    }
+  }
+  const face = FONT_CATALOGUE.find((entry) => entry.moods.includes(mood)) as CatalogueFont
+  const applied = faceMoves(candidate, face, slots, seeding)
+  return {
+    moves: applied.moves,
+    why: `Type that is ${mood}: the font catalogue’s first ${mood} family. ${applied.why}`,
+  }
+}
+
+/**
+ * The noun of type a mood word governs: within the next three words, with only spaces or
+ * hyphens between, so "rounded friendly type" is rounded type and "rounded corners" is not.
+ */
+function typeNounAfter(
+  tokens: readonly Token[],
+  at: number,
+  intent: string,
+): { noun: string; at: number } | undefined {
+  for (let next = at; next < at + 3; next += 1) {
+    const noun = besideNext(tokens, next, intent)
+    if (noun === undefined) return undefined
+    if (TYPE_NOUNS.includes(noun) || own(SLOT_NOUNS, noun) !== undefined) {
+      return { noun, at: next + 1 }
+    }
+  }
+  return undefined
+}
+
+/* -------------------------------------------------------------------------- */
+/* The product's name                                                         */
+/* -------------------------------------------------------------------------- */
+
+/** The product's name as a system file takes it: kebab-case, from its first letter. */
+export function productSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^[^a-z]+|-+$/g, '')
+}
+
+/** A capitalised word, and the capitalised words after it: a proper name. */
+const PROPER = String.raw`[A-Z][\w'’-]*(?:[ \t]+[A-Z][\w'’-]*)*`
+
+/**
+ * Where an intent names its product: after "called" or "named", in quotes after "for", or after
+ * "for" as capitalised words that end the phrase ("for Classmates,"). "For Indian schools" names
+ * no product, because a lowercase word follows the capitalised one.
+ */
+const NAMINGS: readonly RegExp[] = [
+  new RegExp(String.raw`\b(?:called|named)\s+["“‘']?(${PROPER})["”’']?`),
+  /\bfor\s+["“‘]([^"”’]+)["”’]/,
+  new RegExp(String.raw`\bfor\s+(${PROPER})(?=[ \t]*(?:[,.;:!?]|$))`),
+]
+
+/** The product's name an intent gives, and where it is written, its introducing word included. */
+function nameIn(intent: string): { name: string; start: number; end: number } | undefined {
+  for (const pattern of NAMINGS) {
+    const match = pattern.exec(intent)
+    if (match?.[1] !== undefined) {
+      return { name: match[1], start: match.index, end: match.index + match[0].length }
+    }
+  }
+  return undefined
 }
 
 /* -------------------------------------------------------------------------- */
@@ -625,6 +1082,12 @@ export interface ProposeArgs {
    * and the accent and neutral seeds are read from them (`seedFromPins`).
    */
   pins?: unknown
+  /**
+   * The product's name, which the system and the palette take in kebab-case.
+   * Omitted, a name the intent gives ("for Classmates", "called Classmates"),
+   * or else the starting system's name and the first two words.
+   */
+  name?: string
 }
 
 export interface RationaleEntry {
@@ -651,8 +1114,8 @@ export interface ProposeAnswer {
   system: unknown
   /** A complete `design/palettes/<name>.json`, schema-valid. */
   palette: unknown
-  /** Which system and palette the proposal started from. */
-  basedOn: { system: string; palette: string }
+  /** Which system and palette the proposal started from, and why that system. */
+  basedOn: { system: string; palette: string; why: string }
   rationale: RationaleEntry[]
   /**
    * Words that moved nothing: words the table does not have, words of degree,
@@ -708,7 +1171,7 @@ function fontsOf(system: RegistrySystem): Candidate['fonts'] {
 }
 
 /**
- * Where a proposal starts when the caller names nothing.
+ * Where a proposal starts when a system the caller names is not in the catalogue.
  *
  * The first *designed* system in the catalogue, with the palette it declares.
  * It is deliberately not called "the product default". The system a product
@@ -732,44 +1195,28 @@ function proposalName(base: string, words: readonly string[]): string {
   return suffix === '' ? `${base}-variant` : `${base}-${suffix}`
 }
 
+/** What the words made of one starting pair. */
+interface Projected {
+  candidate: Candidate
+  rationale: RationaleEntry[]
+  unmapped: string[]
+  unread: UnreadEntry[]
+  /** The canonical word of each table entry and phrase read, for the proposal's name. */
+  canonical: string[]
+}
+
 /**
- * Takes the context structurally instead of importing `ToolContext`, which
- * would create an import cycle for a type this needs only one field of.
- * Nothing here reads the repository. A proposal is a projection of the
- * catalogue plus the engine's verdict on it, so there is no file to open.
+ * The words applied to one starting pair, in the order written, so a later word wins as it does
+ * in a sentence. The tokens of a product's name (`skipped`) are not read as words.
  */
-export function proposeTheme(context: { registry: Registry }, args: ProposeArgs): ProposeAnswer {
-  const registry = context.registry
-  const faults: string[] = []
-
-  const fallbackSystem = baseSystem(registry)
-  if (!fallbackSystem) throw new Error('polymorph: the catalogue has no systems to propose from')
-
-  let system: RegistrySystem = fallbackSystem
-  if (args.basedOn?.system !== undefined) {
-    const found = named(registry.theme.systems, args.basedOn.system)
-    if (found) system = found
-    else {
-      faults.push(
-        `no system called "${args.basedOn.system}" — the catalogue has ` +
-          `${registry.theme.systems.map((entry) => entry.name).join(', ')}`,
-      )
-    }
-  }
-
-  let palette: RegistryPalette | undefined = named(registry.theme.palettes, system.defaultPalette)
-  if (args.basedOn?.palette !== undefined) {
-    const found = named(registry.theme.palettes, args.basedOn.palette)
-    if (found) palette = found
-    else {
-      faults.push(
-        `no palette called "${args.basedOn.palette}" — the catalogue has ` +
-          `${registry.theme.palettes.map((entry) => entry.name).join(', ')}`,
-      )
-    }
-  }
-  if (!palette) throw new Error('polymorph: the catalogue has no palettes to paint a proposal with')
-
+function project(
+  system: RegistrySystem,
+  palette: RegistryPalette,
+  intent: string,
+  tokens: readonly Token[],
+  skipped: ReadonlySet<number>,
+  catalogue: Catalogue,
+): Projected {
   const candidate: Candidate = {
     axes: { ...system.axes },
     fonts: fontsOf(system),
@@ -782,11 +1229,12 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     corners: {},
   }
 
-  const catalogue = catalogueOf(registry)
   const rationale: RationaleEntry[] = []
   const unmapped: string[] = []
   const unread: UnreadEntry[] = []
   const canonical: string[] = []
+  const seeding: Seeding = { colours: 0, families: 0, headingNamed: false }
+  const consumed = new Set(skipped)
   const notRead = (word: string, why: string | null) => {
     if (unmapped.includes(word)) return
     unmapped.push(word)
@@ -794,38 +1242,101 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
   }
 
   // The words as the caller wrote them, from the first token read to the last.
-  const tokens = [...args.intent.matchAll(TOKEN)]
   const spoken = (first: number, last: number) => {
     const start = tokens[first]?.index ?? 0
-    const end = (tokens[last]?.index ?? 0) + (tokens[last]?.[0].length ?? 0)
-    return args.intent.slice(start, end).toLowerCase()
+    const end = (tokens[last]?.index ?? 0) + (tokens[last]?.text.length ?? 0)
+    return intent.slice(start, end).toLowerCase()
   }
 
-  // In the order written, so an exact value and a word that name one axis
-  // resolve as two words do: the later one wins.
   for (let at = 0; at < tokens.length; at += 1) {
-    const [token, axis, written] = tokens[at] as RegExpMatchArray
-    if (axis !== undefined) {
+    if (consumed.has(at)) continue
+    const token = tokens[at] as Token
+    if (token.exact !== undefined) {
       // A value written in quotes, or at the end of a sentence, is the value.
-      const value = (written ?? '').replace(/[.!?]+$/, '').replace(/^(["'])(.*)\1$/, '$2')
-      const applied = exact(candidate, catalogue, axis, value)
-      if ('why' in applied) notRead(token, applied.why)
+      const value = token.exact.value.replace(/[.!?]+$/, '').replace(/^(["'])(.*)\1$/, '$2')
+      const applied = exact(candidate, catalogue, token.exact.axis, value)
+      if ('why' in applied) notRead(token.text, applied.why)
       else {
         rationale.push(applied.entry)
         if (!canonical.includes(applied.value)) canonical.push(applied.value)
       }
       continue
     }
-    const word = token.toLowerCase()
+    const word = token.text.toLowerCase()
     if (IGNORED_SET.has(word)) continue
-    // Own keys only: "constructor" is a word, not a degree.
-    const degree = Object.hasOwn(DEGREES, word) ? DEGREES[word] : undefined
+    const degree = own(DEGREES, word)
     if (degree !== undefined) {
       notRead(word, degree)
       continue
     }
+
+    // A colour, and the page noun after it when there is one.
+    const colour = colourAt(tokens, at, intent)
+    if (colour !== undefined) {
+      const reading = readColour(colour.hex)
+      let last = colour.last
+      const noun = besideNext(tokens, last, intent)
+      const page = noun !== undefined && PAGE_NOUNS.includes(noun)
+      if (page) last += 1
+      const written = spoken(at, colour.last)
+      const label = token.hex === undefined ? `${written} (${colour.hex})` : colour.hex
+      const applied =
+        reading === null
+          ? { unread: `${label} has no hue: ${NO_HUE}` }
+          : colourMoves(candidate, reading, label, page, seeding)
+      if ('unread' in applied) notRead(spoken(at, last), applied.unread)
+      else rationale.push({ word: spoken(at, last), ...applied })
+      at = last
+      continue
+    }
+    if (ACHROMATIC_NAMES.includes(word)) {
+      const noun = besideNext(tokens, at, intent)
+      if (noun !== undefined && PAGE_NOUNS.includes(noun)) {
+        rationale.push({
+          word: spoken(at, at + 1),
+          why: 'A page with no hue: the neutral ramp takes no tint.',
+          moves: seed(candidate, 'neutralTint', 0),
+        })
+        at += 1
+      } else notRead(word, `${word} has no hue: ${NO_HUE}`)
+      continue
+    }
+
+    // A family the font catalogue measures, and the slot noun after it when there is one.
+    const family = familyAt(tokens, at, intent)
+    if (family !== undefined) {
+      const noun = besideNext(tokens, family.last, intent, family.end)
+      const slots = noun === undefined ? undefined : own(FAMILY_SLOT_NOUNS, noun)
+      // Only a monospaced family goes in the mono slot.
+      const fits =
+        slots !== undefined && (!slots.includes('mono') || family.font.personality === 'mono')
+      const read = fits || (noun !== undefined && TYPE_NOUNS.includes(noun))
+      const last = read ? family.last + 1 : family.last
+      const end = read ? (tokens[last]?.index ?? 0) + (tokens[last]?.text.length ?? 0) : family.end
+      rationale.push({
+        word: intent.slice(token.index, end).toLowerCase(),
+        ...faceMoves(candidate, family.font, fits ? (slots ?? null) : null, seeding),
+      })
+      at = last
+      continue
+    }
+
+    // A mood of type: "rounded type", "serif headings".
+    const mood = own(MOODS, word)
+    if (mood !== undefined || FACELESS.includes(word)) {
+      const governed = typeNounAfter(tokens, at, intent)
+      if (governed !== undefined) {
+        consumed.add(governed.at)
+        const phrase = `${word} ${governed.noun}`
+        if (mood === undefined)
+          notRead(phrase, `the font catalogue has no ${word} face — ${UNMEASURED}`)
+        else rationale.push({ word: phrase, ...moodMoves(candidate, mood, governed.noun, seeding) })
+        continue
+      }
+    }
+
     // A phrase before the word alone: "bold headings" is a weight, "bold" loudness.
-    const noun = besideNext(tokens, at, args.intent)
+    const noun = besideNext(tokens, at, intent)
     const phrase = noun === undefined ? undefined : phraseOf(word, noun)
     if (phrase !== undefined) {
       rationale.push({
@@ -840,15 +1351,21 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     }
     const projection = BY_WORD.get(word)
     if (!projection) {
+      // A capitalised word before a noun of type names a family the catalogue does not measure.
+      if (/^[A-Z]/.test(token.text) && noun !== undefined && FAMILY_HINTS.includes(noun)) {
+        notRead(word, `${token.text} is not a family the font catalogue measures — ${UNMEASURED}`)
+        at += 1
+        continue
+      }
       notRead(word, null)
       continue
     }
     // The nouns the word qualifies, written straight after it, are read with it.
     const first = at
-    let next = besideNext(tokens, at, args.intent)
+    let next = besideNext(tokens, at, intent)
     while (next !== undefined && (projection.nouns ?? []).includes(next)) {
       at += 1
-      next = besideNext(tokens, at, args.intent)
+      next = besideNext(tokens, at, intent)
     }
     rationale.push({
       word: spoken(first, at),
@@ -858,6 +1375,142 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     const head = projection.words[0] as string
     if (!canonical.includes(head)) canonical.push(head)
   }
+
+  return { candidate, rationale, unmapped, unread, canonical }
+}
+
+/** The axes whose values are a scale, along which a move counts its steps. */
+const SCALES: ReadonlySet<string> = new Set([
+  'geometry',
+  'depth',
+  'density',
+  'contrastTemperament',
+  'motionTemperament',
+])
+
+/** A register's place: its axes and its palette's chroma budget. */
+interface Register {
+  axes: Readonly<Record<string, string>>
+  chromaBudget: string
+}
+
+/**
+ * How far apart two registers are: the steps along each axis that is a scale, one for each
+ * other axis that differs, and the steps along the chroma budget.
+ */
+function distance(from: Register, to: Register, catalogue: Catalogue): number {
+  let steps = 0
+  for (const [axis, ladder] of Object.entries(catalogue.ladders)) {
+    const a = from.axes[axis] ?? ''
+    const b = to.axes[axis] ?? ''
+    if (a === b) continue
+    steps += SCALES.has(axis) ? Math.abs(ladder.indexOf(b) - ladder.indexOf(a)) : 1
+  }
+  const budget = (value: string) => CHROMA_BUDGETS.indexOf(value as (typeof CHROMA_BUDGETS)[number])
+  return steps + Math.abs(budget(to.chromaBudget) - budget(from.chromaBudget))
+}
+
+/**
+ * Takes the context structurally instead of importing `ToolContext`, which
+ * would create an import cycle for a type this needs only one field of.
+ * Nothing here reads the repository. A proposal is a projection of the
+ * catalogue plus the engine's verdict on it, so there is no file to open.
+ */
+export function proposeTheme(context: { registry: Registry }, args: ProposeArgs): ProposeAnswer {
+  const registry = context.registry
+  const faults: string[] = []
+  const warnings: string[] = []
+
+  const fallbackSystem = baseSystem(registry)
+  if (!fallbackSystem) throw new Error('polymorph: the catalogue has no systems to propose from')
+
+  const askedSystem = args.basedOn?.system
+  const foundSystem =
+    askedSystem === undefined ? undefined : named(registry.theme.systems, askedSystem)
+  if (askedSystem !== undefined && foundSystem === undefined) {
+    faults.push(
+      `no system called "${askedSystem}" — the catalogue has ` +
+        `${registry.theme.systems.map((entry) => entry.name).join(', ')}`,
+    )
+  }
+
+  let namedPalette: RegistryPalette | undefined
+  if (args.basedOn?.palette !== undefined) {
+    namedPalette = named(registry.theme.palettes, args.basedOn.palette)
+    if (!namedPalette) {
+      faults.push(
+        `no palette called "${args.basedOn.palette}" — the catalogue has ` +
+          `${registry.theme.palettes.map((entry) => entry.name).join(', ')}`,
+      )
+    }
+  }
+  const paletteOf = (system: RegistrySystem) =>
+    namedPalette ?? named(registry.theme.palettes, system.defaultPalette)
+
+  const catalogue = catalogueOf(registry)
+  const tokens = tokensOf(args.intent)
+  // The words of a product's name are its name, not design words.
+  const given = nameIn(args.intent)
+  const skipped = new Set(
+    tokens.flatMap((token, at) =>
+      given !== undefined && token.index >= given.start && token.index < given.end ? [at] : [],
+    ),
+  )
+  const run = (system: RegistrySystem) => {
+    const palette = paletteOf(system)
+    if (!palette)
+      throw new Error('polymorph: the catalogue has no palettes to paint a proposal with')
+    return {
+      system,
+      palette,
+      projected: project(system, palette, args.intent, tokens, skipped, catalogue),
+    }
+  }
+
+  let start: ReturnType<typeof run>
+  let why: string
+  if (foundSystem !== undefined) {
+    start = run(foundSystem)
+    why = 'The system named.'
+  } else if (askedSystem !== undefined) {
+    start = run(fallbackSystem)
+    why = `No system is called "${askedSystem}", so the proposal starts from the first designed system.`
+  } else {
+    // The house register the words move least. Of two the words move alike, the one nearer
+    // the first designed system, so a tie brings in no choice a word did not ask for, such as
+    // glass. A tie on both keeps the catalogue's order.
+    const designed = registry.theme.systems.filter((system) => system.kind === 'designed')
+    const plainest = {
+      axes: fallbackSystem.axes,
+      chromaBudget: paletteOf(fallbackSystem)?.chromaBudget ?? '',
+    }
+    const runs = (designed.length > 0 ? designed : registry.theme.systems).map((system) => {
+      const tried = run(system)
+      const register = { axes: system.axes, chromaBudget: tried.palette.chromaBudget }
+      return {
+        ...tried,
+        steps: distance(register, tried.projected.candidate, catalogue),
+        apart: distance(plainest, register, catalogue),
+      }
+    })
+    const closest = runs.reduce((best, entry) =>
+      entry.steps < best.steps || (entry.steps === best.steps && entry.apart < best.apart)
+        ? entry
+        : best,
+    )
+    start = closest
+    why = runs.every((entry) => entry.steps === closest.steps)
+      ? 'No system was named, and the words move every house system alike, so the proposal ' +
+        'starts from the first designed system.'
+      : closest.steps === 0
+        ? 'No system was named, so the proposal starts from the house system that already has ' +
+          'what the words ask of the axes and the budget.'
+        : 'No system was named, so the proposal starts from the house system whose axes and ' +
+          `budget the words move least (${closest.steps} ${closest.steps === 1 ? 'step' : 'steps'}).`
+  }
+
+  const { system, palette, projected } = start
+  const { candidate, rationale, unmapped, unread, canonical } = projected
 
   // The brand's exact colours come last, so the seeds read from them are not
   // moved by a word. Pins the schema refuses are written as given, and
@@ -877,7 +1530,29 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
     }
   }
 
-  const name = proposalName(system.name, canonical)
+  let name = proposalName(system.name, canonical)
+  const asked = args.name ?? given?.name
+  if (asked !== undefined) {
+    const slug = productSlug(asked)
+    if (slug === '') {
+      faults.push(
+        `the name "${asked}" has no letter to start a system’s name with — a system and a ` +
+          'palette are named in kebab-case, such as "classmates"',
+      )
+    } else name = slug
+  }
+  const houseNames: [string, readonly { name: string }[]][] = [
+    ['system', registry.theme.systems],
+    ['palette', registry.theme.palettes],
+  ]
+  for (const [kind, list] of houseNames) {
+    if (named(list, name)) {
+      warnings.push(
+        `"${name}" is already a house ${kind}’s name: give the product a name of its own (\`name\`)`,
+      )
+    }
+  }
+
   const overrides = overridesOf(candidate)
 
   const systemDocument = {
@@ -912,13 +1587,13 @@ export function proposeTheme(context: { registry: Registry }, args: ProposeArgs)
   return {
     system: systemDocument,
     palette: paletteDocument,
-    basedOn: { system: system.name, palette: palette.name },
+    basedOn: { system: system.name, palette: palette.name, why },
     rationale,
     unmapped,
     unread,
     lawful: faults.length === 0,
     faults,
-    warnings: judged.warnings,
+    warnings: [...warnings, ...judged.warnings],
   }
 }
 
@@ -933,9 +1608,6 @@ function overridesOf(candidate: Candidate): Record<string, unknown> | undefined 
   }
 }
 
-/** Under this chroma a pinned fill has no hue worth seeding the accent from. */
-const SEEDABLE_ACCENT_CHROMA = 0.02
-
 /**
  * Reads the seeds a brand's pins imply, so the derived roles sit beside the
  * pinned ones. The accent hue is the hue of the pinned `accent.bg`, light mode
@@ -946,21 +1618,11 @@ const SEEDABLE_ACCENT_CHROMA = 0.02
  */
 function seedFromPins(candidate: Candidate, pins: Pins): Move[] {
   const moves: Move[] = []
-  const move = (field: 'accentHue' | 'neutralHue' | 'neutralTint', to: number) => {
-    const from = candidate[field]
-    if (from === to) return
-    moves.push({
-      field: `palette.${field}`,
-      from: from === undefined ? 'unset' : String(from),
-      to: String(to),
-    })
-    candidate[field] = to
-  }
 
   const fill = pins.light?.['accent.bg'] ?? pins.dark?.['accent.bg']
   const accent = fill === undefined ? null : oklchOf(fill)
   if (accent !== null && accent.h !== null && accent.c >= SEEDABLE_ACCENT_CHROMA) {
-    move('accentHue', Math.round(accent.h) % 360)
+    moves.push(...seed(candidate, 'accentHue', Math.round(accent.h) % 360))
   }
 
   const page =
@@ -971,8 +1633,10 @@ function seedFromPins(candidate: Candidate, pins: Pins): Move[] {
   const neutral = page === undefined ? null : oklchOf(page)
   if (neutral !== null) {
     const tint = Math.min(MAX_NEUTRAL_TINT, Number(neutral.c.toFixed(3)))
-    if (neutral.h !== null && tint > 0) move('neutralHue', Math.round(neutral.h) % 360)
-    move('neutralTint', tint)
+    if (neutral.h !== null && tint > 0) {
+      moves.push(...seed(candidate, 'neutralHue', Math.round(neutral.h) % 360))
+    }
+    moves.push(...seed(candidate, 'neutralTint', tint))
   }
   return moves
 }

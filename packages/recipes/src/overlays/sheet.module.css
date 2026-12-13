@@ -62,7 +62,7 @@
   max-block-size: 66vh;
   pointer-events: auto;
   background: var(--pm-bg-overlay);
-  border-block-start: 1px solid var(--pm-border-subtle);
+  border-block-start: var(--pm-border-width) solid var(--pm-border-subtle);
   border-start-start-radius: var(--pm-radius-surface);
   border-start-end-radius: var(--pm-radius-surface);
   border-end-start-radius: 0;

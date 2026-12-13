@@ -9,7 +9,7 @@ import { pageTitle, structuredData, structuredDataText, type HeadSite } from './
 
 const SITE: HeadSite = {
   name: 'Polymorph',
-  tagline: 'one design system, any look you want',
+  tagline: 'one UI library, any look you want',
   description: 'One set of components.',
   repository: 'https://github.com/metamorph-labs/polymorph',
   license: 'MIT',
@@ -19,7 +19,7 @@ const GUIDES = [{ name: 'Guides', path: '/guides' }]
 
 describe('pageTitle', () => {
   it('is the site’s name and tagline on the landing page', () => {
-    expect(pageTitle({ trail: [] }, SITE)).toBe('Polymorph: one design system, any look you want')
+    expect(pageTitle({ trail: [] }, SITE)).toBe('Polymorph: one UI library, any look you want')
   })
 
   it('names the page, then the site', () => {

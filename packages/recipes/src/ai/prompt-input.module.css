@@ -22,7 +22,7 @@
   gap: var(--pm-space-2);
   padding: var(--pm-space-3);
   background: var(--pm-bg-surface);
-  border: 1px solid var(--pm-border-field);
+  border: var(--pm-border-width) solid var(--pm-border-field);
   border-radius: var(--pm-radius-surface);
   box-shadow: var(--pm-shadow-seat);
 }
@@ -198,7 +198,7 @@
   padding: var(--pm-space-2);
   overflow: hidden;
   background: var(--pm-bg-overlay);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-surface);
   box-shadow: var(--pm-shadow-transient);
 }

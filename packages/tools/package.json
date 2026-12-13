@@ -1,10 +1,11 @@
 {
   "name": "@polymorph/tools",
   "version": "1.0.27",
-  "description": "The Polymorph design system's command line and MCP server in one package: write a new app, vendor members and themes, run the red rules over a repository, and give a coding agent the system as tools. Needs no checkout of the repository.",
+  "description": "The Polymorph UI library's command line and MCP server in one package: write a new app, vendor members and themes, run the red rules over a repository, and give a coding agent the system as tools. Needs no checkout of the repository.",
   "keywords": [
     "polymorph",
     "design-system",
+    "ui-library",
     "cli",
     "mcp",
     "model-context-protocol",

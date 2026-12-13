@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.metamorph-labs/polymorph",
   "title": "Polymorph",
-  "description": "A design system for agents: its components, lint rules, screen specs and renderer.",
+  "description": "A UI library for agents: its components, lint rules, screen specs and renderer.",
   "websiteUrl": "https://github.com/metamorph-labs/polymorph",
   "repository": {
     "url": "https://github.com/metamorph-labs/polymorph",

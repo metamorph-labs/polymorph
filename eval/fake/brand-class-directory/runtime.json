@@ -1,0 +1,64 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ClassDirectory",
+  "purpose": "Every family in the class in one table, found by a name typed, for a screen drawn at run time.",
+  "inputs": [
+    { "name": "families", "type": "Family[]", "doc": "The families the text typed matches." },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<Family>[]",
+      "doc": "Cell renderers are code, so they arrive as an input: the first column holds the child's picture or initials with the child's name, the second the parents' names, and the last the way to message the family."
+    },
+    { "name": "getRowId", "type": "(family: Family) => string" },
+    { "name": "query", "type": "string" },
+    { "name": "onQueryChange", "type": "(value: string) => void" },
+    { "name": "noMatches", "type": "boolean" },
+    { "name": "onClearQuery", "type": "() => void" }
+  ],
+  "types": { "./families": ["Family"], "@polymorph/react-ui": ["DataTableColumn"] },
+  "root": {
+    "component": "SearchPage",
+    "props": {
+      "title": "Class directory",
+      "description": "Every family in the class, for a play date or a lift home.",
+      "searchLabel": "Find a family",
+      "search": {
+        "component": "SearchInput",
+        "props": {
+          "aria-label": "A child's or a parent's name",
+          "placeholder": "A child's or a parent's name",
+          "value": { "$": "query" },
+          "onChange": { "$": "onQueryChange" }
+        }
+      },
+      "empty": { "$": "noMatches" },
+      "emptyState": {
+        "$object": {
+          "title": "No family matches that name",
+          "description": "Check the spelling, or clear the search to see every family.",
+          "action": {
+            "component": "Button",
+            "props": {
+              "label": "Clear the search",
+              "variant": "soft",
+              "tone": "accent",
+              "onClick": { "$": "onClearQuery" }
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "DataTable",
+        "props": {
+          "label": "Families",
+          "columns": { "$": "columns" },
+          "data": { "$": "families" },
+          "getRowId": { "$": "getRowId" },
+          "emptyState": null
+        }
+      }
+    ]
+  }
+}

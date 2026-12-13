@@ -154,13 +154,13 @@
 .step[data-state='active'] .indicator {
   color: var(--pm-accent-text);
   background: var(--pm-accent-subtle);
-  border: 1px solid var(--pm-accent-bg);
+  border: var(--pm-border-width) solid var(--pm-accent-bg);
 }
 
 .step[data-state='upcoming'] .indicator {
   color: var(--pm-text-muted);
   background: transparent;
-  border: 1px solid var(--pm-border-default);
+  border: var(--pm-border-width) solid var(--pm-border-default);
 }
 
 /* The danger family, like the completed check but in Toast's danger tone: the
@@ -168,7 +168,7 @@
 .step[data-state='error'] .indicator {
   color: var(--pm-danger-text);
   background: var(--pm-danger-subtle);
-  border: 1px solid var(--pm-danger-border);
+  border: var(--pm-border-width) solid var(--pm-danger-border);
 }
 
 /* In forced colours every fill is the page's colour and every border is the

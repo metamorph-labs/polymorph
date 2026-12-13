@@ -2106,7 +2106,7 @@ When the harness ends, the lane judges the project:
 | --- | --- |
 | `lawful` | the tools' `polymorph check --json` reads every file and reports no violation, and every spec the harness wrote under `src/screens/` passes the check `validate` runs. The red rules read code, so a spec the harness never emitted is held to the spec check |
 | `builds` | the app's `typecheck` and `build` scripts pass, run with pnpm; `null` when the app was not installed |
-| `meetsBrief` | the screen meets every requirement of its brief ([Whether the screen meets its brief](#whether-the-screen-meets-its-brief)); `null` when the screen is in a form the requirements cannot read |
+| `meetsBrief` | the screen meets every requirement of its brief ([Whether the screen meets its brief](#whether-the-screen-meets-its-brief)), and the app's theme meets the brief's `theme` when it has one (below); `null` when the screen is in a form the requirements cannot read |
 
 What the harness wrote is found by comparing every file of the copy before and after the run
 (`written`), leaving out installed packages, a build's output (`dist`, `build`, `out`,
@@ -2118,6 +2118,23 @@ component, an Angular component (a module that declares `@Component`) or a page 
 elements is a screen the requirements cannot read: `screen.kind` is `unread`, and the run is left
 out of the rate that meets its brief. A harness that wrote no screen, or only modules that hold
 none (a helper, a store), meets no requirement: `meetsBrief` is `false`.
+
+A brief that describes a brand of its own also judges the app's theme, because only this lane
+leaves an app whose theme can be read. Its requirements file has a `theme` that lists the
+typefaces the brief names, and the judge reads the system and palette documents the app's
+`vite.config` gives `polymorphTheme`: the one `defaultSystem` names, or else the first, with its
+default palette (`judgeTheme` in `eval/project.mjs`). It adds three requirements to the
+screen's, listed after them in `failedRequirements` when they are not met:
+
+| Requirement | Holds when |
+| --- | --- |
+| `own-theme` | neither document is a house one: no shipped system or palette has its name, and none is the same document under another name |
+| `fonts-loaded` | every family the system names has its font package in the app's dependencies, and the plugin imports it, or with `fonts: false` a file under `src/` does |
+| `brief-fonts` | the system names every typeface the brief's `theme` lists, in any role |
+
+The template wears the house pair `polymorph init` writes with no brief, so a harness meets
+`own-theme` only by writing the product's own system and palette. A screen the requirements
+cannot read keeps `meetsBrief` at `null`, and the theme requirements it misses are still listed.
 
 A `package.json` the harness left unreadable is the harness's work: the project is not lawful,
 and an installed one does not build, with the reason in `violations` and `buildFault`. The judge

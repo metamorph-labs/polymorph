@@ -68,9 +68,19 @@ For a new app that installs the packages, run `polymorph init` from the publishe
 Node 24 and no checkout of this repository:
 
 ```sh
-npx -y @metamorph-labs/polymorph@latest init my-app   # --system pastel for another system
+npx -y @metamorph-labs/polymorph@latest init my-app --brief "<the product, its colours, fonts and mood>" --name <product>
 cd my-app && npm run dev
 ```
+
+`--brief` gives the app a system and a palette of its own, proposed from the brief by the tool
+`theme propose` runs and named by `--name` (the directory's name when it is left out). The
+systems and palettes polymorph ships are examples, and every product that wears one looks the
+same. `init` prints the words of the brief it could not place; edit the two documents in
+`src/theme/` for them, and check them with `polymorph theme validate`. On a terminal with no
+`--brief`, `init` asks for the brief. With an empty answer, with no terminal, or with
+`--system <name>` and no brief, the app wears a house system and its palette (`plain` and
+`neutral` unless `--system` names another), and `init` says how to write the product's own.
+`--brief` with `--system` starts the proposal from that system.
 
 The command is always the scoped `@metamorph-labs/polymorph`: the unscoped `polymorph` on npm is
 another package. Working in a checkout of this repository, its bin writes the same app. The app's
@@ -93,7 +103,7 @@ writes:
 | `package.json` | `@polymorph/engine`, `@polymorph/react` and `@polymorph/react-ui` as npm aliases, React and the system's fonts as dependencies; `@polymorph/rules`, Vite, TypeScript, ESLint and Stylelint as dev dependencies, and from the published tools `@metamorph-labs/polymorph` at the release; `dev`, `build`, `lint` and `typecheck` scripts |
 | `.npmrc` | only with `--registry github`, the default from a checkout: the two lines from [Registry access](#1-registry-access). It names `NODE_AUTH_TOKEN` and never holds a token |
 | `index.html`, `tsconfig.json`, `vite.config.ts`, `src/main.tsx`, `src/vite-env.d.ts` | a Vite React app with the theme plugin, as in [A theme](#4-a-theme) |
-| `src/theme/<system>.json`, `src/theme/<palette>.json` | a catalogue system (`plain` unless `--system` names another) and the palette it declares |
+| `src/theme/<product>.system.json`, `src/theme/<product>.palette.json` | the product's own system and palette, proposed from `--brief`; without a brief, `src/theme/<system>.json` and `src/theme/<palette>.json`, a house system (`plain` unless `--system` names another) and the palette it declares |
 | `polymorph.eslint.mjs`, `polymorph.stylelint.mjs`, `eslint.config.js`, `stylelint.config.js` | the red rules, as in [The red rules](#6-the-red-rules) |
 | `.mcp.json` | the MCP server ([tooling.md](tooling.md)), run against the app. From the published tools it is `npx -y @metamorph-labs/polymorph@^<version> mcp`, which runs the copy the app installed and works on any machine. From a checkout it is the checkout's bin by an absolute path that belongs to that machine: change it on each machine, or add `.mcp.json` to `.gitignore` |
 | `AGENTS.md`, `CLAUDE.md`, `.claude/skills/`, `.agents/skills/`, `.cursor/mcp.json`, `.codex/config.toml`, `polymorph/system-card.md`, `polymorph/agents.json` | the files a coding agent reads, as `polymorph agents` writes them ([harnesses.md](harnesses.md)): a short block in `AGENTS.md` (the card is the contract, what application code may not contain, the ladder, the commands for the card, `validate` and `render`), the skills, the server for Cursor and Codex as well, the system card, and the record of what was written |
@@ -242,7 +252,8 @@ your repository's `.npmrc`:
 }
 ```
 
-The two font packages are the fonts of `plain`, the system `polymorph init` starts from. The theme
+The two font packages are the fonts of `plain`, the house system `polymorph init` wears without a
+brief. The theme
 module [A theme](#4-a-theme) loads imports the font packages of every system it compiles, so an
 app that lacks one fails its first build on an import it cannot resolve. Another system names its
 own: `polymorph theme validate` lists them, and the registry's `packages` ranges each one.
@@ -391,7 +402,9 @@ What the plugin does:
   `virtual:polymorph/theme` imports it, imports the font packages the pairings name (install
   them; `polymorph theme validate` lists them, and `fonts: false` leaves the imports to you), and
   calls `hydrateTheme`, which applies a stored choice, and with no mode stored the worn system's
-  `defaultMode`, which it does not store.
+  `defaultMode`, which it does not store. In development it also calls `watchFonts`, which warns
+  in the console for each font the worn system names that the page has not loaded, such as one
+  left out with `fonts: false`; a production build keeps none of it.
 - **Every other pairing** compiles to its own small stylesheet, loaded the first time it is
   chosen by `ensurePairing(system, palette)`.
 - **`index.html`** gets the default `data-system` and `data-palette` on `<html>` and the
@@ -1603,6 +1616,8 @@ elements with no download and no `init`:
     <script data-polymorph="prepaint">/* the prepaint script, inline */</script>
     <link rel="stylesheet" href="polymorph/polymorph-base.css" />
     <link rel="stylesheet" href="polymorph/theme.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.0/index.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.0/index.css" />
     <script type="module" src="polymorph/polymorph.js"></script>
   </head>
   <body>
@@ -1666,8 +1681,13 @@ elements with no download and no `init`:
   and the attribute, and the prop is unset. The members' own warnings are reported the same way.
   The red rules do not read HTML, so these warnings are the check a page written in HTML has, and
   the files report them on every page.
-- **A system names web fonts.** The page links their stylesheets itself; without them it uses the
-  fallback fonts.
+- **The page links the stylesheet of every font its system names.** Nothing else loads them: the
+  no-build files hold no fonts, and a page with no build installs no package. A font the page does
+  not link draws in a fallback font, and once the page has loaded, `polymorph.js` and
+  `polymorph-all.js` warn in the console for each one, naming its Fontsource package and the
+  stylesheet's address on jsDelivr. `theme validate` lists the packages a system and palette need,
+  and `<package>/index.css` is each one's stylesheet. `plain` names Geist and Geist Mono, which
+  the example links.
 
 An app with a build installs `@polymorph/elements` and `@polymorph/elements-ui` under the aliases
 in [Registry access](#1-registry-access) and imports the elements:
@@ -2246,7 +2266,7 @@ theme in the browser and any bundler can serve the result. Under `<dir>/themes/`
 | `systems/<name>.json`, `palettes/<name>.json` | the vendored system and palette documents — yours to edit |
 | `theme.css` | every installed system with its own default palette |
 | `pairings/<system>--<palette>.css` | each other pairing's sheet, with a small loader module `pairings/<system>--<palette>.ts` beside it |
-| `index.ts` | imports the base layer, the fonts and `theme.css`; uses only `@polymorph/engine/runtime`; exports `installThemes()` (the install patches your entry to call it) and `ensurePairing(system, palette)`, which returns a Promise to await before switching to a pairing. Hydration's catalogue carries each system's `defaultMode` |
+| `index.ts` | imports the base layer, the fonts and `theme.css`; uses only `@polymorph/engine/runtime`; exports `installThemes()` (the install patches your entry to call it) and `ensurePairing(system, palette)`, which returns a Promise to await before switching to a pairing. Hydration's catalogue carries each system's `defaultMode`. In development `installThemes()` also warns in the console for each font the worn system names that the page has not loaded |
 | `prepaint.ts` | exports `PREPAINT_SCRIPT`, the pre-paint script built with each installed system's `defaultMode`, which the install also inlines in `index.html`, and `PREPAINT_HASH`, the hash source a Content Security Policy's `script-src` allows it by ([content-security-policy.md](content-security-policy.md)) |
 
 The sheets are generated. After editing a vendored system or palette, run `polymorph update` to

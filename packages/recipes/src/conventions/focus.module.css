@@ -69,10 +69,11 @@
    draws `--pm-danger-border`, and a selected or range-endpoint cell draws the
    selection treatment (`design/components/README.md`), in its border. A mark
    inside the edge would cover it, so there the mark moves in past the border,
-   after any fill gap, and both show. Every recipe draws its border as the 1px
-   hairline, so the mark moves in by 1px more. Outside the edge and around the
-   part the mark covers no border and keeps its place. The guard
-   uses only vocabulary-level state attributes, never a recipe's classes. */
+   after any fill gap, and both show. Every recipe draws that border at the
+   outline's width, so the mark moves in by `--pm-border-width` more. Outside
+   the edge and around the part the mark covers no border and keeps its place.
+   The guard uses only vocabulary-level state attributes, never a recipe's
+   classes. */
 @container style(--pm-focus-place: inside) {
   .focusRing:is(
       [data-invalid],
@@ -82,7 +83,7 @@
       [data-range-end]
     ):focus-visible,
   .focusRing[data-invalid]:has(> input:focus-visible) {
-    outline-offset: calc(var(--pm-focus-offset) - var(--pm-focus-inset) - 1px);
+    outline-offset: calc(var(--pm-focus-offset) - var(--pm-focus-inset) - var(--pm-border-width));
   }
 }
 
@@ -144,6 +145,6 @@
       [data-invalid],
       [aria-invalid='true']
     ):focus-visible {
-    outline-offset: calc(var(--pm-focus-width) * -1 - 1px);
+    outline-offset: calc(var(--pm-focus-width) * -1 - var(--pm-border-width));
   }
 }

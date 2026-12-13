@@ -41,7 +41,7 @@
   background: var(--pm-bg-surface);
 
   /* `border.field`, not `strong`, for Checkbox's reason: it is an interactive edge. */
-  border: 1px solid var(--pm-border-field);
+  border: var(--pm-border-width) solid var(--pm-border-field);
   border-radius: var(--pm-radius-pill);
 }
 

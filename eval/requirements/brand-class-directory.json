@@ -1,0 +1,120 @@
+{
+  "theme": {
+    "families": ["Baloo 2"]
+  },
+  "requirements": [
+    {
+      "id": "one-entry-each",
+      "says": "Every family has an entry of its own, however many the container hands in.",
+      "check": {
+        "any": [
+          {
+            "element": {
+              "component": ["Card", "List.Item"],
+              "repeated": true
+            }
+          },
+          {
+            "element": {
+              "component": "DataTable",
+              "props": {
+                "data": "dynamic"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "child-picture",
+      "says": "Each entry shows the child's picture, or the child's initials.",
+      "check": {
+        "any": [
+          {
+            "element": {
+              "component": "Avatar",
+              "repeated": true
+            }
+          },
+          {
+            "element": {
+              "component": "DataTable",
+              "props": {
+                "columns": "dynamic"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "find-by-name",
+      "says": "A parent finds a family by typing part of a name, in a field whose words say it finds a family by name.",
+      "check": {
+        "element": {
+          "component": "SearchInput",
+          "props": {
+            "onChange": "given"
+          },
+          "anyProp": {
+            "aria-label": {
+              "matches": "famil|child|parent|name"
+            },
+            "placeholder": {
+              "matches": "famil|child|parent|name"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "message-family",
+      "says": "Each entry offers to message its family.",
+      "check": {
+        "any": [
+          {
+            "element": {
+              "component": "Button",
+              "props": {
+                "label": {
+                  "matches": "^message"
+                }
+              },
+              "repeated": true
+            }
+          },
+          {
+            "element": {
+              "component": "DataTable",
+              "props": {
+                "columns": "dynamic"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "nothing-matches",
+      "says": "When no family matches what was typed, a message of its own says so.",
+      "check": {
+        "any": [
+          {
+            "element": {
+              "component": "EmptyState"
+            }
+          },
+          {
+            "element": {
+              "component": ["SearchPage", "ListPage"],
+              "props": {
+                "empty": "dynamic",
+                "emptyState": "given"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

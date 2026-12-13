@@ -53,7 +53,7 @@ export function llmsTxt(registry: Registry, origin = ''): string {
   return [
     '# Polymorph',
     '',
-    `> A design system: a closed vocabulary of ${registry.components.length} components ` +
+    `> A UI library: a closed vocabulary of ${registry.components.length} components ` +
       'and a theme engine, rendered in React, Vue, Svelte, Solid and Angular on the web, as ' +
       'custom elements (`<poly-button>`) on a page written in HTML, and in SwiftUI and Compose on ' +
       'iOS and Android. Application code composes the components and binds content. The theme ' +

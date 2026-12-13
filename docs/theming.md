@@ -139,10 +139,10 @@ seeds, or stated by the palette's [pins](#pins). No token sheet is written by ha
 | Axis | Values | What it decides |
 | --- | --- | --- |
 | `geometry` | `sharp` · `crisp` · `soft` · `round` | The radius ladder sm/md/lg: 0/0/0, 2/4/8, 4/8/14, 6/12/24 px (`none` = 0 and `pill` = 9999 at every geometry). |
-| `depth` | `flat` · `borders` · `elevated` · `glass` | How surfaces separate. Shadow layers for the `control`, `raised` and `overlay` steps; the lit-fill top highlight; border weight (`flat` one step heavier); scrim strength; halo strength; the app-shell edges. `flat` casts no resting shadow but still gives transient surfaces a real overlay shadow. `glass` makes transient panes translucent over a 24px backdrop blur. |
+| `depth` | `flat` · `borders` · `outlined` · `elevated` · `glass` | How surfaces separate. Shadow layers for the `control`, `raised` and `overlay` steps; the lit-fill top highlight; border weight (`flat` and `outlined` one step heavier); the outline width `border.width` (2px under `outlined`, 1px under the rest); scrim strength; halo strength; the app-shell edges. `flat` casts no resting shadow but still gives transient surfaces a real overlay shadow. `outlined` gives every surface and control a 2px outline, and draws each shadow step as a hard copy of the surface, offset down and to the end with no blur, in ink at 0.9 alpha. `glass` makes transient panes translucent over a 24px backdrop blur. |
 | `density` | `compact` · `standard` · `comfortable` | The spacing ladder (0, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96 px at standard) × 0.85 / 1 / 1.15, control heights (32/36/40 at standard), snapped to a 2px grid. Also the type ratio: 1.2 / 1.25 / 1.3. |
 | `contrastTemperament` | `soft` · `standard` · `stark` | How strong edges are: page-to-surface spread, hairline weight, focus-ring width (2/2/3 px), icon stroke, link underline strength. The text steps are the same at every temperament (primary 12, secondary 11, muted 10), because no lighter step clears WCAG's 4.5:1 ([The contrast law](#the-contrast-law)). |
-| `typePersonality` | `grotesque` · `humanist` · `mono` · `editorial` | Body, title and display weights; tracking; icon stroke; the default fallback class (`editorial` falls back to serif); `mono` adds slashed zeros to tabular figures. |
+| `typePersonality` | `grotesque` · `humanist` · `mono` · `editorial` · `rounded` | Body, title and display weights; tracking; icon stroke; the default fallback class (`editorial` falls back to serif); `mono` adds slashed zeros to tabular figures. `rounded` is for a rounded face such as Nunito or Baloo 2: titles at 700, display at 800, a looser tracking and a heavier icon stroke. |
 | `colorStrategy` | `quiet` · `tinted` | `quiet` keeps surfaces neutral and uses the accent only on interactive parts; `tinted` gives surfaces a low-chroma wash at the neutral hue. |
 | `motionTemperament` | `none` · `subtle` · `standard` · `expressive` | Duration scale, springs, press scale, ambient loop periods, stagger. `none` is lawful and zeroes every duration. See [motion.md](motion.md). |
 | `ornament` | `none` · `minimal` · `grain` · `grid` | How much decoration the system permits. `none` has no decorative halos; `minimal` has halos and no texture; `grain` and `grid` add a page texture held below ΔL 0.012 in OKLCH, so it never changes a colour the contrast law measured. |
@@ -171,9 +171,19 @@ time. Neither catches a set of individually valid values that contradict each ot
 `auditCoherence` (`packages/theme/src/coherence.ts`) checks the *derived tokens* against the axes:
 `flat` has no resting shadow and no top highlight, but transient surfaces still get a shadow;
 material appears exactly when depth is `glass`, and a glass overlay still casts a shadow;
+the outline is 2px exactly when depth is `outlined`, and an outlined shadow step has no blur;
 `ornament: none` has no glow; texture appears exactly at `grain`/`grid`; motion `none` derives zero
 durations and zero stagger; the overshoot easing differs from standard only at `expressive`.
 `laws.test.ts` checks every combination of the eight axes.
+
+**The outline width.** Every recipe draws the outline of a surface or a control at
+`--pm-border-width`, the derived `border.width`, and moves a focus mark that lies inside a state
+border in by that width. A divider between rows, a rule under a heading and the focus mark itself
+keep their own widths. The outline's colour is the role a recipe names, `border.subtle` on a card
+and `border.field` on a field, made one step stronger under `outlined` as under `flat`. The hard
+shadow is ink, the same in both modes, because an invariant shadow carries no colour role. For an
+exact ink outline, pin `border.default` and `border.subtle` ([Pins](#pins)), or choose the `stark`
+contrast temperament.
 
 **Exposed axis flags.** Three axes are emitted as tokens that a component recipe may branch on with
 a style query: `--pm-axis-depth`, `--pm-axis-geometry` and `--pm-axis-ornament`. Each of these axes
@@ -244,7 +254,11 @@ and set to its ascent, descent and line gap (`ascent-override`, `descent-overrid
 `"Inter Variable", "Inter Variable (Arial)", ui-sans-serif, …`. The metrics are data in
 `packages/theme/src/font-metrics.gen.ts`, which `node scripts/font-metrics.mjs` reads from the
 font files, and `font-metrics.test.ts` holds each row to its file and requires a row for every
-family a house system names. A system's own family gets a face when its slot gives `metrics`, and
+family a house system names or the font catalogue lists. The font catalogue
+(`packages/theme/src/font-catalogue.ts`, `FONT_CATALOGUE`) is the families the engine measures
+without a house system that wears them, each with its fallback class, the personality a body in
+it takes, and its moods (rounded, geometric, grotesque, humanist, serif, mono): Nunito and
+Baloo 2 are the rounded faces. `propose_theme` fills a font slot only from it. A system's own family gets a face when its slot gives `metrics`, and
 keeps the class's stack alone when it does not. The faces are CSS only: the token document and the
 native sources do not carry them.
 
@@ -1632,6 +1646,43 @@ is not a way to install a theme. A product keeps the two documents and compiles 
 so the sheet is re-derived when a decision changes. The MCP server's `propose_theme` verdict uses
 the same admission, and so does `save_theme` before it writes the two documents into a project. See
 [tooling.md](tooling.md).
+
+**Proposing from a brief.** A product that has no theme yet writes one from its brief:
+`polymorph theme propose "<brief>" --name <product> --save --dir design` (the MCP tool
+`propose_theme`, `packages/mcp/src/propose.ts`) proposes the two documents, admits them, and with
+`--save` writes them. It reads these parts of a brief:
+
+- **The table's words** ("calm", "editorial", "dense", "sticker", "bouncy", `pill buttons`, `bold
+  headings`), each a step along an axis or one value, in the order written, and `<axis>=<value>`
+  for an exact value. The tool's description lists every word.
+- **Colours**, by name ("teal", "hot pink", "sunny yellow") or as CSS writes them (`#ff69b4`,
+  `rgb()`, `hsl()`), read into OKLCH as `polymorph theme hue` reads them. The first colour seeds
+  `accentHue`, the second `gradientHue`, and a third is reported. A colour before a page noun
+  ("cream background"), or one too pale to carry a fill (lightness over 0.9, chroma under 0.08),
+  seeds `neutralHue` and `neutralTint`. A budget with no colour (`none`, `ink`) is raised to
+  `medium`. A palette takes a hue, so a light colour such as yellow is drawn darker in the accent
+  fill, where its label must still read; pin the colour to keep it.
+- **Fonts**: a family of the font catalogue as its name is spelled ("Nunito", "Fraunces
+  headings", "JetBrains Mono code"), or a mood of type ("rounded type", "serif headings"). The
+  first family alone takes the body and display slots and sets the personality, and a second
+  takes the headings and the display steps. A family or a mood the catalogue lacks is reported.
+- **The product's name**: `--name` (`name`), or "for Classmates", "called Classmates" in the
+  brief. The system and the palette take it in kebab-case.
+
+Without `--based-on`, the proposal starts from the house system the words move least: the steps
+along each axis that is a scale, one for any other axis they change, and the steps of the chroma
+budget. A tie goes to the system nearest the first designed system, so a tie brings in no choice
+no word asked for. The answer's `basedOn.why` says which rule chose it. Every word the tool could
+not place comes back in `unmapped`, and with why in `unread` when it read the word and could not
+apply it. This brief
+
+```sh
+polymorph theme propose "playful, loud, sticker-like class parents directory, sunny yellow and hot pink, rounded friendly type, bouncy" --name classmates
+```
+
+starts from `pop`, sets depth `outlined`, the `rounded` personality and Nunito in the body and
+display slots, seeds the accent from sunny yellow and the gradient from hot pink, names both
+documents `classmates`, and reports `class`, `parents` and `directory` as words it does not have.
 
 In a vendoring install the two documents go in `<dir>/themes/systems/` and
 `<dir>/themes/palettes/`, each named by its document's `name`, beside the shipped ones `add`

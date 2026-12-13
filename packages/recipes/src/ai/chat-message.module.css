@@ -32,7 +32,7 @@
   block-size: var(--pm-space-7);
   color: var(--pm-accent-text);
   background: var(--pm-accent-subtle);
-  border: 1px solid var(--pm-accent-bg);
+  border: var(--pm-border-width) solid var(--pm-accent-bg);
   border-radius: var(--pm-radius-pill);
 }
 
@@ -158,7 +158,7 @@
   max-inline-size: calc(var(--pm-space-10) * 6);
   padding: var(--pm-space-3) var(--pm-space-4);
   background: var(--pm-bg-subtle);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-surface);
   border-end-end-radius: var(--pm-radius-control);
 }

@@ -25,7 +25,7 @@
   min-block-size: 0;
   padding: var(--pm-space-4);
   overflow: hidden;
-  border: 1px solid;
+  border: var(--pm-border-width) solid;
   border-radius: var(--pm-radius-lg);
 }
 

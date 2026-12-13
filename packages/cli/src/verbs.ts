@@ -154,12 +154,28 @@ export const VERBS: readonly Verb[] = [
   {
     name: 'init',
     group: 'start',
-    summary: 'Write a new app: packages, theme, rules, agent tools and a first screen.',
+    summary: 'Write a new app: packages, its own theme, rules, agent tools and a first screen.',
     usage:
-      'polymorph init <dir> [--platform <name>] [--framework <name>] [--system <name>] ' +
-      '[--template <name>] [--registry <name>] [--dir <path>] [--name <name>] [--id <id>] ' +
-      '[--package <name>] [--no-install] [--dry-run] [--force]',
+      'polymorph init <dir> [--brief "<words>"] [--name <name>] [--platform <name>] ' +
+      '[--framework <name>] [--system <name>] [--template <name>] [--registry <name>] ' +
+      '[--dir <path>] [--id <id>] [--package <name>] [--no-install] [--dry-run] [--force]',
     flags: [
+      {
+        name: 'brief',
+        value: 'words',
+        summary:
+          'the product in plain words, its colours, fonts and mood: the app wears a system and ' +
+          'a palette of its own proposed from them, in place of a house pairing (asked for on a ' +
+          'terminal when neither this nor `--system` is given)',
+      },
+      {
+        name: 'name',
+        value: 'name',
+        summary:
+          'with a brief, the product’s name, which names its system and palette (default: the ' +
+          'directory’s name); for `ios` and `android`, the app’s name, a capital letter then ' +
+          'letters and digits (default: the directory’s name as `MyApp`)',
+      },
       {
         name: 'platform',
         value: 'name',
@@ -175,7 +191,9 @@ export const VERBS: readonly Verb[] = [
       {
         name: 'system',
         value: 'name',
-        summary: `the catalogue system the app wears (default \`${DEFAULT_SYSTEM}\`)`,
+        summary:
+          `the house system the app wears when it has no brief (default \`${DEFAULT_SYSTEM}\`), ` +
+          'or the one a brief’s proposal starts from',
       },
       {
         name: 'template',
@@ -196,13 +214,6 @@ export const VERBS: readonly Verb[] = [
         name: 'dir',
         value: 'path',
         summary: `for \`elements\`, the static directory the page is written in (default \`${ELEMENTS_DIR.split('/')[0]}\`)`,
-      },
-      {
-        name: 'name',
-        value: 'name',
-        summary:
-          'for `ios` and `android`, the app’s name, a capital letter then letters and digits ' +
-          '(default: the directory’s name as `MyApp`)',
       },
       {
         name: 'id',
@@ -532,13 +543,22 @@ export const VERBS: readonly Verb[] = [
     group: 'themes',
     summary: 'Turn plain words into a checked system and palette, and save them with `--save`.',
     usage:
-      'polymorph theme propose "<intent>" [--based-on <system>/<palette>] [--pins <file>] ' +
-      '[--save] [--dir <path>] [--overwrite] [--json]',
+      'polymorph theme propose "<intent>" [--name <name>] [--based-on <system>/<palette>] ' +
+      '[--pins <file>] [--save] [--dir <path>] [--overwrite] [--json]',
     flags: [
+      {
+        name: 'name',
+        value: 'name',
+        summary:
+          'the product’s name, which the system and the palette take (default: a name the intent ' +
+          'gives, as "for Classmates", or the starting system’s name and the first two words)',
+      },
       {
         name: 'based-on',
         value: 'system>/<palette',
-        summary: 'the shipped system and palette to start from; either half may be left out',
+        summary:
+          'the shipped system and palette to start from; either half may be left out (default: ' +
+          'the house system the words move least)',
       },
       {
         name: 'pins',

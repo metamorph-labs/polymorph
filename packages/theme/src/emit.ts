@@ -525,6 +525,9 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
     // A texture that varies by mode is declared again with each mode's colours;
     // this is the fallback, and the only declaration of one that does not.
     declare('texture.page', theme.tokens.texture.page[fallbackMode]),
+    // The outline's width follows the depth, so a recipe reads it instead of
+    // writing 1px on a surface's or a control's border.
+    declare('border.width', theme.tokens.border.width),
     declare('focus.width', theme.tokens.focus.width),
     declare('focus.offset', theme.tokens.focus.offset),
     // Flags a recipe branches on with a style query: where the focus mark

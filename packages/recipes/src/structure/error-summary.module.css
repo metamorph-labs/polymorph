@@ -11,7 +11,7 @@
   align-items: flex-start;
   padding: var(--pm-space-4);
   background: var(--pm-danger-subtle);
-  border: 1px solid var(--pm-danger-border);
+  border: var(--pm-border-width) solid var(--pm-danger-border);
   border-radius: var(--pm-radius-lg);
   animation: error-summary-enter var(--pm-motion-duration-control) var(--pm-motion-easing-enter);
 }

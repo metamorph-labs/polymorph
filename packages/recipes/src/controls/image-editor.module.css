@@ -24,7 +24,7 @@
   padding: var(--pm-space-6);
   color: var(--pm-text-muted);
   background: var(--pm-bg-subtle);
-  border: 1px dashed var(--pm-border-strong);
+  border: var(--pm-border-width) dashed var(--pm-border-strong);
   border-radius: var(--pm-radius-lg);
 }
 

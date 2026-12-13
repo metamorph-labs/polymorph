@@ -35,7 +35,7 @@
   max-inline-size: var(--pm-selection-bar-room);
   padding: var(--pm-space-1);
   background: var(--pm-bg-overlay);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-surface);
   box-shadow: var(--pm-shadow-transient);
   animation: selection-bar-enter var(--pm-motion-duration-surface) var(--pm-motion-easing-enter);

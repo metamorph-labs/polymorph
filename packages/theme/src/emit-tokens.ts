@@ -258,7 +258,10 @@ export type InvariantTokens = {
   Record<`radius.${RadiusAssignmentClass}`, TokenRefPx> &
   Record<`shadow.${ShadowAssignmentClass}`, TokenRefShadow> &
   Record<`shadow.${ShadowStep}` | 'shadow.insetTop', TokenShadow> &
-  Record<'material.blur' | 'focus.width' | 'focus.offset' | `icon.size.${IconSize}`, TokenPx> &
+  Record<
+    'material.blur' | 'border.width' | 'focus.width' | 'focus.offset' | `icon.size.${IconSize}`,
+    TokenPx
+  > &
   Record<'material.saturate' | `icon.stroke.${IconSize}` | `z.${ZStep}`, number> &
   Record<'focus.place', FocusPlace> &
   Record<'focus.field', FieldFocusStyle> &
@@ -587,6 +590,7 @@ export function emitTokenDocument(
     ],
     ['material.blur', px(tokens.material.blur)],
     ['material.saturate', readNumber(tokens.material.saturate)],
+    ['border.width', px(tokens.border.width)],
     ['focus.width', px(tokens.focus.width)],
     ['focus.offset', px(tokens.focus.offset)],
     // Choices, like a display step's style: the name a recipe branches on.
@@ -911,6 +915,7 @@ function buildSchema() {
     ['shadow.insetTop', shadow],
     ['material.blur', pxValue],
     ['material.saturate', z.number()],
+    ['border.width', pxValue],
     ['focus.width', pxValue],
     ['focus.offset', pxValue],
     ['focus.place', z.enum(FOCUS_PLACES)],

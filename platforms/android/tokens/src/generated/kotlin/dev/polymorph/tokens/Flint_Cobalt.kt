@@ -312,6 +312,7 @@ internal object Flint_Cobalt {
                 dark = PMRgba(18, 24, 28, 1f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 2f, offset = -2f),
         chipOn = "wash",
         icon = PMIcons(

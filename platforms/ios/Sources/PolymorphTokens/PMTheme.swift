@@ -204,6 +204,9 @@ public struct PMTheme: Sendable, Hashable {
   public let insetTop: PMShadow
   public let glow: PMGlow
   public let material: PMMaterial
+  /// The width of the outline a surface or a control draws around itself, in points
+  /// (`border.width`): 2 under the `outlined` depth, 1 under every other.
+  public let borderWidth: CGFloat
   public let focus: PMFocus
   /// How a chip that is on is filled (`chip.on`): ToggleGroup's chip and the reader's own
   /// reaction in Reactions.
@@ -223,8 +226,9 @@ public struct PMTheme: Sendable, Hashable {
   /// Token paths iOS cannot draw. They are listed and not emitted.
   public let unsupported: [String]
 
-  /// `labelWeight` defaults to `text.md`'s weight, the body weight, `overlineCase` to capitals
-  /// and `chipOn` to the wash: what a theme written before the three choices draws.
+  /// `labelWeight` defaults to `text.md`'s weight, the body weight, `overlineCase` to capitals,
+  /// `borderWidth` to 1 and `chipOn` to the wash: what a theme written before those choices
+  /// draws.
   public init(
     name: String,
     system: String,
@@ -244,6 +248,7 @@ public struct PMTheme: Sendable, Hashable {
     insetTop: PMShadow,
     glow: PMGlow,
     material: PMMaterial,
+    borderWidth: CGFloat = 1,
     focus: PMFocus,
     chipOn: PMChipOnFill = .wash,
     icon: PMIconScale,
@@ -275,6 +280,7 @@ public struct PMTheme: Sendable, Hashable {
     self.insetTop = insetTop
     self.glow = glow
     self.material = material
+    self.borderWidth = borderWidth
     self.focus = focus
     self.chipOn = chipOn
     self.icon = icon

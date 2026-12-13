@@ -35,7 +35,7 @@
   touch-action: none;
   user-select: none;
   background: var(--pm-bg-surface);
-  border: 1px solid var(--pm-border-field);
+  border: var(--pm-border-width) solid var(--pm-border-field);
   border-radius: var(--pm-radius-control);
   box-shadow: var(--pm-shadow-seat);
 }

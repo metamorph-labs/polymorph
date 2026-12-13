@@ -1,11 +1,12 @@
 {
   "name": "@polymorph/solid",
   "version": "1.0.27",
-  "description": "The Solid foundation of the Polymorph design system, which a consumer installs: the engine re-exported, the icon gateway, the presence and control-ref primitives, the slot conventions, the toast store and the page-transition convention. Solid members import this and nothing deeper.",
+  "description": "The Solid foundation of the Polymorph UI library, which a consumer installs: the engine re-exported, the icon gateway, the presence and control-ref primitives, the slot conventions, the toast store and the page-transition convention. Solid members import this and nothing deeper.",
   "homepage": "https://polymorph.dev",
   "keywords": [
     "polymorph",
     "design-system",
+    "ui-library",
     "solid",
     "solid-js",
     "solidjs",

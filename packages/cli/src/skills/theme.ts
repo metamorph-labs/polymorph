@@ -46,6 +46,11 @@ palette is a **pairing**, chosen by \`data-system\` and \`data-palette\` on \`<h
 read every value from the theme as \`--pm-*\` tokens, so the look changes when the documents change
 and in no other way. Application code never writes a colour, a length, a font or a duration.
 
+**The product's own system and palette come first, before the first screen.** The systems and
+palettes polymorph ships are examples to start from or compare with, and every product that wears
+one looks the same. Write the product's own from its brief (step 3): propose it, edit the JSON
+where the proposal guessed wrong, \`theme validate\` it, then compile it (step 1).
+
 A brand that exists already is kept as it is, on the web and in the iOS, Android and Flutter
 token sources. Its exact colours are the palette's \`pins\`: the page,
 the surfaces, the text, the borders and the accent, each in light and in dark (step 3). Its shape,
@@ -58,8 +63,9 @@ and \`save_theme\`.
 
 ## 1. Find the app's theme
 
-- An app \`init\` wrote: \`src/theme/<system>.json\` and \`src/theme/<palette>.json\`, named in
-  \`vite.config\` by ${call}, which compiles them when the app
+- An app \`init\` wrote: \`src/theme/<product>.system.json\` and \`src/theme/<product>.palette.json\`
+  when it was given a brief, or \`src/theme/<system>.json\` and \`src/theme/<palette>.json\` for a
+  house pairing, named in \`vite.config\` by ${call}, which compiles them when the app
   builds and again on each edit in development.
 - A vendoring project: \`src/polymorph/themes/systems/\` and \`src/polymorph/themes/palettes/\`,
   compiled by \`add\` into the sheets beside them. After a hand edit, run \`update\`: it keeps the
@@ -73,8 +79,12 @@ and \`save_theme\`.
   \`update\`: it deletes each shipped document as installed, keeps and reports one the app has
   edited (\`update --force\` deletes that too), and compiles the sheet without them. Keep a
   shipped palette the app's own system names as its \`defaultPalette\`.
-- A page with no build: \`${ELEMENTS_DIR}/${ELEMENTS_THEME_SHEET}\`, compiled from a catalogue
-  system.
+- A page with no build: \`${ELEMENTS_DIR}/${ELEMENTS_THEME_SHEET}\`, compiled from a house
+  system. With no build to compile the product's own pair, the page links the sheet
+  \`theme emit --out\` writes from it (step 5) after \`${ELEMENTS_THEME_SHEET}\`, names the pair in
+  \`<html data-system data-palette>\`, and writes the sheet again after each edit. The page links
+  the stylesheet of each font the system names, too: without it, text draws in a fallback font,
+  and the console says which.
 
 ## 2. See what can move
 
@@ -86,6 +96,15 @@ scales. \`--values\` adds each system's token values with its own palette. It li
 a control height: the reference (step 4) and \`theme schema system\` list every one.
 
 ## 3. Propose a theme from words
+
+A new product starts here, from its brief, before its first screen:
+
+${commands(run, 'theme propose "<brief>" --name <product> --save')}
+
+The brief is the product in plain words: its colours, as a colour word or a hex, its fonts by
+name or by kind (rounded type, a serif), and its mood. \`--name\` names the system and the palette
+after the product. Edit the two saved documents where the proposal guessed wrong (step 4), check
+them (step 5) and point the app at them (step 1). Then adjust with more words:
 
 ${commands(run, 'theme propose "calmer, warmer paper, more editorial"', `theme propose "denser and cooler" --based-on ${basis}`, `theme propose "geometry=${exact} denser" --based-on ${basis}`, 'theme propose "denser and cooler" --save --dir design')}
 
@@ -112,7 +131,7 @@ theme's laws. Each move is a proposal: check it against the axis's values in \`a
 - The starting pairing's own value may already be the answer. \`${DEFAULT_SYSTEM}\` has \`${held}\`
   geometry, one step under \`${roundest}\`.
 
-A typeface the app chooses is a hand edit (step 4).
+A typeface the brief does not name is a hand edit (step 4).
 
 **Given a brand's existing colours, pin them. Never approximate a stated colour with a hue.** Write
 the colours the brand states as a palette's \`pins\`, per mode, in a JSON file, and pass it:
@@ -242,6 +261,9 @@ the red rules refuse it.
 
 ## 6. Wear a shipped theme
 
+The shipped systems and palettes are examples. Wear one to compare, or while the product's own is
+written (step 3), not as the product's theme.
+
 ${commands(run, 'add theme:pastel --framework <framework>', 'add palette:orchid --framework <framework>')}
 
 \`<framework>\` is the app's framework, as the \`polymorph-setup\` skill tells it. In a vendoring
@@ -284,8 +306,10 @@ build the pre-paint script from it. ${fixed}
 
 - No colour, length, font or duration in application code, and no \`--pm-*\` property declared by
   the app. A value the theme does not derive belongs in the system or palette document.
-- No stylesheet that overrides a member, and no sheet from \`theme emit\` installed as the theme. A
-  member's look is the documents'.
+- No stylesheet that overrides a member, and no sheet from \`theme emit\` installed as the theme
+  of an app that compiles its documents. A member's look is the documents'.
+- No house pairing worn as the product's theme. It makes the product look like every other one
+  that wears it.
 - No branching on which theme or mode is active. A subtree that needs another density or the
   inverse tone uses ${f.m('DensityScope')} or ${f.m('ToneScope')} (the \`polymorph-rules\` skill).
 `
@@ -294,8 +318,10 @@ build the pre-paint script from it. ${fixed}
       path: 'polymorph-theme/SKILL.md',
       contents: skill(
         'polymorph-theme',
-        'Change how an app built with polymorph looks, its colours, type, density, shape, motion ' +
-          'or overall feel, or how it offers light and dark mode. Use when asked to restyle or ' +
+        'Write the system and palette of a product built with polymorph from its brief, before ' +
+          'the first screen, or change how the app looks, its colours, type, density, shape, motion ' +
+          'or overall feel, or how it offers light and dark mode. Use when starting a product, when ' +
+          'an app wears a shipped (house) system, when asked to restyle or ' +
           'rebrand a polymorph app, to make it calmer, denser, warmer, darker or more editorial, ' +
           'to pick or adjust a theme, system or palette, to set an exact brand colour or turn a ' +
           "brand's hex colour into a palette's accentHue, to set a font or " +

@@ -34,7 +34,7 @@
 
   /* Present at every depth. With a shadow it defines the edge. Without one it is
      the only separation. */
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-surface);
 
   /* The lit fill's top highlight, shared with controls so buttons and cards have

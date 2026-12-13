@@ -163,12 +163,19 @@ const TEMPERAMENT_TUNING: Record<ContrastTemperament, TemperamentTuning> = {
 }
 
 /**
- * Flat strengthens its borders, its only separation. `borders` does not: a
+ * Flat strengthens its borders, its only separation, and so does outlined,
+ * whose heavy outline is its first separation. `borders` does not: a
  * hairline-first system needs more borders, not stronger ones, and the
  * reference draws its many borders faintly. Otherwise temperament sets border
  * strength, which gives terminal its stark edges while plain stays quiet.
  */
-const DEPTH_BORDER_SHIFT: Record<Depth, number> = { flat: 1, borders: 0, elevated: 0, glass: 0 }
+const DEPTH_BORDER_SHIFT: Record<Depth, number> = {
+  flat: 1,
+  borders: 0,
+  outlined: 1,
+  elevated: 0,
+  glass: 0,
+}
 
 /**
  * The opacity of `border.focus`, the half-alpha focus role, exported because
@@ -210,8 +217,18 @@ const SCRIM_ALPHA: Record<Mode, number> = { light: 0.4, dark: 0.6 }
  */
 const SCRIM_STEP: Record<Mode, RampStep> = { light: 12, dark: 1 }
 
-/** A flat theme has no elevation cue behind a dialog, so its scrim is stronger. */
-const DEPTH_SCRIM_BOOST: Record<Depth, number> = { flat: 0.1, borders: 0.05, elevated: 0, glass: 0 }
+/**
+ * A flat theme has no elevation cue behind a dialog, so its scrim is stronger.
+ * An outlined dialog's ink shadow is black, which does not show on a dark page,
+ * so outlined takes the borders' boost.
+ */
+const DEPTH_SCRIM_BOOST: Record<Depth, number> = {
+  flat: 0.1,
+  borders: 0.05,
+  outlined: 0.05,
+  elevated: 0,
+  glass: 0,
+}
 
 /**
  * Glow strength by depth. Without shadows a halo is flat's only separation
@@ -219,7 +236,14 @@ const DEPTH_SCRIM_BOOST: Record<Depth, number> = { flat: 0.1, borders: 0.05, ele
  * only adds colour.
  */
 // Glass matches elevated, because material and shadow provide the separation.
-const GLOW_ALPHA: Record<Depth, number> = { flat: 0.28, borders: 0.22, elevated: 0.16, glass: 0.16 }
+// Outlined matches borders, because a line provides it.
+const GLOW_ALPHA: Record<Depth, number> = {
+  flat: 0.28,
+  borders: 0.22,
+  outlined: 0.22,
+  elevated: 0.16,
+  glass: 0.16,
+}
 
 interface BackgroundSteps {
   app: RampStep

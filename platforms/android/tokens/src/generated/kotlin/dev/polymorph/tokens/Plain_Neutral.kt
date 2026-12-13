@@ -264,6 +264,7 @@ internal object Plain_Neutral {
                 dark = PMRgba(23, 23, 23, 1f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 2f, offset = -2f),
         chipOn = "wash",
         icon = PMIcons(

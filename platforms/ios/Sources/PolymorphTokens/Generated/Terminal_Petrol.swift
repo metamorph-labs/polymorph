@@ -224,6 +224,7 @@ extension PMTheme {
       saturate: 1,
       surface: PMDynamicColor(light: PMRGBA(255, 255, 255), dark: PMRGBA(21, 24, 24))
     ),
+    borderWidth: 1,
     focus: PMFocus(width: 3, offset: -3),
     chipOn: .wash,
     icon: PMIconScale(

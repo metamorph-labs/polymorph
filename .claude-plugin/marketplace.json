@@ -5,15 +5,16 @@
     "url": "https://github.com/metamorph-labs"
   },
   "metadata": {
-    "description": "The Polymorph design system’s plugin for coding agents."
+    "description": "The Polymorph UI library’s plugin for coding agents."
   },
   "plugins": [
     {
       "name": "polymorph",
       "source": "./plugins/polymorph",
-      "description": "Build interfaces with the Polymorph design system: skills for screens, red-rule violations, setup, themes, screens a model writes at run time, agents on the page and native apps, and an MCP server that reads the vocabulary, checks code and screen specs against the red rules, and draws a screen at phone and desktop width.",
+      "description": "Build interfaces with the Polymorph UI library: skills for screens, red-rule violations, setup, themes, screens a model writes at run time, agents on the page and native apps, and an MCP server that reads the vocabulary, checks code and screen specs against the red rules, and draws a screen at phone and desktop width.",
       "category": "development",
       "tags": [
+        "ui-library",
         "design-system",
         "ui",
         "components",

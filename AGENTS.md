@@ -5,8 +5,8 @@ The operating guide for coding agents (and a fast orientation for people). Read
 
 ## What this is
 
-Polymorph is a design system in which every design decision is made once, owned in one place
-and checked by tests and lint rules. One vocabulary of members is specified in `design/` and
+Polymorph is a UI library in which every design decision is made once, owned in one place and
+checked by tests and lint rules. One vocabulary of members is specified in `design/` and
 drawn by its renderers: React, Vue, Svelte, Solid and Angular on the web, custom elements for a
 page written in HTML, SwiftUI on iOS and Jetpack Compose on Android.
 

@@ -82,6 +82,35 @@ export function auditCoherence(axes: Axes, tokens: NonColorTokens): CoherenceVio
     )
   }
 
+  // The outline's weight is how strongly a system separates with a line, so it
+  // follows the depth: heavy where the depth separates with an outline, a
+  // hairline everywhere else.
+  const outlineWidth = axes.depth === 'outlined' ? '2px' : '1px'
+  if (tokens.border.width !== outlineWidth) {
+    fail(
+      'outline-follows-depth',
+      `depth: ${axes.depth} derived border.width = "${tokens.border.width}". ` +
+        (axes.depth === 'outlined'
+          ? 'An outlined system separates with a heavy line, and a hairline is not one.'
+          : 'A heavy outline beside this depth’s own separation is two separations at once.'),
+    )
+  }
+
+  // An outlined system casts hard shadows: a blurred one beside a heavy
+  // outline is a soft and a hard edge on one surface.
+  if (axes.depth === 'outlined') {
+    for (const step of ['control', 'raised', 'overlay'] as const) {
+      const layers = tokens.shadowLayers[step]
+      if (layers.length === 0 || layers.some((layer) => layer.blur !== 0)) {
+        fail(
+          'outlined-casts-hard',
+          `depth: outlined derived shadow.${step} = "${tokens.shadow[step]}". An outlined ` +
+            'surface casts a hard copy of itself, offset with no blur.',
+        )
+      }
+    }
+  }
+
   if (axes.ornament === 'none') {
     for (const step of ['focus', 'hover'] as const) {
       if (tokens.glow[step] !== 'none') {

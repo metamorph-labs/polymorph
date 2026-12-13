@@ -374,13 +374,16 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | --- | --- | --- |
 | `--dir <path>` | `add`, `plan` | Where vendored source lands. Default `src/polymorph`. Must stay inside the repository. |
 | `--dir <path>` | `theme propose --save` | The directory holding `systems/` and `palettes/`. Default `design`. |
+| `--name <name>` | `theme propose` | The product's name, which names the proposed system and palette. Without it they are named after the house system they start from. |
 | `--out <path>` | `theme emit`, `theme schema` | Write to a file instead of stdout |
 | `--out <path>` | `icons` | Write the module that registers the brand's drawings, for an app the Vite plugin does not build ([consuming.md](consuming.md#bringing-your-own-icons)) |
 | `--format <ts\|js>` | `icons` | `ts`: the module and the types that make each of the brand's own names an `IconRole`. `js`: the module alone, for a page with no build. Default from the extension of `--out`: `.js` and `.mjs` are `js` |
 | `--from <module>` | `icons` | Where the module imports `defineIcons` from. Default `@polymorph/engine` for `ts`, `./polymorph.js` for `js` |
 | `--lint` | `theme emit` | Write the pairing's token values into `polymorph.eslint.mjs` and `polymorph.stylelint.mjs` at the project's root, where a report reads the nearest token from |
 | `--out <dir>` | `render` | Where the pictures are written. Default `<spec>.render/` beside the spec, or `polymorph-render/<host>-<port>-<path>/` for `--url` |
-| `--system <name>` | `init` | The catalogue system the app wears. Default `plain`; an unknown name lists the catalogue |
+| `--brief "<words>"` | `init` | The product in plain words, its colours, fonts and mood. The app wears a system and a palette of its own, proposed from it by `propose_theme`, in place of a house pairing. On a terminal, `init` asks for it when neither `--brief` nor `--system` is given |
+| `--name <name>` | `init` | With `--brief`, the product's name, which names its system and palette in kebab case. Default the directory's name |
+| `--system <name>` | `init` | The house system the app wears when it has no brief, or the one a brief's proposal starts from. Default `plain`; an unknown name lists the catalogue |
 | `--registry <name>` | `init` | Where the app installs the packages from: `npmjs` (no `.npmrc`, no token) or `github` (GitHub Packages, with a token). Default `npmjs` from the published package and `github` from a checkout |
 | `--platform <name>` | `init` | `web` (default), `ios` or `android`: a native app written from the platform's starter, which names Polymorph at the CLI's release and installs nothing ([`init`](#init)) |
 | `--name <name>`, `--id <id>`, `--package <name>` | `init --platform ios\|android` | The app's name (default the directory's name as `MyApp`), its bundle identifier or application id (default `com.example.<name>`), and on Android its Kotlin package (default the application id) |
@@ -418,6 +421,7 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 ### `init`
 
 ```sh
+npx -y @metamorph-labs/polymorph@latest init my-app --brief "<words>" [--name <product>] [--template app] [--no-install]
 npx -y @metamorph-labs/polymorph@latest init my-app [--system pastel] [--template app] [--no-install]
 npx -y @metamorph-labs/polymorph@latest init my-app --platform ios [--name MyApp] [--id com.example.myapp]
 node ../polymorph/packages/cli/bin/polymorph.js init my-app   # from a checkout
@@ -429,7 +433,8 @@ dependency, at the registry's ranges. The directory must be new or empty (a lone
 allowed) and outside any checkout of polymorph. In order, it writes `package.json`, an `.npmrc`
 that names `NODE_AUTH_TOKEN` and holds no token when the app installs from GitHub Packages, the
 Vite app with the theme plugin, the system
-and palette JSON under `src/theme/` (copied from the files the registry names), the two lint
+and palette JSON under `src/theme/` (the product's own, proposed from `--brief`, or a house
+pairing copied from the files the registry names), the two lint
 fragments and the configs that spread them, the agent files `polymorph agents` writes (an
 `AGENTS.md` block and a `CLAUDE.md` that includes it, the skills, the MCP entries with an
 `.mcp.json` that runs this checkout's MCP server against the app, and the system card under
@@ -438,6 +443,17 @@ emitter writes from it, and the `App.tsx` container that renders it. The emitter
 separate process in the new app, so the spec is validated against the registry and the output is
 formatted with the app's Prettier settings. [consuming.md](consuming.md#one-command) lists each
 file.
+
+With `--brief`, `init` asks the MCP server's `propose_theme` for a system and a palette from the
+brief, starting from `--system` when it names one, and names both documents after `--name` or the
+directory, in kebab case. It writes them as `src/theme/<name>.system.json` and
+`src/theme/<name>.palette.json`, installs the fonts the system names (a family no house system
+names at its latest release), and prints the words of the brief the proposal could not place. A
+proposal the theme laws refuse is reported with each fault, and nothing is written. A house
+pairing is an example, and every product that wears one looks the same, so `init` without a brief
+asks for one on a terminal, and otherwise prints the `theme propose` command that writes the
+product's own. A page with no build (`--framework elements`) wears a house system, because its
+theme sheet is compiled from the catalogue, so it takes no `--brief`.
 
 The ESLint fragment is not the one `add` writes. It spreads `fixableRawControls` after the rules,
 because the app imports every member from `@polymorph/react-ui`, so `eslint --fix` rewrites a
@@ -595,8 +611,8 @@ library's, so a name that makes a module the Mac's iOS or macOS SDK ships, or on
 is refused (`Home` would make `HomeKit`, and one would hide the other). Each rewrite says how
 often the starter holds what it changes, and a starter that holds it otherwise is refused before
 anything is written. The native app installs nothing and writes no agent files; the framework,
-template, system, registry and static-directory flags are refused with `--platform ios|android`,
-and `--name`, `--id` and `--package` without it.
+brief, template, system, registry and static-directory flags are refused with
+`--platform ios|android`, and `--id` and `--package` without it.
 
 The release named is the CLI's own, so a starter and the members it is written against always
 come from the same release: the published tools at version X write the starter of X and name X.
@@ -1804,7 +1820,7 @@ spec. The system reports exactly what is wrong. The agent corrects the spec unti
 - `brief.md` — a screen brief (an API-keys page) that names no component;
 - `attempt-1.json` — a first attempt with the mistakes agents commonly make: a `className`, a
   variant × tone cell that does not exist, an invented icon role, a binding to an undeclared
-  input, a missing required prop, and a component from another design system;
+  input, a missing required prop, and a component from another UI library;
 - `attempt-2.json` — the corrected, lawful spec.
 
 `packages/spec/agent-loop.test.ts` checks that every mistake in the first attempt comes back as a

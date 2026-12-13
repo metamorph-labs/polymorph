@@ -68,6 +68,9 @@ export {
   seedsSchema,
   VISIBLE_NEUTRAL_TINT,
 } from './seeds'
+
+export { catalogueFont, FONT_CATALOGUE, FONT_MOODS } from './font-catalogue'
+export type { CatalogueFont, FontMood } from './font-catalogue'
 export type {
   ChromaBudget,
   FallbackClass,
@@ -260,6 +263,7 @@ export * from './color'
 export {
   CONTROL_HEIGHT_PX,
   DENSITY_MULTIPLIER,
+  DEPTH_BORDER_WIDTH,
   deriveFontStacks,
   deriveNonColorTokens,
   deriveTexture,

@@ -312,6 +312,7 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(24, 22, 28, 1f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 2f, offset = -2f),
         chipOn = "wash",
         icon = PMIcons(

@@ -14,7 +14,7 @@
   min-block-size: var(--pm-control-height-sm);
   padding: var(--pm-space-1) var(--pm-space-2) var(--pm-space-1) var(--pm-space-3);
   background: var(--pm-bg-surface);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-control);
 }
 

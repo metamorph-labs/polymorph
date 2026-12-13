@@ -107,7 +107,7 @@
   padding: var(--pm-inset-pane);
   padding-inline-end: var(--pm-space-8);
   background: var(--pm-bg-raised);
-  border: 1px solid var(--pm-border-default);
+  border: var(--pm-border-width) solid var(--pm-border-default);
   border-radius: var(--pm-radius-surface);
   box-shadow: var(--pm-shadow-transient);
 }

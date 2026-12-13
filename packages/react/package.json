@@ -1,11 +1,12 @@
 {
   "name": "@polymorph/react",
   "version": "1.0.27",
-  "description": "The React foundation of the Polymorph design system, which a consumer installs: the engine re-exported, the icon gateway, the motion presence components, the control hook, and the renderer of a screen a model writes at run time. Vendored members import this and nothing deeper.",
+  "description": "The React foundation of the Polymorph UI library, which a consumer installs: the engine re-exported, the icon gateway, the motion presence components, the control hook, and the renderer of a screen a model writes at run time. Vendored members import this and nothing deeper.",
   "homepage": "https://polymorph.dev",
   "keywords": [
     "polymorph",
     "design-system",
+    "ui-library",
     "react",
     "ui",
     "theming",

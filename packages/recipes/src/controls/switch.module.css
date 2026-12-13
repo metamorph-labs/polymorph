@@ -6,9 +6,9 @@
  * switch stays rounded, like every other part that reads `radius.pill`. That is intended
  * and is not a theme bug.
  *
- * The travel calculation subtracts the two 1px borders because the global reset makes
- * everything `border-box`. The track's 1px border reduces the space the thumb moves in,
- * so the travel is reduced to keep the end positions symmetric. */
+ * The travel calculation subtracts the track's two borders because the global reset makes
+ * everything `border-box`. The track's border (`--pm-border-width`) reduces the space the
+ * thumb moves in, so the travel is reduced to keep the end positions symmetric. */
 
 .row {
   display: inline-flex;
@@ -37,7 +37,7 @@
 
   /* `border.field`, for Checkbox's reason: the track is an interactive edge. The thumb
      below is drawn by its fill, with no edge of its own while it is enabled. */
-  border: 1px solid var(--pm-border-field);
+  border: var(--pm-border-width) solid var(--pm-border-field);
   border-radius: var(--pm-radius-pill);
 }
 
@@ -122,12 +122,12 @@
 }
 
 .thumb[data-state='on'] {
-  transform: translateX(calc(var(--pm-icon-size-md) - 2px));
+  transform: translateX(calc(var(--pm-icon-size-md) - 2 * var(--pm-border-width)));
 }
 
 /* A right-to-left track starts the thumb at its right edge, so on moves it left. */
 .thumb[data-state='on']:dir(rtl) {
-  transform: translateX(calc(2px - var(--pm-icon-size-md)));
+  transform: translateX(calc(2 * var(--pm-border-width) - var(--pm-icon-size-md)));
 }
 
 .track[data-state='on'] .thumb {

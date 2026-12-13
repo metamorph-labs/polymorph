@@ -89,7 +89,7 @@
   inline-size: var(--pm-space-5);
   block-size: var(--pm-space-5);
   background: var(--pm-bg-surface);
-  border: 1px solid var(--pm-border-strong);
+  border: var(--pm-border-width) solid var(--pm-border-strong);
   border-radius: var(--pm-radius-pill);
   box-shadow: var(--pm-shadow-seat), var(--pm-shadow-inset-top);
   transition:

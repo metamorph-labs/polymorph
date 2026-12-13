@@ -235,8 +235,31 @@ export function elementsPrepaint(registry: Registry): string {
   })
 }
 
+/**
+ * The stylesheet of each font a system names, from jsDelivr at the version the registry pins. A
+ * page with no build installs no package, so it links them itself, and without them its text
+ * draws in a fallback face, which the no-build files warn of in the console.
+ */
+function fontLinks(registry: Registry, system: RegistrySystem): string {
+  return system.fonts
+    .map((font) => {
+      const version = (registry.packages[font.package] ?? 'latest').replace(/^[\^~]/, '')
+      return (
+        `    <link rel="stylesheet" ` +
+        `href="https://cdn.jsdelivr.net/npm/${font.package}@${version}/index.css" />\n`
+      )
+    })
+    .join('')
+}
+
 /** The example page: the stylesheets, the prepaint script and the elements, then a few members. */
-function examplePage(name: string, files: string, system: string, palette: string): string {
+function examplePage(
+  name: string,
+  files: string,
+  system: string,
+  palette: string,
+  fonts: string,
+): string {
   return `<!doctype html>
 <html lang="en" data-system="${system}" data-palette="${palette}">
   <head>
@@ -246,7 +269,8 @@ function examplePage(name: string, files: string, system: string, palette: strin
     <!-- The base layer and the theme. Each member's styles load with its code, before it renders. -->
     <link rel="stylesheet" href="${files}/polymorph-base.css" />
     <link rel="stylesheet" href="${files}/${ELEMENTS_THEME_SHEET}" />
-    <!-- Defines every poly-* element, and loads each one's code the first time it is used. -->
+    <!-- The fonts the system names. Without them the text draws in a fallback face. -->
+${fonts}    <!-- Defines every poly-* element, and loads each one's code the first time it is used. -->
     <script type="module" src="${files}/polymorph.js"></script>
   </head>
   <body>
@@ -327,7 +351,13 @@ export function planElementsInit(
         path: page,
         // The stored theme choice, inline and first in `<head>`, before any stylesheet resolves.
         contents: injectPrepaint(
-          examplePage(name, posix.basename(dir), system.name, system.defaultPalette),
+          examplePage(
+            name,
+            posix.basename(dir),
+            system.name,
+            system.defaultPalette,
+            fontLinks(registry, system),
+          ),
           elementsPrepaint(registry),
         ),
       },

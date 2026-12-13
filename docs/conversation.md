@@ -217,7 +217,7 @@ with `pressed` in `ChatMessage`'s `actions`, because nobody else's opinion is co
 ## What the tier does not do
 
 - **No model, no transport.** There is no `useChat`, no SSE client and no message store. Those are
-  application logic, and a design system that shipped them would be a framework.
+  application logic, and a UI library that shipped them would be a framework.
 - **No message editing, branching or regeneration UI beyond a Button.** `actions` on `ChatMessage`
   holds the app's Buttons, and the app decides what they do.
 - **No typing-dots indicator.** The pending bar (Skeleton's shimmer) is the only "nothing yet"

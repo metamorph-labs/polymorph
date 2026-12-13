@@ -151,7 +151,7 @@
   letter-spacing: var(--pm-text-sm-tracking);
   color: var(--pm-text-muted);
   text-align: center;
-  border: 1px dashed var(--pm-border-default);
+  border: var(--pm-border-width) dashed var(--pm-border-default);
   border-radius: var(--pm-radius-md);
 }
 
@@ -186,7 +186,7 @@
      the edge. */
   padding-inline: var(--pm-space-2) var(--pm-space-4);
   background: var(--pm-bg-surface);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-md);
 
   /* The handle is raised above the title's stretched target inside the card only, so it is
@@ -484,7 +484,7 @@
   inset-inline: var(--pm-space-3);
   display: none;
   pointer-events: none;
-  border: 1px dashed var(--pm-border-strong);
+  border: var(--pm-border-width) dashed var(--pm-border-strong);
   border-radius: var(--pm-radius-md);
 }
 

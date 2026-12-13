@@ -407,6 +407,9 @@ private struct TokenDocumentReader {
         saturate: raw("material.saturate"),
         surface: dynamic(mode("light")["materialSurface"], mode("dark")["materialSurface"])
       ),
+      // A document written before the border width has no `border.width`. Its
+      // engine drew every outline 1 wide, so that is read as its width.
+      borderWidth: invariant.has("border.width") ? px("border.width") : 1,
       focus: PMFocus(width: px("focus.width"), offset: px("focus.offset")),
       chipOn: invariant.has("chip.on") ? invariant["chip.on"].oneOf() : .wash,
       icon: PMIconScale(

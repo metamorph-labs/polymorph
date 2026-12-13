@@ -76,7 +76,7 @@
   block-size: var(--pm-space-6);
   color: var(--pm-text-secondary);
   background: var(--pm-neutral-subtle);
-  border: 1px solid var(--pm-border-default);
+  border: var(--pm-border-width) solid var(--pm-border-default);
 }
 
 /* A dot is smaller than its box, so it is moved down to the centre. A calc, not

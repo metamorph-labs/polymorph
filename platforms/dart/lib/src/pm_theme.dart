@@ -29,6 +29,7 @@ final class PMTheme {
     required this.radius,
     required this.shadows,
     required this.material,
+    required this.borderWidth,
     required this.focus,
     required this.chipOn,
     required this.icon,
@@ -67,6 +68,11 @@ final class PMTheme {
   final PMRadius radius;
   final PMShadows shadows;
   final PMMaterial material;
+
+  /// The width of the outline a surface or a control draws around itself, in
+  /// logical pixels (`border.width`): 2 under the `outlined` depth, 1 under
+  /// every other.
+  final double borderWidth;
   final PMFocus focus;
 
   /// How a chip that is on is filled: `wash` or `solid` (`chip.on`).

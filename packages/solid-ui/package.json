@@ -1,11 +1,12 @@
 {
   "name": "@polymorph/solid-ui",
   "version": "1.0.27",
-  "description": "The Polymorph design system's components for Solid, the vocabulary: every member as a component generated from its framework-neutral description, styled by its token-only recipe from @polymorph/recipes.",
+  "description": "The Polymorph UI library's components for Solid, the vocabulary: every member as a component generated from its framework-neutral description, styled by its token-only recipe from @polymorph/recipes.",
   "homepage": "https://polymorph.dev",
   "keywords": [
     "polymorph",
     "design-system",
+    "ui-library",
     "solid",
     "solid-js",
     "solidjs",

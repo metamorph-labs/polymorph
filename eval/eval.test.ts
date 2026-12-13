@@ -2164,7 +2164,7 @@ describe('the run-time lane', () => {
         expect(overall).not.toHaveProperty(field)
       }
       // One request cannot reach the iteration cap or the request limit.
-      expect(overall.endings).toEqual({ answered: 18, max_tokens: 0, refusal: 0, harness: 0 })
+      expect(overall.endings).toEqual({ answered: 20, max_tokens: 0, refusal: 0, harness: 0 })
       expect(every().results.settings).not.toHaveProperty('maxIterations')
       expect(every().results.settings).not.toHaveProperty('maxTurns')
     })
@@ -2186,13 +2186,13 @@ describe('the run-time lane', () => {
         outputTokens: 1_750,
       })
       expect(every().results.summary.overall).toMatchObject({
-        runs: 18,
-        measured: 18,
-        lawfulRate: 0.9444,
-        lawfulInterval: bounds(17, 18),
-        meetsBriefRate: 0.9444,
-        lawfulAndMeetsBriefRate: 0.9444,
-        lawfulAndMeetsBriefInterval: bounds(17, 18),
+        runs: 20,
+        measured: 20,
+        lawfulRate: 0.95,
+        lawfulInterval: bounds(19, 20),
+        meetsBriefRate: 0.95,
+        lawfulAndMeetsBriefRate: 0.95,
+        lawfulAndMeetsBriefInterval: bounds(19, 20),
         unreadable: 0,
         failedRequirements: {
           'list-incidents/confirmation-names-the-incident': 1,
@@ -2200,9 +2200,9 @@ describe('the run-time lane', () => {
         },
         meanInputTokens: 14_516,
         meanUncachedInputTokens: 316,
-        meanCacheWriteTokens: 1_578,
-        meanCacheReadTokens: 12_622,
-        meanOutputTokens: 1_567,
+        meanCacheWriteTokens: 1_420,
+        meanCacheReadTokens: 12_780,
+        meanOutputTokens: 1_560,
       })
     })
 
@@ -3563,18 +3563,18 @@ describe('a scripted run of every brief, three times', () => {
     expect(incidents).toMatchObject({ firstShotRate: 0, firstShotInterval: bounds(0, 3) })
   })
 
-  it('summarises all of them with the interval twenty-seven runs support', () => {
+  it('summarises all of them with the interval thirty runs support', () => {
     expect(every().results.summary.overall).toMatchObject({
-      runs: 27,
-      measured: 27,
-      firstShotRate: 0.8889,
-      firstShotInterval: bounds(24, 27),
+      runs: 30,
+      measured: 30,
+      firstShotRate: 0.9,
+      firstShotInterval: bounds(27, 30),
       lawfulRate: 1,
-      lawfulInterval: bounds(27, 27),
-      meetsBriefRate: 0.963,
-      meetsBriefInterval: bounds(26, 27),
-      lawfulAndMeetsBriefRate: 0.963,
-      lawfulAndMeetsBriefInterval: bounds(26, 27),
+      lawfulInterval: bounds(30, 30),
+      meetsBriefRate: 0.9667,
+      meetsBriefInterval: bounds(29, 30),
+      lawfulAndMeetsBriefRate: 0.9667,
+      lawfulAndMeetsBriefInterval: bounds(29, 30),
       failedRequirements: { 'dashboard-usage/download': 1 },
     })
   })
@@ -3593,14 +3593,14 @@ describe('a scripted run of every brief, three times', () => {
   it('reports each rate with its interval, and what the sample can tell apart', () => {
     const { readme } = every()
     expect(readme).toContain(
-      '| 9 × 3 | 89% (72–96%) | 100% (88–100%) | 96% (82–99%) | 96% (82–99%) |',
+      '| 10 × 3 | 90% (74–97%) | 100% (89–100%) | 97% (83–99%) | 97% (83–99%) |',
     )
     expect(readme).toContain(
-      '27 runs cannot tell this eval from a second one of the same size that measures:',
+      '30 runs cannot tell this eval from a second one of the same size that measures:',
     )
-    expect(readme).toContain('- first shot lawful: anything from 67% to 100% (89% here)')
-    expect(readme).toContain('- lawful: anything from 85% to 100% (100% here)')
-    expect(readme).toContain('- meets brief: anything from 78% to 100% (96% here)')
+    expect(readme).toContain('- first shot lawful: anything from 70% to 100% (90% here)')
+    expect(readme).toContain('- lawful: anything from 87% to 100% (100% here)')
+    expect(readme).toContain('- meets brief: anything from 80% to 100% (97% here)')
     expect(readme).toContain(
       '| dashboard-usage | 3 | 3 of 3 (44–100%) | 3 of 3 (44–100%) | 2 of 3 (21–94%) | 2 of 3 (21–94%) | `download` 1 |',
     )
@@ -3615,7 +3615,7 @@ describe('a scripted run of every brief, three times', () => {
   it('says how little two runs can tell apart', () => {
     // Two briefs, one run each: only 0% and 100% are told apart.
     const { readme } = runs.two as Evaluation
-    expect(readme).toContain('| 2 of 9 × 1 | 50% (9–91%) | 100% (34–100%) |')
+    expect(readme).toContain(`| 2 of ${ALL_BRIEFS.length} × 1 | 50% (9–91%) | 100% (34–100%) |`)
     expect(readme).toContain(
       '2 runs cannot tell this eval from a second one of the same size that measures:',
     )
@@ -3627,7 +3627,7 @@ describe('a scripted run of every brief, three times', () => {
   it('says so when a sample cannot tell any two rates apart', () => {
     // One brief, one run.
     const { readme } = runs.tsx as Evaluation
-    expect(readme).toContain('| 1 of 9 × 1 | 0% (0–79%) | 100% (21–100%) |')
+    expect(readme).toContain(`| 1 of ${ALL_BRIEFS.length} × 1 | 0% (0–79%) | 100% (21–100%) |`)
     expect(readme).toContain('1 run cannot tell any two rates apart.')
   })
 })
@@ -3950,19 +3950,19 @@ describe('the report', () => {
       /\*\*The run-time number:\*\* `claude-haiku-5-5`, adaptive thinking, default effort, through the Messages API, \S+ \(\w{7}\), /,
     )
     expect(page).toContain(
-      `, the react card of every member it draws (${size}) — 94% lawful (74% to 99%), 94% ` +
-        'meeting their brief (74% to 99%), 94% lawful and meeting their brief (74% to 99%), ' +
-        '14,516 input tokens a run (12,622 read from the cache, 1,578 written to it and 316 ' +
-        'uncached) and 1,567 output tokens, 0.82 s (0.45 s to 1.20 s) to the first token and ' +
+      `, the react card of every member it draws (${size}) — 95% lawful (76% to 99%), 95% ` +
+        'meeting their brief (76% to 99%), 95% lawful and meeting their brief (76% to 99%), ' +
+        '14,516 input tokens a run (12,780 read from the cache, 1,420 written to it and 316 ' +
+        'uncached) and 1,560 output tokens, 0.82 s (0.45 s to 1.20 s) to the first token and ' +
         '6.10 s (4.20 s to 9.90 s) to the end of the answer ' +
         '([2026-01-01-claude-haiku-5-5-runtime.json](2026-01-01-claude-haiku-5-5-runtime.json)). ' +
-        'Each rate’s range is the 95% interval its 18 runs support, and each time’s runs from ' +
+        'Each rate’s range is the 95% interval its 20 runs support, and each time’s runs from ' +
         'the fastest run to the slowest.\n',
     )
     expect(page).toContain(
-      `| API | adaptive | default | react, default (${size}) | 9 × 2 | 94% (74–99%) | ` +
-        '94% (74–99%) | 94% (74–99%) | 14,516 | 12,622 | 1,578 | 316 | 1,567 | ' +
-        '0.82 s (0.45–1.20 s) | 6.10 s (4.20–9.90 s) | 0 | 18 answered |',
+      `| API | adaptive | default | react, default (${size}) | 10 × 2 | 95% (76–99%) | ` +
+        '95% (76–99%) | 95% (76–99%) | 14,516 | 12,780 | 1,420 | 316 | 1,560 | ' +
+        '0.82 s (0.45–1.20 s) | 6.10 s (4.20–9.90 s) | 0 | 20 answered |',
     )
     // One request is its own first shot, and makes no `validate` call.
     const section = page.slice(page.indexOf('\n## The run-time lane\n'))
@@ -3971,7 +3971,7 @@ describe('the report', () => {
     expect(section).toContain(
       '| Brief | Runs | Lawful | Meets brief | Lawful and meets brief | Requirements not met |',
     )
-    expect(section).toContain('- lawful: anything from 72% to 100% (94% here)')
+    expect(section).toContain('- lawful: anything from 75% to 100% (95% here)')
     expect(section).toContain(
       'Answers that were not lawful in 2026-01-01-claude-haiku-5-5-runtime.json, in the check’s words:',
     )
@@ -4014,7 +4014,7 @@ describe('the report', () => {
       '6.10 s (4.20 s to 9.90 s) to the end of the answer, with no time to the first token (',
     )
     expect(cli).toContain('| CLI 2.1.299 | the CLI’s | default |')
-    expect(cli).toContain('| — | 6.10 s (4.20–9.90 s) | 0 | 18 answered |')
+    expect(cli).toContain('| — | 6.10 s (4.20–9.90 s) | 0 | 20 answered |')
   })
 
   it('compares a run-time run only with one of the same thinking, effort and card', () => {
@@ -4030,9 +4030,9 @@ describe('the report', () => {
     expect(page).toContain('`claude-haiku-5-5`, thinking disabled, default effort')
     expect(page.match(/Against the run before it/g)).toHaveLength(1)
     expect(page).toContain(
-      'Against the run before it ([2026-01-01-claude-haiku-5-5-runtime.json](2026-01-01-claude-haiku-5-5-runtime.json)), with 18 runs and 18 runs:',
+      'Against the run before it ([2026-01-01-claude-haiku-5-5-runtime.json](2026-01-01-claude-haiku-5-5-runtime.json)), with 20 runs and 20 runs:',
     )
-    expect(page).toContain('- lawful: 94% against 94%, not told apart')
+    expect(page).toContain('- lawful: 95% against 95%, not told apart')
   })
 
   it('leaves the other modes’ sections as they were when a run-time file sits beside them', () => {

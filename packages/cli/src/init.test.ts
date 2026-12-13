@@ -14,21 +14,25 @@ import { loadRegistry, PUBLISHED_NAMES, type Registry } from '@polymorph/registr
 import { admitTheme } from '@polymorph/theme'
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { run } from './cli'
+import { main, run } from './cli'
 import { eslintFragment, installedEslintFragment, stylelintFragment, tokenValuesIn } from './emit'
 import {
   APP_TOOLING,
+  BRIEF_QUESTION,
   INSTALL_COMMAND,
   installApp,
   packageManagerOf,
   planInit,
   REACT_RANGE,
   refuseDirectory,
+  themeName,
   TOOLS_NAME,
+  type OwnTheme,
 } from './init'
 import { TEMPLATE_MEMBERS, TEMPLATE_TOOLING } from './init-template'
 import { DEFAULT_DIR } from './plan'
 import { serverHost } from './server-host'
+import type { ToolAnswer } from './verbs'
 
 /**
  * `polymorph init`, without building anything: the plan, the refusals and the
@@ -487,7 +491,7 @@ describe('the lint fragments', () => {
       expect(fragment, path).not.toContain('const VALUES = {}\n')
       expect(fragment, path).toContain("    '--pm-space-4': '12px',")
       expect(fragment, path).toContain(
-        `    '--pm-accent-bg': '${plan.system.tokenValues.color['--pm-accent-bg']}',`,
+        `    '--pm-accent-bg': '${plan.system.tokenValues.color?.['--pm-accent-bg']}',`,
       )
     }
   })
@@ -704,6 +708,230 @@ describe('the command', () => {
     const { code, output } = cli(['init', 'orphan', '--dry-run'], { withPrograms: false })
     expect(code).toBe(1)
     expect(output).toContain('MCP server and screen emitter')
+  })
+})
+
+/**
+ * A brief: the app wears a system and a palette of the product's own, proposed from it, in
+ * place of a house pairing. The proposal is the tool's (`propose_theme`), so these tests hand
+ * the command a stand-in tool that answers with a lawful pair: a house system's axes and
+ * palette under the product's name, with a font no house system names.
+ */
+describe('a brief', () => {
+  const pop = registry.theme.systems.find((system) => system.name === 'pop')
+  if (pop === undefined) throw new Error('the catalogue has no pop system')
+  const document = (file: string) =>
+    JSON.parse(readFileSync(resolve(ROOT, file), 'utf8')) as Record<string, unknown>
+  const popPalette = registry.theme.palettes.find((entry) => entry.name === pop.defaultPalette)
+  if (popPalette === undefined) throw new Error(`the catalogue has no ${pop.defaultPalette}`)
+
+  /** The pair a stand-in proposal answers with, under `name`. */
+  const proposed = (name: string): OwnTheme => ({
+    system: {
+      ...document(pop.file),
+      name,
+      defaultPalette: name,
+      fonts: {
+        body: { family: 'Baloo 2' },
+        display: { family: 'Baloo 2' },
+        mono: { family: 'JetBrains Mono Variable' },
+      },
+    },
+    palette: { ...document(popPalette.file), name },
+    unread: [],
+  })
+
+  /** A stand-in for the tools: it records each call and answers `propose_theme` with `answer`. */
+  function tools(answer: (args: Record<string, unknown>) => ToolAnswer) {
+    const calls: { name: string; args: Record<string, unknown> }[] = []
+    const caller = (name: string, args: unknown): Promise<ToolAnswer> => {
+      calls.push({ name, args: args as Record<string, unknown> })
+      return Promise.resolve(answer(args as Record<string, unknown>))
+    }
+    return { calls, caller }
+  }
+
+  /** A lawful proposal under the name the call asks for, with `unmapped` as the words it could not place. */
+  const lawful =
+    (unmapped: string[] = []) =>
+    (args: Record<string, unknown>): ToolAnswer => {
+      const pair = proposed(String(args['name']))
+      return {
+        value: { ...pair, unmapped, unread: [], lawful: true, faults: [], warnings: [] },
+        images: [],
+        isError: false,
+      }
+    }
+
+  async function init(
+    argv: string[],
+    options: { tools?: ReturnType<typeof tools>; prompt?: (question: string) => Promise<string> },
+  ) {
+    const lines: string[] = []
+    const outcome = await main(
+      {
+        root: scratch,
+        source: ROOT,
+        registry,
+        out: (line) => lines.push(line),
+        programs,
+        ...(options.tools === undefined ? {} : { tools: options.tools.caller }),
+        ...(options.prompt === undefined ? {} : { prompt: options.prompt }),
+      },
+      argv,
+    )
+    return { code: outcome.code, output: lines.join('\n') }
+  }
+
+  it('writes the proposed pair under the product’s name, with its fonts and its lint values', () => {
+    const own = proposed('sunny-class')
+    const plan = planInit(registry, { dir: '/x/sunny', programs, own })
+    expect(plan.system.name).toBe('sunny-class')
+    expect(plan.palette).toBe('sunny-class')
+    expect(plan.steps.filter((step) => step.kind === 'copy')).toEqual([])
+    const written = (path: string) => {
+      const step = plan.steps.find((entry) => entry.path === path)
+      if (step?.kind !== 'write') throw new Error(`the plan writes no ${path}`)
+      return step.contents
+    }
+    expect(JSON.parse(written('src/theme/sunny-class.system.json'))).toEqual(own.system)
+    expect(JSON.parse(written('src/theme/sunny-class.palette.json'))).toEqual(own.palette)
+    expect(written('vite.config.ts')).toContain("systems: ['src/theme/sunny-class.system.json']")
+    expect(written('vite.config.ts')).toContain("palettes: ['src/theme/sunny-class.palette.json']")
+
+    // A font a house system names installs at the registry's range; one no house system names
+    // installs at its latest release.
+    const { dependencies } = manifestOf(plan)
+    expect(dependencies['@fontsource/baloo-2']).toBe('latest')
+    expect(dependencies['@fontsource-variable/jetbrains-mono']).toBe(
+      registry.packages['@fontsource-variable/jetbrains-mono'],
+    )
+
+    const admitted = admitTheme({ system: own.system, palette: own.palette })
+    if (!admitted.lawful) throw new Error('the stand-in pair is not lawful')
+    expect(written('polymorph.eslint.mjs')).toBe(
+      installedEslintFragment(tokenValuesIn(admitted.css), { framework: 'react' }),
+    )
+  })
+
+  it('refuses a pair the theme laws refuse, before anything is planned', () => {
+    const own = proposed('broken')
+    expect(() =>
+      planInit(registry, {
+        dir: '/x/broken',
+        programs,
+        own: { ...own, palette: { ...own.palette, chromaBudget: 'loud' } },
+      }),
+    ).toThrow(/the theme laws refuse the theme proposed from the brief/)
+  })
+
+  it('names the theme in kebab-case, as the laws take a name', () => {
+    expect(themeName('Sunny Class!')).toBe('sunny-class')
+    expect(themeName('3 Little Pigs')).toBe('little-pigs')
+    expect(themeName('???')).toBe('app')
+  })
+
+  it('asks the tool for the pair, writes it, and says which words it could not place', async () => {
+    const stand = tools(lawful(['stickers']))
+    const { code, output } = await init(
+      ['init', 'sunny', '--brief', 'sunny yellow and hot pink, Baloo 2, stickers', '--no-install'],
+      { tools: stand },
+    )
+    expect(code, output).toBe(0)
+    expect(stand.calls).toEqual([
+      {
+        name: 'propose_theme',
+        args: { intent: 'sunny yellow and hot pink, Baloo 2, stickers', name: 'sunny' },
+      },
+    ])
+    const app = resolve(scratch, 'sunny')
+    expect(JSON.parse(readFileSync(resolve(app, 'src/theme/sunny.system.json'), 'utf8'))).toEqual(
+      proposed('sunny').system,
+    )
+    expect(output).toContain('the product’s own, from its brief')
+    expect(output).toContain('not read   stickers')
+    expect(flat(output)).toContain('src/theme/sunny.system.json and src/theme/sunny.palette.json')
+    expect(flat(output)).toContain('theme validate src/theme/sunny.system.json')
+  }, 120_000)
+
+  it('takes the product’s name and the house system to start from', async () => {
+    const stand = tools(lawful())
+    const { code, output } = await init(
+      ['init', 'named', '--brief', 'calm', '--name', 'Acme Tools', '--system', 'journal', '--dry-run'],
+      { tools: stand },
+    )
+    expect(code, output).toBe(0)
+    expect(stand.calls[0]?.args).toEqual({
+      intent: 'calm',
+      name: 'acme-tools',
+      basedOn: { system: 'journal' },
+    })
+    expect(output).toContain('src/theme/acme-tools.system.json')
+    expect(existsSync(resolve(scratch, 'named'))).toBe(false)
+  })
+
+  it('asks for the brief on a terminal, and wears a house pairing when it is left empty', async () => {
+    const asked: string[] = []
+    const typed = (answer: string) => (question: string) => {
+      asked.push(question)
+      return Promise.resolve(answer)
+    }
+    const stand = tools(lawful())
+    const given = await init(['init', 'asked', '--dry-run'], { tools: stand, prompt: typed('warm') })
+    expect(given.code, given.output).toBe(0)
+    expect(asked).toEqual([BRIEF_QUESTION])
+    expect(stand.calls[0]?.args).toEqual({ intent: 'warm', name: 'asked' })
+
+    const empty = await init(['init', 'empty', '--dry-run'], { tools: stand, prompt: typed('  ') })
+    expect(empty.code, empty.output).toBe(0)
+    expect(empty.output).toContain('plain + neutral')
+    expect(stand.calls).toHaveLength(1)
+
+    // A house system named on the command line is a choice already made, so nothing is asked.
+    await init(['init', 'chosen', '--system', 'journal', '--dry-run'], { prompt: typed('warm') })
+    expect(asked).toHaveLength(2)
+  })
+
+  it('wears a house pairing when nothing gives a brief, and says how to write the product’s own', async () => {
+    const { code, output } = await init(['init', 'housed', '--no-install'], {})
+    expect(code, output).toBe(0)
+    expect(output).toContain('a house pairing')
+    expect(flat(output)).toContain('every product that wears it looks the same')
+    expect(flat(output)).toContain(
+      `${resolve(ROOT, 'packages/cli/bin/polymorph.js')} theme propose "<brief>" --name <product> --save --dir src/theme`,
+    )
+  }, 120_000)
+
+  it('reports a proposal the laws refuse, and writes nothing', async () => {
+    const stand = tools(() => ({
+      value: { lawful: false, faults: ['contrast: text.primary on bg.app reached Lc 40'] },
+      images: [],
+      isError: false,
+    }))
+    const { code, output } = await init(['init', 'refused-brief', '--brief', 'grey on grey'], {
+      tools: stand,
+    })
+    expect(code).toBe(1)
+    expect(output).toContain('the theme laws refuse the theme proposed from the brief')
+    expect(output).toContain('contrast: text.primary on bg.app reached Lc 40')
+    expect(existsSync(resolve(scratch, 'refused-brief'))).toBe(false)
+  })
+
+  it('refuses a name with no brief, and a brief where no own theme is kept', async () => {
+    const named = await init(['init', 'nameless', '--name', 'Acme'], {})
+    expect(named.code).toBe(1)
+    expect(named.output).toContain('--name names the system and palette a brief proposes')
+    const page = await init(['init', 'page', '--framework', 'elements', '--brief', 'calm'], {})
+    expect(page.code).toBe(1)
+    expect(page.output).toContain('a page with no build wears a house system')
+    const native = await init(['init', 'phone', '--platform', 'ios', '--brief', 'calm'], {})
+    expect(native.code).toBe(1)
+    expect(native.output).toContain('--brief is for a web app')
+    for (const dir of ['nameless', 'page', 'phone']) {
+      expect(existsSync(resolve(scratch, dir)), dir).toBe(false)
+    }
+    // The synchronous front has no tools to propose with.
+    expect(cli(['init', 'sync', '--brief', 'calm']).output).toContain('runs through `main`')
   })
 })
 

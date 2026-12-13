@@ -296,6 +296,7 @@ internal object Dew_Verdigris {
                 dark = PMRgba(24, 23, 21, 0.91f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 2f, offset = -2f),
         chipOn = "wash",
         icon = PMIcons(

@@ -94,24 +94,44 @@ const CHECK = union([
   obj({ all: arr(ref('Check')) }, { description: 'Every one of these checks holds.' }),
 ])
 
+/**
+ * What a brief with a brand of its own asks of the app's theme. Only the project lane judges it,
+ * because only that lane leaves an app whose theme can be read (`judgeTheme` in
+ * `eval/project.mjs`): the app wears a system and a palette of its own rather than a house pair,
+ * it loads every font its system names, and its system names the typefaces listed here.
+ */
+const THEME = obj(
+  {
+    families: arr(str(), {
+      description:
+        'The typefaces the brief names. The system the app wears names each one, in any role.',
+    }),
+  },
+  { description: 'What the app’s theme has to be, judged in the project lane.' },
+)
+
 export const REQUIREMENTS_SHAPE: Shape = defs(
   { Value: VALUE, Pattern: PATTERN, Check: CHECK },
-  obj({
-    requirements: arr(
-      obj({
-        id: str({
-          pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$',
-          description: 'Names the requirement in a record. Unique within the brief.',
+  obj(
+    {
+      theme: THEME,
+      requirements: arr(
+        obj({
+          id: str({
+            pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$',
+            description: 'Names the requirement in a record. Unique within the brief.',
+          }),
+          says: str({
+            description:
+              'What the brief asks for, as one sentence a reader of the report can act on. It ' +
+              'names no member, as the brief names none.',
+          }),
+          check: ref('Check'),
         }),
-        says: str({
-          description:
-            'What the brief asks for, as one sentence a reader of the report can act on. It ' +
-            'names no member, as the brief names none.',
-        }),
-        check: ref('Check'),
-      }),
-    ),
-  }),
+      ),
+    },
+    { optional: ['theme'] },
+  ),
   { description: 'What a brief requires of the screen, as checks on the document handed back.' },
 )
 

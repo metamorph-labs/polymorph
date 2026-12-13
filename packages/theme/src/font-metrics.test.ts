@@ -12,6 +12,7 @@ import { emitKotlin } from './emit-kotlin'
 import { emitSwift } from './emit-swift'
 import { emitTokenDocument } from './emit-tokens'
 import { exampleQuietSystem } from './examples'
+import { FONT_CATALOGUE } from './font-catalogue'
 import { readFontFile } from './font-file'
 import { fallbackFace } from './font-fallback'
 import { LOCAL_FONT_METRICS, WEB_FONT_METRICS } from './font-metrics.gen'
@@ -20,8 +21,9 @@ import { FONT_ROLES, fontPackage, fontSlot, LOCAL_FALLBACK_FONTS, type FontMetri
 import { composeTheme, parsePalette, parseSystem, type System } from './systems'
 
 /**
- * The fallback faces' metrics law. Each web font a house system names has a row in
- * `font-metrics.gen.ts`, and each row agrees with the font file a page loads for that family.
+ * The fallback faces' metrics law. Each web font a house system names or the font catalogue
+ * lists (`font-catalogue.ts`) has a row in `font-metrics.gen.ts`, and each row agrees with the
+ * font file a page loads for that family.
  * `node scripts/font-metrics.mjs` writes the rows from the same files, so a row that disagrees
  * names a font package that moved to another release of the font: run the script again.
  *
@@ -49,7 +51,7 @@ const houseFamilies = (): string[] =>
     ),
   ].sort()
 
-/** The docs site installs every face a house system names. */
+/** The docs site installs every face a house system names and the catalogue lists. */
 const fromSite = createRequire(resolve(ROOT, 'apps/docs/package.json'))
 
 /** The file a page loads for the family's Latin text at the regular weight, as the script reads it. */
@@ -66,8 +68,9 @@ function fontFile(family: string): Uint8Array {
 const TOLERANCE = 0.01
 
 describe('the web fonts’ metrics', () => {
-  it('has a row for every family a house system names, and for no other', () => {
-    expect(Object.keys(WEB_FONT_METRICS).sort()).toEqual(houseFamilies())
+  it('has a row for every family a house system names or the catalogue lists, and for no other', () => {
+    const known = new Set([...houseFamilies(), ...FONT_CATALOGUE.map((entry) => entry.family)])
+    expect(Object.keys(WEB_FONT_METRICS).sort()).toEqual([...known].sort())
   })
 
   it('agrees with each family’s font file', () => {

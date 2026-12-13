@@ -613,18 +613,23 @@ function agentsText(
     wrap(
       `This app's interface is built with polymorph, in ${notes.built}: a closed vocabulary of ` +
         'components, called members, and lint rules, the red rules, that hold application code ' +
-        'to it. Screens compose members and bind content to them. The theme decides every ' +
-        'colour, size, font and motion.',
+        'to it. Screens compose members and bind content to them.',
     ),
     '',
+    // The brand step comes first, in two lines: the block is held to a length, and the theme skill
+    // has the rest. With the bullet on what code may not contain, it says the theme decides the look.
+    bullet(
+      'The theme is the product’s own, written first (`theme propose "<brief>" --name <product> ' +
+        '--save`): a house pairing makes every product look the same. Exact brand colours are the ' +
+        'palette’s `pins`.',
+    ),
     bullet(
       `\`${CARD_FILE}\` is the contract: every member, its props, the token families, the rules ` +
         'and the exception ladder. A member or prop that is not in it does not exist.' +
         (notes.props === '' ? '' : ` ${notes.props}`),
     ),
     bullet(`Application code may not contain ${notes.forbids}.`),
-    // One line: the block is held to a length, and the theme skill has the rest.
-    bullet('A brand’s exact colours are the palette’s `pins`, and its icons an icon declaration.'),
+
     bullet(
       'A need the vocabulary does not cover climbs the exception ladder from its first rung: ' +
         `${listed(ladder)}. Another library's component goes inside ${notes.boundary}, and ` +

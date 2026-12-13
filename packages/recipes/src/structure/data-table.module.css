@@ -175,7 +175,7 @@ button > .content[data-width='fill'] {
      including the border. It holds buttons, so its fill is the selected
      surface, which every text role can be read on. */
   background: var(--pm-selection-surface);
-  border: 1px solid var(--pm-selection-border);
+  border: var(--pm-border-width) solid var(--pm-selection-border);
   border-radius: var(--pm-radius-sm);
   animation: data-table-bulk-enter var(--pm-motion-duration-control) var(--pm-motion-easing-enter);
 }

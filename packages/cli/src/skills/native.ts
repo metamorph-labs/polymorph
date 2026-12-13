@@ -433,8 +433,8 @@ needs. The change belongs in a polymorph release.
       path: 'polymorph-native/SKILL.md',
       contents: skill(
         'polymorph-native',
-        'Build or change a SwiftUI or Jetpack Compose screen with the polymorph design ' +
-          "system's native members, or add them to a new or existing iOS or Android app. Use " +
+        'Build or change a SwiftUI or Jetpack Compose screen with the polymorph UI ' +
+          "library's native members, or add them to a new or existing iOS or Android app. Use " +
           'when Swift code imports PolymorphUI or PolymorphTokens, when Package.swift or an ' +
           'Xcode project names github.com/metamorph-labs/polymorph, when a Gradle build depends ' +
           'on com.github.metamorph-labs.polymorph (JitPack) or dev.polymorph and Kotlin imports ' +

@@ -28,7 +28,7 @@
   color: var(--pm-text-primary);
   cursor: text;
   background: var(--pm-bg-surface);
-  border: 1px solid var(--pm-border-field);
+  border: var(--pm-border-width) solid var(--pm-border-field);
   border-radius: var(--pm-radius-control);
 
   /* The control seat shadow, from Input's recipe, used by every field in the family. */
@@ -193,7 +193,7 @@
   padding: 0;
   overflow: hidden;
   background: var(--pm-bg-overlay);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-surface);
   box-shadow: var(--pm-shadow-transient);
   transform-origin: var(--radix-popover-content-transform-origin);
@@ -302,7 +302,7 @@
   color: var(--pm-text-primary);
   cursor: pointer;
   user-select: none;
-  border: 1px solid transparent;
+  border: var(--pm-border-width) solid transparent;
   border-radius: var(--pm-radius-sm);
   outline: none;
   font-variant-numeric: var(--pm-font-numeric);

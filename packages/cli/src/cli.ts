@@ -31,6 +31,7 @@ import { FlagError, readFlags, verbIn } from './flags'
 import { iconsCommand } from './icons'
 import {
   checkoutHolding,
+  initAsking,
   initCommand,
   InitError,
   packageManagerOf,
@@ -130,6 +131,12 @@ export interface Cli {
   err?: (line: string) => void
   /** Reads all of stdin, for a verb given `-`. Without it, this process's stdin is read. */
   input?: () => Promise<string>
+  /**
+   * Asks the person at the terminal one question and resolves to the line they type. The entry
+   * point passes it only when stdin and stdout are a terminal, so without it the command asks
+   * nothing: `init` with no brief keeps a house pairing and says how to write the product's own.
+   */
+  prompt?: (question: string) => Promise<string>
   /**
    * The user's home directory, where Claude Code keeps the plugins it has installed. `agents`
    * reads it to leave out the skills the plugin already gives. The entry point passes it; without
@@ -261,6 +268,19 @@ export async function main(cli: Cli, argv: string[], verify?: Verify): Promise<O
     if (note !== null) cli.err(note)
   }
   if (verb !== undefined && verb.needs !== null) return runToolVerb(cli, verb, argv)
+  // `init` may ask the tools for a theme proposed from a brief, and the person for the brief.
+  if (verb?.name === 'init') {
+    const parsed = parse(argv)
+    if (!('flags' in parsed)) return refuse(cli, parsed)
+    const [, ...items] = parsed.rest
+    try {
+      return await initAsking(cli, items, parsed.flags)
+    } catch (error) {
+      if (!reported(error)) throw error
+      cli.out(error.message)
+      return { code: 1 }
+    }
+  }
   if (verb?.name !== 'check' && verb?.name !== 'prerender') return run(cli, argv)
 
   const parsed = parse(argv)
@@ -341,27 +361,31 @@ export function run(cli: Cli, argv: string[]): Outcome {
         return { code: 2 }
     }
   } catch (error) {
-    if (
-      error instanceof UnknownItemError ||
-      error instanceof EscapingDirError ||
-      error instanceof PatchError ||
-      error instanceof InitError ||
-      error instanceof UnshippedMemberError ||
-      error instanceof FrameworkMismatchError ||
-      error instanceof UnknownFrameworkError ||
-      error instanceof NoBuildFilesError ||
-      error instanceof AgentRecordError ||
-      error instanceof OwnThemeError
-    ) {
-      cli.out(error.message)
-      return { code: 1 }
-    }
-    throw error
+    if (!reported(error)) throw error
+    cli.out(error.message)
+    return { code: 1 }
   }
+}
+
+/** An error a command reports as its message and exit code 1, rather than as a crash. */
+function reported(error: unknown): error is Error {
+  return (
+    error instanceof UnknownItemError ||
+    error instanceof EscapingDirError ||
+    error instanceof PatchError ||
+    error instanceof InitError ||
+    error instanceof UnshippedMemberError ||
+    error instanceof FrameworkMismatchError ||
+    error instanceof UnknownFrameworkError ||
+    error instanceof NoBuildFilesError ||
+    error instanceof AgentRecordError ||
+    error instanceof OwnThemeError
+  )
 }
 
 interface Flags {
   platform?: string
+  brief?: string
   name?: string
   id?: string
   package?: string
@@ -388,6 +412,7 @@ interface Flags {
 /** The flags `Flags` holds a value for, by the name a command line gives them. */
 const VALUE_FLAGS = {
   platform: 'platform',
+  brief: 'brief',
   name: 'name',
   id: 'id',
   package: 'package',

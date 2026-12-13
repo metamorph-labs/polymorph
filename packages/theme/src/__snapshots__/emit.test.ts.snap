@@ -91,6 +91,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-material-saturate: 1;
   --pm-material-surface: #ffffff;
   --pm-texture-page: none;
+  --pm-border-width: 1px;
   --pm-focus-width: 2px;
   --pm-focus-offset: -2px;
   --pm-focus-place: inside;

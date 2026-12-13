@@ -108,6 +108,16 @@ describe('type scale', () => {
     expect(seen.size).toBe(TYPE_PERSONALITIES.length)
   })
 
+  it('draws a rounded face’s titles and display heavier, and its icons with a heavier stroke', () => {
+    const rounded = deriveNonColorTokens(axesWith({ typePersonality: 'rounded' }))
+    const grotesque = deriveNonColorTokens(axesWith({ typePersonality: 'grotesque' }))
+    expect(rounded.text['2xl'].weight).toBeGreaterThan(grotesque.text['2xl'].weight)
+    expect(rounded.display.md.weight).toBeGreaterThan(grotesque.display.md.weight)
+    expect(rounded.display.lg.weight).toBeLessThanOrEqual(HEADING_WEIGHT_RANGE.max)
+    expect(rounded.text.md.weight).toBe(grotesque.text.md.weight)
+    expect(parseFloat(rounded.icon.stroke.md)).toBeGreaterThan(parseFloat(grotesque.icon.stroke.md))
+  })
+
   it('routes the body steps at the body slot, the heading steps at the heading slot and display at the display slot', () => {
     const { text, display } = deriveNonColorTokens(base)
     expect(TEXT_STEPS.map((step) => [step, text[step].family])).toEqual([
@@ -321,6 +331,30 @@ describe('elevation and focus', () => {
     // raised is three layers (contact + mid + ambient).
     expect(shadow.raised.split(',').length).toBe(3)
     expect(shadow.overlay.split(',').length).toBe(2)
+  })
+
+  it('gives an outlined theme hard ink shadows that stand further off at each step', () => {
+    const tokens = deriveNonColorTokens(axesWith({ depth: 'outlined' }))
+    expect(tokens.shadow).toEqual({
+      control: '2px 2px 0 rgb(0 0 0 / 0.9)',
+      raised: '4px 4px 0 rgb(0 0 0 / 0.9)',
+      overlay: '6px 6px 0 rgb(0 0 0 / 0.9)',
+    })
+    // A sticker is printed flat: no lit highlight on its fills.
+    expect(tokens.insetTop).toBe('none')
+    // The throw scales the offset along both axes, and the shadow stays hard.
+    const far = deriveNonColorTokens(axesWith({ depth: 'outlined' }), 'normal', {
+      shadow: { throw: 1.5 },
+    })
+    expect(far.shadow.raised).toBe('6px 6px 0 rgb(0 0 0 / 0.9)')
+  })
+
+  it('draws a 2px outline under outlined and a 1px outline under every other depth', () => {
+    const width = (depth: Axes['depth']) => deriveNonColorTokens(axesWith({ depth })).border.width
+    expect(width('outlined')).toBe('2px')
+    for (const depth of ['flat', 'borders', 'elevated', 'glass'] as const) {
+      expect(width(depth), depth).toBe('1px')
+    }
   })
 
   it('draws the focus mark 2px wide at the standard temperament, 3px at stark, 2px at soft', () => {

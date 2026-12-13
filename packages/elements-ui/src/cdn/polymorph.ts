@@ -31,6 +31,9 @@
  * defines a tag (`house-modes.ts`), so a `<poly-mode-switch>` shows the
  * preference the pre-paint script applied, and a page whose preference is
  * `system` follows the device.
+ *
+ * Once the page has loaded, it warns in the console of each font the system the
+ * page wears names and the page did not link (`watchFonts`).
  */
 // `polymorph-base.css`, and first in `polymorph.css`: the base layer, the host rule and the rules for an element that has
 // not rendered, before any member's recipe.
@@ -39,7 +42,7 @@ import '@polymorph/elements/host.css'
 import '@polymorph/elements/pending.css'
 
 import { defineAll } from '@polymorph/elements/loader'
-import { hydrateMode } from '@polymorph/engine/runtime'
+import { hydrateMode, watchFonts } from '@polymorph/engine/runtime'
 import { AGENT_ATTRIBUTE, applyAgentSetting } from '@polymorph/engine/webmcp'
 
 import { DEFINITIONS } from '../definitions'
@@ -48,6 +51,9 @@ import { definePolyScreen } from '../screen/element'
 import { HOUSE_MODES } from './house-modes'
 
 hydrateMode(HOUSE_MODES)
+// The no-build files are a development build, so a page is warned of each font the system it
+// wears names and the page did not link.
+watchFonts()
 defineAll(DEFINITIONS, LOADERS)
 definePolyScreen()
 

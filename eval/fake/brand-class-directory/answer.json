@@ -1,0 +1,84 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ClassDirectory",
+  "purpose": "Every family in the class, found by a name typed, each with a way to message it.",
+  "inputs": [
+    {
+      "name": "families",
+      "type": "Family[]",
+      "doc": "The families the text typed matches, every family when nothing is typed. `parents` arrives joined (\"Ada and Sam Okafor\")."
+    },
+    { "name": "query", "type": "string", "doc": "The text typed." },
+    { "name": "onQueryChange", "type": "(value: string) => void" },
+    { "name": "noMatches", "type": "boolean", "doc": "Text is typed, and no family matches it." },
+    { "name": "onClearQuery", "type": "() => void" },
+    { "name": "onMessage", "type": "(id: string) => void" }
+  ],
+  "types": { "./families": ["Family"] },
+  "root": {
+    "component": "SearchPage",
+    "props": {
+      "title": "Class directory",
+      "description": "Every family in the class, for a play date or a lift home.",
+      "searchLabel": "Find a family",
+      "search": {
+        "component": "SearchInput",
+        "props": {
+          "aria-label": "A child's or a parent's name",
+          "placeholder": "A child's or a parent's name",
+          "value": { "$": "query" },
+          "onChange": { "$": "onQueryChange" }
+        }
+      },
+      "empty": { "$": "noMatches" },
+      "emptyState": {
+        "$object": {
+          "title": "No family matches that name",
+          "description": "Check the spelling, or clear the search to see every family.",
+          "action": {
+            "component": "Button",
+            "props": {
+              "label": "Clear the search",
+              "variant": "soft",
+              "tone": "accent",
+              "onClick": { "$": "onClearQuery" }
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": "Families" },
+        "children": [
+          {
+            "$each": "families",
+            "as": "family",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "family.child" },
+                "description": { "$": "family.parents" },
+                "leading": {
+                  "component": "Avatar",
+                  "props": { "name": { "$": "family.child" }, "src": { "$": "family.photo" } }
+                },
+                "trailing": {
+                  "component": "Button",
+                  "props": {
+                    "label": "Message",
+                    "variant": "outline",
+                    "size": "sm",
+                    "onClick": { "$": "onMessage", "with": ["family.id"] }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

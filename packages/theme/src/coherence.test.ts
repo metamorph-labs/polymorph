@@ -67,3 +67,43 @@ describe('the coherence audit on motion', () => {
     ])
   })
 })
+
+/**
+ * The outline constraints, each on tokens changed to break it: the outline's width follows the
+ * depth, and an outlined system's shadows are hard.
+ */
+describe('the coherence audit on outlines', () => {
+  const outlined = { ...exampleQuietTheme.axes, depth: 'outlined' as const }
+
+  it('finds nothing in what the derivation writes', () => {
+    expect(auditCoherence(outlined, deriveNonColorTokens(outlined))).toEqual([])
+  })
+
+  it('fails on a hairline under outlined and a heavy outline under another depth', () => {
+    const hairline = { ...deriveNonColorTokens(outlined), border: { width: '1px' } }
+    expect(auditCoherence(outlined, hairline).map((violation) => violation.rule)).toEqual([
+      'outline-follows-depth',
+    ])
+    const axes = exampleQuietTheme.axes
+    const heavy = { ...deriveNonColorTokens(axes), border: { width: '2px' } }
+    expect(auditCoherence(axes, heavy).map((violation) => violation.rule)).toEqual([
+      'outline-follows-depth',
+    ])
+  })
+
+  it('fails on a blurred shadow under outlined', () => {
+    const derived = deriveNonColorTokens(outlined)
+    const soft = {
+      ...derived,
+      shadow: { ...derived.shadow, raised: '4px 4px 8px rgb(0 0 0 / 0.9)' },
+      shadowLayers: {
+        ...derived.shadowLayers,
+        raised: derived.shadowLayers.raised.map((layer) => ({ ...layer, blur: 8 })),
+      },
+    }
+    expect(auditCoherence(outlined, soft).map(coherenceMessage)).toEqual([
+      'outlined-casts-hard: depth: outlined derived shadow.raised = "4px 4px 8px rgb(0 0 0 / 0.9)". ' +
+        'An outlined surface casts a hard copy of itself, offset with no blur.',
+    ])
+  })
+})

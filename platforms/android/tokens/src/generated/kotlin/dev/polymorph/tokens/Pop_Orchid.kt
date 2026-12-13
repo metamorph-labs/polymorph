@@ -312,6 +312,7 @@ internal object Pop_Orchid {
                 dark = PMRgba(28, 20, 26, 1f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 2f, offset = -2f),
         chipOn = "wash",
         icon = PMIcons(

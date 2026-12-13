@@ -65,6 +65,20 @@ const serve = async ({ project }) => {
   await serveStdio(context(project))
 }
 
+/** Asks one question on the terminal: given only when stdin and stdout are one, so a pipe is never asked. */
+const prompt =
+  process.stdin.isTTY && process.stdout.isTTY
+    ? async (question) => {
+        const { createInterface } = await import('node:readline/promises')
+        const terminal = createInterface({ input: process.stdin, output: process.stdout })
+        try {
+          return await terminal.question(question)
+        } finally {
+          terminal.close()
+        }
+      }
+    : undefined
+
 const { code } = await main(
   {
     root: ROOT,
@@ -84,6 +98,7 @@ const { code } = await main(
     origin: 'checkout',
     tools,
     serve,
+    prompt,
     home: homedir(),
   },
   process.argv.slice(2),

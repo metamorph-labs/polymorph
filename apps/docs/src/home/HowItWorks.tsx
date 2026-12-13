@@ -1,8 +1,8 @@
 import { Card, Grid, Heading, Stack, Text } from '@polymorph/react-ui'
 
 /**
- * How the system works, in three steps a reader takes in order: define the design system, have it
- * applied, have the result checked. The third says plainly that the checks are a machine's, which
+ * How the system works, in three steps a reader takes in order: define the product's own design
+ * system, have it applied, have the result checked. The third says plainly that the checks are a machine's, which
  * is what sets the system apart from a written guide.
  *
  * Each card draws its step as a Heading rather than a Card title, because a Card title in a
@@ -19,9 +19,11 @@ export function HowItWorks() {
         <Stack gap={3}>
           <Heading level={3}>Define your design system</Heading>
           <Text tone="secondary">
-            Polymorph lifts design into a few higher-level decisions, like geometry, depth, density,
-            type, contrast and motion. Set them yourself, or start from a ready-made look and change
-            it. You never touch hundreds of token values.
+            Tell your agent about your product, its colours, its fonts and its mood, and it writes a
+            design system that's yours. Polymorph lifts design into a few higher-level decisions,
+            like geometry, depth, density, type, contrast and motion, so you never touch hundreds of
+            token values. The ready-made looks are examples to learn from: an app that wears one
+            looks like every other app that does.
           </Text>
         </Stack>
       </Card>

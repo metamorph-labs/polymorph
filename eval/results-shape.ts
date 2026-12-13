@@ -848,15 +848,18 @@ const PROJECT_RECORD = obj({
     bool({
       description:
         'Whether the screen the harness wrote meets every requirement of its brief ' +
-        '(`eval/requirements/<brief>.json`). False when it wrote none, or only modules that ' +
-        'hold none. Null when it wrote one the requirements cannot read: a Vue or Svelte ' +
-        'single-file component, an Angular component, or a page that uses the elements.',
+        '(`eval/requirements/<brief>.json`), and the app’s theme its `theme` when the brief ' +
+        'has one. False when it wrote none, or only modules that hold none. Null when it wrote ' +
+        'one the requirements cannot read: a Vue or Svelte single-file component, an Angular ' +
+        'component, or a page that uses the elements.',
     }),
   ),
   failedRequirements: arr(str(), {
     description:
       'The requirements the screen does not meet, by id, in the brief’s order: every one when ' +
-      'the harness wrote no screen. Empty when the screen was not judged.',
+      'the harness wrote no screen. Empty when the screen was not judged. The theme ' +
+      'requirements the app does not meet (`own-theme`, `fonts-loaded`, `brief-fonts`) follow, ' +
+      'for a brief with a `theme`.',
   }),
   screen: nullable(
     obj(

@@ -21,7 +21,7 @@
   max-inline-size: calc(var(--pm-space-10) * 4);
   padding: var(--pm-inset-pane);
   background: var(--pm-bg-overlay);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-surface);
   box-shadow: var(--pm-shadow-transient);
 }

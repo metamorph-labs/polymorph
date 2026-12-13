@@ -18,6 +18,7 @@ import {
   composeTheme,
   HEADING_WEIGHT_RANGE,
   MAX_NEUTRAL_TINT,
+  oklchOf,
   parsePalette,
   parseSystem,
   RADIUS_ASSIGNMENT_DEFAULT,
@@ -25,6 +26,7 @@ import {
 } from '@polymorph/theme'
 import { describe, expect, it } from 'vitest'
 
+import { COLOUR_NAMES } from './propose-colours'
 import { TOOLS } from './server'
 import {
   DEGREES,
@@ -817,10 +819,9 @@ describe('propose_theme', () => {
   })
 
   it('maps intent words to axis and seed moves, and says which word did what', () => {
-    // Based on a named system, not the catalogue's first. The default base is
-    // alphabetical, and `dew` sorts first and already uses Fraunces. From there
-    // "editorial" has no display move to make, and the claim below would test
-    // the catalogue's order instead of the table.
+    // Based on a named system, so the claim tests the table and not the house
+    // system the words would start from: from an editorial system "editorial"
+    // has no display move to make.
     const answer = proposeTheme(context, {
       intent: 'calmer, more editorial, warmer paper',
       basedOn: { system: 'flint' },
@@ -853,6 +854,8 @@ describe('propose_theme', () => {
       'stark warm grain dark',
       'pill buttons, bold headings',
       'heavier titles, heavier titles, pill badges, sharp',
+      'sticker, bouncy, sunny yellow and hot pink, rounded type',
+      'Nunito and Fraunces, #1f4fd8, cream background',
       '',
     ]) {
       const answer = proposeTheme(context, { intent })
@@ -919,8 +922,8 @@ describe('propose_theme', () => {
   })
 
   it('returns a word it does not know instead of guessing at one', () => {
-    const answer = proposeTheme(context, { intent: 'make it feel zesty and brutalist' })
-    expect(answer.unmapped).toEqual(['zesty', 'brutalist'])
+    const answer = proposeTheme(context, { intent: 'make it feel zesty and quixotic' })
+    expect(answer.unmapped).toEqual(['zesty', 'quixotic'])
     // Nothing changed, because no word was understood. A proposal that changed
     // an axis here would mean the tool invented a meaning.
     expect(answer.rationale).toEqual([])
@@ -1147,7 +1150,7 @@ describe('propose_theme', () => {
       intent: 'denser',
       basedOn: { system: 'press', palette: 'petrol' },
     })
-    expect(answer.basedOn).toEqual({ system: 'press', palette: 'petrol' })
+    expect(answer.basedOn).toEqual({ system: 'press', palette: 'petrol', why: 'The system named.' })
     expect((answer.palette as { accentHue: number }).accentHue).toBe(
       registry.theme.palettes.find((palette) => palette.name === 'petrol')?.accentHue,
     )
@@ -1214,6 +1217,206 @@ describe('propose_theme', () => {
       })
       expect(moved, word).toBe(true)
     }
+  })
+
+  it('defines a product’s own system from its brief: register, colours, type, depth and name', () => {
+    const brief =
+      'playful, loud, sticker-like class parents directory for an Indian school, sunny yellow ' +
+      'and hot pink, rounded friendly type, bouncy'
+    const answer = proposeTheme(context, { intent: brief, name: 'Classmates' })
+    // A playful register to start from, not the first designed system.
+    expect(answer.basedOn).toMatchObject({ system: 'pop', palette: 'orchid' })
+    expect(answer.basedOn.why).toContain('move least')
+    const system = parseSystem(answer.system)
+    const palette = parsePalette(answer.palette)
+    expect([system.name, palette.name, system.defaultPalette]).toEqual([
+      'classmates',
+      'classmates',
+      'classmates',
+    ])
+    expect(system.axes).toMatchObject({
+      depth: 'outlined',
+      typePersonality: 'rounded',
+      geometry: 'round',
+      motionTemperament: 'expressive',
+    })
+    expect(system.fonts.body).toEqual({ family: 'Nunito Variable', fallback: 'sans' })
+    expect(system.fonts.display.family).toBe('Nunito Variable')
+    expect(system.fonts.heading).toBeUndefined()
+    // The hues `polymorph theme hue` reads from the colours the names stand for.
+    const hue = (value: string) => Math.round(oklchOf(value)?.h ?? -1) % 360
+    expect(palette.accentHue).toBe(hue(COLOUR_NAMES['sunny yellow'] as string))
+    expect(palette.gradientHue).toBe(hue(COLOUR_NAMES['hot pink'] as string))
+    // Every word it could not place is still reported.
+    expect(answer.unmapped).toEqual(['class', 'parents', 'directory', 'indian', 'school'])
+    expect(answer.lawful).toBe(true)
+    expect(answer.faults).toEqual([])
+  })
+
+  it('reads a colour by its name or as CSS writes it, and before a page noun as the page', () => {
+    const plain = { basedOn: { system: 'plain' } }
+    const palette = (intent: string) =>
+      parsePalette(proposeTheme(context, { intent, ...plain }).palette)
+    const hue = (value: string) => Math.round(oklchOf(value)?.h ?? -1) % 360
+    const pink = hue('#ff69b4')
+    for (const intent of [
+      'hot pink',
+      'hot-pink',
+      '#FF69B4',
+      'rgb(255 105 180)',
+      'rgba(255, 105, 180, 0.5)',
+      'hsl(330, 100%, 70.6%)',
+    ]) {
+      expect(palette(intent).accentHue, intent).toBe(pink)
+    }
+
+    // Plain's budget has no colour, so a named colour raises it, and says so.
+    const raised = proposeTheme(context, { intent: 'teal', ...plain })
+    expect(raised.rationale[0]?.moves).toContainEqual({
+      field: 'palette.chromaBudget',
+      from: 'none',
+      to: 'medium',
+    })
+    expect(raised.rationale[0]?.why).toContain('pin it')
+    expect(raised.lawful).toBe(true)
+
+    // The first colour is the accent, the second the gradient's partner, which `gradient` keeps.
+    const two = palette('teal and coral, gradient')
+    expect([two.accentHue, two.gradientHue]).toEqual([
+      hue(COLOUR_NAMES['teal'] as string),
+      hue(COLOUR_NAMES['coral'] as string),
+    ])
+    const third = proposeTheme(context, { intent: 'teal, coral and navy', ...plain })
+    expect(third.unmapped).toEqual(['navy'])
+    expect(third.unread[0]?.why).toContain('two brand hues')
+
+    // Before a page noun, and when too pale to carry a fill, a colour is the page.
+    const cream = palette('cream background')
+    expect([cream.neutralHue, cream.neutralTint]).toEqual([
+      hue(COLOUR_NAMES['cream'] as string),
+      MAX_NEUTRAL_TINT,
+    ])
+    expect(palette('lavender').neutralHue).toBe(hue(COLOUR_NAMES['lavender'] as string))
+    expect(palette('lavender').accentHue).toBe(palette('').accentHue)
+
+    // A modifier is read with the colour after it, and alone keeps the table's meaning.
+    const green = proposeTheme(context, { intent: 'dark green', ...plain })
+    expect((green.system as { defaultMode: string }).defaultMode).not.toBe('dark')
+    expect(green.rationale.map((entry) => entry.word)).toEqual(['dark green'])
+    const mode = proposeTheme(context, { intent: 'dark', ...plain })
+    expect((mode.system as { defaultMode: string }).defaultMode).toBe('dark')
+
+    // A colour with no hue seeds none, except as a page with no tint.
+    const grey = proposeTheme(context, { intent: 'black, #808080, white background', ...plain })
+    expect(grey.unmapped).toEqual(['black', '#808080'])
+    expect(grey.unread.map((entry) => entry.why)).toEqual([
+      expect.stringContaining('has no hue'),
+      expect.stringContaining('has no hue'),
+    ])
+    expect(parsePalette(grey.palette).neutralTint).toBe(0)
+
+    // A colour name is read before the table, so none may be a word of the table.
+    const words = PROJECTIONS.flatMap((projection) => [...projection.words])
+    for (const name of Object.keys(COLOUR_NAMES)) expect(words, name).not.toContain(name)
+  })
+
+  it('reads a family the font catalogue measures, or a mood of type, into the font slots', () => {
+    const plain = { basedOn: { system: 'plain' } }
+    const read = (intent: string) => proposeTheme(context, { intent, ...plain })
+    const fonts = (intent: string) => parseSystem(read(intent).system).fonts
+
+    // Alone, the first family is the body and the display, and sets the personality.
+    const nunito = read('Nunito')
+    expect(parseSystem(nunito.system).axes.typePersonality).toBe('rounded')
+    expect(fonts('Nunito')).toMatchObject({
+      body: { family: 'Nunito Variable', fallback: 'sans' },
+      display: { family: 'Nunito Variable', fallback: 'sans' },
+    })
+    // A second family alone takes the headings and the display steps.
+    expect(fonts('Nunito and Fraunces')).toMatchObject({
+      body: { family: 'Nunito Variable' },
+      heading: { family: 'Fraunces Variable', fallback: 'serif' },
+      display: { family: 'Fraunces Variable' },
+    })
+    // A slot noun after a family names its slot, and leaves the personality.
+    const headings = read('Fraunces headings')
+    expect(parseSystem(headings.system).fonts.heading?.family).toBe('Fraunces Variable')
+    expect(parseSystem(headings.system).fonts.body.family).toBe(
+      parseSystem(read('').system).fonts.body.family,
+    )
+    expect(parseSystem(headings.system).axes.typePersonality).toBe(
+      parseSystem(read('').system).axes.typePersonality,
+    )
+    expect(fonts('Fira Code for code').mono.family).toBe('Fira Code Variable')
+    expect(fonts('Baloo').body.family).toBe('Baloo 2 Variable')
+    expect(read('Baloo 2 type').rationale.map((entry) => entry.word)).toEqual(['baloo 2 type'])
+
+    // A mood of type governs a noun of type up to two words on; without one it is the table's word.
+    const rounded = read('rounded friendly type')
+    expect(rounded.rationale.map((entry) => entry.word)).toEqual(['rounded type', 'friendly'])
+    expect(parseSystem(rounded.system).fonts.body.family).toBe('Nunito Variable')
+    const corners = read('rounded corners')
+    expect(corners.rationale).toEqual([
+      expect.objectContaining({
+        word: 'rounded corners',
+        moves: [{ field: 'axes.geometry', from: 'soft', to: 'round' }],
+      }),
+    ])
+    expect(fonts('serif headings').heading?.family).toBe('Source Serif 4 Variable')
+
+    // A family is a name, so it is read only as its name is spelled.
+    expect(read('a new outfit').unmapped).toEqual(['new', 'outfit'])
+    // A family or a mood the catalogue lacks is reported with why, and moves nothing.
+    const missing = read('Poppins font, handwritten type')
+    expect(missing.unmapped).toEqual(['poppins', 'handwritten type'])
+    for (const entry of missing.unread) expect(entry.why).toContain('font catalogue')
+    expect(missing.system).toEqual(read('').system)
+
+    for (const intent of ['Nunito', 'Nunito and Fraunces', 'rounded type', 'serif headings']) {
+      expect(read(intent).lawful, intent).toBe(true)
+    }
+  })
+
+  it('names the system and the palette after the product', () => {
+    const name = (args: { intent: string; name?: string }) =>
+      (proposeTheme(context, args).system as { name: string }).name
+    expect(name({ intent: 'calm', name: 'Classmates' })).toBe('classmates')
+    expect(name({ intent: 'calm', name: 'Class Mates!' })).toBe('class-mates')
+    // The intent may give it, and its words are not reported as design words.
+    const given = proposeTheme(context, { intent: 'a directory for Classmates, playful' })
+    expect((given.palette as { name: string }).name).toBe('classmates')
+    expect(given.unmapped).toEqual(['directory'])
+    expect(name({ intent: 'calm, called Class Mates' })).toBe('class-mates')
+    expect(name({ intent: 'calm for “Class Mates”' })).toBe('class-mates')
+    // A capitalised word before a lowercase one is a proper adjective, not the product.
+    const school = proposeTheme(context, {
+      intent: 'calm, for Indian schools',
+      basedOn: { system: 'plain' },
+    })
+    expect((school.system as { name: string }).name).toBe('plain-calm')
+    expect(school.unmapped).toEqual(['indian', 'schools'])
+
+    const digits = proposeTheme(context, { intent: 'calm', name: '2024' })
+    expect(digits.lawful).toBe(false)
+    expect(digits.faults[0]).toContain('kebab-case')
+    const house = proposeTheme(context, { intent: 'calm', name: 'pop' })
+    expect(house.warnings).toContainEqual(expect.stringContaining('already a house system'))
+  })
+
+  it('starts from the house system the words move least, and says why', () => {
+    const technical = proposeTheme(context, { intent: 'technical, dense' })
+    expect(technical.basedOn.system).toBe('terminal')
+    expect(technical.basedOn.why).toContain('already has')
+    // Words that move every house system alike start from the first designed system.
+    const plainest = registry.theme.systems.find((system) => system.kind === 'designed')
+    for (const intent of ['', 'zesty']) {
+      const answer = proposeTheme(context, { intent })
+      expect(answer.basedOn.system, intent).toBe(plainest?.name)
+      expect(answer.basedOn.why, intent).toContain('alike')
+    }
+    // A sticker is depth: from an elevated register it is one step, from glass two.
+    const sticker = proposeTheme(context, { intent: 'sticker, playful, loud' })
+    expect(sticker.basedOn.system).toBe('pop')
   })
 
   it('writes nothing', () => {

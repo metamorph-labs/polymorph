@@ -149,6 +149,15 @@ describe('polymorph init --framework elements', () => {
     expect(head).toContain('<link rel="stylesheet" href="polymorph/theme.css" />')
     expect(head).toContain('<script type="module" src="polymorph/polymorph.js"></script>')
     expect(head.indexOf('polymorph-base.css')).toBeLessThan(head.indexOf('polymorph.js'))
+    // A page installs no package, so it links each font its system names, at the registry's version.
+    const plain = registry.theme.systems.find((system) => system.name === 'plain')
+    expect(plain?.fonts.length).toBeGreaterThan(0)
+    for (const font of plain?.fonts ?? []) {
+      const version = registry.packages[font.package]?.replace(/^\^/, '')
+      expect(head).toContain(
+        `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/${font.package}@${version}/index.css" />`,
+      )
+    }
     expect(html).toContain('<html lang="en" data-system="plain" data-palette="neutral">')
     // Exposing a page to an agent is its owner's decision, so the example states no agent setting.
     expect(html).not.toContain('data-agent')

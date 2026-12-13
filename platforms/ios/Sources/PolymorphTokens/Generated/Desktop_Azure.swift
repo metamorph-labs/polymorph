@@ -327,6 +327,7 @@ extension PMTheme {
       saturate: 1,
       surface: PMDynamicColor(light: PMRGBA(255, 255, 255), dark: PMRGBA(22, 23, 25))
     ),
+    borderWidth: 1,
     focus: PMFocus(width: 2, offset: -2),
     chipOn: .wash,
     icon: PMIconScale(

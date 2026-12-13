@@ -296,6 +296,7 @@ internal object Glassmorphic_Azure {
                 dark = PMRgba(17, 24, 31, 0.91f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 2f, offset = -2f),
         chipOn = "wash",
         icon = PMIcons(

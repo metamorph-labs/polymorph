@@ -16,9 +16,16 @@ export type Geometry = (typeof GEOMETRIES)[number]
  * like texture: the set is fixed at eight, and choosing material means not
  * separating with borders or shadow alone.
  *
- * Ordered by strength: nothing, a line, a cast shadow, a pane of material.
+ * `outlined` separates with a heavy line and a hard offset shadow: its
+ * borders are drawn 2px wide (`border.width`) and its shadows are
+ * ink-dark copies of the surface, offset down and to the inline end with no
+ * blur. The border weight follows the depth rather than being a free choice,
+ * because a 2px outline beside a soft cast shadow is two separations at once.
+ *
+ * Ordered by strength: nothing, a line, a heavy line with a hard shadow, a cast
+ * shadow, a pane of material.
  */
-export const DEPTHS = ['flat', 'borders', 'elevated', 'glass'] as const
+export const DEPTHS = ['flat', 'borders', 'outlined', 'elevated', 'glass'] as const
 export type Depth = (typeof DEPTHS)[number]
 
 export const DENSITIES = ['compact', 'standard', 'comfortable'] as const
@@ -27,7 +34,12 @@ export type Density = (typeof DENSITIES)[number]
 export const CONTRAST_TEMPERAMENTS = ['soft', 'standard', 'stark'] as const
 export type ContrastTemperament = (typeof CONTRAST_TEMPERAMENTS)[number]
 
-export const TYPE_PERSONALITIES = ['grotesque', 'humanist', 'mono', 'editorial'] as const
+/**
+ * The voice of the type. `rounded` is for rounded sans faces (Nunito, Baloo 2):
+ * heavier titles and display steps and a heavier icon stroke, to match their
+ * thick, soft terminals.
+ */
+export const TYPE_PERSONALITIES = ['grotesque', 'humanist', 'mono', 'editorial', 'rounded'] as const
 export type TypePersonality = (typeof TYPE_PERSONALITIES)[number]
 
 export const COLOR_STRATEGIES = ['quiet', 'tinted'] as const

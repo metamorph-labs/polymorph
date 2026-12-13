@@ -22,9 +22,9 @@
 }
 
 /* The box: the face with a `space-1` gutter on every side, never smaller than the size's control
-   height, and round at every geometry, as the Avatar inside is. Button's hairline border is the
-   gutter's outer pixel, so the padding is the rest of the step, and at `md` the box is exactly
-   Button's icon-only square.
+   height, and round at every geometry, as the Avatar inside is. Button's border
+   (`--pm-border-width`) is the gutter's outer edge, so the padding is the rest of the step, and
+   at `md` the box is exactly Button's icon-only square.
 
    Each selector names the size and the cell: one attribute more than Button's size rules, which
    set the block size and the inline padding this rule replaces. A built stylesheet carries its own
@@ -34,7 +34,7 @@
   min-inline-size: var(--pm-control-height-md);
   block-size: auto;
   min-block-size: var(--pm-control-height-md);
-  padding: calc(var(--pm-space-1) - 1px);
+  padding: calc(var(--pm-space-1) - var(--pm-border-width));
   border-radius: var(--pm-radius-pill);
 }
 

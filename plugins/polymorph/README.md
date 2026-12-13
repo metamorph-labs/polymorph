@@ -1,9 +1,10 @@
 # Polymorph for coding agents
 
-Polymorph is an open-source design system: one closed vocabulary of interface components for
-React, Vue, Svelte, Solid, Angular and plain HTML, a theme engine, and lint rules (the red rules)
-that keep design decisions out of application code. This plugin gives Claude Code and Codex what
-they need to build with it in your app: skills and an MCP server.
+Polymorph is an open-source UI library: one closed vocabulary of interface components for
+React, Vue, Svelte, Solid, Angular and plain HTML, a theme engine that compiles your product's own
+system and palette, and lint rules (the red rules) that keep design decisions out of application
+code. This plugin gives Claude Code and Codex what they need to build with it in your app: skills
+and an MCP server.
 
 <!-- Every file in this directory is written by `pnpm agents` from packages/cli/src/plugin.ts and
      packages/cli/src/skills.ts in the polymorph repository. Edit those, not these. -->

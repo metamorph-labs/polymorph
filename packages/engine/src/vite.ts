@@ -325,7 +325,7 @@ function themeModule(compiled: Compiled, storage: string | undefined, icons: boo
     ...(icons ? [`import ${JSON.stringify(ICONS)}`] : []),
     `import ${JSON.stringify(THEME_CSS)}`,
     ...compiled.fonts.map((font) => `import ${JSON.stringify(font)}`),
-    "import { getPalette, getSystem, hydrateTheme } from '@polymorph/engine/runtime'",
+    "import { getPalette, getSystem, hydrateTheme, watchFonts } from '@polymorph/engine/runtime'",
     '',
     `export const catalogue = ${JSON.stringify(compiled.catalogue)}`,
     `export const defaultSystem = ${JSON.stringify(compiled.defaultSystem)}`,
@@ -346,6 +346,8 @@ function themeModule(compiled: Compiled, storage: string | undefined, icons: boo
     '  const palette = getPalette()',
     '  if (system !== null && palette !== null) void ensurePairing(system, palette)',
     '}',
+    // In development, a warning for each font the system names that the page did not load.
+    'watchFonts()',
     '',
   ].join('\n')
 }

@@ -558,7 +558,8 @@ export function renderLines(
 export interface ProposalReading {
   system: unknown
   palette: unknown
-  basedOn: { system: string; palette: string }
+  /** `why` names why the proposal starts from that system; a server older than this front has none. */
+  basedOn: { system: string; palette: string; why?: string }
   rationale: { word: string; why: string; moves: { field: string; from: string; to: string }[] }[]
   unmapped: string[]
   /** The words in `unmapped` the table read and could not apply, each with why. */
@@ -581,6 +582,7 @@ export function proposalLines(answer: ProposalReading): string[] {
     `${nameOf(answer.system)} + ${nameOf(answer.palette)}, from ` +
       `${answer.basedOn.system} + ${answer.basedOn.palette}`,
   ]
+  if (answer.basedOn.why !== undefined) lines.push(`  ${answer.basedOn.why}`)
   for (const entry of answer.rationale) {
     lines.push(`  ${entry.word}  ${entry.why}`)
     for (const move of entry.moves) lines.push(`    ${move.field}  ${move.from} → ${move.to}`)

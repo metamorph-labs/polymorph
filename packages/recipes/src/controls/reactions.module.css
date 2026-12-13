@@ -38,7 +38,7 @@
   letter-spacing: var(--pm-text-sm-tracking);
   white-space: nowrap;
   background: var(--pm-bg-subtle);
-  border: 1px solid transparent;
+  border: var(--pm-border-width) solid transparent;
   border-radius: var(--pm-radius-pill);
 }
 

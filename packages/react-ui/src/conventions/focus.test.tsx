@@ -139,9 +139,9 @@ describe('the focus mark', () => {
 
   it('moves inside a border that carries state, so the state and the mark both show', () => {
     // An invalid field, a selected cell and a range endpoint draw their state in their border. The
-    // mark moves in by the 1px hairline every recipe draws, so the outline ends where the border
-    // begins and covers none of it.
-    sheet('.bordered { border: 1px solid rgb(1, 2, 3) }')
+    // mark moves in by the border width every recipe draws (`--pm-border-width`), so the outline
+    // ends where the border begins and covers none of it.
+    sheet('.bordered { border: var(--pm-border-width) solid rgb(1, 2, 3) }')
     for (const [label, value] of [
       ['aria-invalid', 'true'],
       ['data-invalid', ''],
@@ -152,7 +152,9 @@ describe('the focus mark', () => {
       const button = focusable('bordered')
       button.setAttribute(label, value)
       const computed = focusVisibly(button)
-      expect(computed.outlineOffset, label).toBe(`${px(theme.tokens.focus.offset) - 1}px`)
+      expect(computed.outlineOffset, label).toBe(
+        `${px(theme.tokens.focus.offset) - px(theme.tokens.border.width)}px`,
+      )
       expect(-px(computed.outlineOffset), label).toBe(
         px(computed.outlineWidth) + px(computed.borderTopWidth),
       )
@@ -177,14 +179,16 @@ describe('the focus mark', () => {
   it('adds the state border to the fill’s gap, so a selected filled cell shows both', () => {
     sheet(
       '.filledCell { color: rgb(10, 20, 30); background: rgb(200, 210, 220);' +
-        ' border: 1px solid rgb(1, 2, 3) }' +
+        ' border: var(--pm-border-width) solid rgb(1, 2, 3) }' +
         '.filledCell:focus-visible { --pm-focus-mark: currentcolor; ' +
         '--pm-focus-inset: var(--pm-focus-width) }',
     )
     const cell = focusable('filledCell')
     cell.setAttribute('data-selected', '')
     const computed = focusVisibly(cell)
-    expect(computed.outlineOffset).toBe(`${-2 * px(theme.tokens.focus.width) - 1}px`)
+    expect(computed.outlineOffset).toBe(
+      `${-2 * px(theme.tokens.focus.width) - px(theme.tokens.border.width)}px`,
+    )
     expect(computed.borderTopColor).toBe('rgb(1, 2, 3)')
   })
 
@@ -269,9 +273,13 @@ describe('the placements', () => {
 function pairing(
   name: string,
   overrides: SystemOverrides,
+  axes: Partial<typeof exampleQuietSystem.axes> = {},
 ): { host: HTMLElement; theme: ResolvedTheme } {
   const theme = resolveTheme(
-    composeTheme({ ...exampleQuietSystem, name, overrides }, exampleVioletPalette),
+    composeTheme(
+      { ...exampleQuietSystem, name, overrides, axes: { ...exampleQuietSystem.axes, ...axes } },
+      exampleVioletPalette,
+    ),
   )
   appendThemeCSS(emitThemeCSS(theme), theme.name)
   const host = document.createElement('div')
@@ -332,6 +340,23 @@ describe('a system that moves the mark outside', () => {
     const button = focusable('', host)
     button.setAttribute('aria-invalid', 'true')
     expect(focusVisibly(button).outlineOffset).toBe('0px')
+    host.remove()
+  })
+})
+
+describe('a system whose depth draws a heavier outline', () => {
+  it('moves the mark in past the whole outline, so a state border still shows', () => {
+    // Depth `outlined` draws every outline at 2px (`--pm-border-width`). The mark moves in by
+    // that width, not by 1px, so it ends where the border begins.
+    const { host, theme } = pairing('example-focus-outlined', {}, { depth: 'outlined' })
+    expect(theme.tokens.border.width).toBe('2px')
+    sheet('.bordered { border: var(--pm-border-width) solid rgb(1, 2, 3) }')
+    const button = focusable('bordered', host)
+    button.setAttribute('aria-invalid', 'true')
+    const computed = focusVisibly(button)
+    expect(computed.borderTopWidth).toBe('2px')
+    expect(-px(computed.outlineOffset)).toBe(px(computed.outlineWidth) + 2)
+    expect(computed.borderTopColor).toBe('rgb(1, 2, 3)')
     host.remove()
   })
 })

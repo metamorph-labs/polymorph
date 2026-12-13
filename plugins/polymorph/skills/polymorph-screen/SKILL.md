@@ -1,6 +1,6 @@
 ---
 name: polymorph-screen
-description: Build or change a screen, page, form, dialog or layout in an app that uses the polymorph design system, in React, Vue, Svelte, Solid, Angular or an HTML page. Use for any UI work in a repository whose package.json depends on a @polymorph/* or @metamorph-labs/polymorph-* package, or that has a polymorph.json or polymorph/system-card.md. Covers reading the system card, choosing members, writing a screen spec or framework code, validating it against the red rules, fixing violations, emitting a spec, and rendering it at phone and desktop width to read its layout faults. Its references cover a screen written in code and its container, an AI chat or assistant screen, charts and dashboards, and rich text with mentions and comments.
+description: Build or change a screen, page, form, dialog or layout in an app that uses the polymorph UI library, in React, Vue, Svelte, Solid, Angular or an HTML page. Use for any UI work in a repository whose package.json depends on a @polymorph/* or @metamorph-labs/polymorph-* package, or that has a polymorph.json or polymorph/system-card.md. Covers reading the system card, choosing members, writing a screen spec or framework code, validating it against the red rules, fixing violations, emitting a spec, and rendering it at phone and desktop width to read its layout faults. Its references cover a screen written in code and its container, an AI chat or assistant screen, charts and dashboards, and rich text with mentions and comments.
 ---
 
 # Build a screen with polymorph
@@ -43,6 +43,15 @@ Those files are the vocabulary: do not edit them to make a screen work.
 Then look for screen specs: JSON files with `"spec": "polymorph-screen/1"`, usually in
 `src/screens/`, each beside the component emitted from it. If the app has them, write the new
 screen as a spec (step 4). Otherwise write it in the framework's own code (step 5).
+
+Last, find the system the app wears: the documents `vite.config` names, or `data-system` on
+`<html>`. A shipped system, such as `plain`, is an example, and every product that
+wears one looks the same. Before the first screen of a product, write its own system and palette
+from its brief, then compile them (the `polymorph-theme` skill):
+
+```sh
+npx -y @metamorph-labs/polymorph@1.0.27 theme propose "<brief>" --name <product> --save
+```
 
 ## 2. Read the card
 

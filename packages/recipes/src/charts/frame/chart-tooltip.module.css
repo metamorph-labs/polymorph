@@ -24,7 +24,7 @@
   min-inline-size: max-content;
   padding: var(--pm-space-3);
   background: var(--pm-bg-overlay);
-  border: 1px solid var(--pm-border-default);
+  border: var(--pm-border-width) solid var(--pm-border-default);
   border-radius: var(--pm-radius-md);
   box-shadow: var(--pm-shadow-transient);
 }

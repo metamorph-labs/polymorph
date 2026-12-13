@@ -7,5 +7,9 @@
  * None of them imports the theme engine, so an application that compiles its
  * themes at build time (`@polymorph/engine/vite`) ships no `zod`, no `culori` and
  * no derivation code.
+ *
+ * `watchFonts` and `checkFonts` warn in development when the page has not loaded a font the
+ * active system names (`fonts.ts`).
  */
 export * from '@polymorph/theme/runtime'
+export { checkFonts, watchFonts } from './fonts'

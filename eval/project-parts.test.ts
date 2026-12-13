@@ -20,6 +20,7 @@ import {
   claudeProjectArguments,
   codexProjectArguments,
   judgeProject,
+  judgeTheme,
   mcpServersOf,
   meterCodexUsage,
   resolveTools,
@@ -419,6 +420,79 @@ describe('the judge', () => {
       builds: false,
       buildFault: 'the harness took the `build` script out of `package.json`',
     })
+  }, 120_000)
+
+  it('judges a brief’s theme on the documents the Vite configuration names', async () => {
+    const toolbox = await loadToolbox({
+      importModule: (path: string) => import(/* @vite-ignore */ path),
+    })
+    const read = (path: string) => JSON.parse(readFileSync(resolve(ROOT, path), 'utf8'))
+    const plain = read('design/systems/plain.json')
+    const neutral = read('design/palettes/neutral.json')
+    const own = {
+      ...plain,
+      name: 'sunny-class',
+      defaultPalette: 'sunny-class',
+      fonts: { ...plain.fonts, body: { family: 'Baloo 2' }, display: { family: 'Baloo 2' } },
+    }
+    const ownPalette = { ...neutral, name: 'sunny-class', accentHue: 95 }
+    const OWN_FONTS = {
+      '@fontsource/baloo-2': '^5.0.0',
+      '@fontsource-variable/geist-mono': '^5.0.0',
+    }
+
+    /** An app whose `vite.config.ts` lists one system and one palette, with `options` after them. */
+    function app(
+      name: string,
+      system: object,
+      palette: object,
+      dependencies: Record<string, string>,
+      { options = '', sources = {} }: { options?: string; sources?: Record<string, string> } = {},
+    ) {
+      const dir = resolve(SCRATCH, `theme-${name}`)
+      mkdirSync(resolve(dir, 'src/theme'), { recursive: true })
+      writeFileSync(resolve(dir, 'package.json'), JSON.stringify({ name, dependencies }))
+      writeFileSync(resolve(dir, 'src/theme/app.system.json'), JSON.stringify(system))
+      writeFileSync(resolve(dir, 'src/theme/app.palette.json'), JSON.stringify(palette))
+      writeFileSync(
+        resolve(dir, 'vite.config.ts'),
+        "polymorphTheme({\n  systems: ['src/theme/app.system.json'],\n" +
+          `  palettes: ['src/theme/app.palette.json'],${options}\n})\n`,
+      )
+      for (const [path, text] of Object.entries(sources)) {
+        writeFileSync(resolve(dir, path), text)
+      }
+      return dir
+    }
+    const judge = (dir: string) => judgeTheme({ dir, theme: { families: ['Baloo 2'] }, toolbox })
+
+    // The product's own pair, with every font it names installed: the plugin imports them.
+    expect(judge(app('own', own, ownPalette, OWN_FONTS))).toEqual([])
+    // The house pair `polymorph init` wears without a brief loads its fonts, and is not the brand.
+    const geist = {
+      '@fontsource-variable/geist': '^5.0.0',
+      '@fontsource-variable/geist-mono': '^5.0.0',
+    }
+    expect(judge(app('house', plain, neutral, geist))).toEqual(['own-theme', 'brief-fonts'])
+    // A house document under the product's name is still the house one.
+    const renamed = { ...plain, name: 'sunny-class', defaultPalette: 'sunny-class' }
+    expect(judge(app('renamed', renamed, ownPalette, geist))).toEqual(['own-theme', 'brief-fonts'])
+    const housePalette = { ...neutral, name: 'sunny-class' }
+    expect(judge(app('house-palette', own, housePalette, OWN_FONTS))).toEqual(['own-theme'])
+    // A font the system names that the app does not install draws in a fallback.
+    const uninstalled = { '@fontsource-variable/geist-mono': '^5.0.0' }
+    expect(judge(app('uninstalled', own, ownPalette, uninstalled))).toEqual(['fonts-loaded'])
+    // With the plugin's imports off, a file of the app imports each font, or it is not loaded.
+    const off = { options: '\n  fonts: false,' }
+    expect(judge(app('off', own, ownPalette, OWN_FONTS, off))).toEqual(['fonts-loaded'])
+    const sources = {
+      'src/main.ts': "import '@fontsource/baloo-2'\nimport '@fontsource-variable/geist-mono'\n",
+    }
+    expect(judge(app('imported', own, ownPalette, OWN_FONTS, { ...off, sources }))).toEqual([])
+    // A project with no Vite configuration, or one that names no system, meets none of them.
+    const bare = app('bare', own, ownPalette, OWN_FONTS)
+    rmSync(resolve(bare, 'vite.config.ts'))
+    expect(judge(bare)).toEqual(['own-theme', 'fonts-loaded', 'brief-fonts'])
   }, 120_000)
 })
 

@@ -264,6 +264,7 @@ internal object Press_Carmine {
                 dark = PMRgba(24, 23, 23, 1f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 3f, offset = -3f),
         chipOn = "wash",
         icon = PMIcons(

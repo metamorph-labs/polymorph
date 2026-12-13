@@ -1,15 +1,30 @@
 ---
 name: polymorph-setup
-description: Add the polymorph design system to a project, or set up the files a coding agent reads to work with it. Use when asked to start a new app with polymorph, add polymorph to an existing React, Vue, Svelte, Solid or Angular app or to an HTML page, move an existing app to polymorph a screen at a time, vendor polymorph components into a repository, move to a newer polymorph release, or write the AGENTS.md block, skills and MCP configuration for Claude Code, Codex, Cursor or another agent. It tells a new app, the packages route and the vendoring route apart.
+description: Add the polymorph UI library to a project, with a system and palette of the product's own written from its brief, or set up the files a coding agent reads to work with it. Use when asked to start a new app with polymorph, add polymorph to an existing React, Vue, Svelte, Solid or Angular app or to an HTML page, move an existing app to polymorph a screen at a time, vendor polymorph components into a repository, move to a newer polymorph release, or write the AGENTS.md block, skills and MCP configuration for Claude Code, Codex, Cursor or another agent. It tells a new app, the packages route and the vendoring route apart.
 ---
 
 # Set up polymorph
 
-Polymorph is a design system: a closed vocabulary of interface components for React, Vue, Svelte,
+Polymorph is a UI library: a closed vocabulary of interface components for React, Vue, Svelte,
 Solid and Angular, and as custom elements for an HTML page with no build, with a theme engine and
 lint rules (the red rules) that keep design decisions out of application code. Its tools are one
 npm package, `@metamorph-labs/polymorph`, which every command here runs. Always run that scoped
 name: the unscoped `polymorph` package on npm is someone else's.
+
+## The product's own system comes first
+
+The systems and palettes polymorph ships are examples, and every product that wears one looks the
+same. Before the first screen, write the product's own system and palette from its brief: its
+colours, its fonts and its mood.
+
+```sh
+npx -y @metamorph-labs/polymorph@1.0.27 theme propose "<brief>" --name <product> --save
+```
+
+Edit the two JSON documents where the proposal guessed wrong, check them with `theme validate`,
+then compile them: `init --brief` writes a new app that wears them, the Vite plugin compiles them
+in an app with a build, and a page with no build links the sheet `theme emit` writes. The
+`polymorph-theme` skill has every field and every check.
 
 ## Which route the repository is on
 
@@ -33,28 +48,34 @@ An existing app takes one of two routes:
 ## A new app
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.27 init my-app
-npx -y @metamorph-labs/polymorph@1.0.27 init my-app --template app
-npx -y @metamorph-labs/polymorph@1.0.27 init my-app --framework vue
+npx -y @metamorph-labs/polymorph@1.0.27 init my-app --brief "<brief>" --name <product>
+npx -y @metamorph-labs/polymorph@1.0.27 init my-app --brief "<brief>" --template app
+npx -y @metamorph-labs/polymorph@1.0.27 init my-app --brief "<brief>" --framework vue
 npx -y @metamorph-labs/polymorph@1.0.27 init my-app --system plain --no-install
 npx -y @metamorph-labs/polymorph@1.0.27 init my-site --framework elements
 npx -y @metamorph-labs/polymorph@1.0.27 init my-app --platform ios --id com.example.myapp
 npx -y @metamorph-labs/polymorph@1.0.27 init my-app --platform android --id com.example.myapp
 ```
 
-`init` writes a new Vite app into an empty directory: the packages, a theme from a catalogue system
-(`desktop`, `dew`, `flint`, `glassmorphic`, `harbor`, `journal`, `pastel`, `pebble`, `plain`, `pop`, `press`, `terminal`), the red rules wired into ESLint and Stylelint, a first screen written as a spec and
-emitted, the agent files (`AGENTS.md`, the skills, the MCP entries) and the system card. Then it
-installs the packages with the package manager that ran it. `--framework` takes
-`react`, `vue`, `svelte`, `solid`, `angular` or `elements`. `--framework elements` writes a page with no build that loads the elements from copied files, and
-installs nothing. `--template app` writes a starter in place of the first screen, in any
-framework but `elements`: an AppShell with a ListPage and a SettingsPage, the app's own router
-given once to `PageTransitions`, and a test that measures each page with `measureLayout`.
-Start there when the app has more than one page.
+`init` writes a new Vite app into an empty directory: the packages, the product's own system and
+palette proposed from `--brief` and named by `--name` (the directory's name when it is left
+out), the red rules wired into ESLint and Stylelint, a first screen written as a spec and emitted,
+the agent files (`AGENTS.md`, the skills, the MCP entries) and the system card. Then it installs
+the packages with the package manager that ran it. It prints the words of the brief it could not
+place: edit `src/theme/<product>.system.json` and `src/theme/<product>.palette.json` for them.
+On a terminal with no `--brief` it asks for one. With no brief, or with `--system`, the app wears
+a house system (`desktop`, `dew`, `flint`, `glassmorphic`, `harbor`, `journal`, `pastel`, `pebble`, `plain`, `pop`, `press`, `terminal`) and its palette, as an example.
 
-The catalogue system is a starting point. A product with a brand of its own states it in the
-theme's two documents afterwards: its exact colours as the palette's `pins`, its shape and
-fonts in the system, and its own icons in an icon declaration (the `polymorph-theme` skill).
+`--framework` takes `react`, `vue`, `svelte`, `solid`, `angular` or `elements`. `--framework elements` writes a page with no build that loads
+the elements from copied files, and installs nothing; it wears a house system, and the page
+links the sheet `theme emit` writes for the product's own. `--template app` writes a starter in
+place of the first screen, in any framework but `elements`: an AppShell with a ListPage and a
+SettingsPage, the app's own router given once to `PageTransitions`, and a test that measures
+each page with `measureLayout`. Start there when the app has more than one page.
+
+A brand that exists already is stated exactly in the theme's two documents: its exact colours as
+the palette's `pins`, its shape and fonts in the system, and its own icons in an icon
+declaration (the `polymorph-theme` skill).
 
 `--platform ios` or `--platform android` writes a native app instead, from the platform's
 starter: an Xcode project and a Swift package, or a Gradle build with its wrapper, with AppShell,
@@ -127,6 +148,14 @@ theme (`theme:<system>`, or `palette:<name>` for a palette alone), adds the pack
 import to `package.json`, and links the red rules into the project's ESLint and Stylelint configs.
 Install the new dependencies afterwards with the project's package manager. `polymorph.json`
 records each file with a hash of what was written.
+
+A house theme is an example. The product's own system and palette are saved beside it, and
+`update` compiles them and opens the app in them:
+
+```sh
+npx -y @metamorph-labs/polymorph@1.0.27 theme propose "<brief>" --name <product> --save --dir src/polymorph/themes
+npx -y @metamorph-labs/polymorph@1.0.27 update
+```
 
 `diff` lists the files you have edited and the files that changed upstream. `update` copies again
 the files you have not edited and keeps the ones you have; `--force` takes upstream's copy.

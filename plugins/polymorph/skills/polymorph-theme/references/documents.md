@@ -53,10 +53,10 @@ in it is refused.
 | Axis | Values | Decides |
 | --- | --- | --- |
 | `geometry` | `sharp`, `crisp`, `soft`, `round` | corner radii |
-| `depth` | `flat`, `borders`, `elevated`, `glass` | how surfaces separate: shadows, borders, translucent panes |
+| `depth` | `flat`, `borders`, `outlined`, `elevated`, `glass` | how surfaces separate: shadows, borders, translucent panes |
 | `density` | `compact`, `standard`, `comfortable` | space, control heights and the type ratio |
 | `contrastTemperament` | `soft`, `standard`, `stark` | how strong edges and supporting text are |
-| `typePersonality` | `grotesque`, `humanist`, `mono`, `editorial` | weights, tracking, icon stroke and a font slot’s fallback (below) |
+| `typePersonality` | `grotesque`, `humanist`, `mono`, `editorial`, `rounded` | weights, tracking, icon stroke and a font slot’s fallback (below) |
 | `colorStrategy` | `quiet`, `tinted` | `tinted` washes surfaces with the neutral hue |
 | `motionTemperament` | `none`, `subtle`, `standard`, `expressive` | durations and springs; `none` stops motion |
 | `ornament` | `none`, `minimal`, `grain`, `grid` | halos and page texture |

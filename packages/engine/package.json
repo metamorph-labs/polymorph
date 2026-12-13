@@ -139,11 +139,12 @@
       }
     }
   },
-  "description": "The Polymorph design system's engine: the theme engine that turns a system and a palette into design tokens, its laws, the token emitters, the Vite plugin that compiles a theme at build time, the conventions, the motion engine and the runtime. No framework, no DOM assumptions beyond the runtime.",
+  "description": "The Polymorph UI library's engine: the theme engine that turns a system and a palette into design tokens, its laws, the token emitters, the Vite plugin that compiles a theme at build time, the conventions, the motion engine and the runtime. No framework, no DOM assumptions beyond the runtime.",
   "homepage": "https://polymorph.dev",
   "keywords": [
     "polymorph",
     "design-system",
+    "ui-library",
     "theming",
     "theme-engine",
     "design-tokens",

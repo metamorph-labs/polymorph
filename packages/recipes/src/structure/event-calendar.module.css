@@ -392,7 +392,7 @@ button.event[data-tone='danger']:active {
   max-block-size: calc(var(--pm-event-calendar-hour) * 10);
   overflow-y: auto;
   background: var(--pm-bg-surface);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-md);
 }
 

@@ -212,7 +212,7 @@
   display: none;
   pointer-events: none;
   background: var(--pm-bg-subtle);
-  border: 1px dashed var(--pm-border-default);
+  border: var(--pm-border-width) dashed var(--pm-border-default);
   border-radius: var(--pm-radius-md);
 }
 

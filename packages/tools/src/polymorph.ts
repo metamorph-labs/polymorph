@@ -65,6 +65,20 @@ const serve: ServerStarter = async ({ project }) => {
   await serveStdio(shippedContext(project, registry))
 }
 
+/** Asks one question on the terminal: given only when stdin and stdout are one, so a pipe is never asked. */
+const prompt =
+  process.stdin.isTTY && process.stdout.isTTY
+    ? async (question: string): Promise<string> => {
+        const { createInterface } = await import('node:readline/promises')
+        const terminal = createInterface({ input: process.stdin, output: process.stdout })
+        try {
+          return await terminal.question(question)
+        } finally {
+          terminal.close()
+        }
+      }
+    : undefined
+
 const { code } = await main(
   {
     root,
@@ -76,6 +90,7 @@ const { code } = await main(
     origin: 'published',
     tools,
     serve,
+    ...(prompt === undefined ? {} : { prompt }),
     home: homedir(),
   },
   process.argv.slice(2),

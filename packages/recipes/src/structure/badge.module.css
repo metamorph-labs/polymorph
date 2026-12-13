@@ -16,7 +16,7 @@
   letter-spacing: var(--pm-text-xs-tracking);
   text-transform: var(--pm-overline-case);
   white-space: nowrap;
-  border: 1px solid transparent;
+  border: var(--pm-border-width) solid transparent;
   border-radius: var(--pm-radius-detail);
 }
 

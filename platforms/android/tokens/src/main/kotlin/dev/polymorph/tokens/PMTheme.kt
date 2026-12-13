@@ -40,6 +40,11 @@ data class PMTheme(
     val radius: PMRadius,
     val shadows: PMShadows,
     val material: PMMaterial,
+    /**
+     * The width of the outline a surface or a control draws around itself, in dp
+     * (`border.width`): 2 under the `outlined` depth, 1 under every other.
+     */
+    val borderWidth: Float,
     val focus: PMFocus,
     /**
      * How a chip that is on is filled, ToggleGroup's chip and the reader's own reaction in

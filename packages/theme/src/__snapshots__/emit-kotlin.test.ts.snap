@@ -315,6 +315,7 @@ internal object ExampleQuiet_ExampleViolet {
                 dark = PMRgba(21, 23, 26, 1f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 2f, offset = -2f),
         chipOn = "wash",
         icon = PMIcons(

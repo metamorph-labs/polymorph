@@ -43,7 +43,7 @@ import {
   summariseProject,
 } from './project.mjs'
 import { writeReport } from './report.mjs'
-import { loadRequirements, unmet } from './requirements.mjs'
+import { loadRequirements, THEME_REQUIREMENTS, unmet } from './requirements.mjs'
 import { interval } from './spread.mjs'
 import { callTool, loadScreen, loadToolbox, messageOf, ROOT } from './toolbox.mjs'
 
@@ -2528,7 +2528,13 @@ async function save({ partial, stopped }) {
     requirements: briefs.map((brief) => ({
       brief: name(brief),
       digest: required.get(name(brief)).digest,
-      requirements: required.get(name(brief)).requirements.map(({ id, says }) => ({ id, says })),
+      // The project lane judges a brief's theme too, so it records the theme's requirements.
+      requirements: [
+        ...required.get(name(brief)).requirements,
+        ...(settings.mode === 'project' && required.get(name(brief)).theme !== null
+          ? THEME_REQUIREMENTS
+          : []),
+      ].map(({ id, says }) => ({ id, says })),
     })),
     summary: {
       overall: summariseRuns(records, endings),
@@ -2645,6 +2651,7 @@ for (const brief of briefs) {
           settings,
           toolbox,
           requirements: required.get(name(brief)).requirements,
+          theme: required.get(name(brief)).theme,
           meter,
           ceilings: () => checkCeilings(meter, limits),
         })

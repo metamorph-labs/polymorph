@@ -16,17 +16,19 @@ this route: it is `init` with `--framework elements`.
 ## 1. Write a reference app to copy from
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.27 init ../polymorph-reference --framework <framework> --no-install
+npx -y @metamorph-labs/polymorph@1.0.27 init ../polymorph-reference --framework <framework> --brief "<brief>" --name <product> --no-install
 ```
 
 `init` writes a whole app, in the app's framework, into a new directory beside the project, and
-`--no-install` installs nothing. Copy from it only `src/theme/*.json` (step 3) and
-`polymorph.eslint.mjs` and `polymorph.stylelint.mjs` (step 6). Read its `package.json` and
-`vite.config.ts` for the lines steps 2 and 4 name. Copy nothing else: the app keeps its own
-`tsconfig.json`, `.prettierrc.json`, `index.html`, `src/vite-env.d.ts` and screens, and step 7
-writes the agent files. `--system <name>` writes another catalogue system than
-`plain`, and `npx -y @metamorph-labs/polymorph@1.0.27 axes` lists them. Delete `../polymorph-reference` when the app
-is set up.
+`--no-install` installs nothing. `--brief` gives it the product's own system and palette,
+proposed from the brief and named `<product>`, because a house pairing makes every product look
+the same. Copy from it only `src/theme/*.json` (step 3) and `polymorph.eslint.mjs` and
+`polymorph.stylelint.mjs` (step 6). Read its `package.json` and `vite.config.ts` for the lines
+steps 2 and 4 name. Copy nothing else: the app keeps its own `tsconfig.json`, `.prettierrc.json`,
+`index.html`, `src/vite-env.d.ts` and screens, and step 7 writes the agent files. Without
+`--brief` the reference app wears a house system, `plain` or the one `--system <name>`
+names (`npx -y @metamorph-labs/polymorph@1.0.27 axes` lists them), as the steps below show. Delete `../polymorph-reference` when
+the app is set up.
 
 ## 2. Install the packages
 
@@ -69,8 +71,10 @@ with `read:packages` (`gh auth refresh -s read:packages`, then
 mkdir -p src/theme && cp ../polymorph-reference/src/theme/*.json src/theme/
 ```
 
-They are the app's system and palette (`src/theme/plain.json` and
-`src/theme/neutral.json` for `plain`), changed through the `polymorph-theme` skill.
+They are the app's system and palette, changed through the `polymorph-theme` skill:
+`src/theme/<product>.system.json` and `src/theme/<product>.palette.json` from a brief, or
+`src/theme/plain.json` and `src/theme/neutral.json` for `plain`, whose paths
+the Vite config below names. The reference app's `vite.config.ts` names the files it wrote.
 
 ## 4. Add the theme plugin to the Vite config
 

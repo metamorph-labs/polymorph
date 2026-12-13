@@ -11,7 +11,8 @@ import prettier from 'prettier'
 
 /**
  * `node scripts/font-metrics.mjs` writes `packages/theme/src/font-metrics.gen.ts`: the metrics of
- * each web font a house system names, read from its font file, and of the local font each
+ * each web font a house system names or the font catalogue lists
+ * (`packages/theme/src/font-catalogue.ts`), read from its font file, and of the local font each
  * fallback class's face draws. `--check` writes nothing and exits non-zero when the file differs.
  *
  * The theme emits a fallback face for each web font, a local font scaled to the web font's
@@ -23,7 +24,8 @@ import prettier from 'prettier'
  * A web font is read from the file the Fontsource package's stylesheet loads for Latin text at
  * the regular weight: `<slug>-latin-wght-normal.woff2` for a variable family and
  * `<slug>-latin-400-normal.woff2` for a static one. The package is resolved from the docs site,
- * which installs every face the house systems name. The local fonts are read from macOS's copies.
+ * which installs every face the house systems name and the catalogue lists. The local fonts are
+ * read from macOS's copies.
  */
 
 const ROOT = resolve(import.meta.dirname, '..')
@@ -35,14 +37,15 @@ const { FONT_ROLES, fontPackage, fontSlot, LOCAL_FALLBACK_FONTS } = await jiti.i
   join(ROOT, 'packages/theme/src/seeds.ts'),
 )
 const { readFontFile } = await jiti.import(join(ROOT, 'packages/theme/src/font-file.ts'))
+const { FONT_CATALOGUE } = await jiti.import(join(ROOT, 'packages/theme/src/font-catalogue.ts'))
 
 const decompress = (bytes) => new Uint8Array(brotliDecompressSync(bytes))
 const fromSite = createRequire(join(ROOT, 'apps/docs/package.json'))
 
-/** Every family a house system names, sorted. */
-function houseFamilies() {
+/** Every family a house system names or the font catalogue lists, sorted. */
+function knownFamilies() {
   const dir = join(ROOT, 'design/systems')
-  const families = new Set()
+  const families = new Set(FONT_CATALOGUE.map((entry) => entry.family))
   for (const file of readdirSync(dir).filter((name) => name.endsWith('.json'))) {
     const system = JSON.parse(readFileSync(join(dir, file), 'utf8'))
     for (const role of FONT_ROLES) families.add(fontSlot(system.fonts, role).family)
@@ -69,7 +72,7 @@ function row(metrics) {
   return `{ unitsPerEm: ${unitsPerEm}, ascent: ${ascent}, descent: ${descent}, lineGap: ${lineGap}, xWidthAvg: ${xWidthAvg} }`
 }
 
-const web = houseFamilies().map((family) => {
+const web = knownFamilies().map((family) => {
   const metrics = readFontFile(new Uint8Array(readFileSync(webFontFile(family))), decompress)
   return `  ${JSON.stringify(family)}: ${row(metrics)},`
 })
@@ -87,7 +90,7 @@ const source = [
   ' * file. */',
   "import type { FontMetrics } from './seeds'",
   '',
-  '/** The metrics of each web font a house system names, by family. */',
+  '/** The metrics of each web font a house system names or the font catalogue lists, by family. */',
   'export const WEB_FONT_METRICS: Readonly<Record<string, FontMetrics>> = {',
   ...web,
   '}',

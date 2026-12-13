@@ -12,7 +12,7 @@
   flex-direction: column;
   min-inline-size: 0;
   background: var(--pm-bg-subtle);
-  border: 1px solid var(--pm-border-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-control);
 }
 

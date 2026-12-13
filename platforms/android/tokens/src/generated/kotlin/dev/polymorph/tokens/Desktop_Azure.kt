@@ -312,6 +312,7 @@ internal object Desktop_Azure {
                 dark = PMRgba(22, 23, 25, 1f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 2f, offset = -2f),
         chipOn = "wash",
         icon = PMIcons(

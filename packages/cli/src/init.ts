@@ -10,10 +10,12 @@ import {
   PUBLISHED_REGISTRY,
   TOOLS_PACKAGE,
   type Framework,
+  type FontRequirement,
   type MappedFramework,
   type Registry,
   type RegistrySystem,
 } from '@polymorph/registry'
+import { admitTheme } from '@polymorph/theme'
 
 import {
   AGENT_RECORD,
@@ -33,7 +35,12 @@ import {
   planElementsInit,
   UnshippedPageError,
 } from './elements'
-import { installedEslintFragment, stylelintFragment } from './emit'
+import {
+  installedEslintFragment,
+  stylelintFragment,
+  tokenValuesIn,
+  type TokenValues,
+} from './emit'
 import { InitError } from './init-error'
 import { initNative, isNativePlatform, PLATFORMS } from './init-native'
 import { ANGULAR_INIT } from './init-angular'
@@ -59,6 +66,7 @@ import { VUE_INIT } from './init-vue'
 import { ESLINT_FRAGMENT, STYLELINT_FRAGMENT } from './patch'
 import { DEFAULT_DIR, DEFAULT_SYSTEM, escapes, EscapingDirError } from './plan'
 import { hostMembers, serverHost, type ServerHost } from './server-host'
+import type { ToolCaller } from './verbs'
 import { frameworkRanges, isMapped, KNOWN_FRAMEWORKS } from './vue'
 
 /**
@@ -97,6 +105,12 @@ import { frameworkRanges, isMapped, KNOWN_FRAMEWORKS } from './vue'
  * (`init-template.ts`), in the app's framework: an AppShell frame with two
  * pages, the app's own router given once to `PageTransitions`, and a layout
  * test. A page with no build has no starter, so the elements refuse it.
+ *
+ * `--brief` gives a web app with a build a system and a palette of the
+ * product's own, proposed from the brief by the tool `theme propose` runs
+ * (`initAsking`), in place of a house pairing. A house pairing is an example
+ * to start from, and every product that wears one looks the same. On a
+ * terminal, with neither a brief nor `--system`, `init` asks for the brief.
  */
 
 /** A framework whose app is a Vite app with an emitted welcome screen: every one but the elements. */
@@ -236,9 +250,34 @@ export interface InitPlan {
   name: string
   /** The web framework the app is written in. */
   framework: Framework
-  system: RegistrySystem
+  system: InitSystem
   palette: string
   steps: InitStep[]
+}
+
+/**
+ * The system a new app wears, as the plan reads it: a house system from the registry, or the
+ * product's own, which `planInit` admits from its document.
+ */
+export interface InitSystem {
+  name: string
+  /** The webfonts its font slots need, one entry per family, which the app installs. */
+  fonts: FontRequirement[]
+  /** What each token is worth with its palette, for the lint fragments. */
+  tokenValues: TokenValues
+  /** A house system's document in the source tree. The product's own has none: `init` writes it. */
+  file?: string
+}
+
+/**
+ * A product's own system and palette, as `propose_theme` proposed them from its brief and named
+ * them for the product. `init` writes them in place of a house pairing.
+ */
+export interface OwnTheme {
+  system: Record<string, unknown>
+  palette: Record<string, unknown>
+  /** The words of the brief the proposal could not place, as it reported them. */
+  unread: string[]
 }
 
 export { InitError }
@@ -520,6 +559,46 @@ function pairingOf(
 }
 
 /**
+ * Where `init` writes a system and a palette. The two documents share a directory, and a system
+ * and a palette may share a name, as a product's own pair does, so a collision is told apart by
+ * suffix rather than overwritten.
+ */
+export function themePaths(system: string, palette: string): [system: string, palette: string] {
+  const collide = system === palette
+  return [
+    `src/theme/${system}${collide ? '.system' : ''}.json`,
+    `src/theme/${palette}${collide ? '.palette' : ''}.json`,
+  ]
+}
+
+/**
+ * A product's own pair as the plan wears it: admitted under the laws every pairing passes, its
+ * fonts read from the system, and its token values from the sheet it compiles to, as `polymorph
+ * add` reads a compiled sheet's. A pair the laws refuse is refused here, before anything is written.
+ */
+function ownPairing(own: OwnTheme): { system: InitSystem; palette: string } {
+  const admission = admitTheme({ system: own.system, palette: own.palette })
+  if (!admission.lawful || admission.css === undefined) {
+    throw new InitError(
+      'polymorph init: the theme laws refuse the theme proposed from the brief, so nothing was ' +
+        `written:\n${admission.faults.map((fault) => `  [${fault.law}] ${fault.message}`).join('\n')}`,
+    )
+  }
+  return {
+    system: {
+      name: admission.system.name,
+      fonts: admission.fonts.map((font) => ({
+        roles: [...font.roles],
+        family: font.family,
+        package: font.package,
+      })),
+      tokenValues: tokenValuesIn(admission.css),
+    },
+    palette: admission.palette.name,
+  }
+}
+
+/**
  * Everything init writes, in order, as data. Pure: it reads the registry and
  * nothing else, so `--dry-run` and a test can see the whole app without a
  * directory.
@@ -539,6 +618,8 @@ export function planInit(
     manager?: PackageManager
     /** A starter to write in place of the welcome screen. */
     template?: Template
+    /** The product's own system and palette, proposed from its brief, in place of a house pairing. */
+    own?: OwnTheme
   },
 ): InitPlan {
   const framework = options.framework ?? 'react'
@@ -555,7 +636,12 @@ export function planInit(
     )
   }
   const app = appOf(framework)
-  const { system, palette } = pairingOf(registry, options.system)
+  const own = options.own
+  const house = own === undefined ? pairingOf(registry, options.system) : null
+  const { system, palette } =
+    house === null
+      ? ownPairing(own as OwnTheme)
+      : { system: house.system, palette: house.palette.name }
 
   const welcome = app === null ? welcomeSpec() : frameworkWelcomeSpec()
   const unshipped = unshippedMembers(
@@ -573,11 +659,7 @@ export function planInit(
   }
 
   const name = packageName(options.dir)
-  // The two documents share a directory. A system and a palette may share a
-  // name, so a collision is told apart by suffix rather than overwritten.
-  const collide = system.name === palette.name
-  const systemPath = `src/theme/${system.name}${collide ? '.system' : ''}.json`
-  const palettePath = `src/theme/${palette.name}${collide ? '.palette' : ''}.json`
+  const [systemPath, palettePath] = themePaths(system.name, palette)
 
   const range = (pkg: string): string => {
     const declared = registry.packages[pkg]
@@ -586,8 +668,15 @@ export function planInit(
     }
     return declared
   }
+  // A font the house systems name installs at the range the registry gives it. A product's own
+  // system may name a font no house system names, which has no range here: it installs at the
+  // package's latest release, which the install's lockfile then holds.
+  const fontRange = (pkg: string): string =>
+    house === null ? (registry.packages[pkg] ?? 'latest') : range(pkg)
 
-  const fonts = Object.fromEntries(system.fonts.map((font) => [font.package, range(font.package)]))
+  const fonts = Object.fromEntries(
+    system.fonts.map((font) => [font.package, fontRange(font.package)]),
+  )
   const manifest = app
     ? {
         name,
@@ -734,12 +823,22 @@ export default defineConfig({
 })
 `,
     },
-    { kind: 'copy', path: systemPath, from: system.file },
-    { kind: 'copy', path: palettePath, from: palette.file },
+    // A house pair is copied from the files the registry names; the product's own is written
+    // from the documents its brief proposed.
+    ...(house === null
+      ? ([
+          { kind: 'write', path: systemPath, contents: json(own?.system) },
+          { kind: 'write', path: palettePath, contents: json(own?.palette) },
+        ] satisfies InitStep[])
+      : ([
+          { kind: 'copy', path: systemPath, from: house.system.file },
+          { kind: 'copy', path: palettePath, from: house.palette.file },
+        ] satisfies InitStep[])),
     // The values the rules name the nearest token with. `polymorph add` reads
     // them from the sheet it compiles. Here the Vite plugin compiles the theme
     // at build time, after these files are written, so they come from the
-    // registry, which resolves the same pairing. The ESLint half is the one for
+    // registry, which resolves the same pairing, or, for the product's own, from
+    // the sheet its admission compiled. The ESLint half is the one for
     // an app that installs the vocabulary: `eslint --fix` rewrites a raw
     // `<button>` as `Button` from `@polymorph/react-ui`, and there is no
     // vendored tree to exempt.
@@ -784,7 +883,7 @@ export default defineConfig({
         }))),
   ]
 
-  return { name, framework, system, palette: palette.name, steps }
+  return { name, framework, system, palette, steps }
 }
 
 /** The welcome screen: its spec, the screen emitted from it, and the container that renders it. */
@@ -1118,10 +1217,29 @@ const AGENT_FILES_LINE =
   '  AGENTS.md, the skills and the MCP entries tell an agent how to work; `polymorph agents` ' +
   'writes them again after an upgrade.'
 
-/** What `init` says about a brand: the catalogue theme it wrote is a start, and a brand replaces it exactly. */
-const BRAND_LINE =
-  '  A brand of your own goes in the theme: its exact colours as the palette’s `pins`, and its ' +
-  'own icons through `polymorph icons`.'
+/**
+ * What `init` says when the app wears a house pairing: it is an example, and the product's own
+ * system and palette are written from its brief.
+ */
+const houseLine = (plan: InitPlan, run: string): string =>
+  `  ${plan.system.name} + ${plan.palette} is a house pairing, an example to start from, and ` +
+  'every product that wears it looks the same. Write the product’s own system and palette from ' +
+  `its brief: \`${run} theme propose "<brief>" --name <product> --save --dir src/theme\`, then ` +
+  'name the two files it saves in vite.config.'
+
+/** What `init` says when the app wears the theme its brief proposed: the documents are the product's to edit. */
+const ownLine = (plan: InitPlan, run: string): string => {
+  const [system, palette] = themePaths(plan.system.name, plan.palette)
+  return (
+    `  ${system} and ${palette} are the product’s own theme, proposed from its brief: edit them ` +
+    `where the proposal guessed wrong, then check them with \`${run} theme validate ${system} ` +
+    `${palette}\`. A brand’s exact colours are the palette’s \`pins\`.`
+  )
+}
+
+/** The words of a brief the proposal could not place, as `init` reports them, or nothing. */
+const unreadLines = (own: OwnTheme | undefined): string[] =>
+  own === undefined || own.unread.length === 0 ? [] : [row('not read', own.unread.join(', '))]
 
 /** One aligned row, as the other commands print them. */
 const row = (label: string, value: string) => `  ${label.padEnd(11)}${value}`
@@ -1129,7 +1247,12 @@ const row = (label: string, value: string) => `  ${label.padEnd(11)}${value}`
 export interface InitFlags {
   /** `web` (the default), `ios` or `android`: a native app from the platform's starter. */
   platform?: string
-  /** For `ios` and `android`, the app's name; derived from the directory when omitted. */
+  /** For a web app, the product in plain words, which its own system and palette are proposed from. */
+  brief?: string
+  /**
+   * With a brief, the product's name, which names its system and palette; for `ios` and
+   * `android`, the app's name. Derived from the directory when omitted.
+   */
   name?: string
   /** For `ios`, the bundle identifier; for `android`, the application id. */
   id?: string
@@ -1160,8 +1283,151 @@ interface InitCli {
   origin?: Origin
 }
 
-/** `polymorph init <dir>`, from arguments to exit code. */
+/** What `init` needs to write a product's own theme: the tool that proposes it, and the person to ask. */
+interface AskingInitCli extends InitCli {
+  /** Calls one MCP tool by name: `propose_theme` proposes the theme from the brief. */
+  tools?: ToolCaller
+  /** Asks the person at the terminal for the brief. Absent when the command is not interactive. */
+  prompt?: (question: string) => Promise<string>
+}
+
+/** What `init` asks on a terminal when it is given neither a brief nor a house system. */
+export const BRIEF_QUESTION =
+  'Describe the product in a few words: its brand colours, its fonts and its mood. Polymorph ' +
+  'writes the app’s own system and palette from them. Leave it empty to start from ' +
+  `${DEFAULT_SYSTEM}, a house system.\nbrief: `
+
+/** A web app with a build, its command line read and checked, ready to plan. */
+interface WebInit {
+  given: string
+  dir: string
+  framework: Framework
+  host: ServerHost | null
+  programs: InitPrograms
+  setup: InstallSetup
+}
+
+/**
+ * `polymorph init <dir>` with no brief, from arguments to exit code: a web app wears a house
+ * pairing and is told how to write the product's own. A brief needs the tools, which answer
+ * asynchronously, so a command line with one runs through `initAsking`.
+ */
 export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { code: number } {
+  if (flags.brief !== undefined) {
+    cli.out(
+      'polymorph init: `--brief` runs through `main`, which asks the tools for the proposal',
+    )
+    return { code: 1 }
+  }
+  const read = readInit(cli, items, flags)
+  if (!('given' in read)) return read
+  if (flags.name !== undefined) return nameWithoutBrief(cli)
+  return writeWebInit(cli, read, flags, undefined)
+}
+
+/**
+ * `polymorph init <dir>` as the entry point runs it. A web app with a build wears a system and
+ * a palette of the product's own, proposed from its brief: the one `--brief` gives, or the one
+ * the person types when the terminal is interactive and no house system was named. With no
+ * brief it wears a house pairing, as `initCommand` writes it.
+ */
+export async function initAsking(
+  cli: AskingInitCli,
+  items: string[],
+  flags: InitFlags,
+): Promise<{ code: number }> {
+  const read = readInit(cli, items, flags)
+  if (!('given' in read)) return read
+  let brief = flags.brief?.trim()
+  if (brief === undefined && flags.system === undefined && cli.prompt !== undefined) {
+    brief = (await cli.prompt(BRIEF_QUESTION)).trim()
+  }
+  if (brief === undefined || brief === '') {
+    if (flags.name !== undefined) return nameWithoutBrief(cli)
+    return writeWebInit(cli, read, flags, undefined)
+  }
+  const own = await proposeOwn(cli, brief, themeName(flags.name ?? packageName(read.dir)), flags)
+  if (!('system' in own)) return own
+  return writeWebInit(cli, read, flags, own)
+}
+
+/** The refusal of `--name` on a web app with no brief: the name is the name of the theme a brief writes. */
+function nameWithoutBrief(cli: InitCli): { code: number } {
+  cli.out(
+    'polymorph init: --name names the system and palette a brief proposes — add ' +
+      '`--brief "<words>"`, or leave --name out to wear a house pairing',
+  )
+  return { code: 1 }
+}
+
+/**
+ * A name for a product's system and palette, which the theme laws take as kebab-case:
+ * `Acme Tools!` -> `acme-tools`.
+ */
+export function themeName(product: string): string {
+  const name = product
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^[^a-z]+|-+$/g, '')
+  return name === '' ? 'app' : name
+}
+
+/** What `propose_theme` answers, in the fields `init` reads. */
+interface Proposal {
+  system: Record<string, unknown>
+  palette: Record<string, unknown>
+  unmapped: string[]
+  lawful: boolean
+  faults: string[]
+}
+
+/**
+ * The product's own system and palette, proposed from its brief by the tool `theme propose`
+ * runs, starting from the house system `--system` names when it names one. Both documents take
+ * the product's name, and the system names the palette as its own. A proposal the laws refuse
+ * is reported, and nothing is written.
+ */
+async function proposeOwn(
+  cli: AskingInitCli,
+  brief: string,
+  name: string,
+  flags: InitFlags,
+): Promise<OwnTheme | { code: number }> {
+  if (cli.tools === undefined) {
+    cli.out(
+      'polymorph init: a brief needs the tool that proposes a theme, and this entry point has ' +
+        'none — run it through `bin/polymorph.js` or the published tools',
+    )
+    return { code: 1 }
+  }
+  const answer = await cli.tools('propose_theme', {
+    intent: brief,
+    name,
+    ...(flags.system === undefined ? {} : { basedOn: { system: flags.system } }),
+  })
+  if (answer.isError) {
+    cli.out(`polymorph init: no theme could be proposed from the brief — ${String(answer.value)}`)
+    return { code: 1 }
+  }
+  const proposal = answer.value as Proposal
+  if (!proposal.lawful) {
+    cli.out('polymorph init: the theme laws refuse the theme proposed from the brief, so nothing was written:')
+    for (const fault of proposal.faults) cli.out(`  ${fault}`)
+    cli.out('Change the brief, or start from a house system with --system <name>.')
+    return { code: 1 }
+  }
+  return {
+    system: { ...proposal.system, name, defaultPalette: name },
+    palette: { ...proposal.palette, name },
+    unread: proposal.unmapped,
+  }
+}
+
+/**
+ * Reads `polymorph init`'s command line. A native app and a page with no build are written
+ * here, and their outcome returned. A web app with a build comes back read, for `writeWebInit`.
+ */
+function readInit(cli: InitCli, items: string[], flags: InitFlags): WebInit | { code: number } {
   const [given, ...extra] = items
   if (given === undefined || extra.length > 0) {
     cli.out('polymorph init: name one directory for the new app — `polymorph init my-app`')
@@ -1230,6 +1496,16 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
     )
     return { code: 1 }
   }
+  // A page with no build compiles its theme sheet from house systems, which `update` writes
+  // again, so it has nowhere to keep a system of its own.
+  if (framework === 'elements' && (flags.brief !== undefined || flags.name !== undefined)) {
+    cli.out(
+      'polymorph init: a page with no build wears a house system, so it takes no --brief or ' +
+        '--name — write the app with a build (`--framework react`, or another) to give it a ' +
+        'system and palette of its own',
+    )
+    return { code: 1 }
+  }
 
   const dir = resolve(cli.root, given)
   const refusal = refuseDirectory(dir, cli.source, cli.registry)
@@ -1256,29 +1532,51 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
     return initElements(cli, given, dir, flags, { programs: cli.programs, origin })
   }
 
-  const setup: InstallSetup = {
-    packageRegistry: packageRegistry as PackageRegistry,
-    manager: packageManagerOf(process.env, origin),
-    origin,
+  return {
+    given,
+    dir,
+    framework: framework as Framework,
+    host,
+    programs: cli.programs,
+    setup: {
+      packageRegistry: packageRegistry as PackageRegistry,
+      manager: packageManagerOf(process.env, origin),
+      origin,
+    },
   }
+}
+
+/** Plans and writes a web app with a build, wearing the product's own theme or a house pairing. */
+function writeWebInit(
+  cli: InitCli,
+  read: WebInit,
+  flags: InitFlags,
+  own: OwnTheme | undefined,
+): { code: number } {
+  const { given, dir, host, programs, setup } = read
   const plan = planInit(cli.registry, {
     dir,
-    programs: cli.programs,
-    framework: framework as Framework,
-    origin,
+    programs,
+    framework: read.framework,
+    origin: setup.origin,
     packageRegistry: setup.packageRegistry,
     manager: setup.manager,
     ...(flags.system === undefined ? {} : { system: flags.system }),
     ...(flags.template === undefined ? {} : { template: flags.template as Template }),
+    ...(own === undefined ? {} : { own }),
   })
   const fonts = plan.system.fonts.map((font) => font.family).join(', ')
+  const run = commandLine(toolsOf(programs, cli.registry))
+  const themeLine = own === undefined ? houseLine(plan, run) : ownLine(plan, run)
 
   cli.out(`polymorph ${cli.registry.version} → ${given}`)
   const app = appOf(plan.framework)
   const named = app === null ? '' : ` (${app.name})`
   cli.out(row('app', `${plan.name}${named}`))
   if (host !== null) cli.out(row('host', hostLine(host, plan.framework, flags.framework)))
-  cli.out(row('system', `${plan.system.name} + ${plan.palette} (${fonts})`))
+  const whose = own === undefined ? 'a house pairing' : 'the product’s own, from its brief'
+  cli.out(row('system', `${plan.system.name} + ${plan.palette} (${fonts}), ${whose}`))
+  for (const line of unreadLines(own)) cli.out(line)
 
   if (flags.dryRun) {
     for (const step of plan.steps) cli.out(`    ${step.path}`)
@@ -1287,7 +1585,7 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
   }
 
   cli.out('')
-  writeInit(dir, cli.source, plan, cli.programs, cli.out)
+  writeInit(dir, cli.source, plan, programs, cli.out)
   cli.out('')
 
   const dev = PACKAGE_MANAGERS[setup.manager].dev
@@ -1295,7 +1593,7 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
     cli.out('Next: install, then start it.')
     cli.out(`  ${installLine(given, setup)} && ${dev}`)
     cli.out(AGENT_FILES_LINE)
-    cli.out(BRAND_LINE)
+    cli.out(themeLine)
     return { code: 0 }
   }
 
@@ -1311,7 +1609,7 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
   cli.out('')
   cli.out(`Next: cd ${given} && ${dev}`)
   cli.out(AGENT_FILES_LINE)
-  cli.out(BRAND_LINE)
+  cli.out(themeLine)
   return { code: 0 }
 }
 
@@ -1332,19 +1630,22 @@ function hostLine(host: ServerHost, framework: Framework, named: string | undefi
 
 /**
  * Why the flags name something the platform's app does not have, or `null`.
- * A web app takes a framework, a template, a system, a registry and a static
- * directory, and a native app names its app, identifier and package instead,
- * so a flag of the other kind is refused rather than ignored.
+ * A web app takes a brief, a framework, a template, a system, a registry and a
+ * static directory, and a native app names its identifier and package instead,
+ * so a flag of the other kind is refused rather than ignored. Both take a name:
+ * a web app's names the system and palette its brief proposes, and a native
+ * app's names the app.
  */
 function misplacedFlags(flags: InitFlags, native: boolean): string | null {
   const web = {
+    brief: flags.brief,
     framework: flags.framework,
     template: flags.template,
     system: flags.system,
     registry: flags.registry,
     dir: flags.dir,
   }
-  const named = { name: flags.name, id: flags.id, package: flags.package }
+  const named = { id: flags.id, package: flags.package }
   const set = (values: Record<string, string | undefined>): string[] =>
     Object.entries(values)
       .filter(([, value]) => value !== undefined)

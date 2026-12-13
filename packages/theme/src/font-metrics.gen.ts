@@ -4,8 +4,9 @@
  * file. */
 import type { FontMetrics } from './seeds'
 
-/** The metrics of each web font a house system names, by family. */
+/** The metrics of each web font a house system names or the font catalogue lists, by family. */
 export const WEB_FONT_METRICS: Readonly<Record<string, FontMetrics>> = {
+  'Baloo 2 Variable': { unitsPerEm: 1000, ascent: 1078, descent: -524, lineGap: 0, xWidthAvg: 428 },
   'Bricolage Grotesque Variable': {
     unitsPerEm: 1000,
     ascent: 930,
@@ -44,6 +45,7 @@ export const WEB_FONT_METRICS: Readonly<Record<string, FontMetrics>> = {
     xWidthAvg: 600,
   },
   'Lora Variable': { unitsPerEm: 1000, ascent: 1006, descent: -274, lineGap: 0, xWidthAvg: 466 },
+  'Nunito Variable': { unitsPerEm: 1000, ascent: 1011, descent: -353, lineGap: 0, xWidthAvg: 433 },
   'Outfit Variable': { unitsPerEm: 1000, ascent: 1000, descent: -260, lineGap: 0, xWidthAvg: 437 },
   'Plus Jakarta Sans Variable': {
     unitsPerEm: 1000,

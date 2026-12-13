@@ -24,7 +24,7 @@ states. The default output is therefore good, not only uniform.
 
 ## A decision system
 
-Polymorph is a design system built as a **decision system**. Every design decision is made once, in
+Polymorph is a UI library built as a **decision system**. Every design decision is made once, in
 the place that owns it, and referenced everywhere it applies. A machine verifies it. People and
 agents can change it safely, because the system propagates the change instead of relying on
 discipline.

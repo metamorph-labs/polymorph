@@ -310,6 +310,11 @@ describe('`--json` prints exactly the tool’s answer', () => {
     [['validate', 'screens/inbox.json'], 'validate', { spec: JSON.stringify(SPEC) }],
     [['fix', 'src/App.tsx', '--dry-run'], 'fix', { code: RAW_BUTTON, filename: 'src/App.tsx' }],
     [['theme', 'propose', 'calm', 'editorial'], 'propose_theme', { intent: 'calm editorial' }],
+    [
+      ['theme', 'propose', 'calm', '--name', 'Classmates'],
+      'propose_theme',
+      { intent: 'calm', name: 'Classmates' },
+    ],
   ]
 
   it('for each verb that reads', async () => {
@@ -688,6 +693,11 @@ describe('polymorph theme propose', () => {
     ])
     expect(code).toBe(0)
     const lines = out.split('\n')
+    // Where the proposal starts, and why there.
+    expect(lines.slice(0, 2)).toEqual([
+      'plain-rounded + plain-rounded, from plain + neutral',
+      '  The system named.',
+    ])
     expect(lines).toContain('  not in the table: zesty')
     expect(lines.find((line) => line.startsWith('  not read: slightly — a degree'))).toBeDefined()
     expect(lines).toContain(

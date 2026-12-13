@@ -264,6 +264,7 @@ internal object Journal_Umber {
                 dark = PMRgba(25, 23, 20, 1f),
             ),
         ),
+        borderWidth = 1f,
         focus = PMFocus(width = 2f, offset = -2f),
         chipOn = "wash",
         icon = PMIcons(
