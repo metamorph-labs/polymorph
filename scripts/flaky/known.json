@@ -1,5 +1,21 @@
 [
   {
+    "project": "landing",
+    "file": "apps/landing/src/screens/SetupPage.test.tsx",
+    "test": "Setup > goes through all five steps to the dashboard on the free plan",
+    "verdict": "load",
+    "lastSeen": "2026-12-13",
+    "timesSeen": 1
+  },
+  {
+    "project": "ops",
+    "file": "apps/ops/src/screens/IncidentsPage.test.tsx",
+    "test": "Incidents > declares an incident, which raises a banner, and resolving it takes the banner down",
+    "verdict": "load",
+    "lastSeen": "2026-12-13",
+    "timesSeen": 1
+  },
+  {
     "project": "ops-firefox",
     "file": "apps/ops/src/screens/IncidentsPage.test.tsx",
     "test": "Incidents > declares an incident, which raises a banner, and resolving it takes the banner down",
@@ -91,6 +107,14 @@
     "test": "history > undoes and redoes with the keys and the commands, and says when each applies",
     "verdict": "load",
     "lastSeen": "2026-12-12",
+    "timesSeen": 1
+  },
+  {
+    "project": "ui",
+    "file": "packages/react-ui/src/forced-colors.test.tsx",
+    "test": "forced colours > scroll-area: every drawn state is drawn under forced colours",
+    "verdict": "load",
+    "lastSeen": "2026-12-13",
     "timesSeen": 1
   }
 ]
