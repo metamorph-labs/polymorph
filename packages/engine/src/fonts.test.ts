@@ -12,9 +12,7 @@ import { checkFonts, fontPackageOf, leadingFamily, watchFonts } from './fonts'
 /** Gives `<html>` a system whose roles name the families given, as a theme's sheet does. */
 function wear(system: string, fonts: Partial<Record<'body' | 'heading' | 'mono', string>>) {
   const sheet = document.createElement('style')
-  const declarations = Object.entries(fonts).map(
-    ([role, stack]) => `--pm-font-${role}: ${stack};`,
-  )
+  const declarations = Object.entries(fonts).map(([role, stack]) => `--pm-font-${role}: ${stack};`)
   sheet.textContent = `:root[data-system="${system}"] { ${declarations.join(' ')} }`
   document.head.append(sheet)
   document.documentElement.setAttribute('data-system', system)
@@ -92,7 +90,9 @@ describe('a font the system names', () => {
     worn.push(wear('probe-second', { body: '"Polymorph Later", sans-serif' }))
 
     await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(1))
-    expect(String(warn.mock.calls[0]?.[0])).toContain('probe-second names the font "Polymorph Later"')
+    expect(String(warn.mock.calls[0]?.[0])).toContain(
+      'probe-second names the font "Polymorph Later"',
+    )
     stop()
   })
 })

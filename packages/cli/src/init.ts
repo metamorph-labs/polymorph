@@ -35,12 +35,7 @@ import {
   planElementsInit,
   UnshippedPageError,
 } from './elements'
-import {
-  installedEslintFragment,
-  stylelintFragment,
-  tokenValuesIn,
-  type TokenValues,
-} from './emit'
+import { installedEslintFragment, stylelintFragment, tokenValuesIn, type TokenValues } from './emit'
 import { InitError } from './init-error'
 import { initNative, isNativePlatform, PLATFORMS } from './init-native'
 import { ANGULAR_INIT } from './init-angular'
@@ -1314,9 +1309,7 @@ interface WebInit {
  */
 export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { code: number } {
   if (flags.brief !== undefined) {
-    cli.out(
-      'polymorph init: `--brief` runs through `main`, which asks the tools for the proposal',
-    )
+    cli.out('polymorph init: `--brief` runs through `main`, which asks the tools for the proposal')
     return { code: 1 }
   }
   const read = readInit(cli, items, flags)
@@ -1411,7 +1404,9 @@ async function proposeOwn(
   }
   const proposal = answer.value as Proposal
   if (!proposal.lawful) {
-    cli.out('polymorph init: the theme laws refuse the theme proposed from the brief, so nothing was written:')
+    cli.out(
+      'polymorph init: the theme laws refuse the theme proposed from the brief, so nothing was written:',
+    )
     for (const fault of proposal.faults) cli.out(`  ${fault}`)
     cli.out('Change the brief, or start from a house system with --system <name>.')
     return { code: 1 }

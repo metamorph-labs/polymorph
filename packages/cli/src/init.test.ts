@@ -857,7 +857,17 @@ describe('a brief', () => {
   it('takes the product’s name and the house system to start from', async () => {
     const stand = tools(lawful())
     const { code, output } = await init(
-      ['init', 'named', '--brief', 'calm', '--name', 'Acme Tools', '--system', 'journal', '--dry-run'],
+      [
+        'init',
+        'named',
+        '--brief',
+        'calm',
+        '--name',
+        'Acme Tools',
+        '--system',
+        'journal',
+        '--dry-run',
+      ],
       { tools: stand },
     )
     expect(code, output).toBe(0)
@@ -877,7 +887,10 @@ describe('a brief', () => {
       return Promise.resolve(answer)
     }
     const stand = tools(lawful())
-    const given = await init(['init', 'asked', '--dry-run'], { tools: stand, prompt: typed('warm') })
+    const given = await init(['init', 'asked', '--dry-run'], {
+      tools: stand,
+      prompt: typed('warm'),
+    })
     expect(given.code, given.output).toBe(0)
     expect(asked).toEqual([BRIEF_QUESTION])
     expect(stand.calls[0]?.args).toEqual({ intent: 'warm', name: 'asked' })

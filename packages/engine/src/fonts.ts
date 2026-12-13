@@ -61,7 +61,11 @@ export function fontPackageOf(family: string): string {
 
 /** The first family of a font stack, unquoted, or `null` when it is a generic family. */
 export function leadingFamily(stack: string): string | null {
-  const first = stack.split(',')[0]?.trim().replace(/^(["'])(.*)\1$/, '$2') ?? ''
+  const first =
+    stack
+      .split(',')[0]
+      ?.trim()
+      .replace(/^(["'])(.*)\1$/, '$2') ?? ''
   return first === '' || GENERIC.has(first.toLowerCase()) ? null : first
 }
 
