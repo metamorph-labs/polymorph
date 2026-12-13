@@ -35,10 +35,17 @@
 
 /* Pins the panel to the bottom edge and takes no clicks itself, so a click that
    misses the panel lands on the scrim and dismisses. Drawer's bottom
-   positioner, unchanged. */
+   positioner. A typeable field's sheet moves its edges in from the window's:
+   the engine's `followSheetField` writes the top at the field's bottom edge
+   and the gap, and the bottom at the visible viewport's, which a phone's
+   keyboard raises. Every other sheet keeps the window's edges. */
 .positioner {
+  --pm-sheet-top: 0px;
+  --pm-sheet-bottom: 0px;
+  --pm-sheet-gap: var(--pm-space-2);
+
   position: fixed;
-  inset: 0;
+  inset: var(--pm-sheet-top) 0 var(--pm-sheet-bottom);
   z-index: var(--pm-z-overlay);
   display: flex;
   align-items: flex-end;
@@ -50,7 +57,8 @@
    border only, and the flat-overlay rule applies, so a transient surface stands
    apart in every system.
 
-   Height: as tall as its content, up to drawer-bottom's `md` cap. The `vh` base
+   Height: as tall as its content, up to drawer-bottom's `md` cap and never taller
+   than its positioner, whose edges a typeable field's sheet moves. The `vh` base
    is here and the `dvh` override is in the `@supports` block after this rule,
    because a dedupe minifier deletes a same-property pair. On phones `100vh`
    includes the collapsed browser chrome, and a cap measured against it hides
@@ -59,7 +67,7 @@
   display: flex;
   flex-direction: column;
   inline-size: 100%;
-  max-block-size: 66vh;
+  max-block-size: min(66vh, 100%);
   pointer-events: auto;
   background: var(--pm-bg-overlay);
   border-block-start: var(--pm-border-width) solid var(--pm-border-subtle);
@@ -72,7 +80,7 @@
 
 @supports (height: 1dvh) {
   .panel[data-presentation='sheet'] {
-    max-block-size: 66dvh;
+    max-block-size: min(66dvh, 100%);
   }
 }
 

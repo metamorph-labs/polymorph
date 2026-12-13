@@ -34,7 +34,9 @@ import {
   elementRef,
   fieldLabelIds,
   followForm,
+  followSheetField,
   holdFieldEscape,
+  holdSheetKeyboard,
   lineStartKey,
   mergeParts,
   scope,
@@ -207,6 +209,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
     const panel = elementRef<HTMLElement>()
     const scrim = elementRef<HTMLElement>()
     const sheetPanel = elementRef<HTMLElement>()
+    const sheetPositioner = elementRef<HTMLElement>()
     const textField = elementRef<HTMLElement>()
     const phone = useMediaQuery('phone')
     const uncontrolled = createCell(props.defaultValue ?? [])
@@ -598,41 +601,75 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
       () => scrim.value,
       'dialog.scrim',
     )
+    let release1: (() => void) | undefined
     const effect1 = () => {
-      settled.value = true
+      release1?.()
+      const ran =
+        sheeting.value && frame.value && textField.value
+          ? holdSheetKeyboard(frame.value, textField.value)
+          : () => {}
+      release1 = () => {
+        ran()
+      }
     }
-    onMount(effect1)
+    watchEffect(
+      createMemo(() => sheeting.value),
+      effect1,
+      true,
+    )
+    onCleanup(() => release1?.())
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran = clearable.value && textField.value ? holdFieldEscape(textField.value) : () => {}
+      const ran =
+        api.value.open && sheeting.value && frame.value && sheetPositioner.value
+          ? followSheetField(frame.value, sheetPositioner.value)
+          : () => {}
       release2 = () => {
         ran()
       }
     }
     watchEffect(
-      createMemo(() => clearable.value),
+      createMemo(() => api.value.open && sheeting.value),
       effect2,
       true,
     )
     onCleanup(() => release2?.())
     const effect3 = () => {
+      settled.value = true
+    }
+    onMount(effect3)
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
+      const ran = clearable.value && textField.value ? holdFieldEscape(textField.value) : () => {}
+      release4 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => clearable.value),
+      effect4,
+      true,
+    )
+    onCleanup(() => release4?.())
+    const effect5 = () => {
       void (api.value.open && aimFirst.value())
     }
     watchEffect(
       createMemo(() => text.value),
-      effect3,
+      effect5,
       true,
     )
-    const effect4 = () => {
+    const effect6 = () => {
       void (api.value.open && api.value.highlightedValue === null && aimFirst.value())
     }
     watchEffect(
       createMemo(() => api.value.open),
-      effect4,
+      effect6,
       false,
     )
-    const effect5 = () => {
+    const effect7 = () => {
       void (
         api.value.open &&
         api.value.highlightedValue !== null &&
@@ -642,10 +679,10 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => api.value.highlightedValue),
-      effect5,
+      effect7,
       true,
     )
-    const effect6 = () => {
+    const effect8 = () => {
       void (
         api.value.open &&
         unnamed.value &&
@@ -654,12 +691,12 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => api.value.open && unnamed.value),
-      effect6,
+      effect8,
       true,
     )
-    let release7: (() => void) | undefined
-    const effect7 = () => {
-      release7?.()
+    let release9: (() => void) | undefined
+    const effect9 = () => {
+      release9?.()
       const ran = agentMember({
         member: 'MultiSelect',
         element: () => textField.value,
@@ -710,15 +747,15 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
           close: () => api.value.setOpen(false),
         },
       })
-      release7 = () => {
+      release9 = () => {
         ran()
       }
     }
-    onMount(effect7)
-    onCleanup(() => release7?.())
-    let release8: (() => void) | undefined
-    const effect8 = () => {
-      release8?.()
+    onMount(effect9)
+    onCleanup(() => release9?.())
+    let release10: (() => void) | undefined
+    const effect10 = () => {
+      release10?.()
       const ran = ((_first: unknown) =>
         followForm(() => frame.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
@@ -731,12 +768,12 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
             if (text.value !== first.value.text) commitText.value(first.value.text)
           },
         }))(first.value)
-      release8 = () => {
+      release10 = () => {
         ran()
       }
     }
-    onMount(effect8)
-    onCleanup(() => release8?.())
+    onMount(effect10)
+    onCleanup(() => release10?.())
     return (
       <>
         {/* field */}
@@ -937,7 +974,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
                 />
               ) : null}
               {sheetPresent() ? (
-                <div class={sheet.positioner}>
+                <div class={sheet.positioner} ref={sheetPositioner.attach}>
                   <div
                     class={sheet.panel}
                     data-presentation="sheet"

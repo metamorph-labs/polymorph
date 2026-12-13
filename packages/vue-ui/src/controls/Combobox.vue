@@ -11,7 +11,15 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch
 import * as zag from '@zag-js/combobox'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { Icon, agentMember, followForm, useDirection, useMediaQuery } from '@polymorph/vue'
+import {
+  Icon,
+  agentMember,
+  followForm,
+  followSheetField,
+  holdSheetKeyboard,
+  useDirection,
+  useMediaQuery,
+} from '@polymorph/vue'
 import { usePresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/controls/combobox.module.css'
 import sheet from '@polymorph/recipes/overlays/sheet.module.css'
@@ -145,6 +153,7 @@ const list = useTemplateRef<HTMLElement>('list')
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
 const sheetPanel = useTemplateRef<HTMLElement>('sheetPanel')
+const sheetPositioner = useTemplateRef<HTMLElement>('sheetPositioner')
 const phone = useMediaQuery('phone')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const sheeting = computed(() => props.presentation === 'auto' && phone.value)
@@ -294,7 +303,35 @@ const sheetPresent = usePresence(
   { sheetSide: 'bottom' },
 )
 const scrimPresent = usePresence(() => api.value.open && sheeting.value, scrim, 'dialog.scrim')
+let release1: (() => void) | undefined
 const effect1 = () => {
+  release1?.()
+  const ran =
+    sheeting.value && frame.value && input.value
+      ? holdSheetKeyboard(frame.value, input.value)
+      : () => {}
+  release1 = () => {
+    ran()
+  }
+}
+onMounted(effect1)
+watch(() => sheeting.value, effect1, { flush: 'post' })
+onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    api.value.open && sheeting.value && frame.value && sheetPositioner.value
+      ? followSheetField(frame.value, sheetPositioner.value)
+      : () => {}
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+watch(() => api.value.open && sheeting.value, effect2, { flush: 'post' })
+onBeforeUnmount(() => release2?.())
+const effect3 = () => {
   api.value.open &&
     api.value.highlightedValue === null &&
     ((next) => next !== undefined && api.value.setHighlightValue(next))(
@@ -302,19 +339,19 @@ const effect1 = () => {
         shown.value.find((option) => option.disabled !== true)?.value,
     )
 }
-onMounted(effect1)
-watch(() => api.value.open, effect1, { flush: 'post' })
-const effect2 = () => {
+onMounted(effect3)
+watch(() => api.value.open, effect3, { flush: 'post' })
+const effect4 = () => {
   api.value.open &&
     api.value.highlightedValue !== null &&
     api.value.highlightedValue === lastEnabled.value &&
     requestMore.value()
 }
-onMounted(effect2)
-watch(() => api.value.highlightedValue, effect2, { flush: 'post' })
-let release3: (() => void) | undefined
-const effect3 = () => {
-  release3?.()
+onMounted(effect4)
+watch(() => api.value.highlightedValue, effect4, { flush: 'post' })
+let release5: (() => void) | undefined
+const effect5 = () => {
+  release5?.()
   const ran = agentMember({
     member: 'Combobox',
     element: () => input.value,
@@ -348,15 +385,15 @@ const effect3 = () => {
       close: () => api.value.setOpen(false),
     },
   })
-  release3 = () => {
+  release5 = () => {
     ran()
   }
 }
-onMounted(effect3)
-onBeforeUnmount(() => release3?.())
-let release4: (() => void) | undefined
-const effect4 = () => {
-  release4?.()
+onMounted(effect5)
+onBeforeUnmount(() => release5?.())
+let release6: (() => void) | undefined
+const effect6 = () => {
+  release6?.()
   const ran = ((_first: unknown) =>
     followForm(() => frame.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
@@ -365,12 +402,12 @@ const effect4 = () => {
         api.value.setInputValue(first.value.text)
       },
     }))(first.value)
-  release4 = () => {
+  release6 = () => {
     ran()
   }
 }
-onMounted(effect4)
-onBeforeUnmount(() => release4?.())
+onMounted(effect6)
+onBeforeUnmount(() => release6?.())
 </script>
 
 <template>
@@ -501,7 +538,7 @@ onBeforeUnmount(() => release4?.())
       :class="sheet.scrim"
       :data-state="api.open ? 'open' : 'closed'"
     />
-    <div v-if="sheetPresent" :class="sheet.positioner">
+    <div v-if="sheetPresent" ref="sheetPositioner" :class="sheet.positioner">
       <div
         ref="sheetPanel"
         :class="sheet.panel"

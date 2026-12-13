@@ -56,7 +56,7 @@ An Alert with a title and no content draws the title alone, with no body under i
 | tone icon | role per tone (`info/success/warning/error`) · size `md` · `--pm-{tone}-text` |
 | title | `text.sm` quartet · `--pm-text-primary` (same as Toast: hierarchy comes from colour, never from an added weight) |
 | body | `text.sm` · `--pm-text-secondary` · top gap `--pm-space-1` when a title is present |
-| actions row | top gap `--pm-space-2` · a row that wraps, gap `--pm-space-2` · `action` first, then `secondaryAction`; Button `ghost`/`soft` `sm` only, matching tone or neutral |
+| actions row | top gap `--pm-space-2` · a row that wraps, gap `--pm-space-2` · `action` first, then `secondaryAction`; Button `ghost`/`soft` `sm` only, matching tone or neutral · a `ghost` `action` starts the row `--pm-space-4` before the text's edge, so its label stands in the text's column |
 | dismiss | Button `ghost/neutral/sm iconOnly icon="close" label="Dismiss"` · top-right · `--pm-text-secondary` |
 
 On the wash, the icon uses the law-checked `{tone}.text`-on-`{tone}.subtle` pairing.

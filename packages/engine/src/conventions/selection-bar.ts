@@ -77,7 +77,7 @@ export function visibleBox(element: Element): ViewportBox | null {
 }
 
 /** A length a recipe names in a custom property, in pixels as the browser resolved it. */
-function lengthOf(element: HTMLElement, property: string): number {
+export function lengthOf(element: HTMLElement, property: string): number {
   const view = element.ownerDocument.defaultView
   if (view === null) return 0
   const text = view.getComputedStyle(element).getPropertyValue(property).trim()

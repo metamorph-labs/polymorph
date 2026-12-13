@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
 } from 'react'
 import { createPortal } from 'react-dom'
 import { DismissableLayer } from '@radix-ui/react-dismissable-layer'
@@ -16,6 +17,7 @@ import { FocusScope } from '@radix-ui/react-focus-scope'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import { usePreventScroll } from 'react-aria'
 
+import { followSheetField } from '@polymorph/react'
 import { MotionPresence, MotionSurface } from '@polymorph/react/motion'
 import styles from '@polymorph/recipes/overlays/sheet.module.css'
 
@@ -145,6 +147,12 @@ export interface SheetSurfaceProps {
   role?: 'dialog'
   'aria-label'?: string
   'aria-modal'?: boolean
+  /**
+   * The field a typeable member's sheet belongs to, on the combobox lane. The
+   * sheet is then kept between the field's bottom edge and the bottom of the
+   * visible viewport, which a phone's keyboard raises (`followSheetField`).
+   */
+  field?: RefObject<HTMLElement | null>
   children?: ReactNode
 }
 
@@ -156,6 +164,7 @@ export function SheetSurface({
   role,
   'aria-label': label,
   'aria-modal': modal,
+  field,
   children,
 }: SheetSurfaceProps) {
   return (
@@ -170,6 +179,7 @@ export function SheetSurface({
             role={role}
             label={label}
             modal={modal}
+            field={field}
           >
             {children}
           </SheetPortal>
@@ -186,6 +196,7 @@ function SheetPortal({
   role,
   label,
   modal,
+  field,
   children,
 }: {
   onDismiss: () => void
@@ -194,6 +205,7 @@ function SheetPortal({
   role?: 'dialog'
   label?: string
   modal?: boolean
+  field?: RefObject<HTMLElement | null>
   children?: ReactNode
 }) {
   const state = useContext(SheetStateContext)
@@ -214,6 +226,14 @@ function SheetPortal({
     if (!containFocus || state === 'closed') return
     return hideOutside([scrimRef.current, positionerRef.current])
   }, [containFocus, state])
+
+  // A typeable field's sheet stays under its field and above a phone's keyboard.
+  useEffect(() => {
+    const element = field?.current
+    const positioner = positionerRef.current
+    if (state === 'closed' || element == null || positioner === null) return
+    return followSheetField(element, positioner)
+  }, [field, state])
 
   // The page behind a modal surface does not scroll. The lock is released as
   // soon as the exit begins. The combobox lane keeps the lock too: its scrim

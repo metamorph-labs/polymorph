@@ -88,7 +88,8 @@ conventions §12). The popup becomes the sheet and the field stays in the page. 
 leaves the input, the sheet takes no focus scope, and the scrim dismisses without trapping focus
 (the `README-substrates.md` §4 boundary still holds after re-anchoring). The field itself lifts
 above the scrim, as in Combobox, so taps on the chips or the input reach them and the scrim
-catches every other tap. Selection still never dismisses. This suits the sheet: a user can tick
+catches every other tap. The sheet sits between the field and the keyboard, and a press opens
+the list while a second press raises the keyboard, as in Combobox. Selection still never dismisses. This suits the sheet: a user can tick
 several options with one open. The at-max rules, the Backspace ladder and the async rail are
 the same in both forms. Below the breakpoint the input uses the text-entry floor's size and line-height. This is the
 focus-zoom floor from conventions §13, and only metrics change.

@@ -277,6 +277,7 @@ export const ENGINE_HELPERS: readonly string[] = [
   'writeSecret',
   // The rest of the engine's conventions.
   'devWarning',
+  'watchArchetypeInPage',
   'spacingAttrs',
   'fitTextarea',
   // Keys an input method is handling, and Escape held for a text field inside a dialog.
@@ -445,6 +446,9 @@ export const ENGINE_HELPERS: readonly string[] = [
   'watchToolbarFit',
   'placeSelectionBar',
   'followSelectionBar',
+  // A typeable field's sheet on a phone.
+  'holdSheetKeyboard',
+  'followSheetField',
   'placeTokenList',
   'idPart',
   'focusOnLabelPress',

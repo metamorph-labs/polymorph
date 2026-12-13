@@ -92,7 +92,11 @@
   align-items: center;
   justify-content: center;
   align-self: stretch;
-  aspect-ratio: 1;
+
+  /* Square at the chip's inner height, as a length and not an aspect ratio: a chip is as wide
+     as its content, and an engine sizes it before a stretched height exists, so a width taken
+     from the height comes too late, and the label gives up the difference (WebKit on iOS). */
+  inline-size: calc(var(--pm-control-height-sm) - var(--pm-space-3) - 2px);
   padding: 0;
   color: var(--pm-text-muted);
   cursor: pointer;

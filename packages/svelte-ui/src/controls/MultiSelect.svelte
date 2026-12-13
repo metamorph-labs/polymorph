@@ -20,7 +20,9 @@ import {
   composingKey,
   fieldLabelIds,
   followForm,
+  followSheetField,
   holdFieldEscape,
+  holdSheetKeyboard,
   joinSlot,
   lineStartKey,
   mergeParts,
@@ -237,6 +239,7 @@ let list = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
+let sheetPositioner = $state<HTMLElement | null>(null)
 let textField = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
@@ -556,39 +559,62 @@ const scrimPresent = usePresence(
   () => scrim,
   'dialog.scrim',
 )
+let release1: (() => void) | undefined
 const effect1 = () => {
-  settled = true
+  release1?.()
+  const ran = sheeting && frame && textField ? holdSheetKeyboard(frame, textField) : () => {}
+  release1 = () => {
+    ran()
+  }
 }
-watchEffect(effect1)
+watchEffect(effect1, { watch: () => sheeting })
+onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = clearable && textField ? holdFieldEscape(textField) : () => {}
+  const ran =
+    api.open && sheeting && frame && sheetPositioner
+      ? followSheetField(frame, sheetPositioner)
+      : () => {}
   release2 = () => {
     ran()
   }
 }
-watchEffect(effect2, { watch: () => clearable })
+watchEffect(effect2, { watch: () => api.open && sheeting })
 onDestroy(() => release2?.())
 const effect3 = () => {
+  settled = true
+}
+watchEffect(effect3)
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = clearable && textField ? holdFieldEscape(textField) : () => {}
+  release4 = () => {
+    ran()
+  }
+}
+watchEffect(effect4, { watch: () => clearable })
+onDestroy(() => release4?.())
+const effect5 = () => {
   api.open && aimFirst()
 }
-watchEffect(effect3, { watch: () => text })
-const effect4 = () => {
+watchEffect(effect5, { watch: () => text })
+const effect6 = () => {
   api.open && api.highlightedValue === null && aimFirst()
 }
-watchEffect(effect4, { watch: () => api.open, mount: false })
-const effect5 = () => {
+watchEffect(effect6, { watch: () => api.open, mount: false })
+const effect7 = () => {
   api.open && api.highlightedValue !== null && api.highlightedValue === lastReal && requestMore()
 }
-watchEffect(effect5, { watch: () => api.highlightedValue })
-const effect6 = () => {
+watchEffect(effect7, { watch: () => api.highlightedValue })
+const effect8 = () => {
   api.open && unnamed && (fieldLabels = fieldLabelIds(textField, uid))
 }
-watchEffect(effect6, { watch: () => api.open && unnamed })
-let release7: (() => void) | undefined
-const effect7 = () => {
-  release7?.()
+watchEffect(effect8, { watch: () => api.open && unnamed })
+let release9: (() => void) | undefined
+const effect9 = () => {
+  release9?.()
   const ran = agentMember({
     member: 'MultiSelect',
     element: () => textField,
@@ -639,15 +665,15 @@ const effect7 = () => {
       close: () => api.setOpen(false),
     },
   })
-  release7 = () => {
+  release9 = () => {
     ran()
   }
 }
-watchEffect(effect7)
-onDestroy(() => release7?.())
-let release8: (() => void) | undefined
-const effect8 = () => {
-  release8?.()
+watchEffect(effect9)
+onDestroy(() => release9?.())
+let release10: (() => void) | undefined
+const effect10 = () => {
+  release10?.()
   const ran = ((_first: unknown) =>
     followForm(() => frame, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
@@ -660,12 +686,12 @@ const effect8 = () => {
         if (text !== first.text) commitText(first.text)
       },
     }))(first)
-  release8 = () => {
+  release10 = () => {
     ran()
   }
 }
-watchEffect(effect8)
-onDestroy(() => release8?.())
+watchEffect(effect10)
+onDestroy(() => release10?.())
 </script>
 
 {@render joined.start?.()
@@ -790,7 +816,7 @@ onDestroy(() => release8?.())
       }<div bind:this={scrim} class={sheet.scrim} data-state={api.open ? 'open' : 'closed'}></div
     >{/if
     }{#if sheetPresent.current
-      }<div class={sheet.positioner}
+      }<div bind:this={sheetPositioner} class={sheet.positioner}
         ><div
           bind:this={sheetPanel}
           class={sheet.panel}
