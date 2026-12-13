@@ -110,7 +110,7 @@ function wordsBox(node: Element): DOMRect | null {
   const range = node.ownerDocument.createRange()
   let left = Infinity
   let right = -Infinity
-  for (const child of node.childNodes) {
+  for (const child of Array.from(node.childNodes)) {
     if (child.nodeType !== 3 || (child.textContent ?? '').trim() === '') continue
     range.selectNodeContents(child)
     const box = range.getBoundingClientRect()
@@ -150,7 +150,7 @@ export function watchContentInset(frame: Element | null | undefined): () => void
     const outer = region.getBoundingClientRect()
     const left = outer.left + region.clientLeft
     const right = left + region.clientWidth
-    for (const node of region.querySelectorAll('*')) {
+    for (const node of Array.from(region.querySelectorAll('*'))) {
       const style = view.getComputedStyle(node)
       const member =
         node.hasAttribute('data-member') && (node.matches(CONTROL) || paintsEdge(style))
