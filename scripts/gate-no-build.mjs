@@ -96,6 +96,12 @@ import { chromium, firefox, webkit } from 'playwright'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CDN = join(ROOT, 'packages/elements-ui/dist/cdn')
 const PAGES = join(ROOT, 'scripts/no-build-page')
+/**
+ * The webfonts the pages link, served from the workbench's install. A page wearing a system
+ * loads that system's fonts, as `polymorph init --framework elements` writes it, so no member
+ * warns that a font is missing. They are served here because the gate reaches no network.
+ */
+const FONTS = join(ROOT, 'apps/workbench/node_modules/@fontsource-variable')
 
 /** The fixed order. */
 const ENGINES = [
@@ -221,6 +227,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.woff2': 'font/woff2',
 }
 
 /** A file under `root` for a request path, or `null` for a path outside it or no file. */
@@ -260,7 +267,9 @@ const server = createServer((request, response) => {
   }
   const file = url.pathname.startsWith('/polymorph/')
     ? fileUnder(CDN, url.pathname.slice('/polymorph/'.length))
-    : fileUnder(PAGES, url.pathname === '/' ? 'index.html' : url.pathname.slice(1))
+    : url.pathname.startsWith('/fonts/')
+      ? fileUnder(FONTS, url.pathname.slice('/fonts/'.length))
+      : fileUnder(PAGES, url.pathname === '/' ? 'index.html' : url.pathname.slice(1))
   if (file === null) {
     response.writeHead(404, { 'content-type': 'text/plain' })
     response.end('not found')
@@ -344,7 +353,12 @@ async function beforeDefinition(run, context) {
   await page.waitForFunction(
     () =>
       document.querySelector('#snapshot') !== null &&
-      [...document.styleSheets].filter((sheet) => sheet.href !== null).length === 2,
+      // The page links polymorph's two sheets, and its fonts' sheets beside them.
+      [...document.styleSheets].filter((sheet) => sheet.href?.includes('/polymorph/')).length === 2,
+    null,
+    // It polls by time: WebKit runs no animation frame while the page's fonts load and its
+    // module script is held back.
+    { polling: 100 },
   )
   run.check(
     'before definition: no tag is defined',
