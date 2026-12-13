@@ -43,7 +43,8 @@ export function holdSheetKeyboard(field: HTMLElement, input: HTMLElement): () =>
   let typing = owner.activeElement === input
   let focusedAtPress = false
   const hold = () => {
-    if (!typing && input.getAttribute('inputmode') !== 'none') input.setAttribute('inputmode', 'none')
+    if (!typing && input.getAttribute('inputmode') !== 'none')
+      input.setAttribute('inputmode', 'none')
   }
   // Read when the press starts: the press itself moves focus into the input.
   const press = () => {
@@ -143,8 +144,7 @@ export function followSheetField(field: HTMLElement, positioner: HTMLElement): (
   view.addEventListener('resize', place)
   visual?.addEventListener('scroll', place)
   visual?.addEventListener('resize', place)
-  const observer =
-    typeof view.ResizeObserver === 'function' ? new view.ResizeObserver(place) : null
+  const observer = typeof view.ResizeObserver === 'function' ? new view.ResizeObserver(place) : null
   observer?.observe(field)
   return () => {
     positioner.removeEventListener('focusin', giveBack)

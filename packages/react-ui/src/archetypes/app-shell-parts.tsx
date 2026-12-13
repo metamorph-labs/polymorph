@@ -691,9 +691,13 @@ export function AppShellRoot({
             id={CONTENT_ID}
             inert={drawer}
           >
-            {contentLayout === 'page' ? <div ref={page} className={styles.page}>
+            {contentLayout === 'page' ? (
+              <div ref={page} className={styles.page}>
                 {children}
-              </div> : children}
+              </div>
+            ) : (
+              children
+            )}
           </main>
 
           {dock === undefined ? null : (
