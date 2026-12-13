@@ -296,6 +296,19 @@ export default describeMember({
     scrimPresent: { open: 'api.open && sheeting', ref: 'scrim', binding: 'dialog.scrim' },
   },
   effects: [
+    // On a phone the press that opens the sheet leaves the keyboard down, so the list is not half
+    // covered; a second press on the field raises it to filter.
+    {
+      watch: 'sheeting',
+      run: 'sheeting && frame && input ? holdSheetKeyboard(frame, input) : () => {}',
+      release: 'ran()',
+    },
+    // The open sheet stays under its field and above a phone's keyboard.
+    {
+      watch: 'api.open && sheeting',
+      run: 'api.open && sheeting && frame && sheetPositioner ? followSheetField(frame, sheetPositioner) : () => {}',
+      release: 'ran()',
+    },
     // An open list always has a highlighted row: the chosen option, or the first enabled one.
     {
       watch: 'api.open',
@@ -436,7 +449,7 @@ export default describeMember({
         el('div', { class: ['sheet.scrim'], attrs: { 'data-state': SHEET_STATE }, ref: 'scrim' }),
       ]),
       cond('sheetPresent', [
-        el('div', { class: ['sheet.positioner'] }, [
+        el('div', { class: ['sheet.positioner'], ref: 'sheetPositioner' }, [
           el(
             'div',
             {

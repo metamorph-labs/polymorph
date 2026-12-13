@@ -19,6 +19,7 @@ import {
   type ControlSize,
   dataAttrs,
   dataFlag,
+  holdSheetKeyboard,
   Icon,
   memberAttr,
   useAgentMember,
@@ -218,6 +219,15 @@ export function Combobox({
    */
   const phone = usePhoneViewport()
   const sheeting = presentation === 'auto' && phone
+
+  // On a phone the press that opens the sheet leaves the keyboard down, so the list is not half
+  // covered; a second press on the field raises it to filter (`holdSheetKeyboard`).
+  useEffect(() => {
+    const field = fieldRef.current
+    const input = inputRef.current
+    if (!sheeting || field === null || input === null) return
+    return holdSheetKeyboard(field, input)
+  }, [sheeting])
 
   // Locale-aware (Intl rules). `useFilter` compares strings the way the user's language sorts them,
   // not by ASCII. `false` means the app filters, and the collection is left alone.
@@ -592,7 +602,12 @@ export function Combobox({
           to the popover. `popoverRef` moves with the popup, so React Aria's is-inside checks read
           the surface that is rendered.
         */
-        <SheetSurface containFocus={false} open={state.isOpen} onDismiss={() => state.close()}>
+        <SheetSurface
+          containFocus={false}
+          field={fieldRef}
+          open={state.isOpen}
+          onDismiss={() => state.close()}
+        >
           <div
             ref={popoverRef}
             className={styles.sheetBody}

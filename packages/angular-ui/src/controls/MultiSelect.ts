@@ -23,7 +23,9 @@ import {
   fieldLabelIds,
   fieldValue,
   followForm,
+  followSheetField,
   holdFieldEscape,
+  holdSheetKeyboard,
   lineStartKey,
   mergeParts,
   mountEffect,
@@ -291,6 +293,7 @@ aria-hidden="true"
 ></div>}
 @if (e69()) {<div
 [attr.class]="e70()"
+[pmRef]="sheetPositioner"
 ><div
 [attr.class]="e71()"
 data-presentation="sheet"
@@ -537,6 +540,7 @@ export class MultiSelect {
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly sheetPanel = elementRef<HTMLElement>()
+  protected readonly sheetPositioner = elementRef<HTMLElement>()
   protected readonly textField = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
   protected readonly isDisabled = derived(
@@ -916,42 +920,56 @@ export class MultiSelect {
       'dialog.scrim',
     ),
   )
+  private release1: (() => void) | undefined
   private release2: (() => void) | undefined
-  private release7: (() => void) | undefined
-  private release8: (() => void) | undefined
+  private release4: (() => void) | undefined
+  private release9: (() => void) | undefined
+  private release10: (() => void) | undefined
 
   constructor() {
-    mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release1?.())
+    watchEffect(
+      () => this.sheeting.value,
+      () => this.effect1(),
+      true,
+    )
     inject(DestroyRef).onDestroy(() => this.release2?.())
     watchEffect(
-      () => this.clearable.value,
+      () => this.api.value.open && this.sheeting.value,
       () => this.effect2(),
+      true,
+    )
+    mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    watchEffect(
+      () => this.clearable.value,
+      () => this.effect4(),
       true,
     )
     watchEffect(
       () => this.text.value,
-      () => this.effect3(),
-      true,
-    )
-    watchEffect(
-      () => this.api.value.open,
-      () => this.effect4(),
-      false,
-    )
-    watchEffect(
-      () => this.api.value.highlightedValue,
       () => this.effect5(),
       true,
     )
     watchEffect(
-      () => this.api.value.open && this.unnamed.value,
+      () => this.api.value.open,
       () => this.effect6(),
+      false,
+    )
+    watchEffect(
+      () => this.api.value.highlightedValue,
+      () => this.effect7(),
       true,
     )
-    inject(DestroyRef).onDestroy(() => this.release7?.())
-    mountEffect(() => this.effect7())
-    inject(DestroyRef).onDestroy(() => this.release8?.())
-    mountEffect(() => this.effect8())
+    watchEffect(
+      () => this.api.value.open && this.unnamed.value,
+      () => this.effect8(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release9?.())
+    mountEffect(() => this.effect9())
+    inject(DestroyRef).onDestroy(() => this.release10?.())
+    mountEffect(() => this.effect10())
   }
 
   protected e1() {
@@ -1535,14 +1553,21 @@ export class MultiSelect {
   }
 
   private effect1(): void {
-    this.settled.value = true
+    this.release1?.()
+    const ran =
+      this.sheeting.value && this.frame.value && this.textField.value
+        ? holdSheetKeyboard(this.frame.value, this.textField.value)
+        : () => {}
+    this.release1 = () => {
+      ran()
+    }
   }
 
   private effect2(): void {
     this.release2?.()
     const ran =
-      this.clearable.value && this.textField.value
-        ? holdFieldEscape(this.textField.value)
+      this.api.value.open && this.sheeting.value && this.frame.value && this.sheetPositioner.value
+        ? followSheetField(this.frame.value, this.sheetPositioner.value)
         : () => {}
     this.release2 = () => {
       ran()
@@ -1550,14 +1575,29 @@ export class MultiSelect {
   }
 
   private effect3(): void {
-    void (this.api.value.open && this.aimFirst.value())
+    this.settled.value = true
   }
 
   private effect4(): void {
-    void (this.api.value.open && this.api.value.highlightedValue === null && this.aimFirst.value())
+    this.release4?.()
+    const ran =
+      this.clearable.value && this.textField.value
+        ? holdFieldEscape(this.textField.value)
+        : () => {}
+    this.release4 = () => {
+      ran()
+    }
   }
 
   private effect5(): void {
+    void (this.api.value.open && this.aimFirst.value())
+  }
+
+  private effect6(): void {
+    void (this.api.value.open && this.api.value.highlightedValue === null && this.aimFirst.value())
+  }
+
+  private effect7(): void {
     void (
       this.api.value.open &&
       this.api.value.highlightedValue !== null &&
@@ -1566,7 +1606,7 @@ export class MultiSelect {
     )
   }
 
-  private effect6(): void {
+  private effect8(): void {
     void (
       this.api.value.open &&
       this.unnamed.value &&
@@ -1574,8 +1614,8 @@ export class MultiSelect {
     )
   }
 
-  private effect7(): void {
-    this.release7?.()
+  private effect9(): void {
+    this.release9?.()
     const ran = agentMember({
       member: 'MultiSelect',
       element: () => this.textField.value,
@@ -1627,13 +1667,13 @@ export class MultiSelect {
         close: () => this.api.value.setOpen(false),
       },
     })
-    this.release7 = () => {
+    this.release9 = () => {
       ran()
     }
   }
 
-  private effect8(): void {
-    this.release8?.()
+  private effect10(): void {
+    this.release10?.()
     const ran = ((_first: unknown) =>
       followForm(() => this.frame.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
@@ -1647,7 +1687,7 @@ export class MultiSelect {
             this.commitText.value(this.first.value.text)
         },
       }))(this.first.value)
-    this.release8 = () => {
+    this.release10 = () => {
       ran()
     }
   }

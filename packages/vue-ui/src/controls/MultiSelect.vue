@@ -27,7 +27,9 @@ import {
   composingKey,
   fieldLabelIds,
   followForm,
+  followSheetField,
   holdFieldEscape,
+  holdSheetKeyboard,
   lineStartKey,
   useDirection,
   useMediaQuery,
@@ -186,6 +188,7 @@ const list = useTemplateRef<HTMLElement>('list')
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
 const sheetPanel = useTemplateRef<HTMLElement>('sheetPanel')
+const sheetPositioner = useTemplateRef<HTMLElement>('sheetPositioner')
 const textField = useTemplateRef<HTMLElement>('textField')
 const phone = useMediaQuery('phone')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
@@ -552,46 +555,74 @@ const sheetPresent = usePresence(
   { sheetSide: 'bottom' },
 )
 const scrimPresent = usePresence(() => api.value.open && sheeting.value, scrim, 'dialog.scrim')
+let release1: (() => void) | undefined
 const effect1 = () => {
-  settled.value = true
+  release1?.()
+  const ran =
+    sheeting.value && frame.value && textField.value
+      ? holdSheetKeyboard(frame.value, textField.value)
+      : () => {}
+  release1 = () => {
+    ran()
+  }
 }
 onMounted(effect1)
+watch(() => sheeting.value, effect1, { flush: 'post' })
+onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = clearable.value && textField.value ? holdFieldEscape(textField.value) : () => {}
+  const ran =
+    api.value.open && sheeting.value && frame.value && sheetPositioner.value
+      ? followSheetField(frame.value, sheetPositioner.value)
+      : () => {}
   release2 = () => {
     ran()
   }
 }
 onMounted(effect2)
-watch(() => clearable.value, effect2, { flush: 'post' })
+watch(() => api.value.open && sheeting.value, effect2, { flush: 'post' })
 onBeforeUnmount(() => release2?.())
 const effect3 = () => {
-  api.value.open && aimFirst.value()
+  settled.value = true
 }
 onMounted(effect3)
-watch(() => text.value, effect3, { flush: 'post' })
+let release4: (() => void) | undefined
 const effect4 = () => {
+  release4?.()
+  const ran = clearable.value && textField.value ? holdFieldEscape(textField.value) : () => {}
+  release4 = () => {
+    ran()
+  }
+}
+onMounted(effect4)
+watch(() => clearable.value, effect4, { flush: 'post' })
+onBeforeUnmount(() => release4?.())
+const effect5 = () => {
+  api.value.open && aimFirst.value()
+}
+onMounted(effect5)
+watch(() => text.value, effect5, { flush: 'post' })
+const effect6 = () => {
   api.value.open && api.value.highlightedValue === null && aimFirst.value()
 }
-watch(() => api.value.open, effect4, { flush: 'post' })
-const effect5 = () => {
+watch(() => api.value.open, effect6, { flush: 'post' })
+const effect7 = () => {
   api.value.open &&
     api.value.highlightedValue !== null &&
     api.value.highlightedValue === lastReal.value &&
     requestMore.value()
 }
-onMounted(effect5)
-watch(() => api.value.highlightedValue, effect5, { flush: 'post' })
-const effect6 = () => {
+onMounted(effect7)
+watch(() => api.value.highlightedValue, effect7, { flush: 'post' })
+const effect8 = () => {
   api.value.open && unnamed.value && (fieldLabels.value = fieldLabelIds(textField.value, uid))
 }
-onMounted(effect6)
-watch(() => api.value.open && unnamed.value, effect6, { flush: 'post' })
-let release7: (() => void) | undefined
-const effect7 = () => {
-  release7?.()
+onMounted(effect8)
+watch(() => api.value.open && unnamed.value, effect8, { flush: 'post' })
+let release9: (() => void) | undefined
+const effect9 = () => {
+  release9?.()
   const ran = agentMember({
     member: 'MultiSelect',
     element: () => textField.value,
@@ -642,15 +673,15 @@ const effect7 = () => {
       close: () => api.value.setOpen(false),
     },
   })
-  release7 = () => {
+  release9 = () => {
     ran()
   }
 }
-onMounted(effect7)
-onBeforeUnmount(() => release7?.())
-let release8: (() => void) | undefined
-const effect8 = () => {
-  release8?.()
+onMounted(effect9)
+onBeforeUnmount(() => release9?.())
+let release10: (() => void) | undefined
+const effect10 = () => {
+  release10?.()
   const ran = ((_first: unknown) =>
     followForm(() => frame.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
@@ -663,12 +694,12 @@ const effect8 = () => {
         if (text.value !== first.value.text) commitText.value(first.value.text)
       },
     }))(first.value)
-  release8 = () => {
+  release10 = () => {
     ran()
   }
 }
-onMounted(effect8)
-onBeforeUnmount(() => release8?.())
+onMounted(effect10)
+onBeforeUnmount(() => release10?.())
 </script>
 
 <template>
@@ -827,7 +858,7 @@ onBeforeUnmount(() => release8?.())
       :class="sheet.scrim"
       :data-state="api.open ? 'open' : 'closed'"
     />
-    <div v-if="sheetPresent" :class="sheet.positioner">
+    <div v-if="sheetPresent" ref="sheetPositioner" :class="sheet.positioner">
       <div
         ref="sheetPanel"
         :class="sheet.panel"

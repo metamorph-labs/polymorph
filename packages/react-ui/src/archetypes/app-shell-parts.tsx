@@ -35,6 +35,7 @@ import {
   railPress,
   railWidthForKey,
   useAgentMember,
+  watchArchetypeInPage,
   type IconRole,
   type RailBounds,
   type RailClasses,
@@ -220,6 +221,12 @@ export function AppShellRoot({
   const frame = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLElement>(null)
   const drawerToggle = useRef<HTMLSpanElement>(null)
+  const page = useRef<HTMLDivElement>(null)
+  // Development warning: a page archetype inside the `page` reading surface is inset twice.
+  useEffect(
+    () => watchArchetypeInPage(contentLayout === 'page' ? page.current : null),
+    [contentLayout],
+  )
   const railId = useId()
 
   /*
@@ -684,7 +691,9 @@ export function AppShellRoot({
             id={CONTENT_ID}
             inert={drawer}
           >
-            {contentLayout === 'page' ? <div className={styles.page}>{children}</div> : children}
+            {contentLayout === 'page' ? <div ref={page} className={styles.page}>
+                {children}
+              </div> : children}
           </main>
 
           {dock === undefined ? null : (

@@ -25,6 +25,7 @@ import {
   dataFlag,
   fieldLabelIds,
   holdFieldEscape,
+  holdSheetKeyboard,
   Icon,
   lineStartKey,
   memberAttr,
@@ -729,6 +730,15 @@ export function MultiSelect({
   const phone = usePhoneViewport()
   const sheeting = presentation === 'auto' && phone
 
+  // On a phone the press that opens the sheet leaves the keyboard down, so the list is not half
+  // covered; a second press on the field raises it to filter (`holdSheetKeyboard`).
+  useEffect(() => {
+    const field = fieldRef.current
+    const input = inputRef.current
+    if (!sheeting || field === null || input === null) return
+    return holdSheetKeyboard(field, input)
+  }, [sheeting])
+
   /**
    * One live region for async status, in the field rather than the panel, as in Combobox.
    * Loading, the result count and the empty message are all announced here, so the
@@ -940,7 +950,7 @@ export function MultiSelect({
           input's two-stage handler. `popoverRef` moves with the popup, so the container
           blur check treats the current surface as inside.
         */
-        <SheetSurface containFocus={false} open={open} onDismiss={close}>
+        <SheetSurface containFocus={false} field={fieldRef} open={open} onDismiss={close}>
           <div
             ref={popoverRef}
             className={styles.sheetBody}

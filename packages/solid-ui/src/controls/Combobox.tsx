@@ -21,6 +21,8 @@ import {
   createDerived,
   elementRef,
   followForm,
+  followSheetField,
+  holdSheetKeyboard,
   mergeParts,
   scope,
   useDirection,
@@ -170,6 +172,7 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
     const panel = elementRef<HTMLElement>()
     const scrim = elementRef<HTMLElement>()
     const sheetPanel = elementRef<HTMLElement>()
+    const sheetPositioner = elementRef<HTMLElement>()
     const phone = useMediaQuery('phone')
     const query = createCell(
       props.options.find((option) => option.value === (props.value ?? props.defaultValue))?.label ??
@@ -348,7 +351,41 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
       () => scrim.value,
       'dialog.scrim',
     )
+    let release1: (() => void) | undefined
     const effect1 = () => {
+      release1?.()
+      const ran =
+        sheeting.value && frame.value && input.value
+          ? holdSheetKeyboard(frame.value, input.value)
+          : () => {}
+      release1 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => sheeting.value),
+      effect1,
+      true,
+    )
+    onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const ran =
+        api.value.open && sheeting.value && frame.value && sheetPositioner.value
+          ? followSheetField(frame.value, sheetPositioner.value)
+          : () => {}
+      release2 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => api.value.open && sheeting.value),
+      effect2,
+      true,
+    )
+    onCleanup(() => release2?.())
+    const effect3 = () => {
       void (
         api.value.open &&
         api.value.highlightedValue === null &&
@@ -360,10 +397,10 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => api.value.open),
-      effect1,
+      effect3,
       true,
     )
-    const effect2 = () => {
+    const effect4 = () => {
       void (
         api.value.open &&
         api.value.highlightedValue !== null &&
@@ -373,12 +410,12 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => api.value.highlightedValue),
-      effect2,
+      effect4,
       true,
     )
-    let release3: (() => void) | undefined
-    const effect3 = () => {
-      release3?.()
+    let release5: (() => void) | undefined
+    const effect5 = () => {
+      release5?.()
       const ran = agentMember({
         member: 'Combobox',
         element: () => input.value,
@@ -412,15 +449,15 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
           close: () => api.value.setOpen(false),
         },
       })
-      release3 = () => {
+      release5 = () => {
         ran()
       }
     }
-    onMount(effect3)
-    onCleanup(() => release3?.())
-    let release4: (() => void) | undefined
-    const effect4 = () => {
-      release4?.()
+    onMount(effect5)
+    onCleanup(() => release5?.())
+    let release6: (() => void) | undefined
+    const effect6 = () => {
+      release6?.()
       const ran = ((_first: unknown) =>
         followForm(() => frame.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
@@ -429,12 +466,12 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
             api.value.setInputValue(first.value.text)
           },
         }))(first.value)
-      release4 = () => {
+      release6 = () => {
         ran()
       }
     }
-    onMount(effect4)
-    onCleanup(() => release4?.())
+    onMount(effect6)
+    onCleanup(() => release6?.())
     return (
       <>
         {/* field */}
@@ -592,7 +629,7 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
                 />
               ) : null}
               {sheetPresent() ? (
-                <div class={sheet.positioner}>
+                <div class={sheet.positioner} ref={sheetPositioner.attach}>
                   <div
                     class={sheet.panel}
                     data-presentation="sheet"

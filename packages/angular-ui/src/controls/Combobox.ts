@@ -21,6 +21,8 @@ import {
   elementRef,
   fieldValue,
   followForm,
+  followSheetField,
+  holdSheetKeyboard,
   mergeParts,
   mountEffect,
   normalizeProps,
@@ -237,6 +239,7 @@ aria-hidden="true"
 ></div>}
 @if (e56()) {<div
 [attr.class]="e57()"
+[pmRef]="sheetPositioner"
 ><div
 [attr.class]="e58()"
 data-presentation="sheet"
@@ -460,6 +463,7 @@ export class Combobox {
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly sheetPanel = elementRef<HTMLElement>()
+  protected readonly sheetPositioner = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
   protected readonly isDisabled = derived(
     () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
@@ -642,24 +646,38 @@ export class Combobox {
       'dialog.scrim',
     ),
   )
-  private release3: (() => void) | undefined
-  private release4: (() => void) | undefined
+  private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
+  private release5: (() => void) | undefined
+  private release6: (() => void) | undefined
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.release1?.())
+    watchEffect(
+      () => this.sheeting.value,
+      () => this.effect1(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    watchEffect(
+      () => this.api.value.open && this.sheeting.value,
+      () => this.effect2(),
+      true,
+    )
     watchEffect(
       () => this.api.value.open,
-      () => this.effect1(),
+      () => this.effect3(),
       true,
     )
     watchEffect(
       () => this.api.value.highlightedValue,
-      () => this.effect2(),
+      () => this.effect4(),
       true,
     )
-    inject(DestroyRef).onDestroy(() => this.release3?.())
-    mountEffect(() => this.effect3())
-    inject(DestroyRef).onDestroy(() => this.release4?.())
-    mountEffect(() => this.effect4())
+    inject(DestroyRef).onDestroy(() => this.release5?.())
+    mountEffect(() => this.effect5())
+    inject(DestroyRef).onDestroy(() => this.release6?.())
+    mountEffect(() => this.effect6())
   }
 
   protected e1() {
@@ -1133,6 +1151,28 @@ export class Combobox {
   }
 
   private effect1(): void {
+    this.release1?.()
+    const ran =
+      this.sheeting.value && this.frame.value && this.input.value
+        ? holdSheetKeyboard(this.frame.value, this.input.value)
+        : () => {}
+    this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran =
+      this.api.value.open && this.sheeting.value && this.frame.value && this.sheetPositioner.value
+        ? followSheetField(this.frame.value, this.sheetPositioner.value)
+        : () => {}
+    this.release2 = () => {
+      ran()
+    }
+  }
+
+  private effect3(): void {
     void (
       this.api.value.open &&
       this.api.value.highlightedValue === null &&
@@ -1144,7 +1184,7 @@ export class Combobox {
     )
   }
 
-  private effect2(): void {
+  private effect4(): void {
     void (
       this.api.value.open &&
       this.api.value.highlightedValue !== null &&
@@ -1153,8 +1193,8 @@ export class Combobox {
     )
   }
 
-  private effect3(): void {
-    this.release3?.()
+  private effect5(): void {
+    this.release5?.()
     const ran = agentMember({
       member: 'Combobox',
       element: () => this.input.value,
@@ -1188,13 +1228,13 @@ export class Combobox {
         close: () => this.api.value.setOpen(false),
       },
     })
-    this.release3 = () => {
+    this.release5 = () => {
       ran()
     }
   }
 
-  private effect4(): void {
-    this.release4?.()
+  private effect6(): void {
+    this.release6?.()
     const ran = ((_first: unknown) =>
       followForm(() => this.frame.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
@@ -1203,7 +1243,7 @@ export class Combobox {
           this.api.value.setInputValue(this.first.value.text)
         },
       }))(this.first.value)
-    this.release4 = () => {
+    this.release6 = () => {
       ran()
     }
   }

@@ -17,6 +17,8 @@ import {
   agentMember,
   attributes,
   followForm,
+  followSheetField,
+  holdSheetKeyboard,
   joinSlot,
   mergeParts,
   normalizeProps,
@@ -205,6 +207,7 @@ let list = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
+let sheetPositioner = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const sheeting = $derived(presentation === 'auto' && phone.current)
@@ -347,7 +350,30 @@ const scrimPresent = usePresence(
   () => scrim,
   'dialog.scrim',
 )
+let release1: (() => void) | undefined
 const effect1 = () => {
+  release1?.()
+  const ran = sheeting && frame && input ? holdSheetKeyboard(frame, input) : () => {}
+  release1 = () => {
+    ran()
+  }
+}
+watchEffect(effect1, { watch: () => sheeting })
+onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    api.open && sheeting && frame && sheetPositioner
+      ? followSheetField(frame, sheetPositioner)
+      : () => {}
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2, { watch: () => api.open && sheeting })
+onDestroy(() => release2?.())
+const effect3 = () => {
   api.open &&
     api.highlightedValue === null &&
     ((next) => next !== undefined && api.setHighlightValue(next))(
@@ -355,14 +381,14 @@ const effect1 = () => {
         shown.find((option) => option.disabled !== true)?.value,
     )
 }
-watchEffect(effect1, { watch: () => api.open })
-const effect2 = () => {
+watchEffect(effect3, { watch: () => api.open })
+const effect4 = () => {
   api.open && api.highlightedValue !== null && api.highlightedValue === lastEnabled && requestMore()
 }
-watchEffect(effect2, { watch: () => api.highlightedValue })
-let release3: (() => void) | undefined
-const effect3 = () => {
-  release3?.()
+watchEffect(effect4, { watch: () => api.highlightedValue })
+let release5: (() => void) | undefined
+const effect5 = () => {
+  release5?.()
   const ran = agentMember({
     member: 'Combobox',
     element: () => input,
@@ -394,15 +420,15 @@ const effect3 = () => {
       close: () => api.setOpen(false),
     },
   })
-  release3 = () => {
+  release5 = () => {
     ran()
   }
 }
-watchEffect(effect3)
-onDestroy(() => release3?.())
-let release4: (() => void) | undefined
-const effect4 = () => {
-  release4?.()
+watchEffect(effect5)
+onDestroy(() => release5?.())
+let release6: (() => void) | undefined
+const effect6 = () => {
+  release6?.()
   const ran = ((_first: unknown) =>
     followForm(() => frame, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
@@ -411,12 +437,12 @@ const effect4 = () => {
         api.setInputValue(first.text)
       },
     }))(first)
-  release4 = () => {
+  release6 = () => {
     ran()
   }
 }
-watchEffect(effect4)
-onDestroy(() => release4?.())
+watchEffect(effect6)
+onDestroy(() => release6?.())
 </script>
 
 {@render joined.start?.()
@@ -515,7 +541,7 @@ onDestroy(() => release4?.())
       }<div bind:this={scrim} class={sheet.scrim} data-state={api.open ? 'open' : 'closed'}></div
     >{/if
     }{#if sheetPresent.current
-      }<div class={sheet.positioner}
+      }<div bind:this={sheetPositioner} class={sheet.positioner}
         ><div
           bind:this={sheetPanel}
           class={sheet.panel}

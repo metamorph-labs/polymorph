@@ -26,6 +26,7 @@ import {
   railFitsBar,
   railPress,
   railWidthForKey,
+  watchArchetypeInPage,
   watchEffect,
 } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
@@ -175,6 +176,7 @@ let announcer = $state<HTMLElement | null>(null)
 let drawerToggle = $state<HTMLElement | null>(null)
 let frame = $state<HTMLElement | null>(null)
 let handle = $state<HTMLElement | null>(null)
+let pageSurface = $state<HTMLElement | null>(null)
 let rail = $state<HTMLElement | null>(null)
 let railToggle = $state<HTMLElement | null>(null)
 const held = $derived(collapsed ?? uncontrolled)
@@ -244,28 +246,38 @@ const effect1 = () => {
   moved = true
 }
 watchEffect(effect1, { watch: () => isCollapsed, mount: false })
+let release2: (() => void) | undefined
 const effect2 = () => {
+  release2?.()
+  const ran = watchArchetypeInPage(contentLayout === 'page' ? pageSurface : null)
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2, { watch: () => contentLayout })
+onDestroy(() => release2?.())
+const effect3 = () => {
   drawer
     ? rail?.focus()
     : drawerToggle &&
       anchorFocusReturns(drawerToggle, rail ?? null) &&
       drawerToggle.querySelector<HTMLElement>('button')?.focus()
 }
-watchEffect(effect2, { watch: () => drawer, mount: false })
-let release3: (() => void) | undefined
-const effect3 = () => {
-  release3?.()
+watchEffect(effect3, { watch: () => drawer, mount: false })
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const listener = (event: DocumentEventMap['keydown']) => {
     drawer && event.key === 'Escape' && !event.defaultPrevented && (drawer = false)
   }
   document.addEventListener('keydown', listener)
-  release3 = () => document.removeEventListener('keydown', listener)
+  release4 = () => document.removeEventListener('keydown', listener)
 }
-watchEffect(effect3)
-onDestroy(() => release3?.())
-let release4: (() => void) | undefined
-const effect4 = () => {
-  release4?.()
+watchEffect(effect4)
+onDestroy(() => release4?.())
+let release5: (() => void) | undefined
+const effect5 = () => {
+  release5?.()
   const run = () => {
     drawer &&
       drawerToggle &&
@@ -274,20 +286,20 @@ const effect4 = () => {
   }
   const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
   for (const element of [drawerToggle]) if (element) resize?.observe(element)
-  release4 = () => {
+  release5 = () => {
     resize?.disconnect()
   }
   run()
 }
-watchEffect(effect4)
-onDestroy(() => release4?.())
-const effect5 = () => {
+watchEffect(effect5)
+onDestroy(() => release5?.())
+const effect6 = () => {
   ;((drawer = false), frame?.querySelector<HTMLElement>(':scope > main')?.scrollTo({ top: 0 }))
 }
-watchEffect(effect5, { watch: () => transitionKey, mount: false })
-let release6: (() => void) | undefined
-const effect6 = () => {
-  release6?.()
+watchEffect(effect6, { watch: () => transitionKey, mount: false })
+let release7: (() => void) | undefined
+const effect7 = () => {
+  release7?.()
   const run = () => {
     !drawer &&
       rail &&
@@ -297,62 +309,62 @@ const effect6 = () => {
   }
   const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
   for (const element of [drawerToggle]) if (element) resize?.observe(element)
-  release6 = () => {
-    resize?.disconnect()
-  }
-  run()
-}
-watchEffect(effect6)
-onDestroy(() => release6?.())
-let release7: (() => void) | undefined
-const effect7 = () => {
-  release7?.()
-  const run = () => {
-    handled && markRailHandle(frame, handle, railBounds)
-  }
-  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
-  for (const element of [frame, rail]) if (element) resize?.observe(element)
   release7 = () => {
     resize?.disconnect()
   }
   run()
 }
-watchEffect(effect7, { watch: () => handled })
+watchEffect(effect7)
 onDestroy(() => release7?.())
 let release8: (() => void) | undefined
 const effect8 = () => {
   release8?.()
+  const run = () => {
+    handled && markRailHandle(frame, handle, railBounds)
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [frame, rail]) if (element) resize?.observe(element)
+  release8 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+watchEffect(effect8, { watch: () => handled })
+onDestroy(() => release8?.())
+let release9: (() => void) | undefined
+const effect9 = () => {
+  release9?.()
   const run = () => {
     wantsBar && rail && (fits = railFitsBar(rail, { item: styles.navItem, label: styles.navLabel }))
   }
   const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
   for (const element of [rail])
     if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
-  release8 = () => {
+  release9 = () => {
     mutation?.disconnect()
   }
   run()
 }
-watchEffect(effect8, { watch: () => wantsBar })
-onDestroy(() => release8?.())
-let release9: (() => void) | undefined
-const effect9 = () => {
-  release9?.()
+watchEffect(effect9, { watch: () => wantsBar })
+onDestroy(() => release9?.())
+let release10: (() => void) | undefined
+const effect10 = () => {
+  release10?.()
   const ran = arriveAtPage(
     frame?.querySelector<HTMLElement>(':scope > main'),
     announcer,
     transitionKey,
     pending,
   )
-  release9 = () => {
+  release10 = () => {
     ran()
   }
 }
-watchEffect(effect9, { watch: () => [transitionKey, pending] })
-onDestroy(() => release9?.())
-let release10: (() => void) | undefined
-const effect10 = () => {
-  release10?.()
+watchEffect(effect10, { watch: () => [transitionKey, pending] })
+onDestroy(() => release10?.())
+let release11: (() => void) | undefined
+const effect11 = () => {
+  release11?.()
   const ran = agentMember({
     member: 'AppShell',
     element: () => rail,
@@ -403,12 +415,12 @@ const effect10 = () => {
     },
     withholds: () => [railToggle, drawerToggle],
   })
-  release10 = () => {
+  release11 = () => {
     ran()
   }
 }
-watchEffect(effect10)
-onDestroy(() => release10?.())
+watchEffect(effect11)
+onDestroy(() => release11?.())
 </script>
 
 {@render joined.start?.()
@@ -514,7 +526,7 @@ onDestroy(() => release10?.())
       {pending}
       ribbon={transitions.indicator}
       >{#if contentLayout === 'page'
-        }<div class={styles.page}>{@render children?.()}</div
+        }<div bind:this={pageSurface} class={styles.page}>{@render children?.()}</div
       >{:else
         }{@render children?.()
       }{/if
