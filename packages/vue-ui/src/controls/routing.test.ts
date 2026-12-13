@@ -216,7 +216,7 @@ describe('AppShell — the drawer', () => {
     const { host } = await mount(() =>
       h(
         AppShell,
-        { transitionKey: key.value },
+        { contentLayout: 'page', transitionKey: key.value },
         {
           sidebar: () => h(AppShellNavItem, { label: 'Inbox', href: '#inbox' }),
           default: () => h('p', 'page'),

@@ -245,6 +245,7 @@ describe('AppShell — the drawer', () => {
 
   it('closes when the page changes', async () => {
     const held = live({
+      contentLayout: 'page' as const,
       transitionKey: '/tickets',
       sidebar: html('<p>rail</p>'),
       children: html('<p>page</p>'),

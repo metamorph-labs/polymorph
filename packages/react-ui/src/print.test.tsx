@@ -59,6 +59,7 @@ describe.skipIf(NO_MEDIA_EMULATION)('printing', () => {
   it('prints the whole page inside AppShell, without its navigation and bars', async () => {
     const { container } = render(
       <AppShell
+        contentLayout="page"
         brand={<Text>Ledger</Text>}
         sidebar={<AppShell.NavItem label="Invoices" href="/invoices" current />}
         topbar={{ trailing: <Text>Signed in</Text> }}

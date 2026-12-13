@@ -26,7 +26,7 @@ function shellIn(dir: 'ltr' | 'rtl') {
   section.setAttribute('dir', dir)
   document.body.append(section)
   render(
-    <AppShell sidebar={<AppShell.NavItem label="Orders" href="/orders" />}>
+    <AppShell contentLayout="page" sidebar={<AppShell.NavItem label="Orders" href="/orders" />}>
       <p>Orders</p>
     </AppShell>,
     { container: section },

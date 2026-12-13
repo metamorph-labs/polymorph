@@ -232,7 +232,11 @@ describe('AppShell — the drawer', () => {
   it('closes when the page changes', async () => {
     const [key, setKey] = createSignal('/tickets')
     const { host } = await mount(() => (
-      <AppShell sidebar={<AppShellNavItem label="Inbox" href="#inbox" />} transitionKey={key()}>
+      <AppShell
+        contentLayout="page"
+        sidebar={<AppShellNavItem label="Inbox" href="#inbox" />}
+        transitionKey={key()}
+      >
         <p>page</p>
       </AppShell>
     ))

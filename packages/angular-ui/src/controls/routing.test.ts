@@ -142,7 +142,7 @@ class Unrouted {
 @Component({
   selector: 'test-shell',
   imports: [AppShell],
-  template: `<pm-app-shell [transitionKey]="key()"
+  template: `<pm-app-shell contentLayout="page" [transitionKey]="key()"
     ><p slot="sidebar">rail</p>
     <p>page</p></pm-app-shell
   >`,
