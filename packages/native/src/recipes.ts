@@ -125,7 +125,7 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
   {
     name: 'sheetHeight',
     recipes: ['overlays/sheet.module.css'],
-    pattern: /\.panel\[data-presentation='sheet'\] \{[^}]*?max-block-size: (\d+)vh/,
+    pattern: /\.panel\[data-presentation='sheet'\] \{[^}]*?max-block-size: min\((\d+)vh, 100%\)/,
     unit: 'percent',
     doc: "A bottom sheet's greatest height, as a fraction of the window's.",
   },
