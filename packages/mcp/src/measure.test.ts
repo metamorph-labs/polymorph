@@ -65,7 +65,8 @@ afterAll(async () => {
 })
 
 /**
- * Measures a page whose body is the given markup. The body has no margin of its own. `before`
+ * Measures a page whose body is the given markup. The body has no margin of its own, and an
+ * inline padding, so content is inset from the window as a page's is. `before`
  * acts on the page after it is drawn and before it is measured, as a person would: a press, a
  * focus, a scroll.
  */
@@ -75,7 +76,7 @@ async function measure(
   before?: () => Promise<void>,
 ): Promise<Measurement> {
   await page.setContent(
-    `<!doctype html><html><head><style>body { margin: 0; font: 14px/20px sans-serif }</style></head>` +
+    `<!doctype html><html><head><style>body { margin: 0; padding-inline: 16px; font: 14px/20px sans-serif }</style></head>` +
       `<body>${body}</body></html>`,
   )
   await before?.()
@@ -90,6 +91,9 @@ async function measure(
     names,
   )
 }
+
+/** Takes the body's inset away, for a test that measures against the window's own edges. */
+const FLUSH = '<style>body { padding-inline: 0 }</style>'
 
 const kinds = (measurement: Measurement) => measurement.faults.map((fault) => fault.kind)
 
@@ -110,7 +114,7 @@ describe('a page that fits', () => {
 
 describe('sideways-scroll', () => {
   it('reports a page wider than its window, with both widths', async () => {
-    const measured = await measure('<div style="width: 600px; height: 20px"></div>')
+    const measured = await measure(FLUSH + '<div style="width: 600px; height: 20px"></div>')
 
     expect(measured.faults).toEqual([
       {
@@ -627,6 +631,90 @@ describe('no-gap', () => {
   })
 })
 
+describe('page-edge', () => {
+  const names = { card: 'Card', button: 'Button', banner: 'Banner', sheet: 'Sheet' }
+  /** A shell as AppShell draws one: a rail, and a `main` that paints the app's background. */
+  const shell = (content: string) =>
+    FLUSH +
+    '<div style="display: flex; min-height: 400px">' +
+    '<nav style="width: 56px; padding: 8px; background: #e8e8e8"><a href="#">Home</a></nav>' +
+    `<main style="flex: 1; background: #fafafa">${content}</main></div>`
+  /** The screen composed straight from controls, as the defect drew it. */
+  const screen =
+    '<h1>Review tenant documents</h1>' +
+    '<div data-member="card" style="padding: 16px; border: 1px solid #ccc; border-radius: 8px">' +
+    'Data processing terms</div>' +
+    '<button data-member="button" style="display: block; width: 100%; height: 40px; margin-top: 16px; ' +
+    'border-radius: 6px">Retry</button>'
+
+  it('reports a heading, a Card and a Button against the rail and the window, each once', async () => {
+    const measured = await measure(shell(screen), names)
+
+    expect(kinds(measured)).toEqual(['page-edge', 'page-edge', 'page-edge'])
+    expect(measured.faults.map((fault) => fault.element)).toEqual([
+      'h1 "Review tenant documents"',
+      'Card "Data processing terms"',
+      'Button "Retry"',
+    ])
+    expect(measured.faults[0]?.message).toBe(
+      'Its left edge lies against the left edge of the page’s main region, with no inset. A ' +
+        'screen composed from controls gets its insets from AppShell’s contentLayout="page"; a ' +
+        'page archetype insets itself.',
+    )
+    expect(measured.faults[1]?.message).toMatch(
+      /^Its right edge lies against the right edge of the window/,
+    )
+  })
+
+  it('reports a Card against the window’s right edge', async () => {
+    const measured = await measure(
+      FLUSH +
+        '<div style="padding-inline-start: 24px">' +
+        '<div data-member="card" style="padding: 16px; border: 1px solid #ccc; border-radius: 8px">' +
+        'Subprocessor disclosure</div></div>',
+      names,
+    )
+
+    expect(kinds(measured)).toEqual(['page-edge'])
+    expect(measured.faults[0]?.message).toMatch(
+      /^Its right edge lies against the right edge of the window/,
+    )
+  })
+
+  it('does not report the same screen set inside the page region’s inset', async () => {
+    const measured = await measure(shell(`<div style="padding: 32px">${screen}</div>`), names)
+
+    expect(measured.faults).toEqual([])
+  })
+
+  it('does not report a bar that spans the window, or an overlay placed at its edge', async () => {
+    const measured = await measure(
+      FLUSH +
+        '<div data-member="banner" style="padding: 8px 16px; background: #fde68a">' +
+        '<p style="margin: 0">Maintenance tonight.</p></div>' +
+        '<div style="position: fixed; inset: auto 0 0 0">' +
+        '<div data-member="sheet" style="height: 120px; background: #fff; ' +
+        'border-radius: 12px 12px 0 0; box-shadow: 0 -2px 8px #0003">Choose a language</div></div>',
+      names,
+    )
+
+    expect(measured.faults).toEqual([])
+  })
+
+  it('does not report cards in a region built to pan, which carries them past its edges', async () => {
+    const card =
+      '<div data-member="card" style="flex: none; width: 200px; padding: 16px; ' +
+      'border: 1px solid #ccc; border-radius: 8px">Photo</div>'
+    const measured = await measure(
+      FLUSH +
+        `<div aria-label="Photos" style="display: flex; gap: 8px; overflow-x: auto">${card}${card}${card}</div>`,
+      names,
+    )
+
+    expect(kinds(measured)).toEqual([])
+  })
+})
+
 describe('unseen-focus', () => {
   const BLUE = '#1d4ed8'
   /** A page whose buttons draw the given focus rule, each in a box with room around it. */
@@ -821,7 +909,8 @@ describe('unseen-focus', () => {
 
   it('reports an outline cut by the edge of the page', async () => {
     const measured = await measure(
-      `<style>button:focus-visible { outline: 2px solid ${BLUE}; outline-offset: 2px }</style>` +
+      FLUSH +
+        `<style>button:focus-visible { outline: 2px solid ${BLUE}; outline-offset: 2px }</style>` +
         '<button style="display: block; height: 32px; margin-top: 40px">Save</button>',
     )
 
@@ -1067,7 +1156,7 @@ describe('blank-region', () => {
     '</div></main>'
 
   it('reports the demo frame that drew only its page colour on a phone in a dark look', async () => {
-    const measured = await measure(demoFrame(true))
+    const measured = await measure(FLUSH + demoFrame(true))
 
     expect(measured.faults).toEqual([
       {
@@ -1161,7 +1250,7 @@ describe('blank-region', () => {
 
   it('reports a member that paints nothing and holds nothing in a large box', async () => {
     const measured = await measure(
-      '<div data-member="bar-chart" style="height: 240px"><div><span></span></div></div>',
+      FLUSH + '<div data-member="bar-chart" style="height: 240px"><div><span></span></div></div>',
       { 'bar-chart': 'BarChart' },
     )
 

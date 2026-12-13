@@ -16,6 +16,8 @@
  *  - `cut-off`: text or a control that a box hides, where nothing scrolls to it.
  *  - `no-gap`: a member that touches another member where nothing decided that it should, or
  *    whose border lies against the inside of a border around it.
+ *  - `page-edge`: a member that draws a box, or text, whose left or right edge lies against the
+ *    window or the inside of the page's `main` region, with no inset.
  *  - `stretched-control`: a button, or a link drawn as one, that the column it is in stretches
  *    far past its label across a wide window.
  *  - `blank-region`: a picture, a frame or a member that holds nothing a reader can see: an
@@ -50,6 +52,7 @@ export type LayoutFaultKind =
   | 'small-target'
   | 'cut-off'
   | 'no-gap'
+  | 'page-edge'
   | 'stretched-control'
   | 'blank-region'
   | 'unseen-focus'
@@ -764,6 +767,102 @@ function touchingMembers(describe: (node: Element) => string): LayoutFault[] {
             : `Its ${side} edge touches ${describe(touch.other)}, with no gap. Both are in ` +
               `${describe(touch.container)}, which lays them out in flow and puts no space ` +
               'between them.',
+      })
+      break
+    }
+  }
+  return faults
+}
+
+/* -------------------------------------------------------------------------- */
+/* Content against the page's edge                                            */
+/* -------------------------------------------------------------------------- */
+
+/** A box a page's content is set inside, and how a fault names it. */
+interface Region extends Box {
+  name: string
+}
+
+/**
+ * The regions a node's content is set inside: the window, and the nearest `main` around it, the
+ * landmark a page's content fills, when it paints a fill or a border, so its edge can be seen.
+ * AppShell's content region is a `main` that paints the app's background, so its inside edges are
+ * the rail's edge and the window's.
+ */
+function regionsOf(node: Element, describe: (node: Element) => string): Region[] {
+  const doc = document.documentElement
+  const regions: Region[] = [
+    { name: 'the window', left: 0, right: doc.clientWidth, top: 0, bottom: doc.clientHeight },
+  ]
+  const main = node.closest('main')
+  if (main !== null && paints(getComputedStyle(main))) {
+    const name = main.hasAttribute('data-member') ? describe(main) : 'the page’s main region'
+    regions.push({ name, ...innerBox(main, getComputedStyle(main), false) })
+  }
+  return regions
+}
+
+/**
+ * Whether something around a node places it at an edge on purpose. A positioned box places
+ * itself: an overlay's panel, a drawer, a toast, a popover. A region built to pan carries its
+ * content past its own edges.
+ */
+function placedOnPurpose(node: Element): boolean {
+  for (let level: Element | null = node; level !== null; level = level.parentElement) {
+    if (level === document.body) return false
+    const style = getComputedStyle(level)
+    if (style.position === 'fixed' || style.position === 'absolute') return true
+    if (level !== node && PANS.has(style.overflowX) && pansOnPurpose(level)) return true
+  }
+  return false
+}
+
+/**
+ * The members and text that lie against the window's edge or the inside of the page's `main`
+ * region, with no inset.
+ *
+ * A member is measured as `no-gap` measures one: a control, or a box that draws a border, a fill
+ * or a shadow. Text is measured by the box of its own words, so a heading whose block runs the
+ * width of the page is measured where its words start. A page gets its insets from the region
+ * around it: AppShell's `contentLayout="page"` for a screen composed from controls, or a page
+ * archetype, which insets itself.
+ *
+ * A bar is never a fault: it runs edge to edge by design, as a Banner does, and so does
+ * whatever is placed on purpose (`placedOnPurpose`). The top and bottom edges are not measured:
+ * a page scrolls past them.
+ */
+function pageEdges(describe: (node: Element) => string): LayoutFault[] {
+  const faults: LayoutFault[] = []
+  const reported: Element[] = []
+  for (const node of document.querySelectorAll('body *')) {
+    if (!isVisible(node) || reported.some((outer) => outer.contains(node))) continue
+    const style = getComputedStyle(node)
+    const member =
+      node.hasAttribute('data-member') &&
+      inFlow(node, style) &&
+      !hidesOnPurpose(node) &&
+      (node.matches(CONTROLS) || paints(style))
+    const words = !member && style.display !== 'inline' && ownText(node) !== ''
+    if (!member && !words) continue
+    const box = member ? node.getBoundingClientRect() : textBox(node)
+    if (box === null || box.width <= TOLERANCE || placedOnPurpose(node)) continue
+
+    for (const region of regionsOf(node, describe)) {
+      const side =
+        Math.abs(box.left - region.left) <= TOLERANCE
+          ? 'left'
+          : Math.abs(region.right - box.right) <= TOLERANCE
+            ? 'right'
+            : null
+      if (side === null || (member && isBar(style, box, region))) continue
+      reported.push(node)
+      faults.push({
+        kind: 'page-edge',
+        element: describe(node),
+        message:
+          `Its ${side} edge lies against the ${side} edge of ${region.name}, with no inset. A ` +
+          'screen composed from controls gets its insets from AppShell’s contentLayout="page"; ' +
+          'a page archetype insets itself.',
       })
       break
     }
@@ -1671,6 +1770,7 @@ export async function measureLayout(
   const figures = brokenFigures(describe)
   const targets = smallTargets(describe)
   const touching = touchingMembers(describe)
+  const edges = pageEdges(describe)
   const stretched = stretchedControls(describe)
   const blank = blankRegions(describe)
   const page = { width, height: doc.clientHeight, scrollHeight: scroller.scrollHeight }
@@ -1684,6 +1784,7 @@ export async function measureLayout(
       ...capped(targets),
       ...capped(cutOff),
       ...capped(touching),
+      ...capped(edges),
       ...capped(stretched),
       ...capped(blank),
       ...capped(focus),
