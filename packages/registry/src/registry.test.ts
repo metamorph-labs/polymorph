@@ -12,7 +12,7 @@ import { dirname, relative, resolve } from 'node:path'
 
 import { RULE_NAMES as CSS_RULE_NAMES } from '@polymorph/rules/stylelint'
 import { tokenValues } from '@polymorph/rules/stylelint/emitted'
-import { CHROMA_BUDGETS, PREPAINT_SCRIPT } from '@polymorph/theme'
+import { CHROMA_BUDGETS, FONT_CATALOGUE, fontPackage, PREPAINT_SCRIPT } from '@polymorph/theme'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
@@ -1235,10 +1235,13 @@ describe('it says what an install needs, so the installer does not have to guess
       name.startsWith('@fontsource'),
     )
 
+    // The font catalogue's families too: a product's own system names them, and an install
+    // pins each at the range the workbench declares.
     const required = [
-      ...new Set(
-        registry.theme.systems.flatMap((system) => system.fonts.map((font) => font.package)),
-      ),
+      ...new Set([
+        ...registry.theme.systems.flatMap((system) => system.fonts.map((font) => font.package)),
+        ...FONT_CATALOGUE.map((font) => fontPackage(font.family)),
+      ]),
     ].sort()
 
     expect(required).toEqual(installed.sort())

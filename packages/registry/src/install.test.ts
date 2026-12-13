@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { FONT_CATALOGUE, fontPackage } from '@polymorph/theme'
 import { describe, expect, it } from 'vitest'
 
 import { loadRegistry } from './cache'
@@ -81,6 +82,17 @@ const workspace = new Map(
     .filter((entry) => entry.isDirectory())
     .map((entry) => [manifestOf(entry.name).name, entry.name] as const),
 )
+
+describe('the fonts', () => {
+  it('ranges every family the font catalogue offers, so an app on its own system installs a pinned font', () => {
+    // \`theme propose\` names only catalogue families, and \`init --brief\` installs each at the
+    // registry's range. A family with no range would install at the package's latest release.
+    for (const font of FONT_CATALOGUE) {
+      const pkg = fontPackage(font.family)
+      expect(registry.packages[pkg], pkg).toMatch(/^\^\d+\.\d+\.\d+$/)
+    }
+  })
+})
 
 describe('the published packages', () => {
   it('ranges each one at a caret on its own manifest version', () => {

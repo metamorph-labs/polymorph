@@ -1,5 +1,5 @@
 import iconSet from '../../../design/icons.json' with { type: 'json' }
-import { ICON_SIZES } from '@polymorph/theme'
+import { FONT_CATALOGUE, fontPackage, ICON_SIZES } from '@polymorph/theme'
 
 import {
   FRAMEWORK_FOUNDATION,
@@ -249,6 +249,9 @@ function build(root: string): Registry {
         .flatMap((component) => component.dependencies.packages),
       ...primitives.flatMap((primitive) => primitive.dependencies.packages),
       ...theme.systems.flatMap((system) => system.fonts.map((font) => font.package)),
+      // A product's own system names its fonts from the catalogue `theme propose` reads, so each
+      // is installed at a pinned range, as a house system's are.
+      ...FONT_CATALOGUE.map((font) => fontPackage(font.family)),
     ]),
   ]
   // Each other framework's packages are ranged apart from React's, from its
