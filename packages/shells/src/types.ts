@@ -278,6 +278,7 @@ export const ENGINE_HELPERS: readonly string[] = [
   // The rest of the engine's conventions.
   'devWarning',
   'watchArchetypeInPage',
+  'watchContentInset',
   'spacingAttrs',
   'fitTextarea',
   // Keys an input method is handling, and Escape held for a text field inside a dialog.

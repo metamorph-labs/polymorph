@@ -126,6 +126,7 @@ export interface LayoutFault {
     | 'small-target'
     | 'cut-off'
     | 'no-gap'
+    | 'page-edge'
     | 'stretched-control'
     | 'blank-region'
     | 'unseen-focus'

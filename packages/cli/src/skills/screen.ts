@@ -207,6 +207,7 @@ Open the pictures and look at them, then read the faults:
 | \`small-target\` | Controls are too small or too close together. Use a larger size or more space between them. |
 | \`cut-off\` | Content lies where nothing scrolls to it. Change the composition. |
 | \`no-gap\` | Two members touch. Put them in a ${f.m('Stack')} or ${f.m('Inline')} with a ${f.p('Stack', 'gap')}. |
+| \`page-edge\` | Content lies against the window or the page region with no inset. Set ${f.p('AppShell', 'contentLayout')} to \`page\` for a screen composed from controls, or build the screen on a page archetype, which insets itself. |
 | \`stretched-control\` | A button spans a wide column. Set the column's ${f.p('Stack', 'align')} to \`start\`, or put the actions in an ${f.m('Inline')}. |
 | \`blank-region\` | A picture, a frame or a member draws nothing. Give it its content, or show the member's empty state. |
 | \`unseen-focus\` | A control's focus mark is hidden. Do not put the control in a box that clips it. |

@@ -404,6 +404,12 @@ export default describeMember({
       run: "watchArchetypeInPage(contentLayout === 'page' ? pageSurface : null)",
       release: 'ran()',
     },
+    // A screen with no inset in the `full` content region (React's AppShell).
+    {
+      watch: 'contentLayout',
+      run: "watchContentInset(contentLayout === 'full' ? frame : null)",
+      release: 'ran()',
+    },
     // Focus follows the drawer: into the rail when it opens, back to its button when it closes
     // with focus in the rail or nowhere. A page change moves it to the new page instead.
     {

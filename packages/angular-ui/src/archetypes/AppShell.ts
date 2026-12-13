@@ -41,6 +41,7 @@ import {
   uniqueId,
   useMember,
   watchArchetypeInPage,
+  watchContentInset,
   watchEffect,
   type NodeTemplate,
 } from '@polymorph/angular'
@@ -435,13 +436,14 @@ export class AppShell {
   })
   protected readonly template = isTemplate
   private release2: (() => void) | undefined
-  private release4: (() => void) | undefined
+  private release3: (() => void) | undefined
   private release5: (() => void) | undefined
-  private release7: (() => void) | undefined
+  private release6: (() => void) | undefined
   private release8: (() => void) | undefined
   private release9: (() => void) | undefined
   private release10: (() => void) | undefined
   private release11: (() => void) | undefined
+  private release12: (() => void) | undefined
 
   constructor() {
     this.$.owner = getters<AppShellOwner>({ collapsed: () => this.isCollapsed.value })
@@ -456,42 +458,48 @@ export class AppShell {
       () => this.effect2(),
       true,
     )
+    inject(DestroyRef).onDestroy(() => this.release3?.())
     watchEffect(
-      () => this.drawer.value,
+      () => this.$p.contentLayout,
       () => this.effect3(),
-      false,
-    )
-    inject(DestroyRef).onDestroy(() => this.release4?.())
-    mountEffect(() => this.effect4())
-    inject(DestroyRef).onDestroy(() => this.release5?.())
-    mountEffect(() => this.effect5())
-    watchEffect(
-      () => this.$p.transitionKey,
-      () => this.effect6(),
-      false,
-    )
-    inject(DestroyRef).onDestroy(() => this.release7?.())
-    mountEffect(() => this.effect7())
-    inject(DestroyRef).onDestroy(() => this.release8?.())
-    watchEffect(
-      () => this.handled.value,
-      () => this.effect8(),
       true,
     )
+    watchEffect(
+      () => this.drawer.value,
+      () => this.effect4(),
+      false,
+    )
+    inject(DestroyRef).onDestroy(() => this.release5?.())
+    mountEffect(() => this.effect5())
+    inject(DestroyRef).onDestroy(() => this.release6?.())
+    mountEffect(() => this.effect6())
+    watchEffect(
+      () => this.$p.transitionKey,
+      () => this.effect7(),
+      false,
+    )
+    inject(DestroyRef).onDestroy(() => this.release8?.())
+    mountEffect(() => this.effect8())
     inject(DestroyRef).onDestroy(() => this.release9?.())
     watchEffect(
-      () => this.wantsBar.value,
+      () => this.handled.value,
       () => this.effect9(),
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release10?.())
     watchEffect(
-      () => [this.$p.transitionKey, this.$p.pending],
+      () => this.wantsBar.value,
       () => this.effect10(),
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release11?.())
-    mountEffect(() => this.effect11())
+    watchEffect(
+      () => [this.$p.transitionKey, this.$p.pending],
+      () => this.effect11(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release12?.())
+    mountEffect(() => this.effect12())
   }
 
   protected e1() {
@@ -804,6 +812,14 @@ export class AppShell {
   }
 
   private effect3(): void {
+    this.release3?.()
+    const ran = watchContentInset(this.$p.contentLayout === 'full' ? this.frame.value : null)
+    this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
     void (this.drawer.value
       ? this.rail.value?.focus()
       : this.drawerToggle.value &&
@@ -811,8 +827,8 @@ export class AppShell {
         this.drawerToggle.value.querySelector<HTMLElement>('button')?.focus())
   }
 
-  private effect4(): void {
-    this.release4?.()
+  private effect5(): void {
+    this.release5?.()
     const listener = ($event: KeyboardEvent) => {
       void (
         this.drawer.value &&
@@ -822,11 +838,11 @@ export class AppShell {
       )
     }
     document.addEventListener('keydown', listener)
-    this.release4 = () => document.removeEventListener('keydown', listener)
+    this.release5 = () => document.removeEventListener('keydown', listener)
   }
 
-  private effect5(): void {
-    this.release5?.()
+  private effect6(): void {
+    this.release6?.()
     const run = () => {
       void (
         this.drawer.value &&
@@ -837,19 +853,19 @@ export class AppShell {
     }
     const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
     for (const element of [this.drawerToggle.value]) if (element) resize?.observe(element)
-    this.release5 = () => {
+    this.release6 = () => {
       resize?.disconnect()
     }
     run()
   }
 
-  private effect6(): void {
+  private effect7(): void {
     void ((this.drawer.value = false),
     this.frame.value?.querySelector<HTMLElement>(':scope > main')?.scrollTo({ top: 0 }))
   }
 
-  private effect7(): void {
-    this.release7?.()
+  private effect8(): void {
+    this.release8?.()
     const run = () => {
       void (
         !this.drawer.value &&
@@ -861,22 +877,6 @@ export class AppShell {
     }
     const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
     for (const element of [this.drawerToggle.value]) if (element) resize?.observe(element)
-    this.release7 = () => {
-      resize?.disconnect()
-    }
-    run()
-  }
-
-  private effect8(): void {
-    this.release8?.()
-    const run = () => {
-      void (
-        this.handled.value &&
-        markRailHandle(this.frame.value, this.handle.value, this.railBounds.value)
-      )
-    }
-    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
-    for (const element of [this.frame.value, this.rail.value]) if (element) resize?.observe(element)
     this.release8 = () => {
       resize?.disconnect()
     }
@@ -885,6 +885,22 @@ export class AppShell {
 
   private effect9(): void {
     this.release9?.()
+    const run = () => {
+      void (
+        this.handled.value &&
+        markRailHandle(this.frame.value, this.handle.value, this.railBounds.value)
+      )
+    }
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+    for (const element of [this.frame.value, this.rail.value]) if (element) resize?.observe(element)
+    this.release9 = () => {
+      resize?.disconnect()
+    }
+    run()
+  }
+
+  private effect10(): void {
+    this.release10?.()
     const run = () => {
       void (
         this.wantsBar.value &&
@@ -899,27 +915,27 @@ export class AppShell {
     for (const element of [this.rail.value])
       if (element)
         mutation?.observe(element, { childList: true, characterData: true, subtree: true })
-    this.release9 = () => {
+    this.release10 = () => {
       mutation?.disconnect()
     }
     run()
   }
 
-  private effect10(): void {
-    this.release10?.()
+  private effect11(): void {
+    this.release11?.()
     const ran = arriveAtPage(
       this.frame.value?.querySelector<HTMLElement>(':scope > main'),
       this.announcer.value,
       this.$p.transitionKey,
       this.$p.pending,
     )
-    this.release10 = () => {
+    this.release11 = () => {
       ran()
     }
   }
 
-  private effect11(): void {
-    this.release11?.()
+  private effect12(): void {
+    this.release12?.()
     const ran = agentMember({
       member: 'AppShell',
       element: () => this.rail.value,
@@ -992,7 +1008,7 @@ export class AppShell {
       },
       withholds: () => [this.railToggle.value, this.drawerToggle.value],
     })
-    this.release11 = () => {
+    this.release12 = () => {
       ran()
     }
   }

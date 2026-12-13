@@ -552,7 +552,8 @@ export const TOOLS: readonly ToolEntry[] = [
       'width. Or `url`: a page the project’s dev server serves here, drawn light and dark. ' +
       'The JSON lists the layout faults measured, each naming the element and the ' +
       'numbers: `sideways-scroll`, `clipped-text`, `broken-figure`, `small-target` (under ' +
-      '24px beside another control), `cut-off`, `no-gap` (members touching), ' +
+      '24px beside another control), `cut-off`, `no-gap` (members touching), `page-edge` ' +
+      '(content against the window or the page region with no inset), ' +
       '`stretched-control`, `blank-region` and ' +
       '`unseen-focus` (a focus mark missing, under 2px, under 3:1 or cut). Inputs are sampled ' +
       'from their types unless `data` gives them, and the answer says how each was filled. ' +

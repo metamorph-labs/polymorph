@@ -548,6 +548,7 @@ A fault on any page fails the run:
 | `cut-off` | a control or text that a box hides, or that is past the page's edge, with nothing that scrolls to it |
 | `small-target` | a control whose hit area is under 24px, with another control inside the 24px circle centred on it (WCAG 2.5.8) |
 | `no-gap` | a member that touches another member with nothing between them in a box that lays its children out in flow, as a field touches a table in a Card, or whose border lies against the inside of a box's border with no inset |
+| `page-edge` | a member that draws a box, or a line of text, against the window's left or right edge, or the inside of a `main` region that paints, with no inset |
 | `stretched-control` | a button, or a link drawn as one, that a column stretches past 40rem and to more than three times its label's width |
 | `blank-region` | a picture that did not load, a frame whose page has loaded and draws nothing, or a member or named picture at least 48px each way that draws no text, picture, control or painted box |
 | `unseen-focus` | a control that, with keyboard focus, draws no mark, draws only an outline under 2px, or draws an outline under 3:1 against what it is drawn on or cut by a box that cannot scroll to it (WCAG 2.4.13, 1.4.11) |
@@ -570,6 +571,16 @@ member has keyboard focus its border is left out, because the focus convention r
 is never reported: a member square at every corner and as long as its box along one axis runs edge
 to edge by design, as Banner does. A member that is positioned is placed by its member's recipe and
 is not reported either.
+
+**`page-edge`** measures what `no-gap` measures, and text by the box of its own words, against two
+regions: the window, and the nearest `main` around it when that `main` paints a fill or a border,
+so its edge can be seen. AppShell's content region is such a `main`, so a screen with no inset is
+reported against the rail's edge as well as the window's. A `main` that paints nothing has no edge
+a reader sees, and only the window counts. A bar across the region, anything inside a positioned
+box (an overlay's panel, a drawer, a toast) and anything in a region built to pan are not
+reported. The top and bottom edges are not measured, because a page scrolls past them. The fix is
+the region's inset: AppShell's `contentLayout="page"` for a screen composed from controls, or a
+page archetype, which insets itself.
 
 **`stretched-control`** measures a member whose root is a button, or a link drawn as one: its
 width against the width its label is drawn at, the text and any glyph, with text hidden for a

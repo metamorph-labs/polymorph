@@ -926,7 +926,7 @@ export type { FocusPlace } from './conventions/focus-after-removal'
    anchor of an overlay whose trigger is a governed control, and the development
    warning, for the foundations of frameworks that are not React. They read the
    document and no framework. */
-export { devWarning, watchArchetypeInPage } from './conventions/dev'
+export { devWarning, watchArchetypeInPage, watchContentInset } from './conventions/dev'
 
 /* The one way a member writes the person's clipboard (CopyButton, CodeBlock), which ends a
    missing clipboard and a refused write the same way, and the fields whose value is a secret,

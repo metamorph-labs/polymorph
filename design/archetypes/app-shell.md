@@ -78,6 +78,12 @@ shell and it, because the archetype owns the page's heading, measure and load st
 composed directly from controls sets `contentLayout` to `'page'` while it shows. The shell stays
 mounted while the route changes, so the rail keeps its collapse and its scroll.
 
+In development the shell warns once when either choice is missed. Under `'page'` a page archetype
+is inset twice. Under `'full'` with no page archetype, a member that draws a box, or a line of
+text, lies against the content region's left or right edge with no inset; a bar across the region,
+an overlay and a region that pans are passed over. The layout measure reports the same screen as
+`page-edge` (`docs/verification.md`).
+
 - `transitionKey` is the route's location (its pathname), so each arrival replays the page fade.
 - `pending` is the router's own pending state, so a route that loads data shows the ribbon.
 - Each NavItem has an `href` and `onNavigate`, and a Breadcrumbs in the topbar takes the same

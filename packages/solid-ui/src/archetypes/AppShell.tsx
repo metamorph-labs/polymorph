@@ -35,6 +35,7 @@ import {
   resolveSlot,
   scope,
   watchArchetypeInPage,
+  watchContentInset,
   watchEffect,
   type Defaults,
 } from '@polymorph/solid'
@@ -261,7 +262,21 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       true,
     )
     onCleanup(() => release2?.())
+    let release3: (() => void) | undefined
     const effect3 = () => {
+      release3?.()
+      const ran = watchContentInset(props.contentLayout === 'full' ? frame.value : null)
+      release3 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => props.contentLayout),
+      effect3,
+      true,
+    )
+    onCleanup(() => release3?.())
+    const effect4 = () => {
       void (drawer.value
         ? rail.value?.focus()
         : drawerToggle.value &&
@@ -270,12 +285,12 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => drawer.value),
-      effect3,
+      effect4,
       false,
     )
-    let release4: (() => void) | undefined
-    const effect4 = () => {
-      release4?.()
+    let release5: (() => void) | undefined
+    const effect5 = () => {
+      release5?.()
       const listener = ($event: KeyboardEvent) => {
         void (
           drawer.value &&
@@ -285,13 +300,13 @@ export default function AppShell(given: AppShellProps): JSX.Element {
         )
       }
       document.addEventListener('keydown', listener)
-      release4 = () => document.removeEventListener('keydown', listener)
+      release5 = () => document.removeEventListener('keydown', listener)
     }
-    onMount(effect4)
-    onCleanup(() => release4?.())
-    let release5: (() => void) | undefined
-    const effect5 = () => {
-      release5?.()
+    onMount(effect5)
+    onCleanup(() => release5?.())
+    let release6: (() => void) | undefined
+    const effect6 = () => {
+      release6?.()
       const run = () => {
         void (
           drawer.value &&
@@ -302,25 +317,25 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       }
       const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
       for (const element of [drawerToggle.value]) if (element) resize?.observe(element)
-      release5 = () => {
+      release6 = () => {
         resize?.disconnect()
       }
       run()
     }
-    onMount(effect5)
-    onCleanup(() => release5?.())
-    const effect6 = () => {
+    onMount(effect6)
+    onCleanup(() => release6?.())
+    const effect7 = () => {
       void ((drawer.value = false),
       frame.value?.querySelector<HTMLElement>(':scope > main')?.scrollTo({ top: 0 }))
     }
     watchEffect(
       createMemo(() => props.transitionKey),
-      effect6,
+      effect7,
       false,
     )
-    let release7: (() => void) | undefined
-    const effect7 = () => {
-      release7?.()
+    let release8: (() => void) | undefined
+    const effect8 = () => {
+      release8?.()
       const run = () => {
         void (
           !drawer.value &&
@@ -332,35 +347,35 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       }
       const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
       for (const element of [drawerToggle.value]) if (element) resize?.observe(element)
-      release7 = () => {
+      release8 = () => {
         resize?.disconnect()
       }
       run()
     }
-    onMount(effect7)
-    onCleanup(() => release7?.())
-    let release8: (() => void) | undefined
-    const effect8 = () => {
-      release8?.()
+    onMount(effect8)
+    onCleanup(() => release8?.())
+    let release9: (() => void) | undefined
+    const effect9 = () => {
+      release9?.()
       const run = () => {
         void (handled.value && markRailHandle(frame.value, handle.value, railBounds.value))
       }
       const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
       for (const element of [frame.value, rail.value]) if (element) resize?.observe(element)
-      release8 = () => {
+      release9 = () => {
         resize?.disconnect()
       }
       run()
     }
     watchEffect(
       createMemo(() => handled.value),
-      effect8,
+      effect9,
       true,
     )
-    onCleanup(() => release8?.())
-    let release9: (() => void) | undefined
-    const effect9 = () => {
-      release9?.()
+    onCleanup(() => release9?.())
+    let release10: (() => void) | undefined
+    const effect10 = () => {
+      release10?.()
       const run = () => {
         void (
           wantsBar.value &&
@@ -373,32 +388,13 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       for (const element of [rail.value])
         if (element)
           mutation?.observe(element, { childList: true, characterData: true, subtree: true })
-      release9 = () => {
+      release10 = () => {
         mutation?.disconnect()
       }
       run()
     }
     watchEffect(
       createMemo(() => wantsBar.value),
-      effect9,
-      true,
-    )
-    onCleanup(() => release9?.())
-    let release10: (() => void) | undefined
-    const effect10 = () => {
-      release10?.()
-      const ran = arriveAtPage(
-        frame.value?.querySelector<HTMLElement>(':scope > main'),
-        announcer.value,
-        props.transitionKey,
-        props.pending,
-      )
-      release10 = () => {
-        ran()
-      }
-    }
-    watchEffect(
-      createMemo(() => [props.transitionKey, props.pending]),
       effect10,
       true,
     )
@@ -406,6 +402,25 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     let release11: (() => void) | undefined
     const effect11 = () => {
       release11?.()
+      const ran = arriveAtPage(
+        frame.value?.querySelector<HTMLElement>(':scope > main'),
+        announcer.value,
+        props.transitionKey,
+        props.pending,
+      )
+      release11 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => [props.transitionKey, props.pending]),
+      effect11,
+      true,
+    )
+    onCleanup(() => release11?.())
+    let release12: (() => void) | undefined
+    const effect12 = () => {
+      release12?.()
       const ran = agentMember({
         member: 'AppShell',
         element: () => rail.value,
@@ -472,12 +487,12 @@ export default function AppShell(given: AppShellProps): JSX.Element {
         },
         withholds: () => [railToggle.value, drawerToggle.value],
       })
-      release11 = () => {
+      release12 = () => {
         ran()
       }
     }
-    onMount(effect11)
-    onCleanup(() => release11?.())
+    onMount(effect12)
+    onCleanup(() => release12?.())
     return (
       <div
         class={styles.shell}

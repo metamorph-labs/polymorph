@@ -36,6 +36,7 @@ import {
   railWidthForKey,
   useAgentMember,
   watchArchetypeInPage,
+  watchContentInset,
   type IconRole,
   type RailBounds,
   type RailClasses,
@@ -225,6 +226,11 @@ export function AppShellRoot({
   // Development warning: a page archetype inside the `page` reading surface is inset twice.
   useEffect(
     () => watchArchetypeInPage(contentLayout === 'page' ? page.current : null),
+    [contentLayout],
+  )
+  // Development warning: a screen in the `full` content region has no inset.
+  useEffect(
+    () => watchContentInset(contentLayout === 'full' ? frame.current : null),
     [contentLayout],
   )
   const railId = useId()
