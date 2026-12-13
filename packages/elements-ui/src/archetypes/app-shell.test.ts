@@ -213,7 +213,7 @@ describe('AppShell — a new page (Elements)', () => {
 /** A shell whose page the test changes through the element's properties, as the app's router would. */
 async function mountPages() {
   const host = document.createElement('div')
-  host.innerHTML = `<poly-app-shell transition-key="/tickets">
+  host.innerHTML = `<poly-app-shell content-layout="page" transition-key="/tickets">
   <poly-app-shell-nav-item slot="sidebar" icon="inbox" label="Inbox" href="#inbox"></poly-app-shell-nav-item>
   <h1>Settings</h1>
 </poly-app-shell>`

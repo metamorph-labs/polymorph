@@ -248,6 +248,7 @@ describe('in an AppShell', () => {
   function Frame({ notice }: { notice?: boolean }) {
     return (
       <AppShell
+        contentLayout="page"
         sidebar={<AppShell.NavItem icon="inbox" label="Inbox" />}
         topbar={{ trailing: <Button size="sm" label="Help" /> }}
         {...(notice ? { banner: <Banner tone="warning">Your trial ends in 3 days.</Banner> } : {})}

@@ -20,6 +20,7 @@ import {
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { Button } from '../controls/Button'
 import { Input } from '../controls/Input'
+import { Stack } from '../layout/Stack'
 import { Menu } from '../overlays/Menu'
 
 import { Table } from '../structure/Table'
@@ -68,7 +69,9 @@ function Tickets() {
 function shell(props?: Partial<AppShellProps>) {
   const { container } = render(
     <AppShell sidebar={<Button variant="ghost" tone="neutral" label="Inbox" />} {...props}>
-      <p>page</p>
+      <Stack p={6}>
+        <p>page</p>
+      </Stack>
     </AppShell>,
   )
   return container.firstElementChild as HTMLElement
@@ -239,20 +242,22 @@ describe('AppShell — the frame', () => {
   it('contains what it scrolls, so a hidden caption far down the page does not scroll the document', () => {
     render(
       <AppShell sidebar={<Button variant="ghost" tone="neutral" label="Inbox" />}>
-        <Grid columns={1} gap={10}>
-          {Array.from({ length: 40 }, (_, index) => (
-            <Card key={index}>
-              <Stat label="Open" value="12" />
-            </Card>
-          ))}
-          <Table label="Tickets" caption="Open tickets">
-            <Table.Body>
-              <Table.Row>
-                <Table.Cell>T-1041</Table.Cell>
-              </Table.Row>
-            </Table.Body>
-          </Table>
-        </Grid>
+        <Stack p={6}>
+          <Grid columns={1} gap={10}>
+            {Array.from({ length: 40 }, (_, index) => (
+              <Card key={index}>
+                <Stat label="Open" value="12" />
+              </Card>
+            ))}
+            <Table label="Tickets" caption="Open tickets">
+              <Table.Body>
+                <Table.Row>
+                  <Table.Cell>T-1041</Table.Cell>
+                </Table.Row>
+              </Table.Body>
+            </Table>
+          </Grid>
+        </Stack>
       </AppShell>,
     )
     const main = screen.getByRole('main')
@@ -363,7 +368,9 @@ describe('AppShell — an agent', () => {
             openNavigation: 'Open',
           }}
         >
-          <p>page</p>
+          <Stack p={6}>
+            <p>page</p>
+          </Stack>
         </AppShell>
       )
     }
@@ -410,7 +417,9 @@ describe('AppShell — an agent', () => {
     const onCollapsedChange = vi.fn()
     const { unmount } = render(
       <AppShell sidebar={<p>rail</p>} navigation="top" onCollapsedChange={onCollapsedChange}>
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     const bridge = createAgentBridge()
@@ -526,7 +535,9 @@ describe('AppShell — an agent goes to a destination', () => {
         }
         sidebarFooter={<AppShell.NavItem icon="user" label="Rowan" href="/profile" />}
       >
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>
     )
   }
@@ -816,7 +827,9 @@ describe('AppShell.NavItem', () => {
   it('keeps its name when the rail collapses, and only hides the visible label', () => {
     render(
       <AppShell defaultCollapsed sidebar={<AppShell.NavItem icon="inbox" label="Inbox" />}>
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
 
@@ -842,7 +855,9 @@ describe('AppShell.NavItem', () => {
 
     render(
       <AppShell defaultCollapsed sidebar={<AppShell.NavItem icon="inbox" label="Inbox" />}>
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     // Focus, not hover, for the same reason Tooltip's own suite uses it: focus
@@ -858,7 +873,9 @@ describe('AppShell.NavItem', () => {
 
     render(
       <AppShell sidebar={<AppShell.NavItem icon="inbox" label="Inbox" />}>
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     screen.getByRole('button', { name: 'Inbox' }).focus()
@@ -979,7 +996,9 @@ describe('AppShell — the inverse rail', () => {
             </>
           }
         >
-          <p>page</p>
+          <Stack p={6}>
+            <p>page</p>
+          </Stack>
         </AppShell>
         {/* What an inverse region draws, and what the page draws, for the rail to be measured
             against. */}
@@ -1023,7 +1042,9 @@ describe('AppShell — the inverse rail', () => {
   it('leaves the row along the top in the page’s tone', () => {
     render(
       <AppShell navigation="top" sidebar={<AppShell.NavItem icon="inbox" label="Inbox" />}>
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     const rail = screen.getByRole('navigation', { name: 'Primary' })
@@ -1054,7 +1075,9 @@ describe('AppShell.NavItem — the application’s navigation', () => {
             </>
           }
         >
-          <p>page</p>
+          <Stack p={6}>
+            <p>page</p>
+          </Stack>
         </AppShell>
       </PageTransitions>,
     )
@@ -1068,7 +1091,9 @@ describe('AppShell.NavItem — the application’s navigation', () => {
   it('leaves a click to the browser where no navigation was given', () => {
     render(
       <AppShell sidebar={<AppShell.NavItem label="Inbox" href="#inbox" />}>
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })
@@ -1094,7 +1119,9 @@ describe('AppShell.NavGroup', () => {
         }
         {...props}
       >
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     return container.firstElementChild as HTMLElement
@@ -1183,7 +1210,9 @@ describe('AppShell.UserCard', () => {
         }
         {...props}
       >
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     return container.firstElementChild as HTMLElement
@@ -1211,7 +1240,9 @@ describe('AppShell.UserCard', () => {
         sidebar={<AppShell.NavItem icon="inbox" label="Inbox" />}
         sidebarFooter={<AppShell.UserCard {...LONG} />}
       >
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     const rail = screen.getByRole('navigation', { name: 'Primary' })
@@ -1378,7 +1409,9 @@ describe('AppShell — the drawer', () => {
         sidebar={<AppShell.NavItem icon="inbox" label="Inbox" href="#inbox" />}
         transitionKey={key}
       >
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>
     )
     const { container, rerender } = render(frame('/tickets'))
@@ -1439,7 +1472,9 @@ describe('AppShell — the drawer', () => {
           />
         }
       >
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     const root = container.firstElementChild as HTMLElement
@@ -1534,7 +1569,9 @@ describe('AppShell — the drawer', () => {
           />
         }
       >
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     // 420 is below both the drawer breakpoint (48rem) and the sheet breakpoint
@@ -1579,7 +1616,7 @@ describe('AppShell — a new page', () => {
       transitionKey={key}
       pending={pending}
     >
-      {page}
+      <Stack p={6}>{page}</Stack>
     </AppShell>
   )
   const announcer = () => document.querySelector('[role="status"]') as HTMLElement
@@ -1700,7 +1737,9 @@ describe('AppShell — a new page', () => {
         topbar={{ trailing: <Button label="New ticket" /> }}
         transitionKey="/tickets"
       >
-        <h1>Tickets</h1>
+        <Stack p={6}>
+          <h1>Tickets</h1>
+        </Stack>
       </AppShell>,
     )
     const again = (pending: boolean) => (
@@ -1710,7 +1749,9 @@ describe('AppShell — a new page', () => {
         transitionKey="/settings"
         pending={pending}
       >
-        <h1>{pending ? 'Tickets' : 'Settings'}</h1>
+        <Stack p={6}>
+          <h1>{pending ? 'Tickets' : 'Settings'}</h1>
+        </Stack>
       </AppShell>
     )
     screen.getByRole('link', { name: 'Inbox' }).focus()
@@ -1793,7 +1834,7 @@ describe('AppShell — the navigation on top', () => {
         }}
         {...props}
       >
-        {props?.children ?? <p>page</p>}
+        <Stack p={6}>{props?.children ?? <p>page</p>}</Stack>
       </AppShell>,
     )
     return { root: container.firstElementChild as HTMLElement, rerender }
@@ -1823,7 +1864,9 @@ describe('AppShell — the navigation on top', () => {
     onTop({
       children: (
         <AppShell sidebar={<Nested />}>
-          <p>inner page</p>
+          <Stack p={6}>
+            <p>inner page</p>
+          </Stack>
         </AppShell>
       ),
     })
@@ -1860,7 +1903,9 @@ describe('AppShell — the navigation on top', () => {
 
     rerender(
       <AppShell defaultCollapsed sidebar={<AppShell.NavItem icon="inbox" label="Inbox" />}>
-        <p>page</p>
+        <Stack p={6}>
+          <p>page</p>
+        </Stack>
       </AppShell>,
     )
     expect(root.dataset['collapsed']).toBe('')
@@ -2002,7 +2047,9 @@ describe('AppShell — a field in the topbar on a phone', () => {
           trailing: <Button size="sm" icon="add" label="New ticket" />,
         }}
       >
-        <p>The content region.</p>
+        <Stack p={6}>
+          <p>The content region.</p>
+        </Stack>
       </AppShell>,
     )
     const header = (container.firstElementChild as HTMLElement).querySelector(
@@ -2064,7 +2111,9 @@ describe('AppShell — which rails become the bar on a phone', () => {
     function Frame({ count }: { count: number }) {
       return (
         <AppShell compactNavigation="bar" sidebar={items(count)}>
-          <p>page</p>
+          <Stack p={6}>
+            <p>page</p>
+          </Stack>
         </AppShell>
       )
     }

@@ -114,7 +114,7 @@ it('keeps focus in a field the new step focused', async () => {
 it('keeps foreground loading visible, then fades in the ready page', async () => {
   const view = render(
     <PageTransitions>
-      <AppShell sidebar="Menu" transitionKey="accounts" pending>
+      <AppShell contentLayout="page" sidebar="Menu" transitionKey="accounts" pending>
         <p>Loading accounts</p>
       </AppShell>
     </PageTransitions>,
@@ -125,7 +125,7 @@ it('keeps foreground loading visible, then fades in the ready page', async () =>
   expect(getComputedStyle(frame).animationName).toBe('none')
   view.rerender(
     <PageTransitions>
-      <AppShell sidebar="Menu" transitionKey="accounts">
+      <AppShell contentLayout="page" sidebar="Menu" transitionKey="accounts">
         <p>Accounts ready</p>
       </AppShell>
     </PageTransitions>,

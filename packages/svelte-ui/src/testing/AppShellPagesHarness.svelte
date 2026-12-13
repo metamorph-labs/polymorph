@@ -9,7 +9,7 @@
   let { transitionKey, pending }: { transitionKey: string; pending: boolean } = $props()
 </script>
 
-<AppShell {transitionKey} {pending}>
+<AppShell contentLayout="page" {transitionKey} {pending}>
   {#snippet sidebar()}<AppShellNavItem icon="inbox" label="Inbox" href="#inbox" />{/snippet}
   <h1>Settings</h1>
 </AppShell>

@@ -218,7 +218,7 @@ describe('AppShell.NavItem — the application’s navigation (Vue)', () => {
         { onNavigate: app },
         {
           default: () => [
-            h(AppShell, null, {
+            h(AppShell, { contentLayout: 'page' }, {
               sidebar: () => [
                 h(AppShellNavItem, { label: 'Inbox', href: '/inbox' }),
                 h(AppShellNavItem, { label: 'Archive', href: '/archive', onNavigate: own }),
@@ -247,7 +247,7 @@ async function mountPages() {
   const mounted = await mount(() =>
     h(
       AppShell,
-      { transitionKey: held.transitionKey, pending: held.pending },
+      { contentLayout: 'page', transitionKey: held.transitionKey, pending: held.pending },
       {
         sidebar: () => [h(AppShellNavItem, { icon: 'inbox', label: 'Inbox', href: '#inbox' })],
         default: () => [h('h1', 'Settings')],

@@ -204,7 +204,7 @@ describe('AppShell — a new page (Angular)', () => {
 @Component({
   selector: 'test-app-shell-pages',
   imports: [AppShell, AppShellNavItem],
-  template: `<pm-app-shell [transitionKey]="transitionKey()" [pending]="pending()"
+  template: `<pm-app-shell contentLayout="page" [transitionKey]="transitionKey()" [pending]="pending()"
     ><ng-container ngProjectAs="[slot=sidebar]"
       ><pm-app-shell-nav-item icon="inbox" label="Inbox" href="#inbox"
     /></ng-container>

@@ -83,6 +83,7 @@ function paintsEdge(style: CSSStyleDeclaration): boolean {
     parseFloat(style.borderLeftWidth) > 0 ||
     parseFloat(style.borderRightWidth) > 0 ||
     !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(style.backgroundColor) ||
+    style.backgroundImage !== 'none' ||
     style.boxShadow !== 'none'
   )
 }
@@ -146,7 +147,9 @@ export function watchContentInset(frame: Element | null | undefined): () => void
     const archetype = PAGE_ARCHETYPES.some(
       (name) => region.querySelector(`[data-member="${gallerySlug(name)}"]`) !== null,
     )
-    if (archetype) return
+    // The region counts only when it paints, so its edge can be seen, as the layout measure's
+    // `page-edge` counts a `main`.
+    if (archetype || !paintsEdge(view.getComputedStyle(region))) return
     const outer = region.getBoundingClientRect()
     const left = outer.left + region.clientLeft
     const right = left + region.clientWidth

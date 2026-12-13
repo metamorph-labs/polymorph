@@ -215,6 +215,7 @@ describe('AppShell.NavItem — the application’s navigation (Solid)', () => {
     const mounted = await mount(() => (
       <PageTransitions onNavigate={app}>
         <AppShell
+          contentLayout="page"
           sidebar={
             <>
               <AppShellNavItem label="Inbox" href="/inbox" />
@@ -244,6 +245,7 @@ async function mountPages() {
   const [pending, setPending] = createSignal(false)
   const mounted = await mount(() => (
     <AppShell
+      contentLayout="page"
       sidebar={<AppShellNavItem icon="inbox" label="Inbox" href="#inbox" />}
       transitionKey={transitionKey()}
       pending={pending()}
