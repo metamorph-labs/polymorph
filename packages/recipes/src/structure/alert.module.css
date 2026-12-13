@@ -81,6 +81,13 @@
   margin-block-start: var(--pm-space-2);
 }
 
+/* A ghost action draws no edge, so its label is what the eye aligns: the row starts its
+   padding before the text's edge, and the label stands in the text's column. A soft action
+   keeps its fill on the text's edge. */
+.action:has(> :first-child:is([data-variant='ghost'], :has(> [data-variant='ghost']))) {
+  margin-inline-start: calc(var(--pm-space-4) * -1);
+}
+
 .close {
   flex: none;
 }

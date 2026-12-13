@@ -83,9 +83,26 @@ is conventions §13's focus-zoom floor and changes metrics only.
 
 Under `presentation="auto"` the popup becomes conventions §12's sheet: bottom-attached,
 full-width, §12's cap, safe-area insets, `sheet` motion and `data-presentation="sheet"`. The
-popper rows above no longer apply. The trigger field does not move or change. An option in
+popper rows above no longer apply. The trigger field does not change. An option in
 the sheet takes §12's row measure: at least `--pm-control-height-lg` tall and inset
 `--pm-space-4`.
+
+**The sheet sits between the field and the keyboard.** The sheet's top is the field's bottom
+edge and `--pm-sheet-gap`, or the top of the visible part of the window, whichever is lower, and
+its bottom is the visible bottom, which a phone's keyboard raises. So the field, raised above the
+scrim, is never drawn over the sheet's rows, and the keyboard never covers them. When less than
+half of the visible height is left under the field, the field scrolls to the top of the page, once
+on opening and once more when the keyboard rises. When the keyboard makes the sheet shorter, the
+highlighted row stays in view (`followSheetField`).
+
+**A press opens the list; a second press types.** While the field shows a sheet, its input holds
+the keyboard (`inputmode="none"`), so a press opens the whole list with nothing covering it, and
+focus moves into the input as it does in the popover. A second press on the focused input, not
+on one of the field's buttons, gives the input its own `inputmode` back, and the keyboard rises.
+Focus that leaves the field holds the keyboard again. A field that already has focus when it
+starts to sheet is typing. A tap on a row moves focus to the row on a touch screen, which a mouse
+press does not, so focus that arrives in the sheet is given back to the input
+(`holdSheetKeyboard`).
 
 **The focus boundary still applies in the sheet** (§12; `README-substrates.md` §4). DOM focus
 never leaves the input, the sheet takes no focus scope, and `aria-activedescendant` still drives
