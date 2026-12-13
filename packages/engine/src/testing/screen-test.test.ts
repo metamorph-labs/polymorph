@@ -16,7 +16,7 @@ afterEach(async () => {
 
 it('measures the page a screen test renders into, at the width the test sets', async () => {
   const figure = document.createElement('p')
-  figure.style.cssText = 'width: 12vw; margin: 0; overflow-wrap: anywhere'
+  figure.style.cssText = 'width: 12vw; margin: 0 16px; overflow-wrap: anywhere'
   figure.textContent = 'JP¥158,460'
   document.body.append(figure)
 
