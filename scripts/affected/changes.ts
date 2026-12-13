@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { gateSteps } from './facts.ts'
 import type { Change, Status } from './plan.ts'
 
 /**
@@ -31,9 +32,45 @@ export function parseNameStatus(output: string): Change[] {
     })
 }
 
+type Manifest = { scripts?: Record<string, string> } & Record<string, unknown>
+
+/**
+ * The scripts that differ between two root manifests, or `undefined` when anything but the
+ * scripts differs. The `gate` script counts only when the steps it runs differ: its last command
+ * records a pass and checks nothing (`gateSteps`).
+ */
+export function changedScripts(before: Manifest, after: Manifest): string[] | undefined {
+  const { scripts: was = {}, ...restBefore } = before
+  const { scripts: now = {}, ...restAfter } = after
+  if (JSON.stringify(restBefore) !== JSON.stringify(restAfter)) return undefined
+  const names = [...new Set([...Object.keys(was), ...Object.keys(now)])]
+  return names
+    .filter((name) =>
+      name === 'gate'
+        ? JSON.stringify(gateSteps(was)) !== JSON.stringify(gateSteps(now))
+        : was[name] !== now[name],
+    )
+    .sort()
+}
+
+/** The root manifest's change, with its changed scripts when they are all that changed. */
+function withScripts(root: string, base: string, change: Change): Change {
+  if (change.path !== 'package.json' || change.status !== 'M') return change
+  try {
+    const before = JSON.parse(git(root, ['show', `${base}:package.json`])) as Manifest
+    const after = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Manifest
+    const scripts = changedScripts(before, after)
+    return scripts === undefined ? change : { ...change, scripts }
+  } catch {
+    return change
+  }
+}
+
 /** The changes between the working tree and `base`, untracked files included, sorted by path. */
 export function changesSince(root: string, base: string): Change[] {
-  const tracked = parseNameStatus(git(root, ['diff', '--name-status', '--no-renames', base]))
+  const tracked = parseNameStatus(git(root, ['diff', '--name-status', '--no-renames', base])).map(
+    (change) => withScripts(root, base, change),
+  )
   const untracked = git(root, ['ls-files', '--others', '--exclude-standard'])
     .split('\n')
     .filter(Boolean)

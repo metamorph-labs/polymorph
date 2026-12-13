@@ -209,9 +209,15 @@ export function astroBuilds(script: string): string[] {
   return [...list.matchAll(/'([\w-]+)'/g)].map((match) => `@polymorph/${match[1] ?? ''}`)
 }
 
-/** The commands of the `gate` script, in order. */
+/**
+ * The commands of the `gate` script, in order. Its last command records the pass for
+ * `publish:packages` (`scripts/gate-record.mjs`); it checks nothing, so it is not a step.
+ */
 export function gateSteps(scripts: Record<string, string>): string[] {
-  return (scripts.gate ?? '').split('&&').map((step) => step.trim())
+  return (scripts.gate ?? '')
+    .split('&&')
+    .map((step) => step.trim())
+    .filter((step) => step !== 'node scripts/gate-record.mjs')
 }
 
 /**
@@ -352,6 +358,7 @@ export async function readFacts(root: string): Promise<Facts> {
       readJson<Record<string, unknown>>(join(root, 'scripts', 'size', 'budgets.json')),
     ),
     gateSteps: gateSteps(scripts),
+    scripts,
     nextPackages,
     astroPackages,
     loose: readLoose(root, packages),

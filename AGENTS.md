@@ -88,10 +88,17 @@ with `main`, and names each step it leaves out and why. It runs the `logic` proj
 slow laws whose reads nothing in the change touches (`scripts/affected/heavy-logic.ts`), and a
 browser project the change reaches through its tests' imports as `vitest related`, with the tests
 that read modules outside the import graph (`scripts/affected/always-in-project.ts`). It does not
-measure coverage, and a path its tables cannot place runs the step whole. Before a merge, a change
-whose plan is the full gate runs `pnpm gate`, and one whose plan owes the engines, iOS or Android
-gate runs it (`--engines`, `--native`). Before a release the four full gates run: `pnpm gate`,
-`pnpm gate:engines`, `pnpm gate:ios` and `pnpm gate:android`. `pnpm gate` is the web gate:
+measure coverage, and a path its tables cannot place runs the step whole. A change merges when its
+plan passes: `pnpm gate:affected --engines --native` also runs the Firefox and WebKit twins of the
+browser projects it runs and the iOS and Android gates the plan owes, and leaves out those it does
+not owe. A change whose plan is the full gate runs `pnpm gate`. A patch release needs nothing more:
+`pnpm publish:packages` runs `pnpm gate` once before it uploads, unless a pass recorded on the
+release commit, or on a commit it differs from only in the release's version, changelogs and
+consumed changesets, covers it. `pnpm gate` records that pass when it ends green on a tree with no
+uncommitted change (`scripts/gate-record.mjs`). The four full gates, `pnpm gate`,
+`pnpm gate:engines`, `pnpm gate:ios` and `pnpm gate:android`, run before a minor or major release
+and on a schedule the owner keeps, not before each patch; a fault they find is fixed in a patch.
+`pnpm gate` is the web gate:
 typecheck, lint, inventory, the browser projects, the `logic` project once in two halves (the files
 that run a measured package's code in process with coverage, and the rest without), the apps' builds, the docs site written as
 static pages, which fails on a page error or a dead link, the layout scan of the workbench's pages, the packages' builds, the size budgets, the static-page check, which loads the
@@ -201,6 +208,8 @@ so a release is uploaded by hand (CONTRIBUTING.md). Browser tests need
   - The native token sources, `platforms/ios/Sources/PolymorphTokens/Generated/`,
     `platforms/android/tokens/src/generated/` and `platforms/dart/lib/src/generated/`:
     `pnpm emit:native`.
+  - The iOS token tests' example statics, `platforms/ios/Tests/PolymorphTokensTests/Examples/`:
+    `pnpm emit:ios-statics`.
   - An example app's emitted screens, each found by its header beside the app's `Screens/` or
     `screens/` specs (`docs/tooling.md`): `pnpm emit:examples`.
   - `docs/screen-spec.md`, the screen spec's reference: `pnpm spec:reference`, from
@@ -221,7 +230,7 @@ so a release is uploaded by hand (CONTRIBUTING.md). Browser tests need
   files pin the entry points.
 - **The published build is not the source.** `exports` points at `src/`; `publishConfig.exports`
   points at `dist/`, built by `pnpm build:packages`. Releasing is in CONTRIBUTING.md:
-  `pnpm publish:packages` runs the gate before it uploads. Never publish from a dirty tree, and
+  `pnpm publish:packages` runs the gate before it uploads, unless a recorded pass covers the release commit. Never publish from a dirty tree, and
   never by hand. The elements vocabulary's build also writes `dist/cdn/`, the files a page with no
   build loads (`polymorph.js`, its chunks, `polymorph-all.js`, `polymorph-base.css`, `polymorph.css`, the theme sheets,
   `prepaint.js`), which `polymorph init --framework elements` copies and `pnpm gate:no-build`
