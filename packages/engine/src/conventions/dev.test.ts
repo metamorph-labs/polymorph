@@ -12,9 +12,8 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-/** The warning reads the layout a frame after the content changes. */
-const nextFrame = () =>
-  new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+/** The warning reads the layout once the content region has been still for half a second. */
+const settled = () => new Promise<void>((done) => setTimeout(done, 600))
 
 /** A shell's frame: a rail, and a content region that holds `content`. */
 function shell(content: string): HTMLElement {
@@ -36,13 +35,13 @@ describe('watchContentInset', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const frame = shell('')
     const stop = watchContentInset(frame)
-    await nextFrame()
+    await settled()
     expect(warn).not.toHaveBeenCalled()
 
     frame.querySelector('main')?.insertAdjacentHTML('beforeend', card)
-    await nextFrame()
+    await settled()
     frame.querySelector('main')?.insertAdjacentHTML('beforeend', card)
-    await nextFrame()
+    await settled()
 
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn.mock.calls[0]?.[0]).toBe(
@@ -56,7 +55,7 @@ describe('watchContentInset', () => {
   it('warns for a heading whose words start at the region’s edge', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const stop = watchContentInset(shell('<h1 style="margin: 0">Review tenant documents</h1>'))
-    await nextFrame()
+    await settled()
 
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn.mock.calls[0]?.[0]).toContain('h1 lies against the edge of the content region')
@@ -67,7 +66,7 @@ describe('watchContentInset', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const inset = watchContentInset(shell(`<div style="padding: 32px">${card}</div>`))
     const archetype = watchContentInset(shell(`<div data-member="form-page">${card}</div>`))
-    await nextFrame()
+    await settled()
 
     expect(warn).not.toHaveBeenCalled()
     inset()
@@ -86,7 +85,7 @@ describe('watchContentInset', () => {
           `<div style="display: flex; gap: 8px; overflow-x: auto">${card}${card}</div>`,
       ),
     )
-    await nextFrame()
+    await settled()
 
     expect(warn).not.toHaveBeenCalled()
     stop()
@@ -96,7 +95,7 @@ describe('watchContentInset', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     shell(card)
     const stop = watchContentInset(null)
-    await nextFrame()
+    await settled()
 
     expect(warn).not.toHaveBeenCalled()
     stop()

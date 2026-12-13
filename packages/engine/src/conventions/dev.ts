@@ -67,6 +67,9 @@ export function watchArchetypeInPage(page: Element | null | undefined): () => vo
   return () => observer.disconnect()
 }
 
+/** How long the content region stays unchanged before the content-inset warning reads it. */
+const QUIET = 500
+
 /** The members a screen draws that show an edge: a control, or a box that paints. */
 const CONTROL = 'a[href], button, input, select, textarea, [role="button"]'
 
@@ -139,9 +142,9 @@ export function watchContentInset(frame: Element | null | undefined): () => void
   const view = frame.ownerDocument.defaultView
   if (view === null) return () => {}
   let told = false
-  let pending = 0
+  let pending: number | undefined
   const check = () => {
-    pending = 0
+    pending = undefined
     const region = frame.querySelector('main')
     if (told || region === null) return
     const archetype = PAGE_ARCHETYPES.some(
@@ -177,17 +180,21 @@ export function watchContentInset(frame: Element | null | undefined): () => void
           'edge of the content region. Set contentLayout="page" for a screen composed straight ' +
           'from controls; a page built on a page archetype is inset by the archetype.',
       )
+      observer.disconnect()
       return
     }
   }
+  // The check reads the style and the box of every node in the region, so it runs once the
+  // region has been still for QUIET milliseconds, not on each change while a page loads.
   const schedule = () => {
-    if (pending === 0) pending = view.requestAnimationFrame(check)
+    if (pending !== undefined) view.clearTimeout(pending)
+    pending = view.setTimeout(check, QUIET)
   }
-  schedule()
   const observer = new view.MutationObserver(schedule)
+  schedule()
   observer.observe(frame, { childList: true, subtree: true })
   return () => {
     observer.disconnect()
-    if (pending !== 0) view.cancelAnimationFrame(pending)
+    if (pending !== undefined) view.clearTimeout(pending)
   }
 }
