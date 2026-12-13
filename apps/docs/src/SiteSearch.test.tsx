@@ -131,10 +131,15 @@ describe('the palette', () => {
     expect(options()).toContain('Get started')
     expect(options()).toContain('Theming')
 
-    await vi.waitFor(() => {
-      expect(options()).toContain('Button')
-      expect(options()).toContain('The colour engine')
-    })
+    // The registry is a chunk of its own, and importing it takes more than a second on a busy
+    // machine, past `vi.waitFor`'s default.
+    await vi.waitFor(
+      () => {
+        expect(options()).toContain('Button')
+        expect(options()).toContain('The colour engine')
+      },
+      { timeout: 10_000 },
+    )
     act(() => root.unmount())
     container.remove()
   })

@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import { PACKAGE_BUILDS } from '../build-packages/steps.ts'
 import { SETUP_IMPORTS } from './always-in-project.ts'
-import { parseNameStatus } from './changes.ts'
+import { changedScripts, parseNameStatus } from './changes.ts'
 import { astroBuilds, gateSteps, packageBuilds, readFacts, ROOT } from './facts.ts'
 import {
   CONFIG_PARTS,
@@ -22,6 +22,7 @@ import {
   projectOf,
   projectPackages,
   ruleOf,
+  scriptsTheGateRuns,
   type Change,
   type Facts,
   type Plan,
@@ -833,5 +834,80 @@ describe('the readers', () => {
     expect(gateSteps({ gate: 'pnpm a && pnpm b --x' })).toEqual(['pnpm a', 'pnpm b --x'])
     expect(packageBuilds()).toEqual(PACKAGE_BUILDS.map((build) => build.name))
     expect(packageBuilds()[0]).toBe('@polymorph/engine')
+  })
+})
+
+describe('a change to the root manifest that touches only its scripts', () => {
+  const manifest = (scripts: Record<string, string>) => ({ name: 'root', scripts })
+
+  it('names the scripts that changed, and nothing when another field changed', () => {
+    expect(
+      changedScripts(manifest({ a: 'x', b: 'y' }), manifest({ a: 'x', b: 'z', c: 'w' })),
+    ).toEqual(['b', 'c'])
+    expect(
+      changedScripts(manifest({ a: 'x' }), {
+        ...manifest({ a: 'x' }),
+        devDependencies: { v: '1' },
+      }),
+    ).toBeUndefined()
+  })
+
+  it('counts the gate only when its steps change, not its record of a pass', () => {
+    const gate = 'pnpm typecheck && pnpm lint'
+    expect(
+      changedScripts(
+        manifest({ gate }),
+        manifest({ gate: `${gate} && node scripts/gate-record.mjs` }),
+      ),
+    ).toEqual([])
+    expect(changedScripts(manifest({ gate }), manifest({ gate: `${gate} && pnpm size` }))).toEqual([
+      'gate',
+    ])
+  })
+
+  it('follows the scripts the gate runs to the end, and the scripts an install runs', () => {
+    const runs = scriptsTheGateRuns(
+      {
+        'test:logic': 'pnpm test:coverage && pnpm run test:unmeasured',
+        'test:coverage': 'vitest',
+        'test:unmeasured': 'node x.mjs',
+        prepare: 'pnpm registry',
+        registry: 'node r.mjs',
+        'emit:other': 'node y.mjs',
+      },
+      ['pnpm test:logic'],
+    )
+    expect([...runs].sort()).toEqual([
+      'prepare',
+      'registry',
+      'test:coverage',
+      'test:logic',
+      'test:unmeasured',
+    ])
+  })
+
+  it('runs the full gate for a script the gate runs', () => {
+    const change = { path: 'package.json', status: 'M' as const, scripts: ['test:logic'] }
+    expect(plan([change], facts).full).toBe(true)
+  })
+
+  it('runs the logic laws, and no native or engines gate, for a script no step runs', () => {
+    const result = plan(
+      [{ path: 'package.json', status: 'M', scripts: ['emit:ios-statics'] }],
+      facts,
+    )
+    expect(result.full).toBe(false)
+    expect(result.native).toEqual({ ios: false, android: false })
+    expect(result.enginesOwed).toBe(false)
+  })
+
+  it("owes the iOS gate for a change to that gate's script", () => {
+    const result = plan([{ path: 'package.json', status: 'M', scripts: ['gate:ios'] }], facts)
+    expect(result.full).toBe(false)
+    expect(result.native.ios).toBe(true)
+  })
+
+  it('runs the full gate for a manifest change it cannot read as scripts alone', () => {
+    expect(plan([{ path: 'package.json', status: 'M' }], facts).full).toBe(true)
   })
 })

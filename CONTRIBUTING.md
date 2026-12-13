@@ -339,9 +339,9 @@ pnpm changeset status --verbose           # the version the release gives every 
 pnpm version-packages                     # apply pending changesets: the version and CHANGELOGs, and the version in the native manifests
 pnpm agents                               # the plugin and server.json name the new version
 git commit -am "Release <version>"        # the version bump is a commit like any other
-pnpm gate:ios && pnpm gate:android        # the gates for the native packages, which ship at the tag
-pnpm gate:engines                         # the browser tests on Firefox and WebKit, which pnpm gate runs on Chromium only
-pnpm publish:packages                     # pnpm gate, then build, pack, rewrite, check, upload to GitHub Packages, tag v<version> here
+pnpm gate:affected --engines --native     # a patch: the native and Firefox/WebKit checks its plan owes
+pnpm gate:ios && pnpm gate:android && pnpm gate:engines   # a minor or major release: all four full gates
+pnpm publish:packages                     # pnpm gate unless a recorded pass covers this commit, then build, pack, rewrite, check, upload to GitHub Packages, tag v<version> here
 
 git worktree add ../polymorph-release v<version>     # a clean worktree at the tag, which is not pushed yet
 cd ../polymorph-release && pnpm install
@@ -383,10 +383,16 @@ The push step is where that is checked.
 
 Each gate runs before what it covers ships. `pnpm publish:packages` runs `pnpm gate`, the gate for
 everything it uploads, first, and stops if it is red, so an upload cannot skip the laws; there is
-no hosted CI that checks a change. The native packages ship at the tag rather than through the
-script, so `pnpm gate:ios` and `pnpm gate:android` run before it. `pnpm gate:engines` runs before
-it too: the script's gate runs the browser tests on Chromium, and this one repeats them on Firefox
-and WebKit. On a machine without an iOS
+no hosted CI that checks a change. It does not run the gate a second time when a pass is recorded
+on the release commit, or on a commit the release commit differs from only in the release's
+version, changelogs and consumed changesets (`scripts/gate-record.mjs`): `pnpm gate` records a
+pass when it ends green on a tree with no uncommitted change, and `version-packages` and `agents`
+change nothing else. `--gate` runs it regardless. For a patch release, the iOS, Android and
+Firefox and WebKit gates run when the change's plan owes them (`pnpm gate:affected --engines
+--native`); the native packages ship at the tag, so a plan that owes a native gate runs it before
+the publish. For a minor or major release all four full gates run: `pnpm gate:ios`,
+`pnpm gate:android`, and `pnpm gate:engines`, which repeats the browser tests on Firefox and
+WebKit. On a machine without an iOS
 simulator runtime or an Android SDK, each native gate checks what it can and says what it
 skipped.
 

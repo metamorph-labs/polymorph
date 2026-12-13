@@ -41,6 +41,12 @@ export interface Change {
   path: string
   /** Added, modified or deleted. A rename is a deletion and an addition. */
   status: Status
+  /**
+   * For the root `package.json` when nothing in it changed but its `scripts`: the names of the
+   * scripts that changed, were added or were removed. The `gate` script is named only when the
+   * steps it runs changed (`changes.ts`).
+   */
+  scripts?: string[]
 }
 
 export interface WorkspacePackage {
@@ -99,6 +105,8 @@ export interface Facts {
   sizeImports: Record<string, string[]>
   /** The commands of the `gate` script, in order. */
   gateSteps: string[]
+  /** The root `package.json`'s scripts, which a change to its `scripts` alone is planned from. */
+  scripts?: Record<string, string>
   /** The workspace packages the Next.js gate's application installs, by name. */
   nextPackages: string[]
   /** The workspace packages the Astro gate's site installs and the gate builds, by name. */
@@ -416,7 +424,7 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
   },
   {
     match:
-      /^scripts\/(affected\/|flaky\/|ci\/|gate-turn\/|gate-affected\.mjs$|flaky\.mjs$|gate-turn\.mjs$|tsconfig\.json$)/,
+      /^scripts\/(affected\/|flaky\/|ci\/|gate-turn\/|gate-affected\.mjs$|gate-record\.(mjs|d\.mts|test\.ts)$|flaky\.mjs$|gate-turn\.mjs$|tsconfig\.json$)/,
     rule: 'the gate tooling',
     effect: { own: 'scripts', typecheck: ['scripts/tsconfig.json'] },
   },
@@ -480,8 +488,59 @@ export function ruleOf(change: Change, facts: Facts): { rule: string; full: bool
 /** The rules that name no path, under which a path runs the whole gate. */
 export const FALLBACK_RULES = ['no rule names it', 'a script no rule names, which a step may run']
 
+/** The scripts an install runs, which every step depends on. */
+const INSTALL_SCRIPTS = ['preinstall', 'install', 'postinstall', 'prepare']
+
+/**
+ * The scripts `pnpm gate` runs: each step's script, the scripts an install runs, and every script
+ * those name with `pnpm <name>` or `pnpm run <name>`, followed to the end.
+ */
+export function scriptsTheGateRuns(
+  scripts: Readonly<Record<string, string>>,
+  steps: readonly string[],
+): Set<string> {
+  const named = (command: string) =>
+    [...command.matchAll(/\bpnpm (?:(?:--silent|-s) )?(?:run )?([a-z][\w:-]*)/g)]
+      .map((match) => match[1] ?? '')
+      .filter((name) => scripts[name] !== undefined)
+  const runs = new Set<string>()
+  const queue = [...steps.flatMap(named), ...INSTALL_SCRIPTS.filter((name) => name in scripts)]
+  while (queue.length > 0) {
+    const name = queue.pop() as string
+    if (runs.has(name)) continue
+    runs.add(name)
+    queue.push(...named(scripts[name] ?? ''))
+  }
+  return runs
+}
+
+/**
+ * A change to the root manifest's scripts alone. A script the gate runs, or one an install runs,
+ * changes what every step checks, so it is the full gate. The iOS, Android and engines gates'
+ * own scripts owe those gates. Any other script is run by a person or by no step, and the laws
+ * that read the scripts are in the `logic` project.
+ */
+function classifyScripts(changed: readonly string[], facts: Facts): Effect | null {
+  if (facts.scripts === undefined) return null
+  const gateRuns = scriptsTheGateRuns(facts.scripts, facts.gateSteps)
+  if (changed.some((name) => gateRuns.has(name))) return null
+  const ios = changed.includes('gate:ios')
+  const android = changed.includes('gate:android')
+  const engines = changed.includes('gate:engines')
+  return {
+    rule: `only its scripts changed (${changed.join(', ')}), and no step of the gate runs them`,
+    logic: true,
+    ...(ios || android ? { native: { ios, android } } : {}),
+    ...(engines ? { engines: true, enginesAll: true } : {}),
+  }
+}
+
 function classify(change: Change, facts: Facts): Effect {
   const { path } = change
+  if (path === 'package.json' && change.scripts !== undefined) {
+    const effect = classifyScripts(change.scripts, facts)
+    if (effect !== null) return effect
+  }
   if (GOVERNING.has(path)) return { rule: 'it governs every step', full: true, logic: true }
   if (startsWithAny(path, INERT)) return { rule: 'nothing reads it', logic: false }
   if (path.startsWith('cloudflare/') || path === 'wrangler.jsonc') {

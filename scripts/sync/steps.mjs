@@ -33,6 +33,11 @@ export const STEPS = [
   },
   { script: 'emit:native', writes: 'the native token sources', from: 'design/' },
   {
+    script: 'emit:ios-statics',
+    writes: "the iOS token tests' example statics",
+    from: 'the example pairings',
+  },
+  {
     script: 'emit:examples',
     writes: "every example app's emitted screens",
     from: 'each app’s screen specs',

@@ -610,12 +610,14 @@ describe('the layout primitives make app CSS unnecessary', () => {
 describe('a release runs the gate first', () => {
   /**
    * There is no hosted CI that checks a change, so `scripts/publish-packages.mjs`
-   * is the only machine between a commit and a published tarball. Its second
-   * upload runs with `--tagged`, which reads the gate's result from the release
-   * tag instead of running the gate again, and the script writes that result
-   * into the tag only after the gate passed. This reads
-   * the script instead of running it: the gate takes minutes and the upload needs
-   * a token.
+   * is the only machine between a commit and a published tarball. It runs the
+   * gate, or reads a pass `pnpm gate` recorded on this commit or on one it differs
+   * from only in the release's version, changelogs and changesets
+   * (`scripts/gate-record.mjs`, held by its own test). Its second upload runs with
+   * `--tagged`, which reads the gate's result from the release tag, and the script
+   * writes that result into the tag only after the gate passed. This reads the
+   * script instead of running it: the gate takes minutes and the upload needs a
+   * token.
    */
   const source = readFileSync(resolve(ROOT, 'scripts/publish-packages.mjs'), 'utf8')
   const lines = source.split('\n')
@@ -626,12 +628,17 @@ describe('a release runs the gate first', () => {
 
   it('calls it on every run that does not read it from the tag, a dry run included', () => {
     expect(lines).toContain('if (fromTag) recordedGate()')
-    expect(lines).toContain('else gate()')
+    expect(lines).toContain('const GATED = fromTag ? HEAD : gate()')
+  })
+
+  it('leaves it out only for a recorded pass that covers the commit', () => {
+    expect(source).toMatch(/args\.includes\('--gate'\) \? null : coveringPass\(ROOT\)/)
+    expect(source).toMatch(/gated !== HEAD && !versionOnly\(gated, HEAD, ROOT\)\.ok/)
   })
 
   it('reads it from the tag only as the line the script writes there', () => {
-    expect(source).toMatch(/const GATE_RECORD = `Gate: passed at \$\{HEAD\}`/)
-    expect(source).toMatch(/!message\.includes\(GATE_RECORD\)/)
+    expect(source).toMatch(/const GATE_RECORD = `Gate: passed at \$\{GATED\}`/)
+    expect(source).toMatch(/\/\^Gate: passed at \(\[0-9a-f\]\{40\}\)\$\//)
     expect(source).toMatch(/run\('git', \['tag', '-a', [^\n]*GATE_RECORD\]\)/)
   })
 

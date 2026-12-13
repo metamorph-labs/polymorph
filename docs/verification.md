@@ -754,11 +754,15 @@ between the working tree and its base, committed or not, and every untracked fil
 ignore. Vitest reads `VITEST_MAX_WORKERS`, so the variable bounds its test runs as it bounds the
 gate's.
 
-Day to day, `pnpm gate:affected` is the check. Before a merge, a change whose plan is the full gate
-runs `pnpm gate`, and one whose plan owes the engines gate, the iOS gate or the Android gate runs
-that gate. Before a release, the four full gates run: `pnpm gate`, `pnpm gate:engines`,
-`pnpm gate:ios` and `pnpm gate:android`. `pnpm publish:packages` runs the web gate before it
-uploads.
+Day to day, `pnpm gate:affected` is the check, and a change merges when its plan passes. With
+`--engines --native` it also runs the Firefox and WebKit twins of the browser projects it runs and
+the iOS and Android gates the plan owes. A change whose plan is the full gate runs `pnpm gate`.
+`pnpm publish:packages` runs the web gate once before it uploads, unless a recorded pass covers
+the release commit: `pnpm gate` records the commit it passed on when the tree holds no
+uncommitted change, and a release commit that differs from that commit only in the release's
+version, changelogs and consumed changesets is covered (`scripts/gate-record.mjs`). The four full
+gates, `pnpm gate`, `pnpm gate:engines`, `pnpm gate:ios` and `pnpm gate:android`, run before a
+minor or major release and on a schedule the owner keeps, not before each patch.
 
 ### How the plan is made
 
@@ -844,6 +848,11 @@ A step runs unless the plan can show that nothing it reads changed:
 - **What governs everything.** The root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`,
   `vitest.config.ts`, `tsconfig.base.json`, `.node-version`, `.npmrc` and `.gitignore` make the
   plan the full gate. So does a path no rule names, and a script in `scripts/` no rule names.
+  A change to the root `package.json` that touches only its `scripts` is planned from the scripts
+  it touches (`scriptsTheGateRuns`): one the gate or an install runs, followed through every
+  `pnpm <script>` it names, is the full gate; `gate:ios`, `gate:android` and `gate:engines` owe
+  their gates; any other runs the `logic` laws. The `gate` script counts only when its steps
+  change.
 
 The laws in `scripts/affected/plan.test.ts` hold the planner to a table of changes (a guide, one
 app screen, a recipe, a React member, a description, the engine, a convention of the engine, a

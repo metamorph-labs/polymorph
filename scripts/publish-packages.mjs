@@ -34,7 +34,7 @@
  * Every package is published at one version, the release's, and the script
  * ends by printing the tag for it (`releaseVersion`).
  *
- * Steps: `pnpm gate` (or, with `--tagged`, the tag's record of it), then per package: build, `pnpm pack` (which applies
+ * Steps: `pnpm gate` (or a recorded pass that covers the commit, or, with `--tagged`, the tag's record of it), then per package: build, `pnpm pack` (which applies
  * `publishConfig` and pins `workspace:` ranges), rewrite the packed manifest for
  * the registry, check it, publish it. `@polymorph/recipes` has no build: it
  * publishes its `src/` as it is, and the consumer's bundler compiles it.
@@ -93,6 +93,7 @@ import { fileURLToPath } from 'node:url'
 
 import { createJiti } from 'jiti'
 
+import { coveringPass, versionOnly } from './gate-record.mjs'
 import { publishedRanges, rangeFaults } from './published-ranges.mjs'
 import { publishedSideEffects } from './published-side-effects.mjs'
 
@@ -290,14 +291,30 @@ function clean() {
  * completeness. It is `pnpm gate` itself rather than a subset, so a release
  * promises exactly what the gate checks. A dry run runs it too, because a dry
  * run is the whole release except the upload.
+ *
+ * A gate that passed on this commit, or on one this commit differs from only in
+ * the release's version, changelogs and consumed changesets, is not run again
+ * (`scripts/gate-record.mjs`): a release commit changes nothing the gate reads
+ * but those. `--gate` runs it regardless. Returns the commit the gate passed on.
  */
 function gate() {
+  const covering = args.includes('--gate') ? null : coveringPass(ROOT)
+  if (covering !== null) {
+    console.log(
+      covering === HEAD
+        ? `publish: the gate passed on ${HEAD}, so it is not run again`
+        : `publish: the gate passed on ${covering}, and HEAD differs from it only in the ` +
+            "release's version, changelogs and changesets, so it is not run again",
+    )
+    return covering
+  }
   console.log('publish: running the gate')
   try {
     run('pnpm', ['gate'], { stdio: 'inherit' })
   } catch {
     fail('the gate is red: fix it, then publish from the commit that passes')
   }
+  return HEAD
 }
 
 /**
@@ -319,9 +336,16 @@ function recordedGate() {
     `refs/tags/v${release}`,
     '--format=%(objecttype)%0a%(contents)',
   ]).split('\n')
-  if (type !== 'tag' || !message.includes(GATE_RECORD))
+  const gated = message
+    .map((line) => /^Gate: passed at ([0-9a-f]{40})$/.exec(line)?.[1])
+    .find((commit) => commit !== undefined)
+  if (
+    type !== 'tag' ||
+    gated === undefined ||
+    (gated !== HEAD && !versionOnly(gated, HEAD, ROOT).ok)
+  )
     fail(`v${release} records no gate that passed on ${HEAD}: publish from a machine that runs it`)
-  console.log(`publish: v${release} records that the gate passed on ${HEAD}`)
+  console.log(`publish: v${release} records that the gate passed on ${gated}`)
 }
 
 /**
@@ -346,8 +370,6 @@ function releaseVersion() {
 const release = releaseVersion()
 const tagged = run('git', ['tag', '--list', `v${release}`]).trim() !== ''
 const HEAD = run('git', ['rev-parse', 'HEAD']).trim()
-/** The line the release tag's message carries once the gate has passed on its commit. */
-const GATE_RECORD = `Gate: passed at ${HEAD}`
 if (!dryRun && !fromTag && tagged && targetName === 'github')
   fail(`v${release} is already a release — run \`pnpm version-packages\` first`)
 // A second registry receives what the first one did. The script that uploads may
@@ -368,7 +390,12 @@ if (!dryRun && !clean()) fail('the working tree is not clean — publish from a 
 // Auth before the gate, so a missing token fails in seconds rather than after it.
 const auth = dryRun ? null : authConfig()
 if (fromTag) recordedGate()
-else gate()
+/**
+ * The line the release tag's message carries: the commit the gate passed on, which is this
+ * commit or one it differs from only as a release commit does.
+ */
+const GATED = fromTag ? HEAD : gate()
+const GATE_RECORD = `Gate: passed at ${GATED}`
 // Everything the gate writes is gitignored. If that ever stops being true, the
 // tarballs would be cut from a tree that is not the commit.
 if (!dryRun && !clean()) fail('the gate changed tracked files: commit them, then publish')
