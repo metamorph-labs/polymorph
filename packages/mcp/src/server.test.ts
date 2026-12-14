@@ -118,7 +118,11 @@ describe('a server with a project', () => {
       name: 'Wired',
       purpose: 'A probe.',
       inputs: [{ name: 'title', type: 'string' }],
-      root: { component: 'Text', children: [{ $: 'title' }] },
+      root: {
+        component: 'Stack',
+        props: { p: 6 },
+        children: [{ component: 'Text', children: [{ $: 'title' }] }],
+      },
     })
     const result = (await client.callTool({
       name: 'render_screen',
