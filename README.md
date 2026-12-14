@@ -210,6 +210,21 @@ what they need to get it right:
 Under the hood, the React components stand on React Aria and Radix, and the other frameworks on
 Zag state machines.
 
+## How it compares
+
+shadcn/ui, MUI and Chakra UI are good libraries with large communities, and each is a sound choice.
+Polymorph is for a product that wants its own look, kept on every screen and every platform.
+
+|                               | Polymorph                                                         | shadcn/ui                                              | MUI                               | Chakra UI                       |
+| ----------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------- | ------------------------------- |
+| Where the look comes from     | A theme made from your brief or your brand colours                | A neutral starting point you restyle in your own code  | Material Design, which you theme  | Its own default theme           |
+| Styling in your screens       | None: screens use components and your theme only                  | Tailwind classes                                       | The `sx` prop and `styled`        | Style props                     |
+| Keeps screens on-brand        | Lint rules stop a stray colour or a hand-made button               | Up to your reviews                                     | Up to your reviews                | Up to your reviews              |
+| Web frameworks                | React, Vue, Svelte, Solid, Angular and plain HTML                  | React (community ports exist for others)               | React                             | React                           |
+| iPhone and Android            | SwiftUI and Jetpack Compose, from the same theme                   | No                                                     | No                                | No                              |
+| Owning the code               | Install the packages, or copy a component in with `polymorph add` | Copy the components in                                 | Install the packages              | Install the packages            |
+| Maturity                      | Young, with a small community                                     | Widely used                                            | Mature and widely used            | Mature and widely used          |
+
 ## Questions you might have
 
 **Will my app look like every other Polymorph app?**
