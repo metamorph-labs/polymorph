@@ -142,14 +142,19 @@ What you can set includes:
 
 [The theming guide](docs/theming.md) has every option.
 
-Here are four products built with Polymorph: the same components, four different brands.
+Here are four products built with Polymorph: the same components, four different brands. Each
+picture opens the live app.
 
 <p align="center">
-  <img src="apps/docs/public/demos/studio.jpg" width="49%" alt="Fernlight, a media library in soft pink with magenta accents" />
-  <img src="apps/docs/public/demos/ops.jpg" width="49%" alt="Nightjar, an operations console in dark mode with teal accents" />
-  <img src="apps/docs/public/demos/sales.jpg" width="49%" alt="Plumbline, a sales dashboard in warm coral and cream" />
-  <img src="apps/docs/public/demos/landing.jpg" width="49%" alt="Fennel, a marketing site in deep berry and cream" />
+  <a href="https://polymorph.dev/demos/studio/"><img src="apps/docs/public/demos/studio.jpg" width="49%" alt="Fernlight, a media library in soft pink with magenta accents" /></a>
+  <a href="https://polymorph.dev/demos/ops/"><img src="apps/docs/public/demos/ops.jpg" width="49%" alt="Nightjar, an operations console in dark mode with teal accents" /></a>
+  <a href="https://polymorph.dev/demos/sales/"><img src="apps/docs/public/demos/sales.jpg" width="49%" alt="Plumbline, a sales dashboard in warm coral and cream" /></a>
+  <a href="https://polymorph.dev/demos/landing/"><img src="apps/docs/public/demos/landing.jpg" width="49%" alt="Fennel, a marketing site in deep berry and cream" /></a>
 </p>
+
+Read their code to see that a screen is only components and content, with no CSS and no class
+names: [Fernlight](apps/studio), [Nightjar](apps/ops), [Plumbline](apps/sales) and
+[Fennel](apps/landing). The [website](https://polymorph.dev) has every demo app.
 
 ### When you need something different
 

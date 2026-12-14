@@ -126,7 +126,13 @@ export function App() {
     if (path.startsWith('/components/')) {
       return {
         layout: 'full',
-        page: <ComponentDetailPage slug={path.slice('/components/'.length)} />,
+        page: (
+          <ComponentDetailPage
+            slug={path.slice('/components/'.length)}
+            system={system}
+            palette={palette}
+          />
+        ),
       }
     }
     if (path === '/guides') return { layout: 'full', page: <GuidesPage /> }

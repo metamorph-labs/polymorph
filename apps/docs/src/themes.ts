@@ -52,7 +52,7 @@ export function findSystem(name: string): System {
   return SYSTEMS.find((system) => system.name === name) ?? SYSTEMS[0]!
 }
 
-function findPalette(name: string): Palette {
+export function findPalette(name: string): Palette {
   return PALETTES.find((palette) => palette.name === name) ?? PALETTES[0]!
 }
 

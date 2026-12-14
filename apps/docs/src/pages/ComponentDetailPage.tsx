@@ -33,7 +33,7 @@ import {
   series,
 } from '../components/catalogue'
 import { ComponentNav } from '../components/ComponentNav'
-import { Contract } from '../components/Contract'
+import { Accessibility } from '../components/Accessibility'
 import { useContainment, useFitsGrid } from '../components/fixtures'
 import { BLURBS } from '../components/blurbs'
 import { PropList } from '../components/PropList'
@@ -98,7 +98,7 @@ const SECTION = {
   anatomy: 'anatomy',
   tokens: 'tokens',
   selectors: 'selectors',
-  behaviour: 'behaviour',
+  behaviour: 'accessibility',
   agents: 'agents',
 } as const
 
@@ -119,7 +119,15 @@ const SECTION = {
  * fields: the declared state list is checked against the rendered entries, and
  * a mismatch is shown rather than hidden.
  */
-export function ComponentDetailPage({ slug }: { slug: string }) {
+export function ComponentDetailPage({
+  slug,
+  system,
+  palette,
+}: {
+  slug: string
+  system: string
+  palette: string
+}) {
   const component = componentBySlug(slug)
   // An address with no component is marked, so a search engine does not keep
   // it and the site step reports the link that led to it.
@@ -134,10 +142,18 @@ export function ComponentDetailPage({ slug }: { slug: string }) {
   )
   if (!component) return <MissingComponentPage slug={slug} />
   // Keyed, so each member starts with fresh containment and layout decisions.
-  return <MemberPage key={component.name} component={component} />
+  return <MemberPage key={component.name} component={component} system={system} palette={palette} />
 }
 
-function MemberPage({ component }: { component: RegistryComponent }) {
+function MemberPage({
+  component,
+  system,
+  palette,
+}: {
+  component: RegistryComponent
+  system: string
+  palette: string
+}) {
   const fixture = GALLERIES.find((states) => states.component === component.name)
   const entries = fixture?.entries ?? []
   const contained = useContainment(component.name, entries.length > 0)
@@ -196,11 +212,7 @@ function MemberPage({ component }: { component: RegistryComponent }) {
       label: 'Styling hooks',
       shown: component.requiredSelectors.length > 0 || component.dataAttributes.length > 0,
     },
-    {
-      id: SECTION.behaviour,
-      label: 'Keyboard and accessibility',
-      shown: component.behaviour.length > 0,
-    },
+    { id: SECTION.behaviour, label: 'Accessibility', shown: true },
     { id: SECTION.agents, label: 'For AI agents', shown: component.agent !== null },
   ]
   const shown = (id: string) => sections.some((section) => section.id === id && section.shown)
@@ -345,15 +357,13 @@ function MemberPage({ component }: { component: RegistryComponent }) {
 
         {shown(SECTION.selectors) ? <Selectors component={component} /> : null}
 
-        {shown(SECTION.behaviour) ? (
-          <Section
-            id={SECTION.behaviour}
-            title="Keyboard and accessibility"
-            lede={`What ${component.name} promises about roles, names, keys and focus. Every web version is tested against these lines.`}
-          >
-            <Contract component={component} />
-          </Section>
-        ) : null}
+        <Section
+          id={SECTION.behaviour}
+          title="Accessibility"
+          lede={`What ${component.name} does for people who use a keyboard, a screen reader or high-contrast settings, and the tests that check it. Every line here is read from those tests.`}
+        >
+          <Accessibility component={component} system={system} palette={palette} />
+        </Section>
 
         {component.agent === null ? null : <Agents component={component} />}
 
