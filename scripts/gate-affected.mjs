@@ -238,6 +238,17 @@ if (options.flags.has('--plan')) process.exit(0)
 /* Running it                                                                 */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The heap each worker of a whole `logic` run may use, in megabytes. The project reuses one
+ * context per worker (`isolate: false` in vitest.config.ts), so a worker holds the modules of
+ * every file it has run. Run whole in one `vitest run`, a worker passes Node's default ceiling of
+ * about 4 GB before its last file. The full gate runs the project as two halves and stays under it.
+ */
+const LOGIC_HEAP_MB = 8192
+const LOGIC_NODE_OPTIONS = [process.env.NODE_OPTIONS, `--max-old-space-size=${LOGIC_HEAP_MB}`]
+  .filter(Boolean)
+  .join(' ')
+
 const results = []
 let failed = false
 /** Whether a step built the elements' no-build files in this run. */
@@ -357,7 +368,13 @@ const commands = {
     const entry = plan.vitest.find((candidate) => candidate.project === 'logic')
     if (entry === undefined) return []
     if (plan.coverage) return [[pnpm, ['test:logic']]]
-    return [[vitest, ['run', '--project', 'logic', ...(entry.files === 'all' ? [] : entry.files)]]]
+    return [
+      [
+        vitest,
+        ['run', '--project', 'logic', ...(entry.files === 'all' ? [] : entry.files)],
+        { NODE_OPTIONS: LOGIC_NODE_OPTIONS },
+      ],
+    ]
   },
   browser: () =>
     browserRuns(
