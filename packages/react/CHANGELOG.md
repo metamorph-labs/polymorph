@@ -1,5 +1,13 @@
 # @polymorph/react
 
+## 1.0.29
+
+### Patch Changes
+
+- Updated dependencies [3ef6f30]
+  - @polymorph/engine@1.0.29
+  - @polymorph/screen@1.0.29
+
 ## 1.0.28
 
 ### Patch Changes

@@ -18,7 +18,7 @@ same. Before the first screen, write the product's own system and palette from i
 colours, its fonts and its mood.
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.28 theme propose "<brief>" --name <product> --save
+npx -y @metamorph-labs/polymorph@1.0.29 theme propose "<brief>" --name <product> --save
 ```
 
 Edit the two JSON documents where the proposal guessed wrong, check them with `theme validate`,
@@ -48,13 +48,13 @@ An existing app takes one of two routes:
 ## A new app
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.28 init my-app --brief "<brief>" --name <product>
-npx -y @metamorph-labs/polymorph@1.0.28 init my-app --brief "<brief>" --template app
-npx -y @metamorph-labs/polymorph@1.0.28 init my-app --brief "<brief>" --framework vue
-npx -y @metamorph-labs/polymorph@1.0.28 init my-app --system plain --no-install
-npx -y @metamorph-labs/polymorph@1.0.28 init my-site --framework elements
-npx -y @metamorph-labs/polymorph@1.0.28 init my-app --platform ios --id com.example.myapp
-npx -y @metamorph-labs/polymorph@1.0.28 init my-app --platform android --id com.example.myapp
+npx -y @metamorph-labs/polymorph@1.0.29 init my-app --brief "<brief>" --name <product>
+npx -y @metamorph-labs/polymorph@1.0.29 init my-app --brief "<brief>" --template app
+npx -y @metamorph-labs/polymorph@1.0.29 init my-app --brief "<brief>" --framework vue
+npx -y @metamorph-labs/polymorph@1.0.29 init my-app --system plain --no-install
+npx -y @metamorph-labs/polymorph@1.0.29 init my-site --framework elements
+npx -y @metamorph-labs/polymorph@1.0.29 init my-app --platform ios --id com.example.myapp
+npx -y @metamorph-labs/polymorph@1.0.29 init my-app --platform android --id com.example.myapp
 ```
 
 `init` writes a new Vite app into an empty directory: the packages, the product's own system and
@@ -115,8 +115,8 @@ that must read before its script runs is prerendered: each element's member is r
 page, and the element renders in place when the script arrives, with no layout shift.
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.28 prerender public/index.html --write
-npx -y @metamorph-labs/polymorph@1.0.28 prerender pages/*.html --out dist
+npx -y @metamorph-labs/polymorph@1.0.29 prerender public/index.html --write
+npx -y @metamorph-labs/polymorph@1.0.29 prerender pages/*.html --out dist
 ```
 
 It reports each element it leaves as written (a closed overlay at the page's top level,
@@ -131,10 +131,10 @@ after an edit to the page: a prerendered page prerenders to itself.
 ## An existing app: vendoring
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.28 plan button dialog theme:pastel --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.28 add button dialog theme:pastel --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.28 diff
-npx -y @metamorph-labs/polymorph@1.0.28 update
+npx -y @metamorph-labs/polymorph@1.0.29 plan button dialog theme:pastel --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.29 add button dialog theme:pastel --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.29 diff
+npx -y @metamorph-labs/polymorph@1.0.29 update
 ```
 
 `<framework>` is the app's framework: the one `polymorph.json` records, or, in an app with no
@@ -153,8 +153,8 @@ A house theme is an example. The product's own system and palette are saved besi
 `update` compiles them and opens the app in them:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.28 theme propose "<brief>" --name <product> --save --dir src/polymorph/themes
-npx -y @metamorph-labs/polymorph@1.0.28 update
+npx -y @metamorph-labs/polymorph@1.0.29 theme propose "<brief>" --name <product> --save --dir src/polymorph/themes
+npx -y @metamorph-labs/polymorph@1.0.29 update
 ```
 
 `diff` lists the files you have edited and the files that changed upstream. `update` copies again
@@ -180,9 +180,9 @@ remove when the app has wholly moved.
 ## The agent's files
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.28 agents
-npx -y @metamorph-labs/polymorph@1.0.28 agents --harness claude,codex
-npx -y @metamorph-labs/polymorph@1.0.28 agents --dry-run
+npx -y @metamorph-labs/polymorph@1.0.29 agents
+npx -y @metamorph-labs/polymorph@1.0.29 agents --harness claude,codex
+npx -y @metamorph-labs/polymorph@1.0.29 agents --dry-run
 ```
 
 `agents` writes what a coding agent reads in this repository: a marked block in `AGENTS.md` (and a
@@ -204,7 +204,7 @@ person to run once in their own shell: Codex reads `.codex/config.toml` only in 
 trusts, and the line gives the server to Codex in every project. The project's files are complete
 without it.
 
-Each MCP entry runs `npx -y @metamorph-labs/polymorph@1.0.28 mcp --project <path>`, which starts the server over stdio for the
+Each MCP entry runs `npx -y @metamorph-labs/polymorph@1.0.29 mcp --project <path>`, which starts the server over stdio for the
 harness's client. Run it by hand only to see that it starts. With `--read-only` in place of the
 project it offers no tool that writes a file.
 
@@ -219,8 +219,8 @@ members. In a packages project, raise the ranges of the `@polymorph/*` aliases a
 ## Check the setup
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.28 check src
-npx -y @metamorph-labs/polymorph@1.0.28 card --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.29 check src
+npx -y @metamorph-labs/polymorph@1.0.29 card --framework <framework>
 ```
 
 `check` runs the red rules over directories and files with no lint config and exits 1 on any

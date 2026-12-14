@@ -1,5 +1,24 @@
 # @polymorph/mcp
 
+## 1.0.29
+
+### Patch Changes
+
+- 3ef6f30: The layout measure reports `page-edge`: a member that draws a box, or a line of text, whose left
+  or right edge lies against the window, or against the inside of the page's `main` region where that
+  region paints, with no inset. AppShell's content region is such a region, so a screen composed
+  straight from controls under `contentLayout="full"` is reported against the rail's edge and the
+  window's. A bar across the region, an overlay and a region that pans are not reported.
+  `render_screen` and `measureLayout` from `@polymorph/engine/testing` return it.
+
+  In development, AppShell warns once when its `full` content region holds such a screen and no page
+  archetype, and names `contentLayout="page"` as the fix (`watchContentInset`).
+  - @polymorph/cli@1.0.29
+  - @polymorph/rules@1.0.29
+  - @polymorph/registry@1.0.29
+  - @polymorph/spec@1.0.29
+  - @polymorph/theme@1.0.29
+
 ## 1.0.28
 
 ### Patch Changes
