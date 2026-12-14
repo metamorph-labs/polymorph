@@ -26,12 +26,9 @@ true to it, whoever writes the screen: you, your team or an AI coding agent.
 </div>
 
 <p align="center">
-  <img src="apps/docs/public/demos/studio.jpg" width="49%" alt="Fernlight, a media library in soft pink with magenta accents" />
-  <img src="apps/docs/public/demos/ops.jpg" width="49%" alt="Nightjar, an operations console in dark mode with teal accents" />
-  <img src="apps/docs/public/demos/sales.jpg" width="49%" alt="Plumbline, a sales dashboard in warm coral and cream" />
-  <img src="apps/docs/public/demos/landing.jpg" width="49%" alt="Fennel, a marketing site in deep berry and cream" />
+  <img src=".github/readme/themes.png" alt="The same orders screen in four themes: playful pink with gradient buttons, warm editorial brown, soft rounded teal, and a dark violet one" />
 </p>
-<p align="center"><sub>Four products built with Polymorph: the same components, four different brands.</sub></p>
+<p align="center"><sub>One screen in four themes. Nothing in the screen's code changes.</sub></p>
 
 ## Why Polymorph
 
@@ -119,12 +116,19 @@ that still feels like you and text that always meets contrast:
 {
   "name": "acme",
   "accentHue": 338,
+  "neutralHue": 40,
+  "neutralTint": 0.012,
+  "chromaBudget": "medium",
   "pins": {
     "light": { "bg.app": "#f7f1e3", "text.primary": "#2b1b2e", "accent.bg": "#6b2d5c" },
     "dark": { "bg.app": "#1e0f1f", "text.primary": "#f6ecdf" }
   }
 }
 ```
+
+<p align="center">
+  <img src=".github/readme/brand.png" alt="The orders screen three times: the built-in black and white look, the same screen with cream and plum brand colours pinned, and its dark mode in deep plum" />
+</p>
 
 What you can set includes:
 
@@ -137,6 +141,15 @@ What you can set includes:
 - **Icons.** Your own drawings for any icon, and new icons of your own.
 
 [The theming guide](docs/theming.md) has every option.
+
+Here are four products built with Polymorph: the same components, four different brands.
+
+<p align="center">
+  <img src="apps/docs/public/demos/studio.jpg" width="49%" alt="Fernlight, a media library in soft pink with magenta accents" />
+  <img src="apps/docs/public/demos/ops.jpg" width="49%" alt="Nightjar, an operations console in dark mode with teal accents" />
+  <img src="apps/docs/public/demos/sales.jpg" width="49%" alt="Plumbline, a sales dashboard in warm coral and cream" />
+  <img src="apps/docs/public/demos/landing.jpg" width="49%" alt="Fennel, a marketing site in deep berry and cream" />
+</p>
 
 ### When you need something different
 
@@ -228,7 +241,7 @@ Polymorph is for a product that wants its own look, kept on every screen and eve
 ## Questions you might have
 
 **Will my app look like every other Polymorph app?**
-No. The four products at the top of this page share every component, and look nothing alike. Your
+No. The four products under [Make it yours](#make-it-yours) share every component, and look nothing alike. Your
 theme decides the look.
 
 **What if I need a component Polymorph doesn't have?**
@@ -279,6 +292,9 @@ pnpm dev:docs     # the website
 Before a change merges, `pnpm gate:affected` runs the checks it touches.
 [CONTRIBUTING.md](CONTRIBUTING.md) covers adding a component and releasing, and
 [docs/verification.md](docs/verification.md) covers every check.
+
+The pictures of the showcase screens in this README are drawn by `node scripts/readme-images.mjs`
+from the specs in `.github/readme/showcase/`; run it after a change they show.
 
 ## License
 

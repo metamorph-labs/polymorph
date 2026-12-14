@@ -1,0 +1,32 @@
+{
+  "orders": [
+    {
+      "id": "1",
+      "number": "#4821",
+      "customer": "Amara Osei",
+      "status": "To ship",
+      "total": "$128.00"
+    },
+    {
+      "id": "2",
+      "number": "#4820",
+      "customer": "Lucas Ferreira",
+      "status": "Shipped",
+      "total": "$64.50"
+    },
+    {
+      "id": "3",
+      "number": "#4819",
+      "customer": "Hana Sato",
+      "status": "Shipped",
+      "total": "$212.00"
+    },
+    {
+      "id": "4",
+      "number": "#4818",
+      "customer": "Noah Brennan",
+      "status": "To ship",
+      "total": "$39.90"
+    }
+  ]
+}

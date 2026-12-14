@@ -1,0 +1,9 @@
+{
+  "tickets": [
+    { "id": "1", "subject": "Can't reset my password", "status": "Open" },
+    { "id": "2", "subject": "Invoice shows the wrong address", "status": "Waiting on customer" },
+    { "id": "3", "subject": "Export to CSV is missing a column", "status": "Open" },
+    { "id": "4", "subject": "Add a second admin to our team", "status": "Solved" },
+    { "id": "5", "subject": "Dark mode flickers on load", "status": "In progress" }
+  ]
+}

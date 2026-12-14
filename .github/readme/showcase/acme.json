@@ -1,0 +1,11 @@
+{
+  "name": "acme",
+  "accentHue": 338,
+  "neutralHue": 40,
+  "neutralTint": 0.012,
+  "chromaBudget": "medium",
+  "pins": {
+    "light": { "bg.app": "#f7f1e3", "text.primary": "#2b1b2e", "accent.bg": "#6b2d5c" },
+    "dark": { "bg.app": "#1e0f1f", "text.primary": "#f6ecdf" }
+  }
+}

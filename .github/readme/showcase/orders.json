@@ -1,0 +1,173 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "Orders",
+  "purpose": "A shop's orders at a glance: three figures, a filter and the latest orders. Drawn in several themes for the README.",
+  "platform": "web",
+  "types": {
+    "./orders": ["Order"]
+  },
+  "inputs": [
+    {
+      "name": "orders",
+      "type": "Order[]"
+    },
+    {
+      "name": "rowId",
+      "type": "(order: Order) => string",
+      "doc": "The order's id."
+    },
+    {
+      "name": "onNew",
+      "type": "() => void",
+      "doc": "Starts a new order."
+    },
+    {
+      "name": "onExport",
+      "type": "() => void",
+      "doc": "Exports the orders."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Orders",
+      "description": "Everything sold this week, and what still needs to ship.",
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 2
+        },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "icon": "download",
+              "label": "Export",
+              "onClick": {
+                "$": "onExport"
+              }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "icon": "add",
+              "label": "New order",
+              "onClick": {
+                "$": "onNew"
+              }
+            }
+          }
+        ]
+      },
+      "emptyState": {
+        "$object": {
+          "title": "No orders yet"
+        }
+      },
+      "summary": {
+        "component": "Grid",
+        "props": {
+          "columns": 2,
+          "minColumns": 2,
+          "gap": 3
+        },
+        "children": [
+          {
+            "component": "Card",
+            "children": [
+              {
+                "component": "Stat",
+                "props": {
+                  "label": "Revenue",
+                  "value": "$48,210",
+                  "description": "this week",
+                  "spark": [12, 18, 15, 22, 27, 25, 34]
+                }
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "children": [
+              {
+                "component": "Stat",
+                "props": {
+                  "label": "Orders",
+                  "value": "1,284",
+                  "description": "this week",
+                  "spark": [30, 28, 35, 40, 38, 44, 51]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "filters": {
+        "component": "SegmentedControl",
+        "props": {
+          "label": "Show",
+          "defaultValue": "all",
+          "options": [
+            {
+              "$object": {
+                "value": "all",
+                "label": "All"
+              }
+            },
+            {
+              "$object": {
+                "value": "open",
+                "label": "To ship"
+              }
+            },
+            {
+              "$object": {
+                "value": "done",
+                "label": "Shipped"
+              }
+            }
+          ],
+          "size": "sm"
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "DataTable",
+        "props": {
+          "label": "Orders",
+          "data": {
+            "$": "orders"
+          },
+          "getRowId": {
+            "$": "rowId"
+          },
+          "columns": [
+            {
+              "$object": {
+                "key": "number",
+                "header": "Order"
+              }
+            },
+            {
+              "$object": {
+                "key": "status",
+                "header": "Status"
+              }
+            },
+            {
+              "$object": {
+                "key": "total",
+                "header": "Total",
+                "align": "end"
+              }
+            }
+          ],
+          "emptyState": null
+        }
+      }
+    ]
+  }
+}

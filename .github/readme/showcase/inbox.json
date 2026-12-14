@@ -1,0 +1,75 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "Inbox",
+  "purpose": "The README's first example: a support inbox with its tickets and a button to open a new one.",
+  "platform": "web",
+  "types": {
+    "./tickets": ["Ticket"]
+  },
+  "inputs": [
+    {
+      "name": "tickets",
+      "type": "Ticket[]"
+    },
+    {
+      "name": "onNewTicket",
+      "type": "() => void",
+      "doc": "Opens a new ticket."
+    },
+    {
+      "name": "rowId",
+      "type": "(ticket: Ticket) => string",
+      "doc": "The ticket's id."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Inbox",
+      "actions": {
+        "component": "Button",
+        "props": {
+          "icon": "add",
+          "label": "New ticket",
+          "onClick": {
+            "$": "onNewTicket"
+          }
+        }
+      },
+      "emptyState": {
+        "$object": {
+          "title": "No tickets yet"
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "DataTable",
+        "props": {
+          "label": "Tickets",
+          "data": {
+            "$": "tickets"
+          },
+          "getRowId": {
+            "$": "rowId"
+          },
+          "columns": [
+            {
+              "$object": {
+                "key": "subject",
+                "header": "Subject"
+              }
+            },
+            {
+              "$object": {
+                "key": "status",
+                "header": "Status"
+              }
+            }
+          ],
+          "emptyState": null
+        }
+      }
+    ]
+  }
+}
