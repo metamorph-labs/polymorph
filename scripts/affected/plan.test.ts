@@ -355,6 +355,14 @@ describe('the plan for one change', () => {
     expect(result.full).toBe(true)
     expect(result.reasons.full).toContain('newtop/thing.txt')
   })
+
+  it("a script a person runs by hand, such as the README's pictures, runs the laws and nothing else", () => {
+    const result = plan([{ path: 'scripts/readme-images.mjs', status: 'A' }], facts)
+    expect(result.full).toBe(false)
+    expect(projects(result)).toEqual(['logic:files'])
+    expect(result.builds).toEqual([])
+    expect(result.enginesOwed).toBe(false)
+  })
 })
 
 describe('tests, fixtures and pages', () => {

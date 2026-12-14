@@ -410,8 +410,8 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
   },
   {
     // A person runs each by hand: one writes the font metrics, which are committed and held by a
-    // law, and the other pushes a release that is already published.
-    match: /^scripts\/(font-metrics|release-push)\.mjs$/,
+    // law, one pushes a release that is already published, and one draws the README's pictures.
+    match: /^scripts\/(font-metrics|release-push|readme-images)\.mjs$/,
     rule: 'a script a person runs, which no step runs',
     effect: {},
   },
