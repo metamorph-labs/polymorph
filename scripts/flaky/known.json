@@ -26,6 +26,14 @@
   },
   {
     "project": "tracker-firefox",
+    "file": "apps/tracker/src/screens/BoardPage.test.tsx",
+    "test": "Board > moves a card from its menu",
+    "verdict": "load",
+    "lastSeen": "2026-12-14",
+    "timesSeen": 1
+  },
+  {
+    "project": "tracker-firefox",
     "file": "apps/tracker/src/screens/IssuesPage.test.tsx",
     "test": "Issues > changes the status of every ticked issue, and undoes it",
     "verdict": "load",
