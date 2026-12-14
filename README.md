@@ -2,7 +2,7 @@
 
 # Polymorph
 
-**Your design system, built for you and kept consistent, on the web, iPhone and Android.**
+**The UI library that gives your product its own design system, and keeps every screen true to it, on the web, iPhone and Android.**
 
 Tell Polymorph how your product should look: your colours, your fonts, how rounded, how roomy,
 how lively. It turns that into a complete, accessible set of components, and keeps every screen
@@ -10,6 +10,15 @@ true to it, whoever writes the screen: you, your team or an AI coding agent.
 
 [![npm](https://img.shields.io/npm/v/@metamorph-labs/polymorph-react-ui?label=npm&color=444)](https://www.npmjs.com/package/@metamorph-labs/polymorph-react-ui)
 [![License: MIT](https://img.shields.io/badge/license-MIT-444)](LICENSE)
+
+![React](https://img.shields.io/badge/React-fff?logo=react&logoColor=61DAFB)
+![Vue](https://img.shields.io/badge/Vue-fff?logo=vuedotjs&logoColor=4FC08D)
+![Svelte](https://img.shields.io/badge/Svelte-fff?logo=svelte&logoColor=FF3E00)
+![Solid](https://img.shields.io/badge/Solid-fff?logo=solid&logoColor=2C4F7C)
+![Angular](https://img.shields.io/badge/Angular-fff?logo=angular&logoColor=DD0031)
+![HTML](https://img.shields.io/badge/HTML-fff?logo=html5&logoColor=E34F26)
+![SwiftUI](https://img.shields.io/badge/SwiftUI-fff?logo=swift&logoColor=F05138)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-fff?logo=jetpackcompose&logoColor=4285F4)
 
 [Website](https://polymorph.dev) · [Get started](https://polymorph.dev/start) ·
 [Docs](docs/concepts.md) · [Releases](https://github.com/metamorph-labs/polymorph/releases)
@@ -81,8 +90,12 @@ export function Inbox({ tickets, onNewTicket }: { tickets: Ticket[]; onNewTicket
 }
 ```
 
+<p align="center">
+  <img src=".github/readme/inbox.png" alt="The inbox page: a title, a green New ticket button and a table of five tickets with their status" />
+</p>
+
 No CSS, no class names, no colour values. The page takes its colours, type, spacing and motion
-from your theme, and looks right on a phone and on a desktop.
+from your theme (here a soft, deep-green one), and looks right on a phone and on a desktop.
 
 Prefer Vue, Svelte, Solid or Angular? Add `--framework vue` (or `svelte`, `solid`, `angular`).
 Building a page with no build step? Use `--framework elements`. See [every platform](#every-platform)
