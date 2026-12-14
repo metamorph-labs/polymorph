@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { watchContentInset } from './dev'
+import { watchContentInset } from './content-inset'
 
 /**
  * The development warning for a screen with no inset in AppShell's `full` content region, against
