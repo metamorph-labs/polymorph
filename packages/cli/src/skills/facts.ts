@@ -72,10 +72,18 @@ export class Facts {
     return `\`${prop}\``
   }
 
-  /** The type of a data type's field, which must exist. */
+  /**
+   * The type of a data type's field, which must exist. A union of data types
+   * (`ChoiceCardOption`, an option with an icon or with a brand) has the field
+   * when each of its types has it, typed as their types joined.
+   */
   private fieldType(type: string, name: string): string {
     const declared = this.registry.dataTypes.find((entry) => entry.name === type)
     if (declared === undefined) throw new SkillFactError(`no data type called ${type}`)
+    if (declared.union !== undefined) {
+      const types = declared.union.map((branch) => this.fieldType(branch, name))
+      return [...new Set(types)].join(' | ')
+    }
     const found = declared.fields.find((entry) => entry.name === name)
     if (found === undefined) throw new SkillFactError(`${type} has no field ${name}`)
     return found.type
