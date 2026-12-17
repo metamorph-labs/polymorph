@@ -34,7 +34,17 @@
 //
 // When a step becomes completed its check pops in on the `snappy` spring, a
 // fade under Reduce Motion, nothing at the `none` temperament. The connector
-// fills over the surface duration.
+// fills over the surface duration. `label` names the steps as a group.
+//
+// `variant: .segments` draws one bar per step in a row, equal widths `space.2`
+// apart, and no number, label or connector: each bar is Progress's bar, the
+// `bg.subtle` pill `space.2` tall, filled with the accent gradient through the
+// active step, and an errored step's in `danger.solid`. A fill grows from the
+// leading edge over the surface duration on the standard easing, at once
+// under Reduce Motion. To VoiceOver the row is one element, not one per bar:
+// named by `label`, its value the active step's label and spoken clause ("Map
+// fields, step 2 of 4, current"), as the web's progress bar says it.
+// `onStepSelect` and `orientation` do not apply to it.
 
 import PolymorphTokens
 import SwiftUI
@@ -47,7 +57,18 @@ public struct PMStepper: PMStepperRendering {
     self.props = props
   }
 
-  public var body: some View {
+  @ViewBuilder public var body: some View {
+    if props.variant == .segments {
+      PMStepperSegments(
+        models: models, label: props.label, spoken: props.spoken ?? PMStrings.spokenStep,
+        active: Int(props.activeIndex))
+    } else {
+      walk
+    }
+  }
+
+  /// The steps: each step's mark, label and connector.
+  @ViewBuilder private var walk: some View {
     let orientation = props.orientation ?? .horizontal
     let steps = models
 
@@ -74,6 +95,7 @@ public struct PMStepper: PMStepperRendering {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .contain)
+    .modifier(PMOptionalLabel(label: props.label))
     .pmMember("Stepper", ["orientation": orientation.rawValue])
   }
 
@@ -225,6 +247,68 @@ public struct PMStepper: PMStepperRendering {
     }
     .multilineTextAlignment(centred ? .center : .leading)
     .fixedSize(horizontal: false, vertical: true)
+  }
+}
+
+/// The segments: one bar per step, Progress's bar, filled through the active
+/// step, and one element to VoiceOver, named by `label`, whose value is the
+/// active step's label and spoken clause.
+private struct PMStepperSegments: View {
+  @Environment(\.pmTheme) private var theme
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  let models: [StepModel]
+  let label: String?
+  let spoken: @MainActor (PMStepperSpokenStep) -> String
+  let active: Int
+
+  var body: some View {
+    // A position past the last step, every step done, reads as the last.
+    let shown = models.isEmpty ? nil : models[min(max(active, 0), models.count - 1)]
+    let value = shown.map { model in
+      let clause = spoken(
+        PMStepperSpokenStep(
+          position: Double(model.index + 1), count: Double(model.count), state: model.state))
+      return "\(model.step.label), \(clause)"
+    }
+
+    HStack(spacing: theme.defaultDensity.space.s2) {
+      ForEach(models, id: \.index) { model in
+        segment(model)
+      }
+    }
+    .frame(maxWidth: .infinity)
+    .accessibilityElement(children: .ignore)
+    .modifier(PMOptionalLabel(label: label))
+    .accessibilityValue(Text(value ?? ""))
+    .pmMember("Stepper", ["variant": "segments"])
+  }
+
+  /// One bar: the track, and the fill scaled from the leading edge, whole
+  /// through the active step and for an errored step, nothing after.
+  private func segment(_ model: StepModel) -> some View {
+    let shape = RoundedRectangle(cornerRadius: theme.radius.pill)
+    let filled = model.walk != .upcoming || model.state == .error
+    let motion = theme.defaultMotion
+
+    return shape
+      .fill(theme.colors.bgSubtle.color)
+      .overlay(alignment: .leading) {
+        Group {
+          if model.state == .error {
+            shape.fill(theme.colors.dangerSolid.color)
+          } else {
+            shape.fill(theme.gradients.accentGradient.linear)
+          }
+        }
+        .scaleEffect(x: filled ? 1 : 0, y: 1, anchor: .leading)
+        .animation(
+          reduceMotion
+            ? nil : motion.easing.standard.animation(duration: motion.duration.surface),
+          value: filled)
+      }
+      .clipShape(shape)
+      .frame(height: theme.defaultDensity.space.s2)
+      .frame(maxWidth: .infinity)
   }
 }
 
@@ -429,6 +513,24 @@ public struct StepperStates: PMStates {
       },
       PMStateEntry("short labels — the web's row, when it fits") {
         PMStepper(props: PMStepperProps(steps: Self.short, activeIndex: 1))
+      },
+      PMStateEntry("named — the steps take the label", expect: ["orientation": "horizontal"]) {
+        PMStepper(props: PMStepperProps(steps: Self.migration, activeIndex: 1, label: "Migration"))
+      },
+      PMStateEntry(
+        "segments — one bar per step, filled through the active one",
+        expect: ["variant": "segments"]
+      ) {
+        PMStepper(
+          props: PMStepperProps(
+            steps: Self.migration, activeIndex: 1, variant: .segments, label: "Migration"))
+      },
+      PMStateEntry(
+        "errored segment — the danger tone on its bar", expect: ["variant": "segments"]
+      ) {
+        PMStepper(
+          props: PMStepperProps(
+            steps: Self.failed, activeIndex: 2, variant: .segments, label: "Migration"))
       },
     ]
   }

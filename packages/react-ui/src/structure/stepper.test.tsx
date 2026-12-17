@@ -239,13 +239,14 @@ describe('segments', () => {
   const fillOf = (segment: HTMLElement) => segment.firstElementChild as HTMLElement
 
   it('takes neither onStepSelect nor orientation, and needs a label', () => {
-    // Checked against the prop type rather than through JSX, so each error is on its own line.
+    // Checked against the prop type rather than through JSX, one fault to each object, so each
+    // directive answers for one error.
+    // @ts-expect-error — a bar is not a control, so no step is revisited from it.
     const revisitable: StepperProps = {
       variant: 'segments',
       label: 'Setup',
       steps: MIGRATION,
       activeIndex: 1,
-      // @ts-expect-error — a bar is not a control, so no step is revisited from it.
       onStepSelect: () => {},
     }
     const vertical: StepperProps = {

@@ -34,11 +34,24 @@
 // then its description, so the mark never carries the state. The active step
 // is selected, the web's `aria-current="step"`. When a step becomes completed
 // its check pops in from half size on the `snappy` spring with a fade.
+// `label` names the steps as a group.
+//
+// `variant = Segments` draws one bar per step in a row, equal widths `space.2`
+// apart, and no number, label or connector: each bar is the bar (`PMBar`),
+// Progress's, filled with the accent gradient through the active step, and an
+// errored step's with `danger.solid`. A fill grows from the leading edge over
+// the surface duration on the standard easing. To accessibility the row is one
+// node, Android's determinate progress indicator: named by `label`, its range
+// the steps, 1 to the count, its value the active step's position, and its
+// state the active step's label and spoken clause ("Map fields, step 2 of 4,
+// current"), as the web's value text says it. `onStepSelect` and `orientation`
+// do not apply to it.
 
 package dev.polymorph.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -54,8 +67,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -71,17 +86,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 object PMStepper : PMStepperRendering {
@@ -116,15 +140,98 @@ object PMStepper : PMStepperRendering {
                 interactive = walk == PMStepperSpokenState.Completed && props.onStepSelect != null,
             )
         }
+        if (props.variant == PMStepperVariant.Segments) {
+            Segments(models, props)
+            return
+        }
         val root = Modifier
             .pmMember("Stepper", mapOf("orientation" to orientation.value))
-            .semantics { isTraversalGroup = true }
+            .semantics {
+                isTraversalGroup = true
+                props.label?.let { contentDescription = it }
+            }
             .fillMaxWidth()
 
         when (orientation) {
             PMStepperOrientation.Horizontal -> Box(root) { Row(models, props) }
             PMStepperOrientation.Vertical -> Column(root) { for (model in models) Down(model, props) }
         }
+    }
+
+    /**
+     * The segments: one bar per step, the bar's recipe, filled through the
+     * active step, and one progress node, named by `label`, whose state is the
+     * active step's label and spoken clause.
+     */
+    @Composable
+    private fun Segments(models: List<Model>, props: PMStepperProps) {
+        val space = PM.theme.defaultDensity.spacing
+        // A position past the last step, every step done, reads as the last.
+        val shown = models.getOrNull(props.activeIndex.toInt().coerceIn(0, (models.size - 1).coerceAtLeast(0)))
+        val spoken = shown?.let { "${it.step.label}, ${spokenOf(it, props)}" }
+        Row(
+            Modifier
+                .pmMember("Stepper", mapOf("variant" to PMStepperVariant.Segments.value))
+                .clearAndSetSemantics {
+                    props.label?.let { contentDescription = it }
+                    if (shown != null) {
+                        progressBarRangeInfo = ProgressBarRangeInfo((shown.index + 1).toFloat(), 1f..models.size.toFloat())
+                    }
+                    spoken?.let { stateDescription = it }
+                }
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(space.s2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            for (model in models) {
+                Segment(model.walk != PMStepperSpokenState.Upcoming || model.state == PMStepperSpokenState.Error, model.state)
+            }
+        }
+    }
+
+    /** One bar: the track, and the fill scaled from the leading edge, whole when `filled`. */
+    @Composable
+    private fun RowScope.Segment(filled: Boolean, state: PMStepperSpokenState) {
+        val motion = PM.theme.defaultMotion
+        val scale by animateFloatAsState(
+            if (filled) 1f else 0f,
+            motion.easing.standard.tween(motion.duration.surface),
+            label = "segment",
+        )
+        // The leading edge: the left in a left-to-right layout, the right in a right-to-left one.
+        val leading = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else 0f
+        val shape = PMBar.shape
+        Box(
+            Modifier
+                .weight(1f)
+                .height(PMBar.height)
+                .clip(shape)
+                .background(PMBar.track),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = scale
+                        transformOrigin = TransformOrigin(leading, CENTRE)
+                    }
+                    .background(PMBar.fill(if (state == PMStepperSpokenState.Error) PMBarFill.Danger else PMBarFill.Accent), shape),
+            )
+        }
+    }
+
+    /** A step's spoken clause: the app's `spoken`, or the spec's English, "step 2 of 4, current". */
+    @Composable
+    private fun spokenOf(model: Model, props: PMStepperProps): String {
+        val strings = PMSpecDefault.strings
+        val word = when (model.state) {
+            PMStepperSpokenState.Completed -> strings.stepCompleted
+            PMStepperSpokenState.Active -> strings.stepCurrent
+            PMStepperSpokenState.Upcoming -> strings.stepUpcoming
+            PMStepperSpokenState.Error -> strings.stepError
+        }
+        return props.spoken?.invoke(PMStepperSpokenStep(model.index + 1.0, model.count.toDouble(), model.state))
+            ?: strings.stepperSpoken(model.index + 1.0, model.count.toDouble(), word)
     }
 
     /**
@@ -289,15 +396,7 @@ object PMStepper : PMStepperRendering {
     @Composable
     private fun Copy(model: Model, props: PMStepperProps, centred: Boolean) {
         val theme = PM.theme
-        val strings = PMSpecDefault.strings
-        val word = when (model.state) {
-            PMStepperSpokenState.Completed -> strings.stepCompleted
-            PMStepperSpokenState.Active -> strings.stepCurrent
-            PMStepperSpokenState.Upcoming -> strings.stepUpcoming
-            PMStepperSpokenState.Error -> strings.stepError
-        }
-        val spoken = props.spoken?.invoke(PMStepperSpokenStep(model.index + 1.0, model.count.toDouble(), model.state))
-            ?: strings.stepperSpoken(model.index + 1.0, model.count.toDouble(), word)
+        val spoken = spokenOf(model, props)
         val rest = if (model.walk == PMStepperSpokenState.Upcoming) theme.colors.textSecondary else theme.colors.textPrimary
         val motion = theme.defaultMotion
         val label by animateColorAsState(
@@ -395,6 +494,9 @@ object PMStepper : PMStepperRendering {
     /** The scale the check pops from: half, the recipe's. */
     private const val POP_FROM = 0.5f
 
+    /** A bar's vertical centre, where its fill scales from: geometry, not a design value. */
+    private const val CENTRE = 0.5f
+
     private const val INLINE = "inline"
     private const val STACKED = "stacked"
     private const val DOWN = "down"
@@ -435,6 +537,15 @@ object StepperStates : PMStates {
                 PMStepper(activeIndex = 2.0, steps = failed)
             },
             PMStateEntry("short labels — the web's row, when it fits") { PMStepper(activeIndex = 1.0, steps = short) },
+            PMStateEntry("named — the steps take the label", expect = mapOf("orientation" to "horizontal")) {
+                PMStepper(activeIndex = 1.0, label = "Migration", steps = migration)
+            },
+            PMStateEntry("segments — one bar per step, filled through the active one", expect = mapOf("variant" to "segments")) {
+                PMStepper(activeIndex = 1.0, label = "Migration", steps = migration, variant = PMStepperVariant.Segments)
+            },
+            PMStateEntry("errored segment — the danger tone on its bar", expect = mapOf("variant" to "segments")) {
+                PMStepper(activeIndex = 2.0, label = "Migration", steps = failed, variant = PMStepperVariant.Segments)
+            },
             PMStateEntry("localized — the app's spoken clause") {
                 PMStepper(
                     activeIndex = 1.0,
