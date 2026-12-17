@@ -1,5 +1,29 @@
 [
   {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/AnnotationsPage.test.tsx",
+    "test": "Annotations > adds a date, and every trend that covers it shows it",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/ReportPage.test.tsx",
+    "test": "A report > pins, then deletes after asking, and Undo brings it back",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "landing",
+    "file": "apps/landing/src/screens/ResetPage.test.tsx",
+    "test": "Reset a password > takes the code and a new password, and signs in",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
     "project": "landing",
     "file": "apps/landing/src/screens/SetupPage.test.tsx",
     "test": "Setup > goes through all five steps to the dashboard on the free plan",
@@ -8,12 +32,44 @@
     "timesSeen": 2
   },
   {
+    "project": "landing",
+    "file": "apps/landing/src/screens/SetupPage.test.tsx",
+    "test": "Setup > starts a paid plan through the checkout that takes no card",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/SettingsFiltersPage.test.tsx",
+    "test": "Filter settings > makes a new filter in a drawer",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/SettingsLabelsPage.test.tsx",
+    "test": "Label settings > makes a new label, which the navigation lists too",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/SettingsRepliesPage.test.tsx",
+    "test": "Signature and reply settings > ends a new message with the saved signature",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
     "project": "ops",
     "file": "apps/ops/src/screens/IncidentsPage.test.tsx",
     "test": "Incidents > declares an incident, which raises a banner, and resolving it takes the banner down",
     "verdict": "load",
-    "lastSeen": "2026-12-14",
-    "timesSeen": 2
+    "lastSeen": "2026-12-17",
+    "timesSeen": 3
   },
   {
     "project": "ops-firefox",
@@ -23,6 +79,94 @@
     "lastSeen": "2026-12-09",
     "timesSeen": 1,
     "cause": "No wait on time is left: it already fills its fields. One test runs an incident's whole life with an axe audit of the page, which on Firefox under the engines gate can pass fifteen seconds. Not reproduced."
+  },
+  {
+    "project": "research",
+    "file": "apps/research/src/ThemeSwitch.test.tsx",
+    "test": "the look switch > changes the mode and the design system, and Settings shows both",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "sales",
+    "file": "apps/sales/src/App.test.tsx",
+    "test": "Plumbline > starts a deal with a key, refuses an empty one, and opens the deal it made",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "sales",
+    "file": "apps/sales/src/screens/PipelinePage.test.tsx",
+    "test": "The pipeline > lists the deals in a table, sorts them, and deletes a selection with a way back",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/BookPage.test.tsx",
+    "test": "Booking a visit > books a visit through the five steps",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/CalendarPage.test.tsx",
+    "test": "The calendar > cancels a visit with a reason and keeps it on the day as cancelled",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/ClinicsPage.test.tsx",
+    "test": "A clinic > adds a room, refuses a name in use, and removes the new room with undo",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/RotaPage.test.tsx",
+    "test": "The rota > changes a shift as a draft, then publishes the month",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > locks the desk, refuses a wrong PIN and opens where the person was",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > resets the demo data after asking",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/TodayPage.test.tsx",
+    "test": "Today > walks the tour to its end",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "studio",
+    "file": "apps/studio/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > deletes after a confirmation, and Undo brings the episode back",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
   },
   {
     "project": "tracker-firefox",
@@ -38,6 +182,30 @@
     "test": "Issues > changes the status of every ticked issue, and undoes it",
     "verdict": "load",
     "lastSeen": "2026-12-11",
+    "timesSeen": 1
+  },
+  {
+    "project": "trips",
+    "file": "apps/trips/src/screens/SignInPage.test.tsx",
+    "test": "Sign in > takes a number, then any six digits, and opens Explore",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "wiki",
+    "file": "apps/wiki/src/screens/ReadPage.test.tsx",
+    "test": "a page being read > moves a page under another through the dialog",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "wiki",
+    "file": "apps/wiki/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > resets the demo data after a confirmation",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
@@ -86,6 +254,14 @@
   },
   {
     "project": "angular",
+    "file": "packages/angular-ui/src/structure/table.test.ts",
+    "test": "Table.Row > runs its click once per click, and only while it is interactive",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "angular",
     "file": "packages/angular-ui/src/structure/video-player.test.ts",
     "test": "Angular VideoPlayer — a real video > shows a spinner named for loading while the video waits for data",
     "verdict": "load",
@@ -94,11 +270,27 @@
     "cause": "Unchanged. The law dispatches `waiting` on a real video and waits one second (vi.waitFor's default) for the status; the recording's own events can clear the wait first, or the draw can take longer than a second. Not reproduced in two contention runs."
   },
   {
+    "project": "angular",
+    "file": "packages/angular/src/zag/zag.test.ts",
+    "test": "the Zag adapter: checkbox > toggles an uncontrolled value and reports it, with the machine’s attributes",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
     "project": "elements-firefox",
     "file": "packages/elements-ui/src/screen/guards.test.ts",
     "test": "an address a screen may not hold > is set nowhere, from a nested list, a plain object or a structured object in a list",
     "verdict": "load",
     "lastSeen": "2026-12-11",
+    "timesSeen": 1
+  },
+  {
+    "project": "elements",
+    "file": "packages/elements-ui/src/screen/screen.test.ts",
+    "test": "a control follows the reader > keeps what the reader chose until the host gives the control another value",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
@@ -111,11 +303,19 @@
   },
   {
     "project": "core",
+    "file": "packages/engine/src/conventions/name-tip.test.ts",
+    "test": "hover > opens the next tip at once while one shows, and within the skip delay after one closes",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "core",
     "file": "packages/engine/src/rich-text-editor/editor.test.ts",
     "test": "history > undoes and redoes with the keys and the commands, and says when each applies",
     "verdict": "load",
-    "lastSeen": "2026-12-14",
-    "timesSeen": 2
+    "lastSeen": "2026-12-17",
+    "timesSeen": 3
   },
   {
     "project": "ui",
@@ -124,5 +324,21 @@
     "verdict": "load",
     "lastSeen": "2026-12-14",
     "timesSeen": 2
+  },
+  {
+    "project": "solid",
+    "file": "packages/solid-ui/src/controls/tag-input.test.tsx",
+    "test": "keys > clears uncommitted text on Escape inside a Dialog, which stays open until the next Escape",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "svelte",
+    "file": "packages/svelte-ui/src/controls/tag-input.test.ts",
+    "test": "keys > follows a right-to-left line: → moves back into the chips and ← forward to the field",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
   }
 ]
