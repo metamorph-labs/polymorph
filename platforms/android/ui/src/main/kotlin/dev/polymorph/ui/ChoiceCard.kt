@@ -8,9 +8,15 @@
 //
 // Each option is a card with Card's geometry and not its elevation, because a
 // choice sits in the page: `bg.surface` in a `border.subtle` hairline,
-// `radius.lg`, `space-6` inside. Its icon (`md`, `text.secondary`) is on top,
-// `space-3` above the label in `text.sm`, and the description under the label
-// in `text.xs` `text.muted`, `space-1` apart. A pointer over an unchecked card
+// `radius.lg`, `space-6` inside. Its mark is on top, `space-3` above the label
+// in `text.sm`, and the description under the label in `text.xs` `text.muted`,
+// `space-1` apart. The mark is the option's icon (`md`, `text.secondary`), or
+// its `brand`: the provider's mark ProviderButton draws (`PMBrandMark`), at the
+// icon's size in the provider's colours, decorative, and desaturated and faded
+// as a whole when the option is disabled. An option names one or the other;
+// given both, the brand is drawn. `layout` `Inline` puts the mark at the
+// label's start, `space-3` before it and centred on its first line, with the
+// description under the label, not under the mark. A pointer over an unchecked card
 // washes it `bg.subtle` and changes nothing else. A press is a ripple, as
 // Android draws one, in that wash, or in `accent.subtle-hover` on a checked
 // card it unchecks; a chosen card in `single` mode, which a press does not
@@ -25,7 +31,9 @@
 //
 // The cards are laid out by Grid's ladder (`PMGridLayout`) with a `space-4`
 // gap, as tall as the tallest card in their row: `columns` (1 by default) is
-// a ceiling the width resolves, so a phone shows one column.
+// a ceiling the width resolves, so a phone shows one column, and `minColumns`
+// is Grid's floor, never above the ceiling, so a phone shows that many. The
+// root carries `min-columns`, the floor in use, when it is two or more.
 //
 // The semantics are Android's: in `single` mode the root is a selectable
 // group and each card a radio button, in `multiple` each card a checkbox. A
@@ -44,9 +52,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -79,9 +90,14 @@ object PMChoiceCard : PMChoiceCardRendering {
         val field = LocalPMField.current
         val invalid = (props.invalid ?: false) || (field?.invalid ?: false)
         val columns = props.columns ?: PMChoiceCardColumns.Columns1
+        // The floor in use: `minColumns`, a floor above the ceiling being the ceiling, as Grid's.
+        val floor = minOf(props.minColumns?.value ?: 1, columns.value)
+        val layout = props.layout ?: PMChoiceCardLayout.Stacked
         val attributes = buildMap {
             put("mode", props.mode.value)
             put("columns", columns.value.toString())
+            if (floor > 1) put("min-columns", floor.toString())
+            put("layout", layout.value)
             put("checked", current.size.toString())
             if (disabled) put("disabled", "true")
             if (invalid) put("invalid", "true")
@@ -98,6 +114,7 @@ object PMChoiceCard : PMChoiceCardRendering {
 
         PMGridLayout(
             ceiling = columns.value,
+            floor = floor,
             gap = space.s4,
             align = PMCrossAlign.Stretch,
             modifier = Modifier
@@ -110,7 +127,14 @@ object PMChoiceCard : PMChoiceCardRendering {
         ) {
             for (option in props.options) {
                 key(option.value) {
-                    Option(option, option.value in current, disabled || option.disabled == true, invalid, multiple) {
+                    Option(
+                        option,
+                        option.value in current,
+                        disabled || option.disabled == true,
+                        invalid,
+                        multiple,
+                        layout == PMChoiceCardLayout.Inline,
+                    ) {
                         choose(option.value)
                     }
                 }
@@ -127,7 +151,15 @@ object PMChoiceCard : PMChoiceCardRendering {
 
     /** One card: the surface by state, the copy, and the glyph. */
     @Composable
-    private fun Option(option: PMChoiceCardOption, checked: Boolean, disabled: Boolean, invalid: Boolean, multiple: Boolean, choose: () -> Unit) {
+    private fun Option(
+        option: PMChoiceCardOption,
+        checked: Boolean,
+        disabled: Boolean,
+        invalid: Boolean,
+        multiple: Boolean,
+        inline: Boolean,
+        choose: () -> Unit,
+    ) {
         val theme = PM.theme
         val colors = theme.colors
         val space = theme.defaultDensity.spacing
@@ -196,27 +228,27 @@ object PMChoiceCard : PMChoiceCardRendering {
                     Modifier.matchParentSize(),
                 )
             }
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(space.s6)
-                    // The glyph's lane, kept clear in both states.
-                    .padding(end = theme.icon.md.size.dp + space.s2),
-            ) {
-                option.icon?.let {
-                    PMIconView(
-                        it,
-                        PMControlSize.Md,
-                        Modifier.padding(bottom = space.s3),
-                        tint = (if (disabled) colors.textDisabled else colors.textSecondary).color,
-                    )
+            val copy = Modifier
+                .fillMaxWidth()
+                .padding(space.s6)
+                // The glyph's lane, kept clear in both states.
+                .padding(end = theme.icon.md.size.dp + space.s2)
+            val marked = option.brand != null || option.icon != null
+            if (inline) {
+                Row(copy, horizontalArrangement = Arrangement.spacedBy(space.s3), verticalAlignment = Alignment.Top) {
+                    if (marked) {
+                        // One text line tall, so the mark stays beside the label's first line.
+                        Box(Modifier.heightIn(min = theme.text.sm.lineBox.dp), contentAlignment = Alignment.Center) {
+                            Mark(option, disabled)
+                        }
+                    }
+                    Column(Modifier.weight(1f)) { Words(option, disabled) }
                 }
-                Text(
-                    text = option.label,
-                    style = theme.text.sm.textStyle,
-                    color = (if (disabled) colors.textDisabled else colors.textPrimary).color,
-                )
-                option.description?.let { PMChoiceDescription(it, disabled, Modifier.padding(top = space.s1)) }
+            } else {
+                Column(copy) {
+                    if (marked) Mark(option, disabled, Modifier.padding(bottom = space.s3))
+                    Words(option, disabled)
+                }
             }
             PMPopIn(checked, Modifier.align(Alignment.TopEnd).padding(space.s4)) {
                 PMIconView(
@@ -225,6 +257,48 @@ object PMChoiceCard : PMChoiceCardRendering {
                     tint = (if (disabled) colors.textDisabled else colors.accentText).color,
                 )
             }
+        }
+    }
+
+    /**
+     * The option's brand, the provider's own mark, or its icon. GitHub's
+     * one-colour mark takes the label's colour, as in ProviderButton.
+     */
+    @Composable
+    private fun Mark(option: PMChoiceCardOption, disabled: Boolean, modifier: Modifier = Modifier) {
+        val colors = PM.theme.colors
+        val brand = option.brand
+        val icon = option.icon
+        if (brand != null) {
+            PMBrandMark(
+                PMProviderButtonProvider.entries.first { it.value == brand.value },
+                PMControlSize.Md,
+                modifier,
+                disabled = disabled,
+                tint = (if (disabled) colors.textDisabled else colors.textPrimary).color,
+            )
+        } else if (icon != null) {
+            PMIconView(
+                icon,
+                PMControlSize.Md,
+                modifier,
+                tint = (if (disabled) colors.textDisabled else colors.textSecondary).color,
+            )
+        }
+    }
+
+    /** The label, and the description under it. */
+    @Composable
+    private fun Words(option: PMChoiceCardOption, disabled: Boolean) {
+        val theme = PM.theme
+        val colors = theme.colors
+        Text(
+            text = option.label,
+            style = theme.text.sm.textStyle,
+            color = (if (disabled) colors.textDisabled else colors.textPrimary).color,
+        )
+        option.description?.let {
+            PMChoiceDescription(it, disabled, Modifier.padding(top = theme.defaultDensity.spacing.s1))
         }
     }
 }
@@ -253,6 +327,27 @@ object ChoiceCardStates : PMStates {
     private val webhookLater = channels.map {
         if (it.value == "webhook") it.copy(description = "Available on Scale", disabled = true) else it
     }
+
+    private val providers = listOf(
+        PMChoiceCardOption(value = "google", label = "Google", brand = PMBrandName.Google),
+        PMChoiceCardOption(value = "microsoft", label = "Microsoft", brand = PMBrandName.Microsoft),
+        PMChoiceCardOption(value = "github", label = "GitHub", disabled = true, brand = PMBrandName.Github),
+    )
+
+    private val accounts = listOf(
+        PMChoiceCardOption(
+            value = "google",
+            label = "Google",
+            description = "Your Google Workspace account",
+            brand = PMBrandName.Google,
+        ),
+        PMChoiceCardOption(
+            value = "microsoft",
+            label = "Microsoft",
+            description = "Your Microsoft 365 account",
+            brand = PMBrandName.Microsoft,
+        ),
+    )
 
     override val entries: List<PMStateEntry>
         get() = listOf(
@@ -320,6 +415,54 @@ object ChoiceCardStates : PMStates {
                         options = channels,
                     )
                 }
+            },
+            // At the canvas's own width, a phone's, where the ladder alone draws one column.
+            PMStateEntry(
+                "a floor of two — two across however narrow",
+                expect = mapOf("columns" to "3", "min-columns" to "2", "checked" to "1"),
+            ) {
+                PMChoiceCard(
+                    columns = PMChoiceCardColumns.Columns3,
+                    minColumns = PMChoiceCardMinColumns.MinColumns2,
+                    defaultValue = "team",
+                    label = "Plan",
+                    options = plans,
+                )
+            },
+            PMStateEntry(
+                "inline — the icon beside the label, the description under it",
+                expect = mapOf("layout" to "inline", "checked" to "1"),
+            ) {
+                PMChoiceCard(
+                    layout = PMChoiceCardLayout.Inline,
+                    defaultValue = listOf("email"),
+                    label = "Channels",
+                    options = channels,
+                )
+            },
+            PMStateEntry(
+                "brand marks — a provider beside its name, inline",
+                expect = mapOf("layout" to "inline", "columns" to "3", "checked" to "1"),
+            ) {
+                PMFixtureWidth(gridWideWidth) {
+                    PMChoiceCard(
+                        columns = PMChoiceCardColumns.Columns3,
+                        layout = PMChoiceCardLayout.Inline,
+                        defaultValue = "google",
+                        label = "Sign-in provider",
+                        options = providers,
+                    )
+                }
+            },
+            PMStateEntry(
+                "brand marks — stacked, with descriptions",
+                expect = mapOf("layout" to "stacked", "checked" to "0"),
+            ) {
+                PMChoiceCard(
+                    columns = PMChoiceCardColumns.Columns2,
+                    label = "Account",
+                    options = accounts,
+                )
             },
         )
 }

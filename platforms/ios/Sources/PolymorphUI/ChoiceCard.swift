@@ -6,9 +6,15 @@
 // value of the other case is read as its nearest.
 //
 // Each option is a card, Card's surface without its shadow: `bg.surface` in a
-// `border.subtle` hairline, `radius.lg`, `space-6` inside; its icon (`md`,
-// `text.secondary`) on top, `space-3` above the label in `text.sm`, and the
-// description under it in `text.xs` `text.muted`, `space-1` apart. Under the
+// `border.subtle` hairline, `radius.lg`, `space-6` inside; its mark on top,
+// `space-3` above the label in `text.sm`, and the description under it in
+// `text.xs` `text.muted`, `space-1` apart. The mark is the option's icon (`md`,
+// `text.secondary`), or its `brand`: the provider's mark ProviderButton draws,
+// at the icon's size in the provider's colours, decorative, and desaturated and
+// half transparent as a whole when the option is disabled. An option names one
+// or the other; given both, the brand is drawn. `layout: .inline` puts the mark
+// at the label's leading edge, `space-3` before it and centred on its first
+// line, with the description under the label, not under the mark. Under the
 // pointer an unchecked card takes `bg.subtle` and nothing else. Checked, it
 // takes the accent wash and an `accent.bg` hairline of the same width, and the
 // `confirm` glyph in `accent.text` at its top trailing corner, `space-4` in;
@@ -19,7 +25,9 @@
 // fades out, as Checkbox's indicator.
 //
 // The cards are laid out by Grid with a `space-4` gap: `columns` (1 by
-// default) is a ceiling the width resolves, so a phone shows one column.
+// default) is a ceiling the width resolves, so a phone shows one column, and
+// `minColumns` is Grid's floor, never above the ceiling, so a phone shows that
+// many.
 // Each card is one button, named by its label and described by its
 // description, with the selected trait while checked; the group is named by
 // `label`. `name`, `id` and the `aria-*by` ids have no SwiftUI counterpart.
@@ -43,10 +51,14 @@ public struct PMChoiceCard: PMChoiceCardRendering {
     let invalid = (props.invalid ?? false) || (field?.invalid ?? false)
     let current = checked
     let columns = PMGridColumns(rawValue: (props.columns ?? .columns1).rawValue) ?? .columns1
+    // The floor in use: `minColumns`, never above the ceiling, as Grid resolves it.
+    let floor = min(props.minColumns?.rawValue ?? 1, columns.rawValue)
+    let inline = props.layout == .inline
 
     PMGrid(
       props: PMGridProps(
         columns: columns,
+        minColumns: PMGridMinColumns(rawValue: floor),
         gap: .s4,
         children: PMContent(
           ForEach(props.options, id: \.value) { option in
@@ -54,7 +66,7 @@ public struct PMChoiceCard: PMChoiceCardRendering {
             Button {
               toggle(option.value)
             } label: {
-              PMChoiceCardCopy(option: option)
+              PMChoiceCardCopy(option: option, inline: inline)
             }
             .buttonStyle(PMChoiceCardStyle(checked: on, invalid: invalid))
             .disabled(disabled || option.disabled == true)
@@ -66,7 +78,8 @@ public struct PMChoiceCard: PMChoiceCardRendering {
     .accessibilityLabel(Text(props.label))
     .pmFieldHint(invalid: invalid, field?.hint)
     .pmMember(
-      "ChoiceCard", attributes(current, disabled: disabled, invalid: invalid, columns: columns))
+      "ChoiceCard",
+      attributes(current, disabled: disabled, invalid: invalid, columns: columns, floor: floor))
   }
 
   private var multiple: Bool { props.mode == .multiple }
@@ -103,36 +116,75 @@ public struct PMChoiceCard: PMChoiceCardRendering {
   }
 
   private func attributes(
-    _ current: [String], disabled: Bool, invalid: Bool, columns: PMGridColumns
+    _ current: [String], disabled: Bool, invalid: Bool, columns: PMGridColumns, floor: Int
   )
     -> [String: String]
   {
     var attributes = [
       "mode": props.mode.rawValue, "columns": String(columns.rawValue),
-      "checked": String(current.count),
+      "layout": (props.layout ?? .stacked).rawValue, "checked": String(current.count),
     ]
+    if floor >= 2 { attributes["min-columns"] = String(floor) }
     if disabled { attributes["disabled"] = "true" }
     if invalid { attributes["invalid"] = "true" }
     return attributes
   }
 }
 
-/// A card's copy: the icon on top, the label, and the description, with the
-/// glyph's lane kept clear at the trailing edge.
+/// A card's copy: the mark above the label, or at its leading edge when
+/// `inline`, the label, and the description, with the glyph's lane kept clear at
+/// the trailing edge.
 private struct PMChoiceCardCopy: View {
   @Environment(\.pmTheme) private var theme
   @Environment(\.isEnabled) private var enabled
   let option: PMChoiceCardOption
+  let inline: Bool
 
   var body: some View {
     let space = theme.defaultDensity.space
-    let colors = theme.colors
-    VStack(alignment: .leading, spacing: 0) {
-      if let icon = option.icon {
-        PMIconView(icon, size: .md)
-          .foregroundStyle((enabled ? colors.textSecondary : colors.textDisabled).color)
-          .padding(.bottom, space.s3)
+    let marked = option.brand != nil || option.icon != nil
+    Group {
+      if inline {
+        HStack(alignment: .top, spacing: space.s3) {
+          if marked {
+            // One text line tall, so the mark stays beside the label's first line.
+            mark.frame(minHeight: theme.text.sm.lineBox)
+          }
+          words
+        }
+      } else {
+        VStack(alignment: .leading, spacing: 0) {
+          if marked {
+            mark.padding(.bottom, space.s3)
+          }
+          words
+        }
       }
+    }
+    .multilineTextAlignment(.leading)
+    .fixedSize(horizontal: false, vertical: true)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.trailing, theme.icon.size.md + space.s2)
+  }
+
+  /// The option's brand, the provider's own mark, or its icon. GitHub's
+  /// one-colour mark takes the label's colour, as in ProviderButton.
+  @ViewBuilder private var mark: some View {
+    let colors = theme.colors
+    if let brand = option.brand, let provider = PMProviderButtonProvider(rawValue: brand.rawValue) {
+      PMBrandMark(provider: provider, size: .md, disabled: !enabled)
+        .foregroundStyle((enabled ? colors.textPrimary : colors.textDisabled).color)
+    } else if let icon = option.icon {
+      PMIconView(icon, size: .md)
+        .foregroundStyle((enabled ? colors.textSecondary : colors.textDisabled).color)
+    }
+  }
+
+  /// The label, and the description under it.
+  private var words: some View {
+    let space = theme.defaultDensity.space
+    let colors = theme.colors
+    return VStack(alignment: .leading, spacing: 0) {
       Text(option.label)
         .pmTextStyle(theme.text.sm)
         .foregroundStyle((enabled ? colors.textPrimary : colors.textDisabled).color)
@@ -143,10 +195,6 @@ private struct PMChoiceCardCopy: View {
           .padding(.top, space.s1)
       }
     }
-    .multilineTextAlignment(.leading)
-    .fixedSize(horizontal: false, vertical: true)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.trailing, theme.icon.size.md + space.s2)
   }
 }
 
@@ -242,6 +290,21 @@ public struct ChoiceCardStates: PMStates {
       icon: .link),
   ]
 
+  private static let providers = [
+    PMChoiceCardOption(value: "google", label: "Google", brand: .google),
+    PMChoiceCardOption(value: "microsoft", label: "Microsoft", brand: .microsoft),
+    PMChoiceCardOption(value: "github", label: "GitHub", disabled: true, brand: .github),
+  ]
+
+  private static let accounts = [
+    PMChoiceCardOption(
+      value: "google", label: "Google", description: "Your Google Workspace account",
+      brand: .google),
+    PMChoiceCardOption(
+      value: "microsoft", label: "Microsoft", description: "Your Microsoft 365 account",
+      brand: .microsoft),
+  ]
+
   public var entries: [PMStateEntry] {
     let webhookOff = Self.channels.map { option in
       PMChoiceCardOption(
@@ -283,6 +346,39 @@ public struct ChoiceCardStates: PMStates {
           props: PMChoiceCardProps(
             options: Self.channels, label: "Channels",
             defaultValue: ["chat"], columns: .columns2))
+      },
+      // The canvas is a phone's width, where the ladder alone draws one column.
+      PMStateEntry(
+        "a floor of two — two across however narrow",
+        expect: ["columns": "3", "min-columns": "2"]
+      ) {
+        PMChoiceCard(
+          props: PMChoiceCardProps(
+            options: Self.plans, label: "Plan", defaultValue: "team",
+            columns: .columns3, minColumns: .minColumns2))
+      },
+      PMStateEntry(
+        "inline — the icon beside the label, the description under it",
+        expect: ["layout": "inline", "checked": "1"]
+      ) {
+        PMChoiceCard(
+          props: PMChoiceCardProps(
+            options: Self.channels, label: "Channels",
+            defaultValue: ["email"], layout: .inline))
+      },
+      PMStateEntry(
+        "brand marks — a provider beside its name, inline",
+        expect: ["layout": "inline", "columns": "3"]
+      ) {
+        PMChoiceCard(
+          props: PMChoiceCardProps(
+            options: Self.providers, label: "Sign-in provider", defaultValue: "google",
+            columns: .columns3, layout: .inline))
+      },
+      PMStateEntry("brand marks — stacked, with descriptions", expect: ["layout": "stacked"]) {
+        PMChoiceCard(
+          props: PMChoiceCardProps(
+            options: Self.accounts, label: "Account", columns: .columns2))
       },
     ]
   }
