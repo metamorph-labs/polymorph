@@ -63,6 +63,18 @@
   color: var(--pm-text-secondary);
 }
 
+/* A provider's mark (`BrandMark`) in the icon's seat, at the icon's size, in the provider's own
+   colours. GitHub's mark is one colour by GitHub's terms and takes the label's colour, as it takes
+   the label's in a ProviderButton. */
+.mark {
+  composes: stateFeedback from '../conventions/motion.module.css';
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-block-end: var(--pm-space-3);
+  color: var(--pm-text-primary);
+}
+
 /* The text column reserves space for the glyph in **both** states. The glyph appears in space that
    was always reserved, so nothing shifts and the first line never runs under it. */
 .label {
@@ -146,6 +158,34 @@
   border-color: var(--pm-accent-bg);
 }
 
+/* The inline layout, for options that are a mark and a name: the mark at the label's inline start,
+   centred on the label's first line, and the description under the label, aligned with the
+   label's text rather than under the mark. The mark's column is as wide as the mark, and empty
+   without one, so an option with no mark keeps its text at the padding. The gap is the mark's own
+   margin for the same reason. The glyph and its lane do not change. These rules stand among the
+   state rules only for the specificity law, and share no property with them. */
+.grid[data-layout='inline'] .option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+/* One label line tall, so the mark is centred on the label's first line however far it wraps. The
+   line height is a ratio, so it is multiplied by the size. */
+.grid[data-layout='inline'] .icon,
+.grid[data-layout='inline'] .mark {
+  grid-row: 1;
+  grid-column: 1;
+  block-size: calc(var(--pm-text-sm-size) * var(--pm-text-sm-line-height));
+  margin-block-end: 0;
+  margin-inline-end: var(--pm-space-3);
+}
+
+.grid[data-layout='inline'] .label,
+.grid[data-layout='inline'] .description {
+  grid-column: 2;
+}
+
 /* An invalid group: every card the reader has not chosen takes the danger border, as an invalid
    field's frame does, so the group shows what is wrong without a choice. A chosen card keeps its
    accent border, which shows the choice. */
@@ -166,6 +206,15 @@
 .option[data-disabled] .description,
 .option[data-disabled] .glyph {
   color: var(--pm-text-disabled);
+}
+
+/* A disabled option's brand mark, as a disabled ProviderButton's: a mark has its own fills, so it
+   is desaturated and faded as a whole, never repainted in a theme colour. GitHub's one-colour mark
+   takes the disabled text colour first, as in a ProviderButton. */
+.option[data-disabled] .mark {
+  color: var(--pm-text-disabled);
+  filter: grayscale(1);
+  opacity: 0.5;
 }
 
 /* Reduced motion (motion.md): spring-pop becomes a fade. */

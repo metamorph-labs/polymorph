@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { assertGoverned } from '@polymorph/react'
+import { BRAND_DRAWINGS } from '@polymorph/engine'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Card } from '../structure/Card'
@@ -332,6 +333,147 @@ describe('the corner', () => {
     expect(corner).toBe(tokenLength('--pm-radius-sm'))
     const card = document.querySelector('[data-member="card"]') as HTMLElement
     expect(getComputedStyle(card).borderTopLeftRadius).toBe(corner)
+  })
+})
+
+/** Where an element's box sits, in CSS pixels. */
+const rect = (element: Element) => element.getBoundingClientRect()
+
+/** A token's length in CSS pixels. */
+const px = (name: string) => Number.parseFloat(tokenLength(name))
+
+/** An option's label line and description, by the ids its control names. */
+function copyOf(control: HTMLElement) {
+  const label = document.getElementById(control.getAttribute('aria-labelledby') ?? '')
+  const description = document.getElementById(control.getAttribute('aria-describedby') ?? '')
+  return { label: label as HTMLElement, description }
+}
+
+const CHANNEL: ChoiceCardOption = {
+  value: 'email',
+  label: 'Email, with every public reply and every internal note in your inbox',
+  description: 'Sent as it happens',
+  icon: 'inbox',
+}
+
+describe('layout', () => {
+  afterEach(async () => {
+    await page.viewport(1280, 800)
+  })
+
+  it('draws the mark above the label by default, as it always has', () => {
+    render(<ChoiceCard mode="single" options={[CHANNEL]} label="Channel" />)
+    const control = radio(CHANNEL.label)
+    expect(screen.getByRole('radiogroup').getAttribute('data-layout')).toBe('stacked')
+    const seat = cardOf(control).querySelector('svg')?.parentElement as HTMLElement
+    const { label } = copyOf(control)
+    expect(rect(label).left).toBeCloseTo(rect(seat).left, 0)
+    expect(rect(label).top).toBeCloseTo(rect(seat).bottom + px('--pm-space-3'), 0)
+  })
+
+  it('inline: the mark at the label’s start, centred on its first line, the description under the label', async () => {
+    await page.viewport(390, 844)
+    render(<ChoiceCard mode="single" layout="inline" options={[CHANNEL]} label="Channel" />)
+    const control = radio(CHANNEL.label)
+    expect(screen.getByRole('radiogroup').getAttribute('data-layout')).toBe('inline')
+    const icon = cardOf(control).querySelector('svg') as SVGElement
+    const seat = icon.parentElement as HTMLElement
+    const { label, description } = copyOf(control)
+    const line = Number.parseFloat(getComputedStyle(label).lineHeight)
+    // The label wraps, so its first line is not its middle.
+    expect(rect(label).height).toBeGreaterThan(line * 1.5)
+    expect(rect(label).left).toBeCloseTo(rect(seat).right + px('--pm-space-3'), 0)
+    const middle = (at: DOMRect) => at.top + at.height / 2
+    expect(Math.abs(middle(rect(icon)) - (rect(label).top + line / 2))).toBeLessThanOrEqual(1)
+    // The description is under the label, aligned with its text and not under the mark.
+    expect(rect(description as HTMLElement).left).toBeCloseTo(rect(label).left, 0)
+    expect(rect(description as HTMLElement).top).toBeGreaterThanOrEqual(rect(label).bottom)
+  })
+
+  it('inline without a mark keeps the text at the card’s padding', () => {
+    render(<ChoiceCard mode="single" layout="inline" options={PLANS} label="Plan" />)
+    const control = radio('Starter')
+    const card = cardOf(control)
+    const { label, description } = copyOf(control)
+    const inset = Number.parseFloat(getComputedStyle(card).paddingLeft)
+    expect(rect(label).left - rect(card).left).toBeCloseTo(card.clientLeft + inset, 0)
+    expect(rect(description as HTMLElement).left).toBeCloseTo(rect(label).left, 0)
+  })
+})
+
+describe('minColumns', () => {
+  it('keeps its floor in a narrow container, as a Grid does', () => {
+    render(
+      <div style={{ inlineSize: '20rem' }}>
+        <ChoiceCard mode="single" options={PLANS} columns={3} minColumns={2} label="Plan" />
+      </div>,
+    )
+    expect(screen.getByRole('radiogroup').getAttribute('data-min-columns')).toBe('2')
+    const [starter, team, scale] = PLANS.map((option) => rect(cardOf(radio(option.label))))
+    expect(team?.top).toBeCloseTo(starter?.top ?? 0, 0)
+    expect(team?.left).toBeGreaterThan(starter?.right ?? 0)
+    // The third card starts the next row and keeps its track.
+    expect(scale?.top).toBeGreaterThan(starter?.bottom ?? 0)
+    expect(scale?.width).toBeCloseTo(starter?.width ?? 0, 0)
+  })
+
+  it('draws the ladder alone without one, and a floor above the ceiling as the ceiling', () => {
+    const { rerender } = render(
+      <div style={{ inlineSize: '20rem' }}>
+        <ChoiceCard mode="single" options={PLANS} columns={3} label="Plan" />
+      </div>,
+    )
+    expect(screen.getByRole('radiogroup').hasAttribute('data-min-columns')).toBe(false)
+    const [starter, team] = PLANS.map((option) => rect(cardOf(radio(option.label))))
+    expect(team?.top).toBeGreaterThan(starter?.bottom ?? 0)
+    rerender(
+      <div style={{ inlineSize: '20rem' }}>
+        <ChoiceCard mode="single" options={PLANS} columns={2} minColumns={3} label="Plan" />
+      </div>,
+    )
+    expect(screen.getByRole('radiogroup').getAttribute('data-min-columns')).toBe('2')
+  })
+})
+
+const PROVIDERS: ChoiceCardOption[] = [
+  { value: 'google', label: 'Google', brand: 'google' },
+  { value: 'microsoft', label: 'Microsoft', brand: 'microsoft' },
+  { value: 'github', label: 'GitHub', brand: 'github', disabled: true },
+]
+
+describe('brand marks', () => {
+  it('takes an icon or a brand on an option, never both', () => {
+    const both = { value: 'google', label: 'Google', icon: 'link', brand: 'google' } as const
+    // @ts-expect-error — an option has one mark: an icon role or a provider's brand.
+    const option: ChoiceCardOption = both
+    expect(option.value).toBe('google')
+  })
+
+  for (const layout of ['stacked', 'inline'] as const) {
+    it(`draws a provider’s mark at the icon’s seat, decorative, in its own colours (${layout})`, () => {
+      render(<ChoiceCard mode="single" layout={layout} options={PROVIDERS} label="Provider" />)
+      const control = radio('Google')
+      const mark = cardOf(control).querySelector('svg[data-brand="google"]') as SVGElement
+      expect(mark.getAttribute('aria-hidden')).toBe('true')
+      expect([...mark.querySelectorAll('path')].map((path) => path.getAttribute('fill'))).toEqual(
+        BRAND_DRAWINGS.google.paths.map((path) => path.fill),
+      )
+      expect(rect(mark).width).toBeCloseTo(px('--pm-icon-size-md'), 0)
+      // The name is the label alone, as with an icon.
+      expect(control.getAttribute('aria-labelledby')).toBe(copyOf(control).label.id)
+      expect(cardOf(radio('Microsoft')).querySelector('svg[data-brand="microsoft"]')).not.toBeNull()
+    })
+  }
+
+  it('dims a disabled option’s mark as a disabled ProviderButton’s, never recoloured', () => {
+    render(<ChoiceCard mode="single" options={PROVIDERS} label="Provider" />)
+    const seat = cardOf(radio('GitHub')).querySelector('svg[data-brand="github"]')
+      ?.parentElement as HTMLElement
+    expect(getComputedStyle(seat).filter).toBe('grayscale(1)')
+    expect(getComputedStyle(seat).opacity).toBe('0.5')
+    const live = cardOf(radio('Google')).querySelector('svg')?.parentElement as HTMLElement
+    expect(getComputedStyle(live).filter).toBe('none')
+    expect(getComputedStyle(live).opacity).toBe('1')
   })
 })
 

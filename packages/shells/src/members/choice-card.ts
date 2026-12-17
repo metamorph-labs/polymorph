@@ -46,6 +46,12 @@ const CHANNELS = [
   },
 ]
 
+const PROVIDERS = [
+  { value: 'google', label: 'Google', brand: 'google' },
+  { value: 'microsoft', label: 'Microsoft', brand: 'microsoft' },
+  { value: 'github', label: 'GitHub', brand: 'github' },
+]
+
 const CHECKED = 'isChecked(option.value)'
 const OFF = 'isDisabled || option.disabled === true'
 const LABEL_ID = '`${uid}-option-${index}-label`'
@@ -70,9 +76,22 @@ const card = (control: Node): Node =>
     },
     [
       control,
-      cond('option.icon !== undefined', [
-        el('span', { class: ['icon'] }, [member('Icon', { name: 'option.icon', size: lit('md') })]),
-      ]),
+      // The mark's seat: a provider's brand in its own colours, or an icon role. Both are
+      // decorative, because the label names the option.
+      cond(
+        'option.brand !== undefined',
+        [
+          el('span', { class: ['mark'] }, [
+            el({ expr: 'BrandMark' }, { attrs: { name: 'option.brand', size: lit('md') } }),
+          ]),
+        ],
+        'option.icon !== undefined',
+        [
+          el('span', { class: ['icon'] }, [
+            member('Icon', { name: 'option.icon', size: lit('md') }),
+          ]),
+        ],
+      ),
       el('span', { class: ['label'], attrs: { id: LABEL_ID } }, [text('option.label')]),
       cond('option.description !== undefined', [
         el('span', { class: ['description'], attrs: { id: DESCRIPTION_ID } }, [
@@ -106,6 +125,16 @@ const GROUP = {
   'aria-required': 'ariaRequired',
   'aria-invalid': when('invalid', 'true'),
   'data-invalid': flag('invalid'),
+}
+
+/**
+ * The grid's attributes, the same on the root in both modes. The floor is Grid's: never above
+ * the ceiling, and a floor of one is the ladder alone.
+ */
+const GRID = {
+  'data-columns': 'String(columns)',
+  'data-min-columns': 'floor > 1 ? String(floor) : undefined',
+  'data-layout': 'layout',
 }
 
 /** The posted values. A disabled control posts nothing, as a disabled field does. */
@@ -142,16 +171,29 @@ const control = (role: string) => ({
  * Radix renders it, so neither mode needs a machine: the member holds the
  * value while the caller does not control it. With `name`, hidden inputs post
  * the chosen value, or each chosen value.
+ *
+ * An option's mark is an icon role or a provider's brand (`BrandMark`, in the
+ * provider's own colours), never both. `layout: 'inline'` draws the mark at the
+ * label's inline start; `minColumns` is Grid's floor under `columns`.
  */
 export default describeMember({
   member: 'ChoiceCard',
   dir: 'controls',
   recipe: 'controls/choice-card',
   types: {
-    ChoiceCardOption:
-      '{ value: string; label: string; description?: string; icon?: IconRole; disabled?: boolean }',
+    ChoiceCardIconOption:
+      '{ value: string; label: string; description?: string; icon?: IconRole; disabled?: boolean; brand?: never }',
+    ChoiceCardBrandOption:
+      '{ value: string; label: string; description?: string; icon?: never; disabled?: boolean; brand: BrandName }',
+    ChoiceCardOption: 'ChoiceCardIconOption | ChoiceCardBrandOption',
   },
-  defaults: { columns: '1', disabled: 'false', invalid: 'false' },
+  defaults: {
+    columns: '1',
+    minColumns: '1',
+    layout: lit('stacked'),
+    disabled: 'false',
+    invalid: 'false',
+  },
   // A group: FormField names it by association, as it names RadioGroup.
   statics: { controlKind: lit('group') },
   state: {
@@ -174,6 +216,8 @@ export default describeMember({
     },
   },
   derived: {
+    // Grid's floor: never above the ceiling.
+    floor: 'Math.min(minColumns, columns)',
     chosen: "mode === 'single' ? ((value as string | undefined) ?? singleMirror) : undefined",
     checkedValues:
       "mode === 'multiple' ? ((value as string[] | undefined) ?? multipleMirror) : ([] as string[])",
@@ -238,7 +282,7 @@ export default describeMember({
             role: lit('radiogroup'),
             'aria-label': 'label',
             ...GROUP,
-            'data-columns': 'String(columns)',
+            ...GRID,
             'data-disabled': flag('isDisabled'),
             ...identity('ChoiceCard'),
           },
@@ -284,7 +328,7 @@ export default describeMember({
             role: lit('group'),
             'aria-label': 'label',
             ...GROUP,
-            'data-columns': 'String(columns)',
+            ...GRID,
             'data-disabled': flag('isDisabled'),
             ...identity('ChoiceCard'),
           },
@@ -363,6 +407,54 @@ export default describeMember({
       name: '2-column — the ceiling, container-resolved',
       props: { mode: 'single', options: PLANS, columns: 2, defaultValue: 'starter', label: 'Plan' },
       expect: { 'data-columns': '2' },
+    },
+    {
+      name: 'a floor of two — two across however narrow',
+      props: {
+        mode: 'single',
+        options: PLANS,
+        columns: 3,
+        minColumns: 2,
+        defaultValue: 'team',
+        label: 'Plan',
+      },
+      expect: { 'data-columns': '3', 'data-min-columns': '2' },
+    },
+    {
+      name: 'inline — the icon beside the label, the description under it',
+      props: {
+        mode: 'multiple',
+        options: CHANNELS,
+        layout: 'inline',
+        defaultValue: ['email'],
+        label: 'Notification channels',
+      },
+      expect: { 'data-layout': 'inline' },
+    },
+    {
+      name: 'brand marks — a provider beside its name, inline',
+      props: {
+        mode: 'single',
+        options: [...PROVIDERS.slice(0, 2), { ...PROVIDERS[2], disabled: true }],
+        layout: 'inline',
+        columns: 3,
+        defaultValue: 'google',
+        label: 'Sign-in provider',
+      },
+      expect: { 'data-layout': 'inline', 'data-columns': '3' },
+    },
+    {
+      name: 'brand marks — stacked, with descriptions',
+      props: {
+        mode: 'single',
+        options: [
+          { ...PROVIDERS[0], description: 'Your Google Workspace account' },
+          { ...PROVIDERS[1], description: 'Your Microsoft 365 account' },
+        ],
+        columns: 2,
+        label: 'Sign-in provider',
+      },
+      expect: { 'data-layout': 'stacked' },
     },
   ],
 })

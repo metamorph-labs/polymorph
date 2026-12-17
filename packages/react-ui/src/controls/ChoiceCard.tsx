@@ -5,6 +5,8 @@ import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
 import { useId, useRef, useState, type ReactNode } from 'react'
 
 import {
+  BrandMark,
+  type BrandName,
   type ControlKind,
   Icon,
   type IconRole,
@@ -34,16 +36,38 @@ import { useArrowSelection } from './radio-arrows'
  * One component has two prop shapes, discriminated on `mode`, so unlawful pairings
  * (`mode: 'single'` returning `string[]`) cannot be expressed in the types. `mode` is required
  * rather than defaulted, so each call site states whether it offers one choice or several.
+ *
+ * An option's mark is an icon role or a provider's brand, never both, so the option type is a
+ * union of the two forms. A brand is drawn by `BrandMark` in the provider's own colours, because
+ * an option that is a provider shows the provider's mark beside its name.
  */
 
-export interface ChoiceCardOption {
+/** An option with an icon role, or with no mark. */
+export interface ChoiceCardIconOption {
   value: string
   label: string
   /** A second line under the label, as in Combobox's two-line items. */
   description?: string
   icon?: IconRole
   disabled?: boolean
+  /** An option has an icon or a brand, never both. */
+  brand?: never
 }
+
+/** An option that is a provider: its mark, in the provider's own colours, at the icon's seat. */
+export interface ChoiceCardBrandOption {
+  value: string
+  label: string
+  /** A second line under the label, as in Combobox's two-line items. */
+  description?: string
+  /** An option has an icon or a brand, never both. */
+  icon?: never
+  disabled?: boolean
+  brand: BrandName
+}
+
+/** One option: an icon role, a provider's brand, or no mark. */
+export type ChoiceCardOption = ChoiceCardIconOption | ChoiceCardBrandOption
 
 export type ChoiceCardProps = {
   /** Items render from data (Radio's law). */
@@ -52,6 +76,16 @@ export type ChoiceCardProps = {
   label: string
   /** The maximum column count. The container resolves the actual count on Grid's scale (`grid.md`). */
   columns?: 1 | 2 | 3
+  /**
+   * The fewest columns drawn, however narrow the container: Grid's floor (`grid.md`). Never more
+   * than `columns`. Default 1, the ladder alone.
+   */
+  minColumns?: 1 | 2 | 3
+  /**
+   * Where an option's mark sits. `stacked` draws it above the label; `inline` draws it at the
+   * label's inline start, for options that are a mark and a name.
+   */
+  layout?: 'stacked' | 'inline'
   disabled?: boolean
   /** The choice is wrong or missing: set by FormField from its `error`. */
   invalid?: boolean
@@ -81,7 +115,23 @@ export function ChoiceCard(props: ChoiceCardProps) {
   // left-to-right.
   const rootRef = useRef<HTMLDivElement>(null)
   const dir = useDirection(rootRef)
-  const { options, label, columns = 1, disabled: disabledProp = false, invalid = false } = props
+  const {
+    options,
+    label,
+    columns = 1,
+    minColumns = 1,
+    layout = 'stacked',
+    disabled: disabledProp = false,
+    invalid = false,
+  } = props
+  // The grid's attributes, the same on the root in both modes. The floor is Grid's: never above
+  // the ceiling, and a floor of one is the ladder alone.
+  const floor = Math.min(minColumns, columns)
+  const grid = {
+    'data-columns': String(columns),
+    'data-min-columns': floor > 1 ? String(floor) : undefined,
+    'data-layout': layout,
+  }
   // The group's wiring from FormField, the same on the root in both modes.
   const group = {
     id: props.id,
@@ -200,7 +250,13 @@ export function ChoiceCard(props: ChoiceCardProps) {
         data-disabled={optionDisabled ? '' : undefined}
       >
         {control}
-        {option.icon === undefined ? null : (
+        {/* The mark's seat: a provider's brand in its own colours, or an icon role. Both are
+            decorative, because the label names the option. */}
+        {option.brand !== undefined ? (
+          <span className={styles.mark}>
+            <BrandMark name={option.brand} size="md" />
+          </span>
+        ) : option.icon === undefined ? null : (
           <span className={styles.icon}>
             <Icon name={option.icon} size="md" />
           </span>
@@ -245,7 +301,7 @@ export function ChoiceCard(props: ChoiceCardProps) {
         ref={rootRef}
         dir={dir}
         className={styles.grid}
-        data-columns={String(columns)}
+        {...grid}
         value={current ?? null}
         defaultValue={props.defaultValue}
         // Radix reports no value when a form's reset puts back cards drawn with nothing chosen.
@@ -300,7 +356,7 @@ export function ChoiceCard(props: ChoiceCardProps) {
       ref={rootRef}
       role="group"
       className={styles.grid}
-      data-columns={String(columns)}
+      {...grid}
       data-disabled={disabled ? '' : undefined}
       aria-label={label}
       {...group}

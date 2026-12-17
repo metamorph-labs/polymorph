@@ -36,6 +36,12 @@ const CHANNELS: ChoiceCardOption[] = [
   },
 ]
 
+const PROVIDERS: ChoiceCardOption[] = [
+  { value: 'google', label: 'Google', brand: 'google' },
+  { value: 'microsoft', label: 'Microsoft', brand: 'microsoft' },
+  { value: 'github', label: 'GitHub', brand: 'github' },
+]
+
 export const states: ComponentStates = {
   component: 'ChoiceCard',
 
@@ -94,6 +100,62 @@ export const states: ComponentStates = {
         <ChoiceCard mode="single" options={PLANS} columns={2} defaultValue="starter" label="Plan" />
       ),
       expect: { 'data-columns': '2' },
+    },
+    {
+      name: 'a floor of two — two across however narrow',
+      render: () => (
+        <ChoiceCard
+          mode="single"
+          options={PLANS}
+          columns={3}
+          minColumns={2}
+          defaultValue="team"
+          label="Plan"
+        />
+      ),
+      expect: { 'data-columns': '3', 'data-min-columns': '2' },
+    },
+    {
+      name: 'inline — the icon beside the label, the description under it',
+      render: () => (
+        <ChoiceCard
+          mode="multiple"
+          options={CHANNELS}
+          layout="inline"
+          defaultValue={['email']}
+          label="Notification channels"
+        />
+      ),
+      expect: { 'data-layout': 'inline' },
+    },
+    {
+      name: 'brand marks — a provider beside its name, inline',
+      render: () => (
+        <ChoiceCard
+          mode="single"
+          options={[...PROVIDERS.slice(0, 2), { ...PROVIDERS[2]!, disabled: true }]}
+          layout="inline"
+          columns={3}
+          defaultValue="google"
+          label="Sign-in provider"
+        />
+      ),
+      expect: { 'data-layout': 'inline', 'data-columns': '3' },
+    },
+    {
+      name: 'brand marks — stacked, with descriptions',
+      render: () => (
+        <ChoiceCard
+          mode="single"
+          options={[
+            { ...PROVIDERS[0]!, description: 'Your Google Workspace account' },
+            { ...PROVIDERS[1]!, description: 'Your Microsoft 365 account' },
+          ]}
+          columns={2}
+          label="Sign-in provider"
+        />
+      ),
+      expect: { 'data-layout': 'stacked' },
     },
   ],
 

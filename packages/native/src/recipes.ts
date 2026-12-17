@@ -725,10 +725,10 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
   },
   {
     name: 'brandMarkDisabledOpacity',
-    recipes: ['controls/provider-button.module.css'],
-    pattern: /\.button\[data-disabled\] \.mark \{[^}]*?opacity: (\d*\.?\d+);/,
+    recipes: ['controls/provider-button.module.css', 'controls/choice-card.module.css'],
+    pattern: /\[data-disabled\] \.mark \{[^}]*?opacity: (\d*\.?\d+);/,
     unit: 'fraction',
-    doc: "A disabled ProviderButton's brand mark's opacity, beside its grey label.",
+    doc: "A disabled brand mark's opacity, beside its grey label: a ProviderButton's, and a ChoiceCard option's.",
   },
   {
     name: 'avatarButtonFaceDisabledOpacity',
