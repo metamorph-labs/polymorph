@@ -300,6 +300,12 @@ data class PMDialogProps(
      */
     val presentation: PMDialogPresentation? = null,
     val closeLabel: String? = null,
+    /**
+     * One short member at the end of the title's row, before the close control: a Badge, or short
+     * muted Text such as a step counter. It is not part of the dialog's name, which is the title
+     * alone, and the title wraps before it is squeezed.
+     */
+    val trailing: PMContent? = null,
     val children: PMContent? = null,
 )
 

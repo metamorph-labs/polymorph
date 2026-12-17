@@ -88,6 +88,7 @@ const LEFT: readonly {
     reason: CLOSE_ROOM,
     rules: [
       ['overlays/dialog.module.css', '.title', 'padding-inline-end'],
+      ['overlays/dialog.module.css', '.header', 'padding-inline-end'],
       ['overlays/toast.module.css', '.toast', 'padding-inline-end'],
       ['overlays/tour.module.css', '.title', 'padding-inline-end'],
     ],

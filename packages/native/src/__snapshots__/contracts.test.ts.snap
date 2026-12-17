@@ -352,6 +352,10 @@ public struct PMDialogProps {
   /// be a prop.
   public var presentation: PMDialogPresentation?
   public var closeLabel: String?
+  /// One short member at the end of the title's row, before the close control: a Badge, or short
+  /// muted Text such as a step counter. It is not part of the dialog's name, which is the title
+  /// alone, and the title wraps before it is squeezed.
+  public var trailing: PMContent?
   public var children: PMContent?
 
   public init(
@@ -368,6 +372,7 @@ public struct PMDialogProps {
     alert: Bool? = nil,
     presentation: PMDialogPresentation? = nil,
     closeLabel: String? = nil,
+    trailing: PMContent? = nil,
     children: PMContent? = nil
   ) {
     self.title = title
@@ -383,6 +388,7 @@ public struct PMDialogProps {
     self.alert = alert
     self.presentation = presentation
     self.closeLabel = closeLabel
+    self.trailing = trailing
     self.children = children
   }
 }
