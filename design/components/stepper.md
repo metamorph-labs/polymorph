@@ -119,7 +119,10 @@ step's position, 1-based. `aria-valuetext` is the active step's name as the step
 it: its label, then the `spoken` clause, "`Map fields, step 2 of 4, current`", so a localized
 host's `spoken` reaches the bar too. An `activeIndex` past the last step reads as the last. The
 bars are presentational children of the progress bar and take no focus. A change is not
-announced, as Progress's is not: the screen's heading changes with the step.
+announced, as Progress's is not: the screen's heading changes with the step. On iOS the segments
+are one VoiceOver element named by `label` whose value is the same text. On Android they are one
+node named by `label`, a determinate progress range from 1 to the step count at the active
+step's position, whose state description is the same text.
 
 ```contract
 attr current aria-current=step when mid-flow
