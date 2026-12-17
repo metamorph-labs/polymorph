@@ -184,14 +184,23 @@ describe('rung 4 — a Bespoke zone is a boundary, not a surface', () => {
       { container: host },
     )
     const zone = host.querySelector('[data-bespoke]') as HTMLElement
-    const card = screen.getByText('first').closest('[data-member="card"]') as HTMLElement
+    const cardOf = (text: string) =>
+      (
+        screen.getByText(text).closest('[data-member="card"]') as HTMLElement
+      ).getBoundingClientRect()
+    const [first, third, cell] = [cardOf('first'), cardOf('third'), zone.getBoundingClientRect()]
     expect(getComputedStyle(zone).display).toBe('block')
-    expect(zone.getBoundingClientRect().width).toBeCloseTo(card.getBoundingClientRect().width, 0)
-    expect(zone.getBoundingClientRect().top).toBeCloseTo(card.getBoundingClientRect().top, 0)
-    // Its children are inside its cell, one above the other, not cells of their own.
-    const [disc, badge] = [screen.getByText('disc'), screen.getByText('badge')]
-    expect(disc.getBoundingClientRect().left).toBeCloseTo(zone.getBoundingClientRect().left, 0)
-    expect(badge.getBoundingClientRect().left).toBeCloseTo(zone.getBoundingClientRect().left, 0)
+    expect(cell.width).toBeCloseTo(first.width, 0)
+    expect(cell.top).toBeCloseTo(first.top, 0)
+    // Its children lie inside its cell, not in cells of their own, so the third Card keeps the
+    // third column of the first row.
+    for (const child of [screen.getByText('disc'), screen.getByText('badge')]) {
+      const box = child.getBoundingClientRect()
+      expect(box.left).toBeGreaterThanOrEqual(cell.left - 0.5)
+      expect(box.right).toBeLessThanOrEqual(cell.right + 0.5)
+    }
+    expect(third.top).toBeCloseTo(first.top, 0)
+    expect(third.left).toBeGreaterThanOrEqual(cell.right - 0.5)
     // It still paints nothing.
     expect(getComputedStyle(zone).backgroundColor).toBe('rgba(0, 0, 0, 0)')
     expect(getComputedStyle(zone).borderTopWidth).toBe('0px')
