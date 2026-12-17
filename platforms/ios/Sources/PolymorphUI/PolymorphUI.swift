@@ -192,6 +192,7 @@ public struct PMMember: ViewModifier {
     // only a Stack that stretches says so to its own children (`pmStretched`).
     content
       .environment(\.pmStretched, false)
+      .environment(\.pmGridCell, false)
       .accessibilityIdentifier(identifier)
   }
 }
@@ -210,6 +211,20 @@ extension EnvironmentValues {
     get { self[PMStretchedKey.self] }
     set { self[PMStretchedKey.self] = newValue }
   }
+
+  /// Whether a view is a Grid's own child, one of its cells: true for what a
+  /// Grid holds, and false inside every member, which `pmMember` resets. A
+  /// Bespoke zone reads it and draws its contents as one view, so the Grid
+  /// lays the zone out as one cell, as the web's grid lays out a zone that is
+  /// its child (`grid.md`).
+  var pmGridCell: Bool {
+    get { self[PMGridCellKey.self] }
+    set { self[PMGridCellKey.self] = newValue }
+  }
+}
+
+private struct PMGridCellKey: EnvironmentKey {
+  static let defaultValue = false
 }
 
 extension View {

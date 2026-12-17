@@ -108,6 +108,42 @@
       }
     }
 
+    /// A Bespoke zone that is a Grid's child is one cell (`grid.md`): the two
+    /// Cards it holds stand one above the other in one track, as wide as the
+    /// Card beside the zone, and do not take tracks of their own.
+    func testABespokeZoneInAGridIsOneCell() throws {
+      let scene = Scene(
+        PMGrid(
+          props: PMGridProps(
+            columns: .columns3, gap: .s3,
+            children: AnyView(
+              Group {
+                PMCard(props: PMCardProps(children: AnyView(Text(verbatim: "Beside"))))
+                PMBespoke(
+                  props: PMBespokeProps(
+                    reason: "A one-off promotion the vocabulary has no member for.",
+                    children: AnyView(
+                      Group {
+                        PMCard(props: PMCardProps(children: AnyView(Text(verbatim: "Disc"))))
+                        PMCard(props: PMCardProps(children: AnyView(Text(verbatim: "Badge"))))
+                      })))
+              }))),
+        size: CGSize(width: 900, height: 700))
+      defer { scene.close() }
+      let cards = Scene.elements(in: scene.host).filter {
+        PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")?.name == "Card"
+      }.map { frame($0) }.sorted { ($0.minX, -$0.maxY) < ($1.minX, -$1.maxY) }
+      XCTAssertEqual(cards.count, 3)
+      guard cards.count == 3 else { return }
+      let (beside, upper, lower) = (cards[0], cards[1], cards[2])
+      // One track for the zone: its Cards start at one x, the track after the first.
+      XCTAssertEqual(upper.minX, lower.minX, accuracy: 0.5)
+      XCTAssertGreaterThan(upper.minX, beside.maxX)
+      XCTAssertEqual(upper.width, beside.width, accuracy: 0.5)
+      // AppKit's frames are from the screen's bottom: the second Card is below the first.
+      XCTAssertLessThanOrEqual(lower.maxY, upper.minY + 0.5)
+    }
+
     /// A Dashboard's stat cards in one row are one height, as the web's grid
     /// stretches them: a card whose label wraps does not stand taller than
     /// the card beside it (`dashboard.md`, the stat row).

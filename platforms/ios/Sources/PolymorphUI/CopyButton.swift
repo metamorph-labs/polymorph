@@ -6,6 +6,13 @@
 // announced; a press in that time copies again and restarts it. The swap
 // fades over the control duration, at once under Reduce Motion.
 //
+// With `showLabel` the cell is Button's labelled ghost/neutral cell: the glyph
+// and `label` as words, and `copiedLabel` in the words' place while the
+// confirmation shows. Both strings are laid out in one ZStack and the inactive
+// one is transparent, so the button keeps one width in both states and
+// nothing beside it moves. A labelled CopyButton is for a copy that is the
+// thing the reader came to do (a setup prompt, a key shown once).
+//
 // The button is named by `label` and reports the copied state as its value
 // while it lasts. There is no `lg`, because a copy control is secondary, and
 // no `onCopy`: writing the clipboard is the whole outcome.
@@ -27,6 +34,7 @@ public struct PMCopyButton: PMCopyButtonRendering {
   public var body: some View {
     let size: PMControlSize = props.size == .sm ? .sm : .md
     let disabled = props.disabled ?? false
+    let labelled = props.showLabel ?? false
     let motion = theme.defaultMotion
 
     Button {
@@ -34,11 +42,24 @@ public struct PMCopyButton: PMCopyButtonRendering {
       PMEditing.commit()
       copy()
     } label: {
-      ZStack {
-        PMIconView(.copy, size: size).opacity(copied ? 0 : 1)
-        PMIconView(.confirm, size: size)
-          .foregroundStyle(theme.colors.successText.color)
-          .opacity(copied ? 1 : 0)
+      HStack(spacing: PMControlMetrics(size, theme).gap) {
+        ZStack {
+          // Beside words the glyph grows with them, as Button's does.
+          PMIconView(.copy, size: size, scalesWithText: labelled ? true : nil)
+            .opacity(copied ? 0 : 1)
+          PMIconView(.confirm, size: size, scalesWithText: labelled ? true : nil)
+            .foregroundStyle(theme.colors.successText.color)
+            .opacity(copied ? 1 : 0)
+        }
+        if labelled {
+          // One cell for both strings: the wider sets the width in both states.
+          ZStack {
+            Text(props.label).pmButtonLine(wraps: false).opacity(copied ? 0 : 1)
+            Text(props.copiedLabel).pmButtonLine(wraps: false).opacity(copied ? 1 : 0)
+          }
+          // The name is `label`, set below; the drawn words are not read again.
+          .accessibilityHidden(true)
+        }
       }
       .animation(
         reduceMotion ? nil : motion.easing.standard.animation(duration: motion.duration.control),
@@ -46,12 +67,13 @@ public struct PMCopyButton: PMCopyButtonRendering {
     }
     .buttonStyle(
       PMButtonStyle(
-        appearance: .ghostNeutral, controlSize: size, iconOnly: true, loading: false, on: false)
+        appearance: .ghostNeutral, controlSize: size, iconOnly: !labelled, loading: false,
+        on: false)
     )
     .disabled(disabled)
     .accessibilityLabel(Text(props.label))
     .modifier(PMCopiedValue(copied: copied ? props.copiedLabel : nil))
-    .pmMember("CopyButton", attributes(size, disabled: disabled))
+    .pmMember("CopyButton", attributes(size, disabled: disabled, labelled: labelled))
     // `label` says what the press does, so a settings row keeps it as the row's name.
     .preference(key: PMOwnNameKey.self, value: props.label)
   }
@@ -69,10 +91,11 @@ public struct PMCopyButton: PMCopyButtonRendering {
     }
   }
 
-  private func attributes(_ size: PMControlSize, disabled: Bool) -> [String: String] {
-    var attributes = [
-      "variant": "ghost", "tone": "neutral", "size": size.rawValue, "icon-only": "true",
-    ]
+  private func attributes(
+    _ size: PMControlSize, disabled: Bool, labelled: Bool
+  ) -> [String: String] {
+    var attributes = ["variant": "ghost", "tone": "neutral", "size": size.rawValue]
+    if !labelled { attributes["icon-only"] = "true" }
     if copied { attributes["state"] = "copied" }
     if disabled { attributes["disabled"] = "true" }
     return attributes
@@ -102,6 +125,8 @@ public struct CopyButtonStates: PMStates {
   private static let command = "pnpm add @polymorph/react-ui"
   private static let label = "Copy install command"
   private static let copied = "Copied"
+  private static let prompt =
+    "Set up a new project with the polymorph CLI and explain each step."
 
   public var entries: [PMStateEntry] {
     [
@@ -118,6 +143,11 @@ public struct CopyButtonStates: PMStates {
         PMCopyButton(
           props: PMCopyButtonProps(
             value: Self.command, label: Self.label, copiedLabel: Self.copied, disabled: true))
+      },
+      PMStateEntry("labelled", expect: ["size": "md", "label": "Copy prompt"]) {
+        PMCopyButton(
+          props: PMCopyButtonProps(
+            value: Self.prompt, label: "Copy prompt", copiedLabel: Self.copied, showLabel: true))
       },
     ]
   }

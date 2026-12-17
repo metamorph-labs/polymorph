@@ -72,6 +72,8 @@ enum PMFixtureSpan {
   static let sample: CGFloat = 2
   /// LogView's box, and the side of its narrow one.
   static let log: CGFloat = 3
+  /// The box a CodeBlock that fills it is given.
+  static let code: CGFloat = 3
   /// A Dialog panel shorter than its body.
   static let cappedDialog: CGFloat = 4
   /// A Drawer panel shorter than its body.

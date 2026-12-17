@@ -1113,7 +1113,11 @@ extension PMCodeBlock {
     label: String? = nil,
     copyable: Bool? = nil,
     copyLabel: String? = nil,
-    copiedLabel: String? = nil
+    copiedLabel: String? = nil,
+    wrap: Bool? = nil,
+    maxLines: Double? = nil,
+    fill: Bool? = nil,
+    title: String? = nil
   ) {
     self.init(props: PMCodeBlockProps(
       language: language,
@@ -1121,6 +1125,10 @@ extension PMCodeBlock {
       copyable: copyable,
       copyLabel: copyLabel,
       copiedLabel: copiedLabel,
+      wrap: wrap,
+      maxLines: maxLines,
+      fill: fill,
+      title: title,
       children: children
     ))
   }
@@ -1477,6 +1485,7 @@ extension PMCopyButton {
     copiedLabel: String,
     size: PMCopyButtonSize? = nil,
     disabled: Bool? = nil,
+    showLabel: Bool? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil
   ) {
@@ -1486,6 +1495,7 @@ extension PMCopyButton {
       copiedLabel: copiedLabel,
       size: size,
       disabled: disabled,
+      showLabel: showLabel,
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby
     ))

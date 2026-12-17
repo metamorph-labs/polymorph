@@ -88,8 +88,8 @@ or drawn as one. It is drawn at the start of the text, muted, and not in a colum
 a column sized to the longest source would need every line to measure it, and a line that
 arrives would lay out every line again.
 
-**`wrap` is on by default.** CodeBlock scrolls sideways because a command must not break and
-its block is short. Diff wraps because a diff is read down its rows, and a row that scrolled
+**`wrap` is on by default.** CodeBlock scrolls sideways unless it is given `wrap`, because a
+command must not break and its block is short. Diff wraps because a diff is read down its rows, and a row that scrolled
 sideways would hide the change at its end. A log is read down its rows too, and the end of a
 line is often its outcome ("502 timeout after 5000ms"). A log that scrolls on two axes also
 moves its times and markers out of view as the reader pans. `wrap={false}` is for output

@@ -15,6 +15,11 @@
 // it is the author's count of tiles. The root carries `min-columns` when the
 // floor in use is two or more.
 //
+// A Bespoke zone that is the Grid's own child is one cell, as on the web: the
+// Grid tells its children they are its cells (`pmGridCell`), and the zone draws
+// its contents as one view. Elsewhere a zone's contents are its parent's views,
+// so in a Grid each of them would take a track of its own.
+//
 // `patch` is the instance patch, as on Stack.
 
 import PolymorphTokens
@@ -46,6 +51,8 @@ public struct PMGrid: PMGridRendering {
     ) {
       props.children
     }
+    // A Bespoke zone among the children is one cell, as on the web (`pmGridCell`).
+    .environment(\.pmGridCell, true)
     .padding(.horizontal, space[spacing.horizontal])
     .padding(.vertical, space[spacing.vertical])
     .accessibilityElement(children: .contain)
