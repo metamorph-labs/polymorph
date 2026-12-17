@@ -19,6 +19,11 @@ export const states: ComponentStates = {
     },
     { name: 'sm', render: entry2, expect: { 'data-size': 'sm' } },
     { name: 'disabled', render: entry3, expect: { 'data-disabled': '' } },
+    {
+      name: 'labelled — the words beside the glyph',
+      render: entry4,
+      expect: { 'aria-label': 'Copy prompt', 'data-icon-only': null },
+    },
   ],
 }
 </script>
@@ -26,3 +31,4 @@ export const states: ComponentStates = {
 {#snippet entry1(overrides: Overrides)}<CopyButton value="pnpm add @polymorph/react-ui" label="Copy install command" copiedLabel="Copied" {...overrides} />{/snippet}
 {#snippet entry2(overrides: Overrides)}<CopyButton value="pnpm add @polymorph/react-ui" label="Copy install command" copiedLabel="Copied" size="sm" {...overrides} />{/snippet}
 {#snippet entry3(overrides: Overrides)}<CopyButton value="pnpm add @polymorph/react-ui" label="Copy install command" copiedLabel="Copied" disabled={true} {...overrides} />{/snippet}
+{#snippet entry4(overrides: Overrides)}<CopyButton value="Set up a new project with the polymorph CLI and explain each step." label="Copy prompt" copiedLabel="Copied" showLabel={true} {...overrides} />{/snippet}

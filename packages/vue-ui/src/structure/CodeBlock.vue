@@ -26,6 +26,7 @@ import {
 } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 import Button from '../controls/Button.vue'
+import CopyButton from '../controls/CopyButton.vue'
 
 export interface CodeBlockProps {
   /**
@@ -41,8 +42,14 @@ export interface CodeBlockProps {
    */
   copyLabel?: string
   /**
-   * The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
-   * block'`, and apps pass a localized one.
+   * Fills the height its parent gives it, such as a grid row it shares with a taller neighbour,
+   * and scrolls down past it. The code's own length never makes the parent taller. In a parent
+   * that gives it no height it shows two lines.
+   */
+  fill?: boolean
+  /**
+   * The accessible name when the block overflows and becomes a scroll region; defaults to the
+   * `title`, else to `'Code block'`, and apps pass a localized one.
    */
   label?: string
   /**
@@ -52,6 +59,22 @@ export interface CodeBlockProps {
    * one colour.
    */
   language?: string
+  /**
+   * The most lines the block shows: past them the code scrolls down inside the block. A whole
+   * number of at least one; a fraction is rounded down, and anything else caps nothing.
+   */
+  maxLines?: number
+  /**
+   * A header row above the code, outside its scroll: the title at the start, and, when
+   * `copyable`, the copy control at the end as a CopyButton that shows its words. It names the
+   * scroll region when `label` is not given.
+   */
+  title?: string
+  /**
+   * Wraps long lines inside the block, breaking a word longer than the line, instead of
+   * scrolling sideways. For prose such as a prompt; code keeps its lines.
+   */
+  wrap?: boolean
 }
 
 defineOptions({ name: 'CodeBlock', inheritAttrs: false })
@@ -60,7 +83,8 @@ const props = withDefaults(defineProps<CodeBlockProps>(), {
   copiedLabel: 'Copied',
   copyable: false,
   copyLabel: 'Copy',
-  label: 'Code block',
+  fill: undefined,
+  wrap: false,
 })
 const callerSlots = defineSlots<{ default: (props: Record<string, never>) => unknown }>()
 const slots = useTrackedSlots(callerSlots)
@@ -81,15 +105,25 @@ const copied = ref(false)
 const copies = ref(0)
 const loaded = ref(undefined as string | undefined)
 const block = useTemplateRef<HTMLElement>('block')
-const corner = useTemplateRef<HTMLElement>('corner')
+const control = useTemplateRef<HTMLElement>('control')
+const lines = computed(() =>
+  props.maxLines !== undefined && Number.isFinite(props.maxLines) && props.maxLines >= 1
+    ? Math.floor(props.maxLines)
+    : undefined,
+)
+const filled = computed(() => lines.value === undefined && props.fill === true)
+const titled = computed(() => props.title !== undefined && props.title !== '')
+const corner = computed(() => props.copyable && !titled.value)
+const named = computed(() => props.label ?? (titled.value ? props.title : 'Code block'))
+const source = computed(() => slotText(slots.default))
 const runs = computed(() =>
   loaded.value !== undefined && loaded.value === props.language
-    ? codeTokens(slotText(slots.default), props.language)
+    ? codeTokens(source.value, props.language)
     : undefined,
 )
 const copy = computed(
   () => () =>
-    void copyText(slotText(slots.default), 'CodeBlock').then((written) => {
+    void copyText(source.value, 'CodeBlock').then((written) => {
       if (written) {
         copied.value = true
         copies.value += 1
@@ -100,7 +134,10 @@ let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
   const run = () => {
-    overflowing.value = block.value !== null && block.value.scrollWidth > block.value.clientWidth
+    overflowing.value =
+      block.value !== null &&
+      (block.value.scrollWidth > block.value.clientWidth ||
+        block.value.scrollHeight > block.value.clientHeight + 1)
   }
   const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
   for (const element of [block.value]) if (element) resize?.observe(element)
@@ -114,7 +151,9 @@ const effect1 = () => {
   run()
 }
 onMounted(effect1)
-watch(() => props.copyable, effect1, { flush: 'post' })
+watch(() => [corner.value, titled.value, props.wrap, lines.value, filled.value], effect1, {
+  flush: 'post',
+})
 onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
@@ -127,10 +166,10 @@ const effect2 = () => {
 watch(() => copies.value, effect2, { flush: 'post' })
 onBeforeUnmount(() => release2?.())
 const effect3 = () => {
-  swapContent(corner.value?.querySelector('button > span'), copied.value)
+  swapContent(control.value?.querySelector('button > span'), copied.value)
 }
 onMounted(effect3)
-watch(() => [copied.value, props.copyable], effect3, { flush: 'post' })
+watch(() => [copied.value, corner.value], effect3, { flush: 'post' })
 const effect4 = () => {
   ;((asked) =>
     void loadCodeLanguage(asked).then((ready) => {
@@ -142,18 +181,56 @@ watch(() => props.language, effect4, { flush: 'post' })
 </script>
 
 <template>
-  <div v-if="copyable" :class="styles.copyable" :data-state="copied ? 'copied' : undefined">
+  <div v-if="titled" :class="styles.framed" :data-fill="filled ? '' : undefined">
+    <div :class="styles.header">
+      <span :class="styles.title">
+        {{ title }}
+      </span>
+      <CopyButton
+        v-if="copyable"
+        :value="source"
+        :label="copyLabel"
+        :copiedLabel="copiedLabel"
+        size="sm"
+        :showLabel="true"
+      />
+    </div>
     <pre
       ref="block"
       :class="styles.block"
+      :style="{ '--pm-code-block-lines': lines === undefined ? undefined : String(lines) }"
       :data-overflowing="overflowing ? '' : undefined"
-      :data-copyable="copyable ? '' : undefined"
+      :data-copyable="corner ? '' : undefined"
+      :data-wrap="wrap ? '' : undefined"
+      :data-max-lines="lines"
+      :data-fill="filled ? '' : undefined"
       :tabindex="overflowing ? 0 : undefined"
       :role="overflowing ? 'region' : undefined"
-      :aria-label="overflowing ? label : undefined"
+      :aria-label="overflowing ? named : undefined"
       data-member="code-block"
     ><code><template v-if="runs !== undefined"><template v-for="(run, index) in runs ?? []" :key="index"><span v-if="run.kind !== undefined" :data-token="run.kind">{{ run.text }}</span><template v-else>{{ run.text }}</template></template></template><template v-else><slot /></template></code></pre>
-    <div ref="corner" :class="styles.control">
+  </div>
+  <div
+    v-else-if="corner"
+    :class="styles.copyable"
+    :data-fill="filled ? '' : undefined"
+    :data-state="copied ? 'copied' : undefined"
+  >
+    <pre
+      ref="block"
+      :class="styles.block"
+      :style="{ '--pm-code-block-lines': lines === undefined ? undefined : String(lines) }"
+      :data-overflowing="overflowing ? '' : undefined"
+      :data-copyable="corner ? '' : undefined"
+      :data-wrap="wrap ? '' : undefined"
+      :data-max-lines="lines"
+      :data-fill="filled ? '' : undefined"
+      :tabindex="overflowing ? 0 : undefined"
+      :role="overflowing ? 'region' : undefined"
+      :aria-label="overflowing ? named : undefined"
+      data-member="code-block"
+    ><code><template v-if="runs !== undefined"><template v-for="(run, index) in runs ?? []" :key="index"><span v-if="run.kind !== undefined" :data-token="run.kind">{{ run.text }}</span><template v-else>{{ run.text }}</template></template></template><template v-else><slot /></template></code></pre>
+    <div ref="control" :class="styles.control">
       <Button
         variant="ghost"
         tone="neutral"
@@ -172,11 +249,15 @@ watch(() => props.language, effect4, { flush: 'post' })
     v-else
     ref="block"
     :class="styles.block"
+    :style="{ '--pm-code-block-lines': lines === undefined ? undefined : String(lines) }"
     :data-overflowing="overflowing ? '' : undefined"
-    :data-copyable="copyable ? '' : undefined"
+    :data-copyable="corner ? '' : undefined"
+    :data-wrap="wrap ? '' : undefined"
+    :data-max-lines="lines"
+    :data-fill="filled ? '' : undefined"
     :tabindex="overflowing ? 0 : undefined"
     :role="overflowing ? 'region' : undefined"
-    :aria-label="overflowing ? label : undefined"
+    :aria-label="overflowing ? named : undefined"
     data-member="code-block"
   ><code><template v-if="runs !== undefined"><template v-for="(run, index) in runs ?? []" :key="index"><span v-if="run.kind !== undefined" :data-token="run.kind">{{ run.text }}</span><template v-else>{{ run.text }}</template></template></template><template v-else><slot /></template></code></pre>
 </template>

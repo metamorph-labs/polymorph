@@ -1,13 +1,20 @@
 # CodeBlock
 
 CodeBlock shows block code, such as an install command or a config sample, in full,
-and scrolls it when it is wide.
+and scrolls it when it is wide. Bounded by `maxLines` or `fill`, it also scrolls down
+inside itself, and a `title` gives it a header that stays put while the code scrolls.
 
 ## Anatomy & API
 
 ```
 <pre><code> — the block; its own scroll container (wide content
-scrolls inside itself, the page never scrolls sideways for it).
+scrolls inside itself, the page never scrolls sideways for it; with
+maxLines or fill, long content scrolls down inside it too).
+
+With title:
+[frame — the block's surface]
+  [header — title · CopyButton showLabel when copyable]
+  <pre><code> — the scroll container, under the header
 ```
 
 ```ts
@@ -24,20 +31,69 @@ interface CodeBlockProps {
   copyLabel?: string
   /** What a screen reader hears after a copy. Default 'Copied'. */
   copiedLabel?: string
+  /** Wraps long lines (`pre-wrap`, breaking long words) instead of scrolling sideways. For prose such as a prompt. */
+  wrap?: boolean
+  /** The most lines the block shows; past them the code scrolls down inside the block. */
+  maxLines?: number
+  /** Fills the height its parent gives it and scrolls down past it. The types refuse it beside `maxLines`. */
+  fill?: boolean
+  /** A header row above the code, outside its scroll: the title, and the copy control when `copyable`. */
+  title?: string
 }
 ```
 
 `label` exists so the region's name is not a hard-coded English sentence. The
 content identifies the region, but not the language to announce it in, and every
 other string this vocabulary announces belongs to the app (Button's `label`,
-FileUpload's `title`, the error copy the system does not write). The default stays,
-because a `region` must have a name even when the app gives none.
+FileUpload's `title`, the error copy the system does not write). Without `label`
+the region is named by `title`, the words the reader sees above it. The default
+stays for a block with neither, because a `region` must have a name even when the
+app gives none.
+
+## Bounds and the header
+
+A CodeBlock is as tall as its code unless it is given a bound. A prompt to paste, a
+generated config or a log excerpt can be longer than the screen it sits in, so a
+block can be bounded two ways, and the types refuse both at once:
+
+- **`maxLines`** caps the block at that many lines of its own line height, plus its
+  padding. Past them the code scrolls down inside the block. A whole number of at
+  least one; a fraction is rounded down, and a value below one, or not a number,
+  caps nothing. A caller of a generated framework's member, whose types cannot
+  refuse both, gets the cap when it gives both.
+- **`fill`** makes the block as tall as its parent gives it: a grid row it shares
+  with a taller neighbour, or a box of a set height. The code's length never makes
+  the parent taller (size containment), so the neighbour sets the row's height and
+  the code scrolls down past it. In a parent that gives it no height, such as a
+  Stack, the block shows two lines, the least the corner control needs, so `fill`
+  belongs where the parent sets the height.
+
+**`wrap`** wraps long lines inside the block instead of scrolling them sideways
+(`white-space: pre-wrap`, `overflow-wrap: anywhere`, so a word longer than the line
+breaks where it must). Whitespace is still content: indentation and line breaks are
+kept. It is for prose, such as a prompt; code keeps its lines, because a wrapped
+line of code reads as two.
+
+**`title`** draws a header row above the code: the title at the start, and, when
+`copyable`, the copy control at the end as `CopyButton showLabel`, named by
+`copyLabel`, which announces `copiedLabel` itself. The header is outside the scroll
+container, so it stays put while the code scrolls under it, and the frame around
+both draws the block's surface. A titled block is often there to be copied (a
+setup prompt, a key shown once), so its control shows its words; without `title`
+the copy control stays in the corner, the glyph alone, as before.
 
 ## Recipe (exact tokens)
 
 | Part | Tokens |
 | --- | --- |
 | block | `--pm-font-mono` · `--pm-text-sm-size` · `--pm-text-sm-line-height`, stated so the copy control can be sized in lines · `--pm-text-primary` · `--pm-bg-subtle` · border `1px solid --pm-border-subtle` · radius `--pm-radius-md` · padding `--pm-space-4` · `overflow-x: auto` · `white-space: pre` |
+| wrap | `white-space: pre-wrap` · `overflow-wrap: anywhere`; the block carries `data-wrap` |
+| maxLines | `max-block-size: calc(N × --pm-text-sm-line-height × --pm-text-sm-size + 2 × --pm-space-4 + 2 × --pm-border-width)`, the count written on the block as `--pm-code-block-lines` (data, not a decision) · `overflow-y: auto`; the block carries `data-max-lines="N"` |
+| fill | `contain: size` · `block-size: 100%` · `min-block-size` two lines plus padding and border · `overflow-y: auto`; the corner wrapper and the frame take `block-size: 100%` too, and a grid row stretches them; the block carries `data-fill` |
+| frame (`title`) | `--pm-bg-subtle` · border `1px solid --pm-border-subtle` · radius `--pm-radius-md` · a grid of two rows, `auto` and `minmax(0, 1fr)`, so a frame that fills gives the code what the header leaves. It does not clip, so a focus mark drawn outside the `<pre>` stays whole; the `<pre>` inside has no border, surface or start radius of its own, and rounds its end corners at `--pm-radius-md` less the border |
+| header (`title`) | one row, `space-between`, gap `--pm-space-3` · padding `--pm-space-2` block, `--pm-space-4` at the start (where the code starts) and `--pm-space-2` at the end (the ghost Button has inline padding of its own) · `min-block-size` a small control plus its padding, with or without the control · `border-block-end: 1px solid --pm-border-subtle` |
+| title | `--pm-text-sm-*` at `--pm-text-label-weight` · `--pm-text-secondary` · one line, cut with an ellipsis before the control is squeezed |
+| header copy control | `CopyButton size="sm" showLabel` (`copy-button.md`) |
 | token | `<span data-token="<kind>">` around each run of a kind, coloured by the shared code convention (`conventions/code`), which maps each kind to its role (Highlighting, below) · colour only |
 | copy control | Button `ghost/neutral/sm iconOnly icon="copy" label={copyLabel}`, using the corner-control grammar of Dialog's close (`dialog.md`): absolute, the button inset `--pm-space-4` from the top and the inline end. The control reaches the block's corner inside its border and paints the block's surface, `--pm-bg-subtle`, with `--pm-space-2` between the button and the code. It ends where the second line of code ends, so it covers whole lines only, and on a one-line block it stops at the bottom padding. The wrapper is a one-cell grid (`minmax(0, 1fr)`), so the block fills it and the control is measured against the block when a row stretches the wrapper. While `copyable`, the block reserves `padding-inline-end: calc(var(--pm-space-2) + var(--pm-control-height-sm) + var(--pm-space-4))`, so the longest line scrolls clear of the control (container-first rule: content pans and is never covered at rest), and a line that reaches the corner before it is scrolled is cut off at the control's edge and never shows through the glyph |
 | copied | icon swaps `copy` → `confirm`; the root carries `data-state="copied"` while the confirmation shows, then reverts after **2000ms**. This is the same duration as `copy-button.md`, so both members give the same feedback. It is long enough to be seen after the eye returns from the click, and short enough that the control never looks stuck. It is a raw number on purpose: two consumers share it by citation, and a third consumer would make it a motion token (the rule of three) |
@@ -111,21 +167,29 @@ every pairing's native theme already, so a native highlighter needs no new token
 | wide line | a long single line | scrollWidth > clientWidth on the block, not the page |
 | copyable | `copyable` | the control present, named "Copy" |
 | highlighted | `language="ts" copyable` | once the grammar arrives, a `[data-token]` span per run of a kind, each in its role's colour, and the same text |
+| wrapped | `wrap`, one paragraph wider than the viewport | `data-wrap`, no `data-overflowing` |
+| capped | `maxLines={4}`, twelve lines | `data-max-lines="4"`, `data-overflowing`, `tabindex="0"`, `role="region"` |
+| filling | `fill`, twelve lines, in a harness box of `3 × --pm-space-10` | the block as tall as the box, overflowing |
+| titled | `title="Setup prompt" copyable wrap maxLines={6}`, ten lines | the header with the title and `CopyButton showLabel`; the region named "Setup prompt" |
 
 `requiredSelectors`: none. The copied state follows a press, which no prop renders, and
 it styles nothing: its feedback is the glyph's swap, which the member starts
 (`codeblock.glyph`), and the polite region's words. The browser test performs the press.
+The filling and titled entries render a harness and a frame around the block, so the
+browser test reads their blocks.
 
 ## Motion — the `copy`→`confirm` glyph is a `swap` (`codeblock.glyph`)
 in the corner Button's glyph slot, and so is the revert; nothing else moves.
 Icons: `copy` and `confirm`, both decorative, because `copyLabel` names the button
 and the live region announces the outcome. A11y: `<pre><code>`. The scroll container
-is keyboard-reachable (`tabindex=0` when overflowing, with a label), because a
-keyboard reader cannot see the overflow of a pannable region that a keyboard cannot
-reach. The copy control is a real Button outside the scroll region, so it is
+is keyboard-reachable (`tabindex=0` when it overflows, sideways or down, with a
+label), because a keyboard reader cannot see the overflow of a pannable region that a
+keyboard cannot reach. A block cut by less than a pixel down does not overflow. The copy control is a real Button outside the scroll region, so it is
 reachable whether or not the block pans. The confirmation is announced politely
 from a visually hidden live region, in `copiedLabel`'s words, as CopyButton's is
 (`copy-button.md`). Its default, "Copied", exists for the same reason `label` has
 one: an outcome must be announced even when the app supplies no text. A page with no
 clipboard and a refused write leave the control as it was, with no confirmation and a
-development warning, as CopyButton's do (`copy-button.md`, Behavior).
+development warning, as CopyButton's do (`copy-button.md`, Behavior). A titled block's
+control is a CopyButton, which announces the confirmation from its own status region,
+and the block draws no second one.

@@ -4,7 +4,11 @@
  * surface. A zone that styled its contents would apply the design system inside
  * the one place it agreed to stay out of. The zone keeps the cascade: `--pm-*`
  * custom properties flow in, so bespoke work still re-themes with everything
- * else. */
+ * else.
+ *
+ * One parent gives the zone a box: a Grid, whose children are its cells. There
+ * the zone is the cell, a block box that takes the Grid's span and still
+ * paints nothing (`layout/layout.module.css`). */
 
 .bespoke {
   display: contents;

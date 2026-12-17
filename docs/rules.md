@@ -808,6 +808,13 @@ The zone renders a `<div data-bespoke={reason}>` with `display: contents`. It dr
 inherits everything, so `--pm-*` tokens cascade into it and bespoke work re-themes with the rest of
 the product. `apps/workbench/src/relay/WhatsNew.tsx` is a complete example.
 
+A zone that is a `Grid`'s own child is the grid's cell. The Grid gives each child its span, and a
+zone that drew no box there would hand its children to the Grid as cells of one track each. So in
+a Grid the zone is a block box that takes the span a child takes, and it still paints nothing; its
+contents lay out inside the cell as their own styles say. The layout recipe reads the zone by its
+`data-bespoke` attribute, which every renderer writes (`grid.md`). Inside a `Stack`, an `Inline`
+or any other parent the zone keeps `display: contents`, so its children are that parent's.
+
 The exemption is implemented in the rules themselves (`packages/rules/src/rules/jsx.ts`), never in a
 disable comment. The rules look for a real `<Bespoke>` element: a JSX element in TSX, and the
 element in Vue, Svelte or Angular markup (`<pm-bespoke>` in Angular). The text `<Bespoke` in a

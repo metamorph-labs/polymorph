@@ -16,7 +16,8 @@ import styles from '@polymorph/recipes/controls/copy-button.module.css'
  * callback would invite using the button for other click actions.
  *
  * The anatomy is Button `ghost`/`neutral`/`iconOnly` **by reference**, following Link's
- * precedent. The recipe cells come through `composes`, and this element sets Button's data
+ * precedent, or Button `ghost`/`neutral` with an icon and a label when `showLabel` draws the
+ * words. The recipe cells come through `composes`, and this element sets Button's data
  * attributes itself, because it must also carry `data-state="copied"`, a state the Button
  * component has no reason to offer.
  */
@@ -44,6 +45,13 @@ export interface CopyButtonProps {
   size?: 'sm' | 'md'
   disabled?: boolean
   /**
+   * Draws `label` as visible words beside the glyph, and `copiedLabel` in their place while the
+   * confirmation shows. For a copy that is the thing the reader came to do, such as a setup prompt
+   * or an API key shown once. Without it the button is the glyph alone, for a copy beside the
+   * content it copies. The button keeps one width in both states, so nothing beside it moves.
+   */
+  showLabel?: boolean
+  /**
    * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the press does and the name tip shows it, so the outside
    * label describes the button and never replaces its name.
    */
@@ -58,6 +66,7 @@ export function CopyButton({
   copiedLabel,
   size = 'md',
   disabled = false,
+  showLabel = false,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
 }: CopyButtonProps) {
@@ -69,13 +78,14 @@ export function CopyButton({
   // race that causes a React warning (CodeBlock's rule).
   useEffect(() => () => window.clearTimeout(revert.current), [])
 
-  // The glyph is the only thing drawn, so the label shows as a name tip on hover and keyboard
-  // focus, as on an icon-only Button (`nameTip`). Not while the confirmation shows: the press
-  // closed the tip, and a tip that named the copy beside the confirming glyph would say two
-  // things at once. It is back when the confirmation reverts.
+  // Without `showLabel` the glyph is the only thing drawn, so the label shows as a name tip on
+  // hover and keyboard focus, as on an icon-only Button (`nameTip`). Not while the confirmation
+  // shows: the press closed the tip, and a tip that named the copy beside the confirming glyph
+  // would say two things at once. It is back when the confirmation reverts. A button that shows
+  // its words needs no tip.
   useEffect(
-    () => nameTip(control.current, disabled || copied ? undefined : label, styles.tip),
-    [disabled, copied, label],
+    () => nameTip(control.current, disabled || copied || showLabel ? undefined : label, styles.tip),
+    [disabled, copied, showLabel, label],
   )
 
   function handleCopy() {
@@ -101,11 +111,12 @@ export function CopyButton({
         disabled={disabled}
         // The accessible name never changes. A control whose name changes to "Copied" is announced
         // as a different button mid-task. The confirmation goes through the status region below.
+        // With `showLabel` the name is the words the button shows at rest.
         aria-label={label}
         aria-describedby={[labelledBy, describedBy].filter(Boolean).join(' ') || undefined}
         onClick={handleCopy}
         {...dataAttrs({ variant: 'ghost', tone: 'neutral', size, disabled })}
-        {...dataFlag('icon-only', true)}
+        {...dataFlag('icon-only', !showLabel)}
         // Not `aria-pressed`, because copying is an action, not a toggle, and a pressed state would
         // claim the button is still "on". `copied` is this member's own state value, set directly.
         // CodeBlock sets the same state the same way.
@@ -124,6 +135,17 @@ export function CopyButton({
             <Icon name="confirm" size={size} />
           </span>
         </span>
+
+        {/* The visible words, with `showLabel`: both strings in one grid cell, the inactive one
+            hidden with `visibility`, so the button keeps the wider of the two widths and nothing
+            beside it moves when the confirmation shows. They are drawn for the eye: `label` names
+            the button in the same words, and the status region announces the confirmation. */}
+        {showLabel ? (
+          <span className={styles.words} aria-hidden="true">
+            <span className={styles.restWords}>{label}</span>
+            <span className={styles.copiedWords}>{copiedLabel}</span>
+          </span>
+        ) : null}
       </button>
 
       {/* Spinner's rule: one polite announcement, never two competing sources. Rendered empty

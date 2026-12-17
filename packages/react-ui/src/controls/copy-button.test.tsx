@@ -174,6 +174,58 @@ describe('a refused write', () => {
   })
 })
 
+describe('showLabel draws the words beside the glyph', () => {
+  const labelled = () => screen.getByRole('button', { name: 'Copy' })
+
+  /** The span that draws `words` inside the button. */
+  function drawn(words: string): HTMLElement {
+    const found = [...labelled().querySelectorAll('span')].find(
+      (span) => span.textContent === words && span.children.length === 0,
+    )
+    if (found === undefined) throw new Error(`the button draws no "${words}"`)
+    return found
+  }
+
+  it('is the labelled Button cell, named by the words it shows', () => {
+    mount({ label: 'Copy', showLabel: true })
+    const element = labelled()
+    expect(element.hasAttribute('data-icon-only')).toBe(false)
+    expect(element.getAttribute('aria-label')).toBe('Copy')
+    expect(getComputedStyle(drawn('Copy')).visibility).toBe('visible')
+    expect(getComputedStyle(drawn('Copied')).visibility).toBe('hidden')
+    // Wider than the square an icon-only CopyButton draws, because the words are in it.
+    expect(element.getBoundingClientRect().width).toBeGreaterThan(
+      element.getBoundingClientRect().height,
+    )
+  })
+
+  it('shows copiedLabel in the label’s place while copied, at one width, then reverts', async () => {
+    stubClipboard('resolves')
+    vi.useFakeTimers()
+    // The confirmation is longer than the label, so a width that followed the words would grow.
+    mount({ label: 'Copy', copiedLabel: 'Copied to the clipboard', showLabel: true })
+    const element = labelled()
+    const width = element.getBoundingClientRect().width
+
+    fireEvent.click(element)
+    await act(async () => {})
+    expect(element.dataset['state']).toBe('copied')
+    expect(getComputedStyle(drawn('Copy')).visibility).toBe('hidden')
+    expect(getComputedStyle(drawn('Copied to the clipboard')).visibility).toBe('visible')
+    expect(element.getBoundingClientRect().width).toBe(width)
+    // The name stays the label, and the confirmation is announced by the status region.
+    expect(element.getAttribute('aria-label')).toBe('Copy')
+    expect(status().textContent).toBe('Copied to the clipboard')
+
+    await act(async () => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(element.hasAttribute('data-state')).toBe(false)
+    expect(getComputedStyle(drawn('Copy')).visibility).toBe('visible')
+    expect(element.getBoundingClientRect().width).toBe(width)
+  })
+})
+
 describe('Button attributes, by reference', () => {
   it('sets ghost/neutral/icon-only at size md', () => {
     mount()

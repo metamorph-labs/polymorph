@@ -17,6 +17,7 @@ export const definition: ElementDefinition = {
     copiedLabel: 'string',
     disabled: 'boolean',
     label: 'string',
+    showLabel: 'boolean',
     size: 'string',
     value: 'string',
   },
@@ -27,7 +28,14 @@ export const definition: ElementDefinition = {
 /** The `<poly-copy-button>` element. */
 export type PolyCopyButtonElement = MemberElement<
   CopyButtonProps,
-  'aria-describedby' | 'aria-labelledby' | 'copiedLabel' | 'disabled' | 'label' | 'size' | 'value'
+  | 'aria-describedby'
+  | 'aria-labelledby'
+  | 'copiedLabel'
+  | 'disabled'
+  | 'label'
+  | 'showLabel'
+  | 'size'
+  | 'value'
 >
 
 export const PolyCopyButton = define(definition, CopyButton)

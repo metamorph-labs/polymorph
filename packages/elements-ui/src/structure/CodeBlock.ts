@@ -15,8 +15,12 @@ export const definition: ElementDefinition = {
     copiedLabel: 'string',
     copyable: 'boolean',
     copyLabel: 'string',
+    fill: 'boolean',
     label: 'string',
     language: 'string',
+    maxLines: 'number',
+    title: 'string',
+    wrap: 'boolean',
   },
   events: {},
   slots: ['children'],
@@ -25,7 +29,15 @@ export const definition: ElementDefinition = {
 /** The `<poly-code-block>` element. */
 export type PolyCodeBlockElement = MemberElement<
   CodeBlockProps,
-  'copiedLabel' | 'copyable' | 'copyLabel' | 'label' | 'language'
+  | 'copiedLabel'
+  | 'copyable'
+  | 'copyLabel'
+  | 'fill'
+  | 'label'
+  | 'language'
+  | 'maxLines'
+  | 'title'
+  | 'wrap'
 >
 
 export const PolyCodeBlock = define(definition, CodeBlock)

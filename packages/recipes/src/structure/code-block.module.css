@@ -1,7 +1,10 @@
 /* CodeBlock — `design/components/code-block.md`.
  *
  * The `<pre>` is the scroll container itself: the spec's anatomy is only
- * `<pre><code>`, and a wrapper would split the border from the scrolling. */
+ * `<pre><code>`, and a wrapper would split the border from the scrolling. A
+ * block with a `title` is the one exception: its frame draws the surface
+ * around the header and the `<pre>`, so the header stays put while the code
+ * scrolls. */
 
 .block {
   composes: focusRing from '../conventions/focus.module.css';
@@ -23,6 +26,45 @@
   background: var(--pm-bg-subtle);
   border: var(--pm-border-width) solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-md);
+
+  /* The lines `maxLines` caps the block at, which the member writes on the
+     element. Data, not a decision: the caller's count. */
+  --pm-code-block-lines: 0;
+}
+
+/* `wrap`: long lines wrap inside the block instead of scrolling sideways, for
+   prose such as a prompt. The whitespace is still kept, and a word longer than
+   the line breaks where it must, so nothing is wider than the block. */
+.block[data-wrap] {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* `maxLines`: the block is at most that many of its own lines tall, plus its
+   padding and border, and scrolls down past them. */
+.block[data-max-lines] {
+  max-block-size: calc(
+    var(--pm-code-block-lines) * var(--pm-text-sm-line-height) * var(--pm-text-sm-size) + 2 *
+      var(--pm-space-4) + 2 * var(--pm-border-width)
+  );
+  overflow-y: auto;
+}
+
+/* `fill`: the block fills the height its parent gives it, a grid row it shares
+   with a taller neighbour or a box of a set height, and scrolls down past it.
+   Size containment keeps the code's length out of the parent's sizing, so the
+   neighbour sets the row's height and a long prompt does not. `block-size:
+   100%` fills a parent whose height is set; a grid row stretches the block as
+   it stretches every cell. In a parent that gives it no height the floor holds:
+   two lines, the least the corner control needs. */
+.block[data-fill] {
+  contain: size;
+  block-size: 100%;
+  min-block-size: calc(
+    2 * var(--pm-text-sm-line-height) * var(--pm-text-sm-size) + 2 * var(--pm-space-4) + 2 *
+      var(--pm-border-width)
+  );
+  overflow-y: auto;
 }
 
 /* With the copy control in the corner, the block reserves the corner's width so
@@ -44,6 +86,13 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* A wrapper that fills takes the height its parent gives it, and its one cell
+   stretches the block to it. */
+.copyable[data-fill],
+.framed[data-fill] {
+  block-size: 100%;
 }
 
 /* Corner control, placed like Dialog's close: the button sits inset from the
@@ -72,6 +121,87 @@
 /* The `copy` → `confirm` glyph is the `codeblock.glyph` binding, a `swap` the
    member starts in the corner Button's glyph slot (`swapContent` in the engine),
    so this sheet animates nothing. */
+
+/* `title`: the frame draws the block's surface around a header row and the
+   code. The header is outside the `<pre>`, the scroll container, so it stays
+   put while the code scrolls under it. The frame is a grid of two rows, so a
+   frame that fills gives the code what the header leaves.
+
+   The frame does not clip: a focus mark a system draws outside the edge
+   (`--pm-focus-place: outside`) on the `<pre>` stays whole. The `<pre>` rounds
+   its own end corners instead, so its scrollbars stay inside the frame's. */
+.framed {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--pm-bg-subtle);
+  border: var(--pm-border-width) solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-md);
+}
+
+.framed > .block {
+  background: transparent;
+  border: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: calc(var(--pm-radius-md) - var(--pm-border-width));
+  border-end-start-radius: calc(var(--pm-radius-md) - var(--pm-border-width));
+}
+
+/* Inside the frame the block has no border of its own, so its cap and its
+   floor count none. */
+.framed > .block[data-max-lines] {
+  max-block-size: calc(
+    var(--pm-code-block-lines) * var(--pm-text-sm-line-height) * var(--pm-text-sm-size) + 2 *
+      var(--pm-space-4)
+  );
+}
+
+.framed > .block[data-fill] {
+  min-block-size: calc(
+    2 * var(--pm-text-sm-line-height) * var(--pm-text-sm-size) + 2 * var(--pm-space-4)
+  );
+}
+
+/* The header: the title at the start and the copy control at the end, on one
+   row above a hairline. It is as tall as a small control and its padding with
+   or without the control, so titled blocks beside each other line up. The
+   start inset is the code's, so the title starts where the code does; the end
+   inset is smaller, because the copy control is a ghost Button with inline
+   padding of its own. */
+.header {
+  display: flex;
+  gap: var(--pm-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: calc(var(--pm-control-height-sm) + 2 * var(--pm-space-2));
+  padding-block: var(--pm-space-2);
+  padding-inline: var(--pm-space-4) var(--pm-space-2);
+  border-block-end: var(--pm-border-width) solid var(--pm-border-subtle);
+}
+
+/* The title, in the label register: the body's small step at the label weight,
+   in secondary text, so the code stays the block's primary text. One line, cut
+   with an ellipsis before the copy control is squeezed. */
+.title {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-label-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The fixture's box of a set height, for the entry whose block fills it
+   (ArtifactPane's harness). A grid, so the block stretches to it. */
+.harness {
+  display: grid;
+  block-size: calc(var(--pm-space-10) * 3);
+}
 
 .reader {
   composes: visuallyHidden from '../conventions/a11y.module.css';

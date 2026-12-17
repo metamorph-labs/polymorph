@@ -8,6 +8,7 @@
  */
 import { type ComponentStates, type Overrides } from '@polymorph/svelte'
 import CodeBlock from './CodeBlock.svelte'
+import styles from '@polymorph/recipes/structure/code-block.module.css'
 
 export const states: ComponentStates = {
   component: 'CodeBlock',
@@ -20,6 +21,18 @@ export const states: ComponentStates = {
     },
     { name: 'copyable — the corner control, named "Copy"', render: entry3 },
     { name: 'highlighted — TypeScript in the code colours', render: entry4 },
+    {
+      name: 'wrapped — a long line wraps inside the block',
+      render: entry5,
+      expect: { 'data-wrap': '', 'data-overflowing': null },
+    },
+    {
+      name: 'capped — scrolls down past four lines',
+      render: entry6,
+      expect: { 'data-max-lines': '4', 'data-overflowing': '', tabindex: '0', role: 'region' },
+    },
+    { name: 'filling — fills the box it is given and scrolls', render: entry7 },
+    { name: 'titled — the header with the title and the copy control', render: entry8 },
   ],
 }
 </script>
@@ -28,3 +41,7 @@ export const states: ComponentStates = {
 {#snippet entry2(overrides: Overrides)}<CodeBlock {...overrides}>polymorph add button dialog drawer command popover menu tabs tooltip toast alert card accordion badge avatar separator kbd spinner progress stepper skeleton table data-table filter-bar pagination stat settings-row breadcrumbs page-header empty-state</CodeBlock>{/snippet}
 {#snippet entry3(overrides: Overrides)}<CodeBlock copyable={true} {...overrides}>pnpm add @polymorph/react-ui</CodeBlock>{/snippet}
 {#snippet entry4(overrides: Overrides)}<CodeBlock language="ts" copyable={true} {...overrides}>{'// Greets one person.\nexport function greet(name: string): string {\n  return `Hello, ${name}`.repeat(1)\n}'}</CodeBlock>{/snippet}
+{#snippet entry5(overrides: Overrides)}<CodeBlock wrap={true} {...overrides}>You are helping me set up a new project with the polymorph CLI. Explain each command before you run it, keep the theme the project already has, and stop to ask before you change a file outside the app directory.</CodeBlock>{/snippet}
+{#snippet entry6(overrides: Overrides)}<CodeBlock maxLines={4} {...overrides}>{'step 1: pnpm proof\nstep 2: pnpm proof\nstep 3: pnpm proof\nstep 4: pnpm proof\nstep 5: pnpm proof\nstep 6: pnpm proof\nstep 7: pnpm proof\nstep 8: pnpm proof\nstep 9: pnpm proof\nstep 10: pnpm proof\nstep 11: pnpm proof\nstep 12: pnpm proof'}</CodeBlock>{/snippet}
+{#snippet entry7(overrides: Overrides)}<div class={styles.harness}><CodeBlock fill={true} {...overrides}>{'step 1: pnpm proof\nstep 2: pnpm proof\nstep 3: pnpm proof\nstep 4: pnpm proof\nstep 5: pnpm proof\nstep 6: pnpm proof\nstep 7: pnpm proof\nstep 8: pnpm proof\nstep 9: pnpm proof\nstep 10: pnpm proof\nstep 11: pnpm proof\nstep 12: pnpm proof'}</CodeBlock></div>{/snippet}
+{#snippet entry8(overrides: Overrides)}<CodeBlock title="Setup prompt" copyable={true} wrap={true} maxLines={6} {...overrides}>{'Set up a new project with the polymorph CLI.\n1. Create the app with `polymorph init`.\n2. Choose the system and the palette.\n3. Add the members the first screen needs.\n4. Write the first screen as a spec.\n5. Validate it and fix what the rules report.\n6. Render it at a phone width and a desktop width.\n7. Read the layout faults beside the pictures.\n8. Fix them in the composition, not in CSS.\nExplain each step before you run it.'}</CodeBlock>{/snippet}

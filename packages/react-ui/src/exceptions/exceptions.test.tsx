@@ -4,8 +4,10 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { assertGoverned } from '@polymorph/react'
 import { Button } from '../controls/Button'
 import { tokenLength } from '../controls/token-probe'
+import { Grid } from '../layout/Grid'
+import { Stack } from '../layout/Stack'
 import { Card } from '../structure/Card'
-import { installTestTheme } from '@polymorph/engine/testing'
+import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
 import { Bespoke, type BespokeProps } from './Bespoke'
 import { DensityScope, ToneScope } from './Scopes'
 import { ThirdParty, type ThirdPartyProps } from './ThirdParty'
@@ -163,6 +165,50 @@ describe('rung 4 — a Bespoke zone is a boundary, not a surface', () => {
     // With `display: contents`, the zone's children lay out as if it were
     // absent, so declaring an exception never moves what it wraps.
     const zone = mount(<Bespoke reason="x">inside</Bespoke>)
+    expect(getComputedStyle(zone).display).toBe('contents')
+  })
+
+  it('is the cell when it is a Grid’s child, spanning the column the Grid gives a child', () => {
+    // Elsewhere the zone draws no box, so in a Grid its children would each take one of the
+    // twelve tracks. As the Grid's child it is the grid's item instead.
+    const host = fixedWidthHost(800)
+    render(
+      <Grid columns={3} gap={0}>
+        <Card>first</Card>
+        <Bespoke reason="A one-off promo illustration.">
+          <span>disc</span>
+          <span>badge</span>
+        </Bespoke>
+        <Card>third</Card>
+      </Grid>,
+      { container: host },
+    )
+    const zone = host.querySelector('[data-bespoke]') as HTMLElement
+    const card = screen.getByText('first').closest('[data-member="card"]') as HTMLElement
+    expect(getComputedStyle(zone).display).toBe('block')
+    expect(zone.getBoundingClientRect().width).toBeCloseTo(card.getBoundingClientRect().width, 0)
+    expect(zone.getBoundingClientRect().top).toBeCloseTo(card.getBoundingClientRect().top, 0)
+    // Its children are inside its cell, one above the other, not cells of their own.
+    const [disc, badge] = [screen.getByText('disc'), screen.getByText('badge')]
+    expect(disc.getBoundingClientRect().left).toBeCloseTo(zone.getBoundingClientRect().left, 0)
+    expect(badge.getBoundingClientRect().left).toBeCloseTo(zone.getBoundingClientRect().left, 0)
+    // It still paints nothing.
+    expect(getComputedStyle(zone).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    expect(getComputedStyle(zone).borderTopWidth).toBe('0px')
+    expect(getComputedStyle(zone).paddingTop).toBe('0px')
+    host.remove()
+  })
+
+  it('draws no box in a Stack, where its children are the Stack’s', () => {
+    const { container } = render(
+      <Stack gap={4}>
+        <Bespoke reason="x">
+          <span>one</span>
+          <span>two</span>
+        </Bespoke>
+      </Stack>,
+    )
+    const zone = container.querySelector('[data-bespoke]') as HTMLElement
     expect(getComputedStyle(zone).display).toBe('contents')
   })
 

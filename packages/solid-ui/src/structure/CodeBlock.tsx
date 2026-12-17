@@ -24,6 +24,7 @@ import {
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 import Button from '../controls/Button'
+import CopyButton from '../controls/CopyButton'
 
 export interface CodeBlockProps {
   /**
@@ -43,8 +44,14 @@ export interface CodeBlockProps {
    */
   copyLabel?: string
   /**
-   * The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
-   * block'`, and apps pass a localized one.
+   * Fills the height its parent gives it, such as a grid row it shares with a taller neighbour,
+   * and scrolls down past it. The code's own length never makes the parent taller. In a parent
+   * that gives it no height it shows two lines.
+   */
+  fill?: boolean
+  /**
+   * The accessible name when the block overflows and becomes a scroll region; defaults to the
+   * `title`, else to `'Code block'`, and apps pass a localized one.
    */
   label?: string
   /**
@@ -54,33 +61,59 @@ export interface CodeBlockProps {
    * one colour.
    */
   language?: string
+  /**
+   * The most lines the block shows: past them the code scrolls down inside the block. A whole
+   * number of at least one; a fraction is rounded down, and anything else caps nothing.
+   */
+  maxLines?: number
+  /**
+   * A header row above the code, outside its scroll: the title at the start, and, when
+   * `copyable`, the copy control at the end as a CopyButton that shows its words. It names the
+   * scroll region when `label` is not given.
+   */
+  title?: string
+  /**
+   * Wraps long lines inside the block, breaking a word longer than the line, instead of
+   * scrolling sideways. For prose such as a prompt; code keeps its lines.
+   */
+  wrap?: boolean
 }
 
 /** Verbatim code. */
 export default function CodeBlock(given: CodeBlockProps): JSX.Element {
   const props = mergeProps(
-    { label: 'Code block', copyable: false, copyLabel: 'Copy', copiedLabel: 'Copied' } as Defaults<
+    { copyable: false, copyLabel: 'Copy', copiedLabel: 'Copied', wrap: false } as Defaults<
       CodeBlockProps,
-      'label' | 'copyable' | 'copyLabel' | 'copiedLabel'
+      'copyable' | 'copyLabel' | 'copiedLabel' | 'wrap'
     >,
     claimSlot(given),
   )
   return scope(() => {
     const block = elementRef<HTMLElement>()
-    const corner = elementRef<HTMLElement>()
+    const control = elementRef<HTMLElement>()
     const childrenSlot = resolveSlot(() => props.children)
     const overflowing = createCell(false)
     const copied = createCell(false)
     const copies = createCell(0)
     const loaded = createCell(undefined as string | undefined)
+    const lines = createDerived(() =>
+      props.maxLines !== undefined && Number.isFinite(props.maxLines) && props.maxLines >= 1
+        ? Math.floor(props.maxLines)
+        : undefined,
+    )
+    const filled = createDerived(() => lines.value === undefined && props.fill === true)
+    const titled = createDerived(() => props.title !== undefined && props.title !== '')
+    const corner = createDerived(() => props.copyable && !titled.value)
+    const named = createDerived(() => props.label ?? (titled.value ? props.title : 'Code block'))
+    const source = createDerived(() => childrenSlot.text())
     const runs = createDerived(() =>
       loaded.value !== undefined && loaded.value === props.language
-        ? codeTokens(childrenSlot.text(), props.language)
+        ? codeTokens(source.value, props.language)
         : undefined,
     )
     const copy = createDerived(
       () => () =>
-        void copyText(childrenSlot.text(), 'CodeBlock').then((written) => {
+        void copyText(source.value, 'CodeBlock').then((written) => {
           if (written) {
             copied.value = true
             copies.value += 1
@@ -92,7 +125,9 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
       release1?.()
       const run = () => {
         overflowing.value =
-          block.value !== null && block.value.scrollWidth > block.value.clientWidth
+          block.value !== null &&
+          (block.value.scrollWidth > block.value.clientWidth ||
+            block.value.scrollHeight > block.value.clientHeight + 1)
       }
       const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
       for (const element of [block.value]) if (element) resize?.observe(element)
@@ -108,7 +143,7 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
       run()
     }
     watchEffect(
-      createMemo(() => props.copyable),
+      createMemo(() => [corner.value, titled.value, props.wrap, lines.value, filled.value]),
       effect1,
       true,
     )
@@ -128,10 +163,10 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
     )
     onCleanup(() => release2?.())
     const effect3 = () => {
-      swapContent(corner.value?.querySelector('button > span'), copied.value)
+      swapContent(control.value?.querySelector('button > span'), copied.value)
     }
     watchEffect(
-      createMemo(() => [copied.value, props.copyable]),
+      createMemo(() => [copied.value, corner.value]),
       effect3,
       true,
     )
@@ -148,15 +183,34 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
     )
     return (
       <>
-        {props.copyable ? (
-          <div class={styles.copyable} data-state={copied.value ? 'copied' : undefined}>
+        {titled.value ? (
+          <div class={styles.framed} data-fill={filled.value ? '' : undefined}>
+            <div class={styles.header}>
+              <span class={styles.title}>{props.title}</span>
+              {props.copyable ? (
+                <CopyButton
+                  value={source.value}
+                  label={props.copyLabel}
+                  copiedLabel={props.copiedLabel}
+                  size="sm"
+                  showLabel={true}
+                />
+              ) : null}
+            </div>
             <pre
               class={styles.block}
+              style={{
+                '--pm-code-block-lines':
+                  lines.value === undefined ? undefined : String(lines.value),
+              }}
               data-overflowing={overflowing.value ? '' : undefined}
-              data-copyable={props.copyable ? '' : undefined}
+              data-copyable={corner.value ? '' : undefined}
+              data-wrap={props.wrap ? '' : undefined}
+              data-max-lines={lines.value}
+              data-fill={filled.value ? '' : undefined}
               tabindex={overflowing.value ? 0 : undefined}
               role={overflowing.value ? 'region' : undefined}
-              aria-label={overflowing.value ? props.label : undefined}
+              aria-label={overflowing.value ? named.value : undefined}
               data-member="code-block"
               ref={block.attach}
             >
@@ -178,7 +232,49 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
                 )}
               </code>
             </pre>
-            <div class={styles.control} ref={corner.attach}>
+          </div>
+        ) : corner.value ? (
+          <div
+            class={styles.copyable}
+            data-fill={filled.value ? '' : undefined}
+            data-state={copied.value ? 'copied' : undefined}
+          >
+            <pre
+              class={styles.block}
+              style={{
+                '--pm-code-block-lines':
+                  lines.value === undefined ? undefined : String(lines.value),
+              }}
+              data-overflowing={overflowing.value ? '' : undefined}
+              data-copyable={corner.value ? '' : undefined}
+              data-wrap={props.wrap ? '' : undefined}
+              data-max-lines={lines.value}
+              data-fill={filled.value ? '' : undefined}
+              tabindex={overflowing.value ? 0 : undefined}
+              role={overflowing.value ? 'region' : undefined}
+              aria-label={overflowing.value ? named.value : undefined}
+              data-member="code-block"
+              ref={block.attach}
+            >
+              <code>
+                {runs.value !== undefined ? (
+                  <Each of={runs.value ?? []} by={(_run, index) => index} renew>
+                    {(run) => (
+                      <>
+                        {run.kind !== undefined ? (
+                          <span data-token={run.kind}>{run.text}</span>
+                        ) : (
+                          run.text
+                        )}
+                      </>
+                    )}
+                  </Each>
+                ) : (
+                  childrenSlot()
+                )}
+              </code>
+            </pre>
+            <div class={styles.control} ref={control.attach}>
               <Button
                 variant="ghost"
                 tone="neutral"
@@ -196,11 +292,17 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
         ) : (
           <pre
             class={styles.block}
+            style={{
+              '--pm-code-block-lines': lines.value === undefined ? undefined : String(lines.value),
+            }}
             data-overflowing={overflowing.value ? '' : undefined}
-            data-copyable={props.copyable ? '' : undefined}
+            data-copyable={corner.value ? '' : undefined}
+            data-wrap={props.wrap ? '' : undefined}
+            data-max-lines={lines.value}
+            data-fill={filled.value ? '' : undefined}
             tabindex={overflowing.value ? 0 : undefined}
             role={overflowing.value ? 'region' : undefined}
-            aria-label={overflowing.value ? props.label : undefined}
+            aria-label={overflowing.value ? named.value : undefined}
             data-member="code-block"
             ref={block.attach}
           >
