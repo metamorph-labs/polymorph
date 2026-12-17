@@ -165,6 +165,10 @@ export function Dialog({
   const phone = usePhoneViewport()
   const sheet = presentation === 'sheet' && phone
 
+  // A `trailing` React draws nothing for (`null`, `undefined`, a boolean from `cond && <Text/>`)
+  // is no trailing member, so the title is drawn alone and keeps its whole row.
+  const trailed = !(trailing === undefined || trailing === null || typeof trailing === 'boolean')
+
   const setOpen = useCallback(
     (next: boolean) => {
       setUncontrolled(next)
@@ -268,7 +272,7 @@ export function Dialog({
                     // hiding gets the same result.
                     aria-modal
                   >
-                    {trailing === undefined ? (
+                    {!trailed ? (
                       <DialogPrimitive.Title className={styles.title}>
                         {title}
                       </DialogPrimitive.Title>

@@ -137,6 +137,9 @@ public struct PMChoiceCard: PMChoiceCardRendering {
 private struct PMChoiceCardCopy: View {
   @Environment(\.pmTheme) private var theme
   @Environment(\.isEnabled) private var enabled
+  /// How much Dynamic Type grows the label's text: 1 at the default size. The
+  /// inline mark's line grows with it, as Checkbox's does.
+  @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
   let option: PMChoiceCardOption
   let inline: Bool
 
@@ -147,8 +150,9 @@ private struct PMChoiceCardCopy: View {
       if inline {
         HStack(alignment: .top, spacing: space.s3) {
           if marked {
-            // One text line tall, so the mark stays beside the label's first line.
-            mark.frame(minHeight: theme.text.sm.lineBox)
+            // One line of the label tall, at the reader's text size, so the mark
+            // stays beside the label's first line as the text grows.
+            mark.frame(minHeight: theme.text.sm.lineBox * textScale)
           }
           words
         }

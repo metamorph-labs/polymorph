@@ -72,8 +72,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 object PMChoiceCard : PMChoiceCardRendering {
     @Composable
@@ -237,8 +239,10 @@ object PMChoiceCard : PMChoiceCardRendering {
             if (inline) {
                 Row(copy, horizontalArrangement = Arrangement.spacedBy(space.s3), verticalAlignment = Alignment.Top) {
                     if (marked) {
-                        // One text line tall, so the mark stays beside the label's first line.
-                        Box(Modifier.heightIn(min = theme.text.sm.lineBox.dp), contentAlignment = Alignment.Center) {
+                        // One line of the label tall, at the reader's font scale, so the mark stays
+                        // beside the label's first line as the text grows.
+                        val line = with(LocalDensity.current) { theme.text.sm.lineBox.sp.toDp() }
+                        Box(Modifier.heightIn(min = line), contentAlignment = Alignment.Center) {
                             Mark(option, disabled)
                         }
                     }

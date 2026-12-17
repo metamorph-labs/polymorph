@@ -94,5 +94,21 @@ step 12: pnpm proof</poly-code-block></div>`,
 Explain each step before you run it.</poly-code-block>`,
       subject: 'poly-code-block',
     },
+    {
+      name: 'bounded and copyable — the copy control in a header, clear of the scrollbar',
+      html: `<poly-code-block copyable max-lines="4">step 1: pnpm proof
+step 2: pnpm proof
+step 3: pnpm proof
+step 4: pnpm proof
+step 5: pnpm proof
+step 6: pnpm proof
+step 7: pnpm proof
+step 8: pnpm proof
+step 9: pnpm proof
+step 10: pnpm proof
+step 11: pnpm proof
+step 12: pnpm proof</poly-code-block>`,
+      subject: 'poly-code-block',
+    },
   ],
 }

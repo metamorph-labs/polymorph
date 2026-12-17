@@ -14,9 +14,12 @@
 // code scrolls down inside the block (`PMCodeBlockBound`). The cap holds when
 // both are given. `title` draws a header above the code, outside its scroll:
 // the title, and, when `copyable`, a CopyButton that shows its words in place
-// of the corner control. The region is named by `label`, else by the title.
+// of the corner control. A copyable block bounded by `maxLines` or `fill`
+// draws the header too, with the CopyButton alone, because its scroll
+// indicator runs down the trailing edge where the corner control sits. The
+// region is named by `label`, else by the title.
 //
-// `copyable` without a title adds the corner control: Button
+// `copyable` on a block with no header adds the corner control: Button
 // `ghost/neutral/sm`, icon-only `copy`, named by `copyLabel`, placed as
 // Dialog's close is, with its drawn box `space-4` from the corner. The block
 // reserves its width at the trailing end, so the longest line scrolls clear of
@@ -61,12 +64,18 @@ public struct PMCodeBlock: PMCodeBlockRendering {
     return title
   }
 
+  /// Whether the block draws its header: for a title, and for the copy control
+  /// of a bounded block, whose scroll indicator runs under the corner.
+  private var headed: Bool {
+    title != nil || ((props.copyable ?? false) && (lines != nil || fills))
+  }
+
   /// The corner control: a copyable block with no header, whose control is in the header.
-  private var corner: Bool { (props.copyable ?? false) && title == nil }
+  private var corner: Bool { (props.copyable ?? false) && !headed }
 
   public var body: some View {
     Group {
-      if let title {
+      if headed {
         framed(title)
       } else {
         block(surface: true)
@@ -79,9 +88,9 @@ public struct PMCodeBlock: PMCodeBlockRendering {
     }
   }
 
-  /// The titled block: the header and the code in one frame, which draws the
+  /// The headed block: the header and the code in one frame, which draws the
   /// surface, so the header stays put while the code scrolls under it.
-  private func framed(_ title: String) -> some View {
+  private func framed(_ title: String?) -> some View {
     let shape = RoundedRectangle(cornerRadius: theme.radius.md)
     let inner = max(0, theme.radius.md - PMGeometry.hairline)
     return VStack(spacing: 0) {
@@ -97,17 +106,22 @@ public struct PMCodeBlock: PMCodeBlockRendering {
 
   /// The header: the title at the start in the label register, and, when
   /// `copyable`, the copy control at the end as a CopyButton that shows its
-  /// words and announces the confirmation itself.
-  private func header(_ title: String) -> some View {
+  /// words and announces the confirmation itself. With no title the control
+  /// still ends the row.
+  private func header(_ title: String?) -> some View {
     let density = theme.defaultDensity
     let space = density.space
     return HStack(spacing: space.s3) {
-      Text(title)
-        .pmTextStyle(theme.text.sm.label(in: theme))
-        .foregroundStyle(theme.colors.textSecondary.color)
-        .lineLimit(1)
-        .truncationMode(.tail)
-        .frame(maxWidth: .infinity, alignment: .leading)
+      if let title {
+        Text(title)
+          .pmTextStyle(theme.text.sm.label(in: theme))
+          .foregroundStyle(theme.colors.textSecondary.color)
+          .lineLimit(1)
+          .truncationMode(.tail)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      } else {
+        Spacer(minLength: 0)
+      }
       if props.copyable ?? false {
         PMCopyButton(
           props: PMCopyButtonProps(
@@ -189,7 +203,7 @@ public struct PMCodeBlock: PMCodeBlockRendering {
   }
 
   /// The block's surface, its copy control and its identity around `content`.
-  /// A titled block's frame draws the surface, so its block draws none.
+  /// A headed block's frame draws the surface, so its block draws none.
   private func chrome(
     overflowing: Bool, surface: Bool, @ViewBuilder content: () -> some View
   ) -> some View {
@@ -306,7 +320,8 @@ private struct PMCodeBlockBound: Layout {
 
 /// CodeBlock's states, from the spec's States table: a command that fits, a
 /// line wider than the column, the copy control, a wrapped paragraph, a capped
-/// block, a block that fills its box and a titled one. A scroll view is turned
+/// block, a block that fills its box, a titled one, and a bounded one whose
+/// copy control is in its header. A scroll view is turned
 /// off, as a page's is, because the harness draws no scroll view's content: an
 /// overflowing block shows the code's start, clipped.
 public struct CodeBlockStates: PMStates {
@@ -382,6 +397,12 @@ public struct CodeBlockStates: PMStates {
           props: PMCodeBlockProps(
             copyable: true, wrap: true, maxLines: 6, title: "Setup prompt",
             children: Self.setup))
+      },
+      PMStateEntry(
+        "bounded and copyable — the copy control in a header, clear of the scroll indicator",
+        expect: ["max-lines": "4", "overflowing": "true", "label": "Code block"]
+      ) {
+        PMCodeBlock(props: PMCodeBlockProps(copyable: true, maxLines: 4, children: Self.lines))
       },
     ]
   }

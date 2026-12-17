@@ -78,6 +78,7 @@ export default describeMember({
   },
   // The spec's `agent` fence. An agent revisits a completed step by its index, as a press on that
   // step does; the flow is the caller's, so the active step moves when it passes `activeIndex`.
+  // Segments draw no step as a button, so they refuse every step, whatever listener a caller adds.
   agent: {
     on: 'root',
     state: {
@@ -88,7 +89,9 @@ export default describeMember({
       set: {
         argument: 'number',
         run: `(() => {
-          if (!listening.stepSelect) throw new Error('These steps are not revisitable.')
+          if (variant === 'segments' || !listening.stepSelect) {
+            throw new Error('These steps are not revisitable.')
+          }
           if (!Number.isInteger(value) || value < 0 || value >= activeIndex) {
             throw new Error(\`Step \${value} is not a completed step, so it cannot be revisited.\`)
           }

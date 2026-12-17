@@ -3,6 +3,7 @@
 CodeBlock shows block code, such as an install command or a config sample, in full,
 and scrolls it when it is wide. Bounded by `maxLines` or `fill`, it also scrolls down
 inside itself, and a `title` gives it a header that stays put while the code scrolls.
+A bounded block that is copyable draws that header for its copy control.
 
 ## Anatomy & API
 
@@ -11,10 +12,14 @@ inside itself, and a `title` gives it a header that stays put while the code scr
 scrolls inside itself, the page never scrolls sideways for it; with
 maxLines or fill, long content scrolls down inside it too).
 
-With title:
+With title, or copyable and bounded (maxLines or fill):
 [frame — the block's surface]
-  [header — title · CopyButton showLabel when copyable]
+  [header — title? · CopyButton showLabel when copyable]
   <pre><code> — the scroll container, under the header
+
+With fill and no header:
+[filling wrapper — draws nothing; gives the block its height]
+  <pre><code>
 ```
 
 ```ts
@@ -25,7 +30,7 @@ interface CodeBlockProps {
   language?: string
   /** The scroll region's accessible name once it overflows. Default the `title`, else 'Code block'. */
   label?: string
-  /** Draws the copy control — the block's one affordance. */
+  /** Draws the copy control — the block's one affordance: in the corner, or in the header of a block with `title`, `maxLines` or `fill`. */
   copyable?: boolean
   /** The copy control's accessible name. Default 'Copy'. */
   copyLabel?: string
@@ -63,10 +68,13 @@ block can be bounded two ways, and the types refuse both at once:
   refuse both, gets the cap when it gives both.
 - **`fill`** makes the block as tall as its parent gives it: a grid row it shares
   with a taller neighbour, or a box of a set height. The code's length never makes
-  the parent taller (size containment), so the neighbour sets the row's height and
-  the code scrolls down past it. In a parent that gives it no height, such as a
-  Stack, the block shows two lines, the least the corner control needs, so `fill`
-  belongs where the parent sets the height.
+  the parent taller: the block's own height is zero and its least height is all of
+  the row its wrapper gives it, so the neighbour sets the row's height and the code
+  scrolls down past it. Only the height is taken from the parent. The width follows
+  the code as a block's that does not fill, so in a parent sized by its content (a
+  flex row, a fit-content box) the block is as wide as its code, and in a Grid cell
+  it is as wide as the cell. In a parent that gives it no height, such as a Stack,
+  the block shows two lines, so `fill` belongs where the parent sets the height.
 
 **`wrap`** wraps long lines inside the block instead of scrolling them sideways
 (`white-space: pre-wrap`, `overflow-wrap: anywhere`, so a word longer than the line
@@ -79,8 +87,15 @@ line of code reads as two.
 `copyLabel`, which announces `copiedLabel` itself. The header is outside the scroll
 container, so it stays put while the code scrolls under it, and the frame around
 both draws the block's surface. A titled block is often there to be copied (a
-setup prompt, a key shown once), so its control shows its words; without `title`
-the copy control stays in the corner, the glyph alone, as before.
+setup prompt, a key shown once), so its control shows its words.
+
+**The copy control's place.** A block that is not bounded and has no `title` draws
+the copy control in its corner, the glyph alone. A bounded block scrolls down, and
+its vertical scrollbar is drawn at the inline end, outside the padding, where the
+corner control sits, so the control would cover the scrollbar's top. A copyable
+block with `maxLines` or `fill` therefore always draws the header, outside the
+scroll, with the copy control at its end as `CopyButton showLabel`, and draws no
+title in it when `title` is absent.
 
 ## Recipe (exact tokens)
 
@@ -89,13 +104,13 @@ the copy control stays in the corner, the glyph alone, as before.
 | block | `--pm-font-mono` · `--pm-text-sm-size` · `--pm-text-sm-line-height`, stated so the copy control can be sized in lines · `--pm-text-primary` · `--pm-bg-subtle` · border `1px solid --pm-border-subtle` · radius `--pm-radius-md` · padding `--pm-space-4` · `overflow-x: auto` · `white-space: pre` |
 | wrap | `white-space: pre-wrap` · `overflow-wrap: anywhere`; the block carries `data-wrap` |
 | maxLines | `max-block-size: calc(N × --pm-text-sm-line-height × --pm-text-sm-size + 2 × --pm-space-4 + 2 × --pm-border-width)`, the count written on the block as `--pm-code-block-lines` (data, not a decision) · `overflow-y: auto`; the block carries `data-max-lines="N"` |
-| fill | `contain: size` · `block-size: 100%` · `min-block-size` two lines plus padding and border · `overflow-y: auto`; the corner wrapper and the frame take `block-size: 100%` too, and a grid row stretches them; the block carries `data-fill` |
-| frame (`title`) | `--pm-bg-subtle` · border `1px solid --pm-border-subtle` · radius `--pm-radius-md` · a grid of two rows, `auto` and `minmax(0, 1fr)`, so a frame that fills gives the code what the header leaves. It does not clip, so a focus mark drawn outside the `<pre>` stays whole; the `<pre>` inside has no border, surface or start radius of its own, and rounds its end corners at `--pm-radius-md` less the border |
-| header (`title`) | one row, `space-between`, gap `--pm-space-3` · padding `--pm-space-2` block, `--pm-space-4` at the start (where the code starts) and `--pm-space-2` at the end (the ghost Button has inline padding of its own) · `min-block-size` a small control plus its padding, with or without the control · `border-block-end: 1px solid --pm-border-subtle` |
-| title | `--pm-text-sm-*` at `--pm-text-label-weight` · `--pm-text-secondary` · one line, cut with an ellipsis before the control is squeezed |
+| fill | `block-size: 0` · `min-block-size: 100%` · `overflow-y: auto`, so the code adds nothing to the parent's height and the block fills the row its wrapper gives it; its width is not contained and follows the code. Without a header the block sits in the filling wrapper: a one-cell grid, `block-size: 100%`, its row `minmax(` two lines plus padding and border `, 1fr)`, its column `minmax(0, 1fr)`. With a header the frame takes `block-size: 100%` and its code row is `minmax(` two lines plus padding `, 1fr)`. The block and the frame carry `data-fill` |
+| frame (`title`, or copyable and bounded) | `--pm-bg-subtle` · border `1px solid --pm-border-subtle` · radius `--pm-radius-md` · a grid of two rows, `auto` and `minmax(0, 1fr)`, so a frame that fills gives the code what the header leaves. It does not clip, so a focus mark drawn outside the `<pre>` stays whole; the `<pre>` inside has no border, surface or start radius of its own, and rounds its end corners at `--pm-radius-md` less the border |
+| header (`title`, or copyable and bounded) | one row, `justify-content: flex-end`, gap `--pm-space-3` · padding `--pm-space-2` block, `--pm-space-4` at the start (where the code starts) and `--pm-space-2` at the end (the ghost Button has inline padding of its own) · `min-block-size` a small control plus its padding, with or without the control · `border-block-end: 1px solid --pm-border-subtle` |
+| title | `--pm-text-sm-*` at `--pm-text-label-weight` · `--pm-text-secondary` · one line, cut with an ellipsis before the control is squeezed · `margin-inline-end: auto`, so it starts the row and the control ends it; absent when `title` is |
 | header copy control | `CopyButton size="sm" showLabel` (`copy-button.md`) |
 | token | `<span data-token="<kind>">` around each run of a kind, coloured by the shared code convention (`conventions/code`), which maps each kind to its role (Highlighting, below) · colour only |
-| copy control (`copyable` without `title`) | Button `ghost/neutral/sm iconOnly icon="copy" label={copyLabel}`, using the corner-control grammar of Dialog's close (`dialog.md`): absolute, the button inset `--pm-space-4` from the top and the inline end. The control reaches the block's corner inside its border and paints the block's surface, `--pm-bg-subtle`, with `--pm-space-2` between the button and the code. It ends where the second line of code ends, so it covers whole lines only, and on a one-line block it stops at the bottom padding. The wrapper is a one-cell grid (`minmax(0, 1fr)`), so the block fills it and the control is measured against the block when a row stretches the wrapper. While it has the corner control, the block carries `data-copyable` and reserves `padding-inline-end: calc(var(--pm-space-2) + var(--pm-control-height-sm) + var(--pm-space-4))`, so the longest line scrolls clear of the control (container-first rule: content pans and is never covered at rest), and a line that reaches the corner before it is scrolled is cut off at the control's edge and never shows through the glyph |
+| copy control (`copyable`, no `title`, not bounded) | Button `ghost/neutral/sm iconOnly icon="copy" label={copyLabel}`, using the corner-control grammar of Dialog's close (`dialog.md`): absolute, the button inset `--pm-space-4` from the top and the inline end. The control reaches the block's corner inside its border and paints the block's surface, `--pm-bg-subtle`, with `--pm-space-2` between the button and the code. It ends where the second line of code ends, so it covers whole lines only, and on a one-line block it stops at the bottom padding. The wrapper is a one-cell grid (`minmax(0, 1fr)`), so the block fills it and the control is measured against the block when a row stretches the wrapper. While it has the corner control, the block carries `data-copyable` and reserves `padding-inline-end: calc(var(--pm-space-2) + var(--pm-control-height-sm) + var(--pm-space-4))`, so the longest line scrolls clear of the control (container-first rule: content pans and is never covered at rest), and a line that reaches the corner before it is scrolled is cut off at the control's edge and never shows through the glyph |
 | copied | icon swaps `copy` → `confirm`; the root carries `data-state="copied"` while the confirmation shows, then reverts after **2000ms**. This is the same duration as `copy-button.md`, so both members give the same feedback. It is long enough to be seen after the eye returns from the click, and short enough that the control never looks stuck. It is a raw number on purpose: two consumers share it by citation, and a third consumer would make it a motion token (the rule of three) |
 
 ## Highlighting
@@ -171,12 +186,13 @@ every pairing's native theme already, so a native highlighter needs no new token
 | capped | `maxLines={4}`, twelve lines | `data-max-lines="4"`, `data-overflowing`, `tabindex="0"`, `role="region"` |
 | filling | `fill`, twelve lines, in a harness box of `3 × --pm-space-10` | the block as tall as the box, overflowing |
 | titled | `title="Setup prompt" copyable wrap maxLines={6}`, ten lines | the header with the title and `CopyButton showLabel`; the region named "Setup prompt" |
+| bounded and copyable | `copyable maxLines={4}`, twelve lines | the header with `CopyButton showLabel` and no title, above the scroll container; no corner control |
 
 `requiredSelectors`: none. The copied state follows a press, which no prop renders, and
 it styles nothing: its feedback is the glyph's swap, which the member starts
 (`codeblock.glyph`), and the polite region's words. The browser test performs the press.
-The filling and titled entries render a harness and a frame around the block, so the
-browser test reads their blocks.
+The filling, titled and bounded entries render a harness and frames around the block,
+so the browser test reads their blocks.
 
 ## Motion — the `copy`→`confirm` glyph is a `swap` (`codeblock.glyph`)
 in the corner Button's glyph slot, and so is the revert; nothing else moves.
@@ -190,6 +206,6 @@ from a visually hidden live region, in `copiedLabel`'s words, as CopyButton's is
 (`copy-button.md`). Its default, "Copied", exists for the same reason `label` has
 one: an outcome must be announced even when the app supplies no text. A page with no
 clipboard and a refused write leave the control as it was, with no confirmation and a
-development warning, as CopyButton's do (`copy-button.md`, Behavior). A titled block's
+development warning, as CopyButton's do (`copy-button.md`, Behavior). A headed block's
 control is a CopyButton, which announces the confirmation from its own status region,
 and the block draws no second one.

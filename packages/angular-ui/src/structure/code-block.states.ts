@@ -54,6 +54,11 @@ title="Setup prompt"
 [maxLines]="e14()"
 [pmOverrides]="overrides()"
 >{{ e15() }}</pm-code-block>}
+@case (8) {<pm-code-block
+[copyable]="e16()"
+[maxLines]="e17()"
+[pmOverrides]="overrides()"
+>{{ e18() }}</pm-code-block>}
 }`,
 })
 export class CodeBlockStates {
@@ -119,6 +124,18 @@ export class CodeBlockStates {
   protected e15() {
     return 'Set up a new project with the polymorph CLI.\n1. Create the app with `polymorph init`.\n2. Choose the system and the palette.\n3. Add the members the first screen needs.\n4. Write the first screen as a spec.\n5. Validate it and fix what the rules report.\n6. Render it at a phone width and a desktop width.\n7. Read the layout faults beside the pictures.\n8. Fix them in the composition, not in CSS.\nExplain each step before you run it.'
   }
+
+  protected e16(): CodeBlockProps['copyable'] {
+    return true
+  }
+
+  protected e17(): CodeBlockProps['maxLines'] {
+    return 4
+  }
+
+  protected e18() {
+    return 'step 1: pnpm proof\nstep 2: pnpm proof\nstep 3: pnpm proof\nstep 4: pnpm proof\nstep 5: pnpm proof\nstep 6: pnpm proof\nstep 7: pnpm proof\nstep 8: pnpm proof\nstep 9: pnpm proof\nstep 10: pnpm proof\nstep 11: pnpm proof\nstep 12: pnpm proof'
+  }
 }
 
 export const states: ComponentStates = {
@@ -142,5 +159,6 @@ export const states: ComponentStates = {
     },
     { name: 'filling — fills the box it is given and scrolls' },
     { name: 'titled — the header with the title and the copy control' },
+    { name: 'bounded and copyable — the copy control in a header, clear of the scrollbar' },
   ],
 }

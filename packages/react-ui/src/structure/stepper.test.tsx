@@ -360,6 +360,30 @@ describe('segments', () => {
       agent.dispose()
     }
   })
+
+  it('refuses every step to an agent when a caller the types do not reach passes onStepSelect', async () => {
+    const agent = createAgentBridge()
+    try {
+      const onStepSelect = vi.fn()
+      // A JavaScript caller, or a cast, passes what the types refuse.
+      const props = {
+        variant: 'segments',
+        label: 'Setup',
+        steps: MIGRATION,
+        activeIndex: 2,
+        onStepSelect,
+      } as unknown as StepperProps
+      render(<Stepper {...props} />)
+      const [stepper] = agent.snapshot().members
+      for (const index of [0, 1]) {
+        const { results } = await agent.act([{ id: stepper?.id, action: 'set', value: index }])
+        expect(results[0]).toMatchObject({ ok: false, error: { code: 'failed' } })
+      }
+      expect(onStepSelect).not.toHaveBeenCalled()
+    } finally {
+      agent.dispose()
+    }
+  })
 })
 
 describe('the label', () => {
@@ -369,7 +393,7 @@ describe('the label', () => {
     expect(screen.getByText(', step 2 of 4, current')).toBeTruthy()
   })
 
-  it('leaves the list unnamed without one, as it always has been', () => {
+  it('leaves the list unnamed without one', () => {
     render(<Stepper steps={MIGRATION} activeIndex={1} />)
     expect(document.querySelector('ol')?.hasAttribute('aria-label')).toBe(false)
   })

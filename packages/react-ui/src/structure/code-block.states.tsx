@@ -7,10 +7,10 @@ import { CodeBlock } from './CodeBlock'
  *
  * The second entry's line is wider than any test viewport, so `data-overflowing`
  * is a real measurement. Its absence on the first entry is the opposite case.
- * The capped, filling and titled entries hold more lines than their cap or
- * their box, so they overflow down at every width. The filling and titled
- * entries' roots are the harness and the frame, not the `<pre>`, so the browser
- * test reads their blocks.
+ * The capped, filling, titled and bounded entries hold more lines than their
+ * cap or their box, so they overflow down at every width. The filling, titled
+ * and bounded entries' roots are the harness and the frames, not the `<pre>`,
+ * so the browser test reads their blocks.
  */
 
 /** A few lines with a comment, keywords, a string, a number, a call and punctuation. */
@@ -101,6 +101,14 @@ pnpm proof`}</CodeBlock>
       render: () => (
         <CodeBlock title="Setup prompt" copyable wrap maxLines={6}>
           {SETUP}
+        </CodeBlock>
+      ),
+    },
+    {
+      name: 'bounded and copyable — the copy control in a header, clear of the scrollbar',
+      render: () => (
+        <CodeBlock copyable maxLines={4}>
+          {LINES}
         </CodeBlock>
       ),
     },

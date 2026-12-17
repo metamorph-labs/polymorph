@@ -114,8 +114,11 @@ const block: Node = el(
  * `fill` fills the height its parent gives it; the cap holds when a caller
  * gives both. `title` draws a frame with a header above the block, outside
  * its scroll: the title, and, when `copyable`, a CopyButton that shows its
- * words in place of the corner control. The region is named by `label`, else
- * by the title, else 'Code block'.
+ * words in place of the corner control. A copyable block bounded by
+ * `maxLines` or `fill` draws the header too, with the CopyButton alone,
+ * because its vertical scrollbar runs through the corner. A filling block with
+ * no header has a wrapper that gives it its height. The region is named by
+ * `label`, else by the title, else 'Code block'.
  *
  * `language` draws the code in the theme's code colours once the engine has
  * fetched its grammar (`@polymorph/engine/syntax`). The loaded language starts
@@ -144,7 +147,10 @@ export default describeMember({
       'maxLines !== undefined && Number.isFinite(maxLines) && maxLines >= 1 ? Math.floor(maxLines) : undefined',
     filled: 'lines === undefined && fill === true',
     titled: "title !== undefined && title !== ''",
-    corner: 'copyable && !titled',
+    // A bounded block scrolls down, and its vertical scrollbar runs through the corner, so its
+    // copy control goes in the header, as a titled block's does.
+    headed: 'titled || (copyable && (lines !== undefined || filled))',
+    corner: 'copyable && !headed',
     named: "label ?? (titled ? title : 'Code block')",
     source: 'slotText(slots.default)',
     runs: 'loaded !== undefined && loaded === language ? codeTokens(source, language) : undefined',
@@ -154,7 +160,7 @@ export default describeMember({
     {
       // Another form draws the block in another branch, a new element to observe, and wrapping
       // or a cap changes what overflows. A block cut by less than a pixel down does not overflow.
-      watch: '[corner, titled, wrap, lines, filled]',
+      watch: '[corner, headed, wrap, lines, filled]',
       resize: ['block'],
       mutation: ['block'],
       run: 'overflowing = block !== null && (block.scrollWidth > block.clientWidth || block.scrollHeight > block.clientHeight + 1)',
@@ -173,14 +179,15 @@ export default describeMember({
     },
   ],
   template: cond(
-    'titled',
+    'headed',
     [
       // The frame draws the surface around the header and the block, so the header stays put
-      // while the code scrolls. A titled block's copy control shows its words, and CopyButton
-      // announces the confirmation itself.
+      // while the code scrolls. A headed block's copy control shows its words, and CopyButton
+      // announces the confirmation itself. A bounded block with no title draws the header for
+      // its copy control alone.
       el('div', { class: ['framed'], attrs: { 'data-fill': flag('filled') } }, [
         el('div', { class: ['header'] }, [
-          el('span', { class: ['title'] }, [text('title')]),
+          cond('titled', [el('span', { class: ['title'] }, [text('title')])]),
           cond('copyable', [
             member('CopyButton', {
               value: 'source',
@@ -197,34 +204,33 @@ export default describeMember({
     'corner',
     [
       // The wrapper exists only for the corner control, so a plain block's root is the `<pre>`.
-      el(
-        'div',
-        {
-          class: ['copyable'],
-          attrs: { 'data-fill': flag('filled'), 'data-state': when('copied', lit('copied')) },
-        },
-        [
-          block,
-          el('div', { class: ['control'], ref: 'control' }, [
-            member(
-              'Button',
-              {
-                variant: lit('ghost'),
-                tone: lit('neutral'),
-                size: lit('sm'),
-                iconOnly: 'true',
-                icon: "copied ? 'confirm' : 'copy'",
-                label: 'copyLabel',
-              },
-              { on: { click: run('copy()') } },
-            ),
-          ]),
-          // Polite, because a copy never justifies an interruption.
-          el('span', { class: ['reader'], attrs: { 'aria-live': lit('polite') } }, [
-            text("copied ? copiedLabel : ''"),
-          ]),
-        ],
-      ),
+      el('div', { class: ['copyable'], attrs: { 'data-state': when('copied', lit('copied')) } }, [
+        block,
+        el('div', { class: ['control'], ref: 'control' }, [
+          member(
+            'Button',
+            {
+              variant: lit('ghost'),
+              tone: lit('neutral'),
+              size: lit('sm'),
+              iconOnly: 'true',
+              icon: "copied ? 'confirm' : 'copy'",
+              label: 'copyLabel',
+            },
+            { on: { click: run('copy()') } },
+          ),
+        ]),
+        // Polite, because a copy never justifies an interruption.
+        el('span', { class: ['reader'], attrs: { 'aria-live': lit('polite') } }, [
+          text("copied ? copiedLabel : ''"),
+        ]),
+      ]),
+    ],
+    'filled',
+    [
+      // A filling block's wrapper takes the height its parent gives and holds the two-line floor.
+      // The block takes its height from it and its width from its code.
+      el('div', { class: ['filling'] }, [block]),
     ],
     [block],
   ),
@@ -273,6 +279,11 @@ export default describeMember({
       name: 'titled — the header with the title and the copy control',
       props: { title: 'Setup prompt', copyable: true, wrap: true, maxLines: 6 },
       slots: { default: [SETUP] },
+    },
+    {
+      name: 'bounded and copyable — the copy control in a header, clear of the scrollbar',
+      props: { copyable: true, maxLines: 4 },
+      slots: { default: [LINES] },
     },
   ],
 })

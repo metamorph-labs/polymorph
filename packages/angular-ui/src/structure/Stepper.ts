@@ -517,8 +517,12 @@ export class Stepper {
           argument: 'number',
           run: (value) =>
             (() => {
-              if (!this.$.listening(this.onStepSelect, 'onStepSelect'))
+              if (
+                this.$p.variant === 'segments' ||
+                !this.$.listening(this.onStepSelect, 'onStepSelect')
+              ) {
                 throw new Error('These steps are not revisitable.')
+              }
               if (!Number.isInteger(value) || value < 0 || value >= this.$p.activeIndex) {
                 throw new Error(`Step ${value} is not a completed step, so it cannot be revisited.`)
               }

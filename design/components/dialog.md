@@ -58,7 +58,13 @@ actions are its footer's.
 - **The row.** With `trailing` the title and the member are drawn in one row, `--pm-space-3`
   apart. The row keeps the close control's lane, as the title alone does, so the member ends
   where every dialog title's line ends, in each form of the panel. Without `trailing` no row is
-  drawn, and the title is the panel's first child as before.
+  drawn, and the title is the panel's first child.
+- **An empty member.** A `trailing` that draws nothing is no trailing member. React reads
+  `undefined`, `null` and a boolean as none, so `trailing={shown && <Text …/>}` draws the row only
+  while `shown` holds. Solid, the elements and Angular read what the slot holds and draw the row
+  when it holds an element or text. Vue and Svelte cannot look inside a slot the caller filled, as
+  with Card's `trailing`, so a caller there leaves the slot out to draw no row (`v-if` on the
+  slot's template, or no snippet).
 - **The height.** The member is one title line tall and centred in it, so the row is as tall as
   the title alone, and beside a title of two lines the member stands on the first.
 - **Long titles.** The member keeps its size, and the title takes the width it leaves and wraps.

@@ -34,7 +34,8 @@ export interface CodeBlockProps {
    */
   copiedLabel?: string
   /**
-   * Draws the copy control, the block's only control.
+   * Draws the copy control, the block's only control: in the corner, or, on a block with a
+   * `title`, `maxLines` or `fill`, at the end of a header above the code.
    */
   copyable?: boolean
   /**
@@ -113,7 +114,10 @@ const lines = computed(() =>
 )
 const filled = computed(() => lines.value === undefined && props.fill === true)
 const titled = computed(() => props.title !== undefined && props.title !== '')
-const corner = computed(() => props.copyable && !titled.value)
+const headed = computed(
+  () => titled.value || (props.copyable && (lines.value !== undefined || filled.value)),
+)
+const corner = computed(() => props.copyable && !headed.value)
 const named = computed(() => props.label ?? (titled.value ? props.title : 'Code block'))
 const source = computed(() => slotText(slots.default))
 const runs = computed(() =>
@@ -151,7 +155,7 @@ const effect1 = () => {
   run()
 }
 onMounted(effect1)
-watch(() => [corner.value, titled.value, props.wrap, lines.value, filled.value], effect1, {
+watch(() => [corner.value, headed.value, props.wrap, lines.value, filled.value], effect1, {
   flush: 'post',
 })
 onBeforeUnmount(() => release1?.())
@@ -181,9 +185,9 @@ watch(() => props.language, effect4, { flush: 'post' })
 </script>
 
 <template>
-  <div v-if="titled" :class="styles.framed" :data-fill="filled ? '' : undefined">
+  <div v-if="headed" :class="styles.framed" :data-fill="filled ? '' : undefined">
     <div :class="styles.header">
-      <span :class="styles.title">
+      <span v-if="titled" :class="styles.title">
         {{ title }}
       </span>
       <CopyButton
@@ -210,12 +214,7 @@ watch(() => props.language, effect4, { flush: 'post' })
       data-member="code-block"
     ><code><template v-if="runs !== undefined"><template v-for="(run, index) in runs ?? []" :key="index"><span v-if="run.kind !== undefined" :data-token="run.kind">{{ run.text }}</span><template v-else>{{ run.text }}</template></template></template><template v-else><slot /></template></code></pre>
   </div>
-  <div
-    v-else-if="corner"
-    :class="styles.copyable"
-    :data-fill="filled ? '' : undefined"
-    :data-state="copied ? 'copied' : undefined"
-  >
+  <div v-else-if="corner" :class="styles.copyable" :data-state="copied ? 'copied' : undefined">
     <pre
       ref="block"
       :class="styles.block"
@@ -244,6 +243,22 @@ watch(() => props.language, effect4, { flush: 'post' })
     <span :class="styles.reader" aria-live="polite">
       {{ copied ? copiedLabel : '' }}
     </span>
+  </div>
+  <div v-else-if="filled" :class="styles.filling">
+    <pre
+      ref="block"
+      :class="styles.block"
+      :style="{ '--pm-code-block-lines': lines === undefined ? undefined : String(lines) }"
+      :data-overflowing="overflowing ? '' : undefined"
+      :data-copyable="corner ? '' : undefined"
+      :data-wrap="wrap ? '' : undefined"
+      :data-max-lines="lines"
+      :data-fill="filled ? '' : undefined"
+      :tabindex="overflowing ? 0 : undefined"
+      :role="overflowing ? 'region' : undefined"
+      :aria-label="overflowing ? named : undefined"
+      data-member="code-block"
+    ><code><template v-if="runs !== undefined"><template v-for="(run, index) in runs ?? []" :key="index"><span v-if="run.kind !== undefined" :data-token="run.kind">{{ run.text }}</span><template v-else>{{ run.text }}</template></template></template><template v-else><slot /></template></code></pre>
   </div>
   <pre
     v-else

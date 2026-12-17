@@ -119,6 +119,8 @@ export function Stepper({
 }: StepperProps) {
   // The spec's `agent` fence. An agent revisits a completed step by its index, as a press on that
   // step does; the flow is the caller's, so the active step moves when it passes `activeIndex`.
+  // Segments draw no step as a button, so they refuse every step, even when a caller the types do
+  // not reach passes `onStepSelect`.
   const root = useRef<HTMLOListElement>(null)
   const bar = useRef<HTMLDivElement>(null)
   useAgentMember({
@@ -135,7 +137,9 @@ export function Stepper({
       set: {
         argument: 'number',
         run: (index) => {
-          if (onStepSelect === undefined) throw new Error('These steps are not revisitable.')
+          if (variant === 'segments' || onStepSelect === undefined) {
+            throw new Error('These steps are not revisitable.')
+          }
           if (!Number.isInteger(index) || index < 0 || index >= activeIndex) {
             throw new Error(`Step ${index} is not a completed step, so it cannot be revisited.`)
           }

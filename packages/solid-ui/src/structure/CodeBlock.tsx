@@ -36,7 +36,8 @@ export interface CodeBlockProps {
    */
   copiedLabel?: string
   /**
-   * Draws the copy control, the block's only control.
+   * Draws the copy control, the block's only control: in the corner, or, on a block with a
+   * `title`, `maxLines` or `fill`, at the end of a header above the code.
    */
   copyable?: boolean
   /**
@@ -103,7 +104,10 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
     )
     const filled = createDerived(() => lines.value === undefined && props.fill === true)
     const titled = createDerived(() => props.title !== undefined && props.title !== '')
-    const corner = createDerived(() => props.copyable && !titled.value)
+    const headed = createDerived(
+      () => titled.value || (props.copyable && (lines.value !== undefined || filled.value)),
+    )
+    const corner = createDerived(() => props.copyable && !headed.value)
     const named = createDerived(() => props.label ?? (titled.value ? props.title : 'Code block'))
     const source = createDerived(() => childrenSlot.text())
     const runs = createDerived(() =>
@@ -143,7 +147,7 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
       run()
     }
     watchEffect(
-      createMemo(() => [corner.value, titled.value, props.wrap, lines.value, filled.value]),
+      createMemo(() => [corner.value, headed.value, props.wrap, lines.value, filled.value]),
       effect1,
       true,
     )
@@ -183,10 +187,10 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
     )
     return (
       <>
-        {titled.value ? (
+        {headed.value ? (
           <div class={styles.framed} data-fill={filled.value ? '' : undefined}>
             <div class={styles.header}>
-              <span class={styles.title}>{props.title}</span>
+              {titled.value ? <span class={styles.title}>{props.title}</span> : null}
               {props.copyable ? (
                 <CopyButton
                   value={source.value}
@@ -234,11 +238,7 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
             </pre>
           </div>
         ) : corner.value ? (
-          <div
-            class={styles.copyable}
-            data-fill={filled.value ? '' : undefined}
-            data-state={copied.value ? 'copied' : undefined}
-          >
+          <div class={styles.copyable} data-state={copied.value ? 'copied' : undefined}>
             <pre
               class={styles.block}
               style={{
@@ -288,6 +288,44 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
             <span class={styles.reader} aria-live="polite">
               {copied.value ? props.copiedLabel : ''}
             </span>
+          </div>
+        ) : filled.value ? (
+          <div class={styles.filling}>
+            <pre
+              class={styles.block}
+              style={{
+                '--pm-code-block-lines':
+                  lines.value === undefined ? undefined : String(lines.value),
+              }}
+              data-overflowing={overflowing.value ? '' : undefined}
+              data-copyable={corner.value ? '' : undefined}
+              data-wrap={props.wrap ? '' : undefined}
+              data-max-lines={lines.value}
+              data-fill={filled.value ? '' : undefined}
+              tabindex={overflowing.value ? 0 : undefined}
+              role={overflowing.value ? 'region' : undefined}
+              aria-label={overflowing.value ? named.value : undefined}
+              data-member="code-block"
+              ref={block.attach}
+            >
+              <code>
+                {runs.value !== undefined ? (
+                  <Each of={runs.value ?? []} by={(_run, index) => index} renew>
+                    {(run) => (
+                      <>
+                        {run.kind !== undefined ? (
+                          <span data-token={run.kind}>{run.text}</span>
+                        ) : (
+                          run.text
+                        )}
+                      </>
+                    )}
+                  </Each>
+                ) : (
+                  childrenSlot()
+                )}
+              </code>
+            </pre>
           </div>
         ) : (
           <pre

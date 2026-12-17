@@ -26,9 +26,11 @@ its track, and truncation stays the cell owner's decision.
 span every child takes and paints nothing, so a one-off illustration beside two Cards takes one
 column as they do. Its contents lay out inside that cell. The rule reads the zone's
 `data-bespoke` attribute, which every renderer writes (`.grid > [data-bespoke]` in the layout
-recipe). On iOS and Android the zone is one cell too: Compose's zone is one `Box`, and
-SwiftUI's draws its contents in one column when it is a Grid's child, where elsewhere its
-contents are its parent's views. A Grid sets `--pm-surface-bleed` to
+recipe), and the elements reach it through their hosts as they reach every Grid child. On iOS
+and Android the zone is one cell too, with its views one under another at the start of the
+cell. SwiftUI's zone draws its views in one column when it is a Grid's child, where elsewhere
+they are its parent's views. Compose's zone is one `Box`, which draws several views over one
+another, so in a Grid it is one `Column` instead. A Grid sets `--pm-surface-bleed` to
 nothing, so a Table or a List in a track stands inside it and does not reach the edges of a Card
 around the Grid (`card.md`, Inside the card).
 

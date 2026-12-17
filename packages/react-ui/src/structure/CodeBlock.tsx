@@ -13,8 +13,8 @@ import styles from '@polymorph/recipes/structure/code-block.module.css'
  *
  * The block is its own scroll container (container-first, `docs/layout.md`), so
  * wide code never makes the page scroll sideways. With `maxLines` or `fill` it
- * also scrolls down inside itself, and its `title` header stays outside the
- * scroll.
+ * also scrolls down inside itself, and its header, which a `title` or a copy
+ * control draws, stays outside the scroll.
  *
  * Whitespace is content: children render verbatim under `white-space: pre`,
  * or wrap under `pre-wrap` with `wrap`, for prose such as a prompt.
@@ -60,7 +60,11 @@ interface CodeBlockBaseProps {
    * defaults to the `title`, else to `'Code block'`, and apps pass a localized one.
    */
   label?: string
-  /** Draws the copy control, the block's only control. */
+  /**
+   * Draws the copy control, the block's only control: in the corner, or, on a
+   * block with a `title`, `maxLines` or `fill`, at the end of a header above
+   * the code.
+   */
   copyable?: boolean
   /** The copy control's accessible name, default `'Copy'`; apps pass a localized one. */
   copyLabel?: string
@@ -125,8 +129,11 @@ export function CodeBlock(props: CodeBlockProps) {
   const lines = linesOf(props.maxLines)
   const fill = lines === undefined && props.fill === true
   const titled = title !== undefined && title !== ''
+  // A bounded block scrolls down, and its vertical scrollbar runs through the corner, so its copy
+  // control goes in a header above the scroll, as a titled block's does.
+  const headed = titled || (copyable && (lines !== undefined || fill))
   // The corner control is the copy control of a block with no header.
-  const corner = copyable && !titled
+  const corner = copyable && !headed
   const named = label ?? (titled ? title : SCROLL_REGION_LABEL)
 
   const block = useRef<HTMLPreElement>(null)
@@ -156,7 +163,7 @@ export function CodeBlock(props: CodeBlockProps) {
     const observer = new ResizeObserver(measure)
     observer.observe(node)
     return () => observer.disconnect()
-  }, [children, corner, titled, wrap, lines, fill])
+  }, [children, corner, headed, wrap, lines, fill])
 
   // Clears the timer on unmount, so it never sets state on an unmounted
   // component.
@@ -221,14 +228,15 @@ export function CodeBlock(props: CodeBlockProps) {
     </pre>
   )
 
-  if (titled) {
+  if (headed) {
     return (
       // The frame draws the block's surface around the header and the code, so
-      // the header stays put while the code scrolls under it.
+      // the header stays put while the code scrolls under it. A bounded block
+      // with no title draws the header for its copy control alone.
       <div className={styles.framed} data-fill={fill ? '' : undefined}>
         <div className={styles.header}>
-          <span className={styles.title}>{title}</span>
-          {/* The copy is what a titled block is often for, so its control shows
+          {titled ? <span className={styles.title}>{title}</span> : null}
+          {/* The copy is what a headed block is often for, so its control shows
               its words. CopyButton announces the confirmation itself. */}
           {copyable ? (
             <CopyButton
@@ -245,17 +253,21 @@ export function CodeBlock(props: CodeBlockProps) {
     )
   }
 
+  if (fill) {
+    // A filling block's wrapper takes the height its parent gives and holds the
+    // two-line floor. The block takes its height from the wrapper, so its code
+    // never makes the parent taller, and its width from its code, as a block
+    // that does not fill.
+    return <div className={styles.filling}>{pre}</div>
+  }
+
   if (!corner) return pre
 
   return (
     // The wrapper exists only for the corner control, so a plain block's root
     // is the `<pre>`. It carries `data-state="copied"`, the one
     // post-interaction state.
-    <div
-      className={styles.copyable}
-      data-fill={fill ? '' : undefined}
-      data-state={copied ? 'copied' : undefined}
-    >
+    <div className={styles.copyable} data-state={copied ? 'copied' : undefined}>
       {pre}
 
       {/* Corner control, placed like Dialog's close: a real Button outside the

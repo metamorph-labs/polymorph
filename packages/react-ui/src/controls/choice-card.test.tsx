@@ -361,7 +361,7 @@ describe('layout', () => {
     await page.viewport(1280, 800)
   })
 
-  it('draws the mark above the label by default, as it always has', () => {
+  it('draws the mark above the label by default', () => {
     render(<ChoiceCard mode="single" options={[CHANNEL]} label="Channel" />)
     const control = radio(CHANNEL.label)
     expect(screen.getByRole('radiogroup').getAttribute('data-layout')).toBe('stacked')

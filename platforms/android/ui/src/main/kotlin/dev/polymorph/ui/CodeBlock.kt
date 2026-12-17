@@ -15,9 +15,11 @@
 // (`pmFillHeight`); past either bound the code scrolls down inside the block.
 // The cap holds when both are given. `title` draws a header above the code,
 // outside its scroll: the title, and, when `copyable`, a CopyButton that shows
-// its words in place of the corner control.
+// its words in place of the corner control. A copyable block bounded by
+// `maxLines` or `fill` draws the header too, with the CopyButton alone, as the
+// web's does, whose vertical scrollbar runs where the corner control sits.
 //
-// `copyable` without a title adds the corner control: Button
+// `copyable` on a block with no header adds the corner control: Button
 // `ghost/neutral/sm`, icon-only `copy`, named by `copyLabel` ("Copy"), placed
 // as Dialog's close is, with its drawn box `space.4` from the corner and its
 // hit area reaching past it. The block reserves the control's width at the
@@ -85,8 +87,10 @@ object PMCodeBlock : PMCodeBlockRendering {
         val wraps = props.wrap ?: false
         val title = props.title?.takeIf { it.isNotEmpty() }
         val copyable = props.copyable ?: false
+        // The header: for a title, and for the copy control of a bounded block.
+        val headed = title != null || (copyable && bounded)
         // The corner control: a copyable block with no header, whose control is in the header.
-        val corner = copyable && title == null
+        val corner = copyable && !headed
         val shape = theme.rounded(theme.radius.md)
         val scroll = rememberScrollState()
         val down = rememberScrollState()
@@ -121,13 +125,13 @@ object PMCodeBlock : PMCodeBlockRendering {
         val reserve = if (corner) space.s4 + density.controlHeight.sm.dp else 0.dp
         // One line of the code, and the padding above and below it with the block's own border.
         val line = with(LocalDensity.current) { theme.text.sm.lineBox.sp.toDp() }
-        val edges = PMGeometry.bothEdges(space.s4) + if (title == null) PMGeometry.bothEdges(PMGeometry.hairline) else 0.dp
+        val edges = PMGeometry.bothEdges(space.s4) + if (headed) 0.dp else PMGeometry.bothEdges(PMGeometry.hairline)
         val bound = when {
             lines != null -> Modifier.heightIn(max = line * lines + edges)
             fills -> Modifier.pmFillHeight(line + line + edges)
             else -> Modifier
         }
-        val surface = if (title == null) {
+        val surface = if (!headed) {
             Modifier
                 .clip(shape)
                 .background(theme.colors.bgSubtle.color)
@@ -180,7 +184,7 @@ object PMCodeBlock : PMCodeBlockRendering {
             }
         }
 
-        if (title == null) {
+        if (!headed) {
             block()
         } else {
             // The frame draws the surface around the header and the code, so the header stays put
@@ -197,17 +201,20 @@ object PMCodeBlock : PMCodeBlockRendering {
                         .fillMaxWidth()
                         .heightIn(min = density.controlHeight.sm.dp + PMGeometry.bothEdges(space.s2))
                         .padding(start = space.s4, end = space.s2, top = space.s2, bottom = space.s2),
-                    horizontalArrangement = Arrangement.spacedBy(space.s3),
+                    horizontalArrangement = Arrangement.spacedBy(space.s3, Alignment.End),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = title,
-                        style = theme.text.sm.label(theme).textStyle,
-                        color = theme.colors.textSecondary.color,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
+                    // With no title the control still ends the row.
+                    if (title != null) {
+                        Text(
+                            text = title,
+                            style = theme.text.sm.label(theme).textStyle,
+                            color = theme.colors.textSecondary.color,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                     if (copyable) {
                         // The header's control shows its words and announces the confirmation itself.
                         PMCopyButton(
@@ -243,7 +250,8 @@ private fun Modifier.pmFillHeight(least: Dp): Modifier = layout { measurable, co
 /**
  * CodeBlock's states, from the spec's States table: a command that fits, a
  * line wider than the column, the copy control, both, a wrapped paragraph, a
- * capped block, a block that fills its box and a titled one.
+ * capped block, a block that fills its box, a titled one, and a bounded one
+ * whose copy control is in its header.
  */
 object CodeBlockStates : PMStates {
     override val member = "CodeBlock"
@@ -306,5 +314,9 @@ object CodeBlockStates : PMStates {
                 "titled — the header with the title and the copy control",
                 expect = mapOf("max-lines" to "6", "wrap" to "true", "label" to "Setup prompt"),
             ) { PMCodeBlock(children = setup, copyable = true, wrap = true, maxLines = 6.0, title = "Setup prompt") },
+            PMStateEntry(
+                "bounded and copyable — the copy control in a header",
+                expect = mapOf("max-lines" to "4", "overflowing" to "true", "label" to "Code block"),
+            ) { PMCodeBlock(children = lines, copyable = true, maxLines = 4.0) },
         )
 }

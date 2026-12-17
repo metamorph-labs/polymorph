@@ -14,12 +14,19 @@
 // The root carries `min-columns`, the floor in use, when it is two or more.
 // Every cell keeps its track in every band: a lone last cell is not widened.
 //
+// A Bespoke zone among the children is one cell, as on the web: the Grid tells
+// what it holds that it is its cells (`LocalPMGridCell`), and the zone draws
+// its several views one under another in that cell rather than over one
+// another.
+//
 // `patch` is the instance patch, as on Stack.
 
 package dev.polymorph.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 
 object PMGrid : PMGridRendering {
@@ -52,10 +59,20 @@ object PMGrid : PMGridRendering {
                 .pmMember("Grid", attributes)
                 .padding(horizontal = space[spacing.horizontal], vertical = space[spacing.vertical]),
         ) {
-            props.children?.invoke()
+            CompositionLocalProvider(LocalPMGridCell provides true) { props.children?.invoke() }
         }
     }
 }
+
+/**
+ * Whether what is composed is a Grid's cell: true for what a Grid holds. A
+ * Bespoke zone reads it and draws its views as one column in the cell, as the
+ * web's zone is a block box in a Grid (`grid.md`), and gives its own contents
+ * false. Compose cannot reset it at every member, as SwiftUI's `pmMember` does,
+ * so a zone inside another member in a Grid's cell reads it too, and draws its
+ * views in one column there as well.
+ */
+internal val LocalPMGridCell = compositionLocalOf { false }
 
 /**
  * Grid's states, from the spec's States table. The harness's canvas is

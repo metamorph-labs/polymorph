@@ -35,7 +35,8 @@ export interface CodeBlockProps {
    */
   copiedLabel?: string
   /**
-   * Draws the copy control, the block's only control.
+   * Draws the copy control, the block's only control: in the corner, or, on a block with a
+   * `title`, `maxLines` or `fill`, at the end of a header above the code.
    */
   copyable?: boolean
   /**
@@ -92,34 +93,33 @@ export interface CodeBlockProps {
 [attr.data-fill]="e3()"
 ><div
 [attr.class]="e4()"
-><span
-[attr.class]="e5()"
->{{ e6() }}</span>
-@if (e7()) {<pm-copy-button
-[value]="e8()"
-[label]="e9()"
-[copiedLabel]="e10()"
+>@if (e5()) {<span
+[attr.class]="e6()"
+>{{ e7() }}</span>}
+@if (e8()) {<pm-copy-button
+[value]="e9()"
+[label]="e10()"
+[copiedLabel]="e11()"
 size="sm"
-[showLabel]="e11()"
+[showLabel]="e12()"
 ></pm-copy-button>}</div>
 <pre
-[attr.class]="e12()"
-[style.--pm-code-block-lines]="e13()"
-[attr.data-overflowing]="e14()"
-[attr.data-copyable]="e15()"
-[attr.data-wrap]="e16()"
-[attr.data-max-lines]="e17()"
+[attr.class]="e13()"
+[style.--pm-code-block-lines]="e14()"
+[attr.data-overflowing]="e15()"
+[attr.data-copyable]="e16()"
+[attr.data-wrap]="e17()"
+[attr.data-max-lines]="e18()"
 [attr.data-fill]="e3()"
-[attr.tabindex]="e18()"
-[attr.role]="e19()"
-[attr.aria-label]="e20()"
+[attr.tabindex]="e19()"
+[attr.role]="e20()"
+[attr.aria-label]="e21()"
 data-member="code-block"
 [pmRef]="block"
-><code>@if (e21()) {@for (run of e22(); track e23($index); let index = $index) {@if (e24(run)) {<span
-[attr.data-token]="e25(run)"
->{{ e26(run) }}</span>} @else {{{ e27(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre></div>} @else if (e28()) {<div
-[attr.class]="e29()"
-[attr.data-fill]="e30()"
+><code>@if (e22()) {@for (run of e23(); track e24($index); let index = $index) {@if (e25(run)) {<span
+[attr.data-token]="e26(run)"
+>{{ e27(run) }}</span>} @else {{{ e28(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre></div>} @else if (e29()) {<div
+[attr.class]="e30()"
 [attr.data-state]="e31()"
 ><pre
 [attr.class]="e32()"
@@ -128,46 +128,63 @@ data-member="code-block"
 [attr.data-copyable]="e35()"
 [attr.data-wrap]="e36()"
 [attr.data-max-lines]="e37()"
-[attr.data-fill]="e30()"
-[attr.tabindex]="e38()"
-[attr.role]="e39()"
-[attr.aria-label]="e40()"
+[attr.data-fill]="e38()"
+[attr.tabindex]="e39()"
+[attr.role]="e40()"
+[attr.aria-label]="e41()"
 data-member="code-block"
 [pmRef]="block"
-><code>@if (e41()) {@for (run of e42(); track e43($index); let index = $index) {@if (e44(run)) {<span
-[attr.data-token]="e45(run)"
->{{ e46(run) }}</span>} @else {{{ e47(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>
+><code>@if (e42()) {@for (run of e43(); track e44($index); let index = $index) {@if (e45(run)) {<span
+[attr.data-token]="e46(run)"
+>{{ e47(run) }}</span>} @else {{{ e48(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>
 <div
-[attr.class]="e48()"
+[attr.class]="e49()"
 [pmRef]="control"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e49()"
-[icon]="e50()"
-[label]="e51()"
+[iconOnly]="e50()"
+[icon]="e51()"
+[label]="e52()"
 (click)="h1()"
 ></pm-button></div>
 <span
-[attr.class]="e52()"
+[attr.class]="e53()"
 aria-live="polite"
->{{ e53() }}</span></div>} @else {<pre
-[attr.class]="e54()"
-[style.--pm-code-block-lines]="e55()"
-[attr.data-overflowing]="e56()"
-[attr.data-copyable]="e57()"
-[attr.data-wrap]="e58()"
-[attr.data-max-lines]="e59()"
-[attr.data-fill]="e60()"
-[attr.tabindex]="e61()"
-[attr.role]="e62()"
-[attr.aria-label]="e63()"
+>{{ e54() }}</span></div>} @else if (e55()) {<div
+[attr.class]="e56()"
+><pre
+[attr.class]="e57()"
+[style.--pm-code-block-lines]="e58()"
+[attr.data-overflowing]="e59()"
+[attr.data-copyable]="e60()"
+[attr.data-wrap]="e61()"
+[attr.data-max-lines]="e62()"
+[attr.data-fill]="e63()"
+[attr.tabindex]="e64()"
+[attr.role]="e65()"
+[attr.aria-label]="e66()"
 data-member="code-block"
 [pmRef]="block"
-><code>@if (e64()) {@for (run of e65(); track e66($index); let index = $index) {@if (e67(run)) {<span
-[attr.data-token]="e68(run)"
->{{ e69(run) }}</span>} @else {{{ e70(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>}`,
+><code>@if (e67()) {@for (run of e68(); track e69($index); let index = $index) {@if (e70(run)) {<span
+[attr.data-token]="e71(run)"
+>{{ e72(run) }}</span>} @else {{{ e73(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre></div>} @else {<pre
+[attr.class]="e74()"
+[style.--pm-code-block-lines]="e75()"
+[attr.data-overflowing]="e76()"
+[attr.data-copyable]="e77()"
+[attr.data-wrap]="e78()"
+[attr.data-max-lines]="e79()"
+[attr.data-fill]="e80()"
+[attr.tabindex]="e81()"
+[attr.role]="e82()"
+[attr.aria-label]="e83()"
+data-member="code-block"
+[pmRef]="block"
+><code>@if (e84()) {@for (run of e85(); track e86($index); let index = $index) {@if (e87(run)) {<span
+[attr.data-token]="e88(run)"
+>{{ e89(run) }}</span>} @else {{{ e90(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>}`,
 })
 export class CodeBlock {
   /**
@@ -180,7 +197,8 @@ export class CodeBlock {
     transform: (value: CodeBlockProps['copiedLabel']) => (value === undefined ? 'Copied' : value),
   })
   /**
-   * Draws the copy control, the block's only control.
+   * Draws the copy control, the block's only control: in the corner, or, on a block with a
+   * `title`, `maxLines` or `fill`, at the end of a header above the code.
    */
   readonly copyable = input<
     Exclude<CodeBlockProps['copyable'], undefined>,
@@ -261,7 +279,12 @@ export class CodeBlock {
   )
   protected readonly filled = derived(() => this.lines.value === undefined && this.$p.fill === true)
   protected readonly titled = derived(() => this.$p.title !== undefined && this.$p.title !== '')
-  protected readonly corner = derived(() => this.$p.copyable && !this.titled.value)
+  protected readonly headed = derived(
+    () =>
+      this.titled.value ||
+      (this.$p.copyable && (this.lines.value !== undefined || this.filled.value)),
+  )
+  protected readonly corner = derived(() => this.$p.copyable && !this.headed.value)
   protected readonly named = derived(
     () => this.$p.label ?? (this.titled.value ? this.$p.title : 'Code block'),
   )
@@ -288,7 +311,7 @@ export class CodeBlock {
     watchEffect(
       () => [
         this.corner.value,
-        this.titled.value,
+        this.headed.value,
         this.$p.wrap,
         this.lines.value,
         this.filled.value,
@@ -315,420 +338,580 @@ export class CodeBlock {
   }
 
   protected e1() {
-    return this.titled.value
+    return this.headed.value
   }
 
   protected e2() {
-    if (!this.titled.value) return undefined as never
+    if (!this.headed.value) return undefined as never
     return styles.framed
   }
 
   protected e3() {
-    if (!this.titled.value) return undefined as never
+    if (!this.headed.value) return undefined as never
     return this.filled.value ? '' : undefined
   }
 
   protected e4() {
-    if (!this.titled.value) return undefined as never
+    if (!this.headed.value) return undefined as never
     return styles.header
   }
 
   protected e5() {
+    if (!this.headed.value) return undefined as never
+    return this.titled.value
+  }
+
+  protected e6() {
+    if (!this.headed.value) return undefined as never
     if (!this.titled.value) return undefined as never
     return styles.title
   }
 
-  protected e6() {
+  protected e7() {
+    if (!this.headed.value) return undefined as never
     if (!this.titled.value) return undefined as never
     return this.$p.title
   }
 
-  protected e7() {
-    if (!this.titled.value) return undefined as never
+  protected e8() {
+    if (!this.headed.value) return undefined as never
     return this.$p.copyable
   }
 
-  protected e8(): CopyButtonProps['value'] {
-    if (!this.titled.value) return undefined as never
+  protected e9(): CopyButtonProps['value'] {
+    if (!this.headed.value) return undefined as never
     if (!this.$p.copyable) return undefined as never
     return this.source.value
   }
 
-  protected e9(): CopyButtonProps['label'] {
-    if (!this.titled.value) return undefined as never
+  protected e10(): CopyButtonProps['label'] {
+    if (!this.headed.value) return undefined as never
     if (!this.$p.copyable) return undefined as never
     return this.$p.copyLabel
   }
 
-  protected e10(): CopyButtonProps['copiedLabel'] {
-    if (!this.titled.value) return undefined as never
+  protected e11(): CopyButtonProps['copiedLabel'] {
+    if (!this.headed.value) return undefined as never
     if (!this.$p.copyable) return undefined as never
     return this.$p.copiedLabel
   }
 
-  protected e11(): CopyButtonProps['showLabel'] {
-    if (!this.titled.value) return undefined as never
+  protected e12(): CopyButtonProps['showLabel'] {
+    if (!this.headed.value) return undefined as never
     if (!this.$p.copyable) return undefined as never
     return true
   }
 
-  protected e12() {
-    if (!this.titled.value) return undefined as never
+  protected e13() {
+    if (!this.headed.value) return undefined as never
     return styles.block
   }
 
-  protected e13() {
-    if (!this.titled.value) return undefined as never
+  protected e14() {
+    if (!this.headed.value) return undefined as never
     return this.lines.value === undefined ? undefined : String(this.lines.value)
   }
 
-  protected e14() {
-    if (!this.titled.value) return undefined as never
+  protected e15() {
+    if (!this.headed.value) return undefined as never
     return this.overflowing.value ? '' : undefined
   }
 
-  protected e15() {
-    if (!this.titled.value) return undefined as never
+  protected e16() {
+    if (!this.headed.value) return undefined as never
     return this.corner.value ? '' : undefined
   }
 
-  protected e16() {
-    if (!this.titled.value) return undefined as never
+  protected e17() {
+    if (!this.headed.value) return undefined as never
     return this.$p.wrap ? '' : undefined
   }
 
-  protected e17() {
-    if (!this.titled.value) return undefined as never
+  protected e18() {
+    if (!this.headed.value) return undefined as never
     return this.lines.value
   }
 
-  protected e18() {
-    if (!this.titled.value) return undefined as never
+  protected e19() {
+    if (!this.headed.value) return undefined as never
     return this.overflowing.value ? 0 : undefined
   }
 
-  protected e19() {
-    if (!this.titled.value) return undefined as never
+  protected e20() {
+    if (!this.headed.value) return undefined as never
     return this.overflowing.value ? 'region' : undefined
   }
 
-  protected e20() {
-    if (!this.titled.value) return undefined as never
+  protected e21() {
+    if (!this.headed.value) return undefined as never
     return this.overflowing.value ? this.named.value : undefined
   }
 
-  protected e21() {
-    if (!this.titled.value) return undefined as never
+  protected e22() {
+    if (!this.headed.value) return undefined as never
     return this.runs.value !== undefined
   }
 
-  e22() {
-    if (!this.titled.value) return undefined as never
+  e23() {
+    if (!this.headed.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     return this.runs.value ?? []
   }
 
-  protected e23(index: number) {
+  protected e24(index: number) {
     return index
   }
 
-  protected e24(run: Each<ReturnType<CodeBlock['e22']>>) {
-    if (!this.titled.value) return undefined as never
+  protected e25(run: Each<ReturnType<CodeBlock['e23']>>) {
+    if (!this.headed.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     return run.kind !== undefined
   }
 
-  protected e25(run: Each<ReturnType<CodeBlock['e22']>>) {
-    if (!this.titled.value) return undefined as never
+  protected e26(run: Each<ReturnType<CodeBlock['e23']>>) {
+    if (!this.headed.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (!(run.kind !== undefined)) return undefined as never
     return run.kind
   }
 
-  protected e26(run: Each<ReturnType<CodeBlock['e22']>>) {
-    if (!this.titled.value) return undefined as never
+  protected e27(run: Each<ReturnType<CodeBlock['e23']>>) {
+    if (!this.headed.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (!(run.kind !== undefined)) return undefined as never
     return run.text
   }
 
-  protected e27(run: Each<ReturnType<CodeBlock['e22']>>) {
-    if (!this.titled.value) return undefined as never
+  protected e28(run: Each<ReturnType<CodeBlock['e23']>>) {
+    if (!this.headed.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (run.kind !== undefined) return undefined as never
     return run.text
   }
 
-  protected e28() {
-    if (this.titled.value) return undefined as never
+  protected e29() {
+    if (this.headed.value) return undefined as never
     return this.corner.value
   }
 
-  protected e29() {
-    if (this.titled.value) return undefined as never
+  protected e30() {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return styles.copyable
   }
 
-  protected e30() {
-    if (this.titled.value) return undefined as never
-    if (!this.corner.value) return undefined as never
-    return this.filled.value ? '' : undefined
-  }
-
   protected e31() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.copied.value ? 'copied' : undefined
   }
 
   protected e32() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return styles.block
   }
 
   protected e33() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.lines.value === undefined ? undefined : String(this.lines.value)
   }
 
   protected e34() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.overflowing.value ? '' : undefined
   }
 
   protected e35() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.corner.value ? '' : undefined
   }
 
   protected e36() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.$p.wrap ? '' : undefined
   }
 
   protected e37() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.lines.value
   }
 
   protected e38() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.filled.value ? '' : undefined
+  }
+
+  protected e39() {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.overflowing.value ? 0 : undefined
   }
 
-  protected e39() {
-    if (this.titled.value) return undefined as never
+  protected e40() {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.overflowing.value ? 'region' : undefined
   }
 
-  protected e40() {
-    if (this.titled.value) return undefined as never
+  protected e41() {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.overflowing.value ? this.named.value : undefined
   }
 
-  protected e41() {
-    if (this.titled.value) return undefined as never
+  protected e42() {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.runs.value !== undefined
   }
 
-  e42() {
-    if (this.titled.value) return undefined as never
+  e43() {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     return this.runs.value ?? []
   }
 
-  protected e43(index: number) {
+  protected e44(index: number) {
     return index
   }
 
-  protected e44(run: Each<ReturnType<CodeBlock['e42']>>) {
-    if (this.titled.value) return undefined as never
+  protected e45(run: Each<ReturnType<CodeBlock['e43']>>) {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     return run.kind !== undefined
   }
 
-  protected e45(run: Each<ReturnType<CodeBlock['e42']>>) {
-    if (this.titled.value) return undefined as never
+  protected e46(run: Each<ReturnType<CodeBlock['e43']>>) {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (!(run.kind !== undefined)) return undefined as never
     return run.kind
   }
 
-  protected e46(run: Each<ReturnType<CodeBlock['e42']>>) {
-    if (this.titled.value) return undefined as never
+  protected e47(run: Each<ReturnType<CodeBlock['e43']>>) {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (!(run.kind !== undefined)) return undefined as never
     return run.text
   }
 
-  protected e47(run: Each<ReturnType<CodeBlock['e42']>>) {
-    if (this.titled.value) return undefined as never
+  protected e48(run: Each<ReturnType<CodeBlock['e43']>>) {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (run.kind !== undefined) return undefined as never
     return run.text
   }
 
-  protected e48() {
-    if (this.titled.value) return undefined as never
+  protected e49() {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return styles.control
   }
 
-  protected e49(): ButtonProps['iconOnly'] {
-    if (this.titled.value) return undefined as never
+  protected e50(): ButtonProps['iconOnly'] {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return true
   }
 
-  protected e50(): ButtonProps['icon'] {
-    if (this.titled.value) return undefined as never
+  protected e51(): ButtonProps['icon'] {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.copied.value ? 'confirm' : 'copy'
   }
 
-  protected e51(): ButtonProps['label'] {
-    if (this.titled.value) return undefined as never
+  protected e52(): ButtonProps['label'] {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.$p.copyLabel
   }
 
   protected h1(): void {
-    if (this.titled.value) return
+    if (this.headed.value) return
     if (!this.corner.value) return
     this.copy.value()
   }
 
-  protected e52() {
-    if (this.titled.value) return undefined as never
+  protected e53() {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return styles.reader
   }
 
-  protected e53() {
-    if (this.titled.value) return undefined as never
+  protected e54() {
+    if (this.headed.value) return undefined as never
     if (!this.corner.value) return undefined as never
     return this.copied.value ? this.$p.copiedLabel : ''
   }
 
-  protected e54() {
-    if (this.titled.value) return undefined as never
-    if (this.corner.value) return undefined as never
-    return styles.block
-  }
-
   protected e55() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
-    return this.lines.value === undefined ? undefined : String(this.lines.value)
+    return this.filled.value
   }
 
   protected e56() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
-    return this.overflowing.value ? '' : undefined
+    if (!this.filled.value) return undefined as never
+    return styles.filling
   }
 
   protected e57() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
-    return this.corner.value ? '' : undefined
+    if (!this.filled.value) return undefined as never
+    return styles.block
   }
 
   protected e58() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
-    return this.$p.wrap ? '' : undefined
+    if (!this.filled.value) return undefined as never
+    return this.lines.value === undefined ? undefined : String(this.lines.value)
   }
 
   protected e59() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
-    return this.lines.value
+    if (!this.filled.value) return undefined as never
+    return this.overflowing.value ? '' : undefined
   }
 
   protected e60() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
-    return this.filled.value ? '' : undefined
+    if (!this.filled.value) return undefined as never
+    return this.corner.value ? '' : undefined
   }
 
   protected e61() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
-    return this.overflowing.value ? 0 : undefined
+    if (!this.filled.value) return undefined as never
+    return this.$p.wrap ? '' : undefined
   }
 
   protected e62() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
-    return this.overflowing.value ? 'region' : undefined
+    if (!this.filled.value) return undefined as never
+    return this.lines.value
   }
 
   protected e63() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
-    return this.overflowing.value ? this.named.value : undefined
+    if (!this.filled.value) return undefined as never
+    return this.filled.value ? '' : undefined
   }
 
   protected e64() {
-    if (this.titled.value) return undefined as never
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
+    if (!this.filled.value) return undefined as never
+    return this.overflowing.value ? 0 : undefined
+  }
+
+  protected e65() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (!this.filled.value) return undefined as never
+    return this.overflowing.value ? 'region' : undefined
+  }
+
+  protected e66() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (!this.filled.value) return undefined as never
+    return this.overflowing.value ? this.named.value : undefined
+  }
+
+  protected e67() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (!this.filled.value) return undefined as never
     return this.runs.value !== undefined
   }
 
-  e65() {
-    if (this.titled.value) return undefined as never
+  e68() {
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
+    if (!this.filled.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     return this.runs.value ?? []
   }
 
-  protected e66(index: number) {
+  protected e69(index: number) {
     return index
   }
 
-  protected e67(run: Each<ReturnType<CodeBlock['e65']>>) {
-    if (this.titled.value) return undefined as never
+  protected e70(run: Each<ReturnType<CodeBlock['e68']>>) {
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
+    if (!this.filled.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     return run.kind !== undefined
   }
 
-  protected e68(run: Each<ReturnType<CodeBlock['e65']>>) {
-    if (this.titled.value) return undefined as never
+  protected e71(run: Each<ReturnType<CodeBlock['e68']>>) {
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
+    if (!this.filled.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (!(run.kind !== undefined)) return undefined as never
     return run.kind
   }
 
-  protected e69(run: Each<ReturnType<CodeBlock['e65']>>) {
-    if (this.titled.value) return undefined as never
+  protected e72(run: Each<ReturnType<CodeBlock['e68']>>) {
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
+    if (!this.filled.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (!(run.kind !== undefined)) return undefined as never
     return run.text
   }
 
-  protected e70(run: Each<ReturnType<CodeBlock['e65']>>) {
-    if (this.titled.value) return undefined as never
+  protected e73(run: Each<ReturnType<CodeBlock['e68']>>) {
+    if (this.headed.value) return undefined as never
     if (this.corner.value) return undefined as never
+    if (!this.filled.value) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (run.kind !== undefined) return undefined as never
+    return run.text
+  }
+
+  protected e74() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return styles.block
+  }
+
+  protected e75() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return this.lines.value === undefined ? undefined : String(this.lines.value)
+  }
+
+  protected e76() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return this.overflowing.value ? '' : undefined
+  }
+
+  protected e77() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return this.corner.value ? '' : undefined
+  }
+
+  protected e78() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return this.$p.wrap ? '' : undefined
+  }
+
+  protected e79() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return this.lines.value
+  }
+
+  protected e80() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return this.filled.value ? '' : undefined
+  }
+
+  protected e81() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return this.overflowing.value ? 0 : undefined
+  }
+
+  protected e82() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return this.overflowing.value ? 'region' : undefined
+  }
+
+  protected e83() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return this.overflowing.value ? this.named.value : undefined
+  }
+
+  protected e84() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    return this.runs.value !== undefined
+  }
+
+  e85() {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    return this.runs.value ?? []
+  }
+
+  protected e86(index: number) {
+    return index
+  }
+
+  protected e87(run: Each<ReturnType<CodeBlock['e85']>>) {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    return run.kind !== undefined
+  }
+
+  protected e88(run: Each<ReturnType<CodeBlock['e85']>>) {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.kind
+  }
+
+  protected e89(run: Each<ReturnType<CodeBlock['e85']>>) {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.text
+  }
+
+  protected e90(run: Each<ReturnType<CodeBlock['e85']>>) {
+    if (this.headed.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (this.filled.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (run.kind !== undefined) return undefined as never
     return run.text

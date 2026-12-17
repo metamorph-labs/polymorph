@@ -125,9 +125,7 @@ describe('CodeBlock fills the row it is given with `fill`', () => {
     const { container } = render(
       <Grid columns={2} gap={4}>
         <div data-testid="neighbour" style={{ blockSize: '10rem' }} />
-        <CodeBlock fill copyable>
-          {LINES}
-        </CodeBlock>
+        <CodeBlock fill>{LINES}</CodeBlock>
       </Grid>,
       { container: host(900) },
     )
@@ -138,6 +136,65 @@ describe('CodeBlock fills the row it is given with `fill`', () => {
     expect(box.height).toBeCloseTo(neighbour.height, 0)
     expect(block.scrollHeight).toBeGreaterThan(block.clientHeight)
     expect(block.getAttribute('tabindex')).toBe('0')
+  })
+
+  it('fills the row with its header and its code when it is copyable', () => {
+    const { container } = render(
+      <Grid columns={2} gap={4}>
+        <div data-testid="neighbour" style={{ blockSize: '10rem' }} />
+        <CodeBlock fill copyable>
+          {LINES}
+        </CodeBlock>
+      </Grid>,
+      { container: host(900) },
+    )
+    const neighbour = screen.getByTestId('neighbour').getBoundingClientRect()
+    const block = blockIn(container)
+    const frame = (block.parentElement as HTMLElement).getBoundingClientRect()
+    const control = screen.getByRole('button', { name: 'Copy' }).getBoundingClientRect()
+    expect(frame.top).toBeCloseTo(neighbour.top, 0)
+    expect(frame.height).toBeCloseTo(neighbour.height, 0)
+    // The header holds the control above the code, which takes the rest of the row.
+    expect(control.bottom).toBeLessThanOrEqual(block.getBoundingClientRect().top)
+    expect(block.getBoundingClientRect().bottom).toBeCloseTo(frame.bottom - 1, 0)
+    expect(block.scrollHeight).toBeGreaterThan(block.clientHeight)
+  })
+
+  it('is as wide as the cell in a Grid', () => {
+    const { container } = render(
+      <Grid columns={2} gap={4}>
+        <div data-testid="neighbour" style={{ blockSize: '10rem' }} />
+        <CodeBlock fill>pnpm install</CodeBlock>
+      </Grid>,
+      { container: host(900) },
+    )
+    const neighbour = screen.getByTestId('neighbour').getBoundingClientRect()
+    expect(blockIn(container).getBoundingClientRect().width).toBeCloseTo(neighbour.width, 0)
+  })
+
+  it('is as wide as its code in a parent sized by its content, as a block that does not fill is', () => {
+    const COMMAND = 'pnpm add @polymorph/react-ui'
+    const { container } = render(
+      <>
+        <div data-testid="row" style={{ display: 'flex', alignItems: 'flex-start' }}>
+          <CodeBlock fill>{COMMAND}</CodeBlock>
+        </div>
+        <div data-testid="fit" style={{ inlineSize: 'fit-content' }}>
+          <CodeBlock fill>{COMMAND}</CodeBlock>
+        </div>
+        <div style={{ inlineSize: 'fit-content' }}>
+          <CodeBlock>{COMMAND}</CodeBlock>
+        </div>
+      </>,
+      { container: host(900) },
+    )
+    const [inRow, inFit, plain] = [
+      ...container.querySelectorAll<HTMLElement>('[data-member="code-block"]'),
+    ].map((block) => block.getBoundingClientRect().width) as [number, number, number]
+    // Wider than its padding and border: the code sets its width.
+    expect(plain).toBeGreaterThan(100)
+    expect(inRow).toBeCloseTo(plain, 0)
+    expect(inFit).toBeCloseTo(plain, 0)
   })
 
   it('stretches to a neighbour taller than its code as a plain block does', () => {
@@ -223,11 +280,77 @@ describe('CodeBlock draws a header with `title`', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe('Copied')
   })
 
-  it('keeps the corner control without a title', () => {
+  it('keeps the corner control without a title on a block that is not bounded', () => {
     const { container } = render(<CodeBlock copyable>pnpm add @polymorph/react-ui</CodeBlock>)
     const control = screen.getByRole('button', { name: 'Copy' })
     expect(control.dataset['member']).toBe('button')
     expect(control.hasAttribute('data-icon-only')).toBe(true)
     expect(blockIn(container).hasAttribute('data-copyable')).toBe(true)
+  })
+})
+
+/**
+ * A bounded block scrolls down, and its vertical scrollbar is drawn outside its
+ * padding, at the inline end, where the corner control would sit. So a copyable
+ * block with `maxLines` or `fill` draws its copy control in a header above the
+ * scroll container, with no title when it is given none.
+ */
+describe('CodeBlock draws a header for the copy control of a bounded block', () => {
+  const BOUNDED = {
+    maxLines: () => (
+      <CodeBlock copyable maxLines={3}>
+        {LINES}
+      </CodeBlock>
+    ),
+    fill: () => (
+      <Grid columns={2} gap={4}>
+        <div style={{ blockSize: '10rem' }} />
+        <CodeBlock copyable fill>
+          {LINES}
+        </CodeBlock>
+      </Grid>
+    ),
+  }
+
+  for (const [form, draw] of Object.entries(BOUNDED)) {
+    it(`draws the control beside no scroll container with ${form}`, () => {
+      const { container } = render(draw(), { container: host(900) })
+      const block = blockIn(container)
+      const control = screen.getByRole('button', { name: 'Copy' })
+      expect(block.scrollHeight).toBeGreaterThan(block.clientHeight)
+      // A CopyButton that shows its words, outside the block, and no corner control or reserve.
+      expect(control.dataset['member']).toBe('copy-button')
+      expect(control.textContent).toContain('Copy')
+      expect(block.contains(control)).toBe(false)
+      expect(block.hasAttribute('data-copyable')).toBe(false)
+      expect(container.querySelectorAll('button')).toHaveLength(1)
+      // No title is drawn: the header holds the CopyButton and its status region alone.
+      const header = block.parentElement?.firstElementChild as HTMLElement
+      expect(header.contains(control)).toBe(true)
+      expect([...header.children].filter((child) => child !== control)).toEqual([
+        header.querySelector('[role="status"]'),
+      ])
+      const [button, scroll] = [control.getBoundingClientRect(), block.getBoundingClientRect()]
+      const overlaps =
+        button.left < scroll.right &&
+        scroll.left < button.right &&
+        button.top < scroll.bottom &&
+        scroll.top < button.bottom
+      expect(overlaps).toBe(false)
+      expect(button.bottom).toBeLessThanOrEqual(scroll.top)
+      expect(scroll.right - button.right).toBeLessThan(
+        Number.parseFloat(getComputedStyle(block).paddingRight),
+      )
+    })
+  }
+
+  it('names the region by its default without a title', () => {
+    const { container } = render(
+      <CodeBlock copyable maxLines={3}>
+        {LINES}
+      </CodeBlock>,
+      { container: host(600) },
+    )
+    expect(blockIn(container).getAttribute('aria-label')).toBe('Code block')
   })
 })

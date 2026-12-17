@@ -31,7 +31,8 @@ export interface CodeBlockProps {
    */
   copiedLabel?: string
   /**
-   * Draws the copy control, the block's only control.
+   * Draws the copy control, the block's only control: in the corner, or, on a block with a
+   * `title`, `maxLines` or `fill`, at the end of a header above the code.
    */
   copyable?: boolean
   /**
@@ -106,7 +107,8 @@ const lines = $derived(
 )
 const filled = $derived(lines === undefined && fill === true)
 const titled = $derived(title !== undefined && title !== '')
-const corner = $derived(copyable && !titled)
+const headed = $derived(titled || (copyable && (lines !== undefined || filled)))
+const corner = $derived(copyable && !headed)
 const named = $derived(label ?? (titled ? title : 'Code block'))
 const source = $derived(childrenText.current)
 const runs = $derived(
@@ -140,7 +142,7 @@ const effect1 = () => {
   }
   run()
 }
-watchEffect(effect1, { watch: () => [corner, titled, wrap, lines, filled] })
+watchEffect(effect1, { watch: () => [corner, headed, wrap, lines, filled] })
 onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
@@ -167,11 +169,11 @@ watchEffect(effect4, { watch: () => language })
 
 {@render joined.start?.()
 }{#if joined.shown
-  }{#if titled
+  }{#if headed
     }<div class={styles.framed} data-fill={(filled) ? '' : undefined}
       ><div class={styles.header}
-        ><span class={styles.title}>{title}</span
-        >{#if copyable
+        >{#if titled}<span class={styles.title}>{title}</span>{/if
+        }{#if copyable
           }<CopyButton value={source} label={copyLabel} {copiedLabel} size="sm" showLabel={true}
         />{/if
       }</div
@@ -204,10 +206,7 @@ watchEffect(effect4, { watch: () => language })
       ></pre
     ></div
   >{:else if corner
-    }<div
-      class={styles.copyable}
-      data-fill={(filled) ? '' : undefined}
-      data-state={(copied) ? 'copied' : undefined}
+    }<div class={styles.copyable} data-state={(copied) ? 'copied' : undefined}
       ><pre
         bind:this={block}
         class={styles.block}
@@ -246,6 +245,36 @@ watchEffect(effect4, { watch: () => language })
           onClick={() => { copy() }}
       /></div
       ><span class={styles.reader} aria-live="polite">{copied ? copiedLabel : ''}</span
+    ></div
+  >{:else if filled
+    }<div class={styles.filling}
+      ><pre
+        bind:this={block}
+        class={styles.block}
+        style:--pm-code-block-lines={lines === undefined ? undefined : String(lines)}
+        data-overflowing={(overflowing) ? '' : undefined}
+        data-copyable={(corner) ? '' : undefined}
+        data-wrap={(wrap) ? '' : undefined}
+        data-max-lines={lines}
+        data-fill={(filled) ? '' : undefined}
+        tabindex={((overflowing) ? 0 : undefined) as never}
+        role={(overflowing) ? 'region' : undefined}
+        aria-label={(overflowing) ? named : undefined}
+        data-member="code-block"
+        ><code
+          >{#if runs !== undefined
+            }{#each runs ?? [] as run, index (index)
+              }{#if run.kind !== undefined
+                }<span data-token={run.kind}>{run.text}</span
+              >{:else
+                }{run.text
+              }{/if
+            }{/each
+          }{:else
+            }{@render children?.()
+          }{/if
+        }</code
+      ></pre
     ></div
   >{:else
     }<pre

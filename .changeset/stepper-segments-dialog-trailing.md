@@ -25,5 +25,10 @@ trailing member narrows, the row keeps the title's height, and the trailing memb
 the dialog's accessible name. A Dialog without it draws as before.
 
 On iOS and Android, `PMStepper` draws the segments with the platform's bar, as one progress element
-named by `label`, and `PMDialog` draws `trailing` after the title on its first baseline. Both new
-fields come last in their props, so a positional call compiles as before.
+named by `label`, and `PMDialog` draws `trailing` after the title on its first baseline.
+`PMStepperProps` takes `variant` and `label` last. `PMDialogProps` takes `trailing` before
+`children`, because `children` comes last in every contract so a view builder or a composable
+lambda can trail (`docs/native.md`). A Kotlin call that passes every argument by position must
+name `trailing` or `children`: the argument in `children`'s old place now reaches `trailing`. A
+call that passes `children` as a trailing lambda is unchanged, and so is every Swift call, which
+names its arguments.

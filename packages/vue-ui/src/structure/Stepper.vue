@@ -103,7 +103,9 @@ const effect1 = () => {
         argument: 'number',
         run: (value) =>
           (() => {
-            if (!listening.stepSelect) throw new Error('These steps are not revisitable.')
+            if (props.variant === 'segments' || !listening.stepSelect) {
+              throw new Error('These steps are not revisitable.')
+            }
             if (!Number.isInteger(value) || value < 0 || value >= props.activeIndex) {
               throw new Error(`Step ${value} is not a completed step, so it cannot be revisited.`)
             }

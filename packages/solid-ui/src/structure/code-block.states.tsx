@@ -92,5 +92,15 @@ export const states: ComponentStates = {
         </CodeBlock>
       ),
     },
+    {
+      name: 'bounded and copyable — the copy control in a header, clear of the scrollbar',
+      render: (overrides = {}) => (
+        <CodeBlock copyable={true} maxLines={4} {...overrides}>
+          {
+            'step 1: pnpm proof\nstep 2: pnpm proof\nstep 3: pnpm proof\nstep 4: pnpm proof\nstep 5: pnpm proof\nstep 6: pnpm proof\nstep 7: pnpm proof\nstep 8: pnpm proof\nstep 9: pnpm proof\nstep 10: pnpm proof\nstep 11: pnpm proof\nstep 12: pnpm proof'
+          }
+        </CodeBlock>
+      ),
+    },
   ],
 }

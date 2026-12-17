@@ -2,9 +2,11 @@
  *
  * The `<pre>` is the scroll container itself: the spec's anatomy is only
  * `<pre><code>`, and a wrapper would split the border from the scrolling. A
- * block with a `title` is the one exception: its frame draws the surface
- * around the header and the `<pre>`, so the header stays put while the code
- * scrolls. */
+ * block with a header is the one exception: its frame draws the surface around
+ * the header and the `<pre>`, so the header stays put while the code scrolls.
+ * A `title` draws the header, and so does the copy control of a block bounded
+ * by `maxLines` or `fill`. A filling block with no header has a wrapper that
+ * draws nothing and gives it its height (`.filling`). */
 
 .block {
   composes: focusRing from '../conventions/focus.module.css';
@@ -52,18 +54,15 @@
 
 /* `fill`: the block fills the height its parent gives it, a grid row it shares
    with a taller neighbour or a box of a set height, and scrolls down past it.
-   Size containment keeps the code's length out of the parent's sizing, so the
-   neighbour sets the row's height and a long prompt does not. `block-size:
-   100%` fills a parent whose height is set; a grid row stretches the block as
-   it stretches every cell. In a parent that gives it no height the floor holds:
-   two lines, the least the corner control needs. */
+   Its own height is zero, so the code's length is no part of the parent's
+   sizing and the neighbour sets the row's height, and its least height is all
+   of the row its wrapper (`.filling`, or the frame's second row) gives it. The
+   block's width is not contained: it follows the code, as a block that does
+   not fill, so a parent sized by its content (a flex row, a fit-content box)
+   is as wide as the code. */
 .block[data-fill] {
-  contain: size;
-  block-size: 100%;
-  min-block-size: calc(
-    2 * var(--pm-text-sm-line-height) * var(--pm-text-sm-size) + 2 * var(--pm-space-4) + 2 *
-      var(--pm-border-width)
-  );
+  block-size: 0;
+  min-block-size: 100%;
   overflow-y: auto;
 }
 
@@ -74,8 +73,8 @@
   padding-inline-end: calc(var(--pm-space-2) + var(--pm-control-height-sm) + var(--pm-space-4));
 }
 
-/* The wrapper exists only when copyable. It is the containing block for the
-   corner control and paints nothing.
+/* The wrapper exists only for the corner control, on a copyable block with no
+   header. It is the containing block for the control and paints nothing.
 
    It is a one-cell grid so the block always fills it. A row that stretches the
    wrapper beside a taller neighbour then stretches the block with it, as it
@@ -88,10 +87,23 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* A wrapper that fills takes the height its parent gives it, and its one cell
-   stretches the block to it. */
-.copyable[data-fill],
-.framed[data-fill] {
+/* A filling block's wrapper, when it has no header. It takes the height its
+   parent gives it: `block-size: 100%` of a parent whose height is set, and the
+   row's height in a grid row. Its one row is at least two lines of code with
+   the block's padding and border, the floor in a parent that gives it no
+   height, and otherwise all of that height, which the block fills. Its one
+   column follows the block's width, so the wrapper is as wide as the code in a
+   parent sized by its content and as wide as the cell in a Grid. */
+.filling {
+  display: grid;
+  grid-template-rows: minmax(
+    calc(
+      2 * var(--pm-text-sm-line-height) * var(--pm-text-sm-size) + 2 * var(--pm-space-4) + 2 *
+        var(--pm-border-width)
+    ),
+    1fr
+  );
+  grid-template-columns: minmax(0, 1fr);
   block-size: 100%;
 }
 
@@ -104,7 +116,9 @@
    It ends where the second line of code ends, which is the least that holds
    the button, so it never covers part of a line. A one-line block is shorter
    than that, and the maximum stops the control at the block's bottom padding
-   there, clear of the rounded corner and of a scrollbar. */
+   there, clear of the rounded corner and of the sideways scrollbar. A block
+   bounded by `maxLines` or `fill` scrolls down, and its vertical scrollbar
+   would run under the control, so it draws its copy control in a header. */
 .control {
   position: absolute;
   inset-block-start: 1px;
@@ -148,8 +162,7 @@
   border-end-start-radius: calc(var(--pm-radius-md) - var(--pm-border-width));
 }
 
-/* Inside the frame the block has no border of its own, so its cap and its
-   floor count none. */
+/* Inside the frame the block has no border of its own, so its cap counts none. */
 .framed > .block[data-max-lines] {
   max-block-size: calc(
     var(--pm-code-block-lines) * var(--pm-text-sm-line-height) * var(--pm-text-sm-size) + 2 *
@@ -157,23 +170,31 @@
   );
 }
 
-.framed > .block[data-fill] {
-  min-block-size: calc(
-    2 * var(--pm-text-sm-line-height) * var(--pm-text-sm-size) + 2 * var(--pm-space-4)
-  );
+/* A frame that fills takes the height its parent gives it, as `.filling` does,
+   and its second row, the code's, is at least two lines with the block's
+   padding, and otherwise what the header leaves. */
+.framed[data-fill] {
+  grid-template-rows:
+    auto
+    minmax(
+      calc(2 * var(--pm-text-sm-line-height) * var(--pm-text-sm-size) + 2 * var(--pm-space-4)),
+      1fr
+    );
+  block-size: 100%;
 }
 
 /* The header: the title at the start and the copy control at the end, on one
-   row above a hairline. It is as tall as a small control and its padding with
-   or without the control, so titled blocks beside each other line up. The
-   start inset is the code's, so the title starts where the code does; the end
-   inset is smaller, because the copy control is a ghost Button with inline
-   padding of its own. */
+   row above a hairline. A bounded block with no title draws it for the copy
+   control alone, which stays at the end. It is as tall as a small control and
+   its padding with or without the control, so headed blocks beside each other
+   line up. The start inset is the code's, so the title starts where the code
+   does; the end inset is smaller, because the copy control is a ghost Button
+   with inline padding of its own. */
 .header {
   display: flex;
   gap: var(--pm-space-3);
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   min-block-size: calc(var(--pm-control-height-sm) + 2 * var(--pm-space-2));
   padding-block: var(--pm-space-2);
   padding-inline: var(--pm-space-4) var(--pm-space-2);
@@ -182,9 +203,11 @@
 
 /* The title, in the label register: the body's small step at the label weight,
    in secondary text, so the code stays the block's primary text. One line, cut
-   with an ellipsis before the copy control is squeezed. */
+   with an ellipsis before the copy control is squeezed. Its end margin takes
+   the row's free space, so it starts the row and the control ends it. */
 .title {
   min-inline-size: 0;
+  margin-inline-end: auto;
   overflow: hidden;
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);

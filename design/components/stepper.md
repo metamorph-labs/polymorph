@@ -43,7 +43,7 @@ Attributes: steps `data-state="completed|active|upcoming|error"`,
 step also carries `aria-current="step"`. With segments the root carries
 `data-variant="segments"` and no `data-orientation`, and each segment carries the step's
 `data-state` and `data-filled?`. A Stepper that passes no `variant` carries no
-`data-variant`, so it renders as it always has. `error` replaces the progress state in
+`data-variant` and draws its steps. `error` replaces the progress state in
 `data-state`, because it decides how the step looks now. Position keeps its other jobs:
 `aria-current` still marks the active step, the connector fill still follows
 `activeIndex`, and an errored *completed* step stays revisitable, because that is the

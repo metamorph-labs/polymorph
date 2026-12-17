@@ -422,7 +422,7 @@ describe('the trailing member', () => {
   const trailing = () =>
     document.querySelector('[data-dialog-part="trailing"]') as HTMLElement | null
 
-  it('draws nothing new without one: the title is the panel’s first child, as it was', () => {
+  it('draws no title row without one: the title is the panel’s first child', () => {
     render(
       <Dialog defaultOpen title="Discard?" trigger={<Button label="Open" />}>
         <p>body</p>
@@ -430,6 +430,22 @@ describe('the trailing member', () => {
     )
     expect((panel() as HTMLElement).firstElementChild).toBe(title())
     expect(document.querySelector('[data-dialog-part="header"]')).toBeNull()
+  })
+
+  it('draws no title row for a trailing member React draws nothing for', async () => {
+    // `false` is what `trailing={shown && <Text …/>}` passes while `shown` is false.
+    for (const empty of [null, false, true]) {
+      const view = render(
+        <Dialog defaultOpen title="Discard?" trailing={empty} trigger={<Button label="Open" />}>
+          <p>body</p>
+        </Dialog>,
+      )
+      expect((panel() as HTMLElement).firstElementChild).toBe(title())
+      expect(document.querySelector('[data-dialog-part="header"]')).toBeNull()
+      expect(trailing()).toBeNull()
+      view.unmount()
+      await vi.waitFor(() => expect(panels()).toHaveLength(0))
+    }
   })
 
   it('sits at the end of the title’s row, and is no part of the dialog’s name', () => {

@@ -499,6 +499,7 @@ export type {
   StepperProps,
   StepperSpoken,
   StepperSpokenState,
+  StepperVariant,
 } from './structure/Stepper'
 export { TableOfContents } from './structure/TableOfContents'
 export type { TableOfContentsItem, TableOfContentsProps } from './structure/TableOfContents'

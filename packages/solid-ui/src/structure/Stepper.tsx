@@ -124,8 +124,9 @@ export default function Stepper(given: StepperProps): JSX.Element {
             argument: 'number',
             run: (value) =>
               (() => {
-                if (!(props.onStepSelect !== undefined))
+                if (props.variant === 'segments' || !(props.onStepSelect !== undefined)) {
                   throw new Error('These steps are not revisitable.')
+                }
                 if (!Number.isInteger(value) || value < 0 || value >= props.activeIndex) {
                   throw new Error(
                     `Step ${value} is not a completed step, so it cannot be revisited.`,
