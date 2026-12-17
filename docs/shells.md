@@ -398,7 +398,7 @@ what only exists in Vue:
 | Export | What it does |
 | --- | --- |
 | `Glyph`, `Icon` | the icon gateway: `Glyph` draws a role's glyph from `glyphs.ts`, `Icon` is the member |
-| `BrandMark` | a third-party mark from the engine's brand data (`BRAND_DRAWINGS`), in the provider's colours, as the React foundation's `BrandMark` draws it; ProviderButton names it as an element |
+| `BrandMark` | a third-party mark from the engine's brand data (`BRAND_DRAWINGS`), in the provider's colours, as the React foundation's `BrandMark` draws it; ProviderButton and ChoiceCard name it as an element |
 | `usePresence`, `useKeyedPresence` (`@polymorph/vue/motion`) | keep exiting content mounted while it plays its exit, through the engine's motion engine or the recipe's CSS animation; the keyed one per item of a list. `usePresence` takes the anchored `side` and `align`, the sheet's edge, `appear` and `reflow` (`PresenceOptions`) |
 | `useControlRef` | hands a member's native control to the caller's `controlRef` |
 | `useMediaQuery`, `MEDIA_QUERIES` | the vocabulary's named media queries (`phone`, the sheet presentation's threshold), followed from mount. A member being hydrated reads `false` until it mounts, as the server did, and one mounted in the browser reads the query at once, as React reads its server snapshot only while it hydrates |
