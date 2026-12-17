@@ -2477,7 +2477,8 @@ public struct PMCodeBlockProps {
   /// The accessible name when the block overflows and becomes a scroll region; defaults to the
   /// `title`, else to `'Code block'`, and apps pass a localized one.
   public var label: String?
-  /// Draws the copy control, the block's only control.
+  /// Draws the copy control, the block's only control: in the corner, or, on a block with a
+  /// `title`, `maxLines` or `fill`, at the end of a header above the code.
   public var copyable: Bool?
   /// The copy control's accessible name, default `'Copy'`; apps pass a localized one.
   public var copyLabel: String?

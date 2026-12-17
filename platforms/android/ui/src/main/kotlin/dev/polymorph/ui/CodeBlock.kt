@@ -235,7 +235,7 @@ object PMCodeBlock : PMCodeBlockRendering {
 
 /**
  * A filling block's height: as tall as its parent allows, `least` at least,
- * and never taller for its code, as the web's size containment holds it. A
+ * and never taller for its code, as on the web. A
  * parent that sets no height (a scrolling column) gives it `least`. In a
  * Grid's stretched row its intrinsic height is `least`, so the row takes its
  * height from a taller neighbour and the block fills it.

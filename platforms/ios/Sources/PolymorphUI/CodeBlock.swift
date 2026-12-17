@@ -286,7 +286,7 @@ private struct PMCodeSurface: ViewModifier {
 
 /// The height a bounded CodeBlock takes. Capped, it is as tall as its code, up
 /// to `cap`. Filling, it is as tall as it is offered, `floor` at least, and its
-/// code never makes it taller, as the web's size containment holds it: in a
+/// code never makes it taller, as on the web: in a
 /// Grid's row it takes the row's height, which a taller neighbour sets.
 private struct PMCodeBlockBound: Layout {
   let cap: CGFloat?

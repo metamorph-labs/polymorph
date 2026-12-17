@@ -1725,7 +1725,10 @@ data class PMCodeBlockProps(
      * `title`, else to `'Code block'`, and apps pass a localized one.
      */
     val label: String? = null,
-    /** Draws the copy control, the block's only control. */
+    /**
+     * Draws the copy control, the block's only control: in the corner, or, on a block with a
+     * `title`, `maxLines` or `fill`, at the end of a header above the code.
+     */
     val copyable: Boolean? = null,
     /** The copy control's accessible name, default `'Copy'`; apps pass a localized one. */
     val copyLabel: String? = null,
