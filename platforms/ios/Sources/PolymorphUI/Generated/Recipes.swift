@@ -349,8 +349,8 @@ enum PMRecipe {
   /// `structure/qr-code.module.css`.
   static let qrSizeLg: CGFloat = 2
 
-  /// A disabled ProviderButton's brand mark's opacity, beside its grey label. 0.5, from
-  /// `controls/provider-button.module.css`.
+  /// A disabled brand mark's opacity, beside its grey label: a ProviderButton's, and a ChoiceCard
+  /// option's. 0.5, from `controls/provider-button.module.css`, `controls/choice-card.module.css`.
   static let brandMarkDisabledOpacity: CGFloat = 0.5
 
   /// A disabled AvatarButton's face's opacity, inside its disabled cell. 0.5, from

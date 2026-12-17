@@ -204,5 +204,108 @@ export const states: ComponentStates = {
         }),
       expect: { 'data-columns': '2' },
     },
+    {
+      name: 'a floor of two — two across however narrow',
+      render: (overrides = {}) =>
+        h(ChoiceCard, {
+          mode: 'single',
+          options: [
+            {
+              value: 'starter',
+              label: 'Starter',
+              description: 'For side projects and solo queues',
+            },
+            { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' },
+            { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' },
+          ],
+          columns: 3,
+          minColumns: 2,
+          defaultValue: 'team',
+          label: 'Plan',
+          ...overrides,
+        }),
+      expect: { 'data-columns': '3', 'data-min-columns': '2' },
+    },
+    {
+      name: 'inline — the icon beside the label, the description under it',
+      render: (overrides = {}) =>
+        h(ChoiceCard, {
+          mode: 'multiple',
+          options: [
+            {
+              value: 'email',
+              label: 'Email',
+              icon: 'inbox',
+              description: 'Every public reply, in your inbox',
+            },
+            {
+              value: 'inapp',
+              label: 'In-app',
+              icon: 'notification',
+              description: 'Badges in the sidebar as it happens',
+            },
+            {
+              value: 'chat',
+              label: 'Chat',
+              icon: 'comment',
+              description: 'Mirror threads to your chat tool',
+            },
+            {
+              value: 'webhook',
+              label: 'Webhook',
+              icon: 'link',
+              description: 'POST every event to your endpoint',
+            },
+          ],
+          layout: 'inline',
+          defaultValue: ['email'],
+          label: 'Notification channels',
+          ...overrides,
+        }),
+      expect: { 'data-layout': 'inline' },
+    },
+    {
+      name: 'brand marks — a provider beside its name, inline',
+      render: (overrides = {}) =>
+        h(ChoiceCard, {
+          mode: 'single',
+          options: [
+            { value: 'google', label: 'Google', brand: 'google' },
+            { value: 'microsoft', label: 'Microsoft', brand: 'microsoft' },
+            { value: 'github', label: 'GitHub', brand: 'github', disabled: true },
+          ],
+          layout: 'inline',
+          columns: 3,
+          defaultValue: 'google',
+          label: 'Sign-in provider',
+          ...overrides,
+        }),
+      expect: { 'data-layout': 'inline', 'data-columns': '3' },
+    },
+    {
+      name: 'brand marks — stacked, with descriptions',
+      render: (overrides = {}) =>
+        h(ChoiceCard, {
+          mode: 'single',
+          options: [
+            {
+              value: 'google',
+              label: 'Google',
+              brand: 'google',
+              description: 'Your Google Workspace account',
+            },
+            {
+              value: 'microsoft',
+              label: 'Microsoft',
+              brand: 'microsoft',
+              description: 'Your Microsoft 365 account',
+            },
+          ],
+          columns: 2,
+          label: 'Sign-in provider',
+          ...overrides,
+        }),
+      expect: { 'data-layout': 'stacked' },
+    },
   ],
 }

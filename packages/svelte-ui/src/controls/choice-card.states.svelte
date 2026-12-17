@@ -31,6 +31,26 @@ export const states: ComponentStates = {
       render: entry7,
       expect: { 'data-columns': '2' },
     },
+    {
+      name: 'a floor of two — two across however narrow',
+      render: entry8,
+      expect: { 'data-columns': '3', 'data-min-columns': '2' },
+    },
+    {
+      name: 'inline — the icon beside the label, the description under it',
+      render: entry9,
+      expect: { 'data-layout': 'inline' },
+    },
+    {
+      name: 'brand marks — a provider beside its name, inline',
+      render: entry10,
+      expect: { 'data-layout': 'inline', 'data-columns': '3' },
+    },
+    {
+      name: 'brand marks — stacked, with descriptions',
+      render: entry11,
+      expect: { 'data-layout': 'stacked' },
+    },
   ],
 }
 </script>
@@ -42,3 +62,7 @@ export const states: ComponentStates = {
 {#snippet entry5(overrides: Overrides)}<ChoiceCard mode="single" options={[{ value: 'starter', label: 'Starter', description: 'For side projects and solo queues' }, { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' }, { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' }]} defaultValue="team" disabled={true} label="Plan" {...overrides} />{/snippet}
 {#snippet entry6(overrides: Overrides)}<ChoiceCard mode="single" options={[{ value: 'starter', label: 'Starter', description: 'For side projects and solo queues' }, { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' }, { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' }]} invalid={true} label="Plan" {...overrides} />{/snippet}
 {#snippet entry7(overrides: Overrides)}<ChoiceCard mode="single" options={[{ value: 'starter', label: 'Starter', description: 'For side projects and solo queues' }, { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' }, { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' }]} columns={2} defaultValue="starter" label="Plan" {...overrides} />{/snippet}
+{#snippet entry8(overrides: Overrides)}<ChoiceCard mode="single" options={[{ value: 'starter', label: 'Starter', description: 'For side projects and solo queues' }, { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' }, { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' }]} columns={3} minColumns={2} defaultValue="team" label="Plan" {...overrides} />{/snippet}
+{#snippet entry9(overrides: Overrides)}<ChoiceCard mode="multiple" options={[{ value: 'email', label: 'Email', icon: 'inbox', description: 'Every public reply, in your inbox' }, { value: 'inapp', label: 'In-app', icon: 'notification', description: 'Badges in the sidebar as it happens' }, { value: 'chat', label: 'Chat', icon: 'comment', description: 'Mirror threads to your chat tool' }, { value: 'webhook', label: 'Webhook', icon: 'link', description: 'POST every event to your endpoint' }]} layout="inline" defaultValue={['email']} label="Notification channels" {...overrides} />{/snippet}
+{#snippet entry10(overrides: Overrides)}<ChoiceCard mode="single" options={[{ value: 'google', label: 'Google', brand: 'google' }, { value: 'microsoft', label: 'Microsoft', brand: 'microsoft' }, { value: 'github', label: 'GitHub', brand: 'github', disabled: true }]} layout="inline" columns={3} defaultValue="google" label="Sign-in provider" {...overrides} />{/snippet}
+{#snippet entry11(overrides: Overrides)}<ChoiceCard mode="single" options={[{ value: 'google', label: 'Google', brand: 'google', description: 'Your Google Workspace account' }, { value: 'microsoft', label: 'Microsoft', brand: 'microsoft', description: 'Your Microsoft 365 account' }]} columns={2} label="Sign-in provider" {...overrides} />{/snippet}

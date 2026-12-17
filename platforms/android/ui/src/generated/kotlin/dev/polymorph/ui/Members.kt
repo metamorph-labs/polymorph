@@ -815,6 +815,8 @@ fun PMChoiceCard(
     defaultValue: String? = null,
     onChange: ((String) -> Unit)? = null,
     columns: PMChoiceCardColumns? = null,
+    minColumns: PMChoiceCardMinColumns? = null,
+    layout: PMChoiceCardLayout? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
@@ -823,7 +825,7 @@ fun PMChoiceCard(
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = null, defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = null, defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, minColumns = minColumns, layout = layout, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -839,6 +841,8 @@ fun PMChoiceCard(
     defaultValue: String? = null,
     onChange: ((String) -> Unit)? = null,
     columns: PMChoiceCardColumns? = null,
+    minColumns: PMChoiceCardMinColumns? = null,
+    layout: PMChoiceCardLayout? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
@@ -847,7 +851,7 @@ fun PMChoiceCard(
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = PMChoiceValue.Single(value), defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = PMChoiceValue.Single(value), defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, minColumns = minColumns, layout = layout, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -862,6 +866,8 @@ fun PMChoiceCard(
     defaultValue: List<String>,
     onChange: ((List<String>) -> Unit)? = null,
     columns: PMChoiceCardColumns? = null,
+    minColumns: PMChoiceCardMinColumns? = null,
+    layout: PMChoiceCardLayout? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
@@ -870,7 +876,7 @@ fun PMChoiceCard(
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = null, defaultValue = PMChoiceValue.Multiple(defaultValue), onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = null, defaultValue = PMChoiceValue.Multiple(defaultValue), onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, minColumns = minColumns, layout = layout, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -886,6 +892,8 @@ fun PMChoiceCard(
     defaultValue: List<String>? = null,
     onChange: ((List<String>) -> Unit)? = null,
     columns: PMChoiceCardColumns? = null,
+    minColumns: PMChoiceCardMinColumns? = null,
+    layout: PMChoiceCardLayout? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
@@ -894,7 +902,7 @@ fun PMChoiceCard(
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = PMChoiceValue.Multiple(value), defaultValue = defaultValue?.let { PMChoiceValue.Multiple(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = PMChoiceValue.Multiple(value), defaultValue = defaultValue?.let { PMChoiceValue.Multiple(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, minColumns = minColumns, layout = layout, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**

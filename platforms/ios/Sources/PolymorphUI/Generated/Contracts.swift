@@ -1306,8 +1306,8 @@ public protocol PMBannerRendering: View {
 
 /// `BarChart.mode`.
 public enum PMBarChartMode: String, CaseIterable, Sendable {
-  case grouped
   case stacked
+  case grouped
   case diverging
 }
 
@@ -2205,6 +2205,19 @@ public enum PMChoiceCardColumns: Int, CaseIterable, Sendable {
   case columns3 = 3
 }
 
+/// `ChoiceCard.layout`.
+public enum PMChoiceCardLayout: String, CaseIterable, Sendable {
+  case inline
+  case stacked
+}
+
+/// `ChoiceCard.minColumns`: one of 1, 2, 3.
+public enum PMChoiceCardMinColumns: Int, CaseIterable, Sendable {
+  case minColumns1 = 1
+  case minColumns2 = 2
+  case minColumns3 = 3
+}
+
 /// `ChoiceCard.mode`.
 public enum PMChoiceCardMode: String, CaseIterable, Sendable {
   case single
@@ -2224,6 +2237,12 @@ public struct PMChoiceCardProps {
   public var onChange: (@MainActor (PMChoiceValue) -> Void)?
   /// The maximum column count. The container resolves the actual count on Grid's scale (`grid.md`).
   public var columns: PMChoiceCardColumns?
+  /// The fewest columns drawn, however narrow the container: Grid's floor (`grid.md`). Never more
+  /// than `columns`. Default 1, the ladder alone.
+  public var minColumns: PMChoiceCardMinColumns?
+  /// Where an option's mark sits. `stacked` draws it above the label; `inline` draws it at the
+  /// label's inline start, for options that are a mark and a name.
+  public var layout: PMChoiceCardLayout?
   public var disabled: Bool?
   /// The choice is wrong or missing: set by FormField from its `error`.
   public var invalid: Bool?
@@ -2244,6 +2263,8 @@ public struct PMChoiceCardProps {
     defaultValue: String? = nil,
     onChange: (@MainActor (String) -> Void)? = nil,
     columns: PMChoiceCardColumns? = nil,
+    minColumns: PMChoiceCardMinColumns? = nil,
+    layout: PMChoiceCardLayout? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
@@ -2261,6 +2282,8 @@ public struct PMChoiceCardProps {
       { @MainActor value in if case .single(let payload) = value { report(payload) } }
     }
     self.columns = columns
+    self.minColumns = minColumns
+    self.layout = layout
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
@@ -2279,6 +2302,8 @@ public struct PMChoiceCardProps {
     defaultValue: String? = nil,
     onChange: (@MainActor (String) -> Void)? = nil,
     columns: PMChoiceCardColumns? = nil,
+    minColumns: PMChoiceCardMinColumns? = nil,
+    layout: PMChoiceCardLayout? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
@@ -2296,6 +2321,8 @@ public struct PMChoiceCardProps {
       { @MainActor value in if case .single(let payload) = value { report(payload) } }
     }
     self.columns = columns
+    self.minColumns = minColumns
+    self.layout = layout
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
@@ -2313,6 +2340,8 @@ public struct PMChoiceCardProps {
     defaultValue: [String],
     onChange: (@MainActor ([String]) -> Void)? = nil,
     columns: PMChoiceCardColumns? = nil,
+    minColumns: PMChoiceCardMinColumns? = nil,
+    layout: PMChoiceCardLayout? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
@@ -2330,6 +2359,8 @@ public struct PMChoiceCardProps {
       { @MainActor value in if case .multiple(let payload) = value { report(payload) } }
     }
     self.columns = columns
+    self.minColumns = minColumns
+    self.layout = layout
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
@@ -2348,6 +2379,8 @@ public struct PMChoiceCardProps {
     defaultValue: [String]? = nil,
     onChange: (@MainActor ([String]) -> Void)? = nil,
     columns: PMChoiceCardColumns? = nil,
+    minColumns: PMChoiceCardMinColumns? = nil,
+    layout: PMChoiceCardLayout? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
@@ -2365,6 +2398,8 @@ public struct PMChoiceCardProps {
       { @MainActor value in if case .multiple(let payload) = value { report(payload) } }
     }
     self.columns = columns
+    self.minColumns = minColumns
+    self.layout = layout
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
@@ -11770,6 +11805,13 @@ public struct PMBoardPlace {
   }
 }
 
+/// The web's `BrandName`: "google", "microsoft", "github".
+public enum PMBrandName: String, CaseIterable, Sendable {
+  case google
+  case microsoft
+  case github
+}
+
 /// The web's `BreadcrumbItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMBreadcrumbItem {
   public var label: String
@@ -12352,19 +12394,23 @@ public struct PMChoiceCardOption {
   public var description: String?
   public var icon: PMIconRole?
   public var disabled: Bool?
+  /// A provider’s mark in place of `icon`: an option has one or the other, never both.
+  public var brand: PMBrandName?
 
   public init(
     value: String,
     label: String,
     description: String? = nil,
     icon: PMIconRole? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    brand: PMBrandName? = nil
   ) {
     self.value = value
     self.label = label
     self.description = description
     self.icon = icon
     self.disabled = disabled
+    self.brand = brand
   }
 }
 

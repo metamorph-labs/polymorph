@@ -6,8 +6,10 @@
  * run `pnpm shells`.
  */
 import { createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { Dynamic } from 'solid-js/web'
 
 import {
+  BrandMark,
   Each,
   Icon,
   agentMember,
@@ -19,19 +21,32 @@ import {
   followForm,
   roveRadio,
   scope,
+  type BrandName,
   type Defaults,
   type IconRole,
 } from '@polymorph/solid'
 import { useKeyedPresence } from '@polymorph/solid/motion'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
 
-export interface ChoiceCardOption {
+export interface ChoiceCardIconOption {
   value: string
   label: string
   description?: string
   icon?: IconRole
   disabled?: boolean
+  brand?: never
 }
+
+export interface ChoiceCardBrandOption {
+  value: string
+  label: string
+  description?: string
+  icon?: never
+  disabled?: boolean
+  brand: BrandName
+}
+
+export type ChoiceCardOption = ChoiceCardIconOption | ChoiceCardBrandOption
 
 export interface ChoiceCardProps {
   'aria-describedby'?: string
@@ -59,6 +74,16 @@ export interface ChoiceCardProps {
    * The group's accessible name (`aria-label` on the root).
    */
   label: string
+  /**
+   * Where an option's mark sits. `stacked` draws it above the label; `inline` draws it at the
+   * label's inline start, for options that are a mark and a name.
+   */
+  layout?: 'inline' | 'stacked'
+  /**
+   * The fewest columns drawn, however narrow the container: Grid's floor (`grid.md`). Never more
+   * than `columns`. Default 1, the ladder alone.
+   */
+  minColumns?: 1 | 2 | 3
   mode: 'single' | 'multiple'
   /**
    * Posts the choice under this name: the chosen value in the single mode, or an empty string
@@ -76,9 +101,9 @@ export interface ChoiceCardProps {
 /** Radio or checkbox options as cards with room for a description. */
 export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
   const props = mergeProps(
-    { columns: 1, disabled: false, invalid: false } as Defaults<
+    { columns: 1, minColumns: 1, layout: 'stacked', disabled: false, invalid: false } as Defaults<
       ChoiceCardProps,
-      'columns' | 'disabled' | 'invalid'
+      'columns' | 'minColumns' | 'layout' | 'disabled' | 'invalid'
     >,
     claimSlot(given, 'group'),
   )
@@ -97,6 +122,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
       props.value ?? props.defaultValue ?? (props.mode === 'multiple' ? [] : undefined),
     )
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
+    const floor = createDerived(() => Math.min(props.minColumns, props.columns))
     const chosen = createDerived(() =>
       props.mode === 'single'
         ? ((props.value as string | undefined) ?? singleMirror.value)
@@ -248,6 +274,8 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
             aria-invalid={props.invalid ? true : undefined}
             data-invalid={props.invalid ? '' : undefined}
             data-columns={String(props.columns)}
+            data-min-columns={floor.value > 1 ? String(floor.value) : undefined}
+            data-layout={props.layout}
             data-disabled={isDisabled.value ? '' : undefined}
             data-member="choice-card"
             ref={grid.attach}
@@ -283,7 +311,11 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                         : roveRadio($event, (next) => select.value(next))
                     }
                   />
-                  {option.icon !== undefined ? (
+                  {option.brand !== undefined ? (
+                    <span class={styles.mark}>
+                      <Dynamic component={BrandMark} name={option.brand} size="md" />
+                    </span>
+                  ) : option.icon !== undefined ? (
                     <span class={styles.icon}>
                       <Icon name={option.icon} size="md" />
                     </span>
@@ -334,6 +366,8 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
             aria-invalid={props.invalid ? true : undefined}
             data-invalid={props.invalid ? '' : undefined}
             data-columns={String(props.columns)}
+            data-min-columns={floor.value > 1 ? String(floor.value) : undefined}
+            data-layout={props.layout}
             data-disabled={isDisabled.value ? '' : undefined}
             data-member="choice-card"
             ref={grid.attach}
@@ -366,7 +400,11 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                       $event.key === 'Enter' && $event.preventDefault()
                     }
                   />
-                  {option.icon !== undefined ? (
+                  {option.brand !== undefined ? (
+                    <span class={styles.mark}>
+                      <Dynamic component={BrandMark} name={option.brand} size="md" />
+                    </span>
+                  ) : option.icon !== undefined ? (
                     <span class={styles.icon}>
                       <Icon name={option.icon} size="md" />
                     </span>

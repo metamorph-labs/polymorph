@@ -57,7 +57,12 @@ export type {
   CheckboxGroupProps,
 } from './controls/CheckboxGroup'
 export { ChoiceCard } from './controls/ChoiceCard'
-export type { ChoiceCardOption, ChoiceCardProps } from './controls/ChoiceCard'
+export type {
+  ChoiceCardBrandOption,
+  ChoiceCardIconOption,
+  ChoiceCardOption,
+  ChoiceCardProps,
+} from './controls/ChoiceCard'
 export { ColorInput } from './controls/ColorInput'
 export type { ColorInputMessages, ColorInputProps } from './controls/ColorInput'
 export { Combobox } from './controls/Combobox'

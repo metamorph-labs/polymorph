@@ -176,7 +176,7 @@ beside the segments would look like a control with nothing behind it.)*
 | CheckboxGroup | `confirm` (via the composed checkbox recipe) |
 | Rating | `rating` (each mark, drawn twice: an outline, and a filled copy over it; decorative) |
 | SegmentedControl | any role via per-option `icon`, leading, decorative |
-| ChoiceCard | `confirm` (the selection channel, top-right), any role via per-option `icon` |
+| ChoiceCard | `confirm` (the selection channel, top-right), any role via per-option `icon`. A per-option `brand` is a `BrandMark`, not a role. See `components/icon.md` §Brand marks |
 | Input | `clear` (clearable), any role via `icon` prop |
 | SearchInput | `search`, `clear` |
 | PasswordInput | `visible`/`hidden` (reveal toggle) |

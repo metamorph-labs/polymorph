@@ -67,6 +67,39 @@ defaultValue="starter"
 label="Plan"
 [pmOverrides]="overrides()"
 ></pm-choice-card>}
+@case (7) {<pm-choice-card
+mode="single"
+[options]="e13()"
+[columns]="e14()"
+[minColumns]="e15()"
+defaultValue="team"
+label="Plan"
+[pmOverrides]="overrides()"
+></pm-choice-card>}
+@case (8) {<pm-choice-card
+mode="multiple"
+[options]="e16()"
+layout="inline"
+[defaultValue]="e17()"
+label="Notification channels"
+[pmOverrides]="overrides()"
+></pm-choice-card>}
+@case (9) {<pm-choice-card
+mode="single"
+[options]="e18()"
+layout="inline"
+[columns]="e19()"
+defaultValue="google"
+label="Sign-in provider"
+[pmOverrides]="overrides()"
+></pm-choice-card>}
+@case (10) {<pm-choice-card
+mode="single"
+[options]="e20()"
+[columns]="e21()"
+label="Sign-in provider"
+[pmOverrides]="overrides()"
+></pm-choice-card>}
 }`,
 })
 export class ChoiceCardStates {
@@ -212,6 +245,88 @@ export class ChoiceCardStates {
   protected e12(): ChoiceCardProps['columns'] {
     return 2
   }
+
+  protected e13(): ChoiceCardProps['options'] {
+    return [
+      { value: 'starter', label: 'Starter', description: 'For side projects and solo queues' },
+      { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' },
+      { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' },
+    ]
+  }
+
+  protected e14(): ChoiceCardProps['columns'] {
+    return 3
+  }
+
+  protected e15(): ChoiceCardProps['minColumns'] {
+    return 2
+  }
+
+  protected e16(): ChoiceCardProps['options'] {
+    return [
+      {
+        value: 'email',
+        label: 'Email',
+        icon: 'inbox',
+        description: 'Every public reply, in your inbox',
+      },
+      {
+        value: 'inapp',
+        label: 'In-app',
+        icon: 'notification',
+        description: 'Badges in the sidebar as it happens',
+      },
+      {
+        value: 'chat',
+        label: 'Chat',
+        icon: 'comment',
+        description: 'Mirror threads to your chat tool',
+      },
+      {
+        value: 'webhook',
+        label: 'Webhook',
+        icon: 'link',
+        description: 'POST every event to your endpoint',
+      },
+    ]
+  }
+
+  protected e17(): ChoiceCardProps['defaultValue'] {
+    return ['email']
+  }
+
+  protected e18(): ChoiceCardProps['options'] {
+    return [
+      { value: 'google', label: 'Google', brand: 'google' },
+      { value: 'microsoft', label: 'Microsoft', brand: 'microsoft' },
+      { value: 'github', label: 'GitHub', brand: 'github', disabled: true },
+    ]
+  }
+
+  protected e19(): ChoiceCardProps['columns'] {
+    return 3
+  }
+
+  protected e20(): ChoiceCardProps['options'] {
+    return [
+      {
+        value: 'google',
+        label: 'Google',
+        brand: 'google',
+        description: 'Your Google Workspace account',
+      },
+      {
+        value: 'microsoft',
+        label: 'Microsoft',
+        brand: 'microsoft',
+        description: 'Your Microsoft 365 account',
+      },
+    ]
+  }
+
+  protected e21(): ChoiceCardProps['columns'] {
+    return 2
+  }
 }
 
 export const states: ComponentStates = {
@@ -225,5 +340,18 @@ export const states: ComponentStates = {
     { name: 'disabled', expect: { 'data-disabled': '' } },
     { name: 'invalid — no choice made', expect: { 'data-invalid': '' } },
     { name: '2-column — the ceiling, container-resolved', expect: { 'data-columns': '2' } },
+    {
+      name: 'a floor of two — two across however narrow',
+      expect: { 'data-columns': '3', 'data-min-columns': '2' },
+    },
+    {
+      name: 'inline — the icon beside the label, the description under it',
+      expect: { 'data-layout': 'inline' },
+    },
+    {
+      name: 'brand marks — a provider beside its name, inline',
+      expect: { 'data-layout': 'inline', 'data-columns': '3' },
+    },
+    { name: 'brand marks — stacked, with descriptions', expect: { 'data-layout': 'stacked' } },
   ],
 }

@@ -8,17 +8,37 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 
-import { Icon, agentMember, followForm, roveRadio, type IconRole } from '@polymorph/vue'
+import {
+  BrandMark,
+  Icon,
+  agentMember,
+  followForm,
+  roveRadio,
+  type BrandName,
+  type IconRole,
+} from '@polymorph/vue'
 import { useKeyedPresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
 
-export interface ChoiceCardOption {
+export interface ChoiceCardIconOption {
   value: string
   label: string
   description?: string
   icon?: IconRole
   disabled?: boolean
+  brand?: never
 }
+
+export interface ChoiceCardBrandOption {
+  value: string
+  label: string
+  description?: string
+  icon?: never
+  disabled?: boolean
+  brand: BrandName
+}
+
+export type ChoiceCardOption = ChoiceCardIconOption | ChoiceCardBrandOption
 
 export interface ChoiceCardProps {
   ariaDescribedby?: string
@@ -46,6 +66,16 @@ export interface ChoiceCardProps {
    * The group's accessible name (`aria-label` on the root).
    */
   label: string
+  /**
+   * Where an option's mark sits. `stacked` draws it above the label; `inline` draws it at the
+   * label's inline start, for options that are a mark and a name.
+   */
+  layout?: 'inline' | 'stacked'
+  /**
+   * The fewest columns drawn, however narrow the container: Grid's floor (`grid.md`). Never more
+   * than `columns`. Default 1, the ladder alone.
+   */
+  minColumns?: 1 | 2 | 3
   mode: 'single' | 'multiple'
   /**
    * Posts the choice under this name: the chosen value in the single mode, or an empty string
@@ -66,6 +96,8 @@ const props = withDefaults(defineProps<ChoiceCardProps>(), {
   columns: 1,
   disabled: false,
   invalid: false,
+  layout: 'stacked',
+  minColumns: 1,
 })
 const emit = defineEmits<{ change: [values: string | string[]] }>()
 const uid = useId()
@@ -80,6 +112,7 @@ const first = ref(props.value ?? props.defaultValue ?? (props.mode === 'multiple
 const glyphs = useTemplateRef<HTMLElement[]>('glyphs')
 const grid = useTemplateRef<HTMLElement>('grid')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
+const floor = computed(() => Math.min(props.minColumns, props.columns))
 const chosen = computed(() =>
   props.mode === 'single' ? ((props.value as string | undefined) ?? singleMirror.value) : undefined,
 )
@@ -227,6 +260,8 @@ onBeforeUnmount(() => release2?.())
     :aria-invalid="invalid ? true : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-columns="String(columns)"
+    :data-min-columns="floor > 1 ? String(floor) : undefined"
+    :data-layout="layout"
     :data-disabled="isDisabled ? '' : undefined"
     data-member="choice-card"
   >
@@ -259,7 +294,10 @@ onBeforeUnmount(() => release2?.())
               : roveRadio($event, (next) => select(next))
           "
         />
-        <span v-if="option.icon !== undefined" :class="styles.icon">
+        <span v-if="option.brand !== undefined" :class="styles.mark">
+          <component :is="BrandMark" :name="option.brand" size="md" />
+        </span>
+        <span v-else-if="option.icon !== undefined" :class="styles.icon">
           <Icon :name="option.icon" size="md" />
         </span>
         <span :class="styles.label" :id="`${uid}-option-${index}-label`">
@@ -302,6 +340,8 @@ onBeforeUnmount(() => release2?.())
     :aria-invalid="invalid ? true : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-columns="String(columns)"
+    :data-min-columns="floor > 1 ? String(floor) : undefined"
+    :data-layout="layout"
     :data-disabled="isDisabled ? '' : undefined"
     data-member="choice-card"
   >
@@ -329,7 +369,10 @@ onBeforeUnmount(() => release2?.())
           @click="toggle(option.value, !isChecked(option.value))"
           @keydown="$event.key === 'Enter' && $event.preventDefault()"
         />
-        <span v-if="option.icon !== undefined" :class="styles.icon">
+        <span v-if="option.brand !== undefined" :class="styles.mark">
+          <component :is="BrandMark" :name="option.brand" size="md" />
+        </span>
+        <span v-else-if="option.icon !== undefined" :class="styles.icon">
           <Icon :name="option.icon" size="md" />
         </span>
         <span :class="styles.label" :id="`${uid}-option-${index}-label`">

@@ -164,7 +164,12 @@ export type {
   CheckboxGroupProps,
 } from './controls/CheckboxGroup'
 export { ChoiceCard } from './controls/ChoiceCard'
-export type { ChoiceCardOption, ChoiceCardProps } from './controls/ChoiceCard'
+export type {
+  ChoiceCardBrandOption,
+  ChoiceCardIconOption,
+  ChoiceCardOption,
+  ChoiceCardProps,
+} from './controls/ChoiceCard'
 export { Citation } from './ai/Citation'
 export type { CitationProps } from './ai/Citation'
 export { Code } from './structure/Code'

@@ -506,6 +506,8 @@ export type {
   CheckboxGroupProps,
   CheckboxProps,
   CheckedState,
+  ChoiceCardBrandOption,
+  ChoiceCardIconOption,
   ChoiceCardOption,
   ChoiceCardProps,
   CitationProps,

@@ -26,6 +26,7 @@ import {
   readRecipes,
   readWebDeclarations,
   staleFiles,
+  type WebDeclarations,
 } from './disk'
 import { memberOfFile } from './laws'
 import { SHAPE_ALIASES } from './mapping'
@@ -697,10 +698,39 @@ describe('the shapes (SHAPES in contracts.ts)', () => {
   /** One spelling for a type: no space, one kind of quote. */
   const normal = (type: string) => type.replace(/\s+/g, '').replace(/'/g, '"')
 
+  /**
+   * The web's interface of `name`, or the union of interfaces its alias names (`A | B`) read as
+   * one: every branch's fields in the order they first appear, a field a branch types `never`
+   * left out of that branch, and a field optional where a branch leaves it out or marks it so. A
+   * field two branches type differently reads as both types joined, which no shape writes.
+   */
+  const declarationOf = (name: string): WebDeclarations['interfaces'][string] | undefined => {
+    const own = web.interfaces[name]
+    if (own !== undefined) return own
+    const names = (web.aliases[name] ?? '').split('|').map((part) => part.trim())
+    const branches = names.flatMap((branch) => web.interfaces[branch] ?? [])
+    if (names.length < 2 || branches.length !== names.length) return undefined
+    const kept = branches.map((branch) => branch.fields.filter((field) => field.type !== 'never'))
+    const order = [...new Set(kept.flatMap((fields) => fields.map((field) => field.name)))]
+    return {
+      parameters: branches[0]?.parameters ?? [],
+      fields: order.map((field) => {
+        const each = kept.map((fields) => fields.find((entry) => entry.name === field))
+        return {
+          name: field,
+          optional: each.some((entry) => entry === undefined || entry.optional),
+          type: [
+            ...new Set(each.flatMap((entry) => (entry === undefined ? [] : [entry.type]))),
+          ].join(' | '),
+        }
+      }),
+    }
+  }
+
   it('are the web’s declarations, field for field, each field the web’s name, optionality and type', () => {
     for (const [name, shape] of Object.entries(SHAPES)) {
       if (shape.native !== undefined || shape.library !== undefined) continue
-      const declared = web.interfaces[name]
+      const declared = declarationOf(name)
       expect(declared, `${name} is not an interface the web exports`).toBeDefined()
       expect(declared?.parameters, name).toEqual([...(shape.parameters ?? [])])
       expect(

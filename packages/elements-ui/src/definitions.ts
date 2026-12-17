@@ -966,6 +966,8 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       id: 'string',
       invalid: 'boolean',
       label: 'string',
+      layout: 'string',
+      minColumns: 'number',
       mode: 'string',
       name: 'string',
       options: 'json',

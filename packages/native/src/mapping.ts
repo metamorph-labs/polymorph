@@ -1,6 +1,7 @@
 import type { PlatformEntry, Registry, RegistryProp } from '@polymorph/registry'
 import { CHART_SLOTS, MODE_PREFERENCES } from '@polymorph/theme'
 
+import { BRAND_MARKS } from '../../engine/src/icon/brands'
 import {
   branches,
   isKeyword,
@@ -222,7 +223,9 @@ const spaceStep = (name: string): ShapeField => ({ name, type: 'SpaceStep', opti
 
 /**
  * The named object types the native members read, with their shapes. Each is
- * the web's interface of the same name; `contracts.test.ts` compares every
+ * the web's interface of the same name, or the union of interfaces the web
+ * names by it (`ChoiceCardOption`, an option with an icon or with a brand),
+ * whose shape holds every branch's fields; `contracts.test.ts` compares every
  * field's name, optionality and type with the web's source.
  */
 export const SHAPES: Readonly<Record<string, Shape>> = {
@@ -716,6 +719,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'description', type: 'string', optional: true },
       { name: 'icon', type: 'IconRole', optional: true },
       { name: 'disabled', type: 'boolean', optional: true },
+      {
+        name: 'brand',
+        type: 'BrandName',
+        optional: true,
+        doc: 'A provider’s mark in place of `icon`: an option has one or the other, never both.',
+      },
     ],
   },
   CitationSource: {
@@ -2837,6 +2846,8 @@ export const LITERAL_ALIASES: Readonly<
   Record<string, (registry: Registry) => readonly (string | number)[]>
 > = {
   AttachmentStatus: () => ['uploading', 'done', 'error'],
+  // BrandMark's closed set, which a ChoiceCard option's `brand` names.
+  BrandName: () => BRAND_MARKS,
   ChartScaleKind: () => ['band', 'time', 'linear'],
   ChartSlot: () => CHART_SLOTS,
   DateGranularity: () => ['day', 'week', 'month', 'quarter', 'year'],
@@ -2865,10 +2876,13 @@ export const LITERAL_ALIASES: Readonly<
  * Literal unions in `LITERAL_ALIASES` recognised by name alone, never by their
  * values, because another union has the same values: `TimelineTone` holds
  * Badge's tones, and Badge's `tone` stays Badge's own enum; `FileUploadStatus`
- * holds `AttachmentStatus`'s; `SeriesTone` holds Alert's tones. The chart
+ * holds `AttachmentStatus`'s; `SeriesTone` holds Alert's tones; `BrandName`
+ * holds ProviderButton's providers, and ProviderButton's `provider` stays its
+ * own enum, to which iOS adds the provider the system draws. The chart
  * grammar's unions are named by the shapes that use them and nowhere else.
  */
 export const NAMED_ONLY: ReadonlySet<string> = new Set([
+  'BrandName',
   'ChartScaleKind',
   'ChartSlot',
   'DateGranularity',

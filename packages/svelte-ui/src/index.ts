@@ -179,7 +179,12 @@ export type {
   CheckboxGroupProps,
 } from './controls/CheckboxGroup.svelte'
 export { default as ChoiceCard } from './controls/ChoiceCard.svelte'
-export type { ChoiceCardOption, ChoiceCardProps } from './controls/ChoiceCard.svelte'
+export type {
+  ChoiceCardBrandOption,
+  ChoiceCardIconOption,
+  ChoiceCardOption,
+  ChoiceCardProps,
+} from './controls/ChoiceCard.svelte'
 export { default as Citation } from './ai/Citation.svelte'
 export type { CitationProps } from './ai/Citation.svelte'
 export { default as Code } from './structure/Code.svelte'

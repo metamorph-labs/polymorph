@@ -21,6 +21,8 @@ export const definition: ElementDefinition = {
     id: 'string',
     invalid: 'boolean',
     label: 'string',
+    layout: 'string',
+    minColumns: 'number',
     mode: 'string',
     name: 'string',
     options: 'json',
@@ -43,6 +45,8 @@ export type PolyChoiceCardElement = MemberElement<
   | 'id'
   | 'invalid'
   | 'label'
+  | 'layout'
+  | 'minColumns'
   | 'mode'
   | 'name'
   | 'options'

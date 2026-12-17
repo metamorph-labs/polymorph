@@ -9,6 +9,7 @@
 import { onDestroy } from 'svelte'
 
 import {
+  BrandMark,
   Icon,
   agentMember,
   followForm,
@@ -16,18 +17,31 @@ import {
   refList,
   roveRadio,
   watchEffect,
+  type BrandName,
   type IconRole,
 } from '@polymorph/svelte'
 import { useKeyedPresence } from '@polymorph/svelte/motion'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
 
-export interface ChoiceCardOption {
+export interface ChoiceCardIconOption {
   value: string
   label: string
   description?: string
   icon?: IconRole
   disabled?: boolean
+  brand?: never
 }
+
+export interface ChoiceCardBrandOption {
+  value: string
+  label: string
+  description?: string
+  icon?: never
+  disabled?: boolean
+  brand: BrandName
+}
+
+export type ChoiceCardOption = ChoiceCardIconOption | ChoiceCardBrandOption
 
 export interface ChoiceCardProps {
   'aria-describedby'?: string
@@ -55,6 +69,16 @@ export interface ChoiceCardProps {
    * The group's accessible name (`aria-label` on the root).
    */
   label: string
+  /**
+   * Where an option's mark sits. `stacked` draws it above the label; `inline` draws it at the
+   * label's inline start, for options that are a mark and a name.
+   */
+  layout?: 'inline' | 'stacked'
+  /**
+   * The fewest columns drawn, however narrow the container: Grid's floor (`grid.md`). Never more
+   * than `columns`. Default 1, the ladder alone.
+   */
+  minColumns?: 1 | 2 | 3
   mode: 'single' | 'multiple'
   /**
    * Posts the choice under this name: the chosen value in the single mode, or an empty string
@@ -83,6 +107,8 @@ let {
   id: idOwn,
   invalid: invalidOwn = false,
   label: labelOwn,
+  layout = 'stacked',
+  minColumns = 1,
   mode,
   name,
   onChange,
@@ -129,6 +155,7 @@ let first = $state(value ?? defaultValue ?? (mode === 'multiple' ? [] : undefine
 const glyphs = refList()
 let grid = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
+const floor = $derived(Math.min(minColumns, columns))
 const chosen = $derived(
   mode === 'single' ? ((value as string | undefined) ?? singleMirror) : undefined,
 )
@@ -258,6 +285,8 @@ onDestroy(() => release2?.())
       aria-invalid={(invalid) ? true : undefined}
       data-invalid={(invalid) ? '' : undefined}
       data-columns={String(columns)}
+      data-min-columns={floor > 1 ? String(floor) : undefined}
+      data-layout={layout}
       data-disabled={(isDisabled) ? '' : undefined}
       data-member="choice-card"
       >{#each options as option, index (option.value)
@@ -280,7 +309,9 @@ onDestroy(() => release2?.())
             onclick={() => { select(option.value) }}
             onkeydown={(event) => { event.key === 'Enter' ? event.preventDefault() : roveRadio(event, (next) => select(next)) }}
           ></button
-          >{#if option.icon !== undefined
+          >{#if option.brand !== undefined
+            }<span class={styles.mark}><BrandMark name={option.brand} size="md" /></span
+          >{:else if option.icon !== undefined
             }<span class={styles.icon}><Icon name={option.icon} size="md" /></span
           >{/if
           }<span class={styles.label} id={`${uid}-option-${index}-label`}>{option.label}</span
@@ -319,6 +350,8 @@ onDestroy(() => release2?.())
       aria-invalid={(invalid) ? true : undefined}
       data-invalid={(invalid) ? '' : undefined}
       data-columns={String(columns)}
+      data-min-columns={floor > 1 ? String(floor) : undefined}
+      data-layout={layout}
       data-disabled={(isDisabled) ? '' : undefined}
       data-member="choice-card"
       >{#each options as option, index (option.value)
@@ -340,7 +373,9 @@ onDestroy(() => release2?.())
             onclick={() => { toggle(option.value, !(isChecked(option.value))) }}
             onkeydown={(event) => { if (event.key === 'Enter') event.preventDefault() }}
           ></button
-          >{#if option.icon !== undefined
+          >{#if option.brand !== undefined
+            }<span class={styles.mark}><BrandMark name={option.brand} size="md" /></span
+          >{:else if option.icon !== undefined
             }<span class={styles.icon}><Icon name={option.icon} size="md" /></span
           >{/if
           }<span class={styles.label} id={`${uid}-option-${index}-label`}>{option.label}</span

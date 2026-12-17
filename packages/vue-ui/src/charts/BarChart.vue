@@ -109,7 +109,7 @@ export interface BarChartProps {
    * member never derives a neutral key. Each side's segments take the diverging arms outward
    * from zero. In this mode the warning is reversed, because signed data is expected.
    */
-  mode?: 'grouped' | 'stacked' | 'diverging'
+  mode?: 'stacked' | 'grouped' | 'diverging'
   /**
    * Use horizontal for long category names, because the system never rotates a label.
    */

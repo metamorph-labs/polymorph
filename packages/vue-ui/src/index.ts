@@ -170,7 +170,12 @@ export type {
   CheckboxGroupProps,
 } from './controls/CheckboxGroup.vue'
 export { default as ChoiceCard } from './controls/ChoiceCard.vue'
-export type { ChoiceCardOption, ChoiceCardProps } from './controls/ChoiceCard.vue'
+export type {
+  ChoiceCardBrandOption,
+  ChoiceCardIconOption,
+  ChoiceCardOption,
+  ChoiceCardProps,
+} from './controls/ChoiceCard.vue'
 export { default as Citation } from './ai/Citation.vue'
 export type { CitationProps } from './ai/Citation.vue'
 export { default as Code } from './structure/Code.vue'

@@ -254,6 +254,8 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   },
   ChoiceCard: {
     card: ':scope [data-member="choice-card"] button',
+    // An option's brand mark: BrandMark's drawing, which names its brand.
+    mark: ':scope [data-member="choice-card"] svg[data-brand]',
   },
   Switch: {
     control: ':scope button',

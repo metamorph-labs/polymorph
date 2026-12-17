@@ -53,5 +53,29 @@ export const states: ComponentStates = {
       subject: 'poly-choice-card',
       expect: { 'data-columns': '2' },
     },
+    {
+      name: 'a floor of two — two across however narrow',
+      html: `<poly-choice-card mode="single" options='[{"value":"starter","label":"Starter","description":"For side projects and solo queues"},{"value":"team","label":"Team","description":"Shared inboxes for up to 20 agents"},{"value":"scale","label":"Scale","description":"SSO, audit log, unlimited agents"}]' columns="3" min-columns="2" default-value="team" label="Plan"></poly-choice-card>`,
+      subject: 'poly-choice-card',
+      expect: { 'data-columns': '3', 'data-min-columns': '2' },
+    },
+    {
+      name: 'inline — the icon beside the label, the description under it',
+      html: `<poly-choice-card mode="multiple" options='[{"value":"email","label":"Email","icon":"inbox","description":"Every public reply, in your inbox"},{"value":"inapp","label":"In-app","icon":"notification","description":"Badges in the sidebar as it happens"},{"value":"chat","label":"Chat","icon":"comment","description":"Mirror threads to your chat tool"},{"value":"webhook","label":"Webhook","icon":"link","description":"POST every event to your endpoint"}]' layout="inline" default-value='["email"]' label="Notification channels"></poly-choice-card>`,
+      subject: 'poly-choice-card',
+      expect: { 'data-layout': 'inline' },
+    },
+    {
+      name: 'brand marks — a provider beside its name, inline',
+      html: `<poly-choice-card mode="single" options='[{"value":"google","label":"Google","brand":"google"},{"value":"microsoft","label":"Microsoft","brand":"microsoft"},{"value":"github","label":"GitHub","brand":"github","disabled":true}]' layout="inline" columns="3" default-value="google" label="Sign-in provider"></poly-choice-card>`,
+      subject: 'poly-choice-card',
+      expect: { 'data-layout': 'inline', 'data-columns': '3' },
+    },
+    {
+      name: 'brand marks — stacked, with descriptions',
+      html: `<poly-choice-card mode="single" options='[{"value":"google","label":"Google","brand":"google","description":"Your Google Workspace account"},{"value":"microsoft","label":"Microsoft","brand":"microsoft","description":"Your Microsoft 365 account"}]' columns="2" label="Sign-in provider"></poly-choice-card>`,
+      subject: 'poly-choice-card',
+      expect: { 'data-layout': 'stacked' },
+    },
   ],
 }

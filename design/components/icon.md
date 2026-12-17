@@ -131,7 +131,11 @@ licence. Its own reason: its hex values are the providers' published colours, no
 values, so they appear only in the one file the law names. Application code names a brand and
 never draws one. The rule that blocks an inline `<svg>` at a call site blocks this too.
 
-**Who uses it.** `ProviderButton` (`provider-button.md`) is its consumer in the vocabulary. A
-screen may place a bare, decorative `BrandMark` where it *reports* a provider, beside text that
-names it, such as "Connected with Google" in an account's sign-in methods. It is not for
-building a provider button by hand, because `ProviderButton` already exists.
+**Who uses it.** Two members draw it. `ProviderButton` (`provider-button.md`) shows the mark of
+the provider a sign-in starts with. `ChoiceCard` (`choice-card.md`) takes `brand` on an option,
+in place of an `icon`: an option that *is* a provider shows its mark beside its name, as in a
+choice of where to sign in or which account to connect. Both draw it decorative, beside the
+words that name the provider, and a disabled one desaturated and faded as a whole. A screen may
+place a bare, decorative `BrandMark` where it *reports* a provider, beside text that names it,
+such as "Connected with Google" in an account's sign-in methods. It is not for building a
+provider button or a provider choice by hand, because both members already exist.

@@ -78,6 +78,8 @@ const AMBIENT = new Set([
 /** The foundation's types (`@polymorph/vue`), which a member imports instead of declaring. */
 export const FOUNDATION_TYPES = new Set([
   'IconRole',
+  // BrandMark's closed set, which ChoiceCard's option names (`brand`).
+  'BrandName',
   'LayoutPatch',
   // The lawful grid's, which a member's appearance type is written over (`ButtonAppearance`).
   'LawfulVariants',

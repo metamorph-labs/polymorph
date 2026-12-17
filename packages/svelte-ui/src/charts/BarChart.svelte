@@ -110,7 +110,7 @@ export interface BarChartProps {
    * member never derives a neutral key. Each side's segments take the diverging arms outward
    * from zero. In this mode the warning is reversed, because signed data is expected.
    */
-  mode?: 'grouped' | 'stacked' | 'diverging'
+  mode?: 'stacked' | 'grouped' | 'diverging'
   /**
    * Called with the row index, series key and row at the reading position, on Enter, Space or
    * click.

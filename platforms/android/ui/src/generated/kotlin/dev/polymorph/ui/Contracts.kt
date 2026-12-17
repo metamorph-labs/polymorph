@@ -928,8 +928,8 @@ fun interface PMBannerRendering {
 
 /** `BarChart.mode`. */
 enum class PMBarChartMode(val value: String) {
-    Grouped("grouped"),
     Stacked("stacked"),
+    Grouped("grouped"),
     Diverging("diverging"),
 }
 
@@ -1595,6 +1595,19 @@ enum class PMChoiceCardColumns(val value: Int) {
     Columns3(3),
 }
 
+/** `ChoiceCard.layout`. */
+enum class PMChoiceCardLayout(val value: String) {
+    Inline("inline"),
+    Stacked("stacked"),
+}
+
+/** `ChoiceCard.minColumns`: one of 1, 2, 3. */
+enum class PMChoiceCardMinColumns(val value: Int) {
+    MinColumns1(1),
+    MinColumns2(2),
+    MinColumns3(3),
+}
+
 /** `ChoiceCard.mode`. */
 enum class PMChoiceCardMode(val value: String) {
     Single("single"),
@@ -1619,6 +1632,16 @@ data class PMChoiceCardProps(
      * (`grid.md`).
      */
     val columns: PMChoiceCardColumns? = null,
+    /**
+     * The fewest columns drawn, however narrow the container: Grid's floor (`grid.md`). Never more
+     * than `columns`. Default 1, the ladder alone.
+     */
+    val minColumns: PMChoiceCardMinColumns? = null,
+    /**
+     * Where an option's mark sits. `stacked` draws it above the label; `inline` draws it at the
+     * label's inline start, for options that are a mark and a name.
+     */
+    val layout: PMChoiceCardLayout? = null,
     val disabled: Boolean? = null,
     /** The choice is wrong or missing: set by FormField from its `error`. */
     val invalid: Boolean? = null,
@@ -8250,6 +8273,13 @@ data class PMBoardPlace(
     val index: Double,
 )
 
+/** The web's `BrandName`: "google", "microsoft", "github". */
+enum class PMBrandName(val value: String) {
+    Google("google"),
+    Microsoft("microsoft"),
+    Github("github"),
+}
+
 /** The web's `BreadcrumbItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
 data class PMBreadcrumbItem(
     val label: String,
@@ -8602,6 +8632,8 @@ data class PMChoiceCardOption(
     val description: String? = null,
     val icon: PMIconRole? = null,
     val disabled: Boolean? = null,
+    /** A provider’s mark in place of `icon`: an option has one or the other, never both. */
+    val brand: PMBrandName? = null,
 )
 
 /**

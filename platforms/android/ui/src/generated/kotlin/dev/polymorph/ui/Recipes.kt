@@ -516,8 +516,8 @@ object PMRecipe {
     const val qrSizeLg: Int = 2
 
     /**
-     * A disabled ProviderButton's brand mark's opacity, beside its grey label. 0.5, from
-     * `controls/provider-button.module.css`.
+     * A disabled brand mark's opacity, beside its grey label: a ProviderButton's, and a ChoiceCard
+     * option's. 0.5, from `controls/provider-button.module.css`, `controls/choice-card.module.css`.
      */
     const val brandMarkDisabledOpacity: Float = 0.5f
 
