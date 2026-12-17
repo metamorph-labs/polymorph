@@ -11,7 +11,14 @@ import Stepper, { type StepperProps } from '@polymorph/solid-ui/structure/Steppe
 export const definition: ElementDefinition = {
   tag: 'poly-stepper',
   member: 'Stepper',
-  props: { activeIndex: 'number', orientation: 'string', spoken: 'property', steps: 'json' },
+  props: {
+    activeIndex: 'number',
+    label: 'string',
+    orientation: 'string',
+    spoken: 'property',
+    steps: 'json',
+    variant: 'string',
+  },
   events: { onStepSelect: { type: 'poly-step-select', listened: true } },
   slots: [],
 }
@@ -19,7 +26,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-stepper>` element. */
 export type PolyStepperElement = MemberElement<
   StepperProps,
-  'activeIndex' | 'orientation' | 'spoken' | 'steps'
+  'activeIndex' | 'label' | 'orientation' | 'spoken' | 'steps' | 'variant'
 >
 
 export const PolyStepper = define(definition, Stepper)

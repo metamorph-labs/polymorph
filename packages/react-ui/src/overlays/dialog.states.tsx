@@ -7,6 +7,8 @@ import { Button } from '../controls/Button'
 import { FormField } from '../controls/FormField'
 import { Input } from '../controls/Input'
 import { Stack } from '../layout/Stack'
+import { Stepper } from '../structure/Stepper'
+import { Text } from '../structure/Text'
 import { Dialog } from './Dialog'
 
 /**
@@ -187,6 +189,33 @@ export const states: ComponentStates = {
           footer={<Button label="Done" />}
         >
           <LongBody />
+        </Dialog>
+      ),
+    },
+    {
+      // The title names the step, so the step counter at its end and the segments in the body
+      // say where the reader is without repeating it.
+      name: 'with a trailing member — a step counter after the title',
+      render: () => (
+        <Dialog
+          title="Connect your calendar"
+          trailing={
+            <Text size="sm" tone="secondary">
+              2/3
+            </Text>
+          }
+          trigger={<Button variant="outline" tone="neutral" label="Open a step" />}
+          footer={<Button label="Continue" />}
+        >
+          <Stack gap={4}>
+            <Stepper
+              variant="segments"
+              label="Setup"
+              steps={[{ label: 'Profile' }, { label: 'Calendar' }, { label: 'Invite' }]}
+              activeIndex={1}
+            />
+            <p>Meetings you accept show up on your calendar, and we never write to it.</p>
+          </Stack>
         </Dialog>
       ),
     },

@@ -26,6 +26,17 @@ export const states: ComponentStates = {
       name: 'errored step — the danger family on the mark, the sentence unchanged',
       render: entry7,
     },
+    { name: 'named — the list takes the label', render: entry8 },
+    {
+      name: 'segments — one bar per step, filled through the active one',
+      render: entry9,
+      expect: { 'data-variant': 'segments', 'aria-valuenow': '2' },
+    },
+    {
+      name: 'errored segment — the danger tone on its bar',
+      render: entry10,
+      expect: { 'data-variant': 'segments' },
+    },
   ],
 }
 </script>
@@ -37,3 +48,6 @@ export const states: ComponentStates = {
 {#snippet entry5(overrides: Overrides)}<Stepper steps={[{ label: 'Connect' }, { label: 'Map fields' }, { label: 'Review' }, { label: 'Import' }]} activeIndex={2} onStepSelect={() => {}} {...overrides} />{/snippet}
 {#snippet entry6(overrides: Overrides)}<Stepper steps={[{ label: 'Connect', description: 'Point us at your old help desk' }, { label: 'Map fields', description: 'Match their names to ours' }, { label: 'Review', description: 'Check a sample of 20 tickets' }, { label: 'Import', description: 'Roughly an hour for 10,000' }]} activeIndex={2} orientation="vertical" {...overrides} />{/snippet}
 {#snippet entry7(overrides: Overrides)}<Stepper steps={[{ label: 'Connect' }, { label: 'Map fields', error: true }, { label: 'Review' }, { label: 'Import' }]} activeIndex={2} {...overrides} />{/snippet}
+{#snippet entry8(overrides: Overrides)}<Stepper steps={[{ label: 'Connect' }, { label: 'Map fields' }, { label: 'Review' }, { label: 'Import' }]} activeIndex={1} label="Migration" {...overrides} />{/snippet}
+{#snippet entry9(overrides: Overrides)}<Stepper variant="segments" label="Migration" steps={[{ label: 'Connect' }, { label: 'Map fields' }, { label: 'Review' }, { label: 'Import' }]} activeIndex={1} {...overrides} />{/snippet}
+{#snippet entry10(overrides: Overrides)}<Stepper variant="segments" label="Migration" steps={[{ label: 'Connect' }, { label: 'Map fields', error: true }, { label: 'Review' }, { label: 'Import' }]} activeIndex={2} {...overrides} />{/snippet}

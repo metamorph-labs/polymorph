@@ -52,6 +52,12 @@ export interface DialogProps {
    */
   trigger?: ReactElement<{ onClick?: (event: MouseEvent<HTMLElement>) => void }>
   title: string
+  /**
+   * One short member at the end of the title's row, before the close control: a Badge, or
+   * short muted Text such as a step counter. It is not part of the dialog's name, which is the
+   * title alone, and the title wraps before it is squeezed.
+   */
+  trailing?: ReactNode
   description?: string
   size?: ControlSize
   children?: ReactNode
@@ -128,6 +134,7 @@ export function Dialog({
   onOpenChange,
   trigger,
   title,
+  trailing,
   description,
   size = 'md',
   children,
@@ -261,7 +268,22 @@ export function Dialog({
                     // hiding gets the same result.
                     aria-modal
                   >
-                    <DialogPrimitive.Title className={styles.title}>{title}</DialogPrimitive.Title>
+                    {trailing === undefined ? (
+                      <DialogPrimitive.Title className={styles.title}>
+                        {title}
+                      </DialogPrimitive.Title>
+                    ) : (
+                      // The title's row. The trailing member is outside the Title element,
+                      // which alone names the panel (`aria-labelledby`).
+                      <div className={styles.header} data-dialog-part="header">
+                        <DialogPrimitive.Title className={styles.title}>
+                          {title}
+                        </DialogPrimitive.Title>
+                        <div className={styles.trailing} data-dialog-part="trailing">
+                          {trailing}
+                        </div>
+                      </div>
+                    )}
 
                     {description === undefined ? null : (
                       <DialogPrimitive.Description className={styles.description}>

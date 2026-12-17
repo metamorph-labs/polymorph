@@ -115,5 +115,54 @@ export const states: ComponentStates = {
           ...overrides,
         }),
     },
+    {
+      name: 'named — the list takes the label',
+      render: (overrides = {}) =>
+        h(Stepper, {
+          steps: [
+            { label: 'Connect' },
+            { label: 'Map fields' },
+            { label: 'Review' },
+            { label: 'Import' },
+          ],
+          activeIndex: 1,
+          label: 'Migration',
+          ...overrides,
+        }),
+    },
+    {
+      name: 'segments — one bar per step, filled through the active one',
+      render: (overrides = {}) =>
+        h(Stepper, {
+          variant: 'segments',
+          label: 'Migration',
+          steps: [
+            { label: 'Connect' },
+            { label: 'Map fields' },
+            { label: 'Review' },
+            { label: 'Import' },
+          ],
+          activeIndex: 1,
+          ...overrides,
+        }),
+      expect: { 'data-variant': 'segments', 'aria-valuenow': '2' },
+    },
+    {
+      name: 'errored segment — the danger tone on its bar',
+      render: (overrides = {}) =>
+        h(Stepper, {
+          variant: 'segments',
+          label: 'Migration',
+          steps: [
+            { label: 'Connect' },
+            { label: 'Map fields', error: true },
+            { label: 'Review' },
+            { label: 'Import' },
+          ],
+          activeIndex: 2,
+          ...overrides,
+        }),
+      expect: { 'data-variant': 'segments' },
+    },
   ],
 }

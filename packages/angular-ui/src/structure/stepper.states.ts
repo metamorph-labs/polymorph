@@ -54,6 +54,26 @@ orientation="vertical"
 [activeIndex]="e15()"
 [pmOverrides]="overrides()"
 ></pm-stepper>}
+@case (7) {<pm-stepper
+[steps]="e16()"
+[activeIndex]="e17()"
+label="Migration"
+[pmOverrides]="overrides()"
+></pm-stepper>}
+@case (8) {<pm-stepper
+variant="segments"
+label="Migration"
+[steps]="e18()"
+[activeIndex]="e19()"
+[pmOverrides]="overrides()"
+></pm-stepper>}
+@case (9) {<pm-stepper
+variant="segments"
+label="Migration"
+[steps]="e20()"
+[activeIndex]="e21()"
+[pmOverrides]="overrides()"
+></pm-stepper>}
 }`,
 })
 export class StepperStates {
@@ -134,6 +154,35 @@ export class StepperStates {
   protected e15(): StepperProps['activeIndex'] {
     return 2
   }
+
+  protected e16(): StepperProps['steps'] {
+    return [{ label: 'Connect' }, { label: 'Map fields' }, { label: 'Review' }, { label: 'Import' }]
+  }
+
+  protected e17(): StepperProps['activeIndex'] {
+    return 1
+  }
+
+  protected e18(): StepperProps['steps'] {
+    return [{ label: 'Connect' }, { label: 'Map fields' }, { label: 'Review' }, { label: 'Import' }]
+  }
+
+  protected e19(): StepperProps['activeIndex'] {
+    return 1
+  }
+
+  protected e20(): StepperProps['steps'] {
+    return [
+      { label: 'Connect' },
+      { label: 'Map fields', error: true },
+      { label: 'Review' },
+      { label: 'Import' },
+    ]
+  }
+
+  protected e21(): StepperProps['activeIndex'] {
+    return 2
+  }
 }
 
 export const states: ComponentStates = {
@@ -150,5 +199,14 @@ export const states: ComponentStates = {
     { name: 'revisitable — completed steps are real buttons' },
     { name: 'vertical', expect: { 'data-orientation': 'vertical' } },
     { name: 'errored step — the danger family on the mark, the sentence unchanged' },
+    { name: 'named — the list takes the label' },
+    {
+      name: 'segments — one bar per step, filled through the active one',
+      expect: { 'data-variant': 'segments', 'aria-valuenow': '2' },
+    },
+    {
+      name: 'errored segment — the danger tone on its bar',
+      expect: { 'data-variant': 'segments' },
+    },
   ],
 }

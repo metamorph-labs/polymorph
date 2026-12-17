@@ -22,6 +22,8 @@ import styles from '@polymorph/recipes/structure/stepper.module.css'
 
 export type StepperOrientation = NonNullable<StepperProps['orientation']>
 
+export type StepperVariant = NonNullable<StepperProps['variant']>
+
 export interface Step {
   label: string
   description?: string
@@ -42,6 +44,11 @@ export interface StepperProps {
    */
   activeIndex: number
   /**
+   * The Stepper's accessible name. Optional with steps, where each step names itself, and
+   * required with segments, which draw no text.
+   */
+  label?: string
+  /**
    * Renders completed steps as buttons. Active and upcoming stay static.
    */
   onStepSelect?: (index: number) => void
@@ -54,6 +61,11 @@ export interface StepperProps {
    * Two to five; the spec says a flow with six steps needs a redesign.
    */
   steps: Step[]
+  /**
+   * `steps`, the default, draws each step's mark, label and connector. `segments` draws one bar
+   * per step, filled up to the active step, for a screen whose heading names the step.
+   */
+  variant?: 'steps' | 'segments'
 }
 
 /** Progress through an ordered flow. */
@@ -61,9 +73,10 @@ export default function Stepper(given: StepperProps): JSX.Element {
   const props = mergeProps(
     {
       orientation: 'horizontal',
+      variant: 'steps',
       spoken: ({ position, count, state }: Parameters<StepperSpoken>[0]) =>
         `step ${position} of ${count}, ${{ completed: 'completed', active: 'current', upcoming: 'not started', error: 'error' }[state]}`,
-    } as Defaults<StepperProps, 'orientation' | 'spoken'>,
+    } as Defaults<StepperProps, 'orientation' | 'variant' | 'spoken'>,
     claimSlot(given),
   )
   return scope(() => {
@@ -75,6 +88,7 @@ export default function Stepper(given: StepperProps): JSX.Element {
           index,
           walk,
           state: step.error === true ? ('error' as const) : walk,
+          filled: walk !== 'upcoming' || step.error === true,
         }))(
           index < props.activeIndex
             ? 'completed'
@@ -82,6 +96,17 @@ export default function Stepper(given: StepperProps): JSX.Element {
               ? 'active'
               : 'upcoming',
         ),
+      ),
+    )
+    const position = createDerived(() =>
+      Math.min(Math.max(props.activeIndex + 1, 1), props.steps.length),
+    )
+    const valuetext = createDerived(() =>
+      ((shown) =>
+        shown === undefined
+          ? undefined
+          : `${shown.step.label}, ${props.spoken({ position: shown.index + 1, count: props.steps.length, state: shown.state })}`)(
+        rows.value[Math.min(Math.max(props.activeIndex, 0), props.steps.length - 1)],
       ),
     )
     let release1: (() => void) | undefined
@@ -118,74 +143,107 @@ export default function Stepper(given: StepperProps): JSX.Element {
     onMount(effect1)
     onCleanup(() => release1?.())
     return (
-      <ol
-        class={styles.root}
-        data-orientation={props.orientation}
-        data-member="stepper"
-        ref={root.attach}
-      >
-        <Each of={rows.value} by={(row) => row.index} renew>
-          {(row) => (
-            <li
-              class={styles.step}
-              data-state={row.state}
-              data-interactive={
-                row.walk === 'completed' && props.onStepSelect !== undefined ? '' : undefined
-              }
-              aria-current={row.walk === 'active' ? 'step' : undefined}
-            >
-              {/* control */}
-              <Dynamic
-                component={
-                  row.walk === 'completed' && props.onStepSelect !== undefined ? 'button' : 'span'
-                }
-                class={styles.control}
-                type={
-                  row.walk === 'completed' && props.onStepSelect !== undefined
-                    ? 'button'
-                    : undefined
-                }
-                onclick={() =>
-                  row.walk === 'completed' &&
-                  props.onStepSelect !== undefined &&
-                  props.onStepSelect?.(row.index)
-                }
-              >
-                {/* indicator */}
-                <span class={styles.indicator} aria-hidden="true">
-                  {row.state === 'error' ? (
-                    <Icon name="error" size="sm" />
-                  ) : row.state === 'completed' ? (
-                    <span class={styles.check}>
-                      <Icon name="confirm" size="sm" />
-                    </span>
-                  ) : (
-                    row.index + 1
-                  )}
-                </span>
-                {/* copy */}
-                <span class={styles.copy}>
-                  {/* label */}
-                  <span class={styles.label}>{row.step.label}</span>
-                  {row.step.description !== undefined ? (
-                    <span class={styles.description}>{row.step.description}</span>
-                  ) : null}
-                  {/* spoken */}
-                  <span class={styles.spoken}>
-                    {`, ${props.spoken({ position: row.index + 1, count: props.steps.length, state: row.state })}`}
-                  </span>
-                </span>
-              </Dynamic>
-              {row.index !== props.steps.length - 1 ? (
+      <>
+        {props.variant === 'segments' ? (
+          <div
+            class={styles.segments}
+            role="progressbar"
+            aria-label={props.label}
+            aria-valuemin={1}
+            aria-valuemax={props.steps.length}
+            aria-valuenow={position.value}
+            aria-valuetext={valuetext.value}
+            data-variant="segments"
+            data-member="stepper"
+            ref={root.attach}
+          >
+            <Each of={rows.value} by={(row) => row.index} renew>
+              {(row) => (
                 <span
-                  class={styles.connector}
-                  data-filled={row.walk === 'completed' ? '' : undefined}
-                />
-              ) : null}
-            </li>
-          )}
-        </Each>
-      </ol>
+                  class={styles.segment}
+                  data-state={row.state}
+                  data-filled={row.filled ? '' : undefined}
+                >
+                  {/* fill */}
+                  <span class={styles.segmentFill} />
+                </span>
+              )}
+            </Each>
+          </div>
+        ) : (
+          <ol
+            class={styles.root}
+            data-orientation={props.orientation}
+            aria-label={props.label}
+            data-member="stepper"
+            ref={root.attach}
+          >
+            <Each of={rows.value} by={(row) => row.index} renew>
+              {(row) => (
+                <li
+                  class={styles.step}
+                  data-state={row.state}
+                  data-interactive={
+                    row.walk === 'completed' && props.onStepSelect !== undefined ? '' : undefined
+                  }
+                  aria-current={row.walk === 'active' ? 'step' : undefined}
+                >
+                  {/* control */}
+                  <Dynamic
+                    component={
+                      row.walk === 'completed' && props.onStepSelect !== undefined
+                        ? 'button'
+                        : 'span'
+                    }
+                    class={styles.control}
+                    type={
+                      row.walk === 'completed' && props.onStepSelect !== undefined
+                        ? 'button'
+                        : undefined
+                    }
+                    onclick={() =>
+                      row.walk === 'completed' &&
+                      props.onStepSelect !== undefined &&
+                      props.onStepSelect?.(row.index)
+                    }
+                  >
+                    {/* indicator */}
+                    <span class={styles.indicator} aria-hidden="true">
+                      {row.state === 'error' ? (
+                        <Icon name="error" size="sm" />
+                      ) : row.state === 'completed' ? (
+                        <span class={styles.check}>
+                          <Icon name="confirm" size="sm" />
+                        </span>
+                      ) : (
+                        row.index + 1
+                      )}
+                    </span>
+                    {/* copy */}
+                    <span class={styles.copy}>
+                      {/* label */}
+                      <span class={styles.label}>{row.step.label}</span>
+                      {row.step.description !== undefined ? (
+                        <span class={styles.description}>{row.step.description}</span>
+                      ) : null}
+                      {/* spoken */}
+                      <span class={styles.spoken}>
+                        {`, ${props.spoken({ position: row.index + 1, count: props.steps.length, state: row.state })}`}
+                      </span>
+                    </span>
+                  </Dynamic>
+                  {row.index !== props.steps.length - 1 ? (
+                    <span
+                      class={styles.connector}
+                      data-filled={row.walk === 'completed' ? '' : undefined}
+                    />
+                  ) : null}
+                </li>
+              )}
+            </Each>
+          </ol>
+        )}
+      </>
     )
   })
 }

@@ -16,7 +16,9 @@ import { Input } from '../controls/Input'
 import { RichTextInput } from '../controls/RichTextInput'
 import { Inline } from '../layout/Inline'
 import { Stack } from '../layout/Stack'
+import { Badge } from '../structure/Badge'
 import { Card } from '../structure/Card'
+import { Text } from '../structure/Text'
 import {
   reachCuts,
   shadowCuts,
@@ -402,6 +404,118 @@ describe('focus', () => {
       await userEvent.keyboard('{Tab}')
       expect(panel()?.contains(document.activeElement), 'focus escaped the panel').toBe(true)
     }
+  })
+})
+
+/**
+ * `trailing`: one short member at the end of the title's row, before the close control
+ * (`design/components/dialog.md`, The title row). The title alone names the dialog.
+ */
+describe('the trailing member', () => {
+  const COUNTER = (
+    <Text size="sm" tone="secondary">
+      2/3
+    </Text>
+  )
+  const box = (node: Element) => node.getBoundingClientRect()
+  const title = () => (panel() as HTMLElement).querySelector('h2') as HTMLElement
+  const trailing = () =>
+    document.querySelector('[data-dialog-part="trailing"]') as HTMLElement | null
+
+  it('draws nothing new without one: the title is the panel’s first child, as it was', () => {
+    render(
+      <Dialog defaultOpen title="Discard?" trigger={<Button label="Open" />}>
+        <p>body</p>
+      </Dialog>,
+    )
+    expect((panel() as HTMLElement).firstElementChild).toBe(title())
+    expect(document.querySelector('[data-dialog-part="header"]')).toBeNull()
+  })
+
+  it('sits at the end of the title’s row, and is no part of the dialog’s name', () => {
+    render(
+      <Dialog
+        defaultOpen
+        title="Connect your calendar"
+        trailing={COUNTER}
+        trigger={<Button label="Open" />}
+      >
+        <p>body</p>
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Connect your calendar' })).toBe(panel())
+    const counter = trailing() as HTMLElement
+    expect(counter.textContent).toBe('2/3')
+    expect(title().contains(counter)).toBe(false)
+    // After the title on its row, and before the close control's lane.
+    const close = screen.getByRole('button', { name: 'Close' })
+    expect(box(counter).left).toBeGreaterThan(box(title()).right - 0.5)
+    expect(box(counter).right).toBeLessThan(box(close).left)
+    expect(box(counter).top).toBeLessThan(box(title()).bottom)
+  })
+
+  it('keeps the row as tall as the title alone, with a Badge or with Text', async () => {
+    const plain = render(
+      <Dialog defaultOpen title="Connect your calendar" trigger={<Button label="Open" />}>
+        <p>body</p>
+      </Dialog>,
+    )
+    const alone = box(title()).height
+    plain.unmount()
+    await vi.waitFor(() => expect(panels()).toHaveLength(0))
+
+    for (const member of [COUNTER, <Badge tone="info">Step 2</Badge>]) {
+      const view = render(
+        <Dialog
+          defaultOpen
+          title="Connect your calendar"
+          trailing={member}
+          trigger={<Button label="Open" />}
+        >
+          <p>body</p>
+        </Dialog>,
+      )
+      const header = document.querySelector('[data-dialog-part="header"]') as HTMLElement
+      expect(box(header).height).toBeCloseTo(alone, 0)
+      view.unmount()
+      await vi.waitFor(() => expect(panels()).toHaveLength(0))
+    }
+  })
+
+  it('wraps the title before the trailing member is squeezed, and stands on its first line', async () => {
+    const short = render(
+      <Dialog
+        defaultOpen
+        size="sm"
+        title="Step"
+        trailing={COUNTER}
+        trigger={<Button label="Open" />}
+      >
+        <p>body</p>
+      </Dialog>,
+    )
+    const natural = box(trailing() as HTMLElement).width
+    const line = box(title()).height
+    short.unmount()
+    await vi.waitFor(() => expect(panels()).toHaveLength(0))
+
+    render(
+      <Dialog
+        defaultOpen
+        size="sm"
+        title="Connect the calendar your team already plans its meetings in"
+        trailing={COUNTER}
+        trigger={<Button label="Open" />}
+      >
+        <p>body</p>
+      </Dialog>,
+    )
+    const counter = trailing() as HTMLElement
+    expect(box(title()).height).toBeGreaterThan(line * 1.5)
+    expect(box(counter).width).toBeCloseTo(natural, 0)
+    // Centred on the title's first line, not on the wrapped block.
+    const middle = box(counter).top + box(counter).height / 2
+    expect(Math.abs(middle - (box(title()).top + line / 2))).toBeLessThan(1)
   })
 })
 

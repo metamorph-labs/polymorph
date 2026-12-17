@@ -11,6 +11,7 @@
 
 poly-dialog:not(:state(poly-host)) > :not([slot]),
 poly-dialog:not(:state(poly-host)) > [slot='footer'],
+poly-dialog:not(:state(poly-host)) > [slot='trailing'],
 poly-drawer:not(:state(poly-host)) > :not([slot]),
 poly-drawer:not(:state(poly-host)) > [slot='footer'],
 poly-hover-card:not(:state(poly-host)) > [slot='content'],

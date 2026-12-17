@@ -4003,6 +4003,10 @@ public struct PMDialogProps {
   /// be a prop.
   public var presentation: PMDialogPresentation?
   public var closeLabel: String?
+  /// One short member at the end of the title's row, before the close control: a Badge, or short
+  /// muted Text such as a step counter. It is not part of the dialog's name, which is the title
+  /// alone, and the title wraps before it is squeezed.
+  public var trailing: PMContent?
   public var children: PMContent?
 
   public init(
@@ -4019,6 +4023,7 @@ public struct PMDialogProps {
     alert: Bool? = nil,
     presentation: PMDialogPresentation? = nil,
     closeLabel: String? = nil,
+    trailing: PMContent? = nil,
     children: PMContent? = nil
   ) {
     self.title = title
@@ -4034,6 +4039,7 @@ public struct PMDialogProps {
     self.alert = alert
     self.presentation = presentation
     self.closeLabel = closeLabel
+    self.trailing = trailing
     self.children = children
   }
 }
@@ -9875,6 +9881,12 @@ public enum PMStepperOrientation: String, CaseIterable, Sendable {
   case vertical
 }
 
+/// `Stepper.variant`.
+public enum PMStepperVariant: String, CaseIterable, Sendable {
+  case steps
+  case segments
+}
+
 /// Stepper's props (`design/components/stepper.md`): Progress through an ordered flow.
 public struct PMStepperProps {
   /// Two to five; the spec says a flow with six steps needs a redesign.
@@ -9886,19 +9898,29 @@ public struct PMStepperProps {
   public var orientation: PMStepperOrientation?
   /// Omit for the generic English sentence; localized hosts pass their own.
   public var spoken: (@MainActor (PMStepperSpokenStep) -> String)?
+  /// `steps`, the default, draws each step's mark, label and connector. `segments` draws one bar
+  /// per step, filled up to the active step, for a screen whose heading names the step.
+  public var variant: PMStepperVariant?
+  /// The Stepper's accessible name. Optional with steps, where each step names itself, and required
+  /// with segments, which draw no text.
+  public var label: String?
 
   public init(
     steps: [PMStep],
     activeIndex: Double,
     onStepSelect: (@MainActor (Double) -> Void)? = nil,
     orientation: PMStepperOrientation? = nil,
-    spoken: (@MainActor (PMStepperSpokenStep) -> String)? = nil
+    spoken: (@MainActor (PMStepperSpokenStep) -> String)? = nil,
+    variant: PMStepperVariant? = nil,
+    label: String? = nil
   ) {
     self.steps = steps
     self.activeIndex = activeIndex
     self.onStepSelect = onStepSelect
     self.orientation = orientation
     self.spoken = spoken
+    self.variant = variant
+    self.label = label
   }
 }
 

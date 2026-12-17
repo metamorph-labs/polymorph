@@ -13,12 +13,14 @@ import { Dialog, type DialogProps } from './Dialog'
 import { FormField } from '../controls/FormField'
 import { Input, type InputProps } from '../controls/Input'
 import { Stack, type StackProps } from '../layout/Stack'
+import { Stepper, type StepperProps } from '../structure/Stepper'
+import { Text } from '../structure/Text'
 
 /** Dialog's entries, the one `entry` names. */
 @Component({
   selector: 'pm-dialog-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [Button, Dialog, FormField, Input, Stack, Overrides],
+  imports: [Button, Dialog, FormField, Input, Stack, Stepper, Text, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-dialog
@@ -163,21 +165,45 @@ tone="neutral"
 <ng-container ngProjectAs="[slot=footer]"><pm-button
 label="Done"
 ></pm-button></ng-container></pm-dialog>}
-@case (8) {<pm-button
+@case (8) {<pm-dialog
+title="Connect your calendar"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=trigger]"><pm-button
+label="Open a step"
+variant="outline"
+tone="neutral"
+></pm-button></ng-container>
+<ng-container ngProjectAs="[slot=trailing]"><pm-text
+size="sm"
+tone="secondary"
+>2/3</pm-text></ng-container>
+<pm-stack
+[gap]="e5()"
+><pm-stepper
+variant="segments"
+label="Setup"
+[steps]="e6()"
+[activeIndex]="e7()"
+></pm-stepper>
+<p>Meetings you accept show up on your calendar, and we never write to it.</p></pm-stack>
+<ng-container ngProjectAs="[slot=footer]"><pm-button
+label="Continue"
+></pm-button></ng-container></pm-dialog>}
+@case (9) {<pm-button
 variant="outline"
 tone="neutral"
 label="Rename the label"
-(click)="e5()($event)"
+(click)="e8()($event)"
 ></pm-button>
 <pm-dialog
-[open]="e6()"
-(openChange)="e7()($event)"
+[open]="e9()"
+(openChange)="e10()($event)"
 title="Rename the label"
 [pmOverrides]="overrides()"
 ><pm-form-field
 label="Name"
 ><pm-input
-[autoFocus]="e8()"
+[autoFocus]="e11()"
 ></pm-input></pm-form-field>
 <ng-container ngProjectAs="[slot=footer]"><pm-button
 label="Save"
@@ -187,7 +213,7 @@ label="Save"
 export class DialogStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
-  protected readonly held8_open = signal(false)
+  protected readonly held9_open = signal(false)
 
   protected e1(): DialogProps['defaultOpen'] {
     return true
@@ -205,19 +231,31 @@ export class DialogStates {
     return false
   }
 
-  protected e5() {
-    return (_?: unknown) => this.held8_open.set(true)
+  protected e5(): StackProps['gap'] {
+    return 4
   }
 
-  protected e6(): DialogProps['open'] {
-    return this.held8_open()
+  protected e6(): StepperProps['steps'] {
+    return [{ label: 'Profile' }, { label: 'Calendar' }, { label: 'Invite' }]
   }
 
-  protected e7() {
-    return ($event: unknown) => this.held8_open.set($event as never)
+  protected e7(): StepperProps['activeIndex'] {
+    return 1
   }
 
-  protected e8(): InputProps['autoFocus'] {
+  protected e8() {
+    return (_?: unknown) => this.held9_open.set(true)
+  }
+
+  protected e9(): DialogProps['open'] {
+    return this.held9_open()
+  }
+
+  protected e10() {
+    return ($event: unknown) => this.held9_open.set($event as never)
+  }
+
+  protected e11(): InputProps['autoFocus'] {
     return true
   }
 }
@@ -234,6 +272,7 @@ export const states: ComponentStates = {
     { name: 'with a form — focus lands in the body, not on ✕' },
     { name: 'non-dismissible — no ✕, no Escape, no outside click' },
     { name: 'scrolling body — header and footer stay put' },
+    { name: 'with a trailing member — a step counter after the title' },
     { name: 'opened by the application — a field takes focus as it mounts' },
   ],
 }

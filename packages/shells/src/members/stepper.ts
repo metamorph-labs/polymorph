@@ -37,6 +37,10 @@ const INTERACTIVE = "row.walk === 'completed' && listening.stepSelect"
  * and state in words, in a visually hidden span; the number and the check are
  * decorative. Zag's steps machine models a tab list over panels, which the
  * spec is not, so the member is plain.
+ *
+ * `variant="segments"` draws one bar per step and no text: one progress bar,
+ * named by `label`, whose value text is the active step's label and spoken
+ * clause.
  */
 export default describeMember({
   member: 'Stepper',
@@ -44,6 +48,7 @@ export default describeMember({
   recipe: 'structure/stepper',
   types: {
     StepperOrientation: "NonNullable<StepperProps['orientation']>",
+    StepperVariant: "NonNullable<StepperProps['variant']>",
 
     // `error` replaces the walk state in `data-state`; `aria-current`, the connector fill and
     // revisiting still follow `activeIndex`.
@@ -55,13 +60,21 @@ export default describeMember({
   },
   defaults: {
     orientation: lit('horizontal'),
+    variant: lit('steps'),
     spoken:
       "({ position, count, state }: Parameters<StepperSpoken>[0]) => `step ${position} of ${count}, ${({ completed: 'completed', active: 'current', upcoming: 'not started', error: 'error' })[state]}`",
   },
   derived: {
     // Each step's place in the walk (`completed` before the active index, `upcoming` after
-    // it) and the state it shows, which an error replaces.
-    rows: "steps.map((step, index) => ((walk: 'completed' | 'active' | 'upcoming') => ({ step, index, walk, state: step.error === true ? ('error' as const) : walk }))(index < activeIndex ? 'completed' : index === activeIndex ? 'active' : 'upcoming'))",
+    // it) and the state it shows, which an error replaces. A segment is filled through the
+    // active step, and an errored step's always.
+    rows: "steps.map((step, index) => ((walk: 'completed' | 'active' | 'upcoming') => ({ step, index, walk, state: step.error === true ? ('error' as const) : walk, filled: walk !== 'upcoming' || step.error === true }))(index < activeIndex ? 'completed' : index === activeIndex ? 'active' : 'upcoming'))",
+    // The segments' value: the active step's position, 1-based. A position past the last step
+    // (every step done) reads as the last.
+    position: 'Math.min(Math.max(activeIndex + 1, 1), steps.length)',
+    // The active step's name, as the steps variant names it: its label, then the spoken clause.
+    valuetext:
+      '((shown) => shown === undefined ? undefined : `${shown.step.label}, ${spoken({ position: shown.index + 1, count: steps.length, state: shown.state })}`)(rows[Math.min(Math.max(activeIndex, 0), steps.length - 1)])',
   },
   // The spec's `agent` fence. An agent revisits a completed step by its index, as a press on that
   // step does; the flow is the caller's, so the active step moves when it passes `activeIndex`.
@@ -84,87 +97,130 @@ export default describeMember({
       },
     },
   },
-  template: el(
-    'ol',
-    {
-      ref: 'root',
-      class: ['root'],
-      attrs: { 'data-orientation': 'orientation', ...identity('Stepper') },
-    },
+  template: cond(
+    "variant === 'segments'",
     [
-      // By position: no spec makes a step's label unique, and Svelte throws on a repeated key.
-      each('rows', 'row', 'row.index', [
-        el(
-          'li',
-          {
-            part: 'step',
-            class: ['step'],
-            attrs: {
-              'data-state': 'row.state',
-              'data-interactive': flag(INTERACTIVE),
-              // By position, not the error flag, so the active step stays marked in error.
-              'aria-current': when("row.walk === 'active'", lit('step')),
-            },
+      // One progress bar, not one element per step. Its bars are its drawing.
+      el(
+        'div',
+        {
+          ref: 'root',
+          class: ['segments'],
+          attrs: {
+            role: lit('progressbar'),
+            'aria-label': 'label',
+            'aria-valuemin': '1',
+            'aria-valuemax': 'steps.length',
+            'aria-valuenow': 'position',
+            'aria-valuetext': 'valuetext',
+            'data-variant': lit('segments'),
+            ...identity('Stepper'),
           },
-          [
+        },
+        [
+          // By position, as the steps are.
+          each('rows', 'row', 'row.index', [
             el(
-              { expr: `(${INTERACTIVE}) ? 'button' : 'span'` },
+              'span',
               {
-                part: 'control',
-                class: ['control'],
-                attrs: { type: when(INTERACTIVE, lit('button')) },
-                on: { click: emit('stepSelect', { args: ['row.index'], when: INTERACTIVE }) },
+                part: 'segment',
+                class: ['segment'],
+                attrs: { 'data-state': 'row.state', 'data-filled': flag('row.filled') },
+              },
+              [el('span', { part: 'fill', class: ['segmentFill'] })],
+            ),
+          ]),
+        ],
+      ),
+    ],
+    [
+      el(
+        'ol',
+        {
+          ref: 'root',
+          class: ['root'],
+          attrs: {
+            'data-orientation': 'orientation',
+            'aria-label': 'label',
+            ...identity('Stepper'),
+          },
+        },
+        [
+          // By position: no spec makes a step's label unique, and Svelte throws on a repeated key.
+          each('rows', 'row', 'row.index', [
+            el(
+              'li',
+              {
+                part: 'step',
+                class: ['step'],
+                attrs: {
+                  'data-state': 'row.state',
+                  'data-interactive': flag(INTERACTIVE),
+                  // By position, not the error flag, so the active step stays marked in error.
+                  'aria-current': when("row.walk === 'active'", lit('step')),
+                },
               },
               [
-                // Decorative: the spoken suffix says the position and the state in words.
                 el(
-                  'span',
+                  { expr: `(${INTERACTIVE}) ? 'button' : 'span'` },
                   {
-                    part: 'indicator',
-                    class: ['indicator'],
-                    attrs: { 'aria-hidden': lit('true') },
+                    part: 'control',
+                    class: ['control'],
+                    attrs: { type: when(INTERACTIVE, lit('button')) },
+                    on: { click: emit('stepSelect', { args: ['row.index'], when: INTERACTIVE }) },
                   },
                   [
-                    cond(
-                      "row.state === 'error'",
-                      [member('Icon', { name: lit('error'), size: lit('sm') })],
-                      "row.state === 'completed'",
+                    // Decorative: the spoken suffix says the position and the state in words.
+                    el(
+                      'span',
+                      {
+                        part: 'indicator',
+                        class: ['indicator'],
+                        attrs: { 'aria-hidden': lit('true') },
+                      },
                       [
-                        // The pop animates this wrapper, so the check pops in and the circle does not.
-                        el('span', { class: ['check'] }, [
-                          member('Icon', { name: lit('confirm'), size: lit('sm') }),
-                        ]),
+                        cond(
+                          "row.state === 'error'",
+                          [member('Icon', { name: lit('error'), size: lit('sm') })],
+                          "row.state === 'completed'",
+                          [
+                            // The pop animates this wrapper, so the check pops in and the circle does not.
+                            el('span', { class: ['check'] }, [
+                              member('Icon', { name: lit('confirm'), size: lit('sm') }),
+                            ]),
+                          ],
+                          [text('row.index + 1')],
+                        ),
                       ],
-                      [text('row.index + 1')],
                     ),
+                    el('span', { part: 'copy', class: ['copy'] }, [
+                      el('span', { part: 'label', class: ['label'] }, [text('row.step.label')]),
+                      cond('row.step.description !== undefined', [
+                        el('span', { part: 'description', class: ['description'] }, [
+                          text('row.step.description'),
+                        ]),
+                      ]),
+                      el('span', { part: 'spoken', class: ['spoken'] }, [
+                        text(
+                          '`, ${spoken({ position: row.index + 1, count: steps.length, state: row.state })}`',
+                        ),
+                      ]),
+                    ]),
                   ],
                 ),
-                el('span', { part: 'copy', class: ['copy'] }, [
-                  el('span', { part: 'label', class: ['label'] }, [text('row.step.label')]),
-                  cond('row.step.description !== undefined', [
-                    el('span', { part: 'description', class: ['description'] }, [
-                      text('row.step.description'),
-                    ]),
-                  ]),
-                  el('span', { part: 'spoken', class: ['spoken'] }, [
-                    text(
-                      '`, ${spoken({ position: row.index + 1, count: steps.length, state: row.state })}`',
-                    ),
-                  ]),
+                // The fill follows position, so it is marked on the connector, not the step.
+                cond('row.index !== steps.length - 1', [
+                  el('span', {
+                    part: 'connector',
+                    class: ['connector'],
+                    attrs: { 'data-filled': flag("row.walk === 'completed'") },
+                  }),
                 ]),
               ],
             ),
-            // The fill follows position, so it is marked on the connector, not the step.
-            cond('row.index !== steps.length - 1', [
-              el('span', {
-                part: 'connector',
-                class: ['connector'],
-                attrs: { 'data-filled': flag("row.walk === 'completed'") },
-              }),
-            ]),
-          ],
-        ),
-      ]),
+          ]),
+        ],
+      ),
     ],
   ),
   states: [
@@ -196,6 +252,30 @@ export default describeMember({
         ],
         activeIndex: 2,
       },
+    },
+    {
+      name: 'named — the list takes the label',
+      props: { steps: MIGRATION, activeIndex: 1, label: 'Migration' },
+    },
+    {
+      name: 'segments — one bar per step, filled through the active one',
+      props: { variant: 'segments', label: 'Migration', steps: MIGRATION, activeIndex: 1 },
+      expect: { 'data-variant': 'segments', 'aria-valuenow': '2' },
+    },
+    {
+      name: 'errored segment — the danger tone on its bar',
+      props: {
+        variant: 'segments',
+        label: 'Migration',
+        steps: [
+          { label: 'Connect' },
+          { label: 'Map fields', error: true },
+          { label: 'Review' },
+          { label: 'Import' },
+        ],
+        activeIndex: 2,
+      },
+      expect: { 'data-variant': 'segments' },
     },
   ],
 })

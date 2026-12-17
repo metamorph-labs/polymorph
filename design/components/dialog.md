@@ -11,7 +11,7 @@ It uses Radix `@radix-ui/react-dialog`. A modal panel that enters from an edge i
 ```
 [overlay scrim]
 [panel]
-  [header:  [title]  [close: iconOnly ghost Button "close"]]
+  [header:  [title]  [trailing?]  [close: iconOnly ghost Button "close"]]
   [description?]
   [body slot]
   [footer slot — actions, right-aligned; below 30rem stacked, each the panel's width]
@@ -38,10 +38,35 @@ localized applications must pass their catalog value.
 | `alert` | `boolean` | `false` | `role="alertdialog"`, for an interruption the user must answer rather than a surface they chose to open. ConfirmDialog sets it for `tone="danger"` |
 | `presentation` | `'auto' \| 'sheet'` | `'auto'` | `'auto'` is the card, which fills the screen below `30rem` (the sheet cell below). `'sheet'` keeps the card above `30rem` and becomes a **bottom sheet** (conventions §12) below it. Use it for short confirm or pick dialogs, where full screen is too much. The bottom sheet is opt-in, never the default, and the closed union allows only these two values |
 | `closeLabel` | `string` | `'Close'` | the close icon's accessible name; see Localization above. Localized applications pass their catalog value |
+| `trailing` | `ReactNode` | — | one short member at the end of the title's row, before the close control: a `Badge`, or short `Text` in the secondary tone, such as a step counter "2/3" (Card's `trailing`, `card.md`). Not part of the dialog's accessible name. See The title row below |
 
 Panel attributes: `data-state="open|closed"`, `data-size`;
 `data-presentation="sheet"` while the panel is drawn as a sheet. Per conventions §12 it
 reflects the resolved state and is absent in card and full-screen form.
+
+## The title row
+
+`trailing` puts one short member at the end of the title's row: a `Badge` for the dialog's
+status, or short `Text` in the secondary tone, such as "2/3" in a dialog whose title names the
+step. It is the place Card's `trailing` has in a record's header, and it takes the same
+members. A control does not go there: the close control already ends the row, and a dialog's
+actions are its footer's.
+
+- **The name.** The title alone names the dialog (`aria-labelledby`). The trailing member is
+  outside the title's element, so a screen reader hears the title as the dialog's name and the
+  member after it, before the description.
+- **The row.** With `trailing` the title and the member are drawn in one row, `--pm-space-3`
+  apart. The row keeps the close control's lane, as the title alone does, so the member ends
+  where every dialog title's line ends, in each form of the panel. Without `trailing` no row is
+  drawn, and the title is the panel's first child as before.
+- **The height.** The member is one title line tall and centred in it, so the row is as tall as
+  the title alone, and beside a title of two lines the member stands on the first.
+- **Long titles.** The member keeps its size, and the title takes the width it leaves and wraps.
+  A word longer than the row breaks rather than run under the member.
+
+On iOS and Android the panel draws its own title row, so the member is drawn there too: after
+the title and before the close button, on the title's first baseline. The title wraps before
+the member is squeezed, and the member is not part of the title's heading.
 
 ## Dimensions
 
@@ -136,6 +161,8 @@ which is why it can be offered as a prop.
 | scrim | bg `--pm-bg-scrim` (depth-tuned alpha is in the token) |
 | panel | bg `--pm-bg-overlay` · border `1px solid --pm-border-subtle` · radius `--pm-radius-lg` · shadow `--pm-shadow-overlay` |
 | title | `text.xl` quartet · `--pm-text-primary` |
+| header (with `trailing`) | flex row · gap `--pm-space-3` · `align-items: flex-start` · `padding-inline-end: --pm-space-8`, the title's lane for the close control · the title inside takes the rest (`flex: 1 1 auto`, `min-inline-size: 0`, `overflow-wrap: break-word`) and drops its own lane |
+| trailing | `flex: none` · `min-block-size` one `text.xl` line (`calc(line-height × size)`) · its content centred in it |
 | description | `text.sm` · `--pm-text-secondary` |
 | close button | Button `ghost/neutral/sm iconOnly icon="close" label="Close"`, top-right, inset `--pm-space-4` |
 
@@ -171,6 +198,7 @@ Above `30rem` the footer is a row with its actions at the end, as the Anatomy dr
 | with a form | a field in the body | opening focuses the field |
 | non-dismissible | `dismissible={false}` | no close button |
 | scrolling body | long content | body scrollable, header/footer pinned; the body a tab stop named by the title |
+| with a trailing member | a step counter `Text` as `trailing`, segments in the body | the counter at the title's end; the name is the title alone |
 
 `requiredSelectors`: `[data-state="open"]`, `[data-state="closed"]` (exit styling),
 `:focus-visible`.
@@ -195,7 +223,8 @@ Above `30rem` the footer is a row with its actions at the end, as the Anatomy dr
 
 Radix modal semantics: focus trap, initial focus (first tabbable in body, else primary
 action, else close), focus return to trigger, scroll lock, `aria-labelledby` = title,
-`aria-describedby` = description.
+`aria-describedby` = description. A `trailing` member is read after the title and is no part
+of the name.
 
 A tab stop is a control the reader reaches with Tab. A control with a negative `tabindex` is not
 one, such as a tab strip's inactive tabs or a toolbar's buttons other than its one stop, which

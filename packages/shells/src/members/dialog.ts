@@ -17,6 +17,11 @@ const open = (label: string, extra: Record<string, string> = {}) => [
   fx('Button', { label, ...extra }),
 ]
 
+/** The panel's title, which alone names it (`aria-labelledby`). */
+const title = el('h2', { part: 'title', class: ['title'], spread: ['api.getTitleProps()'] }, [
+  text('title'),
+])
+
 /**
  * Dialog (`design/components/dialog.md`): a modal panel over a scrim. The
  * panel carries the identity of a member that composes Dialog for its panel
@@ -166,9 +171,34 @@ export default describeMember({
                 ref: 'panel',
               },
               [
-                el('h2', { part: 'title', class: ['title'], spread: ['api.getTitleProps()'] }, [
-                  text('title'),
-                ]),
+                // With `trailing`, the title's row: the title, then one short member outside the
+                // title's element, so it is no part of the name. Without it, the title alone.
+                cond(
+                  'slots.trailing',
+                  [
+                    el(
+                      'div',
+                      {
+                        part: 'header',
+                        class: ['header'],
+                        attrs: { 'data-dialog-part': lit('header') },
+                      },
+                      [
+                        title,
+                        el(
+                          'div',
+                          {
+                            part: 'trailing',
+                            class: ['trailing'],
+                            attrs: { 'data-dialog-part': lit('trailing') },
+                          },
+                          [slot('trailing')],
+                        ),
+                      ],
+                    ),
+                  ],
+                  [title],
+                ),
                 cond('description !== undefined', [
                   el(
                     'p',
@@ -368,6 +398,39 @@ export default describeMember({
           ],
         })),
         footer: [fx('Button', { label: 'Done' })],
+      },
+    },
+    {
+      // The title names the step, so the step counter at its end and the segments in the body
+      // say where the reader is without repeating it.
+      name: 'with a trailing member — a step counter after the title',
+      props: { title: 'Connect your calendar' },
+      slots: {
+        trigger: open('Open a step', { variant: 'outline', tone: 'neutral' }),
+        trailing: [fx('Text', { size: 'sm', tone: 'secondary' }, { default: ['2/3'] })],
+        default: [
+          fx(
+            'Stack',
+            { gap: 4 },
+            {
+              default: [
+                fx('Stepper', {
+                  variant: 'segments',
+                  label: 'Setup',
+                  steps: [{ label: 'Profile' }, { label: 'Calendar' }, { label: 'Invite' }],
+                  activeIndex: 1,
+                }),
+                {
+                  element: 'p',
+                  children: [
+                    'Meetings you accept show up on your calendar, and we never write to it.',
+                  ],
+                },
+              ],
+            },
+          ),
+        ],
+        footer: [fx('Button', { label: 'Continue' })],
       },
     },
     {

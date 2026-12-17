@@ -13,6 +13,8 @@ import Dialog from './Dialog.vue'
 import FormField from '../controls/FormField.vue'
 import Input from '../controls/Input.vue'
 import Stack from '../layout/Stack.vue'
+import Stepper from '../structure/Stepper.vue'
+import Text from '../structure/Text.vue'
 
 export const states: ComponentStates = {
   component: 'Dialog',
@@ -250,6 +252,42 @@ export const states: ComponentStates = {
               ]),
             ],
             footer: () => [h(Button, { label: 'Done' })],
+          },
+        ),
+    },
+    {
+      name: 'with a trailing member — a step counter after the title',
+      render: (overrides = {}) =>
+        h(
+          Dialog,
+          { title: 'Connect your calendar', ...overrides },
+          {
+            trigger: () => [
+              h(Button, { label: 'Open a step', variant: 'outline', tone: 'neutral' }),
+            ],
+            trailing: () => [
+              h(Text, { size: 'sm', tone: 'secondary' }, { default: () => ['2/3'] }),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 4 },
+                {
+                  default: () => [
+                    h(Stepper, {
+                      variant: 'segments',
+                      label: 'Setup',
+                      steps: [{ label: 'Profile' }, { label: 'Calendar' }, { label: 'Invite' }],
+                      activeIndex: 1,
+                    }),
+                    h('p', {}, [
+                      'Meetings you accept show up on your calendar, and we never write to it.',
+                    ]),
+                  ],
+                },
+              ),
+            ],
+            footer: () => [h(Button, { label: 'Continue' })],
           },
         ),
     },

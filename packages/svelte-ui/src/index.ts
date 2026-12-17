@@ -576,6 +576,7 @@ export type {
   StepperProps,
   StepperSpoken,
   StepperSpokenState,
+  StepperVariant,
 } from './structure/Stepper.svelte'
 export { default as StreamingText } from './ai/StreamingText.svelte'
 export type { StreamingTextProps, StreamingTextSize } from './ai/StreamingText.svelte'

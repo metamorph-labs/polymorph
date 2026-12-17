@@ -22,6 +22,8 @@ import styles from '@polymorph/recipes/structure/stepper.module.css'
 
 export type StepperOrientation = NonNullable<StepperProps['orientation']>
 
+export type StepperVariant = NonNullable<StepperProps['variant']>
+
 export interface Step {
   label: string
   description?: string
@@ -42,6 +44,11 @@ export interface StepperProps {
    * 0-based. Everything before it is completed, everything after it upcoming.
    */
   activeIndex: number
+  /**
+   * The Stepper's accessible name. Optional with steps, where each step names itself, and
+   * required with segments, which draw no text.
+   */
+  label?: string
   orientation?: 'horizontal' | 'vertical'
   /**
    * Omit for the generic English sentence; localized hosts pass their own.
@@ -51,6 +58,11 @@ export interface StepperProps {
    * Two to five; the spec says a flow with six steps needs a redesign.
    */
   steps: Step[]
+  /**
+   * `steps`, the default, draws each step's mark, label and connector. `segments` draws one bar
+   * per step, filled up to the active step, for a screen whose heading names the step.
+   */
+  variant?: 'steps' | 'segments'
 }
 
 /** Progress through an ordered flow. */
@@ -61,96 +73,121 @@ export interface StepperProps {
   providers: [...MEMBER_PROVIDERS],
   imports: [Ref, Icon],
   // prettier-ignore
-  template: `<ol
-[attr.class]="e1()"
-[attr.data-orientation]="e2()"
+  template: `@if (e1()) {<div
+[attr.class]="e2()"
+role="progressbar"
+[attr.aria-label]="e3()"
+[attr.aria-valuemin]="e4()"
+[attr.aria-valuemax]="e5()"
+[attr.aria-valuenow]="e6()"
+[attr.aria-valuetext]="e7()"
+data-variant="segments"
 data-member="stepper"
 [pmRef]="root"
->@for (row of e3(); track e4(row)) {<!-- step -->
+>@for (row of e8(); track e9(row)) {<!-- segment -->
+<span
+[attr.class]="e10()"
+[attr.data-state]="e11(row)"
+[attr.data-filled]="e12(row)"
+><!-- fill -->
+<span
+[attr.class]="e13()"
+></span></span>}</div>} @else {<ol
+[attr.class]="e14()"
+[attr.data-orientation]="e15()"
+[attr.aria-label]="e16()"
+data-member="stepper"
+[pmRef]="root"
+>@for (row of e17(); track e18(row)) {<!-- step -->
 <li
-[attr.class]="e5()"
-[attr.data-state]="e6(row)"
-[attr.data-interactive]="e7(row)"
-[attr.aria-current]="e8(row)"
->@switch (e24(row)) {
+[attr.class]="e19()"
+[attr.data-state]="e20(row)"
+[attr.data-interactive]="e21(row)"
+[attr.aria-current]="e22(row)"
+>@switch (e38(row)) {
 @case ('button') {<!-- control -->
 <button
-[attr.class]="e9()"
-[attr.type]="e10(row)"
+[attr.class]="e23()"
+[attr.type]="e24(row)"
 (click)="h1(row)"
 ><!-- indicator -->
 <span
-[attr.class]="e11()"
+[attr.class]="e25()"
 aria-hidden="true"
->@if (e12(row)) {<pm-icon
+>@if (e26(row)) {<pm-icon
 name="error"
 size="sm"
-></pm-icon>} @else if (e13(row)) {<span
-[attr.class]="e14(row)"
+></pm-icon>} @else if (e27(row)) {<span
+[attr.class]="e28(row)"
 ><pm-icon
 name="confirm"
 size="sm"
-></pm-icon></span>} @else {{{ e15(row) }}}</span>
+></pm-icon></span>} @else {{{ e29(row) }}}</span>
 <!-- copy -->
 <span
-[attr.class]="e16()"
+[attr.class]="e30()"
 ><!-- label -->
 <span
-[attr.class]="e17()"
->{{ e18(row) }}</span>
-@if (e19(row)) {<!-- description -->
+[attr.class]="e31()"
+>{{ e32(row) }}</span>
+@if (e33(row)) {<!-- description -->
 <span
-[attr.class]="e20(row)"
->{{ e21(row) }}</span>}
+[attr.class]="e34(row)"
+>{{ e35(row) }}</span>}
 <!-- spoken -->
 <span
-[attr.class]="e22()"
->{{ e23(row) }}</span></span></button>}
+[attr.class]="e36()"
+>{{ e37(row) }}</span></span></button>}
 @default {<!-- control -->
 <span
-[attr.class]="e9()"
-[attr.type]="e10(row)"
+[attr.class]="e23()"
+[attr.type]="e24(row)"
 (click)="h2(row)"
 ><!-- indicator -->
 <span
-[attr.class]="e11()"
+[attr.class]="e25()"
 aria-hidden="true"
->@if (e12(row)) {<pm-icon
+>@if (e26(row)) {<pm-icon
 name="error"
 size="sm"
-></pm-icon>} @else if (e13(row)) {<span
-[attr.class]="e14(row)"
+></pm-icon>} @else if (e27(row)) {<span
+[attr.class]="e28(row)"
 ><pm-icon
 name="confirm"
 size="sm"
-></pm-icon></span>} @else {{{ e15(row) }}}</span>
+></pm-icon></span>} @else {{{ e29(row) }}}</span>
 <!-- copy -->
 <span
-[attr.class]="e16()"
+[attr.class]="e30()"
 ><!-- label -->
 <span
-[attr.class]="e17()"
->{{ e18(row) }}</span>
-@if (e19(row)) {<!-- description -->
+[attr.class]="e31()"
+>{{ e32(row) }}</span>
+@if (e33(row)) {<!-- description -->
 <span
-[attr.class]="e20(row)"
->{{ e21(row) }}</span>}
+[attr.class]="e34(row)"
+>{{ e35(row) }}</span>}
 <!-- spoken -->
 <span
-[attr.class]="e22()"
->{{ e23(row) }}</span></span></span>}
+[attr.class]="e36()"
+>{{ e37(row) }}</span></span></span>}
 }
-@if (e25(row)) {<!-- connector -->
+@if (e39(row)) {<!-- connector -->
 <span
-[attr.class]="e26(row)"
-[attr.data-filled]="e27(row)"
-></span>}</li>}</ol>`,
+[attr.class]="e40(row)"
+[attr.data-filled]="e41(row)"
+></span>}</li>}</ol>}`,
 })
 export class Stepper {
   /**
    * 0-based. Everything before it is completed, everything after it upcoming.
    */
   readonly activeIndex = input.required<StepperProps['activeIndex']>()
+  /**
+   * The Stepper's accessible name. Optional with steps, where each step names itself, and
+   * required with segments, which draw no text.
+   */
+  readonly label = input<StepperProps['label']>(undefined)
   readonly orientation = input<
     Exclude<StepperProps['orientation'], undefined>,
     StepperProps['orientation']
@@ -176,6 +213,14 @@ export class Stepper {
    */
   readonly steps = input.required<StepperProps['steps']>()
   /**
+   * `steps`, the default, draws each step's mark, label and connector. `segments` draws one bar
+   * per step, filled up to the active step, for a screen whose heading names the step.
+   */
+  readonly variant = input<Exclude<StepperProps['variant'], undefined>, StepperProps['variant']>(
+    'steps',
+    { transform: (value: StepperProps['variant']) => (value === undefined ? 'steps' : value) },
+  )
+  /**
    * Renders completed steps as buttons. Active and upcoming stay static.
    */
   readonly onStepSelect = output<number>({ alias: 'stepSelect' })
@@ -183,9 +228,11 @@ export class Stepper {
     events: ['stepSelect'],
     props: {
       activeIndex: () => this.activeIndex(),
+      label: () => this.label(),
       orientation: () => this.orientation(),
       spoken: () => this.spoken(),
       steps: () => this.steps(),
+      variant: () => this.variant(),
     },
   })
   protected readonly $p = this.$.props
@@ -197,6 +244,7 @@ export class Stepper {
         index,
         walk,
         state: step.error === true ? ('error' as const) : walk,
+        filled: walk !== 'upcoming' || step.error === true,
       }))(
         index < this.$p.activeIndex
           ? 'completed'
@@ -204,6 +252,17 @@ export class Stepper {
             ? 'active'
             : 'upcoming',
       ),
+    ),
+  )
+  protected readonly position = derived(() =>
+    Math.min(Math.max(this.$p.activeIndex + 1, 1), this.$p.steps.length),
+  )
+  protected readonly valuetext = derived(() =>
+    ((shown) =>
+      shown === undefined
+        ? undefined
+        : `${shown.step.label}, ${this.$p.spoken({ position: shown.index + 1, count: this.$p.steps.length, state: shown.state })}`)(
+      this.rows.value[Math.min(Math.max(this.$p.activeIndex, 0), this.$p.steps.length - 1)],
     ),
   )
   private release1: (() => void) | undefined
@@ -214,136 +273,232 @@ export class Stepper {
   }
 
   protected e1() {
-    return styles.root
+    return this.$p.variant === 'segments'
   }
 
   protected e2() {
-    return this.$p.orientation
+    if (!(this.$p.variant === 'segments')) return undefined as never
+    return styles.segments
   }
 
-  e3() {
-    return this.rows.value
+  protected e3() {
+    if (!(this.$p.variant === 'segments')) return undefined as never
+    return this.$p.label
   }
 
-  protected e4(row: Each<ReturnType<Stepper['e3']>>) {
-    return row.index
+  protected e4() {
+    if (!(this.$p.variant === 'segments')) return undefined as never
+    return 1
   }
 
   protected e5() {
-    return styles.step
+    if (!(this.$p.variant === 'segments')) return undefined as never
+    return this.$p.steps.length
   }
 
-  protected e6(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e6() {
+    if (!(this.$p.variant === 'segments')) return undefined as never
+    return this.position.value
+  }
+
+  protected e7() {
+    if (!(this.$p.variant === 'segments')) return undefined as never
+    return this.valuetext.value
+  }
+
+  e8() {
+    if (!(this.$p.variant === 'segments')) return undefined as never
+    return this.rows.value
+  }
+
+  protected e9(row: Each<ReturnType<Stepper['e8']>>) {
+    return row.index
+  }
+
+  protected e10() {
+    if (!(this.$p.variant === 'segments')) return undefined as never
+    return styles.segment
+  }
+
+  protected e11(row: Each<ReturnType<Stepper['e8']>>) {
+    if (!(this.$p.variant === 'segments')) return undefined as never
     return row.state
   }
 
-  protected e7(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e12(row: Each<ReturnType<Stepper['e8']>>) {
+    if (!(this.$p.variant === 'segments')) return undefined as never
+    return row.filled ? '' : undefined
+  }
+
+  protected e13() {
+    if (!(this.$p.variant === 'segments')) return undefined as never
+    return styles.segmentFill
+  }
+
+  protected e14() {
+    if (this.$p.variant === 'segments') return undefined as never
+    return styles.root
+  }
+
+  protected e15() {
+    if (this.$p.variant === 'segments') return undefined as never
+    return this.$p.orientation
+  }
+
+  protected e16() {
+    if (this.$p.variant === 'segments') return undefined as never
+    return this.$p.label
+  }
+
+  e17() {
+    if (this.$p.variant === 'segments') return undefined as never
+    return this.rows.value
+  }
+
+  protected e18(row: Each<ReturnType<Stepper['e17']>>) {
+    return row.index
+  }
+
+  protected e19() {
+    if (this.$p.variant === 'segments') return undefined as never
+    return styles.step
+  }
+
+  protected e20(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
+    return row.state
+  }
+
+  protected e21(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     return row.walk === 'completed' && this.$.listening(this.onStepSelect, 'onStepSelect')
       ? ''
       : undefined
   }
 
-  protected e8(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e22(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     return row.walk === 'active' ? 'step' : undefined
   }
 
-  protected e9() {
+  protected e23() {
+    if (this.$p.variant === 'segments') return undefined as never
     return styles.control
   }
 
-  protected e10(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e24(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     return row.walk === 'completed' && this.$.listening(this.onStepSelect, 'onStepSelect')
       ? 'button'
       : undefined
   }
 
-  protected h1(row: Each<ReturnType<Stepper['e3']>>): void {
+  protected h1(row: Each<ReturnType<Stepper['e17']>>): void {
+    if (this.$p.variant === 'segments') return
     if (row.walk === 'completed' && this.$.listening(this.onStepSelect, 'onStepSelect')) {
       this.$.emit(this.onStepSelect, 'onStepSelect', row.index)
     }
   }
 
-  protected e11() {
+  protected e25() {
+    if (this.$p.variant === 'segments') return undefined as never
     return styles.indicator
   }
 
-  protected e12(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e26(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     return row.state === 'error'
   }
 
-  protected e13(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e27(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     if (row.state === 'error') return undefined as never
     return row.state === 'completed'
   }
 
-  protected e14(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e28(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     if (row.state === 'error') return undefined as never
     if (!(row.state === 'completed')) return undefined as never
     return styles.check
   }
 
-  protected e15(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e29(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     if (row.state === 'error') return undefined as never
     if (row.state === 'completed') return undefined as never
     return row.index + 1
   }
 
-  protected e16() {
+  protected e30() {
+    if (this.$p.variant === 'segments') return undefined as never
     return styles.copy
   }
 
-  protected e17() {
+  protected e31() {
+    if (this.$p.variant === 'segments') return undefined as never
     return styles.label
   }
 
-  protected e18(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e32(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     return row.step.label
   }
 
-  protected e19(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e33(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     return row.step.description !== undefined
   }
 
-  protected e20(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e34(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     if (!(row.step.description !== undefined)) return undefined as never
     return styles.description
   }
 
-  protected e21(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e35(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     if (!(row.step.description !== undefined)) return undefined as never
     return row.step.description
   }
 
-  protected e22() {
+  protected e36() {
+    if (this.$p.variant === 'segments') return undefined as never
     return styles.spoken
   }
 
-  protected e23(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e37(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     return `, ${this.$p.spoken({ position: row.index + 1, count: this.$p.steps.length, state: row.state })}`
   }
 
-  protected h2(row: Each<ReturnType<Stepper['e3']>>): void {
+  protected h2(row: Each<ReturnType<Stepper['e17']>>): void {
+    if (this.$p.variant === 'segments') return
     if (row.walk === 'completed' && this.$.listening(this.onStepSelect, 'onStepSelect')) {
       this.$.emit(this.onStepSelect, 'onStepSelect', row.index)
     }
   }
 
-  protected e24(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e38(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     return row.walk === 'completed' && this.$.listening(this.onStepSelect, 'onStepSelect')
       ? 'button'
       : 'span'
   }
 
-  protected e25(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e39(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     return row.index !== this.$p.steps.length - 1
   }
 
-  protected e26(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e40(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     if (!(row.index !== this.$p.steps.length - 1)) return undefined as never
     return styles.connector
   }
 
-  protected e27(row: Each<ReturnType<Stepper['e3']>>) {
+  protected e41(row: Each<ReturnType<Stepper['e17']>>) {
+    if (this.$p.variant === 'segments') return undefined as never
     if (!(row.index !== this.$p.steps.length - 1)) return undefined as never
     return row.walk === 'completed' ? '' : undefined
   }
