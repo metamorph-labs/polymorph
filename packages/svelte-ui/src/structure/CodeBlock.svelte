@@ -19,6 +19,7 @@ import {
 } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 import Button from '../controls/Button.svelte'
+import CopyButton from '../controls/CopyButton.svelte'
 
 export interface CodeBlockProps {
   /**
@@ -38,8 +39,14 @@ export interface CodeBlockProps {
    */
   copyLabel?: string
   /**
-   * The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
-   * block'`, and apps pass a localized one.
+   * Fills the height its parent gives it, such as a grid row it shares with a taller neighbour,
+   * and scrolls down past it. The code's own length never makes the parent taller. In a parent
+   * that gives it no height it shows two lines.
+   */
+  fill?: boolean
+  /**
+   * The accessible name when the block overflows and becomes a scroll region; defaults to the
+   * `title`, else to `'Code block'`, and apps pass a localized one.
    */
   label?: string
   /**
@@ -49,6 +56,22 @@ export interface CodeBlockProps {
    * one colour.
    */
   language?: string
+  /**
+   * The most lines the block shows: past them the code scrolls down inside the block. A whole
+   * number of at least one; a fraction is rounded down, and anything else caps nothing.
+   */
+  maxLines?: number
+  /**
+   * A header row above the code, outside its scroll: the title at the start, and, when
+   * `copyable`, the copy control at the end as a CopyButton that shows its words. It names the
+   * scroll region when `label` is not given.
+   */
+  title?: string
+  /**
+   * Wraps long lines inside the block, breaking a word longer than the line, instead of
+   * scrolling sideways. For prose such as a prompt; code keeps its lines.
+   */
+  wrap?: boolean
 }
 </script>
 
@@ -58,8 +81,12 @@ let {
   copiedLabel = 'Copied',
   copyable = false,
   copyLabel = 'Copy',
-  label: labelOwn = 'Code block',
+  fill,
+  label: labelOwn,
   language,
+  maxLines,
+  title,
+  wrap = false,
 }: CodeBlockProps = $props()
 const joined = joinSlot(undefined, () => ({ label: labelOwn }))
 const label = $derived(
@@ -70,16 +97,24 @@ let copied = $state(false)
 let copies = $state(0)
 let loaded = $state(undefined as string | undefined)
 let block = $state<HTMLElement | null>(null)
-let corner = $state<HTMLElement | null>(null)
+let control = $state<HTMLElement | null>(null)
 const childrenText = new SlotText(() => children)
-const runs = $derived(
-  loaded !== undefined && loaded === language
-    ? codeTokens(childrenText.current, language)
+const lines = $derived(
+  maxLines !== undefined && Number.isFinite(maxLines) && maxLines >= 1
+    ? Math.floor(maxLines)
     : undefined,
+)
+const filled = $derived(lines === undefined && fill === true)
+const titled = $derived(title !== undefined && title !== '')
+const corner = $derived(copyable && !titled)
+const named = $derived(label ?? (titled ? title : 'Code block'))
+const source = $derived(childrenText.current)
+const runs = $derived(
+  loaded !== undefined && loaded === language ? codeTokens(source, language) : undefined,
 )
 const copy = $derived(
   () =>
-    void copyText(childrenText.current, 'CodeBlock').then((written) => {
+    void copyText(source, 'CodeBlock').then((written) => {
       if (written) {
         copied = true
         copies += 1
@@ -90,7 +125,9 @@ let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
   const run = () => {
-    overflowing = block !== null && block.scrollWidth > block.clientWidth
+    overflowing =
+      block !== null &&
+      (block.scrollWidth > block.clientWidth || block.scrollHeight > block.clientHeight + 1)
   }
   const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
   for (const element of [block]) if (element) resize?.observe(element)
@@ -103,7 +140,7 @@ const effect1 = () => {
   }
   run()
 }
-watchEffect(effect1, { watch: () => copyable })
+watchEffect(effect1, { watch: () => [corner, titled, wrap, lines, filled] })
 onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
@@ -116,9 +153,9 @@ const effect2 = () => {
 watchEffect(effect2, { watch: () => copies, mount: false })
 onDestroy(() => release2?.())
 const effect3 = () => {
-  swapContent(corner?.querySelector('button > span'), copied)
+  swapContent(control?.querySelector('button > span'), copied)
 }
-watchEffect(effect3, { watch: () => [copied, copyable] })
+watchEffect(effect3, { watch: () => [copied, corner] })
 const effect4 = () => {
   ;((asked) =>
     void loadCodeLanguage(asked).then((ready) => {
@@ -130,16 +167,26 @@ watchEffect(effect4, { watch: () => language })
 
 {@render joined.start?.()
 }{#if joined.shown
-  }{#if copyable
-    }<div class={styles.copyable} data-state={(copied) ? 'copied' : undefined}
+  }{#if titled
+    }<div class={styles.framed} data-fill={(filled) ? '' : undefined}
+      ><div class={styles.header}
+        ><span class={styles.title}>{title}</span
+        >{#if copyable
+          }<CopyButton value={source} label={copyLabel} {copiedLabel} size="sm" showLabel={true}
+        />{/if
+      }</div
       ><pre
         bind:this={block}
         class={styles.block}
+        style:--pm-code-block-lines={lines === undefined ? undefined : String(lines)}
         data-overflowing={(overflowing) ? '' : undefined}
-        data-copyable={(copyable) ? '' : undefined}
+        data-copyable={(corner) ? '' : undefined}
+        data-wrap={(wrap) ? '' : undefined}
+        data-max-lines={lines}
+        data-fill={(filled) ? '' : undefined}
         tabindex={((overflowing) ? 0 : undefined) as never}
         role={(overflowing) ? 'region' : undefined}
-        aria-label={(overflowing) ? label : undefined}
+        aria-label={(overflowing) ? named : undefined}
         data-member="code-block"
         ><code
           >{#if runs !== undefined
@@ -155,7 +202,40 @@ watchEffect(effect4, { watch: () => language })
           }{/if
         }</code
       ></pre
-      ><div bind:this={corner} class={styles.control}
+    ></div
+  >{:else if corner
+    }<div
+      class={styles.copyable}
+      data-fill={(filled) ? '' : undefined}
+      data-state={(copied) ? 'copied' : undefined}
+      ><pre
+        bind:this={block}
+        class={styles.block}
+        style:--pm-code-block-lines={lines === undefined ? undefined : String(lines)}
+        data-overflowing={(overflowing) ? '' : undefined}
+        data-copyable={(corner) ? '' : undefined}
+        data-wrap={(wrap) ? '' : undefined}
+        data-max-lines={lines}
+        data-fill={(filled) ? '' : undefined}
+        tabindex={((overflowing) ? 0 : undefined) as never}
+        role={(overflowing) ? 'region' : undefined}
+        aria-label={(overflowing) ? named : undefined}
+        data-member="code-block"
+        ><code
+          >{#if runs !== undefined
+            }{#each runs ?? [] as run, index (index)
+              }{#if run.kind !== undefined
+                }<span data-token={run.kind}>{run.text}</span
+              >{:else
+                }{run.text
+              }{/if
+            }{/each
+          }{:else
+            }{@render children?.()
+          }{/if
+        }</code
+      ></pre
+      ><div bind:this={control} class={styles.control}
         ><Button
           variant="ghost"
           tone="neutral"
@@ -171,11 +251,15 @@ watchEffect(effect4, { watch: () => language })
     }<pre
       bind:this={block}
       class={styles.block}
+      style:--pm-code-block-lines={lines === undefined ? undefined : String(lines)}
       data-overflowing={(overflowing) ? '' : undefined}
-      data-copyable={(copyable) ? '' : undefined}
+      data-copyable={(corner) ? '' : undefined}
+      data-wrap={(wrap) ? '' : undefined}
+      data-max-lines={lines}
+      data-fill={(filled) ? '' : undefined}
       tabindex={((overflowing) ? 0 : undefined) as never}
       role={(overflowing) ? 'region' : undefined}
-      aria-label={(overflowing) ? label : undefined}
+      aria-label={(overflowing) ? named : undefined}
       data-member="code-block"
       ><code
         >{#if runs !== undefined

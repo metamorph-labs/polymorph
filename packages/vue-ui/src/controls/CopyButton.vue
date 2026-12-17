@@ -35,6 +35,14 @@ export interface CopyButtonProps {
    */
   label: string
   /**
+   * Draws `label` as visible words beside the glyph, and `copiedLabel` in their place while the
+   * confirmation shows. For a copy that is the thing the reader came to do, such as a setup
+   * prompt or an API key shown once. Without it the button is the glyph alone, for a copy beside
+   * the content it copies. The button keeps one width in both states, so nothing beside it
+   * moves.
+   */
+  showLabel?: boolean
+  /**
    * Button's sizes without `lg`. A copy button is secondary, and at `lg` it would look like a
    * main action.
    */
@@ -47,7 +55,11 @@ export interface CopyButtonProps {
 
 defineOptions({ name: 'CopyButton', inheritAttrs: false })
 
-const props = withDefaults(defineProps<CopyButtonProps>(), { disabled: false, size: 'md' })
+const props = withDefaults(defineProps<CopyButtonProps>(), {
+  disabled: false,
+  showLabel: false,
+  size: 'md',
+})
 const copied = ref(false)
 const copies = ref(0)
 const control = useTemplateRef<HTMLElement>('control')
@@ -75,7 +87,7 @@ const effect2 = () => {
   release2?.()
   const ran = nameTip(
     control.value,
-    props.disabled || copied.value ? undefined : props.label,
+    props.disabled || copied.value || props.showLabel ? undefined : props.label,
     styles.tip,
   )
   release2 = () => {
@@ -83,7 +95,9 @@ const effect2 = () => {
   }
 }
 onMounted(effect2)
-watch(() => [props.disabled, copied.value, props.label], effect2, { flush: 'post' })
+watch(() => [props.disabled, copied.value, props.showLabel, props.label], effect2, {
+  flush: 'post',
+})
 onBeforeUnmount(() => release2?.())
 </script>
 
@@ -99,7 +113,7 @@ onBeforeUnmount(() => release2?.())
     data-tone="neutral"
     :data-size="size"
     :data-disabled="disabled ? '' : undefined"
-    data-icon-only=""
+    :data-icon-only="!showLabel ? '' : undefined"
     :data-state="copied ? 'copied' : undefined"
     data-member="copy-button"
     @click="copy()"
@@ -110,6 +124,14 @@ onBeforeUnmount(() => release2?.())
       </span>
       <span :class="styles.confirmGlyph">
         <Icon name="confirm" :size="size" />
+      </span>
+    </span>
+    <span v-if="showLabel" :class="styles.words" aria-hidden="true">
+      <span :class="styles.restWords">
+        {{ label }}
+      </span>
+      <span :class="styles.copiedWords">
+        {{ copiedLabel }}
       </span>
     </span>
   </button>

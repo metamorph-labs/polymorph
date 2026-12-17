@@ -37,6 +37,13 @@ copiedLabel="Copied"
 [disabled]="e4()"
 [pmOverrides]="overrides()"
 ></pm-copy-button>}
+@case (3) {<pm-copy-button
+value="Set up a new project with the polymorph CLI and explain each step."
+label="Copy prompt"
+copiedLabel="Copied"
+[showLabel]="e5()"
+[pmOverrides]="overrides()"
+></pm-copy-button>}
 }`,
 })
 export class CopyButtonStates {
@@ -58,6 +65,10 @@ export class CopyButtonStates {
   protected e4(): CopyButtonProps['disabled'] {
     return true
   }
+
+  protected e5(): CopyButtonProps['showLabel'] {
+    return true
+  }
 }
 
 export const states: ComponentStates = {
@@ -67,5 +78,9 @@ export const states: ComponentStates = {
     { name: 'rest', expect: { 'aria-label': 'Copy install command', 'data-state': null } },
     { name: 'sm', expect: { 'data-size': 'sm' } },
     { name: 'disabled', expect: { 'data-disabled': '' } },
+    {
+      name: 'labelled — the words beside the glyph',
+      expect: { 'aria-label': 'Copy prompt', 'data-icon-only': null },
+    },
   ],
 }

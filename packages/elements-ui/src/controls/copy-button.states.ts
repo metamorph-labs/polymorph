@@ -31,5 +31,11 @@ export const states: ComponentStates = {
       subject: 'poly-copy-button',
       expect: { 'data-disabled': '' },
     },
+    {
+      name: 'labelled — the words beside the glyph',
+      html: `<poly-copy-button value="Set up a new project with the polymorph CLI and explain each step." label="Copy prompt" copied-label="Copied" show-label></poly-copy-button>`,
+      subject: 'poly-copy-button',
+      expect: { 'aria-label': 'Copy prompt', 'data-icon-only': null },
+    },
   ],
 }

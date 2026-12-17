@@ -19,7 +19,16 @@ children measure the Grid.
 
 No `areas` and no per-cell spans. A screen that needs them is an archetype or a `<Bespoke>`
 zone. Children fill tracks in order. Tracks use `minmax(0, 1fr)`, so content never overflows
-its track, and truncation stays the cell owner's decision. A Grid sets `--pm-surface-bleed` to
+its track, and truncation stays the cell owner's decision.
+
+**A Bespoke zone as a cell.** A `<Bespoke>` zone draws no box (`display: contents`,
+`docs/rules.md`), except as a Grid's own child: there it is the cell, a block box that takes the
+span every child takes and paints nothing, so a one-off illustration beside two Cards takes one
+column as they do. Its contents lay out inside that cell. The rule reads the zone's
+`data-bespoke` attribute, which every renderer writes (`.grid > [data-bespoke]` in the layout
+recipe). On iOS and Android the zone is one cell too: Compose's zone is one `Box`, and
+SwiftUI's draws its contents in one column when it is a Grid's child, where elsewhere its
+contents are its parent's views. A Grid sets `--pm-surface-bleed` to
 nothing, so a Table or a List in a track stands inside it and does not reach the edges of a Card
 around the Grid (`card.md`, Inside the card).
 

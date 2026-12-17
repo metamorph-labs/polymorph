@@ -938,8 +938,12 @@ fun PMCodeBlock(
     copyable: Boolean? = null,
     copyLabel: String? = null,
     copiedLabel: String? = null,
+    wrap: Boolean? = null,
+    maxLines: Double? = null,
+    fill: Boolean? = null,
+    title: String? = null,
 ) {
-    PMCodeBlock.Render(PMCodeBlockProps(language = language, label = label, copyable = copyable, copyLabel = copyLabel, copiedLabel = copiedLabel, children = children))
+    PMCodeBlock.Render(PMCodeBlockProps(language = language, label = label, copyable = copyable, copyLabel = copyLabel, copiedLabel = copiedLabel, wrap = wrap, maxLines = maxLines, fill = fill, title = title, children = children))
 }
 
 /**
@@ -1176,10 +1180,11 @@ fun PMCopyButton(
     copiedLabel: String,
     size: PMCopyButtonSize? = null,
     disabled: Boolean? = null,
+    showLabel: Boolean? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
 ) {
-    PMCopyButton.Render(PMCopyButtonProps(value = value, label = label, copiedLabel = copiedLabel, size = size, disabled = disabled, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby))
+    PMCopyButton.Render(PMCopyButtonProps(value = value, label = label, copiedLabel = copiedLabel, size = size, disabled = disabled, showLabel = showLabel, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby))
 }
 
 /**

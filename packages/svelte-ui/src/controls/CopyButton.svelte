@@ -35,6 +35,14 @@ export interface CopyButtonProps {
    */
   label: string
   /**
+   * Draws `label` as visible words beside the glyph, and `copiedLabel` in their place while the
+   * confirmation shows. For a copy that is the thing the reader came to do, such as a setup
+   * prompt or an API key shown once. Without it the button is the glyph alone, for a copy beside
+   * the content it copies. The button keeps one width in both states, so nothing beside it
+   * moves.
+   */
+  showLabel?: boolean
+  /**
    * Button's sizes without `lg`. A copy button is secondary, and at `lg` it would look like a
    * main action.
    */
@@ -53,6 +61,7 @@ let {
   copiedLabel,
   disabled = false,
   label: labelOwn,
+  showLabel = false,
   size = 'md',
   value,
 }: CopyButtonProps = $props()
@@ -95,12 +104,12 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = nameTip(control, disabled || copied ? undefined : label, styles.tip)
+  const ran = nameTip(control, disabled || copied || showLabel ? undefined : label, styles.tip)
   release2 = () => {
     ran()
   }
 }
-watchEffect(effect2, { watch: () => [disabled, copied, label] })
+watchEffect(effect2, { watch: () => [disabled, copied, showLabel, label] })
 onDestroy(() => release2?.())
 </script>
 
@@ -117,7 +126,7 @@ onDestroy(() => release2?.())
     data-tone="neutral"
     data-size={size}
     data-disabled={(disabled) ? '' : undefined}
-    data-icon-only=""
+    data-icon-only={(!showLabel) ? '' : undefined}
     data-state={(copied) ? 'copied' : undefined}
     data-member="copy-button"
     onclick={() => { copy() }}
@@ -125,7 +134,13 @@ onDestroy(() => release2?.())
       ><span class={styles.copyGlyph}><Icon name="copy" {size} /></span
       ><span class={styles.confirmGlyph}><Icon name="confirm" {size} /></span
     ></span
-  ></button
+    >{#if showLabel
+      }<span class={styles.words} aria-hidden="true"
+        ><span class={styles.restWords}>{label}</span
+        ><span class={styles.copiedWords}>{copiedLabel}</span
+      ></span
+    >{/if
+  }</button
   ><span class={styles.status} role="status">{copied ? copiedLabel : ''}</span
 >{/if
 }{@render joined.end?.()}

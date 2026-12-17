@@ -48,5 +48,17 @@ export const states: ComponentStates = {
         }),
       expect: { 'data-disabled': '' },
     },
+    {
+      name: 'labelled — the words beside the glyph',
+      render: (overrides = {}) =>
+        h(CopyButton, {
+          value: 'Set up a new project with the polymorph CLI and explain each step.',
+          label: 'Copy prompt',
+          copiedLabel: 'Copied',
+          showLabel: true,
+          ...overrides,
+        }),
+      expect: { 'aria-label': 'Copy prompt', 'data-icon-only': null },
+    },
   ],
 }

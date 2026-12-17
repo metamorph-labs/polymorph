@@ -2474,8 +2474,8 @@ public struct PMCodeBlockProps {
   /// which draws its keywords, strings, numbers, functions, comments and punctuation in the theme's
   /// code colours. None, or a language the system does not highlight, draws the code in one colour.
   public var language: String?
-  /// The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
-  /// block'`, and apps pass a localized one.
+  /// The accessible name when the block overflows and becomes a scroll region; defaults to the
+  /// `title`, else to `'Code block'`, and apps pass a localized one.
   public var label: String?
   /// Draws the copy control, the block's only control.
   public var copyable: Bool?
@@ -2483,6 +2483,20 @@ public struct PMCodeBlockProps {
   public var copyLabel: String?
   /// What a screen reader hears after a copy, default `'Copied'`; apps pass a localized one.
   public var copiedLabel: String?
+  /// Wraps long lines inside the block, breaking a word longer than the line, instead of scrolling
+  /// sideways. For prose such as a prompt; code keeps its lines.
+  public var wrap: Bool?
+  /// The most lines the block shows: past them the code scrolls down inside the block. A whole
+  /// number of at least one; a fraction is rounded down, and anything else caps nothing.
+  public var maxLines: Double?
+  /// Fills the height its parent gives it, such as a grid row it shares with a taller neighbour,
+  /// and scrolls down past it. The code's own length never makes the parent taller. In a parent
+  /// that gives it no height it shows two lines.
+  public var fill: Bool?
+  /// A header row above the code, outside its scroll: the title at the start, and, when `copyable`,
+  /// the copy control at the end as a CopyButton that shows its words. It names the scroll region
+  /// when `label` is not given.
+  public var title: String?
   /// The code, rendered verbatim including whitespace.
   public var children: String
 
@@ -2492,6 +2506,10 @@ public struct PMCodeBlockProps {
     copyable: Bool? = nil,
     copyLabel: String? = nil,
     copiedLabel: String? = nil,
+    wrap: Bool? = nil,
+    maxLines: Double? = nil,
+    fill: Bool? = nil,
+    title: String? = nil,
     children: String
   ) {
     self.language = language
@@ -2499,6 +2517,10 @@ public struct PMCodeBlockProps {
     self.copyable = copyable
     self.copyLabel = copyLabel
     self.copiedLabel = copiedLabel
+    self.wrap = wrap
+    self.maxLines = maxLines
+    self.fill = fill
+    self.title = title
     self.children = children
   }
 }
@@ -3111,6 +3133,11 @@ public struct PMCopyButtonProps {
   /// action.
   public var size: PMCopyButtonSize?
   public var disabled: Bool?
+  /// Draws `label` as visible words beside the glyph, and `copiedLabel` in their place while the
+  /// confirmation shows. For a copy that is the thing the reader came to do, such as a setup prompt
+  /// or an API key shown once. Without it the button is the glyph alone, for a copy beside the
+  /// content it copies. The button keeps one width in both states, so nothing beside it moves.
+  public var showLabel: Bool?
   /// Associates supporting text with the button.
   public var ariaDescribedby: String?
   /// The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
@@ -3124,6 +3151,7 @@ public struct PMCopyButtonProps {
     copiedLabel: String,
     size: PMCopyButtonSize? = nil,
     disabled: Bool? = nil,
+    showLabel: Bool? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil
   ) {
@@ -3132,6 +3160,7 @@ public struct PMCopyButtonProps {
     self.copiedLabel = copiedLabel
     self.size = size
     self.disabled = disabled
+    self.showLabel = showLabel
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
   }

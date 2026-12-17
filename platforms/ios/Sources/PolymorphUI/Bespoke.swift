@@ -5,6 +5,12 @@
 // and draws nothing of its own: the zone is a declaration, and the work inside
 // it still reads the theme and keeps every accessibility law.
 //
+// A zone that is a Grid's own child is the Grid's cell (`grid.md`), as on the
+// web, where the zone is a block box there: it draws its contents in one
+// column, at the leading edge of the cell, so the Grid places it as one view.
+// Elsewhere several views in the zone are its parent's views, as the web's
+// `display: contents` makes them.
+//
 // `reason` is for a reviewer reading the inventory, not for a person using the
 // screen, so it is not spoken. The member's identifier carries no attributes,
 // because an identifier's values hold no spaces and a reason is a sentence.
@@ -13,6 +19,7 @@ import PolymorphTokens
 import SwiftUI
 
 public struct PMBespoke: PMBespokeRendering {
+  @Environment(\.pmGridCell) private var gridCell
   private let props: PMBespokeProps
 
   public init(props: PMBespokeProps) {
@@ -21,7 +28,14 @@ public struct PMBespoke: PMBespokeRendering {
 
   public var body: some View {
     Group {
-      if let children = props.children { children }
+      if let children = props.children {
+        if gridCell {
+          VStack(alignment: .leading, spacing: 0) { children }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+          children
+        }
+      }
     }
     .accessibilityElement(children: .contain)
     .pmMember("Bespoke")

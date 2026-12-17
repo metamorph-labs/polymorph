@@ -4,7 +4,7 @@
  * conventions' sizing, the icon-only square, the ghost/neutral rest, hover, press and disabled
  * cells, the press feedback and the focus ring. This follows Link's precedent, because this
  * element must also carry `data-state="copied"`, a state Button's own API has no reason to offer.
- * This file adds only the confirmation. */
+ * This file adds only the confirmation and the visible words `showLabel` draws. */
 
 .button {
   composes: button from './button.module.css';
@@ -75,6 +75,37 @@
       opacity: 0;
     }
   }
+}
+
+/* The visible words, with `showLabel`: the label at rest and `copiedLabel` while the confirmation
+   shows. Both share one grid cell, so the cell is as wide as the wider of the two in both states
+   and the button keeps one width: nothing beside it moves when the words change. The inactive one
+   is hidden with `visibility`, which keeps its box. The words change at once; only the glyph
+   animates. The button lays them out after the glyph at Button's own gap and inline padding,
+   because without `data-icon-only` it is Button's labelled cell. */
+.words {
+  display: inline-grid;
+  min-inline-size: 0;
+}
+
+.restWords,
+.copiedWords {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copiedWords {
+  visibility: hidden;
+}
+
+.button[data-state='copied'] .restWords {
+  visibility: hidden;
+}
+
+.button[data-state='copied'] .copiedWords {
+  visibility: visible;
 }
 
 /* The status region: content for assistive technology, outside the layout. */

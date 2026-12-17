@@ -48,6 +48,14 @@ export interface CopyButtonProps {
    */
   label: string
   /**
+   * Draws `label` as visible words beside the glyph, and `copiedLabel` in their place while the
+   * confirmation shows. For a copy that is the thing the reader came to do, such as a setup
+   * prompt or an API key shown once. Without it the button is the glyph alone, for a copy beside
+   * the content it copies. The button keeps one width in both states, so nothing beside it
+   * moves.
+   */
+  showLabel?: boolean
+  /**
    * Button's sizes without `lg`. A copy button is secondary, and at `lg` it would look like a
    * main action.
    */
@@ -95,11 +103,20 @@ name="copy"
 ><pm-icon
 name="confirm"
 [size]="e11()"
-></pm-icon></span></span></button>
+></pm-icon></span></span>
+@if (e13()) {<span
+[attr.class]="e14()"
+aria-hidden="true"
+><span
+[attr.class]="e15()"
+>{{ e16() }}</span>
 <span
-[attr.class]="e13()"
+[attr.class]="e17()"
+>{{ e18() }}</span></span>}</button>
+<span
+[attr.class]="e19()"
 role="status"
->{{ e14() }}</span>`,
+>{{ e20() }}</span>`,
 })
 export class CopyButton {
   /**
@@ -134,6 +151,19 @@ export class CopyButton {
    */
   readonly label = input.required<CopyButtonProps['label']>()
   /**
+   * Draws `label` as visible words beside the glyph, and `copiedLabel` in their place while the
+   * confirmation shows. For a copy that is the thing the reader came to do, such as a setup
+   * prompt or an API key shown once. Without it the button is the glyph alone, for a copy beside
+   * the content it copies. The button keeps one width in both states, so nothing beside it
+   * moves.
+   */
+  readonly showLabel = input<
+    Exclude<CopyButtonProps['showLabel'], undefined>,
+    CopyButtonProps['showLabel']
+  >(false, {
+    transform: (value: CopyButtonProps['showLabel']) => (value === undefined ? false : value),
+  })
+  /**
    * Button's sizes without `lg`. A copy button is secondary, and at `lg` it would look like a
    * main action.
    */
@@ -153,6 +183,7 @@ export class CopyButton {
       copiedLabel: () => this.copiedLabel(),
       disabled: () => this.disabled(),
       label: () => this.label(),
+      showLabel: () => this.showLabel(),
       size: () => this.size(),
       value: () => this.value(),
     },
@@ -182,7 +213,7 @@ export class CopyButton {
     )
     inject(DestroyRef).onDestroy(() => this.release2?.())
     watchEffect(
-      () => [this.$p.disabled, this.copied.value, this.$p.label],
+      () => [this.$p.disabled, this.copied.value, this.$p.showLabel, this.$p.label],
       () => this.effect2(),
       true,
     )
@@ -216,7 +247,7 @@ export class CopyButton {
   }
 
   protected e7() {
-    return ''
+    return !this.$p.showLabel ? '' : undefined
   }
 
   protected e8() {
@@ -244,10 +275,39 @@ export class CopyButton {
   }
 
   protected e13() {
-    return styles.status
+    return this.$p.showLabel
   }
 
   protected e14() {
+    if (!this.$p.showLabel) return undefined as never
+    return styles.words
+  }
+
+  protected e15() {
+    if (!this.$p.showLabel) return undefined as never
+    return styles.restWords
+  }
+
+  protected e16() {
+    if (!this.$p.showLabel) return undefined as never
+    return this.$p.label
+  }
+
+  protected e17() {
+    if (!this.$p.showLabel) return undefined as never
+    return styles.copiedWords
+  }
+
+  protected e18() {
+    if (!this.$p.showLabel) return undefined as never
+    return this.$p.copiedLabel
+  }
+
+  protected e19() {
+    return styles.status
+  }
+
+  protected e20() {
     return this.copied.value ? this.$p.copiedLabel : ''
   }
 
@@ -263,7 +323,7 @@ export class CopyButton {
     this.release2?.()
     const ran = nameTip(
       this.control.value,
-      this.$p.disabled || this.copied.value ? undefined : this.$p.label,
+      this.$p.disabled || this.copied.value || this.$p.showLabel ? undefined : this.$p.label,
       styles.tip,
     )
     this.release2 = () => {

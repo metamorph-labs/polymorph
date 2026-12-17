@@ -45,6 +45,14 @@ export interface CopyButtonProps {
    */
   label: string
   /**
+   * Draws `label` as visible words beside the glyph, and `copiedLabel` in their place while the
+   * confirmation shows. For a copy that is the thing the reader came to do, such as a setup
+   * prompt or an API key shown once. Without it the button is the glyph alone, for a copy beside
+   * the content it copies. The button keeps one width in both states, so nothing beside it
+   * moves.
+   */
+  showLabel?: boolean
+  /**
    * Button's sizes without `lg`. A copy button is secondary, and at `lg` it would look like a
    * main action.
    */
@@ -58,7 +66,10 @@ export interface CopyButtonProps {
 /** A Button preset for copying a value to the clipboard. */
 export default function CopyButton(given: CopyButtonProps): JSX.Element {
   const props = mergeProps(
-    { size: 'md', disabled: false } as Defaults<CopyButtonProps, 'size' | 'disabled'>,
+    { size: 'md', disabled: false, showLabel: false } as Defaults<
+      CopyButtonProps,
+      'size' | 'disabled' | 'showLabel'
+    >,
     claimSlot(given),
   )
   return scope(() => {
@@ -93,7 +104,7 @@ export default function CopyButton(given: CopyButtonProps): JSX.Element {
       release2?.()
       const ran = nameTip(
         control.value,
-        props.disabled || copied.value ? undefined : props.label,
+        props.disabled || copied.value || props.showLabel ? undefined : props.label,
         styles.tip,
       )
       release2 = () => {
@@ -101,7 +112,7 @@ export default function CopyButton(given: CopyButtonProps): JSX.Element {
       }
     }
     watchEffect(
-      createMemo(() => [props.disabled, copied.value, props.label]),
+      createMemo(() => [props.disabled, copied.value, props.showLabel, props.label]),
       effect2,
       true,
     )
@@ -121,7 +132,7 @@ export default function CopyButton(given: CopyButtonProps): JSX.Element {
           data-tone="neutral"
           data-size={props.size}
           data-disabled={props.disabled ? '' : undefined}
-          data-icon-only={''}
+          data-icon-only={!props.showLabel ? '' : undefined}
           data-state={copied.value ? 'copied' : undefined}
           data-member="copy-button"
           onclick={() => copy.value()}
@@ -135,6 +146,12 @@ export default function CopyButton(given: CopyButtonProps): JSX.Element {
               <Icon name="confirm" size={props.size} />
             </span>
           </span>
+          {props.showLabel ? (
+            <span class={styles.words} aria-hidden="true">
+              <span class={styles.restWords}>{props.label}</span>
+              <span class={styles.copiedWords}>{props.copiedLabel}</span>
+            </span>
+          ) : null}
         </button>
         <span class={styles.status} role="status">
           {copied.value ? props.copiedLabel : ''}

@@ -9,6 +9,7 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
 import { CodeBlock, type CodeBlockProps } from './CodeBlock'
+import styles from '@polymorph/recipes/structure/code-block.module.css'
 
 /** CodeBlock's entries, the one `entry` names. */
 @Component({
@@ -32,6 +33,27 @@ language="ts"
 [copyable]="e4()"
 [pmOverrides]="overrides()"
 >{{ e5() }}</pm-code-block>}
+@case (4) {<pm-code-block
+[wrap]="e6()"
+[pmOverrides]="overrides()"
+>You are helping me set up a new project with the polymorph CLI. Explain each command before you run it, keep the theme the project already has, and stop to ask before you change a file outside the app directory.</pm-code-block>}
+@case (5) {<pm-code-block
+[maxLines]="e7()"
+[pmOverrides]="overrides()"
+>{{ e8() }}</pm-code-block>}
+@case (6) {<div
+[attr.class]="e11()"
+><pm-code-block
+[fill]="e9()"
+[pmOverrides]="overrides()"
+>{{ e10() }}</pm-code-block></div>}
+@case (7) {<pm-code-block
+title="Setup prompt"
+[copyable]="e12()"
+[wrap]="e13()"
+[maxLines]="e14()"
+[pmOverrides]="overrides()"
+>{{ e15() }}</pm-code-block>}
 }`,
 })
 export class CodeBlockStates {
@@ -57,6 +79,46 @@ export class CodeBlockStates {
   protected e5() {
     return '// Greets one person.\nexport function greet(name: string): string {\n  return `Hello, ${name}`.repeat(1)\n}'
   }
+
+  protected e6(): CodeBlockProps['wrap'] {
+    return true
+  }
+
+  protected e7(): CodeBlockProps['maxLines'] {
+    return 4
+  }
+
+  protected e8() {
+    return 'step 1: pnpm proof\nstep 2: pnpm proof\nstep 3: pnpm proof\nstep 4: pnpm proof\nstep 5: pnpm proof\nstep 6: pnpm proof\nstep 7: pnpm proof\nstep 8: pnpm proof\nstep 9: pnpm proof\nstep 10: pnpm proof\nstep 11: pnpm proof\nstep 12: pnpm proof'
+  }
+
+  protected e9(): CodeBlockProps['fill'] {
+    return true
+  }
+
+  protected e10() {
+    return 'step 1: pnpm proof\nstep 2: pnpm proof\nstep 3: pnpm proof\nstep 4: pnpm proof\nstep 5: pnpm proof\nstep 6: pnpm proof\nstep 7: pnpm proof\nstep 8: pnpm proof\nstep 9: pnpm proof\nstep 10: pnpm proof\nstep 11: pnpm proof\nstep 12: pnpm proof'
+  }
+
+  protected e11() {
+    return styles.harness
+  }
+
+  protected e12(): CodeBlockProps['copyable'] {
+    return true
+  }
+
+  protected e13(): CodeBlockProps['wrap'] {
+    return true
+  }
+
+  protected e14(): CodeBlockProps['maxLines'] {
+    return 6
+  }
+
+  protected e15() {
+    return 'Set up a new project with the polymorph CLI.\n1. Create the app with `polymorph init`.\n2. Choose the system and the palette.\n3. Add the members the first screen needs.\n4. Write the first screen as a spec.\n5. Validate it and fix what the rules report.\n6. Render it at a phone width and a desktop width.\n7. Read the layout faults beside the pictures.\n8. Fix them in the composition, not in CSS.\nExplain each step before you run it.'
+  }
 }
 
 export const states: ComponentStates = {
@@ -70,5 +132,15 @@ export const states: ComponentStates = {
     },
     { name: 'copyable — the corner control, named "Copy"' },
     { name: 'highlighted — TypeScript in the code colours' },
+    {
+      name: 'wrapped — a long line wraps inside the block',
+      expect: { 'data-wrap': '', 'data-overflowing': null },
+    },
+    {
+      name: 'capped — scrolls down past four lines',
+      expect: { 'data-max-lines': '4', 'data-overflowing': '', tabindex: '0', role: 'region' },
+    },
+    { name: 'filling — fills the box it is given and scrolls' },
+    { name: 'titled — the header with the title and the copy control' },
   ],
 }

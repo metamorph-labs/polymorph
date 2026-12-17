@@ -1,4 +1,4 @@
-import { describeMember, el, flag, identity, lit, member, run, text, when } from '../dsl'
+import { cond, describeMember, el, flag, identity, lit, member, run, text, when } from '../dsl'
 
 const VALUE = 'pnpm add @polymorph/react-ui'
 
@@ -14,24 +14,28 @@ const VALUE = 'pnpm add @polymorph/react-ui'
  * The confirmation reverts after the feedback time, the same two seconds as
  * CodeBlock's; a copy during the confirmation restarts the wait, because each
  * successful write counts once and the timer follows the count.
+ *
+ * `showLabel` draws the label as words after the glyph, and `copiedLabel` in
+ * their place while the confirmation shows: both in one cell, the inactive one
+ * hidden by the recipe, so the button keeps one width.
  */
 export default describeMember({
   member: 'CopyButton',
   dir: 'controls',
   recipe: 'controls/copy-button',
-  defaults: { size: lit('md'), disabled: 'false' },
+  defaults: { size: lit('md'), disabled: 'false', showLabel: 'false' },
   state: { copied: 'false', copies: '0' },
   derived: {
     copy: "() => void copyText(value, 'CopyButton').then((written) => { if (written) { copied = true; copies += 1 } })",
   },
   effects: [
     { watch: 'copies', mount: false, delay: '2000', run: 'copied = false' },
-    // The glyph is the only thing drawn, so the label shows as a name tip on hover and keyboard
-    // focus, as on an icon-only Button (`nameTip`). Not while the confirmation shows: a tip that
-    // named the copy beside the confirming glyph would say two things at once.
+    // Without `showLabel` the glyph is the only thing drawn, so the label shows as a name tip on
+    // hover and keyboard focus, as on an icon-only Button (`nameTip`). Not while the confirmation
+    // shows: a tip that named the copy beside the confirming glyph would say two things at once.
     {
-      watch: '[disabled, copied, label]',
-      run: 'nameTip(control, disabled || copied ? undefined : label, styles.tip)',
+      watch: '[disabled, copied, showLabel, label]',
+      run: 'nameTip(control, disabled || copied || showLabel ? undefined : label, styles.tip)',
       release: 'ran()',
     },
   ],
@@ -53,7 +57,7 @@ export default describeMember({
           'data-tone': lit('neutral'),
           'data-size': 'size',
           'data-disabled': flag('disabled'),
-          'data-icon-only': lit(''),
+          'data-icon-only': when('!showLabel', lit('')),
           'data-state': when('copied', lit('copied')),
           ...identity('CopyButton'),
         },
@@ -67,6 +71,13 @@ export default describeMember({
           ]),
           el('span', { class: ['confirmGlyph'] }, [
             member('Icon', { name: lit('confirm'), size: 'size' }),
+          ]),
+        ]),
+        // The words, drawn for the eye: the label names the button in the same words.
+        cond('showLabel', [
+          el('span', { class: ['words'], attrs: { 'aria-hidden': lit('true') } }, [
+            el('span', { class: ['restWords'] }, [text('label')]),
+            el('span', { class: ['copiedWords'] }, [text('copiedLabel')]),
           ]),
         ]),
       ],
@@ -91,6 +102,16 @@ export default describeMember({
       name: 'disabled',
       props: { value: VALUE, label: 'Copy install command', copiedLabel: 'Copied', disabled: true },
       expect: { 'data-disabled': '' },
+    },
+    {
+      name: 'labelled — the words beside the glyph',
+      props: {
+        value: 'Set up a new project with the polymorph CLI and explain each step.',
+        label: 'Copy prompt',
+        copiedLabel: 'Copied',
+        showLabel: true,
+      },
+      expect: { 'aria-label': 'Copy prompt', 'data-icon-only': null },
     },
   ],
 })

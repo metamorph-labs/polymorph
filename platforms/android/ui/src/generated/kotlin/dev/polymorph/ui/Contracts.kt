@@ -1721,8 +1721,8 @@ data class PMCodeBlockProps(
      */
     val language: String? = null,
     /**
-     * The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
-     * block'`, and apps pass a localized one.
+     * The accessible name when the block overflows and becomes a scroll region; defaults to the
+     * `title`, else to `'Code block'`, and apps pass a localized one.
      */
     val label: String? = null,
     /** Draws the copy control, the block's only control. */
@@ -1731,6 +1731,28 @@ data class PMCodeBlockProps(
     val copyLabel: String? = null,
     /** What a screen reader hears after a copy, default `'Copied'`; apps pass a localized one. */
     val copiedLabel: String? = null,
+    /**
+     * Wraps long lines inside the block, breaking a word longer than the line, instead of scrolling
+     * sideways. For prose such as a prompt; code keeps its lines.
+     */
+    val wrap: Boolean? = null,
+    /**
+     * The most lines the block shows: past them the code scrolls down inside the block. A whole
+     * number of at least one; a fraction is rounded down, and anything else caps nothing.
+     */
+    val maxLines: Double? = null,
+    /**
+     * Fills the height its parent gives it, such as a grid row it shares with a taller neighbour,
+     * and scrolls down past it. The code's own length never makes the parent taller. In a parent
+     * that gives it no height it shows two lines.
+     */
+    val fill: Boolean? = null,
+    /**
+     * A header row above the code, outside its scroll: the title at the start, and, when
+     * `copyable`, the copy control at the end as a CopyButton that shows its words. It names the
+     * scroll region when `label` is not given.
+     */
+    val title: String? = null,
     /** The code, rendered verbatim including whitespace. */
     val children: String,
 )
@@ -2165,6 +2187,13 @@ data class PMCopyButtonProps(
      */
     val size: PMCopyButtonSize? = null,
     val disabled: Boolean? = null,
+    /**
+     * Draws `label` as visible words beside the glyph, and `copiedLabel` in their place while the
+     * confirmation shows. For a copy that is the thing the reader came to do, such as a setup
+     * prompt or an API key shown once. Without it the button is the glyph alone, for a copy beside
+     * the content it copies. The button keeps one width in both states, so nothing beside it moves.
+     */
+    val showLabel: Boolean? = null,
     /** Associates supporting text with the button. */
     val ariaDescribedby: String? = null,
     /**

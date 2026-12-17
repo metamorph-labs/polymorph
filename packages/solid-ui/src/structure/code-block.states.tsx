@@ -7,6 +7,7 @@
 import type { ComponentStates } from '@polymorph/solid'
 
 import CodeBlock from './CodeBlock'
+import styles from '@polymorph/recipes/structure/code-block.module.css'
 
 export const states: ComponentStates = {
   component: 'CodeBlock',
@@ -43,6 +44,50 @@ export const states: ComponentStates = {
         <CodeBlock language="ts" copyable={true} {...overrides}>
           {
             '// Greets one person.\nexport function greet(name: string): string {\n  return `Hello, ${name}`.repeat(1)\n}'
+          }
+        </CodeBlock>
+      ),
+    },
+    {
+      name: 'wrapped — a long line wraps inside the block',
+      render: (overrides = {}) => (
+        <CodeBlock wrap={true} {...overrides}>
+          You are helping me set up a new project with the polymorph CLI. Explain each command
+          before you run it, keep the theme the project already has, and stop to ask before you
+          change a file outside the app directory.
+        </CodeBlock>
+      ),
+      expect: { 'data-wrap': '', 'data-overflowing': null },
+    },
+    {
+      name: 'capped — scrolls down past four lines',
+      render: (overrides = {}) => (
+        <CodeBlock maxLines={4} {...overrides}>
+          {
+            'step 1: pnpm proof\nstep 2: pnpm proof\nstep 3: pnpm proof\nstep 4: pnpm proof\nstep 5: pnpm proof\nstep 6: pnpm proof\nstep 7: pnpm proof\nstep 8: pnpm proof\nstep 9: pnpm proof\nstep 10: pnpm proof\nstep 11: pnpm proof\nstep 12: pnpm proof'
+          }
+        </CodeBlock>
+      ),
+      expect: { 'data-max-lines': '4', 'data-overflowing': '', tabindex: '0', role: 'region' },
+    },
+    {
+      name: 'filling — fills the box it is given and scrolls',
+      render: (overrides = {}) => (
+        <div class={styles.harness}>
+          <CodeBlock fill={true} {...overrides}>
+            {
+              'step 1: pnpm proof\nstep 2: pnpm proof\nstep 3: pnpm proof\nstep 4: pnpm proof\nstep 5: pnpm proof\nstep 6: pnpm proof\nstep 7: pnpm proof\nstep 8: pnpm proof\nstep 9: pnpm proof\nstep 10: pnpm proof\nstep 11: pnpm proof\nstep 12: pnpm proof'
+            }
+          </CodeBlock>
+        </div>
+      ),
+    },
+    {
+      name: 'titled — the header with the title and the copy control',
+      render: (overrides = {}) => (
+        <CodeBlock title="Setup prompt" copyable={true} wrap={true} maxLines={6} {...overrides}>
+          {
+            'Set up a new project with the polymorph CLI.\n1. Create the app with `polymorph init`.\n2. Choose the system and the palette.\n3. Add the members the first screen needs.\n4. Write the first screen as a spec.\n5. Validate it and fix what the rules report.\n6. Render it at a phone width and a desktop width.\n7. Read the layout faults beside the pictures.\n8. Fix them in the composition, not in CSS.\nExplain each step before you run it.'
           }
         </CodeBlock>
       ),

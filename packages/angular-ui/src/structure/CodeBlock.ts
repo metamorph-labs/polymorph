@@ -15,6 +15,7 @@ import {
   cell,
   codeTokens,
   copyText,
+  derived,
   elementRef,
   loadCodeLanguage,
   measured,
@@ -25,6 +26,7 @@ import {
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 import { Button, type ButtonProps } from '../controls/Button'
+import { CopyButton, type CopyButtonProps } from '../controls/CopyButton'
 
 /** Verbatim code: the inputs it takes, by the React member's prop names. */
 export interface CodeBlockProps {
@@ -41,8 +43,14 @@ export interface CodeBlockProps {
    */
   copyLabel?: string
   /**
-   * The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
-   * block'`, and apps pass a localized one.
+   * Fills the height its parent gives it, such as a grid row it shares with a taller neighbour,
+   * and scrolls down past it. The code's own length never makes the parent taller. In a parent
+   * that gives it no height it shows two lines.
+   */
+  fill?: boolean
+  /**
+   * The accessible name when the block overflows and becomes a scroll region; defaults to the
+   * `title`, else to `'Code block'`, and apps pass a localized one.
    */
   label?: string
   /**
@@ -52,6 +60,22 @@ export interface CodeBlockProps {
    * one colour.
    */
   language?: string
+  /**
+   * The most lines the block shows: past them the code scrolls down inside the block. A whole
+   * number of at least one; a fraction is rounded down, and anything else caps nothing.
+   */
+  maxLines?: number
+  /**
+   * A header row above the code, outside its scroll: the title at the start, and, when
+   * `copyable`, the copy control at the end as a CopyButton that shows its words. It names the
+   * scroll region when `label` is not given.
+   */
+  title?: string
+  /**
+   * Wraps long lines inside the block, breaking a word longer than the line, instead of
+   * scrolling sideways. For prose such as a prompt; code keeps its lines.
+   */
+  wrap?: boolean
 }
 
 /** Verbatim code. */
@@ -60,51 +84,90 @@ export interface CodeBlockProps {
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   providers: [...MEMBER_PROVIDERS],
-  imports: [Ref, SlotOutlet, SlotTemplate, Button],
+  imports: [Ref, SlotOutlet, SlotTemplate, Button, CopyButton],
   // prettier-ignore
   template: `<ng-template pmSlot="default" [pmSlotOf]="$"><ng-content /></ng-template>
 @if (e1()) {<div
 [attr.class]="e2()"
-[attr.data-state]="e3()"
-><pre
+[attr.data-fill]="e3()"
+><div
 [attr.class]="e4()"
-[attr.data-overflowing]="e5()"
-[attr.data-copyable]="e6()"
-[attr.tabindex]="e7()"
-[attr.role]="e8()"
-[attr.aria-label]="e9()"
+><span
+[attr.class]="e5()"
+>{{ e6() }}</span>
+@if (e7()) {<pm-copy-button
+[value]="e8()"
+[label]="e9()"
+[copiedLabel]="e10()"
+size="sm"
+[showLabel]="e11()"
+></pm-copy-button>}</div>
+<pre
+[attr.class]="e12()"
+[style.--pm-code-block-lines]="e13()"
+[attr.data-overflowing]="e14()"
+[attr.data-copyable]="e15()"
+[attr.data-wrap]="e16()"
+[attr.data-max-lines]="e17()"
+[attr.data-fill]="e3()"
+[attr.tabindex]="e18()"
+[attr.role]="e19()"
+[attr.aria-label]="e20()"
 data-member="code-block"
 [pmRef]="block"
-><code>@if (e10()) {@for (run of e11(); track e12($index); let index = $index) {@if (e13(run)) {<span
-[attr.data-token]="e14(run)"
->{{ e15(run) }}</span>} @else {{{ e16(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>
+><code>@if (e21()) {@for (run of e22(); track e23($index); let index = $index) {@if (e24(run)) {<span
+[attr.data-token]="e25(run)"
+>{{ e26(run) }}</span>} @else {{{ e27(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre></div>} @else if (e28()) {<div
+[attr.class]="e29()"
+[attr.data-fill]="e30()"
+[attr.data-state]="e31()"
+><pre
+[attr.class]="e32()"
+[style.--pm-code-block-lines]="e33()"
+[attr.data-overflowing]="e34()"
+[attr.data-copyable]="e35()"
+[attr.data-wrap]="e36()"
+[attr.data-max-lines]="e37()"
+[attr.data-fill]="e30()"
+[attr.tabindex]="e38()"
+[attr.role]="e39()"
+[attr.aria-label]="e40()"
+data-member="code-block"
+[pmRef]="block"
+><code>@if (e41()) {@for (run of e42(); track e43($index); let index = $index) {@if (e44(run)) {<span
+[attr.data-token]="e45(run)"
+>{{ e46(run) }}</span>} @else {{{ e47(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>
 <div
-[attr.class]="e17()"
-[pmRef]="corner"
+[attr.class]="e48()"
+[pmRef]="control"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e18()"
-[icon]="e19()"
-[label]="e20()"
+[iconOnly]="e49()"
+[icon]="e50()"
+[label]="e51()"
 (click)="h1()"
 ></pm-button></div>
 <span
-[attr.class]="e21()"
+[attr.class]="e52()"
 aria-live="polite"
->{{ e22() }}</span></div>} @else {<pre
-[attr.class]="e23()"
-[attr.data-overflowing]="e24()"
-[attr.data-copyable]="e25()"
-[attr.tabindex]="e26()"
-[attr.role]="e27()"
-[attr.aria-label]="e28()"
+>{{ e53() }}</span></div>} @else {<pre
+[attr.class]="e54()"
+[style.--pm-code-block-lines]="e55()"
+[attr.data-overflowing]="e56()"
+[attr.data-copyable]="e57()"
+[attr.data-wrap]="e58()"
+[attr.data-max-lines]="e59()"
+[attr.data-fill]="e60()"
+[attr.tabindex]="e61()"
+[attr.role]="e62()"
+[attr.aria-label]="e63()"
 data-member="code-block"
 [pmRef]="block"
-><code>@if (e29()) {@for (run of e30(); track e31($index); let index = $index) {@if (e32(run)) {<span
-[attr.data-token]="e33(run)"
->{{ e34(run) }}</span>} @else {{{ e35(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>}`,
+><code>@if (e64()) {@for (run of e65(); track e66($index); let index = $index) {@if (e67(run)) {<span
+[attr.data-token]="e68(run)"
+>{{ e69(run) }}</span>} @else {{{ e70(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>}`,
 })
 export class CodeBlock {
   /**
@@ -135,13 +198,16 @@ export class CodeBlock {
     transform: (value: CodeBlockProps['copyLabel']) => (value === undefined ? 'Copy' : value),
   })
   /**
-   * The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
-   * block'`, and apps pass a localized one.
+   * Fills the height its parent gives it, such as a grid row it shares with a taller neighbour,
+   * and scrolls down past it. The code's own length never makes the parent taller. In a parent
+   * that gives it no height it shows two lines.
    */
-  readonly label = input<Exclude<CodeBlockProps['label'], undefined>, CodeBlockProps['label']>(
-    'Code block',
-    { transform: (value: CodeBlockProps['label']) => (value === undefined ? 'Code block' : value) },
-  )
+  readonly fill = input<CodeBlockProps['fill']>(undefined)
+  /**
+   * The accessible name when the block overflows and becomes a scroll region; defaults to the
+   * `title`, else to `'Code block'`, and apps pass a localized one.
+   */
+  readonly label = input<CodeBlockProps['label']>(undefined)
   /**
    * The language the code is written in, such as `'ts'`, `'python'` or a fence's info string,
    * which draws its keywords, strings, numbers, functions, comments and punctuation in the
@@ -149,14 +215,36 @@ export class CodeBlock {
    * one colour.
    */
   readonly language = input<CodeBlockProps['language']>(undefined)
+  /**
+   * The most lines the block shows: past them the code scrolls down inside the block. A whole
+   * number of at least one; a fraction is rounded down, and anything else caps nothing.
+   */
+  readonly maxLines = input<CodeBlockProps['maxLines']>(undefined)
+  /**
+   * A header row above the code, outside its scroll: the title at the start, and, when
+   * `copyable`, the copy control at the end as a CopyButton that shows its words. It names the
+   * scroll region when `label` is not given.
+   */
+  readonly title = input<CodeBlockProps['title']>(undefined)
+  /**
+   * Wraps long lines inside the block, breaking a word longer than the line, instead of
+   * scrolling sideways. For prose such as a prompt; code keeps its lines.
+   */
+  readonly wrap = input<Exclude<CodeBlockProps['wrap'], undefined>, CodeBlockProps['wrap']>(false, {
+    transform: (value: CodeBlockProps['wrap']) => (value === undefined ? false : value),
+  })
   protected readonly $ = useMember({
     events: [],
     props: {
       copiedLabel: () => this.copiedLabel(),
       copyable: () => this.copyable(),
       copyLabel: () => this.copyLabel(),
+      fill: () => this.fill(),
       label: () => this.label(),
       language: () => this.language(),
+      maxLines: () => this.maxLines(),
+      title: () => this.title(),
+      wrap: () => this.wrap(),
     },
   })
   protected readonly $p = this.$.props
@@ -165,15 +253,27 @@ export class CodeBlock {
   protected readonly copies = cell(() => 0)
   protected readonly loaded = cell(() => undefined as string | undefined)
   protected readonly block = elementRef<HTMLElement>()
-  protected readonly corner = elementRef<HTMLElement>()
-  protected readonly runs = measured(() =>
-    this.loaded.value !== undefined && this.loaded.value === this.$p.language
-      ? codeTokens(this.$.text('default'), this.$p.language)
+  protected readonly control = elementRef<HTMLElement>()
+  protected readonly lines = derived(() =>
+    this.$p.maxLines !== undefined && Number.isFinite(this.$p.maxLines) && this.$p.maxLines >= 1
+      ? Math.floor(this.$p.maxLines)
       : undefined,
   )
-  protected readonly copy = measured(
+  protected readonly filled = derived(() => this.lines.value === undefined && this.$p.fill === true)
+  protected readonly titled = derived(() => this.$p.title !== undefined && this.$p.title !== '')
+  protected readonly corner = derived(() => this.$p.copyable && !this.titled.value)
+  protected readonly named = derived(
+    () => this.$p.label ?? (this.titled.value ? this.$p.title : 'Code block'),
+  )
+  protected readonly source = measured(() => this.$.text('default'))
+  protected readonly runs = derived(() =>
+    this.loaded.value !== undefined && this.loaded.value === this.$p.language
+      ? codeTokens(this.source.value, this.$p.language)
+      : undefined,
+  )
+  protected readonly copy = derived(
     () => () =>
-      void copyText(this.$.text('default'), 'CodeBlock').then((written) => {
+      void copyText(this.source.value, 'CodeBlock').then((written) => {
         if (written) {
           this.copied.value = true
           this.copies.value += 1
@@ -186,7 +286,13 @@ export class CodeBlock {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     watchEffect(
-      () => this.$p.copyable,
+      () => [
+        this.corner.value,
+        this.titled.value,
+        this.$p.wrap,
+        this.lines.value,
+        this.filled.value,
+      ],
       () => this.effect1(),
       true,
     )
@@ -197,7 +303,7 @@ export class CodeBlock {
       false,
     )
     watchEffect(
-      () => [this.copied.value, this.$p.copyable],
+      () => [this.copied.value, this.corner.value],
       () => this.effect3(),
       true,
     )
@@ -209,193 +315,420 @@ export class CodeBlock {
   }
 
   protected e1() {
-    return this.$p.copyable
+    return this.titled.value
   }
 
   protected e2() {
-    if (!this.$p.copyable) return undefined as never
-    return styles.copyable
+    if (!this.titled.value) return undefined as never
+    return styles.framed
   }
 
   protected e3() {
-    if (!this.$p.copyable) return undefined as never
-    return this.copied.value ? 'copied' : undefined
+    if (!this.titled.value) return undefined as never
+    return this.filled.value ? '' : undefined
   }
 
   protected e4() {
-    if (!this.$p.copyable) return undefined as never
-    return styles.block
+    if (!this.titled.value) return undefined as never
+    return styles.header
   }
 
   protected e5() {
-    if (!this.$p.copyable) return undefined as never
-    return this.overflowing.value ? '' : undefined
+    if (!this.titled.value) return undefined as never
+    return styles.title
   }
 
   protected e6() {
-    if (!this.$p.copyable) return undefined as never
-    return this.$p.copyable ? '' : undefined
+    if (!this.titled.value) return undefined as never
+    return this.$p.title
   }
 
   protected e7() {
+    if (!this.titled.value) return undefined as never
+    return this.$p.copyable
+  }
+
+  protected e8(): CopyButtonProps['value'] {
+    if (!this.titled.value) return undefined as never
     if (!this.$p.copyable) return undefined as never
+    return this.source.value
+  }
+
+  protected e9(): CopyButtonProps['label'] {
+    if (!this.titled.value) return undefined as never
+    if (!this.$p.copyable) return undefined as never
+    return this.$p.copyLabel
+  }
+
+  protected e10(): CopyButtonProps['copiedLabel'] {
+    if (!this.titled.value) return undefined as never
+    if (!this.$p.copyable) return undefined as never
+    return this.$p.copiedLabel
+  }
+
+  protected e11(): CopyButtonProps['showLabel'] {
+    if (!this.titled.value) return undefined as never
+    if (!this.$p.copyable) return undefined as never
+    return true
+  }
+
+  protected e12() {
+    if (!this.titled.value) return undefined as never
+    return styles.block
+  }
+
+  protected e13() {
+    if (!this.titled.value) return undefined as never
+    return this.lines.value === undefined ? undefined : String(this.lines.value)
+  }
+
+  protected e14() {
+    if (!this.titled.value) return undefined as never
+    return this.overflowing.value ? '' : undefined
+  }
+
+  protected e15() {
+    if (!this.titled.value) return undefined as never
+    return this.corner.value ? '' : undefined
+  }
+
+  protected e16() {
+    if (!this.titled.value) return undefined as never
+    return this.$p.wrap ? '' : undefined
+  }
+
+  protected e17() {
+    if (!this.titled.value) return undefined as never
+    return this.lines.value
+  }
+
+  protected e18() {
+    if (!this.titled.value) return undefined as never
     return this.overflowing.value ? 0 : undefined
   }
 
-  protected e8() {
-    if (!this.$p.copyable) return undefined as never
+  protected e19() {
+    if (!this.titled.value) return undefined as never
     return this.overflowing.value ? 'region' : undefined
   }
 
-  protected e9() {
-    if (!this.$p.copyable) return undefined as never
-    return this.overflowing.value ? this.$p.label : undefined
+  protected e20() {
+    if (!this.titled.value) return undefined as never
+    return this.overflowing.value ? this.named.value : undefined
   }
 
-  protected e10() {
-    if (!this.$p.copyable) return undefined as never
+  protected e21() {
+    if (!this.titled.value) return undefined as never
     return this.runs.value !== undefined
   }
 
-  e11() {
-    if (!this.$p.copyable) return undefined as never
+  e22() {
+    if (!this.titled.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     return this.runs.value ?? []
   }
 
-  protected e12(index: number) {
+  protected e23(index: number) {
     return index
   }
 
-  protected e13(run: Each<ReturnType<CodeBlock['e11']>>) {
-    if (!this.$p.copyable) return undefined as never
+  protected e24(run: Each<ReturnType<CodeBlock['e22']>>) {
+    if (!this.titled.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     return run.kind !== undefined
   }
 
-  protected e14(run: Each<ReturnType<CodeBlock['e11']>>) {
-    if (!this.$p.copyable) return undefined as never
+  protected e25(run: Each<ReturnType<CodeBlock['e22']>>) {
+    if (!this.titled.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (!(run.kind !== undefined)) return undefined as never
     return run.kind
   }
 
-  protected e15(run: Each<ReturnType<CodeBlock['e11']>>) {
-    if (!this.$p.copyable) return undefined as never
+  protected e26(run: Each<ReturnType<CodeBlock['e22']>>) {
+    if (!this.titled.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (!(run.kind !== undefined)) return undefined as never
     return run.text
   }
 
-  protected e16(run: Each<ReturnType<CodeBlock['e11']>>) {
-    if (!this.$p.copyable) return undefined as never
+  protected e27(run: Each<ReturnType<CodeBlock['e22']>>) {
+    if (!this.titled.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (run.kind !== undefined) return undefined as never
     return run.text
   }
 
-  protected e17() {
-    if (!this.$p.copyable) return undefined as never
-    return styles.control
-  }
-
-  protected e18(): ButtonProps['iconOnly'] {
-    if (!this.$p.copyable) return undefined as never
-    return true
-  }
-
-  protected e19(): ButtonProps['icon'] {
-    if (!this.$p.copyable) return undefined as never
-    return this.copied.value ? 'confirm' : 'copy'
-  }
-
-  protected e20(): ButtonProps['label'] {
-    if (!this.$p.copyable) return undefined as never
-    return this.$p.copyLabel
-  }
-
-  protected h1(): void {
-    if (!this.$p.copyable) return
-    this.copy.value()
-  }
-
-  protected e21() {
-    if (!this.$p.copyable) return undefined as never
-    return styles.reader
-  }
-
-  protected e22() {
-    if (!this.$p.copyable) return undefined as never
-    return this.copied.value ? this.$p.copiedLabel : ''
-  }
-
-  protected e23() {
-    if (this.$p.copyable) return undefined as never
-    return styles.block
-  }
-
-  protected e24() {
-    if (this.$p.copyable) return undefined as never
-    return this.overflowing.value ? '' : undefined
-  }
-
-  protected e25() {
-    if (this.$p.copyable) return undefined as never
-    return this.$p.copyable ? '' : undefined
-  }
-
-  protected e26() {
-    if (this.$p.copyable) return undefined as never
-    return this.overflowing.value ? 0 : undefined
-  }
-
-  protected e27() {
-    if (this.$p.copyable) return undefined as never
-    return this.overflowing.value ? 'region' : undefined
-  }
-
   protected e28() {
-    if (this.$p.copyable) return undefined as never
-    return this.overflowing.value ? this.$p.label : undefined
+    if (this.titled.value) return undefined as never
+    return this.corner.value
   }
 
   protected e29() {
-    if (this.$p.copyable) return undefined as never
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return styles.copyable
+  }
+
+  protected e30() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.filled.value ? '' : undefined
+  }
+
+  protected e31() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.copied.value ? 'copied' : undefined
+  }
+
+  protected e32() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return styles.block
+  }
+
+  protected e33() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.lines.value === undefined ? undefined : String(this.lines.value)
+  }
+
+  protected e34() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.overflowing.value ? '' : undefined
+  }
+
+  protected e35() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.corner.value ? '' : undefined
+  }
+
+  protected e36() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.$p.wrap ? '' : undefined
+  }
+
+  protected e37() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.lines.value
+  }
+
+  protected e38() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.overflowing.value ? 0 : undefined
+  }
+
+  protected e39() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.overflowing.value ? 'region' : undefined
+  }
+
+  protected e40() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.overflowing.value ? this.named.value : undefined
+  }
+
+  protected e41() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
     return this.runs.value !== undefined
   }
 
-  e30() {
-    if (this.$p.copyable) return undefined as never
+  e42() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     return this.runs.value ?? []
   }
 
-  protected e31(index: number) {
+  protected e43(index: number) {
     return index
   }
 
-  protected e32(run: Each<ReturnType<CodeBlock['e30']>>) {
-    if (this.$p.copyable) return undefined as never
+  protected e44(run: Each<ReturnType<CodeBlock['e42']>>) {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     return run.kind !== undefined
   }
 
-  protected e33(run: Each<ReturnType<CodeBlock['e30']>>) {
-    if (this.$p.copyable) return undefined as never
+  protected e45(run: Each<ReturnType<CodeBlock['e42']>>) {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (!(run.kind !== undefined)) return undefined as never
     return run.kind
   }
 
-  protected e34(run: Each<ReturnType<CodeBlock['e30']>>) {
-    if (this.$p.copyable) return undefined as never
+  protected e46(run: Each<ReturnType<CodeBlock['e42']>>) {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (!(run.kind !== undefined)) return undefined as never
     return run.text
   }
 
-  protected e35(run: Each<ReturnType<CodeBlock['e30']>>) {
-    if (this.$p.copyable) return undefined as never
+  protected e47(run: Each<ReturnType<CodeBlock['e42']>>) {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (run.kind !== undefined) return undefined as never
+    return run.text
+  }
+
+  protected e48() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return styles.control
+  }
+
+  protected e49(): ButtonProps['iconOnly'] {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return true
+  }
+
+  protected e50(): ButtonProps['icon'] {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.copied.value ? 'confirm' : 'copy'
+  }
+
+  protected e51(): ButtonProps['label'] {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.$p.copyLabel
+  }
+
+  protected h1(): void {
+    if (this.titled.value) return
+    if (!this.corner.value) return
+    this.copy.value()
+  }
+
+  protected e52() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return styles.reader
+  }
+
+  protected e53() {
+    if (this.titled.value) return undefined as never
+    if (!this.corner.value) return undefined as never
+    return this.copied.value ? this.$p.copiedLabel : ''
+  }
+
+  protected e54() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return styles.block
+  }
+
+  protected e55() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return this.lines.value === undefined ? undefined : String(this.lines.value)
+  }
+
+  protected e56() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return this.overflowing.value ? '' : undefined
+  }
+
+  protected e57() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return this.corner.value ? '' : undefined
+  }
+
+  protected e58() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return this.$p.wrap ? '' : undefined
+  }
+
+  protected e59() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return this.lines.value
+  }
+
+  protected e60() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return this.filled.value ? '' : undefined
+  }
+
+  protected e61() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return this.overflowing.value ? 0 : undefined
+  }
+
+  protected e62() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return this.overflowing.value ? 'region' : undefined
+  }
+
+  protected e63() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return this.overflowing.value ? this.named.value : undefined
+  }
+
+  protected e64() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    return this.runs.value !== undefined
+  }
+
+  e65() {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    return this.runs.value ?? []
+  }
+
+  protected e66(index: number) {
+    return index
+  }
+
+  protected e67(run: Each<ReturnType<CodeBlock['e65']>>) {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    return run.kind !== undefined
+  }
+
+  protected e68(run: Each<ReturnType<CodeBlock['e65']>>) {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.kind
+  }
+
+  protected e69(run: Each<ReturnType<CodeBlock['e65']>>) {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.text
+  }
+
+  protected e70(run: Each<ReturnType<CodeBlock['e65']>>) {
+    if (this.titled.value) return undefined as never
+    if (this.corner.value) return undefined as never
     if (!(this.runs.value !== undefined)) return undefined as never
     if (run.kind !== undefined) return undefined as never
     return run.text
@@ -405,7 +738,9 @@ export class CodeBlock {
     this.release1?.()
     const run = () => {
       this.overflowing.value =
-        this.block.value !== null && this.block.value.scrollWidth > this.block.value.clientWidth
+        this.block.value !== null &&
+        (this.block.value.scrollWidth > this.block.value.clientWidth ||
+          this.block.value.scrollHeight > this.block.value.clientHeight + 1)
     }
     const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
     for (const element of [this.block.value]) if (element) resize?.observe(element)
@@ -429,7 +764,7 @@ export class CodeBlock {
   }
 
   private effect3(): void {
-    swapContent(this.corner.value?.querySelector('button > span'), this.copied.value)
+    swapContent(this.control.value?.querySelector('button > span'), this.copied.value)
   }
 
   private effect4(): void {

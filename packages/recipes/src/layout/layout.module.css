@@ -382,6 +382,17 @@ ol.layout {
   grid-template-columns: repeat(12, minmax(0, 1fr));
 }
 
+/* A Bespoke zone that is the grid's own child is the grid's item. Everywhere else a zone draws no
+ * box (`display: contents`, `exceptions/bespoke.module.css`), so here its children would be the
+ * grid's items: the span rules below select the grid's children, the zone's children are not, and
+ * each would take one of the twelve tracks. As a block box the zone takes the span every child
+ * takes, and it still paints nothing, because it has no padding, border or surface. The zone is
+ * read by `data-bespoke`, which every renderer writes, because this sheet cannot name another
+ * recipe's class. Its contents lay out inside the cell as the zone's own styles say. */
+.grid > [data-bespoke] {
+  display: block;
+}
+
 .grid[data-columns='1'] > * {
   grid-column: span 12;
 }
