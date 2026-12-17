@@ -310,7 +310,7 @@ onDestroy(() => release2?.())
             onkeydown={(event) => { event.key === 'Enter' ? event.preventDefault() : roveRadio(event, (next) => select(next)) }}
           ></button
           >{#if option.brand !== undefined
-            }<span class={styles.mark}><BrandMark name={option.brand} size="md" /></span
+            }<span class={styles.mark}><BrandMark name={option.brand} /></span
           >{:else if option.icon !== undefined
             }<span class={styles.icon}><Icon name={option.icon} size="md" /></span
           >{/if
@@ -374,7 +374,7 @@ onDestroy(() => release2?.())
             onkeydown={(event) => { if (event.key === 'Enter') event.preventDefault() }}
           ></button
           >{#if option.brand !== undefined
-            }<span class={styles.mark}><BrandMark name={option.brand} size="md" /></span
+            }<span class={styles.mark}><BrandMark name={option.brand} /></span
           >{:else if option.icon !== undefined
             }<span class={styles.icon}><Icon name={option.icon} size="md" /></span
           >{/if

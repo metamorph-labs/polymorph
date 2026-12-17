@@ -313,7 +313,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                   />
                   {option.brand !== undefined ? (
                     <span class={styles.mark}>
-                      <Dynamic component={BrandMark} name={option.brand} size="md" />
+                      <Dynamic component={BrandMark} name={option.brand} />
                     </span>
                   ) : option.icon !== undefined ? (
                     <span class={styles.icon}>
@@ -402,7 +402,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                   />
                   {option.brand !== undefined ? (
                     <span class={styles.mark}>
-                      <Dynamic component={BrandMark} name={option.brand} size="md" />
+                      <Dynamic component={BrandMark} name={option.brand} />
                     </span>
                   ) : option.icon !== undefined ? (
                     <span class={styles.icon}>

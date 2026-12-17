@@ -295,7 +295,7 @@ onBeforeUnmount(() => release2?.())
           "
         />
         <span v-if="option.brand !== undefined" :class="styles.mark">
-          <component :is="BrandMark" :name="option.brand" size="md" />
+          <component :is="BrandMark" :name="option.brand" />
         </span>
         <span v-else-if="option.icon !== undefined" :class="styles.icon">
           <Icon :name="option.icon" size="md" />
@@ -370,7 +370,7 @@ onBeforeUnmount(() => release2?.())
           @keydown="$event.key === 'Enter' && $event.preventDefault()"
         />
         <span v-if="option.brand !== undefined" :class="styles.mark">
-          <component :is="BrandMark" :name="option.brand" size="md" />
+          <component :is="BrandMark" :name="option.brand" />
         </span>
         <span v-else-if="option.icon !== undefined" :class="styles.icon">
           <Icon :name="option.icon" size="md" />

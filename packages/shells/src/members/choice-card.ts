@@ -81,8 +81,10 @@ const card = (control: Node): Node =>
       cond(
         'option.brand !== undefined',
         [
+          // BrandMark's default size is `md`, the icon's seat. Angular types a literal bound
+          // through a directive input as a string, so the size is left to the default.
           el('span', { class: ['mark'] }, [
-            el({ expr: 'BrandMark' }, { attrs: { name: 'option.brand', size: lit('md') } }),
+            el({ expr: 'BrandMark' }, { attrs: { name: 'option.brand' } }),
           ]),
         ],
         'option.icon !== undefined',
