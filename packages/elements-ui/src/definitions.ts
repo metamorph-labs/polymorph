@@ -1355,9 +1355,9 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       title: 'string',
     },
     events: { onOpenChange: { type: 'poly-open-change' } },
-    slots: ['children', 'footer', 'trigger'],
+    slots: ['children', 'footer', 'trailing', 'trigger'],
     controlled: { open: 'onOpenChange' },
-    overlays: ['children', 'footer'],
+    overlays: ['children', 'footer', 'trailing'],
   },
   'poly-confirm-dialog': {
     tag: 'poly-confirm-dialog',
@@ -1891,7 +1891,14 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-stepper': {
     tag: 'poly-stepper',
     member: 'Stepper',
-    props: { activeIndex: 'number', orientation: 'string', spoken: 'property', steps: 'json' },
+    props: {
+      activeIndex: 'number',
+      label: 'string',
+      orientation: 'string',
+      spoken: 'property',
+      steps: 'json',
+      variant: 'string',
+    },
     events: { onStepSelect: { type: 'poly-step-select', listened: true } },
     slots: [],
   },

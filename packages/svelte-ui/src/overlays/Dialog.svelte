@@ -69,6 +69,12 @@ export interface DialogProps {
   size?: 'sm' | 'md' | 'lg'
   title: string
   /**
+   * One short member at the end of the title's row, before the close control: a Badge, or short
+   * muted Text such as a step counter. It is not part of the dialog's name, which is the title
+   * alone, and the title wraps before it is squeezed.
+   */
+  trailing?: Snippet
+  /**
    * A governed control, usually a Button, cloned to receive `onClick`, which also tells the
    * panel where it was opened from.
    */
@@ -91,6 +97,7 @@ let {
   presentation = 'auto',
   size = 'md',
   title,
+  trailing,
   trigger,
 }: DialogProps = $props()
 const uid = $props.id()
@@ -106,6 +113,9 @@ const slots = {
   },
   get footer() {
     return footer
+  },
+  get trailing() {
+    return trailing
   },
   get trigger() {
     return trigger
@@ -246,8 +256,15 @@ onDestroy(() => release4?.())
           data-presentation={sheet ? 'sheet' : undefined}
           data-size={size}
           data-member={lent ?? 'dialog'}
-          ><h2 {...attributes(api.getTitleProps())} class={styles.title}>{title}</h2
-          >{#if description !== undefined
+          >{#if slots.trailing
+            }<div class={styles.header} data-dialog-part="header"
+              ><h2 {...attributes(api.getTitleProps())} class={styles.title}>{title}</h2
+              ><div class={styles.trailing} data-dialog-part="trailing">{@render trailing?.()}</div
+            ></div
+          >{:else
+            }<h2 {...attributes(api.getTitleProps())} class={styles.title}>{title}</h2
+          >{/if
+          }{#if description !== undefined
             }<p {...attributes(api.getDescriptionProps())} class={styles.description}
               >{description
             }</p

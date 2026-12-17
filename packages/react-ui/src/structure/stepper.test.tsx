@@ -9,7 +9,12 @@ import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
 import { AppShell } from '../archetypes/AppShell'
 import { FormPage } from '../archetypes/FormPage'
 import { Button } from '../controls/Button'
-import { tokenColor } from '../controls/token-probe'
+import {
+  paintedBackground,
+  tokenBackground,
+  tokenColor,
+  tokenLength,
+} from '../controls/token-probe'
 import { Stack } from '../layout/Stack'
 import { Stepper, type StepperProps } from './Stepper'
 
@@ -220,6 +225,153 @@ describe('the errored step', () => {
     expect(filled).toEqual([true, true, false, false])
     expect(screen.getAllByRole('button')).toHaveLength(2)
     expect(steps()[1]?.hasAttribute('data-interactive')).toBe(true)
+  })
+})
+
+/**
+ * `variant="segments"`: one bar per step, for a screen whose heading names the step. It is one
+ * progress bar to assistive technology, and draws no text of its own.
+ */
+describe('segments', () => {
+  const bar = () => document.querySelector('[data-variant="segments"]') as HTMLElement
+  const segments = () => [...bar().children] as HTMLElement[]
+  const filled = () => segments().map((segment) => segment.hasAttribute('data-filled'))
+  const fillOf = (segment: HTMLElement) => segment.firstElementChild as HTMLElement
+
+  it('takes neither onStepSelect nor orientation, and needs a label', () => {
+    // Checked against the prop type rather than through JSX, one fault to each object, so each
+    // directive answers for one error.
+    // @ts-expect-error — a bar is not a control, so no step is revisited from it.
+    const revisitable: StepperProps = {
+      variant: 'segments',
+      label: 'Setup',
+      steps: MIGRATION,
+      activeIndex: 1,
+      onStepSelect: () => {},
+    }
+    const vertical: StepperProps = {
+      variant: 'segments',
+      label: 'Setup',
+      steps: MIGRATION,
+      activeIndex: 1,
+      // @ts-expect-error — the bars are always a row.
+      orientation: 'vertical',
+    }
+    // @ts-expect-error — a progress bar with no name tells a screen reader nothing.
+    const unnamed: StepperProps = { variant: 'segments', steps: MIGRATION, activeIndex: 1 }
+    expect([revisitable, vertical, unnamed]).toHaveLength(3)
+  })
+
+  it('draws one bar per step, filled through the active one, and no text', () => {
+    render(<Stepper variant="segments" label="Setup" steps={MIGRATION} activeIndex={1} />)
+    expect(segments()).toHaveLength(4)
+    expect(filled()).toEqual([true, true, false, false])
+    expect(segments().map((segment) => segment.dataset['state'])).toEqual([
+      'completed',
+      'active',
+      'upcoming',
+      'upcoming',
+    ])
+    expect(bar().textContent).toBe('')
+    expect(document.querySelector('ol')).toBeNull()
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+  })
+
+  it('is one progress bar, named by its label, whose value is the active step', () => {
+    render(<Stepper variant="segments" label="Setup" steps={MIGRATION} activeIndex={1} />)
+    const node = screen.getByRole('progressbar', { name: 'Setup' })
+    expect(node).toBe(bar())
+    expect(node.getAttribute('aria-valuemin')).toBe('1')
+    expect(node.getAttribute('aria-valuemax')).toBe('4')
+    expect(node.getAttribute('aria-valuenow')).toBe('2')
+    expect(node.getAttribute('aria-valuetext')).toBe('Map fields, step 2 of 4, current')
+    // The bars are the bar's drawing, not elements of their own.
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1)
+  })
+
+  it('says the value in the host’s words, through spoken', () => {
+    render(
+      <Stepper
+        variant="segments"
+        label="Einrichtung"
+        steps={MIGRATION}
+        activeIndex={2}
+        spoken={({ position, count }) => `Schritt ${position} von ${count}`}
+      />,
+    )
+    expect(bar().getAttribute('aria-valuetext')).toBe('Review, Schritt 3 von 4')
+  })
+
+  it('reads the last step when every step is done', () => {
+    render(<Stepper variant="segments" label="Setup" steps={MIGRATION} activeIndex={4} />)
+    expect(filled()).toEqual([true, true, true, true])
+    expect(bar().getAttribute('aria-valuenow')).toBe('4')
+    expect(bar().getAttribute('aria-valuetext')).toBe('Import, step 4 of 4, completed')
+  })
+
+  it('takes Progress’s bar: its thickness, its track, its fill, and equal widths', async () => {
+    const host = fixedWidthHost(400)
+    render(<Stepper variant="segments" label="Setup" steps={MIGRATION} activeIndex={1} />, {
+      container: host,
+    })
+    const [done, , upcoming] = segments() as [HTMLElement, HTMLElement, HTMLElement]
+    await vi.waitFor(() => {
+      expect(getComputedStyle(fillOf(done)).transform).toBe('none')
+    })
+    const boxes = segments().map((segment) => segment.getBoundingClientRect())
+    for (const box of boxes) {
+      expect(`${box.height}px`).toBe(tokenLength('--pm-space-2'))
+      expect(Math.abs(box.width - (boxes[0]?.width ?? 0))).toBeLessThan(0.5)
+    }
+    expect(`${(boxes[1]?.left ?? 0) - (boxes[0]?.right ?? 0)}px`).toBe(tokenLength('--pm-space-2'))
+    expect(getComputedStyle(upcoming).backgroundColor).toBe(tokenColor('--pm-bg-subtle'))
+    expect(paintedBackground(fillOf(done))).toBe(tokenBackground('--pm-accent-gradient'))
+    // An upcoming bar's fill is scaled to nothing, so only the track shows.
+    expect(getComputedStyle(fillOf(upcoming)).transform).toBe('matrix(0, 0, 0, 1, 0, 0)')
+    host.remove()
+  })
+
+  it('fills an errored step’s bar in the danger tone, and says error', async () => {
+    render(
+      <Stepper
+        variant="segments"
+        label="Setup"
+        steps={[{ label: 'Connect' }, { label: 'Map fields', error: true }, { label: 'Review' }]}
+        activeIndex={1}
+      />,
+    )
+    const errored = segments()[1] as HTMLElement
+    expect(errored.dataset['state']).toBe('error')
+    expect(errored.hasAttribute('data-filled')).toBe(true)
+    expect(paintedBackground(fillOf(errored))).toBe(tokenBackground('--pm-danger-solid'))
+    expect(bar().getAttribute('aria-valuetext')).toBe('Map fields, step 2 of 3, error')
+  })
+
+  it('lets an agent read the steps and refuses to revisit one', async () => {
+    const agent = createAgentBridge()
+    try {
+      render(<Stepper variant="segments" label="Setup" steps={MIGRATION} activeIndex={1} />)
+      const [stepper] = agent.snapshot().members
+      expect(stepper?.name).toBe('Setup')
+      expect(stepper?.state).toMatchObject({ 'active-index': 1 })
+      const { results } = await agent.act([{ id: stepper?.id, action: 'set', value: 0 }])
+      expect(results[0]).toMatchObject({ ok: false, error: { code: 'failed' } })
+    } finally {
+      agent.dispose()
+    }
+  })
+})
+
+describe('the label', () => {
+  it('names the list of steps, and each step still names itself', () => {
+    render(<Stepper steps={MIGRATION} activeIndex={1} label="Migration" />)
+    expect(screen.getByRole('list', { name: 'Migration' })).toBeTruthy()
+    expect(screen.getByText(', step 2 of 4, current')).toBeTruthy()
+  })
+
+  it('leaves the list unnamed without one, as it always has been', () => {
+    render(<Stepper steps={MIGRATION} activeIndex={1} />)
+    expect(document.querySelector('ol')?.hasAttribute('aria-label')).toBe(false)
   })
 })
 

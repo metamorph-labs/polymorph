@@ -14,6 +14,12 @@ import styles from '@polymorph/recipes/structure/stepper.module.css'
  *
  * The number and the check carry no semantics: each step states its position
  * and state in words, in a visually hidden span.
+ *
+ * `variant="segments"` draws the same walk as one bar per step, for a screen
+ * whose heading already names the step, such as a dialog's title. It is one
+ * progress bar to assistive technology, named by `label`, whose value is the
+ * active step's position and whose value text is the active step's label and
+ * spoken clause.
  */
 
 export interface Step {
@@ -28,22 +34,49 @@ export interface Step {
 
 export type StepperOrientation = 'horizontal' | 'vertical'
 
+/** The numbered steps with their labels, or one bar per step and no text. */
+export type StepperVariant = 'steps' | 'segments'
+
 /** `completed` before the active index, `upcoming` after it. */
 type WalkState = 'completed' | 'active' | 'upcoming'
 
 type StepState = WalkState | 'error'
 
-export interface StepperProps {
+/**
+ * `variant="segments"` takes neither `onStepSelect` nor `orientation`: a bar
+ * is not a control and is always a row. It requires `label`, because a
+ * progress bar with no name tells a screen reader nothing.
+ */
+export type StepperProps = {
   /** Two to five; the spec says a flow with six steps needs a redesign. */
   steps: Step[]
   /** 0-based. Everything before it is completed, everything after it upcoming. */
   activeIndex: number
-  /** Renders completed steps as buttons. Active and upcoming stay static. */
-  onStepSelect?: (index: number) => void
-  orientation?: StepperOrientation
   /** Omit for the generic English sentence; localized hosts pass their own. */
   spoken?: StepperSpoken
-}
+} & (
+  | {
+      /**
+       * `steps`, the default, draws each step's mark, label and connector. `segments` draws one
+       * bar per step, filled up to the active step, for a screen whose heading names the step.
+       */
+      variant?: 'steps'
+      /** Renders completed steps as buttons. Active and upcoming stay static. */
+      onStepSelect?: (index: number) => void
+      orientation?: StepperOrientation
+      /**
+       * The Stepper's accessible name. Optional with steps, where each step names itself, and
+       * required with segments, which draw no text.
+       */
+      label?: string
+    }
+  | {
+      variant: 'segments'
+      label: string
+      onStepSelect?: undefined
+      orientation?: undefined
+    }
+)
 
 function stateOf(index: number, activeIndex: number): WalkState {
   if (index < activeIndex) return 'completed'
@@ -81,13 +114,16 @@ export function Stepper({
   onStepSelect,
   orientation = 'horizontal',
   spoken = DEFAULT_SPOKEN,
+  variant = 'steps',
+  label,
 }: StepperProps) {
   // The spec's `agent` fence. An agent revisits a completed step by its index, as a press on that
   // step does; the flow is the caller's, so the active step moves when it passes `activeIndex`.
   const root = useRef<HTMLOListElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
   useAgentMember({
     member: 'Stepper',
-    element: () => root.current,
+    element: () => root.current ?? bar.current,
     state: () => ({
       'active-index': activeIndex,
       steps: steps.map((step, index) => ({
@@ -109,11 +145,57 @@ export function Stepper({
     },
   })
 
+  if (variant === 'segments') {
+    // One progress bar, whose value is the active step's position. A position past the last step
+    // (every step done) reads as the last.
+    const position = Math.min(Math.max(activeIndex + 1, 1), steps.length)
+    const shown = steps[position - 1]
+    const shownState: StepState =
+      shown?.error === true ? 'error' : stateOf(position - 1, activeIndex)
+    return (
+      <div
+        ref={bar}
+        className={styles.segments}
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={1}
+        aria-valuemax={steps.length}
+        aria-valuenow={position}
+        // The active step's name, as the steps variant names it: its label, then the spoken clause.
+        aria-valuetext={
+          shown === undefined
+            ? undefined
+            : `${shown.label}, ${spoken({ position, count: steps.length, state: shownState })}`
+        }
+        data-variant="segments"
+        {...memberAttr('Stepper')}
+      >
+        {steps.map((step, index) => {
+          const walk = stateOf(index, activeIndex)
+          const state: StepState = step.error === true ? 'error' : walk
+          return (
+            <span
+              // By position: no spec makes a step's label unique.
+              key={index}
+              className={styles.segment}
+              data-state={state}
+              // Filled through the active step, and an errored step always, in the danger tone.
+              data-filled={walk === 'upcoming' && state !== 'error' ? undefined : ''}
+            >
+              <span className={styles.segmentFill} />
+            </span>
+          )
+        })}
+      </div>
+    )
+  }
+
   return (
     <ol
       ref={root}
       className={styles.root}
       data-orientation={orientation}
+      aria-label={label}
       {...memberAttr('Stepper')}
     >
       {steps.map((step, index) => {

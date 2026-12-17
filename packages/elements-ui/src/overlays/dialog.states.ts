@@ -12,6 +12,8 @@ import '../controls/Button'
 import '../controls/FormField'
 import '../controls/Input'
 import '../layout/Stack'
+import '../structure/Stepper'
+import '../structure/Text'
 import './Dialog'
 
 export const states: ComponentStates = {
@@ -110,6 +112,19 @@ export const states: ComponentStates = {
   <p>Paragraph 11. A body long enough to scroll keeps its header and its footer in place, so the title and the actions stay in reach.</p>
   <p>Paragraph 12. A body long enough to scroll keeps its header and its footer in place, so the title and the actions stay in reach.</p>
   <poly-button slot="footer" label="Done"></poly-button>
+</poly-dialog>`,
+      subject: 'poly-dialog',
+    },
+    {
+      name: 'with a trailing member — a step counter after the title',
+      html: `<poly-dialog title="Connect your calendar">
+  <poly-button slot="trigger" label="Open a step" variant="outline" tone="neutral"></poly-button>
+  <poly-text slot="trailing" size="sm" tone="secondary">2/3</poly-text>
+  <poly-stack gap="4">
+    <poly-stepper variant="segments" label="Setup" steps='[{"label":"Profile"},{"label":"Calendar"},{"label":"Invite"}]' active-index="1"></poly-stepper>
+    <p>Meetings you accept show up on your calendar, and we never write to it.</p>
+  </poly-stack>
+  <poly-button slot="footer" label="Continue"></poly-button>
 </poly-dialog>`,
       subject: 'poly-dialog',
     },

@@ -13,6 +13,8 @@ import styles from '@polymorph/recipes/structure/stepper.module.css'
 
 export type StepperOrientation = NonNullable<StepperProps['orientation']>
 
+export type StepperVariant = NonNullable<StepperProps['variant']>
+
 export interface Step {
   label: string
   description?: string
@@ -33,6 +35,11 @@ export interface StepperProps {
    */
   activeIndex: number
   /**
+   * The Stepper's accessible name. Optional with steps, where each step names itself, and
+   * required with segments, which draw no text.
+   */
+  label?: string
+  /**
    * Renders completed steps as buttons. Active and upcoming stay static.
    */
   onStepSelect?: (index: number) => void
@@ -45,19 +52,29 @@ export interface StepperProps {
    * Two to five; the spec says a flow with six steps needs a redesign.
    */
   steps: Step[]
+  /**
+   * `steps`, the default, draws each step's mark, label and connector. `segments` draws one bar
+   * per step, filled up to the active step, for a screen whose heading names the step.
+   */
+  variant?: 'steps' | 'segments'
 }
 </script>
 
 <script lang="ts">
 let {
   activeIndex,
+  label: labelOwn,
   onStepSelect,
   orientation = 'horizontal',
   spoken = ({ position, count, state }: Parameters<StepperSpoken>[0]) =>
     `step ${position} of ${count}, ${{ completed: 'completed', active: 'current', upcoming: 'not started', error: 'error' }[state]}`,
   steps,
+  variant = 'steps',
 }: StepperProps = $props()
-const joined = joinSlot(undefined, () => ({}))
+const joined = joinSlot(undefined, () => ({ label: labelOwn }))
+const label = $derived(
+  joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
+)
 const listening = {
   get stepSelect() {
     return onStepSelect !== undefined
@@ -71,7 +88,17 @@ const rows = $derived(
       index,
       walk,
       state: step.error === true ? ('error' as const) : walk,
+      filled: walk !== 'upcoming' || step.error === true,
     }))(index < activeIndex ? 'completed' : index === activeIndex ? 'active' : 'upcoming'),
+  ),
+)
+const position = $derived(Math.min(Math.max(activeIndex + 1, 1), steps.length))
+const valuetext = $derived(
+  ((shown) =>
+    shown === undefined
+      ? undefined
+      : `${shown.step.label}, ${spoken({ position: shown.index + 1, count: steps.length, state: shown.state })}`)(
+    rows[Math.min(Math.max(activeIndex, 0), steps.length - 1)],
   ),
 )
 let release1: (() => void) | undefined
@@ -108,42 +135,73 @@ onDestroy(() => release1?.())
 
 {@render joined.start?.()
 }{#if joined.shown
-  }<ol bind:this={root} class={styles.root} data-orientation={orientation} data-member="stepper"
-    >{#each rows as row (row.index)
-      }<li
-        class={styles.step}
-        data-state={row.state}
-        data-interactive={(row.walk === 'completed' && listening.stepSelect) ? '' : undefined}
-        aria-current={(row.walk === 'active') ? 'step' : undefined}
-        ><svelte:element
-          this={(row.walk === 'completed' && listening.stepSelect) ? 'button' : 'span'}
-          class={styles.control}
-          type={(row.walk === 'completed' && listening.stepSelect) ? 'button' : undefined}
-          onclick={() => { if (row.walk === 'completed' && listening.stepSelect) onStepSelect?.(row.index) }}
-          ><span class={styles.indicator} aria-hidden="true"
-            >{#if row.state === 'error'
-              }<Icon name="error" size="sm"
-            />{:else if row.state === 'completed'
-              }<span class={styles.check}><Icon name="confirm" size="sm" /></span
-            >{:else
-              }{row.index + 1
-            }{/if
-          }</span
-          ><span class={styles.copy}
-            ><span class={styles.label}>{row.step.label}</span
-            >{#if row.step.description !== undefined
-              }<span class={styles.description}>{row.step.description}</span
-            >{/if
-            }<span class={styles.spoken}
-              >{`, ${spoken({ position: row.index + 1, count: steps.length, state: row.state })}`
+  }{#if variant === 'segments'
+    }<div
+      bind:this={root}
+      class={styles.segments}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={1}
+      aria-valuemax={steps.length}
+      aria-valuenow={position}
+      aria-valuetext={valuetext}
+      data-variant="segments"
+      data-member="stepper"
+      >{#each rows as row (row.index)
+        }<span
+          class={styles.segment}
+          data-state={row.state}
+          data-filled={(row.filled) ? '' : undefined}
+          ><span class={styles.segmentFill}></span
+        ></span
+      >{/each
+    }</div
+  >{:else
+    }<ol
+      bind:this={root}
+      class={styles.root}
+      data-orientation={orientation}
+      aria-label={label}
+      data-member="stepper"
+      >{#each rows as row (row.index)
+        }<li
+          class={styles.step}
+          data-state={row.state}
+          data-interactive={(row.walk === 'completed' && listening.stepSelect) ? '' : undefined}
+          aria-current={(row.walk === 'active') ? 'step' : undefined}
+          ><svelte:element
+            this={(row.walk === 'completed' && listening.stepSelect) ? 'button' : 'span'}
+            class={styles.control}
+            type={(row.walk === 'completed' && listening.stepSelect) ? 'button' : undefined}
+            onclick={() => { if (row.walk === 'completed' && listening.stepSelect) onStepSelect?.(row.index) }}
+            ><span class={styles.indicator} aria-hidden="true"
+              >{#if row.state === 'error'
+                }<Icon name="error" size="sm"
+              />{:else if row.state === 'completed'
+                }<span class={styles.check}><Icon name="confirm" size="sm" /></span
+              >{:else
+                }{row.index + 1
+              }{/if
             }</span
-          ></span
-        ></svelte:element
-        >{#if row.index !== steps.length - 1
-          }<span class={styles.connector} data-filled={(row.walk === 'completed') ? '' : undefined}></span
-        >{/if
-      }</li
-    >{/each
-  }</ol
->{/if
+            ><span class={styles.copy}
+              ><span class={styles.label}>{row.step.label}</span
+              >{#if row.step.description !== undefined
+                }<span class={styles.description}>{row.step.description}</span
+              >{/if
+              }<span class={styles.spoken}
+                >{`, ${spoken({ position: row.index + 1, count: steps.length, state: row.state })}`
+              }</span
+            ></span
+          ></svelte:element
+          >{#if row.index !== steps.length - 1
+            }<span
+              class={styles.connector}
+              data-filled={(row.walk === 'completed') ? '' : undefined}
+            ></span
+          >{/if
+        }</li
+      >{/each
+    }</ol
+  >{/if
+}{/if
 }{@render joined.end?.()}

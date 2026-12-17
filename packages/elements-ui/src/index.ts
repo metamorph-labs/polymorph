@@ -795,6 +795,7 @@ export type {
   StepperProps,
   StepperSpoken,
   StepperSpokenState,
+  StepperVariant,
   StreamingTextProps,
   StreamingTextSize,
   SwitchProps,

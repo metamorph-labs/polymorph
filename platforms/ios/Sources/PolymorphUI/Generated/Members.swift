@@ -1969,7 +1969,7 @@ extension PMDetailPage {
 
 extension PMDialog {
   /// Dialog from its props, its content as a view builder, last: the fields of `PMDialogProps`.
-  public init<TriggerContent: View, FooterContent: View, Content: View>(
+  public init<TriggerContent: View, FooterContent: View, TrailingContent: View, Content: View>(
     title: String,
     open: Bool? = nil,
     defaultOpen: Bool? = nil,
@@ -1983,6 +1983,7 @@ extension PMDialog {
     alert: Bool? = nil,
     presentation: PMDialogPresentation? = nil,
     closeLabel: String? = nil,
+    @ViewBuilder trailing: () -> TrailingContent = { EmptyView() },
     @ViewBuilder children: () -> Content
   ) {
     self.init(props: PMDialogProps(
@@ -1999,6 +2000,7 @@ extension PMDialog {
       alert: alert,
       presentation: presentation,
       closeLabel: closeLabel,
+      trailing: pmSlot(trailing),
       children: pmSlot(children)
     ))
   }
@@ -4927,14 +4929,18 @@ extension PMStepper {
     activeIndex: Double,
     onStepSelect: (@MainActor (Double) -> Void)? = nil,
     orientation: PMStepperOrientation? = nil,
-    spoken: (@MainActor (PMStepperSpokenStep) -> String)? = nil
+    spoken: (@MainActor (PMStepperSpokenStep) -> String)? = nil,
+    variant: PMStepperVariant? = nil,
+    label: String? = nil
   ) {
     self.init(props: PMStepperProps(
       steps: steps,
       activeIndex: activeIndex,
       onStepSelect: onStepSelect,
       orientation: orientation,
-      spoken: spoken
+      spoken: spoken,
+      variant: variant,
+      label: label
     ))
   }
 }

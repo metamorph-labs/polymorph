@@ -2847,6 +2847,12 @@ data class PMDialogProps(
      */
     val presentation: PMDialogPresentation? = null,
     val closeLabel: String? = null,
+    /**
+     * One short member at the end of the title's row, before the close control: a Badge, or short
+     * muted Text such as a step counter. It is not part of the dialog's name, which is the title
+     * alone, and the title wraps before it is squeezed.
+     */
+    val trailing: PMContent? = null,
     val children: PMContent? = null,
 )
 
@@ -7051,6 +7057,12 @@ enum class PMStepperOrientation(val value: String) {
     Vertical("vertical"),
 }
 
+/** `Stepper.variant`. */
+enum class PMStepperVariant(val value: String) {
+    Steps("steps"),
+    Segments("segments"),
+}
+
 /** Stepper's props (`design/components/stepper.md`): Progress through an ordered flow. */
 data class PMStepperProps(
     /** Two to five; the spec says a flow with six steps needs a redesign. */
@@ -7062,6 +7074,16 @@ data class PMStepperProps(
     val orientation: PMStepperOrientation? = null,
     /** Omit for the generic English sentence; localized hosts pass their own. */
     val spoken: ((PMStepperSpokenStep) -> String)? = null,
+    /**
+     * `steps`, the default, draws each step's mark, label and connector. `segments` draws one bar
+     * per step, filled up to the active step, for a screen whose heading names the step.
+     */
+    val variant: PMStepperVariant? = null,
+    /**
+     * The Stepper's accessible name. Optional with steps, where each step names itself, and
+     * required with segments, which draw no text.
+     */
+    val label: String? = null,
 )
 
 /**

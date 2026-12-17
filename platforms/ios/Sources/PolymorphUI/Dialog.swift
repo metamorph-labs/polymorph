@@ -4,7 +4,11 @@
 // radius: the title (`text.xl`, a header), the description, the body, which
 // scrolls while the title and the footer stay, and the footer's actions at the
 // trailing end. The close button is Button's ghost/neutral/sm icon-only
-// `close`, named by `closeLabel` (default "Close").
+// `close`, named by `closeLabel` (default "Close"). `trailing` is one short
+// member at the end of the title's row, a Badge or a step counter's Text,
+// `space.3` after the title on its first baseline and clear of the close
+// button's lane; it keeps its size, the title wraps first, and it is no part
+// of the title's header.
 //
 // `presentation: .auto` is the full-height sheet, the phone's counterpart of
 // the web's full-screen card below 30rem; `.sheet` is a sheet as tall as its
@@ -120,12 +124,18 @@ struct PMDialogPanel: View {
     let closeInset = max(0, space.s4 - (density.hitTarget - density.controlHeight.sm) / 2)
 
     VStack(alignment: .leading, spacing: 0) {
-      Text(props.title)
-        .pmTextStyle(theme.text.xl)
-        .foregroundStyle(theme.colors.textPrimary.color)
+      if let trailing = props.trailing {
+        // The row keeps the close button's lane, as the title alone does.
+        HStack(alignment: .firstTextBaseline, spacing: space.s3) {
+          title(lane: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          trailing
+            .fixedSize()
+        }
         .padding(.trailing, dismissible ? space.s8 : 0)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
+      } else {
+        title(lane: dismissible ? space.s8 : 0)
+      }
       if let description = props.description {
         Text(description)
           .pmTextStyle(theme.text.sm)
@@ -172,6 +182,17 @@ struct PMDialogPanel: View {
     .accessibilityAddTraits(.isModal)
     .pmMember("Dialog", ["state": "open", "size": (props.size ?? .md).rawValue])
   }
+
+  /// The title, a header, wrapping rather than cut, clear of the close
+  /// button's `lane`.
+  private func title(lane: CGFloat) -> some View {
+    Text(props.title)
+      .pmTextStyle(theme.text.xl)
+      .foregroundStyle(theme.colors.textPrimary.color)
+      .padding(.trailing, lane)
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityAddTraits(.isHeader)
+  }
 }
 
 /// What the panel's body does with more than the panel has room for.
@@ -216,6 +237,10 @@ public struct DialogStates: PMStates {
 
   private static let discard = "Discard this ticket?"
   private static let kept = "Nothing you typed is kept."
+  private static let counter = "2/3"
+  private static let setup = [
+    PMStep(label: "Profile"), PMStep(label: "Calendar"), PMStep(label: "Invite"),
+  ]
 
   private static func body(_ text: String) -> PMContent {
     PMContent(PMDialogBody(text: text))
@@ -301,6 +326,22 @@ public struct DialogStates: PMStates {
             title: "Close this ticket?", description: Self.kept,
             footer: PMContent(PMDialogFooter(cancel: "Keep it open", confirm: "Close ticket")),
             children: Self.body(Self.terms)))
+      },
+      PMStateEntry(
+        "with a trailing member — a step counter after the title", expect: ["state": "open"]
+      ) {
+        Self.panel(
+          PMDialogProps(
+            title: "Connect your calendar",
+            footer: Self.button("Continue"),
+            trailing: PMContent(
+              PMText(
+                props: PMTextProps(
+                  size: .sm, tone: .secondary, children: PMContent(Text(Self.counter))))),
+            children: PMContent(
+              PMStepper(
+                props: PMStepperProps(
+                  steps: Self.setup, activeIndex: 1, variant: .segments, label: "Setup")))))
       },
       PMStateEntry("non-dismissible — no close button", expect: ["state": "open"]) {
         Self.panel(

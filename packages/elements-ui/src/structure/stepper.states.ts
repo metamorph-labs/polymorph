@@ -54,5 +54,22 @@ export const states: ComponentStates = {
       html: `<poly-stepper steps='[{"label":"Connect"},{"label":"Map fields","error":true},{"label":"Review"},{"label":"Import"}]' active-index="2"></poly-stepper>`,
       subject: 'poly-stepper',
     },
+    {
+      name: 'named — the list takes the label',
+      html: `<poly-stepper steps='[{"label":"Connect"},{"label":"Map fields"},{"label":"Review"},{"label":"Import"}]' active-index="1" label="Migration"></poly-stepper>`,
+      subject: 'poly-stepper',
+    },
+    {
+      name: 'segments — one bar per step, filled through the active one',
+      html: `<poly-stepper variant="segments" label="Migration" steps='[{"label":"Connect"},{"label":"Map fields"},{"label":"Review"},{"label":"Import"}]' active-index="1"></poly-stepper>`,
+      subject: 'poly-stepper',
+      expect: { 'data-variant': 'segments', 'aria-valuenow': '2' },
+    },
+    {
+      name: 'errored segment — the danger tone on its bar',
+      html: `<poly-stepper variant="segments" label="Migration" steps='[{"label":"Connect"},{"label":"Map fields","error":true},{"label":"Review"},{"label":"Import"}]' active-index="2"></poly-stepper>`,
+      subject: 'poly-stepper',
+      expect: { 'data-variant': 'segments' },
+    },
   ],
 }

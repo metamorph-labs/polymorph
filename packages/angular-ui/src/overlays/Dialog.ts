@@ -87,6 +87,7 @@ export interface DialogProps {
   imports: [Portal, Ref, SlotOutlet, SlotTemplate, Spread, Button],
   // prettier-ignore
   template: `<ng-template pmSlot="footer" [pmSlotOf]="$"><ng-content select="[slot=footer]" /></ng-template>
+<ng-template pmSlot="trailing" [pmSlotOf]="$"><ng-content select="[slot=trailing]" /></ng-template>
 <ng-template pmSlot="trigger" [pmSlotOf]="$"><ng-content select="[slot=trigger]" /></ng-template>
 <ng-template pmSlot="default" [pmSlotOf]="$"><ng-content /></ng-template>
 <ng-container [pmSlotOutlet]="'trigger'" [pmSlotOf]="$" />
@@ -101,39 +102,51 @@ export interface DialogProps {
 <div
 [pmSpread]="e5()"
 [pmRef]="panel"
+>@if (e6()) {<!-- header -->
+<div
+[attr.class]="e7()"
+data-dialog-part="header"
 ><!-- title -->
 <h2
-[pmSpread]="e6()"
->{{ e7() }}</h2>
-@if (e8()) {<!-- description -->
+[pmSpread]="e8()"
+>{{ e9() }}</h2>
+<!-- trailing -->
+<div
+[attr.class]="e10()"
+data-dialog-part="trailing"
+><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></div></div>} @else {<!-- title -->
+<h2
+[pmSpread]="e11()"
+>{{ e12() }}</h2>}
+@if (e13()) {<!-- description -->
 <p
-[pmSpread]="e9()"
->{{ e10() }}</p>}
+[pmSpread]="e14()"
+>{{ e15() }}</p>}
 <!-- body -->
 <div
-[attr.class]="e11()"
+[attr.class]="e16()"
 data-dialog-part="body"
-[attr.tabindex]="e12()"
-[attr.role]="e13()"
-[attr.aria-label]="e14()"
+[attr.tabindex]="e17()"
+[attr.role]="e18()"
+[attr.aria-label]="e19()"
 [pmRef]="body"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>
-@if (e15()) {<!-- footer -->
+@if (e20()) {<!-- footer -->
 <div
-[attr.class]="e16()"
+[attr.class]="e21()"
 data-dialog-part="footer"
 ><ng-container [pmSlotOutlet]="'footer'" [pmSlotOf]="$" /></div>}
-@if (e17()) {<!-- close -->
+@if (e22()) {<!-- close -->
 <div
-[attr.class]="e18()"
+[attr.class]="e23()"
 data-dialog-part="close"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e19()"
+[iconOnly]="e24()"
 icon="close"
-[label]="e20()"
+[label]="e25()"
 (click)="h2()"
 ></pm-button></div>}</div></div>}</ng-template>`,
 })
@@ -334,80 +347,111 @@ export class Dialog {
 
   protected e6() {
     if (!this.panelPresent.value()) return undefined as never
-    return mergeParts(this.api.value.getTitleProps(), { class: styles.title })
+    return this.$.filled('trailing')
   }
 
   protected e7() {
     if (!this.panelPresent.value()) return undefined as never
-    return this.$p.title
+    if (!this.$.filled('trailing')) return undefined as never
+    return styles.header
   }
 
   protected e8() {
     if (!this.panelPresent.value()) return undefined as never
-    return this.$p.description !== undefined
+    if (!this.$.filled('trailing')) return undefined as never
+    return mergeParts(this.api.value.getTitleProps(), { class: styles.title })
   }
 
   protected e9() {
+    if (!this.panelPresent.value()) return undefined as never
+    if (!this.$.filled('trailing')) return undefined as never
+    return this.$p.title
+  }
+
+  protected e10() {
+    if (!this.panelPresent.value()) return undefined as never
+    if (!this.$.filled('trailing')) return undefined as never
+    return styles.trailing
+  }
+
+  protected e11() {
+    if (!this.panelPresent.value()) return undefined as never
+    if (this.$.filled('trailing')) return undefined as never
+    return mergeParts(this.api.value.getTitleProps(), { class: styles.title })
+  }
+
+  protected e12() {
+    if (!this.panelPresent.value()) return undefined as never
+    if (this.$.filled('trailing')) return undefined as never
+    return this.$p.title
+  }
+
+  protected e13() {
+    if (!this.panelPresent.value()) return undefined as never
+    return this.$p.description !== undefined
+  }
+
+  protected e14() {
     if (!this.panelPresent.value()) return undefined as never
     if (!(this.$p.description !== undefined)) return undefined as never
     return mergeParts(this.api.value.getDescriptionProps(), { class: styles.description })
   }
 
-  protected e10() {
+  protected e15() {
     if (!this.panelPresent.value()) return undefined as never
     if (!(this.$p.description !== undefined)) return undefined as never
     return this.$p.description
   }
 
-  protected e11() {
+  protected e16() {
     if (!this.panelPresent.value()) return undefined as never
     return styles.body
   }
 
-  protected e12() {
+  protected e17() {
     if (!this.panelPresent.value()) return undefined as never
     return this.overflowing.value ? 0 : undefined
   }
 
-  protected e13() {
+  protected e18() {
     if (!this.panelPresent.value()) return undefined as never
     return this.overflowing.value ? 'group' : undefined
   }
 
-  protected e14() {
+  protected e19() {
     if (!this.panelPresent.value()) return undefined as never
     return this.overflowing.value ? this.$p.title : undefined
   }
 
-  protected e15() {
+  protected e20() {
     if (!this.panelPresent.value()) return undefined as never
     return this.$.filled('footer')
   }
 
-  protected e16() {
+  protected e21() {
     if (!this.panelPresent.value()) return undefined as never
     if (!this.$.filled('footer')) return undefined as never
     return styles.footer
   }
 
-  protected e17() {
+  protected e22() {
     if (!this.panelPresent.value()) return undefined as never
     return this.$p.dismissible
   }
 
-  protected e18() {
+  protected e23() {
     if (!this.panelPresent.value()) return undefined as never
     if (!this.$p.dismissible) return undefined as never
     return styles.close
   }
 
-  protected e19(): ButtonProps['iconOnly'] {
+  protected e24(): ButtonProps['iconOnly'] {
     if (!this.panelPresent.value()) return undefined as never
     if (!this.$p.dismissible) return undefined as never
     return true
   }
 
-  protected e20(): ButtonProps['label'] {
+  protected e25(): ButtonProps['label'] {
     if (!this.panelPresent.value()) return undefined as never
     if (!this.$p.dismissible) return undefined as never
     return this.$p.closeLabel

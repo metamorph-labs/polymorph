@@ -24,9 +24,9 @@ export const definition: ElementDefinition = {
     title: 'string',
   },
   events: { onOpenChange: { type: 'poly-open-change' } },
-  slots: ['children', 'footer', 'trigger'],
+  slots: ['children', 'footer', 'trailing', 'trigger'],
   controlled: { open: 'onOpenChange' },
-  overlays: ['children', 'footer'],
+  overlays: ['children', 'footer', 'trailing'],
 }
 
 /** The `<poly-dialog>` element. */

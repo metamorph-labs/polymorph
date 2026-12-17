@@ -1499,9 +1499,10 @@ fun PMDialog(
     alert: Boolean? = null,
     presentation: PMDialogPresentation? = null,
     closeLabel: String? = null,
+    trailing: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMDialog.Render(PMDialogProps(title = title, open = open, defaultOpen = defaultOpen, onOpenChange = onOpenChange, trigger = trigger, description = description, size = size, footer = footer, dismissible = dismissible, initialFocus = initialFocus, alert = alert, presentation = presentation, closeLabel = closeLabel, children = children))
+    PMDialog.Render(PMDialogProps(title = title, open = open, defaultOpen = defaultOpen, onOpenChange = onOpenChange, trigger = trigger, description = description, size = size, footer = footer, dismissible = dismissible, initialFocus = initialFocus, alert = alert, presentation = presentation, closeLabel = closeLabel, trailing = trailing, children = children))
 }
 
 /** Diff, drawn by `PMDiff` from its props given as arguments: the properties of `PMDiffProps`. */
@@ -3474,8 +3475,10 @@ fun PMStepper(
     onStepSelect: ((Double) -> Unit)? = null,
     orientation: PMStepperOrientation? = null,
     spoken: ((PMStepperSpokenStep) -> String)? = null,
+    variant: PMStepperVariant? = null,
+    label: String? = null,
 ) {
-    PMStepper.Render(PMStepperProps(steps = steps, activeIndex = activeIndex, onStepSelect = onStepSelect, orientation = orientation, spoken = spoken))
+    PMStepper.Render(PMStepperProps(steps = steps, activeIndex = activeIndex, onStepSelect = onStepSelect, orientation = orientation, spoken = spoken, variant = variant, label = label))
 }
 
 /**

@@ -90,6 +90,35 @@
   color: var(--pm-text-primary);
 }
 
+/* The title's row, drawn only with `trailing`: the title, then one short member
+   at its end. The row keeps the close control's lane, as the title alone does,
+   so the trailing member ends where every dialog title's line ends. The title
+   takes the width the member leaves and wraps before the member is squeezed,
+   and a word longer than the row breaks rather than run under the member. */
+.header {
+  display: flex;
+  gap: var(--pm-space-3);
+  align-items: flex-start;
+  padding-inline-end: var(--pm-space-8);
+}
+
+.header > .title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding-inline-end: 0;
+  overflow-wrap: break-word;
+}
+
+/* One title line tall, the member centred in it, so beside a title of two lines
+   it stands on the first and the row is as tall as the title alone. As Card's
+   trailing part stands on a record's name. */
+.trailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-block-size: calc(var(--pm-text-xl-line-height) * var(--pm-text-xl-size));
+}
+
 .description {
   margin: 0;
   margin-block-start: var(--pm-space-2);

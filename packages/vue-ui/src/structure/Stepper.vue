@@ -13,6 +13,8 @@ import styles from '@polymorph/recipes/structure/stepper.module.css'
 
 export type StepperOrientation = NonNullable<StepperProps['orientation']>
 
+export type StepperVariant = NonNullable<StepperProps['variant']>
+
 export interface Step {
   label: string
   description?: string
@@ -32,6 +34,11 @@ export interface StepperProps {
    * 0-based. Everything before it is completed, everything after it upcoming.
    */
   activeIndex: number
+  /**
+   * The Stepper's accessible name. Optional with steps, where each step names itself, and
+   * required with segments, which draw no text.
+   */
+  label?: string
   orientation?: 'horizontal' | 'vertical'
   /**
    * Omit for the generic English sentence; localized hosts pass their own.
@@ -41,6 +48,11 @@ export interface StepperProps {
    * Two to five; the spec says a flow with six steps needs a redesign.
    */
   steps: Step[]
+  /**
+   * `steps`, the default, draws each step's mark, label and connector. `segments` draws one bar
+   * per step, filled up to the active step, for a screen whose heading names the step.
+   */
+  variant?: 'steps' | 'segments'
 }
 
 defineOptions({ name: 'Stepper', inheritAttrs: false })
@@ -49,6 +61,7 @@ const props = withDefaults(defineProps<StepperProps>(), {
   orientation: 'horizontal',
   spoken: ({ position, count, state }: Parameters<StepperSpoken>[0]) =>
     `step ${position} of ${count}, ${{ completed: 'completed', active: 'current', upcoming: 'not started', error: 'error' }[state]}`,
+  variant: 'steps',
 })
 const emit = defineEmits<{ stepSelect: [index: number] }>()
 const listening = useListening()
@@ -60,9 +73,19 @@ const rows = computed(() =>
       index,
       walk,
       state: step.error === true ? ('error' as const) : walk,
+      filled: walk !== 'upcoming' || step.error === true,
     }))(
       index < props.activeIndex ? 'completed' : index === props.activeIndex ? 'active' : 'upcoming',
     ),
+  ),
+)
+const position = computed(() => Math.min(Math.max(props.activeIndex + 1, 1), props.steps.length))
+const valuetext = computed(() =>
+  ((shown) =>
+    shown === undefined
+      ? undefined
+      : `${shown.step.label}, ${props.spoken({ position: shown.index + 1, count: props.steps.length, state: shown.state })}`)(
+    rows.value[Math.min(Math.max(props.activeIndex, 0), props.steps.length - 1)],
   ),
 )
 let release1: (() => void) | undefined
@@ -98,7 +121,39 @@ onBeforeUnmount(() => release1?.())
 </script>
 
 <template>
-  <ol ref="root" :class="styles.root" :data-orientation="orientation" data-member="stepper">
+  <div
+    v-if="variant === 'segments'"
+    ref="root"
+    :class="styles.segments"
+    role="progressbar"
+    :aria-label="label"
+    :aria-valuemin="1"
+    :aria-valuemax="steps.length"
+    :aria-valuenow="position"
+    :aria-valuetext="valuetext"
+    data-variant="segments"
+    data-member="stepper"
+  >
+    <template v-for="row in rows" :key="row.index">
+      <!-- segment -->
+      <span
+        :class="styles.segment"
+        :data-state="row.state"
+        :data-filled="row.filled ? '' : undefined"
+      >
+        <!-- fill -->
+        <span :class="styles.segmentFill" />
+      </span>
+    </template>
+  </div>
+  <ol
+    v-else
+    ref="root"
+    :class="styles.root"
+    :data-orientation="orientation"
+    :aria-label="label"
+    data-member="stepper"
+  >
     <template v-for="row in rows" :key="row.index">
       <!-- step -->
       <li

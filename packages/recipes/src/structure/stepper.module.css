@@ -248,6 +248,70 @@
   }
 }
 
+/* segments — one bar per step (`variant="segments"`) ------------------------- */
+
+/* A row of equal bars, one per step, `space-2` apart. Each bar is Progress's
+   bar recipe (`progress.md`): the track's thickness, wash and pill, and the
+   fill, so a Stepper drawn as segments and a Progress read as one family.
+   No number, label or connector is drawn: the bar is one progress bar to
+   assistive technology, and its value text says the step. */
+.segments {
+  display: flex;
+  gap: var(--pm-space-2);
+  align-items: center;
+}
+
+.segment {
+  composes: track from '../conventions/forced.module.css';
+  flex: 1 1 0;
+  min-inline-size: 0;
+  block-size: var(--pm-space-2);
+  overflow: hidden;
+  background: var(--pm-bg-subtle);
+  border-radius: var(--pm-radius-pill);
+}
+
+/* The `progress.fill` binding, as Progress's fill: a completed or active step's
+   fill grows from the inline start over the surface duration on the standard
+   easing, scaled rather than sized, and an upcoming step's is scaled to
+   nothing. Each bar takes the whole fill, the accent gradient, so a gradient
+   system's segments show both hues as its bar does. */
+.segmentFill {
+  composes: fill from '../conventions/forced.module.css';
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--pm-accent-gradient);
+  border-radius: var(--pm-radius-pill);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--pm-motion-duration-surface) var(--pm-motion-easing-standard);
+}
+
+/* A right-to-left row starts at the right, so a bar fills from there, as
+   Progress's does. */
+[dir='rtl'] .segmentFill {
+  transform-origin: right center;
+}
+
+.segment[data-filled] .segmentFill {
+  transform: none;
+}
+
+/* An errored step's bar is filled in Progress's danger tone, wherever the step
+   is in the walk. */
+.segment[data-state='error'] .segmentFill {
+  background: var(--pm-danger-solid);
+}
+
+/* Reduced-motion projection (`design/motion/motion.md`): a bar takes its new
+   state at once, as Progress's fill does. */
+@media (prefers-reduced-motion: reduce) {
+  .segmentFill {
+    transition: none;
+  }
+}
+
 /* vertical — the same DOM, with the connector below its indicator ------------ */
 
 .root[data-orientation='vertical'] {

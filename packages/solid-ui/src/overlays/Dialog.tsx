@@ -85,6 +85,12 @@ export interface DialogProps {
   size?: 'sm' | 'md' | 'lg'
   title: string
   /**
+   * One short member at the end of the title's row, before the close control: a Badge, or short
+   * muted Text such as a step counter. It is not part of the dialog's name, which is the title
+   * alone, and the title wraps before it is squeezed.
+   */
+  trailing?: JSX.Element
+  /**
    * A governed control, usually a Button, cloned to receive `onClick`, which also tells the
    * panel where it was opened from.
    */
@@ -255,73 +261,95 @@ export default function Dialog(given: DialogProps): JSX.Element {
               {panelPresent() ? (
                 <ResolvedSlot of={() => props.footer}>
                   {(footerSlot) => (
-                    <div
-                      {...mergeParts(api.value.getPositionerProps(), {
-                        class: classes(
-                          sheet.value ? styles.sheetPositioner : undefined,
-                          !sheet.value ? styles.positioner : undefined,
-                        ),
-                      })}
-                    >
-                      {/* panel */}
-                      <div
-                        {...mergeParts(api.value.getContentProps(), {
-                          class: classes(
-                            sheet.value ? styles.sheetPanel : undefined,
-                            !sheet.value ? styles.panel : undefined,
-                          ),
-                          hidden: undefined,
-                          'data-presentation': sheet.value ? 'sheet' : undefined,
-                          'data-size': props.size,
-                          'data-member': lent ?? 'dialog',
-                          onfocusin: ($event: FocusEvent) => enterPanel.value($event),
-                        })}
-                        ref={panel.attach}
-                      >
-                        {/* title */}
-                        <h2 {...mergeParts(api.value.getTitleProps(), { class: styles.title })}>
-                          {props.title}
-                        </h2>
-                        {props.description !== undefined ? (
-                          <p
-                            {...mergeParts(api.value.getDescriptionProps(), {
-                              class: styles.description,
-                            })}
-                          >
-                            {props.description}
-                          </p>
-                        ) : null}
-                        {/* body */}
+                    <ResolvedSlot of={() => props.trailing}>
+                      {(trailingSlot) => (
                         <div
-                          class={styles.body}
-                          data-dialog-part="body"
-                          tabindex={overflowing.value ? 0 : undefined}
-                          role={overflowing.value ? 'group' : undefined}
-                          aria-label={overflowing.value ? props.title : undefined}
-                          ref={body.attach}
+                          {...mergeParts(api.value.getPositionerProps(), {
+                            class: classes(
+                              sheet.value ? styles.sheetPositioner : undefined,
+                              !sheet.value ? styles.positioner : undefined,
+                            ),
+                          })}
                         >
-                          {props.children}
+                          {/* panel */}
+                          <div
+                            {...mergeParts(api.value.getContentProps(), {
+                              class: classes(
+                                sheet.value ? styles.sheetPanel : undefined,
+                                !sheet.value ? styles.panel : undefined,
+                              ),
+                              hidden: undefined,
+                              'data-presentation': sheet.value ? 'sheet' : undefined,
+                              'data-size': props.size,
+                              'data-member': lent ?? 'dialog',
+                              onfocusin: ($event: FocusEvent) => enterPanel.value($event),
+                            })}
+                            ref={panel.attach}
+                          >
+                            {trailingSlot.filled() ? (
+                              <div class={styles.header} data-dialog-part="header">
+                                {/* title */}
+                                <h2
+                                  {...mergeParts(api.value.getTitleProps(), {
+                                    class: styles.title,
+                                  })}
+                                >
+                                  {props.title}
+                                </h2>
+                                {/* trailing */}
+                                <div class={styles.trailing} data-dialog-part="trailing">
+                                  {trailingSlot()}
+                                </div>
+                              </div>
+                            ) : (
+                              <h2
+                                {...mergeParts(api.value.getTitleProps(), { class: styles.title })}
+                              >
+                                {props.title}
+                              </h2>
+                            )}
+                            {props.description !== undefined ? (
+                              <p
+                                {...mergeParts(api.value.getDescriptionProps(), {
+                                  class: styles.description,
+                                })}
+                              >
+                                {props.description}
+                              </p>
+                            ) : null}
+                            {/* body */}
+                            <div
+                              class={styles.body}
+                              data-dialog-part="body"
+                              tabindex={overflowing.value ? 0 : undefined}
+                              role={overflowing.value ? 'group' : undefined}
+                              aria-label={overflowing.value ? props.title : undefined}
+                              ref={body.attach}
+                            >
+                              {props.children}
+                            </div>
+                            {footerSlot.filled() ? (
+                              <div class={styles.footer} data-dialog-part="footer">
+                                {footerSlot()}
+                              </div>
+                            ) : null}
+                            {props.dismissible ? (
+                              <div class={styles.close} data-dialog-part="close">
+                                <Button
+                                  variant="ghost"
+                                  tone="neutral"
+                                  size="sm"
+                                  iconOnly={true}
+                                  icon="close"
+                                  label={props.closeLabel}
+                                  onClick={() => api.value.setOpen(false)}
+                                />
+                              </div>
+                            ) : null}
+                          </div>
                         </div>
-                        {footerSlot.filled() ? (
-                          <div class={styles.footer} data-dialog-part="footer">
-                            {footerSlot()}
-                          </div>
-                        ) : null}
-                        {props.dismissible ? (
-                          <div class={styles.close} data-dialog-part="close">
-                            <Button
-                              variant="ghost"
-                              tone="neutral"
-                              size="sm"
-                              iconOnly={true}
-                              icon="close"
-                              label={props.closeLabel}
-                              onClick={() => api.value.setOpen(false)}
-                            />
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
+                      )}
+                    </ResolvedSlot>
                   )}
                 </ResolvedSlot>
               ) : null}

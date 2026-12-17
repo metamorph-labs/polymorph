@@ -9,6 +9,10 @@
 // while the title and the footer stay, and the footer's actions at the
 // trailing end, with the close button (Button's ghost/neutral/sm icon-only
 // `close`, named by `closeLabel`, default "Close") at the title's end.
+// `trailing` is one short member between the title and the close button, a
+// Badge or a step counter's Text, `space.3` from each, on the title's first
+// baseline; it keeps its size and the title wraps first, and it is no part of
+// the title's heading or the pane's title.
 //
 // Below 30rem of window width, the recipe's breakpoint (`PMRecipe.dialogBelow`),
 // the panel fills the window, the phone's full-screen dialog; wider, it is a
@@ -204,12 +208,21 @@ fun PMDialogPanel(
             ),
     ) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(space.s3)) {
+            val trailing = props.trailing
             Text(
                 text = props.title,
                 style = theme.text.xl.textStyle,
                 color = theme.colors.textPrimary.color,
-                modifier = Modifier.weight(1f).semantics { heading() },
+                modifier = Modifier
+                    .weight(1f)
+                    .then(if (trailing != null) Modifier.alignByBaseline() else Modifier)
+                    .semantics { heading() },
             )
+            // Measured before the title, which has the weight, so it keeps its size and the
+            // title wraps in what it leaves.
+            if (trailing != null) {
+                Box(Modifier.alignByBaseline()) { trailing() }
+            }
             if (dismissible) {
                 PMButton(
                     icon = PMIconRole.Close,
@@ -270,6 +283,8 @@ object DialogStates : PMStates {
     private const val primaryBody = "The primary action is the only solid one."
     private const val forcedBody = "A forced choice. Use sparingly."
     private const val shortBody = "Body."
+    private const val counter = "2/3"
+    private val setup = listOf(PMStep("Profile"), PMStep("Calendar"), PMStep("Invite"))
     private val terms = List(4) {
         "Closing a ticket stops its reminders, removes it from every queue and sends the customer the closing " +
             "note. A closed ticket can be reopened for thirty days."
@@ -336,6 +351,18 @@ object DialogStates : PMStates {
                         presentation = PMDialogPresentation.Sheet,
                         title = discard,
                     ) { Text(shortBody) }
+                }
+            },
+            PMStateEntry("with a trailing member — a step counter after the title", expect = mapOf("state" to "open")) {
+                PMFixturePhone {
+                    PMDialog(
+                        defaultOpen = true,
+                        footer = { PMButton(label = "Continue") },
+                        title = "Connect your calendar",
+                        trailing = { PMText(counter, size = PMTextSize.Sm, tone = PMTextTone.Secondary) },
+                    ) {
+                        PMStepper(activeIndex = 1.0, label = "Setup", steps = setup, variant = PMStepperVariant.Segments)
+                    }
                 }
             },
             PMStateEntry("non-dismissible — no close button", expect = mapOf("state" to "open")) {

@@ -85,6 +85,7 @@ const emit = defineEmits<{ openChange: [open: boolean] }>()
 defineSlots<{
   default?: (props: Record<string, never>) => unknown
   footer?: (props: Record<string, never>) => unknown
+  trailing?: (props: Record<string, never>) => unknown
   trigger?: (props: Record<string, never>) => unknown
 }>()
 const uid = useId()
@@ -229,8 +230,19 @@ onBeforeUnmount(() => release4?.())
         :data-member="lent ?? 'dialog'"
         @focusin="enterPanel($event)"
       >
+        <!-- header -->
+        <div v-if="$slots.trailing" :class="styles.header" data-dialog-part="header">
+          <!-- title -->
+          <h2 v-bind="api.getTitleProps()" :class="styles.title">
+            {{ title }}
+          </h2>
+          <!-- trailing -->
+          <div :class="styles.trailing" data-dialog-part="trailing">
+            <slot name="trailing" />
+          </div>
+        </div>
         <!-- title -->
-        <h2 v-bind="api.getTitleProps()" :class="styles.title">
+        <h2 v-else v-bind="api.getTitleProps()" :class="styles.title">
           {{ title }}
         </h2>
         <!-- description -->

@@ -13,6 +13,8 @@ import Dialog from './Dialog'
 import FormField from '../controls/FormField'
 import Input from '../controls/Input'
 import Stack from '../layout/Stack'
+import Stepper from '../structure/Stepper'
+import Text from '../structure/Text'
 
 export const states: ComponentStates = {
   component: 'Dialog',
@@ -200,6 +202,32 @@ export const states: ComponentStates = {
             Paragraph 12. A body long enough to scroll keeps its header and its footer in place, so
             the title and the actions stay in reach.
           </p>
+        </Dialog>
+      ),
+    },
+    {
+      name: 'with a trailing member — a step counter after the title',
+      render: (overrides = {}) => (
+        <Dialog
+          title="Connect your calendar"
+          trigger={<Button label="Open a step" variant="outline" tone="neutral" />}
+          trailing={
+            <Text size="sm" tone="secondary">
+              2/3
+            </Text>
+          }
+          footer={<Button label="Continue" />}
+          {...overrides}
+        >
+          <Stack gap={4}>
+            <Stepper
+              variant="segments"
+              label="Setup"
+              steps={[{ label: 'Profile' }, { label: 'Calendar' }, { label: 'Invite' }]}
+              activeIndex={1}
+            />
+            <p>Meetings you accept show up on your calendar, and we never write to it.</p>
+          </Stack>
         </Dialog>
       ),
     },

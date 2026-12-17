@@ -564,6 +564,7 @@ export type {
   StepperProps,
   StepperSpoken,
   StepperSpokenState,
+  StepperVariant,
 } from './structure/Stepper.vue'
 export { default as StreamingText } from './ai/StreamingText.vue'
 export type { StreamingTextProps, StreamingTextSize } from './ai/StreamingText.vue'
