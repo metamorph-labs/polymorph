@@ -41,6 +41,9 @@ public struct PMCodeBlock: PMCodeBlockRendering {
   @State private var copied = false
   /// Counts the presses, so a second press restarts the confirmation's time.
   @State private var presses = 0
+  /// Whether a headed block's code overflows, which its form reports up to
+  /// the frame that carries the member.
+  @State private var headedOverflow = false
   private let props: PMCodeBlockProps
 
   public init(props: PMCodeBlockProps) {
@@ -102,6 +105,10 @@ public struct PMCodeBlock: PMCodeBlockRendering {
     }
     .background(theme.colors.bgSubtle.color, in: shape)
     .overlay { shape.strokeBorder(theme.colors.borderSubtle.color, lineWidth: PMGeometry.hairline) }
+    .onPreferenceChange(PMCodeOverflowKey.self) { headedOverflow = $0 }
+    // The frame is the root, so the first member a reader meets is CodeBlock
+    // and not the header's copy control.
+    .modifier(PMCodeIdentity(label: label(headedOverflow), attributes: attributes(headedOverflow)))
   }
 
   /// The header: the title at the start in the label register, and, when
@@ -212,14 +219,6 @@ public struct PMCodeBlock: PMCodeBlockRendering {
     // reaches past it, as Dialog's close does.
     let inset = max(0, density.space.s4 - (density.hitTarget - density.controlHeight.sm) / 2)
 
-    var attributes: [String: String] = [:]
-    if overflowing { attributes["overflowing"] = "true" }
-    if corner { attributes["copyable"] = "true" }
-    if wraps { attributes["wrap"] = "true" }
-    if let lines { attributes["max-lines"] = String(lines) }
-    if fills { attributes["fill"] = "true" }
-    if copied && corner { attributes["state"] = "copied" }
-
     return content()
       .frame(
         maxWidth: .infinity, maxHeight: fills ? .infinity : nil,
@@ -243,13 +242,28 @@ public struct PMCodeBlock: PMCodeBlockRendering {
           .padding(inset)
         }
       }
-      .accessibilityElement(children: .contain)
-      // The overflowing block is a region a reader moves through, and a region
-      // is always named: by `label`, else by the title the reader sees above it.
       .modifier(
-        PMOptionalLabel(
-          label: overflowing ? props.label ?? title ?? PMStrings.codeBlock : nil))
-      .pmMember("CodeBlock", attributes)
+        PMCodeIdentity(
+          label: label(overflowing), attributes: attributes(overflowing), drawn: surface)
+      )
+      .preference(key: PMCodeOverflowKey.self, value: overflowing)
+  }
+
+  /// The overflowing block is a region a reader moves through, and a region
+  /// is always named: by `label`, else by the title the reader sees above it.
+  private func label(_ overflowing: Bool) -> String? {
+    overflowing ? props.label ?? title ?? PMStrings.codeBlock : nil
+  }
+
+  private func attributes(_ overflowing: Bool) -> [String: String] {
+    var attributes: [String: String] = [:]
+    if overflowing { attributes["overflowing"] = "true" }
+    if corner { attributes["copyable"] = "true" }
+    if wraps { attributes["wrap"] = "true" }
+    if let lines { attributes["max-lines"] = String(lines) }
+    if fills { attributes["fill"] = "true" }
+    if copied && corner { attributes["state"] = "copied" }
+    return attributes
   }
 
   /// What a press announces: the app's words from `copiedLabel`, or the
@@ -262,6 +276,36 @@ public struct PMCodeBlock: PMCodeBlockRendering {
     presses += 1
     // The web's polite live region: the outcome, once.
     AccessibilityNotification.Announcement(confirmation).post()
+  }
+}
+
+/// The member's identity and, while its code overflows, its name: on the
+/// block when it draws its own surface, and on the header's frame otherwise.
+private struct PMCodeIdentity: ViewModifier {
+  let label: String?
+  let attributes: [String: String]
+  var drawn = true
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if drawn {
+      content
+        .accessibilityElement(children: .contain)
+        .modifier(PMOptionalLabel(label: label))
+        .pmMember("CodeBlock", attributes)
+    } else {
+      content
+    }
+  }
+}
+
+/// Whether a headed block's code overflows: the form the block draws reports
+/// it to the frame.
+private struct PMCodeOverflowKey: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
   }
 }
 

@@ -127,7 +127,11 @@
                         PMCard(props: PMCardProps(children: AnyView(Text(verbatim: "Disc"))))
                         PMCard(props: PMCardProps(children: AnyView(Text(verbatim: "Badge"))))
                       })))
-              }))),
+              }))
+        )
+        // The hosting window takes its content's ideal width, which for a Grid
+        // is one track, so the Grid is held at the width that draws three.
+        .frame(width: 900),
         size: CGSize(width: 900, height: 700))
       defer { scene.close() }
       let cards = Scene.elements(in: scene.host).filter {

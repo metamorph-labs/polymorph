@@ -140,11 +140,16 @@ object PMCodeBlock : PMCodeBlockRendering {
             Modifier
         }
 
+        // The root carries the member and, while the code overflows, its name: the frame when
+        // there is a header, so the first member a reader meets is CodeBlock and not its copy
+        // control, and the block itself otherwise.
+        val root = Modifier
+            .pmMember("CodeBlock", attributes)
+            .semantics { if (overflowing) contentDescription = label }
         val block = @Composable {
             Box(
                 Modifier
-                    .pmMember("CodeBlock", attributes)
-                    .semantics { if (overflowing) contentDescription = label }
+                    .then(if (headed) Modifier else root)
                     .fillMaxWidth()
                     .then(bound)
                     .then(surface),
@@ -190,7 +195,7 @@ object PMCodeBlock : PMCodeBlockRendering {
             // The frame draws the surface around the header and the code, so the header stays put
             // while the code scrolls under it.
             Column(
-                Modifier
+                root
                     .fillMaxWidth()
                     .clip(shape)
                     .background(theme.colors.bgSubtle.color)
