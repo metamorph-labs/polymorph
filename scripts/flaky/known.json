@@ -164,8 +164,8 @@
     "file": "apps/landing/src/screens/ResetPage.test.tsx",
     "test": "Reset a password > takes the code and a new password, and signs in",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-18",
+    "timesSeen": 2
   },
   {
     "project": "landing-webkit",
@@ -669,8 +669,8 @@
     "file": "apps/scheduler/src/screens/SettingsPage.test.tsx",
     "test": "Settings > locks the desk, refuses a wrong PIN and opens where the person was",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-18",
+    "timesSeen": 2
   },
   {
     "project": "scheduler-firefox",

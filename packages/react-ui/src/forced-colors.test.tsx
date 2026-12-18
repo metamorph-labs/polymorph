@@ -269,48 +269,62 @@ function shownByContent(slug: string, element: Element): boolean {
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])'
 
+/**
+ * A gallery's budget. Each state takes several screenshots, so a gallery takes
+ * seconds alone and several times that late in a full run on a loaded machine.
+ */
+const GALLERY_MS = 300_000
+
 describe.skipIf(NO_MEDIA_EMULATION)('forced colours', () => {
   for (const states of GALLERIES) {
-    it(`${gallerySlug(states.component)}: every drawn state is drawn under forced colours`, async () => {
-      const lost: string[] = []
-      const slug = gallerySlug(states.component)
-      for (const entry of states.entries) {
-        expectWarnings(entry.warns)
-        const { unmount } = render(<>{entry.render()}</>)
-        const elements = [...document.body.querySelectorAll('*')].filter(
-          (element) =>
-            stateOf(element).length > 0 && drawable(element) && !shownByContent(slug, element),
-        )
-        for (const element of elements.slice(0, 12)) {
-          if ((await survives(element)) === 'lost') {
-            lost.push(`${entry.name}: ${describeElement(element)}`)
+    it(
+      `${gallerySlug(states.component)}: every drawn state is drawn under forced colours`,
+      async () => {
+        const lost: string[] = []
+        const slug = gallerySlug(states.component)
+        for (const entry of states.entries) {
+          expectWarnings(entry.warns)
+          const { unmount } = render(<>{entry.render()}</>)
+          const elements = [...document.body.querySelectorAll('*')].filter(
+            (element) =>
+              stateOf(element).length > 0 && drawable(element) && !shownByContent(slug, element),
+          )
+          for (const element of elements.slice(0, 12)) {
+            if ((await survives(element)) === 'lost') {
+              lost.push(`${entry.name}: ${describeElement(element)}`)
+            }
           }
+          unmount()
         }
-        unmount()
-      }
-      expect(lost).toEqual([])
-    }, 120_000)
+        expect(lost).toEqual([])
+      },
+      GALLERY_MS,
+    )
   }
 
   for (const states of GALLERIES) {
-    it(`${gallerySlug(states.component)}: focus is drawn under forced colours`, async () => {
-      const unseen: string[] = []
-      for (const entry of states.entries) {
-        expectWarnings(entry.warns)
-        const { container, unmount } = render(<>{entry.render()}</>)
-        const targets = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(drawable)
-        for (const target of targets.slice(0, 4)) {
-          // Focus that no drawing shows without forced colours is not a loss to them.
-          if (!(await focusSeen(target, container))) continue
-          await forced(true)
-          const seen = await focusSeen(target, container)
-          await forced(false)
-          if (seen === false) unseen.push(`${entry.name}: ${describeElement(target)}`)
+    it(
+      `${gallerySlug(states.component)}: focus is drawn under forced colours`,
+      async () => {
+        const unseen: string[] = []
+        for (const entry of states.entries) {
+          expectWarnings(entry.warns)
+          const { container, unmount } = render(<>{entry.render()}</>)
+          const targets = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(drawable)
+          for (const target of targets.slice(0, 4)) {
+            // Focus that no drawing shows without forced colours is not a loss to them.
+            if (!(await focusSeen(target, container))) continue
+            await forced(true)
+            const seen = await focusSeen(target, container)
+            await forced(false)
+            if (seen === false) unseen.push(`${entry.name}: ${describeElement(target)}`)
+          }
+          unmount()
         }
-        unmount()
-      }
-      expect(unseen).toEqual([])
-    }, 120_000)
+        expect(unseen).toEqual([])
+      },
+      GALLERY_MS,
+    )
   }
 })
 
