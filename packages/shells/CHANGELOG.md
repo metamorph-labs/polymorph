@@ -1,5 +1,14 @@
 # @polymorph/shells
 
+## 1.0.30
+
+### Patch Changes
+
+- Updated dependencies [7727e7c]
+  - @polymorph/elements@1.0.30
+  - @polymorph/engine@1.0.30
+  - @polymorph/registry@1.0.30
+
 ## 1.0.29
 
 ### Patch Changes

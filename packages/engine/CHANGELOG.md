@@ -1,5 +1,11 @@
 # @polymorph/engine
 
+## 1.0.30
+
+### Patch Changes
+
+- @polymorph/theme@1.0.30
+
 ## 1.0.29
 
 ### Patch Changes

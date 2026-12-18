@@ -1,5 +1,14 @@
 # @polymorph/cli
 
+## 1.0.30
+
+### Patch Changes
+
+- @polymorph/engine@1.0.30
+- @polymorph/registry@1.0.30
+- @polymorph/rules@1.0.30
+- @polymorph/theme@1.0.30
+
 ## 1.0.29
 
 ### Patch Changes

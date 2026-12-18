@@ -1,5 +1,89 @@
 # @polymorph/solid-ui
 
+## 1.0.30
+
+### Patch Changes
+
+- 624b5f3: `CopyButton` takes `showLabel`. With it, the button draws its `label` as words beside the glyph,
+  and `copiedLabel` in their place while the confirmation shows. The button keeps one width in both
+  states, and its name stays `label`. Use it where copying is what the reader came to do, such as a
+  setup prompt or an API key shown once; keep the glyph alone beside the content it copies. Without
+  `showLabel` the button is drawn as before.
+
+  `CodeBlock` takes four optional props, and a block without them is drawn as before:
+
+  - `wrap` wraps long lines inside the block, breaking a word longer than the line, instead of
+    scrolling sideways. It is for prose, such as a prompt.
+  - `maxLines` caps the block at that many lines. Past them the code scrolls down inside the block,
+    which is then a named region and a tab stop, as a wide block is.
+  - `fill` makes the block as tall as its parent gives it, such as a grid row it shares with a
+    taller neighbour, and scrolls the code past that height. Only the height comes from the parent:
+    the block is as wide as its code in a parent sized by its content, as a block that does not
+    fill is, and as wide as the cell in a Grid. In a parent that sets no height it shows two lines.
+    The React types refuse `fill` beside `maxLines`; elsewhere the cap holds when both are given.
+  - `title` draws a header above the code, outside its scroll: the title, and, when `copyable`, the
+    copy control as a `CopyButton` that shows its words (`copyLabel`, `copiedLabel`). The region is
+    named by `label`, else by the title.
+
+  A copyable block with `maxLines` or `fill` draws that header too, with the `CopyButton` alone and
+  no title when it is given none, because its vertical scrollbar runs where the corner control would
+  sit. A copyable block with neither keeps the corner control.
+
+  A `Bespoke` zone that is a `Grid`'s own child is now the grid's cell: it takes the column every
+  child takes and still paints nothing. Before, its children each took one of the Grid's twelve
+  tracks. Elsewhere a zone still draws no box. On iOS and Android a zone of several views in a Grid
+  is one cell too, its views one under another; on Android they were drawn over one another.
+
+  The SwiftUI and Compose members draw `showLabel`, `wrap`, `maxLines`, `fill` and `title`.
+
+- 041d318: ChoiceCard takes three optional additions. Existing ChoiceCards draw as before.
+
+  - `layout="inline"` draws an option's icon at the start of its label, centred on the label's
+    first line, with the description under the label. The default, `stacked`, keeps the icon above
+    the label. The layout never changes on its own: options without a description stay stacked
+    until a screen asks for `inline`.
+  - `minColumns` (1, 2 or 3) is the fewest columns the cards take however narrow the container,
+    as Grid's `minColumns`. It is never more than `columns`: a larger floor is read as `columns`.
+  - An option may take `brand` (`google`, `microsoft` or `github`) in place of `icon`. The option
+    shows the provider's mark beside its name, in the provider's colours, at the icon's size and
+    in either layout, decorative, so the option is still named by its label alone. A disabled
+    option's mark is desaturated and faded, as on a disabled ProviderButton. `ChoiceCardOption` is
+    now the union `ChoiceCardIconOption | ChoiceCardBrandOption`, both exported, so an option with
+    both `icon` and `brand` does not type-check.
+
+  The SwiftUI and Compose ChoiceCards take the same three: `minColumns`, `layout` and an option's
+  `brand` (`PMBrandName`), drawn with ProviderButton's marks. A native option given both draws the
+  brand.
+
+- 7727e7c: Stepper takes `variant`. `'steps'`, the default, draws the steps as before. `'segments'` draws one
+  bar per step in a row, equal widths, filled through the active step, with an errored step's bar in
+  the danger tone, and no numbers, labels or connectors. It suits a dialog or a page whose title
+  already names the step. A segments Stepper is one progress bar to assistive technology: its value
+  runs from 1 to the step count, and its value text is the active step's label and the clause
+  `spoken` writes ("Map fields, step 2 of 4, current"). It needs a `label`, which names the bar, and
+  it takes no `onStepSelect` and no `orientation`: TypeScript refuses both. A steps Stepper takes
+  `label` too, and it names the list.
+
+  Dialog takes `trailing`, one short member at the end of the title's row and before the close
+  button: a Badge, or a muted `Text` such as a step counter ("2/3"). The title wraps before the
+  trailing member narrows, the row keeps the title's height, and the trailing member is no part of
+  the dialog's accessible name. A Dialog without it draws as before.
+
+  On iOS and Android, `PMStepper` draws the segments with the platform's bar, as one progress element
+  named by `label`, and `PMDialog` draws `trailing` after the title on its first baseline.
+  `PMStepperProps` takes `variant` and `label` last. `PMDialogProps` takes `trailing` before
+  `children`, because `children` comes last in every contract so a view builder or a composable
+  lambda can trail (`docs/native.md`). A Kotlin call that passes every argument by position must
+  name `trailing` or `children`: the argument in `children`'s old place now reaches `trailing`. A
+  call that passes `children` as a trailing lambda is unchanged, and so is every Swift call, which
+  names its arguments.
+
+- Updated dependencies [624b5f3]
+- Updated dependencies [041d318]
+- Updated dependencies [7727e7c]
+  - @polymorph/recipes@1.0.30
+  - @polymorph/solid@1.0.30
+
 ## 1.0.29
 
 ### Patch Changes
