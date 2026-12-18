@@ -128,6 +128,14 @@
     "timesSeen": 1
   },
   {
+    "project": "landing-webkit",
+    "file": "apps/landing/src/screens/ClientsPage.test.tsx",
+    "test": "Clients > adds a client, refusing a name that is taken",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
     "project": "landing-firefox",
     "file": "apps/landing/src/screens/DashboardPage.test.tsx",
     "test": "Dashboard > opens the tour on a first visit, steps through it and ticks its task",
@@ -144,11 +152,27 @@
     "timesSeen": 1
   },
   {
+    "project": "landing-webkit",
+    "file": "apps/landing/src/screens/InvoicesPage.test.tsx",
+    "test": "Invoices > writes a new invoice from the top bar and opens it",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
     "project": "landing",
     "file": "apps/landing/src/screens/ResetPage.test.tsx",
     "test": "Reset a password > takes the code and a new password, and signs in",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "landing-webkit",
+    "file": "apps/landing/src/screens/ResetPage.test.tsx",
+    "test": "Reset a password > takes the code and a new password, and signs in",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
@@ -165,6 +189,14 @@
     "test": "Setup > goes through all five steps to the dashboard on the free plan",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "landing-webkit",
+    "file": "apps/landing/src/screens/SetupPage.test.tsx",
+    "test": "Setup > goes through all five steps to the dashboard on the free plan",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
@@ -256,6 +288,22 @@
     "timesSeen": 1
   },
   {
+    "project": "mail-webkit",
+    "file": "apps/mail/src/screens/SettingsPage.test.tsx",
+    "test": "General settings > keeps the mailbox when the person says so, and gives focus back",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
+    "project": "mail-webkit",
+    "file": "apps/mail/src/screens/SettingsPage.test.tsx",
+    "test": "General settings > resets the mailbox after asking",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
     "project": "mail",
     "file": "apps/mail/src/screens/SettingsRepliesPage.test.tsx",
     "test": "Signature and reply settings > ends a new message with the saved signature",
@@ -288,6 +336,14 @@
     "timesSeen": 1
   },
   {
+    "project": "ops-webkit",
+    "file": "apps/ops/src/screens/DeploysPage.test.tsx",
+    "test": "Deploys > filters by status, and says so when nothing matches",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
     "project": "ops",
     "file": "apps/ops/src/screens/IncidentsPage.test.tsx",
     "test": "Incidents > declares an incident, which raises a banner, and resolving it takes the banner down",
@@ -303,6 +359,14 @@
     "lastSeen": "2026-12-17",
     "timesSeen": 2,
     "cause": "No wait on time is left: it already fills its fields. One test runs an incident's whole life with an axe audit of the page, which on Firefox under the engines gate can pass fifteen seconds. Not reproduced."
+  },
+  {
+    "project": "ops-webkit",
+    "file": "apps/ops/src/screens/IncidentsPage.test.tsx",
+    "test": "Incidents > declares an incident, which raises a banner, and resolving it takes the banner down",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
   },
   {
     "project": "ops-firefox",
@@ -334,6 +398,14 @@
     "test": "Logs > tails every service and passes axe",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "ops-webkit",
+    "file": "apps/ops/src/screens/ServicePage.test.tsx",
+    "test": "A service > restarts an instance after asking",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
@@ -481,6 +553,14 @@
     "timesSeen": 1
   },
   {
+    "project": "scheduler-webkit",
+    "file": "apps/scheduler/src/screens/BookPage.test.tsx",
+    "test": "Booking a visit > books a visit through the five steps",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
     "project": "scheduler",
     "file": "apps/scheduler/src/screens/CalendarPage.test.tsx",
     "test": "The calendar > cancels a visit with a reason and keeps it on the day as cancelled",
@@ -494,6 +574,14 @@
     "test": "The calendar > cancels a visit with a reason and keeps it on the day as cancelled",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler-webkit",
+    "file": "apps/scheduler/src/screens/CalendarPage.test.tsx",
+    "test": "The calendar > cancels a visit with a reason and keeps it on the day as cancelled",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
@@ -561,6 +649,14 @@
     "timesSeen": 1
   },
   {
+    "project": "scheduler-webkit",
+    "file": "apps/scheduler/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > changes the clock and the week’s first day, and shows what that reads like",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
     "project": "scheduler-firefox",
     "file": "apps/scheduler/src/screens/SettingsPage.test.tsx",
     "test": "Settings > changes the desk PIN, and says what is wrong with each field first",
@@ -582,6 +678,14 @@
     "test": "Settings > locks the desk, refuses a wrong PIN and opens where the person was",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler-webkit",
+    "file": "apps/scheduler/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > locks the desk, refuses a wrong PIN and opens where the person was",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
@@ -625,6 +729,14 @@
     "timesSeen": 1
   },
   {
+    "project": "studio-webkit",
+    "file": "apps/studio/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > attaches a file, and refuses one that is too large",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
     "project": "studio",
     "file": "apps/studio/src/screens/EpisodePage.test.tsx",
     "test": "An episode > deletes after a confirmation, and Undo brings the episode back",
@@ -641,6 +753,14 @@
     "timesSeen": 1
   },
   {
+    "project": "studio-webkit",
+    "file": "apps/studio/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > plays its audio, and a chapter moves the player to its start",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
     "project": "studio-firefox",
     "file": "apps/studio/src/screens/EpisodePage.test.tsx",
     "test": "An episode > records a take from the microphone only when asked, and trims it",
@@ -654,6 +774,14 @@
     "test": "The library > moves a picture to another album from its menu",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "studio-webkit",
+    "file": "apps/studio/src/screens/LibraryPage.test.tsx",
+    "test": "The library > moves a picture to another album from its menu",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
@@ -990,6 +1118,14 @@
     "timesSeen": 1
   },
   {
+    "project": "elements-webkit",
+    "file": "packages/elements-ui/src/screen/screen.test.ts",
+    "test": "a control follows the reader > keeps what the reader chose until the host gives the control another value",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
     "project": "core",
     "file": "packages/engine/src/conventions/name-tip.test.ts",
     "test": "before first use > makes no element until a tip opens",
@@ -1027,6 +1163,14 @@
     "test": "history > undoes and redoes with the keys and the commands, and says when each applies",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "ui-webkit",
+    "file": "packages/react-ui/src/controls/rich-text-input.test.tsx",
+    "test": "RichTextInput — the React shell > links the selection from the link form, and gives the text focus back",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
@@ -1070,6 +1214,14 @@
     "timesSeen": 1
   },
   {
+    "project": "solid-webkit",
+    "file": "packages/solid-ui/src/controls/tag-input.test.tsx",
+    "test": "keys > clears uncommitted text on Escape inside a Dialog, which stays open until the next Escape",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
     "project": "svelte",
     "file": "packages/svelte-ui/src/controls/tag-input.test.ts",
     "test": "keys > follows a right-to-left line: → moves back into the chips and ← forward to the field",
@@ -1083,6 +1235,14 @@
     "test": "Svelte VideoPlayer — a real video > shows a spinner named for loading while the video waits for data",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "vue-webkit",
+    "file": "packages/vue-ui/src/controls/tree-select.test.ts",
+    "test": "Vue TreeSelect — the popup around the tree > chooses with Space",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
