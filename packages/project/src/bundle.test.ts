@@ -102,10 +102,25 @@ describe('the project file', () => {
     expect(messages(`{"format":"${BUNDLE_FORMAT}","files":{"a":7}}`)).toHaveLength(1)
   })
 
-  it('refuses a project file over the size limit before it parses it', () => {
-    expect(faultsOf(unbundle(' '.repeat(LIMITS.project + 1)))[0]?.message).toBe(
+  it('refuses a project file whose text could not hold a project under the limit, before it parses it', () => {
+    const text = ' '.repeat(Math.ceil(((LIMITS.project + 1) * 4) / 3))
+    expect(faultsOf(unbundle(text))[0]?.message).toBe(
       'a project may be at most 50 MB, and this one is 50 MB (52428801 bytes)',
     )
+  })
+
+  it('opens a project whose base64 text is over the limit and whose files are under it', () => {
+    // 45 MB of bytes is 60 MB of base64: the file a save of such a project writes.
+    const bytes = new Uint8Array(45 * 1024 * 1024)
+    const opened = unbundle(bundle(new Map([['assets/images/a.png', bytes]])))
+    expect('files' in opened && opened.files.get('assets/images/a.png')?.length).toBe(bytes.length)
+  })
+
+  it('refuses a project whose files, decoded, are over the limit', () => {
+    const bytes = new Uint8Array(LIMITS.project + 1)
+    expect(
+      faultsOf(unbundle(bundle(new Map([['assets/images/a.png', bytes]]))))[0]?.message,
+    ).toMatch(/^a project may be at most 50 MB, and this one is /)
   })
 
   it('reads a path named like an object’s own property as a file and nothing more', () => {

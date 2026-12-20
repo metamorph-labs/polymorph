@@ -61,7 +61,10 @@ export function unbundle(
   text: string,
 ): { files: Map<string, string | Uint8Array> } | { faults: Fault[] } {
   const fault = (path: string, message: string) => ({ faults: [{ file: '', path, message }] })
-  const size = sizeFault('project', text.length)
+  // Bytes travel as base64, four characters for three bytes, so the file's text may be a third
+  // larger than the project it holds. The text is held to that before it is parsed, and the
+  // project's own size, its files as they will be on disk, is held to the limit after.
+  const size = sizeFault('project', Math.floor((text.length * 3) / 4))
   if (size !== null) return fault('$', size)
   let document: unknown
   try {
@@ -113,5 +116,12 @@ export function unbundle(
     })
   }
   if (faults.length > 0) return { faults }
+  const encoder = new TextEncoder()
+  let total = 0
+  for (const content of files.values()) {
+    total += typeof content === 'string' ? encoder.encode(content).length : content.length
+  }
+  const whole = sizeFault('project', total)
+  if (whole !== null) return fault('$', whole)
   return { files }
 }
