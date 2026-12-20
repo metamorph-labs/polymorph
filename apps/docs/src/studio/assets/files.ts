@@ -71,6 +71,7 @@ const wordsOf = (file: string): string[] =>
   baseOf(file)
     .replace(/\[[^\]]*\]/g, ' ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
     .split(/[-_\s]+/)
     .filter((word) => word !== '')
 
