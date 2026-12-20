@@ -81,7 +81,7 @@ Terms used on this page:
 
 | Project | Environment | Root | Picks up |
 | --- | --- | --- | --- |
-| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}`, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts`, `scripts/**/*.test.ts` (the plan of `pnpm gate:affected`, the load-failure finder and the hosted workflow) |
+| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen,project}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,project,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}`, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts`, `scripts/**/*.test.ts` (the plan of `pnpm gate:affected`, the load-failure finder and the hosted workflow) |
 | `core` | Chromium, through Playwright | `packages/react` | `packages/{engine,react}/src/**/*.test.{ts,tsx}`, the run-time renderer's tests (`packages/react/src/screen/`) among them |
 | `ui` | Chromium, through Playwright | `packages/react-ui` | `src/**/*.test.{ts,tsx}`, with `src/test-setup.ts`. Includes the behaviour conformance law (`src/conformance.test.tsx`), which runs every statement in every spec's `contract` fence against the React shell; [conformance.md](conformance.md) has the grammar, the runner, each shell's adapter and the ledgers |
 | `vue` | Chromium, through Playwright | `packages/vue-ui` | `src/**/*.test.ts`, with `src/test-setup.ts`: the Vue shell's laws over the generated members (completeness, identity, axe), its behaviour conformance law (`src/conformance.test.ts`), which runs every contract statement of every member the Vue shell ships through the Vue adapter, with the React law's runner and locators, and is shown a false statement of every kind, and the members' behaviour tests beside them (`src/<tier>/<member>.test.ts`) for what the contract grammar cannot state ([shells.md](shells.md)) |
@@ -386,7 +386,7 @@ pnpm test:coverage    # PM_LOGIC_HALF=measured vitest run --project logic --cove
 pnpm test:unmeasured  # PM_LOGIC_HALF=unmeasured vitest run --project logic
 ```
 
-Coverage is V8 coverage over `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**`, reported as text
+Coverage is V8 coverage over `packages/{theme,rules,registry,cli,mcp,spec,screen,project}/src/**`, reported as text
 and as HTML in `coverage/` (gitignored). The thresholds in `vitest.config.ts` (statements 89%,
 branches 81%, functions 94%, lines 91%) are set at the tree's measured coverage, rounded down. They
 only go up. Raise them when real coverage rises, and never lower one to admit a regression.

@@ -19,9 +19,10 @@ const BINS = new Set(['polymorph', 'polymorph-mcp'])
  * **Every polymorph package is bundled, and no other package is.** The bins
  * run the CLI (`@polymorph/cli`), the MCP server (`@polymorph/mcp`) and the
  * screen emitter (`@polymorph/spec`), over the registry's reading half
- * (`@polymorph/registry`), the theme engine (`@polymorph/theme`) and the red
- * rules (`@polymorph/rules`). None of the six but the rules is published, and
- * bundling the rules too means the package installs with no other polymorph
+ * (`@polymorph/registry`), the theme engine (`@polymorph/theme`), the theme
+ * proposer (`@polymorph/project`) and the red rules (`@polymorph/rules`). Of
+ * the seven, only the rules and the project core are published on their own,
+ * and bundling them too means the package installs with no other polymorph
  * package and answers for exactly the release it was built from. A third-party
  * package stays an import and is a dependency of the package: ESLint and the
  * parsers the rules read each framework with (and Svelte, whose compiler the
@@ -73,7 +74,7 @@ export default defineConfig({
         !id.startsWith('.') &&
         !isAbsolute(id) &&
         !id.startsWith('@polymorph/'),
-      // No module of the six is imported for its effect alone, so a module none of whose
+      // No module of the seven is imported for its effect alone, so a module none of whose
       // exports a bin reaches is left out: the registry's builder among them.
       treeshake: { moduleSideEffects: false },
       output: {

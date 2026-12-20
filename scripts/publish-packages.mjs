@@ -6,15 +6,15 @@
  * `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`,
  * `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`,
  * `@polymorph/elements-ui`, `@polymorph/angular`, `@polymorph/angular-ui`,
- * `@polymorph/screen` and `@polymorph/tools`, as `@metamorph-labs/polymorph-engine`, `@metamorph-labs/polymorph-rules`,
+ * `@polymorph/screen`, `@polymorph/project` and `@polymorph/tools`, as `@metamorph-labs/polymorph-engine`, `@metamorph-labs/polymorph-rules`,
  * `@metamorph-labs/polymorph-react`, `@metamorph-labs/polymorph-recipes`,
  * `@metamorph-labs/polymorph-react-ui`, `@metamorph-labs/polymorph-vue`,
  * `@metamorph-labs/polymorph-vue-ui`, `@metamorph-labs/polymorph-svelte`,
  * `@metamorph-labs/polymorph-svelte-ui`, `@metamorph-labs/polymorph-solid`,
  * `@metamorph-labs/polymorph-solid-ui`, `@metamorph-labs/polymorph-elements`,
  * `@metamorph-labs/polymorph-elements-ui`, `@metamorph-labs/polymorph-angular`,
- * `@metamorph-labs/polymorph-angular-ui`, `@metamorph-labs/polymorph-screen` and
- * `@metamorph-labs/polymorph`, the tools, which a person runs with `npx` and no
+ * `@metamorph-labs/polymorph-angular-ui`, `@metamorph-labs/polymorph-screen`,
+ * `@metamorph-labs/polymorph-project` and `@metamorph-labs/polymorph`, the tools, which a person runs with `npx` and no
  * app imports.
  *
  * Inside this repository the packages keep their `@polymorph/*` names, which
@@ -121,6 +121,10 @@ const PACKAGES = [
   // its build inlines the spec's and the registry's pure modules (`packages/screen/vite.build.config.ts`),
   // types included (`packages/screen/scripts/emit-types.mjs`).
   { dir: 'packages/screen', bundled: ['@polymorph/registry', '@polymorph/spec'] },
+  // The design project core: the project format and the theme proposer. Its build inlines the
+  // theme engine, types included, as the engine's does (`packages/project/vite.build.config.ts`,
+  // `packages/project/scripts/emit-types.mjs`), and keeps `culori` and `zod` as dependencies.
+  { dir: 'packages/project', bundled: ['@polymorph/theme'] },
   { dir: 'packages/react', bundled: [] },
   // CSS Modules source, packed as it is: `build: false` skips the build and
   // allows the `src/` directory every other package keeps out of its tarball.

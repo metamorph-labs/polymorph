@@ -118,6 +118,8 @@ export const projects = [
   'packages/spec/tsconfig.json',
   'packages/screen/tsconfig.json',
   'packages/screen/tsconfig.node.json',
+  'packages/project/tsconfig.json',
+  'packages/project/tsconfig.node.json',
   'packages/native/tsconfig.json',
   'packages/react-ui/tsconfig.json',
   'packages/react-ui/tsconfig.node.json',

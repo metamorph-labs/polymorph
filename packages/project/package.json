@@ -1,0 +1,56 @@
+{
+  "name": "@polymorph/project",
+  "version": "1.0.30",
+  "description": "The Polymorph UI library's design project core: the project format and the theme proposer that turns plain words into a checked system and palette. Framework-free and browser-safe, for a design tool, an MCP server and a command line alike.",
+  "homepage": "https://polymorph.dev",
+  "keywords": [
+    "polymorph",
+    "design-system",
+    "ui-library",
+    "design-tokens",
+    "theme",
+    "design-tool",
+    "json"
+  ],
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./propose": "./src/propose.ts"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "NODE_ENV=production vite build --config vite.build.config.ts && tsc -p tsconfig.build.json && node scripts/emit-types.mjs"
+  },
+  "dependencies": {
+    "@polymorph/theme": "workspace:*",
+    "culori": "^4.0.2",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@polymorph/conformance": "workspace:*",
+    "@polymorph/registry": "workspace:*",
+    "typescript": "^5.9.3",
+    "vite": "^8.1.5"
+  },
+  "publishConfig": {
+    "types": "./dist/types/index.d.ts",
+    "access": "restricted",
+    "exports": {
+      ".": {
+        "types": "./dist/types/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./propose": {
+        "types": "./dist/types/propose.d.ts",
+        "import": "./dist/propose.js"
+      }
+    }
+  },
+  "license": "MIT"
+}

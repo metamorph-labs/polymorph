@@ -149,7 +149,9 @@ export type {
   ProposeAnswer,
   ProposeArgs,
   RationaleEntry,
+  ReadWord,
   UnreadEntry,
+  WordReading,
 } from './propose'
 export type { SubmittedSpec } from './submitted'
 

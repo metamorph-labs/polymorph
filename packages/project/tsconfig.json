@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "incremental": true,
+    "tsBuildInfoFile": "../../node_modules/.cache/tsbuildinfo/project.tsbuildinfo",
+    // No node: the package runs in a page, a worker and a server alike. Its tests are the
+    // exception, and `tsconfig.node.json` reads them. DOM only because importing the theme engine
+    // as workspace source pulls in `@polymorph/theme`'s `runtime.ts`, which is typed against it.
+    "lib": ["ES2023", "DOM"],
+    "types": []
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts"]
+}
