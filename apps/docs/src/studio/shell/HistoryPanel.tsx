@@ -41,7 +41,8 @@ export function HistoryPanel() {
   function restore(version: Version) {
     if (log === null || project === null) return
     const built = restoreVersion(project, log, version.id, { registry })
-    if (!built.ok) return
+    // A version the project already matches needs no step.
+    if (!built.ok || built.ops.length === 0) return
     session.store.dispatch(built.ops, { label: `Restore “${version.name}”` })
     setCompared(null)
   }
@@ -142,7 +143,7 @@ export function HistoryPanel() {
               <List.Item
                 key={version.id}
                 title={version.name}
-                meta={savedWhen(version.at)}
+                description={savedWhen(version.at)}
                 trailingActions={[
                   {
                     id: 'restore',

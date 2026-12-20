@@ -19,6 +19,16 @@ export function savedWhen(savedAt: string | undefined): string | undefined {
   )
 }
 
+/** Where a remembered project is kept, and when the browser last saved it. */
+function whereAndWhen(saved: SavedProject): string {
+  const where =
+    saved.folder === undefined
+      ? 'Kept in this browser only'
+      : `“${saved.name}”, in the folder ${saved.folder.name}`
+  const when = savedWhen(saved.savedAt)
+  return when === undefined ? where : `${where}. Saved ${when}`
+}
+
 /** The words a remembered project is offered with. */
 export const reopenLabel = (saved: SavedProject): string =>
   saved.folder === undefined
@@ -36,12 +46,7 @@ export function RecentProjects({ onOpened }: { onOpened?: () => void }) {
         <List.Item
           key={saved.key}
           title={reopenLabel(saved)}
-          description={
-            saved.folder === undefined
-              ? 'Kept in this browser only'
-              : `“${saved.name}”, in the folder ${saved.folder.name}`
-          }
-          meta={savedWhen(saved.savedAt)}
+          description={whereAndWhen(saved)}
           onSelect={() =>
             void session.reopen(saved).then((opened) => {
               if (opened) onOpened?.()

@@ -80,7 +80,10 @@ export interface SessionOptions {
   version: string
   notify(notice: Notice): void
   platform?: Partial<SessionPlatform>
-  /** How long a change waits for the next before the browser's copy and the folder are written. */
+  /**
+   * How long the browser's copy and the folder wait after a change for the next one, in
+   * milliseconds. One second unless given.
+   */
   saveDelay?: number
 }
 
@@ -215,7 +218,7 @@ export function createSession(options: SessionOptions): Session {
   const platform: SessionPlatform = { ...PLATFORM(), ...options.platform }
   const { registry, notify } = options
   const ctx = { registry }
-  const saveDelay = options.saveDelay ?? 600
+  const saveDelay = options.saveDelay ?? 1000
 
   const view = createViewStore()
   const store = createProjectStore({
