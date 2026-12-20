@@ -24,8 +24,8 @@ such as pill buttons, and its fonts are the system's (step 4). Its own icons are
 declaration (step 3). Pin what the brand states; do not approximate it with a hue.
 
 Every command in this skill starts with the same words, the polymorph tools run from a shell. An
-MCP server named `polymorph` gives the same answers through `get_theme_axes`, `propose_theme`
-and `save_theme`.
+MCP server named `polymorph` gives the same answers through `get_theme_axes`, `propose_theme`,
+`save_theme` and `open_in_studio`.
 
 ## 1. Find the app's theme
 
@@ -136,6 +136,17 @@ hand edit. `--save` writes the two documents into
 `--overwrite` replaces files already saved under the same names. `--save` writes only in a
 project: a directory with a `package.json` or a `polymorph.json`. Then point the app at them: in an
 app `init` wrote, name the two files in `polymorphTheme` in `vite.config`.
+
+A designer sees and changes a theme in Studio, on the polymorph site. `theme link` prints a link
+that opens the pair there, from the two documents, a shipped pair by name, or `--proposal <file>`
+(what `theme propose --json` printed):
+
+```sh
+npx -y @metamorph-labs/polymorph@1.0.30 theme link design/systems/<product>.json design/palettes/<product>.json
+```
+
+The theme rides in the link's fragment, which no server reads. Studio exports the designer's
+changes as the two documents.
 
 A brand's own icons are declared, never imported in a screen. An icon declaration beside the
 theme names a drawing for a role the brand redraws and for each icon of its own:
