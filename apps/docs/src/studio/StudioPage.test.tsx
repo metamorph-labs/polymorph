@@ -1,18 +1,26 @@
+import { encodeLink } from '@polymorph/project'
 import { accessibilityFaults } from '@polymorph/engine/testing'
+import { Button, Stack, Text, toast } from '@polymorph/react-ui'
 import { DATA_ATTRS, setMode } from '@polymorph/theme'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { page as browser } from 'vitest/browser'
+import { page as browser, userEvent } from 'vitest/browser'
 
 import { findSystem, installThemes, SYSTEMS } from '../themes'
-import { STUDIO_PAIRING, StudioPage } from './StudioPage'
+import type { StudioSlotProps } from './shell/slots'
+import type { Session } from './state/session'
+import { cleanUp, folderWithProject, scratch, testSession } from './state/session.fixture'
+import { smallProject } from './storage/project.fixture'
+import { showNotice, STUDIO_PAIRING, StudioPage, type StudioPageProps } from './StudioPage'
 
 /**
- * Studio's page, in a real browser, under the site's own themes: what its bar, canvas and panel
- * say, the pairing it wears whatever pairing the document wears, and its accessibility. The
- * document wears another system than Studio's, so a page that took the document's look would
- * fail here.
+ * Studio's page, in a real browser, under the site's own themes: its bar and the start view, New,
+ * the project's name, the save mark, the slots the design panel and the preview fill, the keys,
+ * the history panel, a tab that only reads the project, a link, a refused change, the pairing it
+ * wears whatever pairing the document wears, and its accessibility. The document wears another
+ * system than Studio's, so a page that took the document's look would fail here. Each page has a
+ * session over the stand-ins of `state/session.fixture.ts`.
  */
 
 let root: Root | null = null
@@ -22,7 +30,7 @@ let host: HTMLElement | null = null
 const OTHER = SYSTEMS.find((system) => system.name !== STUDIO_PAIRING.system)!
 
 beforeAll(async () => {
-  await browser.viewport(1200, 720)
+  await browser.viewport(1440, 800)
   installThemes()
   const html = document.documentElement
   html.setAttribute(DATA_ATTRS.system, OTHER.name)
@@ -30,24 +38,26 @@ beforeAll(async () => {
   setMode('light')
 })
 
-afterEach(() => {
+afterEach(async () => {
   root?.unmount()
   host?.remove()
   root = null
   host = null
+  toast.dismiss()
+  await cleanUp()
 })
 
 /**
  * Draws the page in a `main` landmark, as the shell's content region holds it. No container is
  * around it, so the frame takes the window's height, as it takes the region's in the shell.
  */
-function draw(): HTMLElement {
+function draw(props: StudioPageProps = {}): HTMLElement {
   host = document.createElement('main')
   document.body.append(host)
   const drawn = createRoot(host)
   root = drawn
   flushSync(() => {
-    drawn.render(<StudioPage />)
+    drawn.render(<StudioPage {...props} />)
   })
   return host
 }
@@ -55,45 +65,293 @@ function draw(): HTMLElement {
 /** The page's theme scope: the element that names Studio's pairing. */
 const scope = (page: HTMLElement) => page.querySelector<HTMLElement>(`[${DATA_ATTRS.system}]`)!
 
+/** The project toolbar's commands that fit in the row, by their words. */
+function commands(page: HTMLElement): Map<string, HTMLButtonElement> {
+  const toolbar = page.querySelector('[role="toolbar"][aria-label="Project"]')!
+  const buttons = [...toolbar.querySelectorAll('button')].filter(
+    (button) => button.closest('[data-overflowed]') === null,
+  )
+  return new Map(buttons.map((button) => [button.textContent ?? '', button]))
+}
+
+/** A button anywhere in the document, by its name. */
+function button(name: string): HTMLButtonElement | undefined {
+  return [...document.querySelectorAll('button')].find(
+    (candidate) => candidate.textContent === name || candidate.getAttribute('aria-label') === name,
+  )
+}
+
+/** What `find` finds, once it finds it: it throws until then, so `vi.waitFor` tries again. */
+function found<T>(find: () => T | null | undefined, what: string): T {
+  const thing = find()
+  if (thing === null || thing === undefined) throw new Error(`There is no ${what} yet.`)
+  return thing
+}
+
+/** A menu item, by its words, once its menu is open. */
+const menuItem = (name: string) =>
+  vi.waitFor(() =>
+    found(
+      () =>
+        [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+          (item) => item.textContent === name,
+        ),
+      `menu item “${name}”`,
+    ),
+  )
+
+/** The design slot a test draws: it shows what it is handed, and changes the project and the view. */
+function DesignProbe({ project, dispatch, view, setView, writable }: StudioSlotProps) {
+  return (
+    <Stack gap={3}>
+      <Text>{`Designing ${project.manifest.name}${writable ? '' : ', read-only'}`}</Text>
+      <Text>{`On a ${String(view.device)}`}</Text>
+      <Button
+        label="Call it Courier"
+        onClick={() =>
+          dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename the project' })
+        }
+      />
+      <Button
+        variant="outline"
+        tone="neutral"
+        label="Remove a screen that is not there"
+        onClick={() =>
+          dispatch([{ type: 'screen.remove', id: 'scr_nothere0' }], { label: 'Delete the screen' })
+        }
+      />
+      <Button
+        variant="outline"
+        tone="neutral"
+        label="Show it on a phone"
+        onClick={() => setView({ device: 'phone' })}
+      />
+    </Stack>
+  )
+}
+
+function PreviewProbe({ project }: StudioSlotProps) {
+  return <Text>{`Previewing ${project.manifest.name}`}</Text>
+}
+
+/** A page with the probes in its slots, over a session with a folder already open. */
+async function drawWithFolder(platform: Parameters<typeof testSession>[0] = {}) {
+  const handle = await folderWithProject()
+  const made = testSession({ pickFolder: () => Promise.resolve(handle), ...platform })
+  await made.session.openFolder()
+  const page = draw({ session: made.session, design: DesignProbe, preview: PreviewProbe })
+  return { page, handle, ...made }
+}
+
+const state = (session: Session) => session.store.getSnapshot()
+
 describe('the Studio page', () => {
-  it('names itself Studio, in beta, with the project commands shown and disabled', () => {
-    const page = draw()
+  it('names itself Studio, in beta, and offers to start or open a project', async () => {
+    const { session } = testSession()
+    const page = draw({ session })
     expect(page.querySelector('h1')?.textContent).toBe('Studio')
     expect(page.textContent).toContain('Beta')
-    const toolbar = page.querySelector('[role="toolbar"]')!
-    expect(toolbar.getAttribute('aria-label')).toBe('Project')
-    const buttons = [...toolbar.querySelectorAll('button')].filter(
-      (button) => button.closest('[data-overflowed]') === null,
-    )
-    expect(buttons.map((button) => button.textContent)).toEqual(['New', 'Open', 'Save'])
-    for (const button of buttons) expect(button.disabled, button.textContent).toBe(true)
+    const shown = commands(page)
+    expect([...shown.keys()]).toEqual([
+      'New',
+      'Open',
+      'Save',
+      'Download',
+      'Undo',
+      'Redo',
+      'History',
+    ])
+    expect(shown.get('New')?.disabled).toBe(false)
+    expect(shown.get('Open')?.disabled).toBe(false)
+    for (const name of ['Save', 'Download', 'Undo', 'Redo', 'History']) {
+      expect(shown.get(name)?.disabled, name).toBe(true)
+    }
+    expect(page.querySelector('h2')?.textContent).toBe('Make your own design system')
+    expect(button('New project')).toBeDefined()
+    // No project is open, so there is nothing for a panel to hold.
+    expect(page.querySelector('section[aria-labelledby]')).toBeNull()
   })
 
-  it('draws an empty canvas and the design panel, which says what it will hold', () => {
-    const page = draw()
-    const canvas = page.querySelector('[role="application"]')!
-    expect(canvas.getAttribute('aria-label')).toBe('Screens')
-    expect(canvas.textContent).toBe('')
-    const panel = page.querySelector('section')!
-    expect(panel.querySelector('h2')?.textContent).toBe('Design')
-    expect(panel.querySelector('[data-member="empty-state"] h3')?.textContent).toBe(
-      'No project open yet',
+  it('starts a project through New, under the product’s own name', async () => {
+    const { session } = testSession()
+    const page = draw({ session, design: DesignProbe, preview: PreviewProbe })
+    await userEvent.click(commands(page).get('New')!)
+    const dialog = await vi.waitFor(() =>
+      found(() => document.querySelector('[role="dialog"]'), 'dialog'),
+    )
+    expect(dialog.querySelector('h2')?.textContent).toBe('Start a new project')
+    await userEvent.click(button('Start')!)
+    await vi.waitFor(() => expect(dialog.textContent).toContain('Give your product a name.'))
+    await userEvent.type(dialog.querySelector('input')!, 'Brew & Co')
+    expect(dialog.textContent).toContain('Your system and palette will be called “brew-co”.')
+    await userEvent.click(button('Start')!)
+    await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull())
+    expect(state(session).project?.manifest.main).toEqual({ system: 'brew-co', palette: 'brew-co' })
+    expect(page.textContent).toContain('Designing Brew & Co')
+    expect(page.textContent).toContain('Previewing Brew & Co')
+    await vi.waitFor(() => expect(page.textContent).toContain('Saved in this browser only'))
+    // The start view that held the pressed control is gone, and focus is on the project commands.
+    await vi.waitFor(() => expect(document.activeElement).toBe(commands(page).get('New')))
+  })
+
+  it('hands the slots the project, the view and the means to change them', async () => {
+    const { page, session } = await drawWithFolder()
+    expect(page.textContent).toContain('Designing Relay')
+    expect(page.textContent).toContain('On a desktop')
+    await userEvent.click(button('Show it on a phone')!)
+    await vi.waitFor(() => expect(page.textContent).toContain('On a phone'))
+    await userEvent.click(button('Call it Courier')!)
+    await vi.waitFor(() => expect(page.textContent).toContain('Designing Courier'))
+    expect(state(session).history.past.map((entry) => entry.label)).toEqual(['Rename the project'])
+  })
+
+  it('edits the project’s name in place, and marks where it is saved', async () => {
+    const { page, handle, session } = await drawWithFolder()
+    expect(page.textContent).toContain(`Saved to ${handle.name}`)
+    await userEvent.click(button('Rename the project')!)
+    const field = await vi.waitFor(() =>
+      found(() => page.querySelector<HTMLInputElement>('input'), 'name field'),
+    )
+    await userEvent.clear(field)
+    await userEvent.type(field, 'Atlas{Enter}')
+    await vi.waitFor(() => expect(state(session).project?.manifest.name).toBe('Atlas'))
+    expect(page.textContent).toContain('Unsaved changes')
+    await vi.waitFor(() => expect(page.textContent).toContain(`Saved to ${handle.name}`))
+  })
+
+  it('undoes, redoes and saves from the keyboard', async () => {
+    const { page, session } = await drawWithFolder()
+    await userEvent.click(button('Call it Courier')!)
+    await vi.waitFor(() => expect(page.textContent).toContain('Designing Courier'))
+    await userEvent.keyboard('{Control>}z{/Control}')
+    await vi.waitFor(() => expect(page.textContent).toContain('Designing Relay'))
+    await userEvent.keyboard('{Control>}{Shift>}z{/Shift}{/Control}')
+    await vi.waitFor(() => expect(page.textContent).toContain('Designing Courier'))
+    const save = vi.spyOn(session, 'save')
+    await userEvent.keyboard('{Control>}s{/Control}')
+    expect(save).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens the history, lists the steps, names a version and compares it with now', async () => {
+    const { page, session } = await drawWithFolder()
+    await userEvent.click(button('Call it Courier')!)
+    await userEvent.click(commands(page).get('History')!)
+    const panel = await vi.waitFor(() => {
+      const history = found(
+        () =>
+          [...page.querySelectorAll('section')].find(
+            (section) => section.querySelector('h2')?.textContent === 'History',
+          ),
+        'history panel',
+      )
+      expect(history.querySelector('[hidden]')).toBeNull()
+      return history
+    })
+    expect(panel.textContent).toContain('Rename the project')
+    await userEvent.type(panel.querySelector('input')!, 'First look')
+    await userEvent.click(button('Name it')!)
+    await vi.waitFor(() => expect(state(session).log?.versions).toHaveLength(1))
+    session.store.dispatch([{ type: 'project.rename', name: 'Atlas' }], {
+      label: 'Rename the project',
+    })
+    await userEvent.click(button('Actions for First look')!)
+    await userEvent.click(await menuItem('Compare with now'))
+    await vi.waitFor(() => expect(panel.textContent).toContain('Since “First look”'))
+    expect(panel.textContent).toContain('Renamed the project')
+    // The menu has closed before it is opened again.
+    await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull())
+    await userEvent.click(button('Actions for First look')!)
+    await userEvent.click(await menuItem('Restore'))
+    await vi.waitFor(() => expect(state(session).project?.manifest.name).toBe('Courier'))
+    expect(state(session).history.past.at(-1)?.label).toBe('Restore “First look”')
+  })
+
+  it('shows a refused change in a toast, with its reason', async () => {
+    const handle = await folderWithProject()
+    const { session } = testSession(
+      { pickFolder: () => Promise.resolve(handle) },
+      { notify: showNotice },
+    )
+    await session.openFolder()
+    const page = draw({ session, design: DesignProbe })
+    await userEvent.click(button('Remove a screen that is not there')!)
+    await vi.waitFor(() =>
+      expect(document.body.textContent).toContain('Studio could not make that change'),
+    )
+    expect(document.body.textContent).toContain('Delete the screen:')
+    expect(page.textContent).toContain('Designing Relay')
+  })
+
+  it('says a tab only reads a project another tab writes, and takes over once it is let go', async () => {
+    const handle = await folderWithProject()
+    const writer = testSession({ pickFolder: () => Promise.resolve(handle) })
+    await writer.session.openFolder()
+    const reader = testSession(
+      { pickFolder: () => Promise.resolve(handle) },
+      { database: writer.database },
+    )
+    await reader.session.openFolder()
+    const page = draw({ session: reader.session, design: DesignProbe })
+    expect(page.textContent).toContain('this tab only reads it')
+    expect(page.textContent).toContain('Read-only in this tab')
+    expect(page.textContent).toContain('Designing Relay, read-only')
+    expect(button('Take over')).toBeUndefined()
+    await writer.session.close()
+    const takeOver = await vi.waitFor(() => found(() => button('Take over'), 'Take over'))
+    await userEvent.click(takeOver)
+    await vi.waitFor(() => expect(page.textContent).not.toContain('Read-only in this tab'))
+    expect(page.textContent).not.toContain('Take over')
+    expect(page.textContent).toContain('Designing Relay')
+    expect(page.textContent).not.toContain('read-only')
+  })
+
+  it('asks before it adds the look a link brings', async () => {
+    const project = smallProject()
+    const encoded = await encodeLink({
+      kind: 'theme',
+      system: { ...project.systems['plain']!, name: 'brew' },
+      palette: { ...project.palettes['neutral']!, name: 'crema' },
+    })
+    if ('fault' in encoded) throw new Error(encoded.fault)
+    history.replaceState(history.state, '', `#open=${encoded.text}`)
+    const { session } = testSession()
+    draw({ session, design: DesignProbe })
+    const dialog = await vi.waitFor(() =>
+      found(() => document.querySelector('[role="alertdialog"], [role="dialog"]'), 'dialog'),
+    )
+    expect(dialog.textContent).toContain(
+      'This link brings the system “brew” and the palette “crema”.',
+    )
+    expect(location.hash).toBe('')
+    await userEvent.click(button('Add the look')!)
+    await vi.waitFor(() =>
+      expect(state(session).project?.manifest.main).toEqual({ system: 'brew', palette: 'crema' }),
     )
   })
 
-  it('fills the height it is given, with the canvas under the bar', () => {
-    const page = draw()
+  it('saves a new project to a folder the person picks', async () => {
+    const handle = await scratch()
+    const { session } = testSession({ pickFolder: () => Promise.resolve(handle) })
+    await session.newProject({ kind: 'look', name: 'Relay', system: 'plain', palette: 'neutral' })
+    const page = draw({ session, design: DesignProbe })
+    await userEvent.click(commands(page).get('Save')!)
+    await vi.waitFor(() => expect(page.textContent).toContain(`Saved to ${handle.name}`))
+  })
+
+  it('fills the height it is given, with the preview under the bar', async () => {
+    const { page } = await drawWithFolder()
     const frame = scope(page).getBoundingClientRect()
     expect(frame.height).toBe(window.innerHeight)
     const bar = page.querySelector('h1')!.getBoundingClientRect()
-    const canvas = page.querySelector('[role="application"]')!.getBoundingClientRect()
-    expect(canvas.top).toBeGreaterThan(bar.bottom)
-    expect(canvas.bottom).toBe(frame.bottom)
-    expect(canvas.width).toBe(frame.width)
+    const preview = [...page.querySelectorAll('p')].find(
+      (paragraph) => paragraph.textContent === 'Previewing Relay',
+    )!
+    expect(preview.getBoundingClientRect().top).toBeGreaterThan(bar.bottom)
   })
 
   it('wears the site’s default pairing whatever the document wears, in the document’s mode', async () => {
-    const page = draw()
+    const { session } = testSession()
+    const page = draw({ session })
     const frame = scope(page)
     expect(STUDIO_PAIRING.palette).toBe(findSystem(STUDIO_PAIRING.system).defaultPalette)
     expect(frame.getAttribute(DATA_ATTRS.system)).toBe(STUDIO_PAIRING.system)
@@ -117,12 +375,19 @@ describe('the Studio page', () => {
   })
 
   it('titles the document Studio', async () => {
-    draw()
+    const { session } = testSession()
+    draw({ session })
     await vi.waitFor(() => expect(document.title).toBe('Studio · Polymorph'))
   })
 
-  it('has no accessibility fault', async () => {
-    const page = draw()
+  it('has no accessibility fault, with no project open and with one open', async () => {
+    const { session } = testSession()
+    const empty = draw({ session })
+    expect(await accessibilityFaults(empty)).toEqual([])
+    root?.unmount()
+    host?.remove()
+    const { page } = await drawWithFolder()
+    await userEvent.click(commands(page).get('History')!)
     expect(await accessibilityFaults(page)).toEqual([])
   })
 })

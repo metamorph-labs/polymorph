@@ -1,93 +1,30 @@
 import { bundle, encodeLink, textOf, toFiles, toStore, unbundle } from '@polymorph/project'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { REGISTRY } from '../../registry'
 import { openAutosave } from '../storage/autosave'
-import { folderStore } from '../storage/folder'
 import { smallProject } from '../storage/project.fixture'
 import { saveMark } from './project-store'
-import { createSession, type Notice, type Session, type SessionPlatform } from './session'
+import type { Session } from './session'
+import {
+  cleanUp,
+  filesIn,
+  folderWithProject,
+  nameIn,
+  scratch,
+  testSession,
+  writeOutside,
+} from './session.fixture'
 
 /**
  * Studio's session in a real browser: New, Open and Save in each way a project is kept, the
  * browser's own copy, a project open in two tabs, a change made to the folder outside Studio and
- * a link. The browser's private file system (`navigator.storage.getDirectory()`) stands in for a
- * folder the person picks, a `File` made here for the project file they choose, and a database of
- * each test's own for the browser's copies.
+ * a link, over the stand-ins of `session.fixture.ts`.
  */
 
-const folders: string[] = []
-const databases: string[] = []
-const sessions: Session[] = []
+afterEach(cleanUp)
 
-afterEach(async () => {
-  for (const session of sessions.splice(0)) await session.close()
-  const root = await navigator.storage.getDirectory()
-  for (const name of folders.splice(0)) await root.removeEntry(name, { recursive: true })
-  for (const name of databases.splice(0)) indexedDB.deleteDatabase(name)
-  history.replaceState(history.state, '', `${location.pathname}${location.search}`)
-})
-
-/** A new, empty folder in the browser's private file system. */
-async function scratch(): Promise<FileSystemDirectoryHandle> {
-  const root = await navigator.storage.getDirectory()
-  const name = `studio-session-${crypto.randomUUID()}`
-  folders.push(name)
-  return root.getDirectoryHandle(name, { create: true })
-}
-
-/** A folder that holds the small project, as Studio or an agent wrote it. */
-async function folderWithProject(): Promise<FileSystemDirectoryHandle> {
-  const handle = await scratch()
-  await folderStore(handle).write(toStore(smallProject()))
-  return handle
-}
-
-/** What a folder holds, read as Studio reads it. */
-const filesIn = (handle: FileSystemDirectoryHandle) => folderStore(handle).read()
-
-/** The project's name, as the manifest a folder holds says it. */
-async function nameIn(handle: FileSystemDirectoryHandle): Promise<string> {
-  const manifest = (await filesIn(handle)).get('project.json')
-  return (JSON.parse(textOf(manifest!)!) as { name: string }).name
-}
-
-/** Writes a file into a folder as another program would. */
-async function writeOutside(handle: FileSystemDirectoryHandle, path: string, text: string) {
-  const file = await handle.getFileHandle(path, { create: true })
-  const writable = await file.createWritable()
-  await writable.write(text)
-  await writable.close()
-}
-
-/** A session over the stand-ins, with a database of its own unless it shares `database`. */
-function open(
-  platform: Partial<SessionPlatform> = {},
-  { database = `studio-session-${crypto.randomUUID()}`, saveDelay = 20 } = {},
-) {
-  if (!databases.includes(database)) databases.push(database)
-  const notes: Notice[] = []
-  const downloads: { name: string; file: Blob }[] = []
-  const session = createSession({
-    registry: REGISTRY,
-    version: REGISTRY.version,
-    notify: (notice) => notes.push(notice),
-    saveDelay,
-    platform: {
-      capabilities: { keeps: 'folder', autosave: true, oneWriter: true, persist: false },
-      openAutosave: () => openAutosave(database),
-      pickFolder: () => Promise.resolve(null),
-      folderPermission: () => Promise.resolve(true),
-      chooseFile: () => Promise.resolve(null),
-      download: (name, file) => downloads.push({ name, file }),
-      watchInterval: 40,
-      loadStarter: null,
-      ...platform,
-    },
-  })
-  sessions.push(session)
-  return { session, notes, downloads, database }
-}
+/** A session over the stand-ins. */
+const open = testSession
 
 const state = (session: Session) => session.store.getSnapshot()
 const rename = (session: Session, name: string) =>
