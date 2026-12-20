@@ -713,104 +713,104 @@
     "timesSeen": 1
   },
   {
-    "project": "studio-firefox",
-    "file": "apps/studio/src/App.test.tsx",
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/App.test.tsx",
     "test": "the frame > opens the palette on the key and goes to the episode picked",
     "verdict": "load",
     "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
-    "project": "studio-firefox",
-    "file": "apps/studio/src/screens/EpisodePage.test.tsx",
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
     "test": "An episode > attaches a file, and refuses one that is too large",
     "verdict": "load",
     "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
-    "project": "studio-webkit",
-    "file": "apps/studio/src/screens/EpisodePage.test.tsx",
+    "project": "fernlight-webkit",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
     "test": "An episode > attaches a file, and refuses one that is too large",
     "verdict": "load",
     "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
-    "project": "studio",
-    "file": "apps/studio/src/screens/EpisodePage.test.tsx",
+    "project": "fernlight",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
     "test": "An episode > deletes after a confirmation, and Undo brings the episode back",
     "verdict": "load",
     "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
-    "project": "studio-firefox",
-    "file": "apps/studio/src/screens/EpisodePage.test.tsx",
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
     "test": "An episode > deletes after a confirmation, and Undo brings the episode back",
     "verdict": "load",
     "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
-    "project": "studio-webkit",
-    "file": "apps/studio/src/screens/EpisodePage.test.tsx",
+    "project": "fernlight-webkit",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
     "test": "An episode > plays its audio, and a chapter moves the player to its start",
     "verdict": "load",
     "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
-    "project": "studio-firefox",
-    "file": "apps/studio/src/screens/EpisodePage.test.tsx",
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
     "test": "An episode > records a take from the microphone only when asked, and trims it",
     "verdict": "load",
     "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
-    "project": "studio-firefox",
-    "file": "apps/studio/src/screens/LibraryPage.test.tsx",
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
     "test": "The library > moves a picture to another album from its menu",
     "verdict": "load",
     "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
-    "project": "studio-webkit",
-    "file": "apps/studio/src/screens/LibraryPage.test.tsx",
+    "project": "fernlight-webkit",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
     "test": "The library > moves a picture to another album from its menu",
     "verdict": "load",
     "lastSeen": "2026-12-18",
     "timesSeen": 1
   },
   {
-    "project": "studio-firefox",
-    "file": "apps/studio/src/screens/LibraryPage.test.tsx",
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
     "test": "The library > opens the pictures large and steps through them",
     "verdict": "load",
     "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
-    "project": "studio-firefox",
-    "file": "apps/studio/src/screens/LibraryPage.test.tsx",
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
     "test": "The library > searches by name and tag, and says so when nothing matches",
     "verdict": "load",
     "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
-    "project": "studio-firefox",
-    "file": "apps/studio/src/screens/LibraryPage.test.tsx",
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
     "test": "The library > shows a page of pictures and steps to the next",
     "verdict": "load",
     "lastSeen": "2026-12-17",
     "timesSeen": 1
   },
   {
-    "project": "studio-firefox",
-    "file": "apps/studio/src/screens/LibraryPage.test.tsx",
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
     "test": "The library > stars and deletes several pictures together, with a way back",
     "verdict": "load",
     "lastSeen": "2026-12-17",

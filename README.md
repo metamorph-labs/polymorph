@@ -153,7 +153,7 @@ picture opens the live app.
 </p>
 
 Read their code to see that a screen is only components and content, with no CSS and no class
-names: [Fernlight](apps/studio), [Nightjar](apps/ops), [Plumbline](apps/sales) and
+names: [Fernlight](apps/fernlight), [Nightjar](apps/ops), [Plumbline](apps/sales) and
 [Fennel](apps/landing). The [website](https://polymorph.dev) has every demo app.
 
 ### When you need something different

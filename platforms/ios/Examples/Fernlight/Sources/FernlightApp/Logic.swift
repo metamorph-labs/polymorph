@@ -1,7 +1,7 @@
 // The studio's reading of its data, with no view in it: which pictures a
 // query holds and in what order, what an episode's chapters and takes work
 // out to, a palette measured from pixels, and how sizes, lengths and dates
-// are written. The rules are the web app's (`apps/studio/src/logic/`,
+// are written. The rules are the web app's (`apps/fernlight/src/logic/`,
 // `format.ts`), so both apps answer the same.
 
 import Foundation

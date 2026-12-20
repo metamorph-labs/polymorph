@@ -1,6 +1,6 @@
 // The studio's sound, made on the phone. A recording is a run of samples
 // between -1 and 1 at one rate. `render` writes one from a seed with the web
-// app's generator and recipe (`apps/studio/src/logic/sound.ts`), so a seeded
+// app's generator and recipe (`apps/fernlight/src/logic/sound.ts`), so a seeded
 // episode sounds the same on the web and here and is never downloaded. `wav`
 // and `decode` turn samples into a mono 16-bit WAV file and back.
 

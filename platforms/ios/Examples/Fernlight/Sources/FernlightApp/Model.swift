@@ -1,6 +1,6 @@
 // What Fernlight holds: the team, the photo library, the show, and each
 // account's preferences. The types and their fields are the web app's
-// (`apps/studio/src/data/types.ts`); an instant is a `Date`.
+// (`apps/fernlight/src/data/types.ts`); an instant is a `Date`.
 
 import Foundation
 import PolymorphUI

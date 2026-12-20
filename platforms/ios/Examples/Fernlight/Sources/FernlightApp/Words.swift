@@ -1,5 +1,5 @@
 // Every word Fernlight shows that is not in a screen spec. They are the web
-// app's (`apps/studio/src/words/`), with "this browser" read as "this phone"
+// app's (`apps/fernlight/src/words/`), with "this browser" read as "this phone"
 // and the words for a keyboard, a disk and an address left out, because a
 // phone has none of them.
 

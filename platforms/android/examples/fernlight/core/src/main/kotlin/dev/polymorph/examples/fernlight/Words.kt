@@ -1,5 +1,5 @@
 // Every word the app shows, in one place. They are the web app's words
-// (`apps/studio/src/words/`), with the ones about a browser, a disk, a keyboard
+// (`apps/fernlight/src/words/`), with the ones about a browser, a disk, a keyboard
 // or a pointer said for a phone.
 
 package dev.polymorph.examples.fernlight

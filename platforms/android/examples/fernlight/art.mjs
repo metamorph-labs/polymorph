@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes `app/src/main/assets/art/<key>.webp` from each of the web app's
-// drawings (`apps/studio/src/art/*.svg`). Android draws no SVG, so each drawing
+// drawings (`apps/fernlight/src/art/*.svg`). Android draws no SVG, so each drawing
 // is rasterised by Playwright's Chromium at 960 pixels on its longest edge and
 // written as WebP by `cwebp`.
 //
@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path'
 import { chromium } from 'playwright'
 
 const ROOT = resolve(import.meta.dirname, '../../../..')
-const ART = resolve(ROOT, 'apps/studio/src/art')
+const ART = resolve(ROOT, 'apps/fernlight/src/art')
 const OUT = resolve(import.meta.dirname, 'app/src/main/assets/art')
 const EDGE = 960
 

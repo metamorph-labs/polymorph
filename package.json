@@ -18,7 +18,7 @@
     "dev:wiki": "pnpm --filter @polymorph/wiki dev",
     "dev:scheduler": "pnpm --filter @polymorph/scheduler dev",
     "dev:analytics": "pnpm --filter @polymorph/analytics dev",
-    "dev:studio": "pnpm --filter @polymorph/studio dev",
+    "dev:fernlight": "pnpm --filter @polymorph/fernlight dev",
     "dev:research": "pnpm --filter @polymorph/research dev",
     "dev:landing": "pnpm --filter @polymorph/landing dev",
     "dev:sales": "pnpm --filter @polymorph/sales dev",

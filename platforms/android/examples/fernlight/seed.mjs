@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes `core/src/main/resources/fernlight/data.json.txt` from the web app's
-// seed (`apps/studio/src/data/seed.ts`), built against one fixed instant. Every
+// seed (`apps/fernlight/src/data/seed.ts`), built against one fixed instant. Every
 // instant in it becomes a whole number of minutes before that instant (a
 // negative number for one after it), and a person's day of joining a whole
 // number of days before it, so the app resolves them against the moment it is
@@ -17,7 +17,7 @@ import process from 'node:process'
 import { createServer } from 'vite'
 
 const ROOT = resolve(import.meta.dirname, '../../../..')
-const WEB = resolve(ROOT, 'apps/studio')
+const WEB = resolve(ROOT, 'apps/fernlight')
 const NOW = '2026-12-09T12:00:00.000Z'
 const now = Date.parse(NOW)
 

@@ -20,7 +20,7 @@
     "@polymorph/analytics",
     "@polymorph/wiki",
     "@polymorph/scheduler",
-    "@polymorph/studio",
+    "@polymorph/fernlight",
     "@polymorph/landing",
     "@polymorph/research",
     "@polymorph/sales"

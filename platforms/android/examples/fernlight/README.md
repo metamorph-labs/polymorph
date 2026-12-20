@@ -1,7 +1,7 @@
 # Fernlight
 
 A media studio as an Android application, built from the Compose members. It is the web demo
-`apps/studio` on a phone: sign in as a stand-in account of Saltmarsh Collective, keep the studio's
+`apps/fernlight` on a phone: sign in as a stand-in account of Saltmarsh Collective, keep the studio's
 picture library in albums, add pictures from the phone, crop and turn them into new versions, and
 make the weekly audio show "Tideline Postcards": its chapters, show notes, transcript, recorded
 takes and release. It is its own Gradle build, so the library build (`platforms/android`), its

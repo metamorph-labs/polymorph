@@ -1,5 +1,5 @@
 // What Fernlight holds: the team, the photo library, the show, and each
-// account's preferences. The types are the web app's (`apps/studio/src/data/types.ts`),
+// account's preferences. The types are the web app's (`apps/fernlight/src/data/types.ts`),
 // with instants as `Instant` and a day as `LocalDate`.
 
 package dev.polymorph.examples.fernlight

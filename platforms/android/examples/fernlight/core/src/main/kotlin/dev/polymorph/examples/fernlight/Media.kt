@@ -1,5 +1,5 @@
 // The studio's sound and the palette of a picture, made on the phone with the
-// web app's arithmetic (`apps/studio/src/logic/sound.ts`, `palette.ts`), so a
+// web app's arithmetic (`apps/fernlight/src/logic/sound.ts`, `palette.ts`), so a
 // seeded episode sounds the same and an added picture's palette is measured the
 // same way.
 

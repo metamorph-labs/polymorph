@@ -1,7 +1,7 @@
 # Fernlight for iOS
 
 A media studio built from Polymorph's SwiftUI members: the iOS rendering of the web demo in
-`apps/studio`. Saltmarsh Collective keeps a library of pictures, with albums and versions, and
+`apps/fernlight`. Saltmarsh Collective keeps a library of pictures, with albums and versions, and
 makes Tideline Postcards, a podcast of short episodes. It is a demonstration and is never published
 to a store. It makes no network call: every value comes from `Resources/data.json` and the
 drawings in `Resources/Pictures.xcassets`, which the app bundles, and from what the person does,
@@ -52,7 +52,7 @@ xcrun simctl launch booted dev.polymorph.examples.fernlight \
 
 | Path | |
 | --- | --- |
-| `seed.mjs` | Writes `Resources/data.json` from `apps/studio/src/data/seed.ts`, its moments as minutes before launch, and `Resources/Pictures.xcassets` from the web app's drawings, kept as vectors. |
+| `seed.mjs` | Writes `Resources/data.json` from `apps/fernlight/src/data/seed.ts`, its moments as minutes before launch, and `Resources/Pictures.xcassets` from the web app's drawings, kept as vectors. |
 | `Screens/` | The screen specs the emitter reads: sign in, Albums, Episodes, the new-episode form and Settings. |
 | `Sources/FernlightApp/Screens/` | The views emitted from those specs by `emit.sh`. Never edited by hand. |
 | `Sources/FernlightApp/` | The app's own code: the data's types, the library's search and the show's logic, the sounds, the notes' markup, the files kept on the phone, the model, the router, the words, each emitted screen's model and actions, the screens written by hand and the root. |

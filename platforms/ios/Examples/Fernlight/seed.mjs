@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Writes Fernlight's seed for iOS from the web app's (`apps/studio/src/data/seed.ts`), and the
- * asset catalog of its pictures from the web's drawings (`apps/studio/src/art/*.svg`).
+ * Writes Fernlight's seed for iOS from the web app's (`apps/fernlight/src/data/seed.ts`), and the
+ * asset catalog of its pictures from the web's drawings (`apps/fernlight/src/art/*.svg`).
  *
  * The web seed is built against one fixed instant. Every instant in it is written as a whole
  * number of minutes before that instant (`…Ago`, negative for one after it), and a person's day of
@@ -24,7 +24,7 @@ import process from 'node:process'
 import { createServer } from 'vite'
 
 const ROOT = resolve(import.meta.dirname, '../../../..')
-const WEB = resolve(ROOT, 'apps/studio')
+const WEB = resolve(ROOT, 'apps/fernlight')
 const NOW = '2026-12-09T12:00:00.000Z'
 const now = Date.parse(NOW)
 const MOMENTS = new Set([

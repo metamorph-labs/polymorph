@@ -96,13 +96,13 @@ export const DEMOS: readonly Demo[] = [
     alt: 'A warm paper-toned wiki page: a runbook with headings, commands and a list of its sections.',
   },
   {
-    app: 'studio',
+    app: 'fernlight',
     name: 'Fernlight',
     kind: 'Media studio',
     purpose: 'Keep a picture library and plan the next episode of a show.',
     system: 'pop',
     palette: 'orchid',
-    image: '/demos/studio.jpg',
+    image: '/demos/fernlight.jpg',
     alt: 'A soft pink picture library: search and filters above a grid of patterned pictures.',
   },
   {
