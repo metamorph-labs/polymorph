@@ -1,5 +1,13 @@
 [
   {
+    "project": "analytics",
+    "file": "apps/analytics/src/App.test.tsx",
+    "test": "Tidemark > finds a report from the command palette with the keyboard alone",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "analytics-firefox",
     "file": "apps/analytics/src/App.test.tsx",
     "test": "Tidemark > finds a report from the command palette with the keyboard alone",
@@ -13,6 +21,14 @@
     "test": "Annotations > adds a date, and every trend that covers it shows it",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/AnnotationsPage.test.tsx",
+    "test": "Annotations > filters by kind and deletes with a way back",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -44,8 +60,8 @@
     "file": "apps/analytics/src/screens/ReportPage.test.tsx",
     "test": "A report > pins, then deletes after asking, and Undo brings it back",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "analytics-firefox",
@@ -53,6 +69,14 @@
     "test": "A report > pins, then deletes after asking, and Undo brings it back",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/ReportPage.test.tsx",
+    "test": "A report > runs again at once when the measure changes, and keeps the change as a draft",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -96,6 +120,14 @@
     "timesSeen": 1
   },
   {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/ReportsPage.test.tsx",
+    "test": "The report library > renames and tags a report in its details",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "analytics-firefox",
     "file": "apps/analytics/src/screens/ReportsPage.test.tsx",
     "test": "The report library > renames and tags a report in its details",
@@ -112,11 +144,203 @@
     "timesSeen": 1
   },
   {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/SegmentsPage.test.tsx",
+    "test": "Segments > deletes a segment after saying which reports use it, and Undo brings it back",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "analytics-firefox",
     "file": "apps/analytics/src/screens/SettingsPage.test.tsx",
     "test": "Settings > starts the week on the day chosen, in a weekly report",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/harness/studio/Canvas.test.tsx",
+    "test": "the canvas > moves with the arrow keys the way a page scrolls, further with Shift",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/harness/studio/Canvas.test.tsx",
+    "test": "the canvas > says the zoom once it has come to rest, and not before it changes",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight",
+    "file": "apps/fernlight/src/App.test.tsx",
+    "test": "the frame > opens the palette on the key and goes to the episode picked",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/App.test.tsx",
+    "test": "the frame > opens the palette on the key and goes to the episode picked",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > attaches a file, and refuses one that is too large",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > attaches a file, and refuses one that is too large",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-webkit",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > attaches a file, and refuses one that is too large",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > deletes after a confirmation, and Undo brings the episode back",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > deletes after a confirmation, and Undo brings the episode back",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-webkit",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > plays its audio, and a chapter moves the player to its start",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > records a take from the microphone only when asked, and trims it",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > refuses a chapter with no title, then adds it",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight",
+    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
+    "test": "An episode > schedules a draft with a date and a time, and undoes it",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
+    "test": "The library > moves a picture to another album from its menu",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
+    "test": "The library > moves a picture to another album from its menu",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-webkit",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
+    "test": "The library > moves a picture to another album from its menu",
+    "verdict": "load",
+    "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
+    "test": "The library > opens the pictures large and steps through them",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
+    "test": "The library > searches by name and tag, and says so when nothing matches",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
+    "test": "The library > searches by name and tag, and says so when nothing matches",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
+    "test": "The library > shows a page of pictures and steps to the next",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
+    "test": "The library > stars and deletes several pictures together, with a way back",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight-firefox",
+    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
+    "test": "The library > stars and deletes several pictures together, with a way back",
+    "verdict": "load",
+    "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight",
+    "file": "apps/fernlight/src/screens/PhotoPage.test.tsx",
+    "test": "A picture > is renamed in its title",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -136,6 +360,14 @@
     "timesSeen": 1
   },
   {
+    "project": "landing",
+    "file": "apps/landing/src/screens/DashboardPage.test.tsx",
+    "test": "Dashboard > opens the tour on a first visit, steps through it and ticks its task",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "landing-firefox",
     "file": "apps/landing/src/screens/DashboardPage.test.tsx",
     "test": "Dashboard > opens the tour on a first visit, steps through it and ticks its task",
@@ -144,6 +376,22 @@
     "timesSeen": 1
   },
   {
+    "project": "landing",
+    "file": "apps/landing/src/screens/DashboardPage.test.tsx",
+    "test": "Dashboard > skips the tour, and replays it from the account menu",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "landing",
+    "file": "apps/landing/src/screens/InvoicesPage.test.tsx",
+    "test": "Invoices > marks several sent invoices as paid at once",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "landing-firefox",
     "file": "apps/landing/src/screens/InvoicesPage.test.tsx",
     "test": "Invoices > writes a new invoice from the top bar and opens it",
@@ -180,8 +428,8 @@
     "file": "apps/landing/src/screens/SetupPage.test.tsx",
     "test": "Setup > goes through all five steps to the dashboard on the free plan",
     "verdict": "load",
-    "lastSeen": "2026-12-14",
-    "timesSeen": 2
+    "lastSeen": "2026-12-20",
+    "timesSeen": 3
   },
   {
     "project": "landing-firefox",
@@ -197,6 +445,14 @@
     "test": "Setup > goes through all five steps to the dashboard on the free plan",
     "verdict": "load",
     "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
+    "project": "landing",
+    "file": "apps/landing/src/screens/SetupPage.test.tsx",
+    "test": "Setup > saves a step, leaves, and resumes where it stopped",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -212,7 +468,23 @@
     "file": "apps/landing/src/screens/SetupPage.test.tsx",
     "test": "Setup > starts a paid plan through the checkout that takes no card",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
+  },
+  {
+    "project": "landing",
+    "file": "apps/landing/src/screens/SignUpPage.test.tsx",
+    "test": "Sign up > makes an account, confirms the code and starts setup",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "landing",
+    "file": "apps/landing/src/ThemeSwitch.test.tsx",
+    "test": "the look switch > changes the mode and the design system, and the account shows both",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -221,6 +493,14 @@
     "test": "the look switch > changes the mode and the design system, and the account shows both",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "landing",
+    "file": "apps/landing/src/ThemeSwitch.test.tsx",
+    "test": "the look switch > works on the public site, where nobody is signed in",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -237,6 +517,14 @@
     "test": "A contact > deletes them after asking, and Undo brings them back",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/ContactPage.test.tsx",
+    "test": "A contact > keeps them when the person says so",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -257,11 +545,19 @@
   },
   {
     "project": "mail",
+    "file": "apps/mail/src/screens/ContactsPage.test.tsx",
+    "test": "Contacts > refuses an address that is not one",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "mail",
     "file": "apps/mail/src/screens/SettingsFiltersPage.test.tsx",
     "test": "Filter settings > makes a new filter in a drawer",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "mail-firefox",
@@ -273,11 +569,19 @@
   },
   {
     "project": "mail",
+    "file": "apps/mail/src/screens/SettingsFiltersPage.test.tsx",
+    "test": "Filter settings > puts the inbox back when the run is undone",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "mail",
     "file": "apps/mail/src/screens/SettingsLabelsPage.test.tsx",
     "test": "Label settings > makes a new label, which the navigation lists too",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "mail-firefox",
@@ -306,10 +610,18 @@
   {
     "project": "mail",
     "file": "apps/mail/src/screens/SettingsRepliesPage.test.tsx",
+    "test": "Signature and reply settings > edits the reply in a dialog, and refuses one with nothing to say",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/SettingsRepliesPage.test.tsx",
     "test": "Signature and reply settings > ends a new message with the saved signature",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "mail-firefox",
@@ -317,6 +629,14 @@
     "test": "Signature and reply settings > ends a new message with the saved signature",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "ops",
+    "file": "apps/ops/src/screens/AccessPage.test.tsx",
+    "test": "Access > creates a token and shows its secret once, hidden until asked",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -348,8 +668,8 @@
     "file": "apps/ops/src/screens/IncidentsPage.test.tsx",
     "test": "Incidents > declares an incident, which raises a banner, and resolving it takes the banner down",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 3
+    "lastSeen": "2026-12-20",
+    "timesSeen": 4
   },
   {
     "project": "ops-firefox",
@@ -409,11 +729,43 @@
     "timesSeen": 1
   },
   {
+    "project": "ops",
+    "file": "apps/ops/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > resets the demo data after asking",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "ops-firefox",
     "file": "apps/ops/src/screens/SettingsPage.test.tsx",
     "test": "Settings > resets the demo data after asking",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "ops",
+    "file": "apps/ops/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > switches the mode on the whole document",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "ops",
+    "file": "apps/ops/src/ThemeSwitch.test.tsx",
+    "test": "the look switch > changes the mode and the design system, and Settings shows both",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "research",
+    "file": "apps/research/src/screens/ChatPage.test.tsx",
+    "test": "a conversation > asks before it runs a query, and draws the chart once allowed",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -433,6 +785,14 @@
     "timesSeen": 1
   },
   {
+    "project": "research",
+    "file": "apps/research/src/screens/ChatPage.test.tsx",
+    "test": "a conversation > writes a document beside the thread and a second version when asked for a change",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "research-firefox",
     "file": "apps/research/src/screens/ChatPage.test.tsx",
     "test": "a conversation > writes a document beside the thread and a second version when asked for a change",
@@ -441,11 +801,27 @@
     "timesSeen": 1
   },
   {
+    "project": "research",
+    "file": "apps/research/src/screens/pages.test.tsx",
+    "test": "settings > resets the demo data after asking",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "research-firefox",
     "file": "apps/research/src/screens/pages.test.tsx",
     "test": "the artifacts > opens one as a page with its versions, and reads an earlier one",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "research",
+    "file": "apps/research/src/screens/pages.test.tsx",
+    "test": "the library > removes a source after asking, and puts it back on undo",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -461,8 +837,8 @@
     "file": "apps/research/src/ThemeSwitch.test.tsx",
     "test": "the look switch > changes the mode and the design system, and Settings shows both",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "research-firefox",
@@ -470,6 +846,14 @@
     "test": "the look switch > changes the mode and the design system, and Settings shows both",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "sales",
+    "file": "apps/sales/src/App.test.tsx",
+    "test": "Plumbline > asks who you are, and lands on the address that was asked for",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -485,8 +869,8 @@
     "file": "apps/sales/src/App.test.tsx",
     "test": "Plumbline > starts a deal with a key, refuses an empty one, and opens the deal it made",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "sales-firefox",
@@ -494,6 +878,38 @@
     "test": "Plumbline > starts a deal with a key, refuses an empty one, and opens the deal it made",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "sales",
+    "file": "apps/sales/src/screens/AccountsPage.test.tsx",
+    "test": "Accounts > filters by region and turns the page",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "sales",
+    "file": "apps/sales/src/screens/DealPage.test.tsx",
+    "test": "A deal > asks why before it marks the deal lost, and undoes it",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "sales",
+    "file": "apps/sales/src/screens/DealPage.test.tsx",
+    "test": "A deal > wins the deal at a final value, and reopens it",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "sales",
+    "file": "apps/sales/src/screens/ForecastPage.test.tsx",
+    "test": "The forecast > changes a deal’s category from its row, and undoes it",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -509,8 +925,8 @@
     "file": "apps/sales/src/screens/PipelinePage.test.tsx",
     "test": "The pipeline > lists the deals in a table, sorts them, and deletes a selection with a way back",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "sales-firefox",
@@ -518,6 +934,14 @@
     "test": "The pipeline > lists the deals in a table, sorts them, and deletes a selection with a way back",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "sales",
+    "file": "apps/sales/src/screens/PipelinePage.test.tsx",
+    "test": "The pipeline > moves a card from its menu, and undoes it",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -537,12 +961,20 @@
     "timesSeen": 1
   },
   {
+    "project": "sales",
+    "file": "apps/sales/src/screens/TeamPage.test.tsx",
+    "test": "The team > refuses a quota of nothing, then saves the quotas and moves attainment",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "scheduler",
     "file": "apps/scheduler/src/screens/BookPage.test.tsx",
     "test": "Booking a visit > books a visit through the five steps",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "scheduler-firefox",
@@ -565,8 +997,8 @@
     "file": "apps/scheduler/src/screens/CalendarPage.test.tsx",
     "test": "The calendar > cancels a visit with a reason and keeps it on the day as cancelled",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "scheduler-firefox",
@@ -605,7 +1037,15 @@
     "file": "apps/scheduler/src/screens/ClinicsPage.test.tsx",
     "test": "A clinic > adds a room, refuses a name in use, and removes the new room with undo",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/ClinicsPage.test.tsx",
+    "test": "A clinic > lists the services and saves a change to one",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -614,6 +1054,22 @@
     "test": "Registering a patient > asks before throwing a started form away",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/PatientPage.test.tsx",
+    "test": "A patient record > adds a note, refuses an empty one, and deletes a note with undo",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/PatientPage.test.tsx",
+    "test": "A patient record > adds the patient to the waiting list",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -638,6 +1094,14 @@
     "test": "Settings > asks before signing out",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
+    "file": "apps/scheduler/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > changes the clock and the week’s first day, and shows what that reads like",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -669,8 +1133,8 @@
     "file": "apps/scheduler/src/screens/SettingsPage.test.tsx",
     "test": "Settings > locks the desk, refuses a wrong PIN and opens where the person was",
     "verdict": "load",
-    "lastSeen": "2026-12-18",
-    "timesSeen": 2
+    "lastSeen": "2026-12-20",
+    "timesSeen": 3
   },
   {
     "project": "scheduler-firefox",
@@ -693,8 +1157,8 @@
     "file": "apps/scheduler/src/screens/SettingsPage.test.tsx",
     "test": "Settings > resets the demo data after asking",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "scheduler-firefox",
@@ -713,107 +1177,11 @@
     "timesSeen": 1
   },
   {
-    "project": "fernlight-firefox",
-    "file": "apps/fernlight/src/App.test.tsx",
-    "test": "the frame > opens the palette on the key and goes to the episode picked",
+    "project": "scheduler",
+    "file": "apps/scheduler/src/ThemeSwitch.test.tsx",
+    "test": "the look switch > changes the mode and the design system, and Settings shows both",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-firefox",
-    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
-    "test": "An episode > attaches a file, and refuses one that is too large",
-    "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-webkit",
-    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
-    "test": "An episode > attaches a file, and refuses one that is too large",
-    "verdict": "load",
-    "lastSeen": "2026-12-18",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight",
-    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
-    "test": "An episode > deletes after a confirmation, and Undo brings the episode back",
-    "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-firefox",
-    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
-    "test": "An episode > deletes after a confirmation, and Undo brings the episode back",
-    "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-webkit",
-    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
-    "test": "An episode > plays its audio, and a chapter moves the player to its start",
-    "verdict": "load",
-    "lastSeen": "2026-12-18",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-firefox",
-    "file": "apps/fernlight/src/screens/EpisodePage.test.tsx",
-    "test": "An episode > records a take from the microphone only when asked, and trims it",
-    "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-firefox",
-    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
-    "test": "The library > moves a picture to another album from its menu",
-    "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-webkit",
-    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
-    "test": "The library > moves a picture to another album from its menu",
-    "verdict": "load",
-    "lastSeen": "2026-12-18",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-firefox",
-    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
-    "test": "The library > opens the pictures large and steps through them",
-    "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-firefox",
-    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
-    "test": "The library > searches by name and tag, and says so when nothing matches",
-    "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-firefox",
-    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
-    "test": "The library > shows a page of pictures and steps to the next",
-    "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
-  },
-  {
-    "project": "fernlight-firefox",
-    "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
-    "test": "The library > stars and deletes several pictures together, with a way back",
-    "verdict": "load",
-    "lastSeen": "2026-12-17",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -857,11 +1225,27 @@
     "timesSeen": 1
   },
   {
+    "project": "tracker",
+    "file": "apps/tracker/src/screens/IssuePage.test.tsx",
+    "test": "An issue > changes the status in place and offers undo",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "tracker-firefox",
     "file": "apps/tracker/src/screens/IssuePage.test.tsx",
     "test": "An issue > changes the status in place and offers undo",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "tracker",
+    "file": "apps/tracker/src/screens/IssuePage.test.tsx",
+    "test": "An issue > posts a comment written in the field",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -873,12 +1257,28 @@
     "timesSeen": 1
   },
   {
+    "project": "tracker",
+    "file": "apps/tracker/src/screens/IssuesPage.test.tsx",
+    "test": "Issues > changes the status of every ticked issue, and undoes it",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "tracker-firefox",
     "file": "apps/tracker/src/screens/IssuesPage.test.tsx",
     "test": "Issues > changes the status of every ticked issue, and undoes it",
     "verdict": "load",
     "lastSeen": "2026-12-17",
     "timesSeen": 2
+  },
+  {
+    "project": "tracker",
+    "file": "apps/tracker/src/screens/IssuesPage.test.tsx",
+    "test": "Issues > filters by a status chosen from the list",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
   },
   {
     "project": "tracker-firefox",
@@ -894,6 +1294,14 @@
     "test": "Issues > goes to the next page and back",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "tracker",
+    "file": "apps/tracker/src/screens/IssuesPage.test.tsx",
+    "test": "Issues > saves the filters as a view",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -937,6 +1345,14 @@
     "timesSeen": 1
   },
   {
+    "project": "tracker",
+    "file": "apps/tracker/src/ThemeSwitch.test.tsx",
+    "test": "the look switch > changes the mode and the design system, and Settings shows both",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
     "project": "tracker-firefox",
     "file": "apps/tracker/src/ThemeSwitch.test.tsx",
     "test": "the look switch > changes the mode and the design system, and Settings shows both",
@@ -949,8 +1365,8 @@
     "file": "apps/trips/src/screens/SignInPage.test.tsx",
     "test": "Sign in > takes a number, then any six digits, and opens Explore",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "wiki-firefox",
@@ -958,6 +1374,30 @@
     "test": "the way in > signs out from the account menu",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "wiki",
+    "file": "apps/wiki/src/screens/EditPage.test.tsx",
+    "test": "editing a page > keeps a draft a moment after a change",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "wiki",
+    "file": "apps/wiki/src/screens/HistoryPage.test.tsx",
+    "test": "a page’s history > shows what a version changed against the one before, or any other",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "wiki",
+    "file": "apps/wiki/src/screens/lists.test.tsx",
+    "test": "Recent changes > filters by the kind of change and by person, in the address",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -981,7 +1421,15 @@
     "file": "apps/wiki/src/screens/ReadPage.test.tsx",
     "test": "a page being read > moves a page under another through the dialog",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
+  },
+  {
+    "project": "wiki",
+    "file": "apps/wiki/src/screens/ReadPage.test.tsx",
+    "test": "a page being read > opens the comments, takes a reply and resolves the thread with a way back",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -994,11 +1442,27 @@
   },
   {
     "project": "wiki",
+    "file": "apps/wiki/src/screens/ReadPage.test.tsx",
+    "test": "a page being read > stars and follows, and says what that does",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "wiki",
+    "file": "apps/wiki/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > hides the table of contents when the person turns it off",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "wiki",
     "file": "apps/wiki/src/screens/SettingsPage.test.tsx",
     "test": "Settings > resets the demo data after a confirmation",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "wiki-firefox",
@@ -1006,6 +1470,14 @@
     "test": "Settings > resets the demo data after a confirmation",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/ai/prompt-input.test.ts",
+    "test": "Angular PromptInput — mentions and commands > picks with Tab, and with a press, and keeps focus in the field",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -1071,10 +1543,18 @@
   {
     "project": "angular",
     "file": "packages/angular-ui/src/structure/table.test.ts",
+    "test": "DataTable row expansion > reaches an open row’s detail with ArrowDown and ArrowUp, and keeps the column it left",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "angular",
+    "file": "packages/angular-ui/src/structure/table.test.ts",
     "test": "Table.Row > runs its click once per click, and only while it is interactive",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "angular-firefox",
@@ -1098,7 +1578,15 @@
     "file": "packages/angular/src/zag/zag.test.ts",
     "test": "the Zag adapter: checkbox > toggles an uncontrolled value and reports it, with the machine’s attributes",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
+  },
+  {
+    "project": "elements",
+    "file": "packages/elements-ui/src/screen/guards.test.ts",
+    "test": "an address a screen may not hold > is set nowhere, from a nested list, a plain object or a structured object in a list",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -1114,8 +1602,8 @@
     "file": "packages/elements-ui/src/screen/screen.test.ts",
     "test": "a control follows the reader > keeps what the reader chose until the host gives the control another value",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "elements-webkit",
@@ -1123,6 +1611,22 @@
     "test": "a control follows the reader > keeps what the reader chose until the host gives the control another value",
     "verdict": "load",
     "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
+    "project": "elements",
+    "file": "packages/elements-ui/src/screen/screen.test.ts",
+    "test": "a document > draws as the members it names, with the host’s data",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "elements",
+    "file": "packages/elements-ui/src/screen/screen.test.ts",
+    "test": "a drawing changes in place > takes new data with no element made again, and a field keeps its text and focus",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -1138,8 +1642,8 @@
     "file": "packages/engine/src/conventions/name-tip.test.ts",
     "test": "hover > opens the next tip at once while one shows, and within the skip delay after one closes",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "core-firefox",
@@ -1163,6 +1667,22 @@
     "test": "history > undoes and redoes with the keys and the commands, and says when each applies",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "ui",
+    "file": "packages/react-ui/src/controls/rich-text-input.test.tsx",
+    "test": "disabled, read-only and pending > read-only: focusable, a caret that selects with the keys, not editable, the toolbar disabled",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "ui",
+    "file": "packages/react-ui/src/controls/rich-text-input.test.tsx",
+    "test": "formatting > makes lists, quotes and code blocks from the toolbar",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -1207,11 +1727,43 @@
   },
   {
     "project": "solid",
+    "file": "packages/solid-ui/src/controls/multi-select.test.tsx",
+    "test": "choosing > opens on typing, filters, highlights the first row, and reports in options order",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "solid",
+    "file": "packages/solid-ui/src/controls/multi-select.test.tsx",
+    "test": "custom values > answers a commit it cannot take with a flash and the reason",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "solid",
+    "file": "packages/solid-ui/src/controls/multi-select.test.tsx",
+    "test": "keys > inside a Dialog, closes the list, then clears the text with the Dialog open, then closes it",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "solid",
+    "file": "packages/solid-ui/src/controls/tag-input.test.tsx",
+    "test": "committing > marks a refused entry on the container, without `data-invalid`",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "solid",
     "file": "packages/solid-ui/src/controls/tag-input.test.tsx",
     "test": "keys > clears uncommitted text on Escape inside a Dialog, which stays open until the next Escape",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-20",
+    "timesSeen": 2
   },
   {
     "project": "solid-webkit",
@@ -1219,6 +1771,46 @@
     "test": "keys > clears uncommitted text on Escape inside a Dialog, which stays open until the next Escape",
     "verdict": "load",
     "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
+    "project": "solid",
+    "file": "packages/solid-ui/src/structure/data-table.test.tsx",
+    "test": "row expansion > opens and closes a row from its disclosure, and reports each next set",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "svelte",
+    "file": "packages/svelte-ui/src/controls/multi-select.test.ts",
+    "test": "custom values > answers a commit it cannot take with a flash and the reason",
+    "verdict": "real",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "svelte",
+    "file": "packages/svelte-ui/src/controls/tag-input.test.ts",
+    "test": "committing > abandons uncommitted text on Escape, and only that",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "svelte",
+    "file": "packages/svelte-ui/src/controls/tag-input.test.ts",
+    "test": "committing > marks a refused entry on the container, without `data-invalid`",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "svelte",
+    "file": "packages/svelte-ui/src/controls/tag-input.test.ts",
+    "test": "keys > clears uncommitted text on Escape inside a Dialog, which stays open until the next Escape",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
@@ -1235,6 +1827,30 @@
     "test": "Svelte VideoPlayer — a real video > shows a spinner named for loading while the video waits for data",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "vue",
+    "file": "packages/vue-ui/src/controls/multi-select.test.ts",
+    "test": "custom values > offers the text as a mint row, adds it, clears the text and announces it",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "vue",
+    "file": "packages/vue-ui/src/controls/multi-select.test.ts",
+    "test": "the chips > plays the enter for a chip chosen after it mounts, and slides the others into a gap",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
+    "timesSeen": 1
+  },
+  {
+    "project": "vue",
+    "file": "packages/vue-ui/src/controls/tag-input.test.ts",
+    "test": "committing > takes a tag on Enter and on a comma, and empties the field",
+    "verdict": "load",
+    "lastSeen": "2026-12-20",
     "timesSeen": 1
   },
   {
