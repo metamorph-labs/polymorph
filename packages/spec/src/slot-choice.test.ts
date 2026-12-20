@@ -6,7 +6,7 @@ import { compile } from 'svelte/compiler'
 import { describe, expect, it } from 'vitest'
 
 import { emitScreen } from './emit'
-import { readNativePackage } from './emit-native'
+import { readNativePackage } from './native-package'
 import { validateSpec } from './lawful'
 import { SPEC_ID, type ScreenSpec, type SpecValue } from './schema'
 

@@ -1,7 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-
-import ts from 'typescript'
+import type ts from 'typescript'
 
 import {
   isBinding,
@@ -27,6 +24,7 @@ import {
   type NativePlatform,
   type SpecJudges,
 } from './validate'
+import type { TypeScript } from './typescript-api'
 
 /**
  * What the SwiftUI and Compose screen emitters share
@@ -81,16 +79,20 @@ export function drawnIn(platform: NativePlatform, source: string): string[] {
     : [...source.matchAll(/^fun (?:<[^>]*> )?(PM\w+)\(/gm)].map((match) => match[1] as string)
 }
 
-/** A checkout's member package for a native platform: its contract and the members it draws. */
-export function readNativePackage(root: string, platform: NativePlatform): NativePackage {
-  const files = NATIVE_FILES[platform]
-  const read = (path: string) => readFileSync(resolve(root, path), 'utf8')
-  const drawn = read(files.drawn)
+/**
+ * A member package for a native platform from the text of its two generated files: the contract
+ * and the file that lists the members it draws (`NATIVE_FILES`). A checkout reads them from disk
+ * (`readNativePackage`), and a page imports them as data (`./native/`).
+ */
+export function nativePackageOf(
+  platform: NativePlatform,
+  files: { contract: string; drawn: string },
+): NativePackage {
   return {
     platform,
-    contract: read(files.contract),
-    rendered: drawnIn(platform, drawn),
-    ...(platform === 'android' ? { calls: drawn } : {}),
+    contract: files.contract,
+    rendered: drawnIn(platform, files.drawn),
+    ...(platform === 'android' ? { calls: files.drawn } : {}),
   }
 }
 
@@ -250,6 +252,8 @@ export interface TypeRules {
  * `PM…` names exist and which enum holds a union of vocabulary types.
  */
 export interface TypeContext {
+  /** The compiler's parser, which reads the type's text. */
+  ts: TypeScript
   modules: ReadonlyMap<string, string>
   contract: Contract | null
   rules: TypeRules
@@ -271,62 +275,75 @@ const FOUNDATION_TYPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['PMControlSize', ['sm', 'md', 'lg']],
 ])
 
-/** A scalar keyword's web name and the type each language's case carries it as. */
-const SCALAR_NAMES: Partial<Record<ts.SyntaxKind, { web: string; swift: string; kotlin: string }>> =
-  {
-    [ts.SyntaxKind.StringKeyword]: { web: 'string', swift: 'String', kotlin: 'String' },
-    [ts.SyntaxKind.NumberKeyword]: { web: 'number', swift: 'Double', kotlin: 'Double' },
-    [ts.SyntaxKind.BooleanKeyword]: { web: 'boolean', swift: 'Bool', kotlin: 'Boolean' },
+/** The questions the table asks of a parsed type, over the compiler's API. */
+function typeReading(ts: TypeScript) {
+  /** A scalar keyword's web name and the type each language's case carries it as. */
+  const scalarOf = (kind: ts.SyntaxKind) => {
+    switch (kind) {
+      case ts.SyntaxKind.StringKeyword:
+        return { web: 'string', swift: 'String', kotlin: 'String' }
+      case ts.SyntaxKind.NumberKeyword:
+        return { web: 'number', swift: 'Double', kotlin: 'Double' }
+      case ts.SyntaxKind.BooleanKeyword:
+        return { web: 'boolean', swift: 'Bool', kotlin: 'Boolean' }
+      default:
+        return undefined
+    }
   }
 
-/** The text of a node, for a fault. */
-const textOf = (node: ts.Node, file: ts.SourceFile) => node.getText(file).replace(/\s+/g, ' ')
+  /** The text of a node, for a fault. */
+  const textOf = (node: ts.Node, file: ts.SourceFile) => node.getText(file).replace(/\s+/g, ' ')
 
-function stripParens(node: ts.TypeNode): ts.TypeNode {
-  let inner = node
-  while (ts.isParenthesizedTypeNode(inner)) inner = inner.type
-  return inner
-}
+  const stripParens = (node: ts.TypeNode): ts.TypeNode => {
+    let inner = node
+    while (ts.isParenthesizedTypeNode(inner)) inner = inner.type
+    return inner
+  }
 
-const isNullish = (node: ts.TypeNode) => {
-  const inner = stripParens(node)
-  return (
-    inner.kind === ts.SyntaxKind.UndefinedKeyword ||
-    (ts.isLiteralTypeNode(inner) && inner.literal.kind === ts.SyntaxKind.NullKeyword)
-  )
-}
+  const isNullish = (node: ts.TypeNode) => {
+    const inner = stripParens(node)
+    return (
+      inner.kind === ts.SyntaxKind.UndefinedKeyword ||
+      (ts.isLiteralTypeNode(inner) && inner.literal.kind === ts.SyntaxKind.NullKeyword)
+    )
+  }
 
-/** A reference's name, `React.` dropped: `MouseEvent`, `ReactEventHandler`. */
-function referenceName(type: ts.TypeReferenceNode): string | null {
-  if (ts.isIdentifier(type.typeName)) return type.typeName.text
-  return ts.isIdentifier(type.typeName.left) && type.typeName.left.text === 'React'
-    ? type.typeName.right.text
-    : null
-}
+  /** A reference's name, `React.` dropped: `MouseEvent`, `ReactEventHandler`. */
+  const referenceName = (type: ts.TypeReferenceNode): string | null => {
+    if (ts.isIdentifier(type.typeName)) return type.typeName.text
+    return ts.isIdentifier(type.typeName.left) && type.typeName.left.text === 'React'
+      ? type.typeName.right.text
+      : null
+  }
 
-/** A DOM event type, `React.` or not, alone or with `undefined`. */
-function isDomEvent(node: ts.TypeNode): boolean {
-  const inner = stripParens(node)
-  const solid = ts.isUnionTypeNode(inner) ? inner.types.filter((part) => !isNullish(part)) : [inner]
-  return (
-    solid.length > 0 &&
-    solid.every((part) => {
-      const type = stripParens(part)
-      return ts.isTypeReferenceNode(type) && DOM_EVENTS.has(referenceName(type) ?? '')
-    })
-  )
-}
+  /** A DOM event type, `React.` or not, alone or with `undefined`. */
+  const isDomEvent = (node: ts.TypeNode): boolean => {
+    const inner = stripParens(node)
+    const solid = ts.isUnionTypeNode(inner)
+      ? inner.types.filter((part) => !isNullish(part))
+      : [inner]
+    return (
+      solid.length > 0 &&
+      solid.every((part) => {
+        const type = stripParens(part)
+        return ts.isTypeReferenceNode(type) && DOM_EVENTS.has(referenceName(type) ?? '')
+      })
+    )
+  }
 
-/** `void`, or a `Promise<void>` the member does not wait for: an action's result that is nothing. */
-function isNothing(node: ts.TypeNode): boolean {
-  const type = stripParens(node)
-  if (type.kind === ts.SyntaxKind.VoidKeyword) return true
-  return (
-    ts.isTypeReferenceNode(type) &&
-    referenceName(type) === 'Promise' &&
-    type.typeArguments?.length === 1 &&
-    stripParens(type.typeArguments[0] as ts.TypeNode).kind === ts.SyntaxKind.VoidKeyword
-  )
+  /** `void`, or a `Promise<void>` the member does not wait for: an action's result that is nothing. */
+  const isNothing = (node: ts.TypeNode): boolean => {
+    const type = stripParens(node)
+    if (type.kind === ts.SyntaxKind.VoidKeyword) return true
+    return (
+      ts.isTypeReferenceNode(type) &&
+      referenceName(type) === 'Promise' &&
+      type.typeArguments?.length === 1 &&
+      stripParens(type.typeArguments[0] as ts.TypeNode).kind === ts.SyntaxKind.VoidKeyword
+    )
+  }
+
+  return { scalarOf, textOf, stripParens, isNullish, referenceName, isDomEvent, isNothing }
 }
 
 /** Whether the contract, or the foundation beside it, declares a type of this name. */
@@ -338,7 +355,9 @@ const declares = (contract: Contract, name: string) =>
  * table does not map; `nativeInputFault` turns that into the validator's fault.
  */
 export function mapInput(input: ScreenInput, context: TypeContext): MappedInput {
-  const { modules, contract, rules } = context
+  const { ts, modules, contract, rules } = context
+  const { scalarOf, textOf, stripParens, isNullish, referenceName, isDomEvent, isNothing } =
+    typeReading(ts)
   const file = ts.createSourceFile(
     'input.ts',
     `type T = ${input.type}`,
@@ -458,7 +477,7 @@ export function mapInput(input: ScreenInput, context: TypeContext): MappedInput 
           ) {
             return { name: part.typeName.text, payload: `PM${part.typeName.text}` }
           }
-          const scalar = SCALAR_NAMES[part.kind]
+          const scalar = scalarOf(part.kind)
           return scalar === undefined
             ? null
             : { name: scalar.web, payload: scalar[rules.language === 'Swift' ? 'swift' : 'kotlin'] }
@@ -662,9 +681,11 @@ export function nativeInputFault(
   rules: TypeRules,
   contract: Contract | null,
   declared: readonly string[],
+  ts: TypeScript,
 ): string | null {
   try {
     mapInput(input, {
+      ts,
       modules: modulesOf(spec),
       contract,
       rules,
@@ -1912,12 +1933,13 @@ export function nativeJudges(
   read: ((source: string) => Contract) | null,
   native: NativePackage | undefined,
   declarations: (name: string) => string[],
+  ts: TypeScript,
 ): Pick<SpecJudges, 'nativeType' | 'renders'> {
   const contract = native === undefined || read === null ? null : read(native.contract)
   const drawn = native === undefined ? null : new Set(native.rendered)
   return {
     nativeType: (input, spec) =>
-      nativeInputFault(input, spec, rules, contract, declarations(spec.name)),
+      nativeInputFault(input, spec, rules, contract, declarations(spec.name), ts),
     ...(drawn === null
       ? {}
       : { renders: (component: string) => drawn.has(dialect.drawnBy(component)) }),

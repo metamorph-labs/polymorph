@@ -59,6 +59,8 @@ which the iOS package builds and renders, and its inbox in `platforms/android/ex
 | `@polymorph/spec` | `validateSpec(registry, document, options)` → `{ ok, faults }`; `emitScreen(spec, options)` → a promise of the screen's source, in the web framework `options.framework` names (React when absent) or, for a native spec, in Swift or Kotlin against `options.native` (`readNativePackage`); `emitCheckedScreen(spec, options)` → the source plus its violations, for a caller that writes the file; `EMITTED_MARKER`, the text in an emitted file's header; `IMPORT_SOURCE`, `SOLID_IMPORT_SOURCE`, `VUE_IMPORT_SOURCE`, `SVELTE_IMPORT_SOURCE` and `ANGULAR_IMPORT_SOURCE`, the module each framework's screen imports members from; the schema (`SCREEN_SHAPE`, `SPEC_ID` = `polymorph-screen/1`) and the spec types |
 | `@polymorph/spec/validate` | `validateSpec` without the emitter, Prettier or a compiler. It runs every check except the one on an input's `type`, which the caller supplies through a `judges` argument. Browser-safe. The composer validates documents in the page through it. |
 | `@polymorph/spec/schema` | The schema and types alone. Browser-safe. |
+| `@polymorph/spec/emit-browser` | `emitScreen(spec, options, tools)`: the same emitters in a page or a worker, with no node module. `tools` holds the formatter and a function that loads TypeScript, which is asked for only for an Angular, SwiftUI or Compose screen with inputs, and may hold the project's Prettier options. A native screen's member package is imported as data the first time one is emitted (`nativePackage(platform)`). Browser-safe; `src/emit-browser.test.ts` holds its output to the root entry's. |
+| `@polymorph/spec/prettier-standalone` | `standaloneFormatter()`: Prettier's standalone build with the plugins every emitted file needs, as the formatter `emit-browser` takes. It loads Prettier when called. |
 
 Validation runs two passes. **Shape** checks whether the document is a screen spec at all.
 **Meaning** checks it against the registry: every component exists, every prop exists on it with a
@@ -68,7 +70,7 @@ every exception is at the rung its component really is. Meaning also checks the 
 prints as code. A component's name must be exactly a member, a binding a path, the names in
 `types` identifiers, and an input's `type` exactly one type. So none of them can carry an
 expression or a second statement into the emitted file. The `type` check needs the TypeScript
-parser, which the browser does not have. `validateSpec` from the root entry runs it, and the
+parser, which a page loads only when it asks for it. `validateSpec` from the root entry runs it, and the
 `./validate` subpath skips it. The MCP server's `validate` tool runs the same check when it
 receives a spec.
 

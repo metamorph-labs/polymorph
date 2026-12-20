@@ -36,12 +36,8 @@ export type { EmitCommand } from './command'
 export { MissingRegistryError, VUE_IMPORT_SOURCE } from './emit-vue'
 export { SVELTE_IMPORT_SOURCE } from './emit-svelte'
 export { ANGULAR_IMPORT_SOURCE, angularScreenSelector } from './emit-angular'
-export {
-  MissingContractError,
-  NATIVE_FILES,
-  NativeContractError,
-  readNativePackage,
-} from './emit-native'
+export { MissingContractError, NATIVE_FILES, NativeContractError } from './emit-native'
+export { readNativePackage } from './native-package'
 export { SWIFT_MODULE, SwiftContractError, swiftNames } from './emit-swift'
 export {
   KOTLIN_PACKAGE,

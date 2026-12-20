@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { loadRegistry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
-import { readNativePackage } from './src/emit-native'
+import { readNativePackage } from './src/native-package'
 import { REFERENCE_PATH, renderReference } from './src/reference'
 
 /**

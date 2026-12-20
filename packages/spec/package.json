@@ -7,7 +7,9 @@
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
     "./validate": "./src/validate.ts",
-    "./action-type": "./src/action-type.ts"
+    "./action-type": "./src/action-type.ts",
+    "./emit-browser": "./src/emit-browser.ts",
+    "./prettier-standalone": "./src/prettier-standalone.ts"
   },
   "dependencies": {
     "@polymorph/registry": "workspace:*",

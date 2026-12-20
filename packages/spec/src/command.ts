@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import type { Registry } from '@polymorph/registry'
 
 import { ELEMENTS_UNEMITTED } from './emit'
-import { readNativePackage } from './emit-native'
+import { readNativePackage } from './native-package'
 import { emitCheckedScreen, validateSpec } from './lawful'
 import type { ScreenSpec } from './schema'
 

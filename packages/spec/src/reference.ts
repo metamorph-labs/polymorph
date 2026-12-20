@@ -1,5 +1,6 @@
 import type { Registry } from '@polymorph/registry'
 import type { Shape } from '@polymorph/registry/shape'
+import ts from 'typescript'
 
 import { emitScreen } from './emit'
 import { mapInput, modulesOf, NativeContractError, Unmapped, type NativeType } from './emit-native'
@@ -513,6 +514,7 @@ export async function renderReference(sources: ReferenceSources): Promise<string
     const spec = { types: types ?? {} }
     const input = { name: 'priority', type }
     const context = (contract: typeof swiftContract, rules: typeof SWIFT_RULES) => ({
+      ts,
       modules: modulesOf(spec),
       contract,
       rules,

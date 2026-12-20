@@ -16,7 +16,16 @@ import { describe, expect, it } from 'vitest'
  * law walks the transitive *value* import graph of each entry and fails on the
  * first node-only module in it. Type-only imports are erased
  * (`verbatimModuleSyntax`: statement-level `import type` emits nothing), so
- * they are skipped by the same rule the compiler applies.
+ * they are skipped by the same rule the compiler applies. A module an entry
+ * imports on first use (`import('./native/ios.gen')`) is walked too, because
+ * the page loads it.
+ *
+ * `@polymorph/spec/emit-browser` emits every framework and platform in a page.
+ * It is passed Prettier's standalone build and TypeScript by its caller, and
+ * imports each native member package as data, so its graph holds neither.
+ * `@polymorph/spec/prettier-standalone` is the formatter a page passes it:
+ * Prettier's standalone build and plugins, the one part of Prettier that runs
+ * in a page.
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
@@ -26,6 +35,8 @@ const ENTRIES = {
   '@polymorph/spec/action-type': 'packages/spec/src/action-type.ts',
   '@polymorph/spec/schema': 'packages/spec/src/schema.ts',
   '@polymorph/registry/shape': 'packages/registry/src/shape.ts',
+  '@polymorph/spec/emit-browser': 'packages/spec/src/emit-browser.ts',
+  '@polymorph/spec/prettier-standalone': 'packages/spec/src/prettier-standalone.ts',
 }
 
 const SUBPATHS: Record<string, string> = {
@@ -45,6 +56,14 @@ const SUBPATHS: Record<string, string> = {
 
 const FORBIDDEN = /^(node:|prettier$|typescript$|jiti$)/
 
+/**
+ * Prettier's builds for a page: the standalone formatter and its parser and printer plugins,
+ * which import nothing. Prettier's root entry, which reads config files from disk, stays
+ * forbidden above.
+ */
+const PRETTIER_FOR_A_PAGE =
+  /^prettier\/(standalone|plugins\/(typescript|estree|html|babel|angular))$/
+
 /** Value imports only. `import type` is skipped here, as the compiler erases it. */
 function valueImportsOf(file: string): string[] {
   const source = readFileSync(file, 'utf8')
@@ -53,6 +72,9 @@ function valueImportsOf(file: string): string[] {
   for (const match of source.matchAll(pattern)) {
     if (match[3] !== undefined) continue
     found.push(match[5] as string)
+  }
+  for (const match of source.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+    found.push(match[1] as string)
   }
   return found
 }
@@ -78,6 +100,7 @@ function walk(entry: string, seen = new Set<string>(), trail: string[] = []): st
       )
       continue
     }
+    if (PRETTIER_FOR_A_PAGE.test(specifier)) continue
     const mapped = SUBPATHS[specifier]
     if (mapped !== undefined) {
       faults.push(...walk(mapped, seen, [...trail, entry]))
@@ -100,5 +123,21 @@ describe('the document-judging surface is browser-clean', () => {
   it('fails on the emitter, which the surface must not import', () => {
     const faults = walk('packages/spec/src/emit.ts')
     expect(faults.some((fault) => fault.includes('prettier'))).toBe(true)
+    expect(faults.some((fault) => fault.includes('typescript'))).toBe(true)
+  })
+
+  it('fails on the node reader of a native member package, which reads files', () => {
+    const faults = walk('packages/spec/src/native-package.ts')
+    expect(faults.some((fault) => fault.includes('`node:fs`'))).toBe(true)
+  })
+
+  it('walks into the member packages the browser entry loads on first use', () => {
+    const seen = new Set<string>()
+    walk(ENTRIES['@polymorph/spec/emit-browser'], seen)
+    for (const platform of ['ios', 'android']) {
+      expect(seen.has(resolve(ROOT, `packages/spec/src/native/${platform}.gen.ts`)), platform).toBe(
+        true,
+      )
+    }
   })
 })
