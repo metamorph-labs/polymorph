@@ -12,16 +12,17 @@ import {
 import styles from './overlay-panel.module.css'
 
 /**
- * A panel that floats over Studio's canvas, docked at the start edge of the space under the bar.
- * Harness, because no member floats over a surface that pans: a Drawer is modal and a SplitPane
- * gives the canvas less room. The panel is a sibling of the canvas, never inside its transform,
- * so it keeps its size at every zoom, and a drag on it does not pan the canvas.
+ * A panel that floats over Studio's canvas, docked at the start or the end edge of the space under
+ * the bar. Harness, because no member floats over a surface that pans: a Drawer is modal and a
+ * SplitPane gives the canvas less room. The panel is a sibling of the canvas, never inside its
+ * transform, so it keeps its size at every zoom, and a drag on it does not pan the canvas.
  *
  * Its header holds its heading and the control that folds it to the header and opens it again.
- * Its end edge is a separator a person drags, or moves with the arrow keys, Home and End, to set
- * its width, and Enter on the separator folds the panel, as the window-splitter pattern says. The
- * width lasts for the panel's life. Its default, least and most widths are tokens in its
- * stylesheet, which the separator reads back from the panel to say its value.
+ * The edge it faces the canvas with is a separator a person drags, or moves with the arrow keys,
+ * Home and End, to set its width, and Enter on the separator folds the panel, as the
+ * window-splitter pattern says. The width lasts for the panel's life. Its default, least and most
+ * widths are tokens in its stylesheet, which the separator reads back from the panel to say its
+ * value. Whether it is folded is its own, or its owner's when `collapsed` is given.
  */
 export interface OverlayPanelProps {
   /** The panel's heading, which names it. */
@@ -33,6 +34,12 @@ export interface OverlayPanelProps {
   /** The name of the separator that sets the panel's width: "Resize the design panel". */
   resizeLabel: string
   defaultCollapsed?: boolean
+  /** Whether the panel is folded, for an owner that keeps it; the panel keeps it when absent. */
+  collapsed?: boolean
+  /** Hears the panel fold or open, from its control or its separator. */
+  onCollapsedChange?: (collapsed: boolean) => void
+  /** The edge of the space the panel is docked at: the start edge unless given. */
+  edge?: 'start' | 'end'
   children: ReactNode
 }
 
@@ -69,11 +76,19 @@ export function OverlayPanel({
   expandLabel,
   resizeLabel,
   defaultCollapsed = false,
+  collapsed: held,
+  onCollapsedChange,
+  edge = 'start',
   children,
 }: OverlayPanelProps) {
   const panel = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLDivElement>(null)
-  const [collapsed, setCollapsed] = useState(defaultCollapsed)
+  const [own, setOwn] = useState(defaultCollapsed)
+  const collapsed = held ?? own
+  const setCollapsed = (next: boolean) => {
+    setOwn(next)
+    onCollapsedChange?.(next)
+  }
   const [width, setWidth] = useState<number | null>(null)
   const [reading, setReading] = useState<Reading | null>(null)
   const titleId = useId()
@@ -108,9 +123,14 @@ export function OverlayPanel({
     requestAnimationFrame(() => toggle.current?.querySelector('button')?.focus())
   }
 
-  /** Whether the panel's end edge is on the left, which it is in a right-to-left document. */
-  const leftward = () =>
-    panel.current !== null && getComputedStyle(panel.current).direction === 'rtl'
+  /**
+   * Whether the separator is on the panel's left side: the end edge of a start panel in a
+   * right-to-left document, or the start edge of an end panel in a left-to-right one.
+   */
+  const leftward = () => {
+    const rtl = panel.current !== null && getComputedStyle(panel.current).direction === 'rtl'
+    return edge === 'end' ? !rtl : rtl
+  }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const element = panel.current
@@ -165,6 +185,7 @@ export function OverlayPanel({
       className={styles.panel}
       aria-labelledby={titleId}
       data-collapsed={collapsed ? '' : undefined}
+      data-edge={edge}
       style={width === null ? undefined : { inlineSize: width }}
     >
       <div className={styles.header}>

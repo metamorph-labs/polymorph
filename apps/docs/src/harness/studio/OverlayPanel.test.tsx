@@ -1,4 +1,5 @@
 import { accessibilityFaults, installTestTheme } from '@polymorph/engine/testing'
+import { useState, type ComponentProps } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -26,7 +27,15 @@ afterEach(() => {
   host = null
 })
 
-function draw({ width = 1000, dir = 'ltr' }: { width?: number; dir?: 'ltr' | 'rtl' } = {}) {
+function draw({
+  width = 1000,
+  dir = 'ltr',
+  panel: props = {},
+}: {
+  width?: number
+  dir?: 'ltr' | 'rtl'
+  panel?: Partial<ComponentProps<typeof OverlayPanel>>
+} = {}) {
   host = document.createElement('div')
   host.dir = dir
   host.style.position = 'relative'
@@ -43,6 +52,7 @@ function draw({ width = 1000, dir = 'ltr' }: { width?: number; dir?: 'ltr' | 'rt
         collapseLabel="Hide the design panel"
         expandLabel="Show the design panel"
         resizeLabel="Resize the design panel"
+        {...props}
       >
         <p>What the panel holds.</p>
       </OverlayPanel>,
@@ -149,6 +159,69 @@ describe('the overlay panel', () => {
     separator()!.focus()
     await userEvent.keyboard('{ArrowLeft}')
     await vi.waitFor(() => expect(width()).toBe(start + 16))
+  })
+
+  it('docks at the end edge when asked, and widens towards the start', async () => {
+    const { panel, separator, width } = draw({ panel: { edge: 'end' } })
+    const box = panel.getBoundingClientRect()
+    expect(Math.round(host!.getBoundingClientRect().right - box.right)).toBe(Math.round(space(4)))
+    // The separator is on the panel's start edge, which faces the canvas.
+    const handle = separator()!.getBoundingClientRect()
+    expect(handle.left).toBeLessThan(box.left)
+    expect(handle.right).toBeGreaterThan(box.left)
+    const start = width()
+    separator()!.focus()
+    await userEvent.keyboard('{ArrowLeft}')
+    await vi.waitFor(() => expect(width()).toBe(start + 16))
+    const y = handle.top + 50
+    const init = { bubbles: true, cancelable: true, pointerId: 6, button: 0, clientY: y }
+    const from = handle.left + handle.width / 2
+    separator()!.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientX: from }))
+    separator()!.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX: from - 30 }))
+    await vi.waitFor(() => expect(width()).toBe(start + 16 + 30))
+    separator()!.dispatchEvent(new PointerEvent('pointerup', { ...init, clientX: from - 30 }))
+  })
+
+  it('docks at the end edge on the left in a right-to-left document', () => {
+    const { panel } = draw({ dir: 'rtl', panel: { edge: 'end' } })
+    const box = panel.getBoundingClientRect()
+    expect(Math.round(box.left - host!.getBoundingClientRect().left)).toBe(Math.round(space(4)))
+  })
+
+  it('folds as its owner says, and tells the owner when a person folds it', async () => {
+    const heard: boolean[] = []
+    function Owned() {
+      const [collapsed, setCollapsed] = useState(true)
+      return (
+        <OverlayPanel
+          title="History"
+          collapseLabel="Hide the history"
+          expandLabel="Show the history"
+          resizeLabel="Resize the history"
+          collapsed={collapsed}
+          onCollapsedChange={(next) => {
+            heard.push(next)
+            setCollapsed(next)
+          }}
+        >
+          <p>Steps.</p>
+        </OverlayPanel>
+      )
+    }
+    host = document.createElement('div')
+    host.style.position = 'relative'
+    host.style.containerType = 'size'
+    host.style.width = '1000px'
+    host.style.height = '600px'
+    document.body.append(host)
+    const drawn = createRoot(host)
+    root = drawn
+    flushSync(() => drawn.render(<Owned />))
+    const button = host.querySelector('button')!
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    await userEvent.click(button)
+    await vi.waitFor(() => expect(button.getAttribute('aria-expanded')).toBe('true'))
+    expect(heard).toEqual([false])
   })
 
   it('folds from its separator with Enter, and gives focus to the control that opens it', async () => {
