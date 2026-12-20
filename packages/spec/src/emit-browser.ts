@@ -28,6 +28,7 @@ export {
   UnemittedFrameworkError,
 } from './emit-core'
 export type { EmitOptions, Formatter } from './emit-core'
+export { LoweringError } from './lower'
 export { MissingContractError, NativeContractError } from './emit-native'
 export { MissingRegistryError } from './emit-vue'
 export type { TypeScript } from './typescript-api'

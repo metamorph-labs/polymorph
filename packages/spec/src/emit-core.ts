@@ -9,6 +9,7 @@ import { MissingContractError } from './emit-native'
 import { svelteScreen } from './emit-svelte'
 import { swiftScreen } from './emit-swift'
 import { MissingRegistryError, vueScreen, withNodeType } from './emit-vue'
+import { lowerScreen, type LowerOptions } from './lower'
 import {
   drawsNothingAt,
   isBinding,
@@ -18,8 +19,11 @@ import {
   isObjectValue,
   isWhen,
   onlyWhen,
+  SCREEN_STATE_INPUT,
+  stateLiteral,
   whenForm,
   type Binding,
+  type ScreenPairing,
   type ScreenSpec,
   type SpecEach,
   type SpecElement,
@@ -170,6 +174,17 @@ export interface EmitOptions {
    * no other screen needs it.
    */
   native?: NativePackage
+  /**
+   * The design project's blocks, by id, for a screen that places one
+   * (`$block`). The screen is lowered before it is emitted (`lower.ts`).
+   */
+  blocks?: LowerOptions['blocks']
+  /**
+   * The text each of the design project's assets is written as, by id: its
+   * path, or the address it is served at, for a screen that names one
+   * (`$asset`).
+   */
+  assets?: LowerOptions['assets']
 }
 
 /** Formats a source with Prettier's options: Prettier's `format`, or its standalone build's. */
@@ -200,10 +215,17 @@ export interface EmitTools {
  * `emit-browser.ts` call it, each with the tools of the place it runs in.
  */
 export async function emitWith(
-  spec: ScreenSpec,
+  written: ScreenSpec,
   options: EmitOptions,
   tools: EmitTools,
 ): Promise<string> {
+  // What a design project adds is lowered away first, so each emitter reads the format it always
+  // has. The pairing and the states' data are written beside the screen, from the spec as written.
+  const spec = lowerScreen(written, {
+    ...(options.blocks === undefined ? {} : { blocks: options.blocks }),
+    ...(options.assets === undefined ? {} : { assets: options.assets }),
+  })
+  const around: Around = { theme: written.theme, states: statesOf(written, spec) }
   // Only the Angular, Swift and Kotlin emitters read an input's type, and only when there is one.
   const typescript = async () => (spec.inputs.length === 0 ? null : tools.typescript())
 
@@ -213,36 +235,41 @@ export async function emitWith(
     if (native.platform !== spec.platform) {
       throw new MissingContractError(spec.platform, native.platform)
     }
+    // A native emitter has no place for sample data, so a native screen's states are not written.
+    const wears = around.theme === undefined ? '' : ` ${wearing(around.theme)}`
     return spec.platform === 'ios'
-      ? swiftScreen(spec, native, EMITTED_MARKER, await typescript())
+      ? swiftScreen(spec, native, EMITTED_MARKER, wears, await typescript())
       : kotlinScreen(
           spec,
           native,
           EMITTED_MARKER,
+          wears,
           kotlinPackageOf(options.filepath),
           await typescript(),
         )
   }
   if (options.framework === 'elements') throw new UnemittedFrameworkError(options.framework)
   const local = tools.options === undefined ? null : await tools.options(options.filepath)
+  const states = statesConstant(spec.name, around.states)
 
   if (options.framework === 'vue') {
     if (options.registry === undefined) throw new MissingRegistryError()
-    return tools.format(vueScreen(spec, options.registry, header(spec)), {
+    return tools.format(vueScreen(spec, options.registry, header(spec, around), states), {
       ...local,
       parser: 'vue',
     })
   }
   if (options.framework === 'svelte') {
     if (options.registry === undefined) throw new MissingRegistryError('svelte')
-    return svelteScreen(spec, options.registry, header(spec), local, tools.format)
+    return svelteScreen(spec, options.registry, header(spec, around), states, local, tools.format)
   }
   if (options.framework === 'angular') {
     if (options.registry === undefined) throw new MissingRegistryError('angular')
     return angularScreen(
       spec,
       options.registry,
-      header(spec),
+      header(spec, around),
+      states,
       local,
       tools.format,
       await typescript(),
@@ -252,13 +279,62 @@ export async function emitWith(
   // A Solid screen takes a node as Solid's `JSX.Element`.
   const code =
     options.framework === 'solid'
-      ? tsxScreen(withNodeType(spec, 'solid'), SOLID_DIALECT)
-      : tsxScreen(spec, REACT_DIALECT)
+      ? tsxScreen(withNodeType(spec, 'solid'), SOLID_DIALECT, around, states)
+      : tsxScreen(spec, REACT_DIALECT, around, states)
   return tools.format(code, { ...local, parser: 'typescript' })
 }
 
+/* -------------------------------------------------------------------------- */
+/* What a design project adds, written beside the screen                      */
+/* -------------------------------------------------------------------------- */
+
+/** What the spec as written says around its tree: the pairing it wears and its states' data. */
+interface Around {
+  theme: ScreenPairing | undefined
+  /** Each state's data by its literal, with the `screenState` it is drawn in when it decides any. */
+  states: [literal: string, data: Record<string, unknown>][]
+}
+
+/**
+ * Each state's data, keyed by its literal (`stateLiteral`). When the lowered screen decides by
+ * `screenState`, each state's entry names it first, so spreading an entry draws that state.
+ */
+function statesOf(written: ScreenSpec, lowered: ScreenSpec): Around['states'] {
+  const decides = lowered.inputs.some((input) => input.name === SCREEN_STATE_INPUT)
+  return (written.states ?? []).map((state) => {
+    const literal = stateLiteral(state)
+    return [literal, decides ? { [SCREEN_STATE_INPUT]: literal, ...state.data } : state.data]
+  })
+}
+
+/** The sentence a header says the pairing in. */
+const wearing = (theme: ScreenPairing): string =>
+  `The screen wears the system \`${theme.system}\` and the palette \`${theme.palette}\`.`
+
+/**
+ * The states' data as a constant beside the component, typed by its props, or `null` for a screen
+ * with no states. A container or a story spreads one entry to draw the screen in that state.
+ */
+function statesConstant(name: string, states: Around['states']): string | null {
+  if (states.length === 0) return null
+  const entries = states.map(
+    ([literal, data]) => `  ${JSON.stringify(literal)}: ${JSON.stringify(data)},`,
+  )
+  return [
+    '/** The data of each state the screen is designed in, by the state’s name. */',
+    `export const ${name}States = {`,
+    ...entries,
+    `} satisfies Record<string, Partial<${name}Props>>`,
+  ].join('\n')
+}
+
 /** The TSX file, unformatted. */
-function tsxScreen(spec: ScreenSpec, dialect: TsxDialect): string {
+function tsxScreen(
+  spec: ScreenSpec,
+  dialect: TsxDialect,
+  around: Around,
+  states: string | null,
+): string {
   const walk: TsxWalk = {
     used: new Set(),
     dialect,
@@ -269,12 +345,13 @@ function tsxScreen(spec: ScreenSpec, dialect: TsxDialect): string {
   const body = element(spec.root, walk, 2, false)
 
   return [
-    header(spec),
+    header(spec, around),
     '',
     ...imports(spec, walk),
     '',
     propsInterface(spec),
     '',
+    ...(states === null ? [] : [states, '']),
     // Zero inputs is what the composer produces (literal-first documents). An
     // empty destructuring would be a parameter with nothing in it, so the
     // component takes no arguments, and the empty Props interface remains the
@@ -300,7 +377,7 @@ function tsxScreen(spec: ScreenSpec, dialect: TsxDialect): string {
  */
 const inComment = (text: string) => text.replace(/\*\//g, '*\\/')
 
-function header(spec: ScreenSpec): string {
+function header(spec: ScreenSpec, around: Around): string {
   return [
     '/**',
     // One comment line per line of prose, so a purpose that runs to a second
@@ -312,6 +389,7 @@ function header(spec: ScreenSpec): string {
     ` * ${EMITTED_MARKER} (\`${spec.spec}\`). Composition and bindings only:`,
     ' * this file holds no state, computes nothing, and expresses no style — the',
     ' * container that renders it owns all three.',
+    ...(around.theme === undefined ? [] : [' *', ` * ${inComment(wearing(around.theme))}`]),
     ' */',
   ].join('\n')
 }

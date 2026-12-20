@@ -16,6 +16,7 @@ import { MissingContractError, NativeContractError } from './emit-native'
 import { swiftJudges, swiftScreenViolations } from './emit-swift'
 import { MissingRegistryError } from './emit-vue'
 import { inputTypeFault } from './input-type'
+import { lower, LoweringError } from './lower'
 import type { ScreenSpec } from './schema'
 import {
   validateSpec as validateComposition,
@@ -131,6 +132,16 @@ export async function emitCheckedScreen(
       error instanceof UnemittedFrameworkError
     )
       return { code: '', violations: [], warnings: [], fatal: error.message, faults: [] }
+    // A block, an asset or a state the caller did not give: each at its place in the spec.
+    if (error instanceof LoweringError) {
+      return {
+        code: '',
+        violations: [],
+        warnings: [],
+        fatal: error.message,
+        faults: [...error.faults],
+      }
+    }
     throw error
   }
   // The red rules read TSX, Vue, Svelte and Angular. A native view is held to the native
@@ -157,17 +168,29 @@ export async function emitCheckedScreen(
   const filename = DEFAULT_PATHS.application.code.replace(/\.tsx$/, FRAMEWORK_EXTENSIONS[framework])
   const { diagnostics, fatal } = await verify(code, { filename, framework })
   const violations = errorsOf(diagnostics)
+  // The file was emitted from the lowered spec, so a report is placed in it, then moved to the
+  // element of the spec as written.
+  const lowered = lower(spec, {
+    ...(options.blocks === undefined ? {} : { blocks: options.blocks }),
+    ...(options.assets === undefined ? {} : { assets: options.assets }),
+  })
   return {
     code,
     violations,
     warnings: warningsOf(diagnostics),
     fatal,
-    faults: emittedFaults(spec, code, violations, framework),
+    faults: emittedFaults(lowered.spec, code, violations, framework).map((fault) => ({
+      ...fault,
+      path: lowered.written(fault.path),
+    })),
   }
 }
 
-/** What `checkSpec` needs beyond the spec check's options: the registry the emitters read. */
-export type CheckOptions = SpecOptions
+/**
+ * What `checkSpec` needs beyond the spec check's options: the design project's blocks and assets,
+ * for a screen that names one, which is emitted lowered (`lower.ts`).
+ */
+export type CheckOptions = SpecOptions & Pick<EmitOptions, 'blocks' | 'assets'>
 
 /**
  * Checks a spec as far as emitting it: everything `validateSpec` checks, and
@@ -180,7 +203,8 @@ export type CheckOptions = SpecOptions
  * the author never saw. The screen is emitted for the framework the check is
  * for, and a native screen is held to the native screen contract. A target
  * that cannot be emitted here (the elements, or a native screen without its
- * member package) is checked as far as `validateSpec` goes.
+ * member package), and a screen that names a block or an asset `options` does
+ * not hold, is checked as far as `validateSpec` goes.
  */
 export async function checkSpec(
   registry: Registry,
@@ -192,8 +216,16 @@ export async function checkSpec(
   const spec = document as ScreenSpec
   const native = spec.platform === 'ios' || spec.platform === 'android'
   if (options.framework === 'elements' || (native && options.native === undefined)) return checked
+  const held = {
+    ...(options.blocks === undefined ? {} : { blocks: options.blocks }),
+    ...(options.assets === undefined ? {} : { assets: options.assets }),
+  }
+  // A screen that names a block or an asset the caller did not give is checked as far as
+  // `validateSpec` goes, as one for a target that cannot be emitted here is.
+  if (lower(spec, held).faults.length > 0) return checked
   const emitted = await emitCheckedScreen(spec, {
     registry,
+    ...held,
     ...(native ? {} : { framework: options.framework ?? 'react' }),
     ...(options.native === undefined ? {} : { native: options.native }),
   })

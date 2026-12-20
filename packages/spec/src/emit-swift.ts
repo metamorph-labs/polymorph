@@ -440,13 +440,15 @@ function inertResult(result: NativeType, action: string, names: { actions: strin
 
 /**
  * The emitted file, from a lawful `ios` spec and the member package.
- * `marker` is the text every emitted file's header holds, and `ts` reads the
+ * `marker` is the text every emitted file's header holds, `wears` the sentence
+ * that names the pairing the screen wears (empty for none), and `ts` reads the
  * inputs' types; a spec with no inputs needs none.
  */
 export function swiftScreen(
   spec: ScreenSpec,
   native: NativePackage,
   marker: string,
+  wears: string,
   ts: TypeScript | null,
 ): string {
   const contract = readSwiftContract(native.contract)
@@ -573,7 +575,7 @@ export function swiftScreen(
     `${marker} (\`${spec.spec}\`): \`${spec.name}\`, for iOS. The view is the spec's tree and ` +
       'nothing more: it holds no state, calls nothing asynchronous and navigates nowhere. The ' +
       'app renders it from a store that owns the model, its tasks and its router, and supplies ' +
-      'the actions (`design/native/screen-contract.md`).',
+      `the actions (\`design/native/screen-contract.md\`).${wears}`,
     0,
   )
 

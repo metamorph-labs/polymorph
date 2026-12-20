@@ -171,8 +171,17 @@ interface Walk {
   nodes: ReadonlySet<string>
 }
 
-/** The SFC, unformatted. `header` is the doc comment the React emitter writes. */
-export function vueScreen(written: ScreenSpec, registry: Registry, header: string): string {
+/**
+ * The SFC, unformatted. `header` is the doc comment the React emitter writes, and `states` the
+ * constant of the states' data, or `null`. A `<script setup>` exports no value, so the constant is
+ * in a plain `<script>` of its own.
+ */
+export function vueScreen(
+  written: ScreenSpec,
+  registry: Registry,
+  header: string,
+  states: string | null,
+): string {
   const spec = withNodeType(written, 'vue')
   const walk: Walk = {
     used: new Set(),
@@ -198,7 +207,8 @@ export function vueScreen(written: ScreenSpec, registry: Registry, header: strin
     '</script>',
   ]
 
-  return [...script, '', '<template>', template, '</template>', ''].join('\n')
+  const exported = states === null ? [] : ['', '<script lang="ts">', states, '</script>']
+  return [...script, ...exported, '', '<template>', template, '</template>', ''].join('\n')
 }
 
 /* -------------------------------------------------------------------------- */
