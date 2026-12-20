@@ -35,16 +35,19 @@ export const isPlacement = (value: unknown): value is BlockPlacement =>
 export const isAssetReference = (value: unknown): value is AssetReference =>
   isRecord(value) && typeof value['$asset'] === 'string'
 
+/** Whether a value is a list drawn from an input: an object whose `$each` is text. */
 export const isEachValue = (value: unknown): value is ProjectEach =>
   isRecord(value) && typeof value['$each'] === 'string'
 
+/** Whether a value is a choice by an input: an object whose `$when` is text, with `cases`. */
 export const isWhenValue = (value: unknown): value is ProjectWhen =>
   isRecord(value) && typeof value['$when'] === 'string' && isRecord(value['cases'])
 
+/** Whether a value is an object written out field by field: an object with `$object`. */
 export const isObjectForm = (value: unknown): value is ProjectObjectValue =>
   isRecord(value) && isRecord(value['$object'])
 
-/** Whether a value carries a lasting id where an element can go. */
+/** Whether a value is an element or a placed block: what can carry a lasting id in a tree. */
 export const isNode = (value: unknown): value is TreeNode =>
   isElementValue(value) || isPlacement(value)
 

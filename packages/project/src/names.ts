@@ -21,9 +21,13 @@ export function kebab(name: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+/** The manifest's file, at the folder's top. */
 export const MANIFEST_FILE = 'project.json'
+/** The canvas's file: where each screen is drawn. */
 export const CANVAS_FILE = 'canvas.json'
+/** The comments' file: every thread of the project. */
 export const COMMENTS_FILE = 'comments.json'
+/** The asset list's file. Each asset's bytes are in the folder of its kind beside it. */
 export const ASSETS_FILE = 'assets/assets.json'
 
 /** The folder a kind of asset is kept in. */
@@ -33,11 +37,16 @@ export const ASSET_FOLDERS: Record<Asset['kind'], string> = {
   image: 'assets/images',
 }
 
+/** A system's file, by the system's name. */
 export const systemFile = (name: string): string => `systems/${name}.json`
+/** A palette's file, by the palette's name. */
 export const paletteFile = (name: string): string => `palettes/${name}.json`
+/** A screen's file: its name in kebab case, in `screens/`. */
 export const screenFile = (screen: Pick<Screen, 'name'>): string =>
   `screens/${kebab(screen.name)}.json`
+/** A block's file: its name in kebab case, in `blocks/`. */
 export const blockFile = (block: Pick<Block, 'name'>): string => `blocks/${kebab(block.name)}.json`
+/** An asset's bytes' file: its file name, in the folder of its kind. */
 export const assetFile = (asset: Pick<Asset, 'kind' | 'file'>): string =>
   `${ASSET_FOLDERS[asset.kind]}/${asset.file}`
 
