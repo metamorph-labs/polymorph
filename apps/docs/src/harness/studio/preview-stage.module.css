@@ -3,8 +3,6 @@
    The room a panel takes is its default width and its margin (`overlay-panel.module.css`). */
 
 .stage {
-  --studio-panel-room: calc(var(--pm-space-10) * 3.5 + var(--pm-space-4) * 2);
-
   position: absolute;
   inset: 0;
   display: flex;
@@ -14,11 +12,11 @@
 }
 
 .stage[data-start-panel] {
-  padding-inline-start: var(--studio-panel-room);
+  padding-inline-start: calc(var(--pm-space-10) * 3.5 + var(--pm-space-4) * 2);
 }
 
 .stage[data-end-panel] {
-  padding-inline-end: var(--studio-panel-room);
+  padding-inline-end: calc(var(--pm-space-10) * 3.5 + var(--pm-space-4) * 2);
 }
 
 /* Too narrow for a panel beside the screen: a panel covers it, and the screen keeps the width. */
