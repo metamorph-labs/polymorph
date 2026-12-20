@@ -38,7 +38,7 @@ import {
 import type { ProjectRegistry } from './integrity'
 import type { Fault, Pairing, Project } from './model'
 import type { Built, DocumentPath } from './ops'
-import { isRecord } from './tree'
+import { isRecord } from './places'
 
 /* -------------------------------------------------------------------------- */
 /* The token table                                                            */

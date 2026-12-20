@@ -15,7 +15,7 @@ import type { ComponentException } from '@polymorph/theme'
 import type { ProjectRegistry } from './integrity'
 import type { Block, Element, Pairing, Project, Screen } from './model'
 import { familyOf } from './system'
-import { blocksIn, isElementNode, isPlacement, places } from './tree'
+import { blocksIn, isElementNode, isPlacement, places } from './places'
 
 /** A change to a system, as far as its reach is concerned. */
 export type Change =

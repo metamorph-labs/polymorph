@@ -64,7 +64,7 @@ import {
   withProps,
   type Place,
   type TreeNode,
-} from './tree'
+} from './places'
 
 export type { ProjectRegistry } from './integrity'
 

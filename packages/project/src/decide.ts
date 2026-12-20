@@ -22,7 +22,7 @@ import type { ProjectRegistry } from './integrity'
 import type { Element, Fault, Pairing, Project, Screen } from './model'
 import { applyAll, newId, type OpContext, type Operation } from './ops'
 import { readability, setAxis, setMemberException, tokenTable } from './system'
-import { isElementNode, isRecord, placeOf, places } from './tree'
+import { isElementNode, isRecord, placeOf, places } from './places'
 
 /* -------------------------------------------------------------------------- */
 /* Wishes                                                                     */

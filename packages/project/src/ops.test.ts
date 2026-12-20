@@ -25,7 +25,7 @@ import {
   starterProject,
   wholeProjectFaults,
 } from './testing/starter'
-import { placeOf } from './tree'
+import { placeOf } from './places'
 
 /**
  * What each operation does and refuses, case by case. The laws over generated sequences

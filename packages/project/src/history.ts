@@ -27,7 +27,7 @@ import {
   type Operation,
 } from './ops'
 import type { Block, Fault, Project, Screen } from './model'
-import { assetsIn, blocksIn, equal, isElementNode, isRecord, places, type Place } from './tree'
+import { assetsIn, blocksIn, equal, isElementNode, isRecord, places, type Place } from './places'
 
 /* -------------------------------------------------------------------------- */
 /* Undo and redo                                                              */

@@ -26,7 +26,7 @@ import {
   isRecord,
   isTreeNode,
   places,
-} from './tree'
+} from './places'
 
 /**
  * What the core reads of the registry: the members with their props, parts and the tokens their

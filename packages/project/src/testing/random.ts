@@ -10,7 +10,7 @@ import {
   type Operation,
 } from '../ops'
 import type { ProjectRegistry } from '../integrity'
-import { blocksIn, isElementNode, isPlacement, places, type Place } from '../tree'
+import { blocksIn, isElementNode, isPlacement, places, type Place } from '../places'
 import { PNG } from './starter'
 
 /**

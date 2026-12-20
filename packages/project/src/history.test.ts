@@ -26,7 +26,7 @@ import {
 } from './history'
 import type { Element, Project } from './model'
 import { applyAll, toBase64, type Operation } from './ops'
-import { equal } from './tree'
+import { equal } from './places'
 import { generate, random } from './testing/random'
 import { canonical, counterIds, deepFreeze, PNG, REGISTRY, starterProject } from './testing/starter'
 

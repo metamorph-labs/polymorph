@@ -13,7 +13,7 @@ import {
   type ProjectRegistry,
 } from '../integrity'
 import type { Element, Fault, Project, Screen } from '../model'
-import { equal, isRecord, isTreeNode } from '../tree'
+import { equal, isRecord, isTreeNode } from '../places'
 
 /**
  * What the core's tests share: the registry, the house systems and palettes as their files hold

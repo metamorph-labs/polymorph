@@ -4,7 +4,7 @@ import { decide, oneOffs, repeated, type Decision } from './decide'
 import type { Element, Project } from './model'
 import { applyAll, type Operation } from './ops'
 import { setPin } from './system'
-import { isElementNode, places } from './tree'
+import { isElementNode, places } from './places'
 import {
   counterIds,
   deepFreeze,
