@@ -23,6 +23,8 @@ proposal.words // each word of the intent, and whether the proposal read it
 ```
 
 [polymorph.dev](https://polymorph.dev) shows what Polymorph is.
+[docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md) is the
+reference for using the packages from another repository, and
 [docs/theming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/theming.md) explains
 systems, palettes and the theme laws.
 

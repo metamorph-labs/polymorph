@@ -30,6 +30,7 @@ export const PUBLISHED_NAMES: Readonly<Record<string, string>> = {
   '@polymorph/elements': '@metamorph-labs/polymorph-elements',
   '@polymorph/elements-ui': '@metamorph-labs/polymorph-elements-ui',
   '@polymorph/screen': '@metamorph-labs/polymorph-screen',
+  '@polymorph/project': '@metamorph-labs/polymorph-project',
   '@polymorph/tools': '@metamorph-labs/polymorph',
 }
 
