@@ -67,6 +67,8 @@ export interface ScreenPreviewProps {
   fit?: 'width' | 'contain'
   /** Each time the frame has drawn or patched what it was sent. */
   onDrawn?: (drawn: FrameDrawn) => void
+  /** After each drawing: what the frame could not draw, empty when it drew everything. */
+  onFaults?: (faults: FrameFault[]) => void
   /** The frame, for a caller that reads a computed value from it or takes a picture of it. */
   frameRef?: Ref<ScreenFrameHandle>
 }
@@ -100,6 +102,7 @@ export function ScreenPreview({
   onViewChange,
   fit = 'width',
   onDrawn,
+  onFaults,
   frameRef,
 }: ScreenPreviewProps) {
   const has = (id: string | null): id is string => id !== null && project.screens[id] !== undefined
@@ -244,7 +247,10 @@ export function ScreenPreview({
         title={`${where}, on a ${device.toLowerCase()}`}
         label={`${device}, ${String(DEVICES[view.device].width)} pixels wide`}
         onDrawn={onDrawn}
-        onFaults={(next) => setFaults({ screen: screen.id, faults: next })}
+        onFaults={(next) => {
+          setFaults({ screen: screen.id, faults: next })
+          onFaults?.(next)
+        }}
       />
     </Stack>
   )
