@@ -231,9 +231,10 @@ const server = createServer((request, response) => {
     extname(file) !== '.html' &&
     existsSync(file) &&
     statSync(file).isFile()
-  // `frame.html` is the fixture specimen document, a second real entry.
-  const frame = path === '/frame.html'
-  if (asset || frame) {
+  // `frame.html`, the fixture specimen document, and `screen.html`, the screen page, are the
+  // site's two other real entries.
+  const entry = path === '/frame.html' || path === '/screen.html'
+  if (asset || entry) {
     response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' })
     response.end(readFileSync(file))
     return

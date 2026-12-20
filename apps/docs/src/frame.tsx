@@ -5,6 +5,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { installFonts } from './fonts'
+import { Gallery } from './harness/Gallery'
 import { ensurePairing, installThemes } from './themes'
 
 /**
@@ -253,11 +254,18 @@ const entryIndex = rawEntry === null || rawEntry === '' ? -1 : Number(rawEntry)
 const screen = params.get('screen') === '1'
 const fixture = GALLERIES.find((states) => states.component === componentName)
 const entry = Number.isInteger(entryIndex) ? fixture?.entries[entryIndex] : undefined
+/** An address that names a gallery and no entry draws the whole gallery (`Gallery`). */
+const gallery = rawEntry === null ? fixture : undefined
 
 document.title =
-  entry === undefined ? 'Fixture — Polymorph' : `${componentName} — ${entry.name} — Polymorph`
+  gallery !== undefined
+    ? `${componentName} — Polymorph`
+    : entry === undefined
+      ? 'Fixture — Polymorph'
+      : `${componentName} — ${entry.name} — Polymorph`
 
 function FrameHost() {
+  if (gallery !== undefined) return <Gallery states={gallery} />
   if (entry === undefined) {
     return (
       <Text size="sm" tone="secondary">

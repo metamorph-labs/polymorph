@@ -665,14 +665,14 @@ const directoryOf = (name: string): string => name.replace('@polymorph/', 'packa
 
 /**
  * The manifests React's ranges are read from: the vocabulary, its foundation
- * and the workbench.
+ * and the docs site.
  *
- * The workbench is included only for the webfonts. Apps load fonts and the
+ * The docs site is included only for the webfonts. Apps load fonts and the
  * library never bundles them, so `@fontsource-variable/*` appears in no
- * package manifest. The workbench is the one app that renders every system,
- * so its versions are the ones the systems were designed with.
+ * package manifest. The docs site renders every system, so its versions are
+ * the ones the systems were designed with.
  */
-const REACT_MANIFESTS: readonly string[] = ['packages/react-ui', 'packages/react', 'apps/workbench']
+const REACT_MANIFESTS: readonly string[] = ['packages/react-ui', 'packages/react', 'apps/docs']
 
 /**
  * Every range a set of manifests declares, merged into one record.
@@ -746,7 +746,7 @@ function rangesOf(
  *
  * Ranges are read from the manifests of the React vocabulary and its
  * foundation, the packages a React member can import from, and from the
- * workbench for the fonts (`REACT_MANIFESTS`). So an install writes the range
+ * docs site for the fonts (`REACT_MANIFESTS`). So an install writes the range
  * the vocabulary was built and tested against, not whatever `latest` is on the
  * day of the install. Another framework's ranges are read from that
  * framework's own manifests (`readFrameworkPackageVersions`).
@@ -839,7 +839,7 @@ export interface FontRequirement {
  * The family -> fontsource-package derivation lives beside the font seeds it
  * reads (`@polymorph/theme`). This front consumes it like every other engine
  * fact. It is still checked here: `registry.test.ts` asserts that every
- * package it produces is one the workbench installs.
+ * package it produces is one the docs site installs.
  */
 import { FONT_ROLES, fontPackage, fontSlot, type FontFamilies } from '@polymorph/theme'
 

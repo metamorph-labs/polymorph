@@ -523,15 +523,17 @@ fixtures.
 ## The layout scan
 
 ```sh
-pnpm build && pnpm layout            # the scan measures the built workbench, so build it first
-pnpm layout breadcrumbs '^/pages/'   # only the routes a pattern matches
+pnpm build && pnpm layout            # the scan measures the built apps, so build them first
+pnpm layout breadcrumbs '^/pages/'   # only the pages a pattern matches, without regard to case
 ```
 
-`pnpm layout` (`scripts/layout.mjs`) opens the workbench's own pages in Chromium and runs the
-layout measure on each. The measure is the one `render_screen` answers with
+`pnpm layout` (`scripts/layout.mjs`) opens the members' galleries and the sample screens in
+Chromium and runs the layout measure on each. The measure is the one `render_screen` answers with
 (`packages/engine/src/testing/measure.ts`). The pages are every member's gallery, the Relay screens
-and the sample pages under `/pages`. A gallery draws every entry of its member's states fixture,
-so the scan reads every state the vocabulary declares. Each page is measured three times: in a
+and the sample pages under `/pages`. A gallery is drawn whole by the docs site's specimen document
+(`/frame.html?component=<member>`, `apps/docs/src/harness/Gallery.tsx`): every entry of its
+member's states fixture in one page, so the scan reads every state the vocabulary declares. The
+Relay screens and the sample pages are drawn by the workbench. Each page is measured three times: in a
 375×812 window and in a 1440×900 one, light, with reduced motion, so every state is at rest; and
 in a 375×812 window, dark, with motion on, where the measure waits for every finite animation to
 end before it reads the page. The sample pictures the Markdown fixtures name are answered with a
@@ -634,8 +636,9 @@ list of accepted faults. A fault is fixed where it is decided:
 - **In the measure**, when the report is false. `packages/mcp/src/measure.test.ts` gets a page that
   looks like the fault and is lawful.
 
-The scan serves `apps/workbench/dist` itself, on a port the system picks, so it needs the build
-and no free port. It runs on Chromium only: the measure asks the page what a touch lands on, and
+The scan serves `apps/docs/dist` and `apps/workbench/dist` itself, each on a port the system
+picks, so it needs the builds and no free port. A run whose patterns choose pages of one app needs
+only that app's build. It runs on Chromium only: the measure asks the page what a touch lands on, and
 the engines gate does not repeat it.
 
 ## The site check

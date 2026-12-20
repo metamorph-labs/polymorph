@@ -1222,21 +1222,22 @@ describe('it says what an install needs, so the installer does not have to guess
     expect(registry.packages['@polymorph/theme']).toBeUndefined()
   })
 
-  it('resolves every system’s fonts to a package the workbench actually installs', () => {
+  it('resolves every system’s fonts to a package the docs site actually installs', () => {
     // The derivation `"Plus Jakarta Sans Variable"` -> `@fontsource-variable/…`
     // applies fontsource's naming convention instead of reading a declared
-    // name, so it is checked against the one app that renders every system. A
-    // family whose package breaks the convention fails here, not in a
-    // consumer's install, where a theme would render in Times New Roman.
-    const workbench = JSON.parse(
-      readFileSync(resolve(ROOT, 'apps/workbench/package.json'), 'utf8'),
-    ) as { dependencies: Record<string, string> }
-    const installed = Object.keys(workbench.dependencies).filter((name) =>
+    // name, so it is checked against the app whose manifest an install reads
+    // the fonts' ranges from, which renders every system. A family whose
+    // package breaks the convention fails here, not in a consumer's install,
+    // where a theme would render in Times New Roman.
+    const docs = JSON.parse(readFileSync(resolve(ROOT, 'apps/docs/package.json'), 'utf8')) as {
+      dependencies: Record<string, string>
+    }
+    const installed = Object.keys(docs.dependencies).filter((name) =>
       name.startsWith('@fontsource'),
     )
 
     // The font catalogue's families too: a product's own system names them, and an install
-    // pins each at the range the workbench declares.
+    // pins each at the range the docs site declares.
     const required = [
       ...new Set([
         ...registry.theme.systems.flatMap((system) => system.fonts.map((font) => font.package)),
