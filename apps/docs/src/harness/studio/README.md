@@ -2,8 +2,8 @@
 
 Studio's own pieces that no member can be. Studio's interface is application code under
 `src/studio/`, composed from members and held to every red rule. What is here is the tool's chrome
-around those members: a surface that pans and zooms, a panel that floats over it, and the frame that
-holds both. It sits in the harness zone, which the `HARNESS` glob in `eslint.config.ts` exempts from
+around those members: a surface that pans and zooms, a panel that floats over it, the frame that
+holds both, and the frame a screen is drawn in. It sits in the harness zone, which the `HARNESS` glob in `eslint.config.ts` exempts from
 the application rules, because each piece draws with a stylesheet and raw elements.
 
 The exemption is bounded. Each piece here keeps three rules:
@@ -30,6 +30,7 @@ Studio's interface wears the site's default pairing, whatever look the site is s
 | `StudioLayout` | The frame: the bar across the top and the space under it that the canvas fills and the panels float in. It fills the shell's content region, and it is the theme scope of Studio's pairing, in the document's mode. | A page archetype gives a page a reading measure and lets it scroll. A tool's surface is the whole region, and no member scopes a pairing. |
 | `Canvas` | A viewport onto a surface with no edge. Its content is placed and scaled by one CSS transform (`view.ts`). It pans with a drag on its empty surface, the middle button, the wheel and the arrow keys, and zooms with the wheel and control or command held, a trackpad's pinch, and `+`, `-` and `0`. It shows its zoom and says it once it rests. | No member pans or zooms what it holds. A ScrollArea scrolls a box that has edges. |
 | `OverlayPanel` | A panel docked at the start edge of the space under the bar, over the canvas and outside its transform, so it keeps its size at every zoom. It folds to its header, and its end edge is a separator that sets its width by pointer or by key. | A Drawer is modal and covers the page. A SplitPane takes room from the canvas instead of floating over it. |
+| `ScreenFrame` | One screen of a design project drawn live in the screen page (`screen.html`) inside a frame sandboxed to scripts alone, at a phone's, a tablet's, a desktop's or a given width, scaled down to fit, with the device's name under it. It talks to the page by the messages `src/screen/protocol.ts` defines: a change to what is drawn draws again, and a change to the look alone swaps the theme sheet. As a still picture it shows an SVG copy of the page the frame made of itself, and removes the frame. | A screen wears its own pairing and must not reach Studio's page, so it is drawn in another document, and no member holds one. |
 
 `view.ts` holds the canvas's arithmetic: where a point is drawn, the zoom steps the keys move
 through, and the zoom a wheel's travel gives.

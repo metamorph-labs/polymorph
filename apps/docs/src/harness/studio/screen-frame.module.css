@@ -1,0 +1,72 @@
+/* A screen drawn at a device's size (`ScreenFrame.tsx`). Harness CSS: a frame that holds another
+   document, scaled to the space it is given, which no member draws. Every design value is a
+   token. The device's size and the scale are the component's, written as inline styles. */
+
+/* The frame, and the device's name under it. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-2);
+  align-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* Fitted to its height too, the frame fills the space its parent gives, and the stage takes what
+   the name leaves. */
+.frame[data-fit='contain'] {
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+/* The space the screen is scaled to fit, measured by the component. */
+.stage {
+  display: flex;
+  justify-content: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.frame[data-fit='contain'] .stage {
+  flex: 1 1 0;
+  align-items: center;
+  min-block-size: 0;
+}
+
+/* The device's screen at its scaled size, inside its border. The page inside is drawn at the
+   device's own size from the top left corner, in every direction of text, and scaled from there. */
+.box {
+  position: relative;
+  box-sizing: content-box;
+  flex: none;
+  overflow: hidden;
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-surface);
+  box-shadow: var(--pm-shadow-raised);
+}
+
+/* Focus inside the screen is marked on its edge. */
+.box:focus-within {
+  outline: 2px solid var(--pm-border-focus);
+  outline-offset: 0;
+}
+
+.page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+/* The still picture, over the frame that makes the next one. */
+.picture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
