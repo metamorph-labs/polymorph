@@ -6,9 +6,9 @@ import { commit, elementAt, redo, undo, untag, type Address, type History } from
 
 /**
  * The composer's store: the document, its history and the selection. It is held outside React and
- * persisted like the studio's draft, with the same rules. The store is the only writer. The
- * snapshot is the document in the format's own JSON, so localStorage holds exactly what Save would
- * write. A reload resumes the composition where it was.
+ * persisted in `localStorage`. The store is the only writer. The snapshot is the document in the
+ * format's own JSON, so localStorage holds exactly what Save would write. A reload resumes the
+ * composition where it was.
  */
 
 export const COMPOSER_STORAGE_KEY = 'pm-composer-draft'

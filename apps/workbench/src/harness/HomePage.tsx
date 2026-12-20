@@ -1,17 +1,6 @@
 import { Code, Heading, Icon, Inline, Stack, Text } from '@polymorph/react-ui'
-import { lazy, Suspense } from 'react'
 
 import { HarnessLink } from './HarnessLink'
-
-/**
- * The index is the only part of this page that reads the registered fixtures, so it loads with
- * the gallery chunk instead of pulling the whole vocabulary into the boot bundle. The fallback is
- * `null`, not a styled placeholder, because a fallback is a style decision the app layer may not
- * make.
- */
-const GalleryIndex = lazy(() =>
-  import('./galleries').then((module) => ({ default: module.GalleryIndex })),
-)
 
 /**
  * The overview: a workbench page built only from vocabulary primitives, with **no stylesheet of
@@ -31,8 +20,8 @@ export function HomePage() {
           infrastructure — the icon gateway, the focus convention and the three layout primitives.
         </Text>
         <Text size="sm" tone="secondary">
-          The studio is the workbench&rsquo;s front door; this page, at <Code>/overview</Code>, is
-          composed entirely of vocabulary primitives — no stylesheet of its own, no style prop.
+          This page is composed entirely of vocabulary primitives — no stylesheet of its own, no
+          style prop.
         </Text>
       </Stack>
 
@@ -55,13 +44,23 @@ export function HomePage() {
       </Stack>
 
       <Stack gap={4}>
-        <Heading>Galleries</Heading>
+        <Heading>Hosted components</Heading>
         <Text>
-          Each component ships a states fixture; registering it is the whole of getting a gallery.
+          Two components from other libraries, a map and a rich-text editor, each inside the
+          declared boundary that names its library and the reason no member does the job.
         </Text>
-        <Suspense fallback={null}>
-          <GalleryIndex />
-        </Suspense>
+        <Inline gap={3}>
+          <HarnessLink to="/hosted">Open the hosted components</HarnessLink>
+        </Inline>
+      </Stack>
+
+      <Stack gap={4}>
+        <Heading>Studio and the galleries</Heading>
+        <Text>
+          Studio, where a designer makes a product&rsquo;s own system, and every member&rsquo;s
+          gallery are pages of the docs site. Run <Code>pnpm dev:docs</Code> and open{' '}
+          <Code>/studio</Code> or <Code>/components</Code>.
+        </Text>
       </Stack>
 
       <Stack gap={4}>

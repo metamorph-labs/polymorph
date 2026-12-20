@@ -1,6 +1,6 @@
 /**
- * The composer's save request, mirroring `studio/protocol.ts`: one route, the payload and result
- * shapes, and no node imports, so the page can import this without bundling the endpoint.
+ * The composer's save request: one route, the payload and result shapes, and no node imports, so
+ * the page can import this without bundling the endpoint.
  */
 
 export const COMPOSER_SAVE_ROUTE = '/__composer/save'

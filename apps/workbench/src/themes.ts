@@ -14,7 +14,6 @@ import {
   resolveTheme,
   setPalette,
   setSystem,
-  STORAGE_KEYS,
   type InstalledCatalogue,
   type Palette,
   type ResolvedTheme,
@@ -22,7 +21,6 @@ import {
 } from '@polymorph/engine'
 
 import defaults from '../../../design/defaults.json'
-import { bootDraft, DRAFT_PAIR, DRAFT_PALETTE, DRAFT_SYSTEM, getDraftRuntime } from './draft-boot'
 
 /**
  * The pairing registry: every system in `design/systems/` and every palette in
@@ -113,73 +111,21 @@ const INSTALLED: InstalledCatalogue = {
 /**
  * Installs the themes once, at module load, before React mounts. The sheet covers every system
  * in its default palette, so opening the product only swaps attributes.
- *
- * A persisted studio draft is re-derived and appended before hydration checks the stored names,
- * and it joins the installed catalogue for that check. So a designer who reloads while using
- * `pm-draft` keeps it. This is best-effort. If the engine refuses a stored draft, nothing is
- * installed, `pm-draft` stays out of the catalogue, and hydration treats the stored selection
- * like any stale system: it falls back entirely and clears the keys. `draft-ambient.test.ts`
- * asserts this order.
  */
 export function installThemes(): void {
   installThemeCSS(EAGER.map(pairingCSS).join('\n'))
 
-  const draft = bootDraft()
-  const installed: InstalledCatalogue =
-    draft === null
-      ? INSTALLED
-      : {
-          systems: { ...INSTALLED.systems, [DRAFT_SYSTEM]: DRAFT_PALETTE },
-          palettes: [...INSTALLED.palettes, DRAFT_PALETTE],
-          modes: { ...INSTALLED.modes, [DRAFT_SYSTEM]: draft.system.defaultMode },
-        }
-  if (draft !== null) appendThemeCSS(draft.css, DRAFT_PAIR)
-
   // The catalogue lists only what was just emitted, so a stored system or palette that no longer
   // exists is discarded.
-  hydrateTheme(DEFAULT_SYSTEM, installed)
+  hydrateTheme(DEFAULT_SYSTEM, INSTALLED)
 
   const system = getSystem()
   const palette = getPalette()
-
-  /*
-   * A pairing with only one draft half matches no theme block, so the document is unstyled.
-   *
-   * The draft's block is scoped by both reserved names, but hydration checks the two stored names
-   * separately. With a draft installed, `pm-draft` next to a shipped palette passes both checks
-   * and is applied. It matches no block, so every `--pm-*` resolves to nothing. Two tabs can
-   * cause this: one switches to the draft, the other picks a palette, and each writes its own
-   * key. The state persists, because the next load reads the same pair back.
-   *
-   * So a mixed pair is resolved in full in one direction. It moves to the draft while the
-   * runtime slot holds one, and to the shipped defaults when it does not. The keys are cleared
-   * before the selection so storage never holds half a pairing, even briefly.
-   */
-  if ((system === DRAFT_SYSTEM) !== (palette === DRAFT_PALETTE)) {
-    if (draft !== null) {
-      selectSystem(DRAFT_SYSTEM)
-    } else {
-      clearStoredPairing()
-      selectSystem(DEFAULT_SYSTEM)
-    }
-    return
-  }
 
   // A stored cross-pairing passes hydration because each name is valid. Only the default
   // pairings were emitted, so a reload into a cross-pairing would be unstyled. The hydrated pair
   // goes through `ensurePairing` like any selection.
   if (system !== null && palette !== null) ensurePairing(system, palette)
-}
-
-/** Removes both stored pairing keys. See the mixed-draft handling above. */
-function clearStoredPairing(): void {
-  try {
-    if (typeof localStorage === 'undefined') return
-    localStorage.removeItem(STORAGE_KEYS.system)
-    localStorage.removeItem(STORAGE_KEYS.palette)
-  } catch {
-    // Private-mode Safari throws on access. Failing to clear a pairing is not an error.
-  }
 }
 
 /**
@@ -192,10 +138,6 @@ function clearStoredPairing(): void {
  * runtime intentionally has none.
  */
 export function ensurePairing(systemName: string, paletteName: string): void {
-  // The draft's block has its own lifecycle. Boot appends it and the studio replaces it on each
-  // revision. This function has nothing to derive it from.
-  if (systemName === DRAFT_SYSTEM || paletteName === DRAFT_PALETTE) return
-
   const id = pairId(systemName, paletteName)
   if (EAGER_IDS.has(id) || hasPairingCSS(id)) return
 
@@ -216,15 +158,6 @@ const RESOLVED = new Map<string, ResolvedTheme>(EAGER.map((theme) => [theme.name
 
 export function findPairing(systemName: string, paletteName: string): ResolvedTheme {
   const id = pairId(systemName, paletteName)
-
-  // The draft's resolution is in its runtime slot, not this cache. The studio replaces it on
-  // every valid edit, so a cache entry here would go stale and the token gallery would show old
-  // values.
-  if (id === DRAFT_PAIR) {
-    const draft = getDraftRuntime()
-    if (draft !== null) return draft.resolved
-  }
-
   const cached = RESOLVED.get(id)
   if (cached) return cached
 
@@ -257,16 +190,6 @@ let stickyPalette: string | null = null
  * `<html>` back.
  */
 export function selectSystem(name: string): string {
-  // Switching to the draft does not count as a system change. The sticky palette is not
-  // consumed, so a palette picked before switching to the draft still applies after leaving it.
-  // With no draft installed the name is stale and falls back like any renamed system.
-  if (name === DRAFT_SYSTEM) {
-    if (getDraftRuntime() === null) return selectSystem(DEFAULT_SYSTEM)
-    setSystem(DRAFT_SYSTEM)
-    setPalette(DRAFT_PALETTE)
-    return DRAFT_PALETTE
-  }
-
   const palette = stickyPalette ?? findSystem(name).defaultPalette
   stickyPalette = null
 
@@ -279,11 +202,6 @@ export function selectSystem(name: string): string {
 
 /** Records an explicit palette choice, which carries over the next system change. */
 export function selectPalette(currentSystem: string, name: string): void {
-  // The draft's palette belongs to the draft. While the draft is active no cross-pairing block
-  // can exist, so there is nothing to switch to. The pickers disable the control, and this guard
-  // enforces the rule for any other caller.
-  if (currentSystem === DRAFT_SYSTEM || name === DRAFT_PALETTE) return
-
   stickyPalette = name
 
   ensurePairing(currentSystem, name)

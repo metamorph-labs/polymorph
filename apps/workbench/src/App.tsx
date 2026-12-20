@@ -1,37 +1,26 @@
 import { lazy, Suspense } from 'react'
 
 import { ChunkBoundary } from './ChunkBoundary'
-import { componentSlugFromPath, gallerySlugFromPath, Toolbar, useRoute } from './harness'
+import { Toolbar, useRoute } from './harness'
 import { isExemplarRoute, PAGES_ROOT } from './pages/routes'
 import { isRelayRoute } from './relay/routes'
 
 /*
  * Route-level code splitting. The boot bundle holds the toolbar, the router and the theme engine
- * that `themes.ts` runs at startup. Every route is a chunk that loads on first visit. The
- * galleries hold the whole vocabulary and its fixtures, the studio a page of controls, and Relay
- * a product. `isRelayRoute` is imported from `relay/routes.ts` rather than the barrel, so the
- * route check does not download Relay.
+ * that `themes.ts` runs at startup. Every route is a chunk that loads on first visit. The composer
+ * holds the run-time renderer and the registry, and Relay a product. `isRelayRoute` is imported
+ * from `relay/routes.ts` rather than the barrel, so the route check does not download Relay.
  *
  * The Suspense fallbacks are `null`, not a styled placeholder. A fallback is a style decision,
  * and the red rules give application code nowhere to make one. The toolbar stays mounted, so a
  * loading route shows a brief empty content region on an already themed page.
  */
-const ComponentDetailPage = lazy(() =>
-  import('./harness/galleries').then((module) => ({ default: module.ComponentDetailPage })),
-)
-const ComponentsPage = lazy(() =>
-  import('./harness/galleries').then((module) => ({ default: module.ComponentsPage })),
-)
-const GalleryPage = lazy(() =>
-  import('./harness/galleries').then((module) => ({ default: module.GalleryPage })),
-)
 const HomePage = lazy(() =>
   import('./harness/HomePage').then((module) => ({ default: module.HomePage })),
 )
 const TokensPage = lazy(() =>
   import('./harness/TokensPage').then((module) => ({ default: module.TokensPage })),
 )
-const StudioPage = lazy(() => import('./studio').then((module) => ({ default: module.StudioPage })))
 const RelayApp = lazy(() => import('./relay').then((module) => ({ default: module.RelayApp })))
 const PagesApp = lazy(() => import('./pages').then((module) => ({ default: module.PagesApp })))
 const PagesIndex = lazy(() => import('./pages').then((module) => ({ default: module.PagesIndex })))
@@ -45,8 +34,6 @@ const HostedPage = lazy(() => import('./hosted').then((module) => ({ default: mo
 
 export function App() {
   const route = useRoute()
-  const gallerySlug = gallerySlugFromPath(route)
-  const componentSlug = componentSlugFromPath(route)
 
   /*
    * Relay, the demo product, replaces the harness instead of rendering inside it, for two
@@ -78,11 +65,9 @@ export function App() {
   }
 
   /*
-   * The studio is the default route. `/` and `/studio` render it, and so does any unknown path.
-   * The overview (a page built only from vocabulary primitives) is at `/overview` and the token
-   * gallery at `/tokens`. Neither has a nav entry. The studio links to both. `/hosted` shows two
-   * components from other libraries inside their declared boundaries. `/gallery/<slug>`
-   * must keep its shape because the proof harness screenshots those routes by name.
+   * The overview, a page built only from vocabulary primitives, is the default route. `/` renders
+   * it, and so does any unknown path. `/hosted` shows two components from other libraries inside
+   * their declared boundaries and has no nav entry; the overview links to it.
    */
   return (
     <>
@@ -90,14 +75,8 @@ export function App() {
       <main>
         <ChunkBoundary>
           <Suspense fallback={null}>
-            {gallerySlug ? (
-              <GalleryPage slug={gallerySlug} />
-            ) : componentSlug ? (
-              <ComponentDetailPage slug={componentSlug} />
-            ) : route === '/tokens' ? (
+            {route === '/tokens' ? (
               <TokensPage />
-            ) : route === '/components' ? (
-              <ComponentsPage />
             ) : route === PAGES_ROOT ? (
               <PagesIndex />
             ) : route === '/composer' ? (
@@ -106,10 +85,8 @@ export function App() {
               <MoodboardPage />
             ) : route === '/hosted' ? (
               <HostedPage />
-            ) : route === '/overview' ? (
-              <HomePage />
             ) : (
-              <StudioPage />
+              <HomePage />
             )}
           </Suspense>
         </ChunkBoundary>

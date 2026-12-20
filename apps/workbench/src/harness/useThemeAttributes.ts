@@ -6,8 +6,8 @@ import { useMemo, useSyncExternalStore } from 'react'
  *
  * This is a subscription, not context. Switching a pairing sets two attributes. Only components
  * that call this hook re-render. The callers are the harness pages that inspect the system
- * (toolbar, token gallery, component detail, mood board) and Relay's `RelayApp` and
- * `SettingsPage`. Members never call it.
+ * (toolbar, token gallery, mood board) and Relay's `RelayApp` and `SettingsPage`. Members never
+ * call it.
  */
 
 const WATCHED = [

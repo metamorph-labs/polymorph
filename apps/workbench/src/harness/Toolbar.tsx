@@ -10,9 +10,8 @@ import {
   type ModePreference,
   type MotionTemperament,
 } from '@polymorph/react'
-import { useSyncExternalStore, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
-import { DRAFT_PALETTE, DRAFT_SYSTEM, getDraftRuntime, subscribeDraft } from '../draft-boot'
 import { PALETTES, selectPalette, selectSystem, SYSTEMS } from '../themes'
 import { navigate, useRoute } from './router'
 import styles from './Toolbar.module.css'
@@ -30,26 +29,17 @@ import { useThemeAttributes } from './useThemeAttributes'
  */
 
 /**
- * The nav follows the designer's workflow: the studio first, then the composer, components, pages
- * and mood board. Pages that show information rather than make decisions, the token gallery and
- * the overview, keep their URLs and are linked from the studio instead of the nav. Every item
- * here is an existing route, so no nav item leads to a 404.
+ * Every area of the workbench, the overview first. Every item here is an existing route, so no
+ * nav item leads to a 404. Studio, where a designer makes a system, and the members' galleries
+ * are on the docs site (`apps/docs`).
  */
 const ROUTES = [
-  { path: '/', label: 'Studio' },
+  { path: '/', label: 'Overview' },
   { path: '/composer', label: 'Composer' },
-  { path: '/components', label: 'Components' },
   { path: '/pages', label: 'Pages' },
   { path: '/moodboard', label: 'Mood board' },
+  { path: '/tokens', label: 'Tokens' },
 ]
-
-/** Both `/` and `/studio` mark the Studio item as current. */
-function isCurrent(path: string, route: string): boolean {
-  if (path === '/') return route === '/' || route === '/studio'
-  return route === path
-}
-
-const hasDraft = () => getDraftRuntime() !== null
 
 export function Toolbar() {
   const attributes = useThemeAttributes()
@@ -58,10 +48,6 @@ export function Toolbar() {
   // mode comes from the attribute subscription.
   const { preference: modePreference } = useMode()
   const route = useRoute()
-  // The draft is a pairing while one is installed. Boot restores it and the studio's edits keep it
-  // current. This subscription makes the entry appear as soon as either happens.
-  const draftInstalled = useSyncExternalStore(subscribeDraft, hasDraft, hasDraft)
-  const wearingDraft = attributes.system === DRAFT_SYSTEM
 
   return (
     <header className={styles.toolbar}>
@@ -71,7 +57,7 @@ export function Toolbar() {
             key={path}
             type="button"
             className={styles.navLink}
-            aria-current={isCurrent(path, route) ? 'page' : undefined}
+            aria-current={path === route ? 'page' : undefined}
             onClick={() => navigate(path)}
           >
             {label}
@@ -86,9 +72,6 @@ export function Toolbar() {
             value={attributes.system}
             onChange={(event) => selectSystem(event.target.value)}
           >
-            {(draftInstalled || wearingDraft) && (
-              <option value={DRAFT_SYSTEM}>draft (unsaved)</option>
-            )}
             {SYSTEMS.map((system) => (
               <option key={system.name} value={system.name}>
                 {system.name}
@@ -98,23 +81,16 @@ export function Toolbar() {
         </Field>
 
         <Field label="Palette">
-          {/* A draft's palette belongs to the draft. While the draft is active no cross-pairing
-              exists, so the control is disabled. */}
           <select
             className={styles.select}
-            value={wearingDraft ? DRAFT_PALETTE : attributes.palette}
-            disabled={wearingDraft}
+            value={attributes.palette}
             onChange={(event) => selectPalette(attributes.system, event.target.value)}
           >
-            {wearingDraft ? (
-              <option value={DRAFT_PALETTE}>draft&rsquo;s own</option>
-            ) : (
-              PALETTES.map((palette) => (
-                <option key={palette.name} value={palette.name}>
-                  {palette.name}
-                </option>
-              ))
-            )}
+            {PALETTES.map((palette) => (
+              <option key={palette.name} value={palette.name}>
+                {palette.name}
+              </option>
+            ))}
           </select>
         </Field>
 

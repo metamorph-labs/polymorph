@@ -10,16 +10,14 @@ import { COMPOSER_SAVE_ROUTE, slugOf, type ComposerSaveResult } from './protocol
 /**
  * `POST /__composer/save`, the composer's only write.
  *
- * It has the same structure as `studioSave` but is a separate plugin on purpose, because each
- * endpoint handles one kind of document. The studio's jiti loads the theme engine, and this one
- * loads the spec validator. It has the same two guards (`apply: 'serve'` + `configureServer`),
- * the same same-origin check, the same path containment and the same overwrite confirmation.
+ * It exists only under `vite dev`, by two guards (`apply: 'serve'` + `configureServer`). It
+ * accepts a same-origin request only, keeps the path it writes inside `design/screens/`, and asks
+ * before overwriting a file. It loads the spec validator through jiti, because the validator is
+ * TypeScript whose imports name no file extension.
  *
- * It differs from the studio's endpoint in one way, on purpose. The studio's exceptions audit is
- * skipped when the registry JSON is missing. Without a registry, a screen can only be
- * shape-checked, so a component called `Buton` would be saved. This endpoint exists only under
- * `vite dev`, whose `predev` always generates the registry. So a missing registry is refused,
- * with the fix in the message, rather than accepting a partly checked document.
+ * A missing registry is refused, with the fix in the message. Without a registry, a screen can
+ * only be shape-checked, so a component called `Buton` would be saved. This endpoint exists only
+ * under `vite dev`, whose `predev` always generates the registry, so the refusal costs nothing.
  */
 
 const SCREENS_DIR = 'design/screens'

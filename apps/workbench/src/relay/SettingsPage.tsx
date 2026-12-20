@@ -20,7 +20,6 @@ import {
 } from '@polymorph/react-ui'
 import { useState } from 'react'
 
-import { DRAFT_PALETTE, DRAFT_SYSTEM } from '../draft-boot'
 import { useThemeAttributes } from '../harness'
 import { PALETTES, selectPalette, selectSystem, SYSTEMS } from '../themes'
 
@@ -48,19 +47,6 @@ import { PALETTES, selectPalette, selectSystem, SYSTEMS } from '../themes'
 
 const SYSTEM_OPTIONS = SYSTEMS.map((system) => ({ value: system.name, label: system.name }))
 const PALETTE_OPTIONS = PALETTES.map((palette) => ({ value: palette.name, label: palette.name }))
-
-/**
- * What these two rows show while the studio's unsaved draft is applied, using the toolbar's
- * wording (`harness/Toolbar.tsx`).
- *
- * No file defines the draft pairing, so neither list contains it. The value would match no
- * option, the trigger would show an empty field, and every choice would be blocked by
- * `selectPalette`'s guard, giving a control that responds but does nothing. A settings screen
- * must not have such a control. Leaving the draft is done in the workbench toolbar that selected
- * it, so this only shows what is applied.
- */
-const DRAFT_SYSTEM_OPTIONS = [{ value: DRAFT_SYSTEM, label: 'draft (unsaved)' }]
-const DRAFT_PALETTE_OPTIONS = [{ value: DRAFT_PALETTE, label: 'draft’s own' }]
 const MODE_OPTIONS = MODE_PREFERENCES.map((value) => ({ value, label: value }))
 const MOTION_OPTIONS = MOTION_TEMPERAMENTS.map((value) => ({ value, label: value }))
 
@@ -74,7 +60,6 @@ export function SettingsPage() {
   const { preference: modePreference } = useMode()
   const [digest, setDigest] = useState(true)
   const [signature, setSignature] = useState(false)
-  const wearingDraft = attributes.system === DRAFT_SYSTEM
 
   return (
     <SettingsArchetype
@@ -87,9 +72,8 @@ export function SettingsPage() {
           description="Type, shape and spacing — how the product is built."
           control={
             <Select
-              options={wearingDraft ? DRAFT_SYSTEM_OPTIONS : SYSTEM_OPTIONS}
+              options={SYSTEM_OPTIONS}
               value={attributes.system}
-              disabled={wearingDraft}
               onChange={(value) => selectSystem(value ?? attributes.system)}
             />
           }
@@ -99,9 +83,8 @@ export function SettingsPage() {
           description="The colour it is painted with. Any palette, any system."
           control={
             <Select
-              options={wearingDraft ? DRAFT_PALETTE_OPTIONS : PALETTE_OPTIONS}
-              value={wearingDraft ? DRAFT_PALETTE : attributes.palette}
-              disabled={wearingDraft}
+              options={PALETTE_OPTIONS}
+              value={attributes.palette}
               onChange={(value) => selectPalette(attributes.system, value ?? attributes.palette)}
             />
           }

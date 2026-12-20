@@ -23,8 +23,8 @@ import { apply } from './store'
  * strings. Unions offer their members, icon props offer the role list, and Button's grid allows
  * only lawful cells.
  *
- * As in the studio, an absent key means the default. An untouched prop shows the member's default
- * and writes nothing. Setting it writes to the document, and Reset removes the key. Required props
+ * An absent key means the default. An untouched prop shows the member's default and writes
+ * nothing. Setting it writes to the document, and Reset removes the key. Required props
  * have no Reset, because a document missing one has a fault, and the law panel next to this card
  * reports it.
  */
