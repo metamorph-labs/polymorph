@@ -33,6 +33,8 @@
     "@polymorph/react-ui": "workspace:*",
     "@polymorph/recipes": "workspace:*",
     "@polymorph/registry": "workspace:*",
+    "@polymorph/screen": "workspace:*",
+    "@polymorph/spec": "workspace:*",
     "@polymorph/theme": "workspace:*",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

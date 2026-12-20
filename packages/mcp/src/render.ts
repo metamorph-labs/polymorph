@@ -20,16 +20,16 @@ import { VIEWPORTS, type Viewport } from './viewports'
  * in it. Those show only when the screen is drawn, so this tool draws it and returns what a
  * person would see, and what a person would miss, as data.
  *
- * **Nothing here renders.** The drawing is done by the workbench's screen page
- * (`apps/workbench/src/screen/`), which is the composer's renderer with the real vocabulary. The
+ * **Nothing here renders.** The drawing is done by the docs site's screen page
+ * (`apps/docs/src/screen/`), which draws with the run-time renderer and the real vocabulary. The
  * measuring is done by that page too. This module checks the request, has the page built, drives
  * a browser over it and arranges the answer. A second renderer in a front would be a second
  * source of truth about what a member looks like.
  *
  * **Where the page comes from.** The server runs from a checkout over stdio and has a pinned
  * dependency list, so it has no bundler and may print nothing. The entry point names a program
- * the workbench owns (`screenBuilder`). It runs as a child process the first time the tool is
- * called, builds the page in memory with the workbench's own Vite configuration, and sends the
+ * the docs site owns (`screenBuilder`). It runs as a child process the first time the tool is
+ * called, builds the page in memory with the site's own Vite configuration, and sends the
  * files back over the process channel. The files stay in this process for its lifetime, as the
  * registry does, and the browser is given them by request interception. No port is opened and
  * no file is written. The published tools ship the page built, beside their registry, and their
@@ -403,7 +403,7 @@ async function launch(setup: BrowserSetup): Promise<Browser> {
  */
 const ORIGIN = 'https://screen.polymorph.invalid'
 
-/** What the page puts on `window` (`apps/workbench/src/screen/main.tsx`). */
+/** What the page puts on `window` (`apps/docs/src/screen/main.tsx`). */
 interface ScreenPage {
   draw: (request: unknown) => Promise<{
     fills: InputFill[]

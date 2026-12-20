@@ -22,7 +22,7 @@ import {
  * `render_screen`, as a function.
  *
  * The tool draws in a real browser, so these tests run one: Playwright's Chromium, started by the
- * tool itself, over the page the workbench's builder builds in memory. Nothing is mocked. A
+ * tool itself, over the page the docs site's builder builds in memory. Nothing is mocked. A
  * picture is checked as a PNG of the size its window says, and a fault by a screen written to
  * have it.
  *
@@ -34,8 +34,8 @@ import {
 const ROOT = resolve(import.meta.dirname, '../../..')
 const registry: Registry = loadRegistry(ROOT)
 
-/** What the entry point passes: the builder the workbench owns. */
-const BUILDER = resolve(ROOT, 'apps/workbench/screen.build.mjs')
+/** What the entry point passes: the builder the docs site owns. */
+const BUILDER = resolve(ROOT, 'apps/docs/screen.build.mjs')
 const context: ToolContext = { registry, root: ROOT, screenBuilder: BUILDER }
 
 const SCRATCH = mkdtempSync(resolve(tmpdir(), 'polymorph-render-'))

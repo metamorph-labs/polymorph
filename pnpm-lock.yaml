@@ -275,6 +275,12 @@ importers:
       '@polymorph/registry':
         specifier: workspace:*
         version: link:../../packages/registry
+      '@polymorph/screen':
+        specifier: workspace:*
+        version: link:../../packages/screen
+      '@polymorph/spec':
+        specifier: workspace:*
+        version: link:../../packages/spec
       '@polymorph/theme':
         specifier: workspace:*
         version: link:../../packages/theme

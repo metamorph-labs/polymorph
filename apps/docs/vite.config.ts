@@ -12,9 +12,16 @@ import { llmsPaths, readLlmsFiles } from './src/llms.ts'
 
 const src = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 
+/**
+ * The mode `screen.build.mjs` builds the screen page in, alone and in memory, for the MCP tool
+ * `render_screen` and the published tools. The page needs none of the files only the site's pages
+ * carry, so a plugin that writes them is not applied in it.
+ */
+const SCREEN_MODE = 'screen'
+
 // The theme's runtime is TypeScript whose imports name no file extension, which node cannot load
 // as it is, so the config loads it through jiti, as the repository's scripts load their
-// TypeScript. The workbench does the same.
+// TypeScript.
 const { prepaintScript } = await createJiti(import.meta.url).import<typeof themeRuntime>(
   src('../../packages/theme/src/runtime.ts'),
 )
@@ -70,6 +77,7 @@ function llmsFiles(): Plugin {
   let origin = ''
   return {
     name: 'pm-llms-files',
+    apply: (_config, env) => env.mode !== SCREEN_MODE,
     configResolved(config) {
       origin = (config.env['VITE_SITE_URL'] as string | undefined)?.replace(/\/$/, '') ?? ''
     },
@@ -134,7 +142,7 @@ function registryCounts(): Plugin {
 }
 
 /**
- * The docs site consumes `@polymorph/*` as workspace source, as the workbench does. Its
+ * The docs site consumes `@polymorph/*` as workspace source, never a dist build. Its
  * content comes from the registry. `predev`/`prebuild` run the registry generator into
  * `/registry`, which is gitignored and never committed, and the pages import that JSON. The site
  * only reshapes the registry and computes nothing the registry does not hold. `llmsFiles` also
@@ -192,20 +200,27 @@ function devDemos(): Plugin {
 export default defineConfig({
   plugins: [react(), prepaintTheme(), llmsFiles(), registryCounts(), devDemos()],
   /**
-   * Pre-scans the lazy pages and the frame document. The workbench config explains why in
-   * full. With a cold cache, the optimizer finds a lazy graph's dependencies after the page
-   * loads and re-bundles, so one document can hold two copies of React and a `lazy()` never
-   * resolves. The pages glob covers only the routes directory. `frame.html` covers the specimen
-   * entry.
+   * Pre-scans the lazy pages and the other two documents. With a cold cache, the optimizer crawls
+   * only `index.html`'s static graph, finds a lazy graph's dependencies after the page loads and
+   * re-bundles under the open document. A document that spans a re-bundle can hold two copies of
+   * React, and a `lazy()` whose thenable belongs to the other React's scheduler never resolves.
+   * The pages glob covers only the routes directory. `frame.html` covers the specimen entry and
+   * `screen.html` the screen page.
    */
   optimizeDeps: {
-    entries: ['index.html', 'frame.html', 'src/pages/*.tsx'],
+    entries: ['index.html', 'frame.html', 'screen.html', 'src/pages/*.tsx'],
   },
   server: {
-    // The second half of the same fix, as in the workbench config. Files warmed together
-    // get the same browser hash, so no document loads modules from both sides of a hash change.
+    // The second half of the same fix. A transform writes the optimizer's current browser hash
+    // into every dependency import it rewrites, so files warmed together get the same hash, and no
+    // document loads modules from both sides of a hash change.
     warmup: {
-      clientFiles: ['./src/main.tsx', './src/frame.tsx', './src/pages/*.tsx'],
+      clientFiles: [
+        './src/main.tsx',
+        './src/frame.tsx',
+        './src/screen/main.tsx',
+        './src/pages/*.tsx',
+      ],
     },
   },
   build: {
@@ -219,22 +234,30 @@ export default defineConfig({
     chunkSizeWarningLimit: 2_200,
     rolldownOptions: {
       /**
-       * Two HTML entries. `index.html` is the docs application. `frame.html` is the fixture
+       * Three HTML entries. `index.html` is the docs application. `frame.html` is the fixture
        * specimen document that `FixtureFrame` embeds. The frame is a separate HTML entry, not an
        * app route, for two reasons. It must be its own browsing context: Radix portals resolve
        * against `globalThis.document`, so only a separate realm contains an open overlay's
        * modality. And booting `main.tsx` per specimen would load the whole site (shell, registry,
        * pages) into every frame.
+       *
+       * `screen.html` is the screen page: the document that draws one screen spec under a pairing
+       * and measures it (`src/screen/main.tsx`), which the MCP tool `render_screen` loads. It is
+       * a separate entry for the same two reasons, and because the tool loads it with no shell,
+       * router or registry around the screen. `screen.build.mjs` builds that entry alone, in
+       * memory, for the tool. It is listed here so that every build of the site compiles it too.
        */
       input: {
         main: src('./index.html'),
         frame: src('./frame.html'),
+        screen: src('./screen.html'),
       },
     },
   },
   resolve: {
-    // Forces a single copy of React. The workbench config explains why. The aliased source and
-    // pnpm's per-package links are the same here, so without this the same stuck `lazy()` occurs.
+    // Forces a single copy of React. The aliases below load `@polymorph/*` as source, and pnpm
+    // gives each package its own `node_modules/react` link. Both resolutions are valid, so a module
+    // graph that uses both gets two copies of React, and the stuck `lazy()` above occurs.
     dedupe: ['react', 'react-dom'],
     alias: [
       { find: /^@polymorph\/theme$/, replacement: src('../../packages/theme/src/index.ts') },

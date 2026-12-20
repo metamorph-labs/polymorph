@@ -62,9 +62,9 @@ The published package's server names its own command when the browser is missing
 (`npx -y playwright@<version> install chromium`, for the Playwright it loads): the entry point
 passes the advice as the context's `browserSetup`.
 
-The screen is drawn by the workbench's screen page (`apps/workbench/src/screen/`), not by this
+The screen is drawn by the docs site's screen page (`apps/docs/src/screen/`), not by this
 package. From a checkout, the first call builds that page in memory through
-`apps/workbench/screen.build.mjs`, which the bin names, and the page is kept for the life of the
+`apps/docs/screen.build.mjs`, which the bin names, and the page is kept for the life of the
 server. The published package ships the page built and names its directory (`screenPage`), so its
 server builds nothing. No port is opened and no file is
 written. [docs/tooling.md](../../docs/tooling.md#seeing-a-screen-render_screen) has the arguments,
@@ -133,7 +133,7 @@ The server is a **thin front** over `@polymorph/registry`. Every answer is a fie
 registry, a projection of one, or a file the registry names. It never reads the vocabulary's
 source or `design/` directly. `propose_theme` and `save_theme` run the theme engine
 (`@polymorph/theme`), because no catalogue of existing themes can say whether a new pair is
-lawful. `render_screen` draws nothing itself: the workbench's page draws and measures, and the
+lawful. `render_screen` draws nothing itself: the docs site's screen page draws and measures, and the
 tool checks the request, drives the browser and arranges the answer. The write tools are fronts
 too: `emit_screen` calls `@polymorph/spec`'s emitter, and
 `install` calls `@polymorph/cli`'s `planInstall` and `applyPlan`. Every write this package makes

@@ -16,9 +16,9 @@ import { createScreen } from '@polymorph/screen/walk'
 import type { ScreenSpec } from '@polymorph/spec/schema'
 import { createRoot, type Root } from 'react-dom/client'
 
-import { addressOf, drawFault, EVERY_MEMBER, MEMBERS, resolveComponent } from '../composer/draw'
 import { FAMILY_LOADERS } from '../fonts'
 import { ensurePairing, installThemes, SYSTEMS } from '../themes'
+import { addressOf, drawFault, EVERY_MEMBER, MEMBERS, resolveComponent } from './draw'
 
 /**
  * The screen page: a document that draws one screen spec and measures it.
@@ -29,9 +29,8 @@ import { ensurePairing, installThemes, SYSTEMS } from '../themes'
  * spec, the pairing and the data), and what the spec's names mean is the run-time core's
  * vocabulary table, which `pnpm registry` writes from the same registry the server reads.
  *
- * The spec is drawn as the composer draws it (`../composer/draw.tsx`): by the run-time renderer
- * (`@polymorph/react/screen`) with the real vocabulary, so the picture is of the members a person
- * will get. A binding is filled instead of being shown as a placeholder: with the request's data
+ * The spec is drawn by the run-time renderer (`@polymorph/react/screen`) with the real
+ * vocabulary (`draw.tsx`), so the picture is of the members a person will get. A binding is filled instead of being shown as a placeholder: with the request's data
  * where it has some, and otherwise with a sample of the input's type. A callback answers by its
  * declared type. The run-time core fills them (`@polymorph/screen`), and says how it filled each
  * one (`Fill`).
@@ -88,7 +87,8 @@ declare global {
   }
 }
 
-// Supplies the theme values and the eager pairings before anything is drawn, as `main.tsx` does.
+// Supplies the theme values and the eager pairings before anything is drawn, as the site's
+// `main.tsx` does.
 installThemes()
 
 const container = document.getElementById('root')
@@ -100,10 +100,10 @@ let memberNames: Record<string, string> = {}
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
 /**
- * Loads the `@font-face` rules of a system's families and waits for them. `fonts.ts` starts the
- * same loads from the `data-system` attribute and does not wait, which is right for an app and
- * wrong for a picture: text measured in a fallback face has a different width. A system that is
- * not shipped has its families `named` by the request.
+ * Loads the `@font-face` rules of a system's families and waits for them. `../fonts.ts` starts
+ * the same loads from the `data-system` attribute and does not wait, which is right for an app
+ * and wrong for a picture: text measured in a fallback face has a different width. A system that
+ * is not shipped has its families `named` by the request.
  */
 async function loadFonts(systemName: string, named?: string[]): Promise<void> {
   const system = SYSTEMS.find((candidate) => candidate.name === systemName)

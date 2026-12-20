@@ -11,14 +11,14 @@ import { memberNames, VOCABULARY } from '@polymorph/screen/vocabulary'
 import type { ReactNode } from 'react'
 
 /**
- * How the workbench draws a screen spec.
+ * How the composer draws a screen spec.
  *
- * Two pages draw one. The composer (`render.tsx`) draws a document a designer is editing, and the
- * screen page (`../screen`) draws a document for the MCP tool `render_screen`. Both draw with
- * `@polymorph/react/screen`, the renderer a product draws a model's screen with, and with the
- * real vocabulary under the page's current pairing. The walk over the document, the fill of its
- * inputs and the stubs of its callbacks are the run-time core's (`@polymorph/screen`), so the
- * picture is the screen a product would draw.
+ * The composer (`render.tsx`) draws a document a designer is editing. The docs site's screen page,
+ * which the MCP tool `render_screen` draws in, draws with a copy of this module
+ * (`apps/docs/src/screen/draw.tsx`). Both draw with `@polymorph/react/screen`, the renderer a
+ * product draws a model's screen with, and with the real vocabulary under the page's current
+ * pairing. The walk over the document, the fill of its inputs and the stubs of its callbacks are
+ * the run-time core's (`@polymorph/screen`), so the picture is the screen a product would draw.
  *
  * Both draw a picture, which differs from a product's screen in three ways:
  *

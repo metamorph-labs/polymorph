@@ -28,9 +28,9 @@ import { build } from 'vite'
  *     file that is missing rather than copying a directory. The no-build
  *     files are a build output: `pnpm --filter @polymorph/elements-ui build`
  *     writes them and the prerenderer, and this step fails without them.
- *  4. **The screen page** `render_screen` draws in, at `screen/`. The
- *     workbench's own builder (`apps/workbench/screen.build.mjs`) builds it, as
- *     it does for a checkout's server, and this step writes the files it sends.
+ *  4. **The screen page** `render_screen` draws in, at `screen/`. The docs
+ *     site's own builder (`apps/docs/screen.build.mjs`) builds it, as it does
+ *     for a checkout's server, and this step writes the files it sends.
  *     The published server reads them and builds nothing.
  *  5. **The native starters** `polymorph init --platform ios|android` writes an
  *     app from, at `starters.json`: every file of `platforms/ios/Starter` and
@@ -117,7 +117,7 @@ for (const path of shipped) {
 const page = await new Promise((done, refuse) => {
   // A production build, as every published build is: React's development build writes each
   // source file's absolute path into the page, and the page would carry this machine's paths.
-  const builder = fork(resolve(ROOT, 'apps/workbench/screen.build.mjs'), [], {
+  const builder = fork(resolve(ROOT, 'apps/docs/screen.build.mjs'), [], {
     serialization: 'advanced',
     stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
     env: { ...process.env, NODE_ENV: 'production' },

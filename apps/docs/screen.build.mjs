@@ -9,14 +9,16 @@ import { build } from 'vite'
  * started this one.
  *
  * The MCP server runs this as a child process the first time `render_screen` is called
- * (`docs/tooling.md`). It is a separate process for two reasons. The server's stdout is its
- * protocol, and a build that printed one line there would disconnect the client. The server also
- * has a pinned dependency list with no bundler in it, and this program belongs to the app that
- * owns one.
+ * (`docs/tooling.md`), and the published tools' build runs it to ship the page
+ * (`packages/tools/scripts/build.mjs`). It is a separate process for two reasons. The server's
+ * stdout is its protocol, and a build that printed one line there would disconnect the client.
+ * The server also has a pinned dependency list with no bundler in it, and this program belongs to
+ * the app that owns one.
  *
- * Nothing is written to disk. The build uses the workbench's own configuration, so the page is
- * resolved, aliased and transformed exactly as the workbench is, and its one input is the screen
- * page, so the rest of the workbench is not built.
+ * Nothing is written to disk. The build uses the docs site's own configuration, so the page is
+ * resolved, aliased and transformed exactly as the site is. Its one input is the screen page, so
+ * the rest of the site is not built, and it runs in the `screen` mode, in which the configuration
+ * leaves out what only the site's pages carry (`SCREEN_MODE` in `vite.config.ts`).
  *
  * Beside the page it builds `measure.js`: the layout measure (`@polymorph/engine/testing`'s
  * `measure.ts`) alone, as a classic script that sets `polymorphMeasure`. `render_screen` adds it to
@@ -38,6 +40,7 @@ try {
   const built = await build({
     root: here,
     configFile: resolve(here, 'vite.config.ts'),
+    mode: 'screen',
     logLevel: 'silent',
     build: {
       write: false,
@@ -46,7 +49,7 @@ try {
     },
   })
 
-  // The measure imports nothing, so it builds alone, with none of the workbench's configuration.
+  // The measure imports nothing, so it builds alone, with none of the site's configuration.
   const measure = await build({
     configFile: false,
     logLevel: 'silent',

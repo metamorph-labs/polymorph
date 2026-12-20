@@ -44,7 +44,7 @@ import type {
 
 const ROOT = resolve(import.meta.dirname, '../../..')
 const BIN = resolve(ROOT, 'packages/cli/bin/polymorph.js')
-const SCREEN_BUILDER = resolve(ROOT, 'apps/workbench/screen.build.mjs')
+const SCREEN_BUILDER = resolve(ROOT, 'apps/docs/screen.build.mjs')
 
 let registry: Registry
 
