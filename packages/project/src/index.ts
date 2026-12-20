@@ -14,7 +14,8 @@
  * link (`link.ts`), the format's published JSON Schemas (`schema.ts`), the operations that are the
  * one way a project changes (`ops.ts`), undo, redo, the history log and versions (`history.ts`),
  * the system's token table, overrides and readability (`system.ts`), the reach of a system change
- * (`impact.ts`), a one-off or a system change for one wish (`decide.ts`), and the theme proposer,
+ * (`impact.ts`), a one-off or a system change for one wish (`decide.ts`), where a project is kept
+ * and how a change made outside merges with one made inside (`storage.ts`), and the theme proposer,
  * which turns plain words, and a brand's exact colours, into a checked system and palette
  * (`./propose`).
  */
@@ -182,6 +183,40 @@ export type {
   SystemWay,
   Wish,
 } from './decide'
+export {
+  bytesOf,
+  catchUp,
+  changesBetween,
+  diffFiles,
+  fromStore,
+  HISTORY_FOLDER,
+  isHistoryPath,
+  isStorePath,
+  STORE_FOLDERS,
+  projectFileName,
+  reconcile,
+  sameFile,
+  saver,
+  OUTSIDE_CHANGES,
+  textOf,
+  toStore,
+  unchanged,
+  UnreadableProject,
+  withChanges,
+} from './storage'
+export type {
+  CatchUpResult,
+  FileChanges,
+  FileConflict,
+  FileContent,
+  FileDiff,
+  ProjectStore,
+  Reconciled,
+  Saver,
+  Stored,
+  StoredFiles,
+  StoreKind,
+} from './storage'
 
 export {
   COLOUR_NAMES,

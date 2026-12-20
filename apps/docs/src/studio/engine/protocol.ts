@@ -2,6 +2,7 @@ import type { ProposeAnswer, ProposeArgs } from '@polymorph/project/propose'
 import type { Registry } from '@polymorph/registry'
 import type { Framework } from '@polymorph/registry/frameworks'
 import type { Palette, System } from '@polymorph/engine'
+import type { LowerOptions } from '@polymorph/spec/lower'
 import type { ScreenSpec } from '@polymorph/spec/schema'
 import type { Options as PrettierOptions } from 'prettier'
 
@@ -19,6 +20,10 @@ export interface EmitOptions {
   filepath?: string
   /** The project's Prettier options, as its config file holds them. Prettier's defaults when absent. */
   prettier?: PrettierOptions
+  /** The design project's blocks, by id, for a screen that places one (`$block`). */
+  blocks?: LowerOptions['blocks']
+  /** The text each of the design project's assets is written as, by id: its path in the project. */
+  assets?: LowerOptions['assets']
 }
 
 /** A brand's exact colours per role, as `proposeTheme` takes them. */

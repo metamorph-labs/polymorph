@@ -58,7 +58,11 @@ function emitted(
     ...tools,
     ...(options.prettier === undefined ? {} : { prettier: options.prettier }),
   }
-  const where = options.filepath === undefined ? {} : { filepath: options.filepath }
+  const where = {
+    ...(options.filepath === undefined ? {} : { filepath: options.filepath }),
+    ...(options.blocks === undefined ? {} : { blocks: options.blocks }),
+    ...(options.assets === undefined ? {} : { assets: options.assets }),
+  }
   if (target === 'ios' || target === 'android') {
     return emitScreen({ ...spec, platform: target }, where, written)
   }

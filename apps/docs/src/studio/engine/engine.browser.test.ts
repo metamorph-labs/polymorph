@@ -11,6 +11,7 @@ import androidInboxScreen from '../../../../../platforms/android/examples/relay/
 import androidInbox from '../../../../../platforms/android/examples/relay/Screens/inbox.json'
 import iosInbox from '../../../../../platforms/ios/Examples/Relay/Screens/inbox.json'
 import iosInboxView from '../../../../../platforms/ios/Examples/Relay/Sources/RelayExample/InboxView.swift?raw'
+import { ASSETS, BLOCKS, TEAM } from '../../../../../packages/spec/fixtures/studio'
 import { REGISTRY } from '../../registry'
 import { startStudioEngine } from './client'
 
@@ -62,6 +63,18 @@ describe('Studio’s engine, in a worker', () => {
         filepath: 'src/main/kotlin/dev/polymorph/examples/relay/InboxScreen.kt',
       }),
     ).toBe(androidInboxScreen)
+  }, 120_000)
+
+  it('emits a design project’s screen with its blocks and assets, for the web and the phones', async () => {
+    const options = { blocks: BLOCKS, assets: ASSETS }
+    const react = await engine.emit(TEAM, 'react', options)
+    expect(react).toContain('Say hello to the team.')
+    expect(react).toContain('assets/images/logo.svg')
+    expect(react).toContain('export const TeamViewStates')
+    expect(react).toContain('The screen wears the system `plain` and the palette `zinc`.')
+    const swift = await engine.emit(TEAM, 'ios', options)
+    expect(swift).toContain('Say hello to the team.')
+    await expect(engine.emit(TEAM, 'vue')).rejects.toMatchObject({ name: 'LoweringError' })
   }, 120_000)
 
   it('refuses the elements with the reason the command line gives', async () => {
