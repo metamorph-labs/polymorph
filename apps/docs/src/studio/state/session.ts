@@ -420,16 +420,9 @@ export function createSession(options: SessionOptions): Session {
     return read
   }
 
-  async function openHandle(handle: FileSystemDirectoryHandle): Promise<boolean> {
-    if (!(await platform.folderPermission(handle, true))) {
-      notify({
-        tone: 'warning',
-        title: `Studio needs your leave to use ${handle.name}`,
-        description: 'Your browser keeps the folder closed to Studio until you allow it.',
-      })
-      return false
-    }
-    const folder = folderStore(handle, {
+  /** The store of a folder, which says once when a watch can no longer read it. */
+  function folderOf(handle: FileSystemDirectoryHandle): FolderStore {
+    return folderStore(handle, {
       interval: platform.watchInterval,
       onError: () => {
         if (reported.watch) return
@@ -441,6 +434,18 @@ export function createSession(options: SessionOptions): Session {
         })
       },
     })
+  }
+
+  async function openHandle(handle: FileSystemDirectoryHandle): Promise<boolean> {
+    if (!(await platform.folderPermission(handle, true))) {
+      notify({
+        tone: 'warning',
+        title: `Studio needs your leave to use ${handle.name}`,
+        description: 'Your browser keeps the folder closed to Studio until you allow it.',
+      })
+      return false
+    }
+    const folder = folderOf(handle)
     let files: Map<string, FileContent>
     try {
       files = await folder.read()
@@ -550,7 +555,7 @@ export function createSession(options: SessionOptions): Session {
     const handle = await platform.pickFolder()
     if (handle === null) return false
     if (!(await platform.folderPermission(handle, true))) return false
-    const folder = folderStore(handle, { interval: platform.watchInterval })
+    const folder = folderOf(handle)
     const there = await folder.read().catch(() => new Map<string, FileContent>())
     if (there.has(MANIFEST_FILE)) {
       notify({
