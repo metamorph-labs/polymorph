@@ -32,6 +32,13 @@ export interface AlwaysEntry {
 
 /** By the Chromium project's name. The Firefox and WebKit twins run the same files. */
 export const ALWAYS_IN_PROJECT: Readonly<Record<string, readonly AlwaysEntry[]>> = {
+  docs: [
+    {
+      file: 'apps/docs/src/studio/engine/engine.browser.test.ts',
+      reason:
+        'reads committed emitted screens with `?raw` and compares the worker’s output to them',
+    },
+  ],
   ui: [
     {
       file: 'packages/react-ui/src/selectors.test.ts',

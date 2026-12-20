@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by `pnpm project:schema` from packages/project/src/shape.ts. Do not edit.",
+  "title": "A Polymorph project’s comments, `comments.json`",
+  "type": "object",
+  "description": "The comment threads of a project, in the order they were opened.",
+  "properties": {
+    "threads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "Comments pinned to ids, so they keep their place when a screen changes.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^thr_[a-z0-9]{8}$"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "screen": {
+                    "type": "string",
+                    "pattern": "^scr_[a-z0-9]{8}$"
+                  },
+                  "element": {
+                    "type": "string",
+                    "pattern": "^n_[a-z0-9]{8}$"
+                  },
+                  "state": {
+                    "type": "string",
+                    "pattern": "^st_[a-z0-9]{8}$"
+                  }
+                },
+                "required": [
+                  "screen"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "pattern": "^nte_[a-z0-9]{8}$"
+                  }
+                },
+                "required": [
+                  "note"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "resolved": {
+            "type": "boolean"
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^cmt_[a-z0-9]{8}$"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "description": "When, in UTC: `2026-12-20T10:00:00.000Z`.",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "author",
+                "at",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "on",
+          "resolved",
+          "comments"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "threads"
+  ],
+  "additionalProperties": false
+}

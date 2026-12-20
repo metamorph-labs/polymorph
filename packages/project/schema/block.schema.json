@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by `pnpm project:schema` from packages/project/src/shape.ts. Do not edit.",
+  "title": "A Polymorph project’s block, `blocks/<name>.json`",
+  "description": "A saved fragment of screen. It takes the look of the screen it is placed on, and its bindings name that screen’s inputs.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^blk_[a-z0-9]{8}$"
+    },
+    "name": {
+      "type": "string",
+      "description": "The block’s name, as a person reads it: `Order summary`."
+    },
+    "purpose": {
+      "type": "string",
+      "description": "One sentence: what the block is for."
+    },
+    "root": {
+      "$ref": "#/$defs/Element"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "root"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Value": {
+      "description": "A literal, a binding, an element, a structured object, a list drawn from an input (`$each`), a choice by an input (`$when`), a placed block (`$block`), an asset (`$asset`), or a list of those. There is no expression form: a spec composes and binds, it does not compute.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Binding"
+        },
+        {
+          "$ref": "#/$defs/Element"
+        },
+        {
+          "$ref": "#/$defs/ObjectValue"
+        },
+        {
+          "$ref": "#/$defs/Each"
+        },
+        {
+          "$ref": "#/$defs/When"
+        },
+        {
+          "$ref": "#/$defs/Block"
+        },
+        {
+          "$ref": "#/$defs/Asset"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Value"
+          }
+        },
+        {
+          "$ref": "#/$defs/Placement"
+        },
+        {
+          "$ref": "#/$defs/AssetReference"
+        }
+      ]
+    },
+    "Binding": {
+      "type": "object",
+      "description": "The value comes from the screen’s own inputs.",
+      "properties": {
+        "$": {
+          "type": "string",
+          "description": "A declared input, optionally with a dotted path of names into it: `onSave`, `draft.subject`. Inside an `$each`, the item’s name too: `ticket.subject`. Not an expression — no calls, indexes, operators or elements.",
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$"
+        },
+        "with": {
+          "type": "array",
+          "description": "On an action bound to an event inside an `$each`: the item, or paths into it, that the action is called with, before the event’s own arguments. `{ \"$\": \"onOpen\", \"with\": [\"ticket.id\"] }` calls `onOpen(ticket.id)`.",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$"
+          }
+        }
+      },
+      "required": [
+        "$"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectValue": {
+      "type": "object",
+      "description": "A structured prop value — `emptyState`, a column, an option.",
+      "properties": {
+        "$object": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Value"
+          }
+        }
+      },
+      "required": [
+        "$object"
+      ],
+      "additionalProperties": false
+    },
+    "Each": {
+      "type": "object",
+      "description": "One element for each item of a list, in the list’s order. Drawn only where an element is: among children, or in a prop that holds elements.",
+      "properties": {
+        "$each": {
+          "type": "string",
+          "description": "The list to draw: an input, or a dotted path into an input or an enclosing item.",
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$"
+        },
+        "as": {
+          "type": "string",
+          "description": "The item’s name, which bindings in `element` read. No input has it.",
+          "pattern": "^[a-z][A-Za-z0-9]*$"
+        },
+        "key": {
+          "type": "string",
+          "description": "The path into the item that names it apart from the others: `id`. Left out, the item is its own key, as a text or a number is.",
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$"
+        },
+        "element": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Element"
+            },
+            {
+              "$ref": "#/$defs/Placement"
+            }
+          ]
+        }
+      },
+      "required": [
+        "$each",
+        "as",
+        "element"
+      ],
+      "additionalProperties": false
+    },
+    "When": {
+      "type": "object",
+      "description": "What is drawn depends on a boolean or a union of string literals, one subtree for each value. Drawn only where an element is.",
+      "properties": {
+        "$when": {
+          "type": "string",
+          "description": "What decides: an input whose type is `boolean` or a union of string literals, or a path to a boolean in an input or an item.",
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$"
+        },
+        "cases": {
+          "type": "object",
+          "description": "Each value, and what it draws: `\"true\"` and `\"false\"` for a boolean, the literals for a union of string literals. A value left out draws nothing.",
+          "additionalProperties": {
+            "$ref": "#/$defs/Value"
+          }
+        }
+      },
+      "required": [
+        "$when",
+        "cases"
+      ],
+      "additionalProperties": false
+    },
+    "Block": {
+      "type": "object",
+      "description": "A block of the design project, placed here. Drawn only where an element is. Lowering puts the block’s tree in its place.",
+      "properties": {
+        "$block": {
+          "type": "string",
+          "description": "The id of the block the design project holds.",
+          "pattern": "^[a-z]+_[a-z0-9]{8}$"
+        },
+        "id": {
+          "type": "string",
+          "description": "The id of this placement, apart from the block’s own: a block placed twice is two things to select.",
+          "pattern": "^[a-z]+_[a-z0-9]{8}$"
+        }
+      },
+      "required": [
+        "$block"
+      ],
+      "additionalProperties": false
+    },
+    "Asset": {
+      "type": "object",
+      "description": "A font, an icon or a picture of the design project, where a prop takes text. Lowering writes the asset’s path or address in its place.",
+      "properties": {
+        "$asset": {
+          "type": "string",
+          "description": "The id of the asset the design project holds.",
+          "pattern": "^[a-z]+_[a-z0-9]{8}$"
+        }
+      },
+      "required": [
+        "$asset"
+      ],
+      "additionalProperties": false
+    },
+    "Element": {
+      "type": "object",
+      "description": "A member or a compound part, with its props and its children. An element has no field for a note or a comment: a remark for a reader goes in `purpose` or in an input’s `doc`.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The element’s lasting id.",
+          "pattern": "^n_[a-z0-9]{8}$"
+        },
+        "component": {
+          "type": "string",
+          "description": "A vocabulary member, or a compound part like `SettingsRow.Group`. Checked against the registry — an invented name is a fault here rather than a runtime surprise."
+        },
+        "props": {
+          "type": "object",
+          "description": "Every prop must exist on that component. That is what makes style unsayable. Every prop of the element is written here, and none beside it.",
+          "additionalProperties": {
+            "$ref": "#/$defs/Value"
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Value"
+          }
+        },
+        "states": {
+          "type": "array",
+          "description": "The ids of the screen’s states this element shows in. Left out: every state.",
+          "items": {
+            "type": "string",
+            "pattern": "^st_[a-z0-9]{8}$"
+          }
+        },
+        "exception": {
+          "$ref": "#/$defs/Exception"
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "additionalProperties": false
+    },
+    "Exception": {
+      "type": "object",
+      "properties": {
+        "rung": {
+          "type": "integer",
+          "description": "Which rung of the exception ladder (docs/rules.md) this is: 2 a contextual scope, 3 an instance patch, 4 a bespoke zone. Rung 1 is not an exception and rung 5 is a promotion, not a screen."
+        },
+        "because": {
+          "type": "string",
+          "description": "Written for the reviewer who finds this in the inventory a year from now."
+        }
+      },
+      "required": [
+        "rung",
+        "because"
+      ],
+      "additionalProperties": false
+    },
+    "Pairing": {
+      "type": "object",
+      "description": "The system and the palette the screen wears. The emitted file names them; the app installs the theme.",
+      "properties": {
+        "system": {
+          "type": "string",
+          "description": "A system, by name.",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "palette": {
+          "type": "string",
+          "description": "A palette, by name.",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        }
+      },
+      "required": [
+        "system",
+        "palette"
+      ],
+      "additionalProperties": false
+    },
+    "State": {
+      "type": "object",
+      "description": "A state the screen is designed in, with the data it shows. The emitted file exports each state’s data beside the component.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The state’s lasting id, which an element’s `states` names.",
+          "pattern": "^[a-z]+_[a-z0-9]{8}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "What a designer calls it: `Empty`, `Saving failed`. Written in lower kebab case (`saving-failed`), it is the literal the emitted screen’s `screenState` takes, so no two states share it."
+        },
+        "data": {
+          "type": "object",
+          "description": "A value for some of the screen’s data inputs, by input name. An input left out is filled as the screen’s host fills it.",
+          "additionalProperties": {
+            "$ref": "#/$defs/Data"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Data": {
+      "description": "A JSON value.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Data"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Data"
+          }
+        }
+      ]
+    },
+    "Placement": {
+      "type": "object",
+      "description": "A block placed where an element can go. It takes the look of the screen it is on, and its bindings name that screen’s inputs.",
+      "properties": {
+        "$block": {
+          "type": "string",
+          "description": "The block placed here.",
+          "pattern": "^blk_[a-z0-9]{8}$"
+        },
+        "id": {
+          "type": "string",
+          "description": "This placement’s own id.",
+          "pattern": "^n_[a-z0-9]{8}$"
+        }
+      },
+      "required": [
+        "$block",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "AssetReference": {
+      "type": "object",
+      "description": "An asset of the project where a string can go: an image’s source, an icon.",
+      "properties": {
+        "$asset": {
+          "type": "string",
+          "description": "The asset named here.",
+          "pattern": "^ast_[a-z0-9]{8}$"
+        }
+      },
+      "required": [
+        "$asset"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,22 +1,44 @@
 /**
  * The project model: the types every part of the core works in.
  *
- * Identity rules
+ * Identity
  * - Systems and palettes are named by their `name` (kebab-case), as in a repository's `design/`
- *   folder. Their files stay byte-identical to what `design/systems/*.json` holds, so a project
- *   folder and a product's `design/` folder are the same thing. A rename is an operation that
- *   rewrites every reference in one step.
- * - Everything else has a lasting id: a prefix and eight base-36 characters, made from
- *   `crypto.getRandomValues`. Prefixes: `scr_` screen, `st_` state, `n_` element, `blk_` block,
- *   `ast_` asset, `frm_` canvas frame, `arw_` arrow, `nte_` note, `grp_` group, `cmt_` comment,
- *   `ver_` named version.
- * - An id is unique within the project. The checker refuses a project with a repeated id.
+ *   folder. Their files are byte-identical to what `design/systems/*.json` holds, so a project
+ *   folder and a product's `design/` folder are the same thing.
+ * - Everything else has a lasting id: a prefix, an underscore and eight base-36 characters
+ *   (`ids.ts`). An id is unique within the project, and the checker refuses a project with a
+ *   repeated id. Selection, comments, arrows and history point at ids, never at tree positions.
+ *
+ * The project holds what is saved. What Studio shows (the selection, the zoom, the open panels,
+ * the state on show) is view state, and none of it is here.
  */
 
+import type { Platform } from '@polymorph/registry/platforms'
+import type { Binding, ScreenInput, SpecException } from '@polymorph/spec/schema'
+import type { SpecVocabulary } from '@polymorph/spec/validate'
 import type { Palette, System } from '@polymorph/theme'
-import type { ScreenSpec, SpecElement } from '@polymorph/spec/schema'
 
+export type { Palette, System }
+
+/** The format of a project, written into its manifest (`project.json`). */
 export const PROJECT_FORMAT = 'polymorph-project/1'
+
+/** The version number of `PROJECT_FORMAT`. `upgrade.ts` brings an older project up to it. */
+export const PROJECT_VERSION = 1
+
+/** The screen spec format a screen file is written in. */
+export const SCREEN_FORMAT = 'polymorph-screen/1'
+
+/**
+ * What the core reads of the vocabulary: the members, the exception primitives and the icon
+ * roles. The registry (`@polymorph/registry`'s `Registry`, which the docs site imports as
+ * `REGISTRY`) is one, and the run-time table (`@polymorph/screen/vocabulary`) is another. The core
+ * never imports one: the caller passes the one it has.
+ */
+export type ProjectRegistry = SpecVocabulary
+
+/** A JSON value: what a file holds and what a state's sample data is. */
+export type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
 
 /** `project.json`. */
 export interface ProjectManifest {
@@ -26,90 +48,150 @@ export interface ProjectManifest {
   name: string
   /** The pairing a screen wears when it names none. */
   main: Pairing
-  /** Screen ids in the order the project lists them (the layers of the project). */
+  /** Screen ids, in the order the project lists them. */
   screens: string[]
+  /** Block ids, in the order the project lists them. */
   blocks: string[]
 }
 
+/** A system and a palette, each by its name. */
 export interface Pairing {
   system: string
   palette: string
 }
 
-/**
- * A screen: a screen spec (`polymorph-screen/1`) with the optional fields the spec gains for
- * Studio. Stored at `screens/<kebab of spec.name>.json`.
- *
- * Spec additions (all optional, all in `@polymorph/spec/schema`, all ignored or lowered by the
- * emitters):
- * - `id` on the spec and on every element: the lasting id.
- * - `theme: Pairing` on the spec: the screen's own pairing; absent means the project's main.
- * - `states: ScreenState[]` on the spec: the first is the default.
- * - `states: string[]` on an element: the ids of the states the element shows in; absent means all.
- * - `{ "$block": "<block id>" }` as a value where an element can go: a placed block.
- * - `{ "$asset": "<asset id>" }` as a value where a string prop can go (an image source, an icon).
- */
-export type Screen = ScreenSpec & ScreenAdditions
+/* -------------------------------------------------------------------------- */
+/* Screens                                                                    */
+/* -------------------------------------------------------------------------- */
 
 /**
- * The fields a screen carries for Studio beyond the screen spec. The spec types them too once it
- * has them; this intersection then adds nothing.
+ * A block placed where an element can go. `id` names this placement, so a comment, an arrow or a
+ * selection can point at one of several placements of the same block.
  */
-export interface ScreenAdditions {
-  id: string
-  theme?: Pairing
-  states?: ScreenState[]
-}
-
-/** An element as a project holds it: a spec element with its lasting id and the states it shows in. */
-export type Element = SpecElement & {
-  id?: string
-  states?: string[]
-}
-
-/** A placed block, where an element can go. `id` is the placement's own lasting id. */
 export interface BlockPlacement {
   $block: string
-  id?: string
+  id: string
 }
 
-/** An asset, where a string can go: an image source, an icon. */
+/** An asset where a string can go: an image's source, an icon. */
 export interface AssetReference {
   $asset: string
 }
 
-/** A refusal: where in the project, and a sentence that says what is wrong. */
-export interface Fault {
-  path: string
-  message: string
+/** A structured prop value, as the screen spec writes it, holding project values. */
+export interface ProjectObjectValue {
+  $object: Record<string, ScreenValue>
 }
 
+/** One element for each item of a list, as the screen spec writes it. */
+export interface ProjectEach {
+  $each: string
+  as: string
+  key?: string
+  element: ScreenElement | BlockPlacement
+}
+
+/** What each value of a closed type draws, as the screen spec writes it. */
+export interface ProjectWhen {
+  $when: string
+  cases: Record<string, ScreenValue>
+}
+
+/**
+ * An element of a screen or a block: a screen spec element with its lasting id, and the states
+ * it shows in (absent means every state).
+ */
+export interface ScreenElement {
+  id: string
+  component: string
+  props?: Record<string, ScreenValue>
+  children?: ScreenValue[]
+  /** The ids of the screen's states this element shows in. Absent: every state. */
+  states?: string[]
+  exception?: SpecException
+}
+
+/** A value in a screen: the screen spec's values, and a placed block or an asset. */
+export type ScreenValue =
+  | string
+  | number
+  | boolean
+  | null
+  | Binding
+  | ProjectObjectValue
+  | ScreenElement
+  | ProjectEach
+  | ProjectWhen
+  | BlockPlacement
+  | AssetReference
+  | ScreenValue[]
+
+/** A named set of sample data a screen is shown with. */
 export interface ScreenState {
   id: string
   name: string
   /** Values for the screen's inputs in this state, by input name. An input left out is sampled. */
-  data: Record<string, unknown>
+  data: Record<string, Json>
 }
 
-/** `blocks/<kebab of name>.json`: a saved fragment. It takes the look of the screen it sits on. */
+/**
+ * A screen: a screen spec (`polymorph-screen/1`) with the fields the spec gains for a project.
+ * Stored at `screens/<kebab of name>.json`.
+ *
+ * - `id` on the spec and on every element: the lasting id.
+ * - `theme`: the screen's own pairing; absent means the project's main pairing.
+ * - `states`: the first is the default.
+ * - `states` on an element, `{ "$block": … }` where an element can go and `{ "$asset": … }` where a
+ *   string can go (`ScreenValue`).
+ */
+export interface Screen {
+  spec: typeof SCREEN_FORMAT
+  id: string
+  name: string
+  purpose: string
+  platform?: Platform
+  theme?: Pairing
+  types?: Record<string, string[]>
+  inputs: ScreenInput[]
+  states?: ScreenState[]
+  root: ScreenElement
+}
+
+/**
+ * `blocks/<kebab of name>.json`: a saved fragment. It takes the look of the screen it is placed
+ * on, and its bindings name that screen's inputs.
+ */
 export interface Block {
   id: string
   name: string
   purpose?: string
-  root: SpecElement
+  root: ScreenElement
 }
 
-/** One entry of `assets/assets.json`; the bytes live at `assets/<kind>s/<file>`. */
+/* -------------------------------------------------------------------------- */
+/* Assets                                                                     */
+/* -------------------------------------------------------------------------- */
+
+/** The kinds of file a project holds beside its documents. */
+export const ASSET_KINDS = ['font', 'icon', 'image'] as const
+export type AssetKind = (typeof ASSET_KINDS)[number]
+
+/** One entry of `assets/assets.json`; the bytes are at `assets/<kind>s/<file>`. */
 export interface Asset {
   id: string
-  kind: 'font' | 'icon' | 'image'
+  kind: AssetKind
   name: string
+  /** The file name in the kind's folder: lower case, with its extension. */
   file: string
   /** For a font: the family name a system's `fonts` slot names. */
   family?: string
   /** For a font: whether its licence allows sharing the file; Studio warns when false or absent. */
   shareable?: boolean
 }
+
+/* -------------------------------------------------------------------------- */
+/* The canvas and the comments                                                */
+/* -------------------------------------------------------------------------- */
 
 /** `canvas.json`. */
 export interface Canvas {
@@ -128,6 +210,7 @@ export interface Frame {
   /** CSS pixels of the frame's window: 390 phone, 834 tablet, 1280 desktop, or any width. */
   width: number
   height: number
+  /** The state shown; absent means the screen's first. */
   state?: string
   mode?: 'light' | 'dark'
   dir?: 'ltr' | 'rtl'
@@ -157,10 +240,13 @@ export interface Note {
   kind: 'note' | 'label'
 }
 
-/** `comments.json`: threads pinned to ids, so they keep their place when screens change. */
+/** What a thread is pinned to: a place on a screen, or a note. */
+export type ThreadTarget = { screen: string; element?: string; state?: string } | { note: string }
+
+/** A thread of comments, pinned to ids so it keeps its place when a screen changes. */
 export interface CommentThread {
   id: string
-  on: { screen: string; element?: string; state?: string } | { note: string }
+  on: ThreadTarget
   resolved: boolean
   comments: Comment[]
 }
@@ -168,7 +254,7 @@ export interface CommentThread {
 export interface Comment {
   id: string
   author: string
-  /** ISO 8601. */
+  /** ISO 8601, in UTC. */
   at: string
   text: string
 }
@@ -181,37 +267,66 @@ export interface OneOff {
   because: string
 }
 
+/* -------------------------------------------------------------------------- */
+/* The project                                                                */
+/* -------------------------------------------------------------------------- */
+
 /** The whole project in memory. View state (selection, zoom, panels) is never here. */
 export interface Project {
   manifest: ProjectManifest
+  /** By name. */
   systems: Record<string, System>
+  /** By name. */
   palettes: Record<string, Palette>
+  /** By id. */
   screens: Record<string, Screen>
+  /** By id. */
   blocks: Record<string, Block>
+  /** By id. */
   assets: Record<string, Asset>
-  /** Asset bytes by asset id. */
+  /** Asset bytes, by asset id. */
   files: Record<string, Uint8Array>
   canvas: Canvas
+  /** Threads in the order they were opened. */
   comments: CommentThread[]
 }
 
 /**
- * The folder layout (and the single project file, which holds the same paths):
+ * Where a fault is: the file it is in, as the folder lays it out, and the JSON path in that file
+ * (`$.root.children[0]`). `id` is the lasting id of the element or entry the path lands in, when
+ * it has one, so a tool can select it.
+ */
+export interface Fault {
+  file: string
+  path: string
+  message: string
+  id?: string
+}
+
+/**
+ * A thread whose element or state is no longer on its screen. It is kept, never dropped: the
+ * comments still say what they said, and a person can pin them again.
+ */
+export interface LostThread {
+  thread: string
+  screen: string
+  element?: string
+  state?: string
+}
+
+/**
+ * The folder layout. The single project file (`<name>.polymorph`, `bundle.ts`) holds the same
+ * paths.
  *
  *   project.json
  *   systems/<name>.json
  *   palettes/<name>.json
- *   screens/<kebab-name>.json
- *   blocks/<kebab-name>.json
+ *   screens/<kebab of name>.json
+ *   blocks/<kebab of name>.json
  *   assets/assets.json
  *   assets/fonts/<file>  assets/icons/<file>.svg  assets/images/<file>
  *   canvas.json
  *   comments.json
- *   history/.gitignore   (`*`)
- *   history/versions.json
- *   history/log/<n>.json  (operation entries, compacted into snapshots)
- *   history/snapshots/<n>.json
- *
- * The single project file (`<name>.polymorph`) is JSON:
- *   { "format": "polymorph-project-file/1", "files": { "<path>": "<text>" | { "base64": "…" } } }
+ *   history/            (written by the history module, never by `toFiles`)
  */
+export type ProjectFiles = ReadonlyMap<string, string | Uint8Array>

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by `pnpm project:schema` from packages/project/src/shape.ts. Do not edit.",
+  "title": "A Polymorph project’s manifest, `project.json`",
+  "type": "object",
+  "description": "A design project: its name, its main pairing and the order of its parts.",
+  "properties": {
+    "format": {
+      "type": "string",
+      "description": "The project format. A tool refuses a format it does not read.",
+      "enum": [
+        "polymorph-project/1"
+      ]
+    },
+    "polymorph": {
+      "type": "string",
+      "description": "The Polymorph version that last wrote the project. A tool that reads an older format names it as the version to open the project with.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+    },
+    "name": {
+      "type": "string",
+      "description": "The project’s name, as a person reads it."
+    },
+    "main": {
+      "type": "object",
+      "description": "A system and a palette, each by its name.",
+      "properties": {
+        "system": {
+          "type": "string",
+          "description": "A system the project holds, by name.",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "palette": {
+          "type": "string",
+          "description": "A palette the project holds, by name.",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        }
+      },
+      "required": [
+        "system",
+        "palette"
+      ],
+      "additionalProperties": false
+    },
+    "screens": {
+      "type": "array",
+      "description": "Every screen’s id, in the order the project lists them.",
+      "items": {
+        "type": "string",
+        "pattern": "^scr_[a-z0-9]{8}$"
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "description": "Every block’s id, in the order the project lists them.",
+      "items": {
+        "type": "string",
+        "pattern": "^blk_[a-z0-9]{8}$"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "polymorph",
+    "name",
+    "main",
+    "screens",
+    "blocks"
+  ],
+  "additionalProperties": false
+}

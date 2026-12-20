@@ -1,9 +1,11 @@
 import { DEFAULT_FRAMEWORK, unionParts, type Framework } from '@polymorph/registry/frameworks'
 import type { TableProp } from '@polymorph/registry/screen-table'
+import { hasAdditions, lower, type LowerOptions } from '@polymorph/spec/lower'
 import {
   isBinding,
   isElement,
   isObjectValue,
+  type ScreenSpec,
   type SpecElement,
   type SpecValue,
 } from '@polymorph/spec/schema'
@@ -22,7 +24,7 @@ import {
   valueAt,
   type Fill,
 } from './actions'
-import { MAX_DEPTH, TOO_DEEP } from './depth'
+import { MAX_DEPTH, tooDeep, TOO_DEEP } from './depth'
 import { MAX_JSON_VALUES, reduceArguments, reduceToJson, type JsonValue } from './json'
 import {
   allowedMembers,
@@ -149,9 +151,19 @@ import { addressFaults, ADDRESS_KEYS, refusedAddress } from './urls'
  *    (`open`) is drawn only as a child or as a prop that takes free text. A
  *    node whose content did not change keeps its object, so a renderer
  *    redraws only what did.
+ *  - **What a design project adds is lowered first** (`@polymorph/spec/lower`).
+ *    A placed block is drawn from the host's `blocks`, an asset as the text
+ *    the host's `assets` gives it, and a screen with states is drawn in one:
+ *    `state`, else the first the screen declares. What that state does not
+ *    show is drawn as nothing in its place, and its data fills the inputs the
+ *    host's data leaves empty. A block or an asset the host does not give is a
+ *    fault, and is drawn as nothing. A node carries its element's lasting id
+ *    (`ScreenNode.id`).
  *
  * Paths are the validator's: `$.root`, `$.root.children[0]`,
- * `$.root.props.emptyState.secondaryAction`.
+ * `$.root.props.emptyState.secondaryAction`. A node of a placed block is at
+ * its path in the lowered document, below the placement's, and a fault in one
+ * is at the placement's path.
  */
 
 export interface ScreenFault {
@@ -238,6 +250,13 @@ export interface ScreenNode {
    * none, or the node cannot be drawn.
    */
   readonly childrenKind?: ChildrenKind | null
+  /**
+   * The element's lasting id, when the document gives it one: the name a
+   * design project knows it by, which a host maps a selection or a comment
+   * to. An element of a placed block is named by the placement's id and its
+   * own, joined by a slash (`lower.ts`).
+   */
+  readonly id?: string
 }
 
 export interface ScreenOptions {
@@ -262,6 +281,20 @@ export interface ScreenOptions {
   data?: Readonly<Record<string, unknown>>
   /** What fills a data input the host gave no value for: nothing (`absent`), or a sample of its type (`sample`). */
   fill?: 'absent' | 'sample'
+  /**
+   * The design project's blocks, by id: a `$block` the document places is
+   * drawn as a copy of the block's tree. A block the host does not give is a
+   * fault, and is drawn as nothing.
+   */
+  blocks?: LowerOptions['blocks']
+  /** The text each of the design project's assets is drawn as, by id: its path, or its address. */
+  assets?: LowerOptions['assets']
+  /**
+   * The id of the state to draw a screen with states in. The first state the
+   * screen declares when absent. Its data fills each input the host's data
+   * leaves out.
+   */
+  state?: string
   /** Whether more of the document is still to come. */
   streaming?: boolean
   /** The path of the string still being written (`parsePartial`'s `open`). */
@@ -293,7 +326,19 @@ export interface ScreenOptions {
 
 /** What a host changes on a screen that is drawn. Each field replaces the one it names. */
 export type ScreenUpdate = Partial<
-  Pick<ScreenOptions, 'document' | 'data' | 'streaming' | 'open' | 'cut' | 'onAction' | 'onFault'>
+  Pick<
+    ScreenOptions,
+    | 'document'
+    | 'data'
+    | 'blocks'
+    | 'assets'
+    | 'state'
+    | 'streaming'
+    | 'open'
+    | 'cut'
+    | 'onAction'
+    | 'onFault'
+  >
 >
 
 export interface Screen {
@@ -387,6 +432,57 @@ interface Input {
   type: string
   /** Its place among the document's inputs, for a fault's path. */
   at: number
+}
+
+/** A document as the walk draws it: lowered, when it holds what a design project adds. */
+interface Lowered {
+  document: unknown
+  /** The drawn state's data, by input name. */
+  data: Readonly<Record<string, unknown>>
+  /** Each element's lasting id, by its path in `document`. */
+  ids: ReadonlyMap<string, string>
+  /** A path in `document` as a path in the document as written; `null` when they are the same. */
+  written: ((path: string) => string) | null
+  /** What could not be lowered, at its path in the document as written. */
+  faults: readonly ScreenFault[]
+}
+
+const NO_IDS: ReadonlyMap<string, string> = new Map()
+
+/**
+ * The document lowered to the state the host names, else the first the
+ * document declares, with each part another state shows left as `null` in its
+ * place, so every path outside a placed block is the document's own. A
+ * document nested deeper than `MAX_DEPTH`, or one that holds no addition, is
+ * drawn as it is.
+ */
+function lowerDocument(
+  document: unknown,
+  options: Pick<ScreenOptions, 'blocks' | 'assets' | 'state'>,
+): Lowered {
+  if (!isRecord(document) || tooDeep(document) !== null) {
+    return { document, data: {}, ids: NO_IDS, written: null, faults: [] }
+  }
+  const spec = document as unknown as ScreenSpec
+  if (!hasAdditions(spec)) return { document, data: {}, ids: NO_IDS, written: null, faults: [] }
+  const declared = Array.isArray(document['states']) ? (document['states'] as unknown[]) : []
+  const first = declared.find(
+    (state): state is { id: string } => isRecord(state) && typeof state['id'] === 'string',
+  )
+  const state = options.state ?? first?.id
+  const lowered = lower(spec, {
+    keepPlaces: true,
+    ...(options.blocks === undefined ? {} : { blocks: options.blocks }),
+    ...(options.assets === undefined ? {} : { assets: options.assets }),
+    ...(state === undefined ? {} : { state }),
+  })
+  return {
+    document: lowered.spec,
+    data: lowered.data,
+    ids: lowered.ids,
+    written: lowered.written,
+    faults: lowered.faults,
+  }
 }
 
 function inputsOf(document: unknown): Input[] {
@@ -531,6 +627,7 @@ function sameNode(a: ScreenNode, b: ScreenNode): boolean {
   return (
     a.component === b.component &&
     a.key === b.key &&
+    a.id === b.id &&
     a.fault?.message === b.fault?.message &&
     sameException(a.element.exception, b.element.exception) &&
     sameFields(a.props, b.props) &&
@@ -623,6 +720,9 @@ export function createScreen(options: ScreenOptions): Screen {
   const state = {
     document: options.document,
     data: options.data ?? {},
+    blocks: options.blocks,
+    assets: options.assets,
+    drawnState: options.state,
     streaming: options.streaming ?? false,
     open: options.open ?? null,
     cut: options.cut ?? null,
@@ -665,6 +765,34 @@ export function createScreen(options: ScreenOptions): Screen {
   /** The elements drawn while the document streams, by `path#component`: each stays drawn. */
   let drawnBefore = new Set<string>()
   const listeners = new Set<() => void>()
+  /** The document as it is drawn, lowered once for each document, state, blocks and assets. */
+  let lowering: { from: unknown; options: unknown[]; lowered: Lowered } | null = null
+  let drawn: Lowered = { document: undefined, data: {}, ids: NO_IDS, written: null, faults: [] }
+
+  const lowered = (): Lowered => {
+    const from = state.document
+    const options = [state.drawnState, state.blocks, state.assets]
+    if (
+      lowering === null ||
+      lowering.from !== from ||
+      options.some((option, at) => option !== lowering?.options[at])
+    ) {
+      const made = lowerDocument(from, {
+        ...(state.blocks === undefined ? {} : { blocks: state.blocks }),
+        ...(state.assets === undefined ? {} : { assets: state.assets }),
+        ...(state.drawnState === undefined ? {} : { state: state.drawnState }),
+      })
+      lowering = { from, options, lowered: made }
+    }
+    return lowering.lowered
+  }
+
+  /** A fault at its path in the document as written: a fault in a placed block is at the placement. */
+  const asWritten = (fault: ScreenFault): ScreenFault => {
+    if (drawn.written === null) return fault
+    const path = drawn.written(fault.path)
+    return path === fault.path ? fault : { ...fault, path }
+  }
 
   /**
    * The action a callback receiver that returns nothing is handed for a callback input: it tells
@@ -706,7 +834,10 @@ export function createScreen(options: ScreenOptions): Screen {
   }
 
   const fill = (found: ScreenFault[]) => {
-    const declared = inputsOf(state.document)
+    const declared = inputsOf(drawn.document)
+    // The drawn state's data fills what the host's data leaves out.
+    const data =
+      Object.keys(drawn.data).length === 0 ? state.data : { ...drawn.data, ...state.data }
     inputs = new Map(declared.map((input) => [input.name, input]))
     inputValues = new Map()
     callbacks = new Map()
@@ -726,8 +857,8 @@ export function createScreen(options: ScreenOptions): Screen {
       if (reading.callback) {
         callbacks.set(name, reading)
         fills.push({ name, type, from: 'stub', value: reading.words })
-      } else if (Object.prototype.hasOwnProperty.call(state.data, name)) {
-        inputValues.set(name, state.data[name])
+      } else if (Object.prototype.hasOwnProperty.call(data, name)) {
+        inputValues.set(name, data[name])
         fills.push({ name, type, from: 'data' })
       } else if (fillMode === 'sample') {
         const key = `${name}\u0000${type}`
@@ -759,6 +890,7 @@ export function createScreen(options: ScreenOptions): Screen {
   /** Resolves the document as it is now. */
   const resolve = () => {
     const found: ScreenFault[] = []
+    drawn = lowered()
     fill(found)
     const nodes = new Map<string, ScreenNode>()
     const nextBases = new Map<string, Drawn | undefined>()
@@ -1385,8 +1517,10 @@ export function createScreen(options: ScreenOptions): Screen {
       return null
     }
 
-    /** The node, or the one drawn before at its path when it says the same. */
-    const kept = (next: ScreenNode): ScreenNode => {
+    /** The node, with its lasting id, or the one drawn before at its path when it says the same. */
+    const kept = (made: ScreenNode): ScreenNode => {
+      const id = drawn.ids.get(made.path)
+      const next = id === undefined ? made : { ...made, id }
       const before = previous.get(next.path)
       const node = before !== undefined && sameNode(before, next) ? before : next
       nodes.set(node.path, node)
@@ -1394,7 +1528,7 @@ export function createScreen(options: ScreenOptions): Screen {
       return node
     }
 
-    const document = state.document
+    const document = drawn.document
     const rootElement = isRecord(document) ? document['root'] : undefined
     // The document's own object is the first level, and its root the second.
     root =
@@ -1448,7 +1582,11 @@ export function createScreen(options: ScreenOptions): Screen {
     drawnBefore = streaming ? drawnNow : new Set()
     bases = nextBases
     bound = nextBound
-    walked = found
+    // A block or an asset whose id is still being written is not yet a fault.
+    const unlowered = drawn.faults.filter(
+      (fault) => !(streaming && open !== null && within(open, fault.path)),
+    )
+    walked = [...unlowered, ...found.map(asWritten)]
     values = nextValues
     changed = nextChanged
     tell()
@@ -1482,7 +1620,9 @@ export function createScreen(options: ScreenOptions): Screen {
    * document streams, so what was told is remembered by path and message until the next drawing.
    */
   const tell = () => {
-    for (const fault of [...walked, ...reported.map(({ fault }) => fault)]) tellOnce(fault)
+    for (const fault of [...walked, ...reported.map(({ fault }) => asWritten(fault))]) {
+      tellOnce(fault)
+    }
   }
 
   /** Tells the host a fault, unless it was told in this drawing. */
@@ -1500,7 +1640,7 @@ export function createScreen(options: ScreenOptions): Screen {
       return root
     },
     get faults() {
-      return [...walked, ...reported.map(({ fault }) => fault)]
+      return [...walked, ...reported.map(({ fault }) => asWritten(fault))]
     },
     get values() {
       return values
@@ -1536,6 +1676,23 @@ export function createScreen(options: ScreenOptions): Screen {
       if ('data' in next) {
         state.data = next.data ?? {}
         dirty = true
+      }
+      // Another state, or other blocks or assets, draw another screen, whose faults are told again.
+      const redraw = () => {
+        if (!state.streaming && !streams) told = new Set()
+        dirty = true
+      }
+      if ('state' in next && next.state !== state.drawnState) {
+        state.drawnState = next.state
+        redraw()
+      }
+      if ('blocks' in next && next.blocks !== state.blocks) {
+        state.blocks = next.blocks
+        redraw()
+      }
+      if ('assets' in next && next.assets !== state.assets) {
+        state.assets = next.assets
+        redraw()
       }
       if ('streaming' in next) {
         // A stream that begins is a new drawing: its elements are drawn as they are written again,

@@ -59,26 +59,37 @@ export type { CheckedScreen, CheckOptions } from './lawful'
 
 export {
   BINDING_PATH,
+  LASTING_ID,
   SCREEN_SHAPE,
+  SCREEN_STATE_INPUT,
   SPEC_ID,
+  isAsset,
   isBinding,
+  isBlock,
   isDrawnFrom,
   isEach,
   isElement,
   isObjectValue,
   isWhen,
+  stateLiteral,
 } from './schema'
 export type {
   Binding,
   ObjectValue,
   ScreenInput,
+  ScreenPairing,
   ScreenSpec,
+  ScreenState,
+  SpecAsset,
+  SpecBlock,
   SpecEach,
   SpecElement,
   SpecException,
   SpecValue,
   SpecWhen,
 } from './schema'
+export { hasAdditions, lower, lowerScreen, LoweringError } from './lower'
+export type { LowerOptions, Lowering } from './lower'
 
 export type {
   NativePackage,

@@ -12,7 +12,7 @@ import { ScreenDrawing } from '@polymorph/react/screen'
 import { TooltipProvider } from '@polymorph/react-ui'
 import type { Fill } from '@polymorph/screen'
 import { VOCABULARY } from '@polymorph/screen/vocabulary'
-import { createScreen } from '@polymorph/screen/walk'
+import { createScreen, type ScreenOptions } from '@polymorph/screen/walk'
 import type { ScreenSpec } from '@polymorph/spec/schema'
 import { createRoot, type Root } from 'react-dom/client'
 
@@ -57,6 +57,15 @@ export interface DrawRequest {
   mode: 'light' | 'dark'
   /** JSON values by input name. An input with none is sampled from its type. */
   data: Record<string, unknown>
+  /** The design project's blocks, by id, for a spec that places them (`$block`). */
+  blocks?: ScreenOptions['blocks']
+  /** The text each of the design project's assets is drawn as, by id (`$asset`). */
+  assets?: ScreenOptions['assets']
+  /**
+   * The state to draw a spec with states in, by its id: the first the spec declares when absent.
+   * Its data fills each input `data` leaves out.
+   */
+  state?: string
   /**
    * The font families to load, for a system that is not shipped: the tool installs its block
    * before the first drawing, and the page knows its fonts only from here.
@@ -128,7 +137,7 @@ async function settled(): Promise<void> {
 }
 
 async function draw(request: DrawRequest): Promise<DrawReport> {
-  const { spec, members, system, palette, mode, data, fonts } = request
+  const { spec, members, system, palette, mode, data, fonts, blocks, assets, state } = request
 
   // A fresh root for each drawing, so no member keeps state from the one before.
   root?.unmount()
@@ -154,6 +163,9 @@ async function draw(request: DrawRequest): Promise<DrawReport> {
     data,
     fill: 'sample',
     members: EVERY_MEMBER,
+    ...(blocks === undefined ? {} : { blocks }),
+    ...(assets === undefined ? {} : { assets }),
+    ...(state === undefined ? {} : { state }),
   })
   // The renderer reports an element it could not draw. One that threw is a failure of the
   // picture. One the React vocabulary has no component for (Toast, which React calls as

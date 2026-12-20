@@ -8,6 +8,7 @@
     "./schema": "./src/schema.ts",
     "./validate": "./src/validate.ts",
     "./action-type": "./src/action-type.ts",
+    "./lower": "./src/lower.ts",
     "./emit-browser": "./src/emit-browser.ts",
     "./prettier-standalone": "./src/prettier-standalone.ts"
   },

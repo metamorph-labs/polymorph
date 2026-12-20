@@ -42,16 +42,26 @@ interface ObjectSchema {
 const schema = jsonSchema(SCREEN_SHAPE) as { $defs: Record<string, ObjectSchema> }
 
 /**
+ * What a design project adds to a screen: a placed block and an asset among the forms, and an
+ * element's lasting id and states among its fields. A design project writes them, a screen is
+ * lowered to the forms below before it is emitted or drawn, and no brief gives a model a block or
+ * an asset to name, so the contract leaves them out.
+ */
+const PROJECT_FORMS = new Set(['Block', 'Asset'])
+const PROJECT_FIELDS = new Set(['id', 'states'])
+
+/**
  * The forms a value takes, by the name the schema gives each, with every field
  * it is written with. An element's `exception` is left out: the prompt carries
  * the schema beside the contract, and no brief asks for a declared exception.
  */
 const FORMS = (schema.$defs['Value']?.anyOf ?? [])
   .flatMap((option) => (option.$ref === undefined ? [] : [option.$ref.split('/').at(-1) ?? '']))
+  .filter((name) => !PROJECT_FORMS.has(name))
   .map((name) => ({
     name,
     fields: Object.keys(schema.$defs[name]?.properties ?? {}).filter(
-      (field) => !(name === 'Element' && field === 'exception'),
+      (field) => !(name === 'Element' && (field === 'exception' || PROJECT_FIELDS.has(field))),
     ),
   }))
 

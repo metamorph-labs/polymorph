@@ -39,7 +39,8 @@ declare function cancelAnimationFrame(handle: number): void
  * render runs nothing a host sees, so a render React discards, a second one
  * in strict mode or one on a server tells the host nothing. After each
  * commit the screen is brought to the props: the host's handlers, then the
- * document, the data, whether more is to come and where the text ends. A change the screen draws
+ * document, the data, the design project's blocks, assets and state, whether
+ * more is to come and where the text ends. A change the screen draws
  * notifies the drawing, which redraws the nodes it reached before the browser
  * paints.
  */
@@ -66,6 +67,19 @@ export interface ScreenSource {
   text?: string
   /** The host's data, by input name. A new object with the same values redraws nothing. */
   data?: Readonly<Record<string, unknown>>
+  /**
+   * The design project's blocks, by id, for a document that places them
+   * (`$block`). A block the host does not give is a fault, and is drawn as
+   * nothing.
+   */
+  blocks?: ScreenOptions['blocks']
+  /** The text each of the design project's assets is drawn as, by id (`$asset`). */
+  assets?: ScreenOptions['assets']
+  /**
+   * The id of the state to draw a document with states in: the first it
+   * declares when absent. Its data fills each input `data` leaves out.
+   */
+  state?: string
   /**
    * Whether more of the document is still to come: no fault is reported for
    * what has not arrived yet. With `text`, it is whether the text's document
@@ -156,7 +170,13 @@ function tellFault(onFault: ((fault: ScreenFault) => void) | undefined, fault: S
 }
 
 /** The fields of a screen a host can change after it is made. */
-type Given = Required<Pick<ScreenUpdate, 'document' | 'data' | 'streaming' | 'open' | 'cut'>>
+interface Given extends Required<
+  Pick<ScreenUpdate, 'document' | 'data' | 'streaming' | 'open' | 'cut'>
+> {
+  blocks: ScreenOptions['blocks']
+  assets: ScreenOptions['assets']
+  state: ScreenOptions['state']
+}
 
 /**
  * The latest text admitted to parsing. While a stream is active, many network
@@ -225,6 +245,9 @@ export function useScreenWithVocabulary(
   const given: Given = {
     document: read === null ? source.document : read.document,
     data: source.data ?? {},
+    blocks: source.blocks,
+    assets: source.assets,
+    state: source.state,
     streaming: source.streaming ?? (read !== null && !read.complete),
     open: read === null ? (source.open ?? null) : read.open,
     cut: read === null ? (source.cut ?? null) : read.cut,
@@ -288,6 +311,9 @@ export function useScreenWithVocabulary(
     const change: ScreenUpdate = {}
     if (!Object.is(before.document, given.document)) change.document = given.document
     if (!sameData(before.data, given.data)) change.data = given.data
+    if (before.blocks !== given.blocks) change.blocks = given.blocks
+    if (before.assets !== given.assets) change.assets = given.assets
+    if (before.state !== given.state) change.state = given.state
     if (before.streaming !== given.streaming) change.streaming = given.streaming
     if (before.open !== given.open) change.open = given.open
     if (before.cut !== given.cut) change.cut = given.cut

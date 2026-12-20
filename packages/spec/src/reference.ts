@@ -7,7 +7,14 @@ import { mapInput, modulesOf, NativeContractError, Unmapped, type NativeType } f
 import { KOTLIN_RULES, kotlinType, readKotlinContract } from './emit-kotlin'
 import { readSwiftContract, SWIFT_RULES, swiftType } from './emit-swift'
 import { checkSpec, validateSpec } from './lawful'
-import { SCREEN_SHAPE, SPEC_ID, type ScreenSpec, type SpecElement } from './schema'
+import {
+  LASTING_ID,
+  SCREEN_SHAPE,
+  SCREEN_STATE_INPUT,
+  SPEC_ID,
+  type ScreenSpec,
+  type SpecElement,
+} from './schema'
 import type { NativePackage } from './validate'
 
 /**
@@ -74,6 +81,9 @@ const HELD: Readonly<Record<string, string>> = {
   Value: 'a value',
   Element: 'an element',
   Exception: 'an exception',
+  Pairing: 'a pairing',
+  State: 'a state',
+  Data: 'a JSON value',
 }
 
 const cell = (text: string) => text.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim()
@@ -380,6 +390,58 @@ const REFUSALS: readonly { group: string; what: string; document: unknown }[] = 
     }),
   },
   {
+    group: 'What a design project adds',
+    what: 'an element shown in a state the screen does not declare',
+    document: holding(
+      { component: 'Text', states: ['st_missing1'], children: ['Saved'] },
+      { states: [{ id: 'st_saved001', name: 'Saved', data: {} }] },
+    ),
+  },
+  {
+    group: 'What a design project adds',
+    what: 'states on `root`',
+    document: probe({
+      states: [{ id: 'st_saved001', name: 'Saved', data: {} }],
+      root: { component: 'Stack', states: ['st_saved001'], children: [] },
+    }),
+  },
+  {
+    group: 'What a design project adds',
+    what: 'state data for an input the screen does not declare',
+    document: probe({ states: [{ id: 'st_saved001', name: 'Saved', data: { count: 3 } }] }),
+  },
+  {
+    group: 'What a design project adds',
+    what: 'two states with one name in the emitted screen',
+    document: probe({
+      states: [
+        { id: 'st_saved001', name: 'Saved', data: {} },
+        { id: 'st_saved002', name: 'saved', data: {} },
+      ],
+    }),
+  },
+  {
+    group: 'What a design project adds',
+    what: 'one lasting id on two elements',
+    document: probe({
+      root: {
+        id: 'n_page0001',
+        component: 'Stack',
+        children: [{ id: 'n_page0001', component: 'Text', children: ['Saved'] }],
+      },
+    }),
+  },
+  {
+    group: 'What a design project adds',
+    what: 'a block placed where data is',
+    document: holding({ component: 'Heading', props: { level: { $block: 'blk_banner01' } } }),
+  },
+  {
+    group: 'What a design project adds',
+    what: 'an asset where something is drawn',
+    document: holding({ component: 'Text', children: [{ $asset: 'ast_logo0001' }] }),
+  },
+  {
     group: 'Native screens',
     what: 'a root that is no page archetype',
     document: probe({ platform: 'ios', root: { component: 'Stack', children: [] } }),
@@ -459,6 +521,26 @@ Written by hand, beside the emitted file:
 [tooling.md](tooling.md#the-screen-spec) says how a spec is emitted and checked, and
 \`design/native/screen-contract.md\` what a native screen is held to.`
 
+const ADDITIONS = `A design project writes five things into a screen that no emitter and no renderer reads:
+a lasting id on the screen, each state and each element (\`id\`, \`${LASTING_ID.source}\`), the
+pairing the screen wears (\`theme\`), the states it is designed in (\`states\`, and an element's
+\`states\`), and references to its own blocks and assets (\`$block\`, \`$asset\`). Every one is
+optional, and a spec with none of them is the spec it was.
+
+The check holds an element's \`states\` to the states the screen declares, a state's \`data\` to
+its declared data inputs, a placed block to a place where an element is drawn and an asset to a
+prop that takes text. Whether a block, an asset or a pairing exists is the design project's to
+check, as the spec does not hold them.
+
+Before a spec is emitted or drawn it is lowered (\`@polymorph/spec/lower\`): each placed block is
+the block's tree, each asset the text the project gives it, and the ids are dropped. An element
+shown in some states is drawn inside a \`$when\` on a \`${SCREEN_STATE_INPUT}\` input, whose type
+is the union of the states' names in lower kebab case. The emitted file names the pairing in its
+doc comment, and a web framework's file exports each state's data as \`<Name>States\`, typed by
+the screen's props. A SwiftUI or Compose screen has no place for sample data, so it has no states
+constant. At run time the walk draws one state, the first the screen declares unless the host
+names another, and a node carries its element's id.`
+
 export async function renderReference(sources: ReferenceSources): Promise<string> {
   const lines: string[] = [
     '# Screen spec reference',
@@ -480,14 +562,7 @@ export async function renderReference(sources: ReferenceSources): Promise<string
       'below, each named by the key it cannot be without.',
     '',
   )
-  for (const [name, title] of [
-    ['Element', 'An element'],
-    ['Binding', 'A binding'],
-    ['ObjectValue', 'A structured object'],
-    ['Each', 'A list: `$each`'],
-    ['When', 'A case: `$when`'],
-    ['Exception', 'An exception'],
-  ] as const) {
+  const section = (name: string, title: string) => {
     const shape = definition(name)
     const description = cell(shape.description ?? '')
     lines.push(
@@ -497,6 +572,25 @@ export async function renderReference(sources: ReferenceSources): Promise<string
       ...fieldsTable(shape),
       '',
     )
+  }
+  for (const [name, title] of [
+    ['Element', 'An element'],
+    ['Binding', 'A binding'],
+    ['ObjectValue', 'A structured object'],
+    ['Each', 'A list: `$each`'],
+    ['When', 'A case: `$when`'],
+    ['Exception', 'An exception'],
+  ] as const) {
+    section(name, title)
+  }
+  lines.push('## What a design project adds', '', ADDITIONS, '')
+  for (const [name, title] of [
+    ['Pairing', 'A pairing: `theme`'],
+    ['State', 'A state'],
+    ['Block', 'A placed block: `$block`'],
+    ['Asset', 'An asset: `$asset`'],
+  ] as const) {
+    section(name, title)
   }
   lines.push(
     '## Input types',

@@ -670,14 +670,16 @@ function packageNames(code: string, own: ReadonlySet<string>): string[] {
 
 /**
  * The emitted file, from a lawful `android` spec and the member package.
- * `marker` is the text every emitted file's header holds, `kotlinPackage`
- * the package the file declares, if any (`kotlinPackageOf`), and `ts` reads
- * the inputs' types; a spec with no inputs needs none.
+ * `marker` is the text every emitted file's header holds, `wears` the
+ * sentence that names the pairing the screen wears (empty for none),
+ * `kotlinPackage` the package the file declares, if any (`kotlinPackageOf`),
+ * and `ts` reads the inputs' types; a spec with no inputs needs none.
  */
 export function kotlinScreen(
   spec: ScreenSpec,
   native: NativePackage,
   marker: string,
+  wears: string,
   kotlinPackage: string | null,
   ts: TypeScript | null,
 ): string {
@@ -860,7 +862,7 @@ export function kotlinScreen(
     `${marker} (\`${spec.spec}\`): \`${spec.name}\`, for Android. The screen is the spec's tree ` +
       'and nothing more: it holds no state, launches nothing and navigates nowhere. The app ' +
       'renders it from a store that owns the model, its coroutines and its router, and ' +
-      'implements the actions (`design/native/screen-contract.md`).',
+      `implements the actions (\`design/native/screen-contract.md\`).${wears}`,
     0,
   )
 

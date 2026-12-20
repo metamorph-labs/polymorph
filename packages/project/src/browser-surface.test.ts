@@ -14,28 +14,28 @@ import { describe, expect, it } from 'vitest'
  * the reason it runs in a browser. Type-only imports are skipped, as the compiler erases them
  * (`verbatimModuleSyntax`), and so are the package's own tests.
  *
- * The walk follows `@polymorph/theme` into its source, because the build inlines it: a node
- * module the theme came to import would reach the package's page through it.
+ * The walk follows `@polymorph/theme`, and the spec's validator with the registry modules it
+ * reads, into their source, because the build inlines them: a node module one of them came to
+ * import would reach the package's page through it.
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
 const SRC = 'packages/project/src'
 
-/**
- * The workspace modules the build inlines, by specifier, and the file each names: the theme, and
- * the pure subpaths of the spec, the registry and the usage rules that the spec validator reads,
- * which the operations check each screen with. The run-time core inlines the same subpaths
- * (`packages/screen/src/browser-surface.test.ts`).
- */
+/** The workspace modules the build inlines, by specifier, and the file each names. */
 const INLINED: Record<string, string> = {
   '@polymorph/theme': 'packages/theme/src/index.ts',
-  '@polymorph/spec/validate': 'packages/spec/src/validate.ts',
+  // The screen spec's validator and schema, and the registry's pure modules they read: the same
+  // modules the run-time core inlines (`packages/screen/src/browser-surface.test.ts`).
   '@polymorph/spec/schema': 'packages/spec/src/schema.ts',
-  '@polymorph/registry/exceptions': 'packages/registry/src/exceptions.ts',
-  '@polymorph/registry/frameworks': 'packages/registry/src/frameworks.ts',
-  '@polymorph/registry/platforms': 'packages/registry/src/platforms.ts',
-  '@polymorph/registry/runtime-members': 'packages/registry/src/runtime-members.ts',
+  '@polymorph/spec/validate': 'packages/spec/src/validate.ts',
+  '@polymorph/spec/action-type': 'packages/spec/src/action-type.ts',
   '@polymorph/registry/shape': 'packages/registry/src/shape.ts',
+  // The exception audit and member slugs, which the operations and the system work read.
+  '@polymorph/registry/exceptions': 'packages/registry/src/exceptions.ts',
+  '@polymorph/registry/platforms': 'packages/registry/src/platforms.ts',
+  '@polymorph/registry/frameworks': 'packages/registry/src/frameworks.ts',
+  '@polymorph/registry/runtime-members': 'packages/registry/src/runtime-members.ts',
   '@polymorph/rules/usage': 'packages/rules/src/usage.ts',
 }
 
@@ -116,16 +116,12 @@ describe('the project core runs in a page', () => {
     expect(reach('propose.ts').files.has('packages/theme/src/index.ts')).toBe(true)
   })
 
-  it('walks into the spec validator the operations check a screen with', () => {
-    const { files } = reach('ops.ts')
-    expect(files.has('packages/spec/src/validate.ts')).toBe(true)
-    expect(files.has('packages/registry/src/exceptions.ts')).toBe(true)
+  it('walks into the screen spec’s validator, which the checker runs', () => {
+    expect(reach('index.ts').files.has('packages/spec/src/validate.ts')).toBe(true)
   })
 
-  it('walks every module the operations, the history and the system work reach', () => {
-    for (const file of ['history.ts', 'system.ts', 'impact.ts', 'decide.ts']) {
-      expect(reach(file).faults, file).toEqual([])
-    }
+  it('walks into the exception audit, which the operations and the system work read', () => {
+    expect(reach('index.ts').files.has('packages/registry/src/exceptions.ts')).toBe(true)
   })
 
   it('would fail on the spec emitter, which loads Prettier and TypeScript', () => {
