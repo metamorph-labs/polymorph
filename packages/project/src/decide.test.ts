@@ -252,6 +252,56 @@ describe('the one-off', () => {
   })
 })
 
+describe('a wish', () => {
+  const refusals: [string, unknown, string][] = [
+    ['no object', 'more room', 'a wish is an object whose `kind` names it'],
+    [
+      'an unknown kind',
+      { kind: 'colour' },
+      'a wish is a space step, a radius step, a tone or a density',
+    ],
+    [
+      'a space step off the ladder',
+      { kind: 'space', side: 'p', step: 11 },
+      'a space wish names a step of the ladder, 0 to 10',
+    ],
+    [
+      'a space step that is no whole number',
+      { kind: 'space', side: 'gap', step: 1.5 },
+      'a space wish names a step of the ladder, 0 to 10',
+    ],
+    [
+      'a radius step that is none',
+      { kind: 'radius', step: 'huge' },
+      'a radius wish names a step: none, sm, md, lg, pill',
+    ],
+    ['a tone other than inverse', { kind: 'tone', value: 'brand' }, 'a tone wish is `inverse`'],
+    [
+      'a density that is none',
+      { kind: 'density', value: 'roomy' },
+      'a density wish names one of compact, standard, comfortable',
+    ],
+  ]
+
+  it.each(refusals)('is refused when it is %s, for both ways', (_name, wish, message) => {
+    const decision = decide(project, WELCOME, 'n_cardone0', wish as never, BECAUSE, ctx())
+    expect(decision).toEqual({
+      oneOff: { ok: false, faults: [{ path: 'wish', message }] },
+      update: { ok: false, faults: [{ path: 'wish', message }] },
+    })
+  })
+
+  it('is refused on a screen the project does not hold', () => {
+    expect(
+      decide(project, 'scr_nowhere0', 'n_cardone0', { kind: 'radius', step: 'sm' }, BECAUSE, ctx())
+        .oneOff,
+    ).toEqual({
+      ok: false,
+      faults: [{ path: 'screen', message: 'the project has no such screen' }],
+    })
+  })
+})
+
 describe('the system update', () => {
   it('is a member exception on the class the member reads, with its reach', () => {
     const update = decide(
@@ -354,6 +404,44 @@ describe('the system update', () => {
 })
 
 describe('the one-offs a project holds', () => {
+  it('reads what a scope and a zone do to the members they hold, and a block’s own', () => {
+    let next = project
+    const context = ctx()
+    for (const wish of [
+      { kind: 'density', value: 'compact' },
+      { kind: 'tone', value: 'inverse' },
+    ] as const) {
+      const decision = way(decide(next, WELCOME, 'n_cardone0', wish, BECAUSE, context))
+      if (!decision.ok) throw new Error(JSON.stringify(decision.faults))
+      next = applied(next, decision.ops)
+    }
+    const zoned = applied(next, [
+      {
+        type: 'block.set',
+        id: 'blk_promo000',
+        root: {
+          id: 'n_promo000',
+          component: 'ThirdParty',
+          props: { library: 'maps', reason: 'licensed map' },
+          exception: { rung: 4, because: 'The map comes from a library the product licenses.' },
+        },
+      },
+    ])
+    expect(
+      oneOffs(zoned).map(({ component, member, wish, rung, ...where }) => [
+        'block' in where ? where.block : where.screen,
+        component,
+        member,
+        wish,
+        rung,
+      ]),
+    ).toEqual([
+      [WELCOME, 'DensityScope', 'Card', 'density compact', 2],
+      [WELCOME, 'ToneScope', 'Card', 'tone inverse', 2],
+      ['blk_promo000', 'ThirdParty', 'ThirdParty', 'thirdparty licensed map', 4],
+    ])
+  })
+
   it('lists each with its reason, and the ones that repeat the same wish on the same member', () => {
     let next = project
     for (const [screen, id] of [

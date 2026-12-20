@@ -444,12 +444,21 @@ export interface OneOffPlace {
   wish: string
 }
 
+const SCOPES = new Set(['DensityScope', 'ToneScope'])
+
+/** The members a scope or a zone holds, looking through the scopes inside it. */
+function membersInside(element: ScreenElement): string[] {
+  return (element.children ?? [])
+    .filter(isElementValue)
+    .flatMap((child) =>
+      SCOPES.has(child.component) ? membersInside(child) : [memberOf(child.component)],
+    )
+}
+
 /** What a one-off does and to which member, in words that are equal for equal wishes. */
 function wishOf(element: ScreenElement): { member: string; wish: string } {
   const props = element.props ?? {}
-  const wrapped = (element.children ?? [])
-    .filter(isElementValue)
-    .map((child) => memberOf(child.component))
+  const wrapped = membersInside(element)
   const inside = wrapped.length > 0 ? wrapped.join(' ') : memberOf(element.component)
   switch (element.component) {
     case 'DensityScope':

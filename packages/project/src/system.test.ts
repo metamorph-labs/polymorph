@@ -147,6 +147,52 @@ describe('the operations on a system and a palette', () => {
     })
   })
 
+  it('name the document the project does not hold', () => {
+    const none = (document: 'system' | 'palette', name: string) => ({
+      ok: false,
+      faults: [{ path: document, message: `the project has no ${document} \`${name}\`` }],
+    })
+    expect(setOverride(start, 'press', ['radius', 'md'], 6)).toEqual(none('system', 'press'))
+    expect(setAxis(start, 'press', 'density', 'compact')).toEqual(none('system', 'press'))
+    expect(
+      removeMemberException(start, 'press', {
+        component: 'Card',
+        family: 'radius',
+        class: 'surface',
+      }),
+    ).toEqual(none('system', 'press'))
+    expect(duplicatePalette(start, 'ocean')).toEqual(none('palette', 'ocean'))
+  })
+
+  it('take one member exception away and keep the others', () => {
+    const card = {
+      component: 'Card',
+      family: 'radius' as const,
+      class: 'surface' as const,
+      step: 'lg' as const,
+      because: 'Cards sit on photographs and need a softer corner.',
+    }
+    const button = {
+      ...card,
+      component: 'Button',
+      class: 'control' as const,
+      step: 'pill' as const,
+    }
+    const both = applied(
+      applied(start, setMemberException(start, 'plain', card, REGISTRY)),
+      setMemberException(
+        applied(start, setMemberException(start, 'plain', card, REGISTRY)),
+        'plain',
+        button,
+        REGISTRY,
+      ),
+    )
+    const left = applied(both, removeMemberException(both, 'plain', card))
+    expect(left.systems['plain']?.overrides?.exceptions).toEqual([
+      { ...button, component: 'button' },
+    ])
+  })
+
   it('copy a system and a palette under free names', () => {
     const one = applied(start, duplicateSystem(start, 'plain'))
     const two = applied(one, duplicateSystem(one, 'plain'))
@@ -229,6 +275,70 @@ describe('the readability verdict', () => {
         ],
       ]),
     )
+  })
+
+  it('names the axes and the palette when a document written outside does not resolve', () => {
+    const plain = start.systems['plain']!
+    const outside: Project = {
+      ...start,
+      systems: {
+        ...start.systems,
+        plain: { ...plain, axes: { ...plain.axes, geometry: 'blobby' as never } },
+      },
+    }
+    const verdict = readability(outside, PLAIN, REGISTRY)
+    expect(verdict.lawful).toBe(false)
+    expect(verdict.checked).toBe(0)
+    expect(verdict.faults).toEqual([
+      {
+        kind: 'resolve',
+        message: expect.any(String),
+        controls: [
+          { document: 'system', name: 'plain', path: ['axes'] },
+          { document: 'palette', name: 'neutral', path: [] },
+        ],
+      },
+    ])
+  })
+
+  it('names the palette field the palette’s schema refuses', () => {
+    const outside: Project = {
+      ...start,
+      palettes: { ...start.palettes, neutral: { ...start.palettes['neutral']!, gradientHue: 900 } },
+    }
+    const verdict = readability(outside, PLAIN, REGISTRY)
+    expect(verdict.faults.filter((fault) => fault.kind === 'schema')).toEqual([
+      {
+        kind: 'schema',
+        message: expect.stringMatching(/^gradientHue: /),
+        controls: [{ document: 'palette', name: 'neutral', path: ['gradientHue'] }],
+      },
+    ])
+  })
+
+  it('measures the text on a glass pane over both extremes, on a glass system', () => {
+    const solid = readability(start, PLAIN, REGISTRY)
+    const glass = applied(start, setAxis(start, 'plain', 'depth', 'glass'))
+    const verdict = readability(glass, PLAIN, REGISTRY)
+    expect(verdict.checked).toBeGreaterThan(solid.checked)
+    expect(verdict.faults.filter((fault) => fault.kind !== 'glass')).toEqual([])
+  })
+
+  it('finds no coherence fault at either end of the shadow throw, on any depth', () => {
+    // The coherence rules read tokens the axes derive. The one override that reaches them, the
+    // shadow throw, scales every layer by a factor the schema holds within 0.5–1.75, which
+    // neither turns a shadow on or off nor blurs a hard one.
+    for (const depth of ['flat', 'borders', 'outlined', 'elevated', 'glass']) {
+      for (const amount of [0.5, 1.75]) {
+        const deep = applied(start, setAxis(start, 'plain', 'depth', depth))
+        const thrown = applied(deep, setOverride(deep, 'plain', ['shadow', 'throw'], amount))
+        const verdict = readability(thrown, PLAIN, REGISTRY)
+        expect(
+          verdict.faults.filter((fault) => fault.kind === 'coherence'),
+          `${depth} at ${amount}`,
+        ).toEqual([])
+      }
+    }
   })
 
   it('refuses a pairing the project does not hold', () => {

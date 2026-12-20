@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { ScreenElement, Project } from './model'
+import type { Project, Screen, ScreenElement } from './model'
 import {
   apply,
   applyAll,
@@ -87,6 +87,43 @@ describe('an operation’s own fields', () => {
     ).toEqual([{ path: 'op.index', message: 'is a whole number from 0' }])
     expect(operationFaults({ type: 'project.setMain', main: { system: 'plain' } })).toEqual([
       { path: 'op.main', message: 'is a system and a palette, `{ "system": …, "palette": … }`' },
+    ])
+  })
+
+  it('refuse an element of a placed block, named as the run-time walk names it', () => {
+    const inside = 'n_placed00/n_promotxt'
+    const message =
+      '`n_placed00/n_promotxt` names an element of the block placed as `n_placed00`, which the ' +
+      'screen does not hold — change the block with `block.set`, and every place it is placed ' +
+      'changes with it'
+    expect(refused(start, { type: 'element.remove', screen: WELCOME, id: inside })).toEqual([
+      `op.id: ${message}`,
+    ])
+    expect(
+      refused(start, {
+        type: 'element.move',
+        screen: WELCOME,
+        id: 'n_heading0',
+        parent: 'n_placed00/n_promo000',
+        index: 0,
+      }),
+    ).toEqual([
+      'op.parent: `n_placed00/n_promo000` names an element of the block placed as `n_placed00`, ' +
+        'which the screen does not hold — change the block with `block.set`, and every place it ' +
+        'is placed changes with it',
+    ])
+    const changed = applied(start, {
+      type: 'block.set',
+      id: 'blk_promo000',
+      root: {
+        id: 'n_promo000',
+        component: 'Card',
+        props: { label: 'Summer offer' },
+        children: [{ id: 'n_promotxt', component: 'Text', children: ['Twelve percent off.'] }],
+      },
+    })
+    expect(changed.blocks['blk_promo000']?.root.children).toEqual([
+      { id: 'n_promotxt', component: 'Text', children: ['Twelve percent off.'] },
     ])
   })
 
@@ -608,6 +645,42 @@ describe('systems and palettes', () => {
     expect(next.systems['plain']?.overrides?.exceptions).toHaveLength(1)
   })
 
+  it('change an item of a list in place, and remove one only with its whole list', () => {
+    const exception = {
+      component: 'card',
+      family: 'radius',
+      class: 'surface',
+      step: 'lg',
+      because: 'Cards sit on photographs and need a softer corner.',
+    }
+    const listed = applied(start, {
+      type: 'system.set',
+      name: 'plain',
+      path: ['overrides', 'exceptions'],
+      value: [exception],
+    })
+    const stepped = applied(listed, {
+      type: 'system.set',
+      name: 'plain',
+      path: ['overrides', 'exceptions', 0, 'step'],
+      value: 'sm',
+    })
+    expect(stepped.systems['plain']?.overrides?.exceptions?.[0]?.step).toBe('sm')
+    expect(
+      refused(listed, {
+        type: 'system.set',
+        name: 'plain',
+        path: ['overrides', 'exceptions', 0],
+      }),
+    ).toEqual(['op.path: an item is removed by setting its whole list'])
+    const unchanged = applyAll(
+      start,
+      [{ type: 'system.set', name: 'plain', path: ['overrides', 'radius'] }],
+      ctx,
+    )
+    expect(unchanged.ok && unchanged.project.systems['plain']).toEqual(start.systems['plain'])
+  })
+
   it('replace a whole document at the empty path', () => {
     const next = applied(start, {
       type: 'palette.set',
@@ -876,6 +949,668 @@ describe('nodes inside a value form and blocks inside blocks', () => {
       }),
     ).toEqual([
       'blocks/inner.json $.root: where `SettingsView` places it at `$.root.children[0].children[0]`: `Image` is missing its required prop `src`',
+    ])
+  })
+})
+
+describe('refusals that name the field at fault', () => {
+  const GONE = 'scr_nowhere0'
+  const theWelcome = start.screens[WELCOME] as Screen
+  const cases: [string, Record<string, unknown>, string | string[]][] = [
+    [
+      'an empty project name',
+      { type: 'project.rename', name: '  ' },
+      'op.name: a project has a name',
+    ],
+    [
+      'a block order that drops a block',
+      { type: 'project.reorder', blocks: [] },
+      'op.blocks: a new order lists every block once',
+    ],
+    [
+      'a screen added with no id, root or inputs, and a state of the wrong shape',
+      {
+        type: 'screen.add',
+        screen: { name: 'Odd', theme: 'plain', states: [{ id: 'st_x0000000' }] },
+      },
+      [
+        'op.screen.id: a screen has an id',
+        'op.screen.root: a screen holds one element at its root',
+        'op.screen.theme: is a system and a palette, `{ "system": …, "palette": … }`',
+        'op.screen.states[0]: a state is `{ "id", "name", "data" }`',
+        'op.screen.inputs: a screen lists its inputs',
+      ],
+    ],
+    [
+      'a screen added with an id the project has',
+      { type: 'screen.add', screen: theWelcome },
+      'op.screen.id: the project has a screen `scr_welcome0` already',
+    ],
+    [
+      'a screen added past the end of the list',
+      { type: 'screen.add', screen: { ...theWelcome, id: 'scr_another0' }, index: 9 },
+      'op.index: is past the end of the project’s screens',
+    ],
+    [
+      'a screen removed that is not there',
+      { type: 'screen.remove', id: GONE },
+      'op.id: the project has no such screen',
+    ],
+    [
+      'a field set on a screen that is not there',
+      { type: 'screen.set', id: GONE, field: 'purpose', value: 'x' },
+      'op.id: the project has no such screen',
+    ],
+    [
+      'a required field removed',
+      { type: 'screen.set', id: WELCOME, field: 'purpose' },
+      'op.value: a screen has its purpose',
+    ],
+    [
+      'a theme that is no pairing',
+      { type: 'screen.set', id: WELCOME, field: 'theme', value: 'plain' },
+      'op.value: is a system and a palette, `{ "system": …, "palette": … }`',
+    ],
+    [
+      'a screen replaced that is not there',
+      { type: 'screen.replace', id: GONE, screen: theWelcome },
+      'op.id: the project has no such screen',
+    ],
+    [
+      'a screen replaced by one with no root',
+      { type: 'screen.replace', id: WELCOME, screen: { ...theWelcome, root: 'none' } },
+      'op.screen.root: a screen holds one element at its root',
+    ],
+    [
+      'a screen replaced by one with another id',
+      { type: 'screen.replace', id: WELCOME, screen: { ...theWelcome, id: SETTINGS } },
+      'op.screen.id: a screen keeps its id',
+    ],
+    [
+      'an element inserted into a screen that is not there',
+      {
+        type: 'element.insert',
+        screen: GONE,
+        parent: 'n_welcome0',
+        index: 0,
+        node: { id: 'n_new00000', component: 'Text' },
+      },
+      'op.screen: the project has no such screen',
+    ],
+    [
+      'an element inserted under a parent that is not there',
+      {
+        type: 'element.insert',
+        screen: WELCOME,
+        parent: 'n_missing0',
+        index: 0,
+        node: { id: 'n_new00000', component: 'Text' },
+      },
+      'op.parent: the screen holds no element `n_missing0`',
+    ],
+    [
+      'an element inserted with `children` as its slot',
+      {
+        type: 'element.insert',
+        screen: WELCOME,
+        parent: 'n_welcome0',
+        slot: 'children',
+        index: 0,
+        node: { id: 'n_new00000', component: 'Text' },
+      },
+      'op.slot: children are put in with no `slot`',
+    ],
+    [
+      'an element inserted into an empty prop past its start',
+      {
+        type: 'element.insert',
+        screen: WELCOME,
+        parent: 'n_welcome0',
+        slot: 'trailing',
+        index: 1,
+        node: { id: 'n_new00000', component: 'Text' },
+      },
+      'op.index: the prop `trailing` is empty, so the index is 0',
+    ],
+    [
+      'an element removed from a screen that is not there',
+      { type: 'element.remove', screen: GONE, id: 'n_heading0' },
+      'op.screen: the project has no such screen',
+    ],
+    [
+      'an element removed that the screen does not hold',
+      { type: 'element.remove', screen: WELCOME, id: 'n_missing0' },
+      'op.id: the screen holds no element `n_missing0`',
+    ],
+    [
+      'an element moved that the screen does not hold',
+      { type: 'element.move', screen: WELCOME, id: 'n_missing0', parent: 'n_welcome0', index: 0 },
+      'op.id: the screen holds no element `n_missing0`',
+    ],
+    [
+      'an element moved under a parent that is not there',
+      { type: 'element.move', screen: WELCOME, id: 'n_heading0', parent: 'n_missing0', index: 0 },
+      'op.parent: the screen holds no element `n_missing0`',
+    ],
+    [
+      'a wrap of an element the screen does not hold',
+      {
+        type: 'element.wrap',
+        screen: WELCOME,
+        id: 'n_missing0',
+        wrapper: { id: 'n_wrapper0', component: 'Stack' },
+      },
+      'op.id: the screen holds no element `n_missing0`',
+    ],
+    [
+      'a wrapper with no id',
+      { type: 'element.wrap', screen: WELCOME, id: 'n_heading0', wrapper: { component: 'Stack' } },
+      'op.wrapper: a wrapper is an element with its id',
+    ],
+    [
+      'a wrapper that brings children',
+      {
+        type: 'element.wrap',
+        screen: WELCOME,
+        id: 'n_heading0',
+        wrapper: { id: 'n_wrapper0', component: 'Stack', children: ['x'] },
+      },
+      'op.wrapper.children: a wrapper comes with no children: it takes those it wraps',
+    ],
+    [
+      'a wrap of no nodes',
+      {
+        type: 'element.wrap',
+        screen: WELCOME,
+        id: 'n_heading0',
+        wrapper: { id: 'n_wrapper0', component: 'Stack' },
+        count: 0,
+      },
+      'op.count: a wrap takes one node or more',
+    ],
+    [
+      'a wrap of the root and a sibling it has not got',
+      {
+        type: 'element.wrap',
+        screen: WELCOME,
+        id: 'n_welcome0',
+        wrapper: { id: 'n_wrapper0', component: 'Stack' },
+        count: 2,
+      },
+      'op.count: the root is one node',
+    ],
+    [
+      'a wrap of more nodes than there are',
+      {
+        type: 'element.wrap',
+        screen: WELCOME,
+        id: 'n_start000',
+        wrapper: { id: 'n_wrapper0', component: 'Stack' },
+        count: 3,
+      },
+      'op.count: is more than the nodes there',
+    ],
+    [
+      'an unwrap of an element the screen does not hold',
+      { type: 'element.unwrap', screen: WELCOME, id: 'n_missing0' },
+      'op.id: the screen holds no element `n_missing0`',
+    ],
+    [
+      'an unwrap of a placed block',
+      { type: 'element.unwrap', screen: WELCOME, id: 'n_placed00' },
+      'op.id: a placed block holds no children to unwrap',
+    ],
+    [
+      'a prop set on an element the screen does not hold',
+      { type: 'element.setProp', screen: WELCOME, id: 'n_missing0', name: 'gap', value: 2 },
+      'op.id: the screen holds no element `n_missing0`',
+    ],
+    [
+      'a prop set on a placed block',
+      { type: 'element.setProp', screen: WELCOME, id: 'n_placed00', name: 'gap', value: 2 },
+      'op.id: a placed block has no props',
+    ],
+    [
+      'children set as a prop',
+      { type: 'element.setProp', screen: WELCOME, id: 'n_heading0', name: 'children', value: [] },
+      'op.name: children are not a prop',
+    ],
+    [
+      'text set on an element the screen does not hold',
+      { type: 'element.setText', screen: WELCOME, id: 'n_missing0', index: 0, text: 'x' },
+      'op.id: the screen holds no element `n_missing0`',
+    ],
+    [
+      'text set on a placed block',
+      { type: 'element.setText', screen: WELCOME, id: 'n_placed00', index: 0, text: 'x' },
+      'op.id: a placed block has no text',
+    ],
+    [
+      'no text inserted',
+      {
+        type: 'element.setText',
+        screen: WELCOME,
+        id: 'n_heading0',
+        index: 0,
+        text: null,
+        insert: true,
+      },
+      'op.text: text is inserted as a string',
+    ],
+    [
+      'text inserted past the end',
+      {
+        type: 'element.setText',
+        screen: WELCOME,
+        id: 'n_heading0',
+        index: 5,
+        text: 'x',
+        insert: true,
+      },
+      'op.index: is past the end of the children',
+    ],
+    [
+      'an exception on an element the screen does not hold',
+      { type: 'element.setException', screen: WELCOME, id: 'n_missing0' },
+      'op.id: the screen holds no element `n_missing0`',
+    ],
+    [
+      'an exception on a placed block',
+      { type: 'element.setException', screen: WELCOME, id: 'n_placed00' },
+      'op.id: a placed block takes no exception',
+    ],
+    [
+      'states on an element the screen does not hold',
+      { type: 'element.setStates', screen: WELCOME, id: 'n_missing0', states: ['st_signedin'] },
+      'op.id: the screen holds no element `n_missing0`',
+    ],
+    [
+      'states on a placed block',
+      { type: 'element.setStates', screen: WELCOME, id: 'n_placed00', states: ['st_signedin'] },
+      'op.id: a placed block shows where it is placed',
+    ],
+    [
+      'a state named twice',
+      {
+        type: 'element.setStates',
+        screen: WELCOME,
+        id: 'n_start000',
+        states: ['st_signedin', 'st_signedin'],
+      },
+      'op.states: lists a state twice',
+    ],
+    [
+      'a state added to a screen that is not there',
+      { type: 'state.add', screen: GONE, state: { id: 'st_new00000', name: 'New', data: {} } },
+      'op.screen: the project has no such screen',
+    ],
+    [
+      'a state of the wrong shape',
+      { type: 'state.add', screen: WELCOME, state: { id: 'st_new00000', name: 'New' } },
+      'op.state: a state is `{ "id", "name", "data" }`',
+    ],
+    [
+      'a state added past the end',
+      {
+        type: 'state.add',
+        screen: WELCOME,
+        state: { id: 'st_new00000', name: 'New', data: {} },
+        index: 7,
+      },
+      'op.index: is past the end of the screen’s states',
+    ],
+    [
+      'a state removed from a screen that is not there',
+      { type: 'state.remove', screen: GONE, id: 'st_signedin' },
+      'op.screen: the project has no such screen',
+    ],
+    [
+      'a state removed that the screen does not have',
+      { type: 'state.remove', screen: SETTINGS, id: 'st_signedin' },
+      'op.id: the screen has no such state',
+    ],
+    [
+      'a state set on a screen that is not there',
+      { type: 'state.set', screen: GONE, id: 'st_signedin', name: 'x' },
+      'op.screen: the project has no such screen',
+    ],
+    [
+      'a state set that the screen does not have',
+      { type: 'state.set', screen: SETTINGS, id: 'st_signedin', name: 'x' },
+      'op.id: the screen has no such state',
+    ],
+    [
+      'a system with no name',
+      { type: 'system.add', system: { kind: 'x' } },
+      'op.system: a system has a name',
+    ],
+    [
+      'a system the project has',
+      { type: 'system.add', system: start.systems['plain'] },
+      'op.system.name: the project has a system `plain` already',
+    ],
+    [
+      'a system removed that is not there',
+      { type: 'system.remove', name: 'press' },
+      'op.name: the project has no such system',
+    ],
+    [
+      'a palette renamed that is not there',
+      { type: 'palette.rename', from: 'ocean', to: 'sea' },
+      'op.from: the project has no such palette',
+    ],
+    [
+      'a palette renamed to a name the project has',
+      { type: 'palette.rename', from: 'azure', to: 'neutral' },
+      'op.to: the project has a palette `neutral` already',
+    ],
+    [
+      'a palette set that is not there',
+      { type: 'palette.set', name: 'ocean', path: ['accentHue'], value: 200 },
+      'op.name: the project has no such palette',
+    ],
+    [
+      'a whole palette set to a number',
+      { type: 'palette.set', name: 'azure', path: [], value: 7 },
+      'op.value: a palette is an object',
+    ],
+    [
+      'an item of a list that is not there',
+      { type: 'system.set', name: 'plain', path: ['fonts', 9], value: 'x' },
+      'op.path: no item 9 is there to change',
+    ],
+    [
+      'a key below a value that is not an object',
+      { type: 'palette.set', name: 'azure', path: ['accentHue', 'deep'], value: 1 },
+      'op.path: `deep` is a key of an object, and this is not one',
+    ],
+    [
+      'a block with no root',
+      { type: 'block.add', block: { id: 'blk_new00000', name: 'New' } },
+      'op.block: a block has an id, a name and one element at its root',
+    ],
+    [
+      'a block whose purpose is a number',
+      {
+        type: 'block.add',
+        block: {
+          id: 'blk_new00000',
+          name: 'New',
+          purpose: 3,
+          root: { id: 'n_new00000', component: 'Text' },
+        },
+      },
+      'op.block.purpose: is a sentence',
+    ],
+    [
+      'a block the project has',
+      { type: 'block.add', block: start.blocks['blk_promo000'] },
+      'op.block.id: the project has this block already',
+    ],
+    [
+      'a block added past the end',
+      {
+        type: 'block.add',
+        block: { id: 'blk_new00000', name: 'New', root: { id: 'n_new00000', component: 'Text' } },
+        index: 4,
+      },
+      'op.index: is past the end of the project’s blocks',
+    ],
+    [
+      'a block removed that is not there',
+      { type: 'block.remove', id: 'blk_nowhere0' },
+      'op.id: the project has no such block',
+    ],
+    [
+      'a block set that is not there',
+      { type: 'block.set', id: 'blk_nowhere0', name: 'x' },
+      'op.id: the project has no such block',
+    ],
+    [
+      'a block set to a root that is no element',
+      { type: 'block.set', id: 'blk_promo000', root: { name: 'Card' } },
+      'op.root: a block holds one element',
+    ],
+    [
+      'an asset of no known kind',
+      { type: 'asset.add', asset: { id: 'ast_new00000', kind: 'video', name: 'Clip' }, data: '' },
+      'op.asset: an asset has an id, a kind (font, icon or image), a name and a file',
+    ],
+    [
+      'an asset the project has',
+      { type: 'asset.add', asset: start.assets['ast_hero0000'], data: '' },
+      'op.asset.id: the project has this asset already',
+    ],
+    [
+      'an asset removed that is not there',
+      { type: 'asset.remove', id: 'ast_nowhere0' },
+      'op.id: the project has no such asset',
+    ],
+    [
+      'a frame with no id',
+      { type: 'frame.add', frame: { screen: WELCOME } },
+      'op.frame: a frame has an id',
+    ],
+    [
+      'a frame added past the end',
+      { type: 'frame.add', frame: { ...start.canvas.frames[0], id: 'frm_new00000' }, index: 9 },
+      'op.index: is past the end of the frames',
+    ],
+    [
+      'a frame removed that is not there',
+      { type: 'frame.remove', id: 'frm_nowhere0' },
+      'op.id: the canvas has no such frame',
+    ],
+    [
+      'a frame set that is not there',
+      { type: 'frame.set', id: 'frm_nowhere0', field: 'x', value: 1 },
+      'op.id: the canvas has no such item',
+    ],
+    [
+      'a frame field that is not one',
+      { type: 'frame.set', id: 'frm_phone000', field: 'colour', value: 1 },
+      'op.field: a frame sets screen, x, y, width, height, state, mode, dir, theme',
+    ],
+    [
+      'a frame without its width',
+      { type: 'frame.set', id: 'frm_phone000', field: 'width' },
+      'op.value: a frame has its width',
+    ],
+    [
+      'an arrow from nowhere',
+      {
+        type: 'arrow.add',
+        arrow: { id: 'arw_new00000', from: 'n_start000', to: { screen: SETTINGS } },
+      },
+      'op.arrow: an arrow runs from an element of a screen to a screen',
+    ],
+    [
+      'a note field that is not one',
+      { type: 'note.set', id: 'nte_legal000', field: 'colour', value: 'red' },
+      'op.field: a note sets x, y, width, text, kind',
+    ],
+    [
+      'a thread with no comments',
+      { type: 'thread.add', thread: { id: 'thr_new00000', on: { note: 'nte_legal000' } } },
+      'op.thread: a thread has an id, what it is on, and its comments',
+    ],
+    [
+      'a thread added past the end',
+      {
+        type: 'thread.add',
+        thread: { id: 'thr_new00000', on: { note: 'nte_legal000' }, resolved: false, comments: [] },
+        index: 5,
+      },
+      'op.index: is past the end of the threads',
+    ],
+    [
+      'a thread removed that is not there',
+      { type: 'thread.remove', id: 'thr_nowhere0' },
+      'op.id: the project has no such thread',
+    ],
+    [
+      'a thread resolved that is not there',
+      { type: 'thread.resolve', id: 'thr_nowhere0', resolved: true },
+      'op.id: the project has no such thread',
+    ],
+    [
+      'a comment on a thread that is not there',
+      {
+        type: 'comment.add',
+        thread: 'thr_nowhere0',
+        comment: { id: 'cmt_new00000', author: 'Ada', at: '2026-01-07T09:00:00.000Z', text: 'Hm.' },
+      },
+      'op.thread: the project has no such thread',
+    ],
+    [
+      'a comment with no time',
+      {
+        type: 'comment.add',
+        thread: 'thr_thread01',
+        comment: { id: 'cmt_new00000', author: 'Ada', text: 'Hm.' },
+      },
+      'op.comment: a comment has an id, an author, a time and text',
+    ],
+    [
+      'a comment added past the end',
+      {
+        type: 'comment.add',
+        thread: 'thr_thread01',
+        comment: { id: 'cmt_new00000', author: 'Ada', at: '2026-01-07T09:00:00.000Z', text: 'Hm.' },
+        index: 3,
+      },
+      'op.index: is past the end of the thread',
+    ],
+    [
+      'a comment removed from a thread that is not there',
+      { type: 'comment.remove', thread: 'thr_nowhere0', id: 'cmt_comment1' },
+      'op.thread: the project has no such thread',
+    ],
+    [
+      'a comment removed that the thread does not hold',
+      { type: 'comment.remove', thread: 'thr_thread01', id: 'cmt_comment2' },
+      'op.id: the thread has no such comment',
+    ],
+    [
+      'an element inserted into the settings screen under a parent of the welcome screen',
+      {
+        type: 'element.insert',
+        screen: SETTINGS,
+        parent: 'n_welcome0',
+        index: 0,
+        node: { id: 'n_new00000', component: 'Text' },
+      },
+      `op.parent: the screen holds no element \`n_welcome0\``,
+    ],
+  ]
+
+  it.each(cases)('refuse %s, naming the field and changing nothing', (_name, op, expected) => {
+    expect(refused(start, op as Operation)).toEqual(Array.isArray(expected) ? expected : [expected])
+  })
+})
+
+describe('nodes in a prop', () => {
+  const badge = (id: string, words: string): ScreenElement => ({
+    id,
+    component: 'Badge',
+    children: [words],
+  })
+  /** A card whose `trailing` prop holds one badge, or a list of two. */
+  const carded = (list: boolean) =>
+    applied(start, {
+      type: 'element.insert',
+      screen: WELCOME,
+      parent: 'n_welcome0',
+      index: 0,
+      node: {
+        id: 'n_cardslot',
+        component: 'Card',
+        props: {
+          label: 'Trip',
+          trailing: list
+            ? [badge('n_badge000', 'New'), badge('n_badge001', 'Hot')]
+            : badge('n_badge000', 'New'),
+        },
+      },
+    })
+
+  it('wrap the one node a prop holds, and refuse to wrap more', () => {
+    const one = carded(false)
+    const wrapped = applied(one, {
+      type: 'element.wrap',
+      screen: WELCOME,
+      id: 'n_badge000',
+      wrapper: { id: 'n_wrapper0', component: 'Inline' },
+    })
+    expect(element(wrapped, WELCOME, 'n_cardslot').props?.['trailing']).toMatchObject({
+      id: 'n_wrapper0',
+      children: [{ id: 'n_badge000' }],
+    })
+    applied(wrapped, { type: 'element.unwrap', screen: WELCOME, id: 'n_wrapper0' })
+    expect(
+      refused(one, {
+        type: 'element.wrap',
+        screen: WELCOME,
+        id: 'n_badge000',
+        wrapper: { id: 'n_wrapper0', component: 'Inline' },
+        count: 2,
+      }),
+    ).toEqual(['op.count: the prop `trailing` holds one node'])
+  })
+
+  it('wrap and unwrap nodes of a list a prop holds, and insert into it at an index', () => {
+    const two = carded(true)
+    const wrapped = applied(two, {
+      type: 'element.wrap',
+      screen: WELCOME,
+      id: 'n_badge000',
+      wrapper: { id: 'n_wrapper0', component: 'Inline' },
+      count: 2,
+    })
+    expect(element(wrapped, WELCOME, 'n_cardslot').props?.['trailing']).toMatchObject([
+      { id: 'n_wrapper0', children: [{ id: 'n_badge000' }, { id: 'n_badge001' }] },
+    ])
+    const unwrapped = applied(wrapped, {
+      type: 'element.unwrap',
+      screen: WELCOME,
+      id: 'n_wrapper0',
+    })
+    expect(canonical(unwrapped)).toBe(canonical(two))
+    const three = applied(two, {
+      type: 'element.insert',
+      screen: WELCOME,
+      parent: 'n_cardslot',
+      slot: 'trailing',
+      index: 1,
+      node: badge('n_badge002', 'Last'),
+    })
+    expect(
+      (element(three, WELCOME, 'n_cardslot').props?.['trailing'] as ScreenElement[]).map(
+        (item) => item.id,
+      ),
+    ).toEqual(['n_badge000', 'n_badge002', 'n_badge001'])
+    expect(
+      refused(two, {
+        type: 'element.insert',
+        screen: WELCOME,
+        parent: 'n_cardslot',
+        slot: 'trailing',
+        index: 3,
+        node: badge('n_badge002', 'Last'),
+      }),
+    ).toEqual(['op.index: is past the end of the prop `trailing`'])
+  })
+
+  it('unwrap only an element whose first child is a node', () => {
+    const texted = applied(start, {
+      type: 'element.insert',
+      screen: WELCOME,
+      parent: 'n_welcome0',
+      index: 0,
+      node: { id: 'n_texted00', component: 'Stack', children: ['Loose words'] },
+    })
+    expect(refused(texted, { type: 'element.unwrap', screen: WELCOME, id: 'n_texted00' })).toEqual([
+      'op.id: the element’s first child is not a node with an id',
     ])
   })
 })

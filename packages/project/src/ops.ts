@@ -2041,7 +2041,7 @@ function seedFor(
   if (type === 'number') return { value: 0 }
   if (type === 'boolean') return { value: false }
   if (type === 'number[]' || type === 'readonly number[]') return { value: [3, 5, 4, 8, 6, 7] }
-  if (/\bReact(Node|ScreenElement)\b/.test(type)) {
+  if (/\bReact(Node|Element)\b/.test(type)) {
     return {
       value: { id: make('element'), component: 'Text', children: ['Content'] } as ScreenValue,
     }
