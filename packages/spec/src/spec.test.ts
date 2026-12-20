@@ -52,7 +52,10 @@ describe('the format', () => {
     // own mechanism for this, so a consumer's validator resolves the recursion
     // without extra support. That is the reason to publish a schema.
     expect(Object.keys(schema.$defs).sort()).toEqual([
+      'Asset',
       'Binding',
+      'Block',
+      'Data',
       'Each',
       'Element',
       'Exception',
@@ -95,8 +98,8 @@ describe('a document of the wrong shape is told what its author wrote', () => {
       {
         path: '$.notes',
         message:
-          '`notes` is not in the schema — the fields here are `spec`, `name`, `purpose`, ' +
-          '`platform`, `types`, `inputs` and `root`',
+          '`notes` is not in the schema — the fields here are `spec`, `id`, `name`, `purpose`, ' +
+          '`platform`, `theme`, `types`, `inputs`, `states` and `root`',
       },
     ])
     expect(
@@ -119,8 +122,8 @@ describe('a document of the wrong shape is told what its author wrote', () => {
       {
         path: '$.root.children[0].text',
         message:
-          '`text` is not in the schema — the fields here are `component`, `props`, `children` ' +
-          'and `exception`',
+          '`text` is not in the schema — the fields here are `id`, `component`, `props`, ' +
+          '`children`, `states` and `exception`',
       },
     ])
   })
@@ -145,8 +148,8 @@ describe('a document of the wrong shape is told what its author wrote', () => {
           ((spec['root'] as { children: unknown[] }).children = [{ ...noted, note: 'Primary' }]),
       )[0]?.message,
     ).toBe(
-      '`note` is not in the schema — the fields here are `component`, `props`, `children` and ' +
-        '`exception`',
+      '`note` is not in the schema — the fields here are `id`, `component`, `props`, ' +
+        '`children`, `states` and `exception`',
     )
   })
 
@@ -162,9 +165,10 @@ describe('a document of the wrong shape is told what its author wrote', () => {
         path: '$.root.children[0].props.badge',
         message:
           'an object here is a binding (`$`), an element (`component`), a structured object ' +
-          '(`$object`), a list (`$each`) or a case (`$when`), and this one has `text` — a binding ' +
-          'is `{ "$": "anInput" }`, an element is `{ "component": … }`, and a plain object, such ' +
-          'as a column or an option, is written `{ "$object": { … } }`',
+          '(`$object`), a list (`$each`), a case (`$when`), a placed block (`$block`) or an ' +
+          'asset (`$asset`), and this one has `text` — a binding is `{ "$": "anInput" }`, an ' +
+          'element is `{ "component": … }`, and a plain object, such as a column or an option, ' +
+          'is written `{ "$object": { … } }`',
       },
     ])
   })

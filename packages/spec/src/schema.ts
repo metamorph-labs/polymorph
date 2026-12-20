@@ -190,13 +190,115 @@ const VALUE = union(
     ref('ObjectValue'),
     ref('Each'),
     ref('When'),
+    ref('Block'),
+    ref('Asset'),
     arr(ref('Value')),
   ],
   {
     description:
       'A literal, a binding, an element, a structured object, a list drawn from an input ' +
-      '(`$each`), a choice by an input (`$when`), or a list of those. There is no expression ' +
-      'form: a spec composes and binds, it does not compute.',
+      '(`$each`), a choice by an input (`$when`), a placed block (`$block`), an asset ' +
+      '(`$asset`), or a list of those. There is no expression form: a spec composes and binds, ' +
+      'it does not compute.',
+  },
+)
+
+/* -------------------------------------------------------------------------- */
+/* What a design project adds                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * A lasting id: lower-case letters that name what it is (`scr` a screen, `st` a state, `n` an
+ * element, `blk` a block, `ast` an asset), an underscore, and eight lower-case letters or digits.
+ *
+ * A design project (`@polymorph/project`) gives every screen, element and state one, so a
+ * selection, a comment or a history entry names the same thing after a move or an edit. Every
+ * field that holds one is optional, and the emitters and the run-time walk read none of them: a
+ * spec with ids is lowered first (`lower.ts`).
+ */
+const LASTING_ID_SOURCE = '^[a-z]+_[a-z0-9]{8}$'
+export const LASTING_ID = new RegExp(LASTING_ID_SOURCE)
+
+const lastingId = (description: string) => str({ pattern: LASTING_ID_SOURCE, description })
+
+/**
+ * A block placed where an element can go: a fragment a design project saves once and places on
+ * many screens. It takes the look of the screen it sits on. Lowering (`lower.ts`) puts the
+ * block's tree in its place.
+ */
+const BLOCK = obj(
+  {
+    $block: lastingId('The id of the block the design project holds.'),
+    id: lastingId(
+      'The id of this placement, apart from the block’s own: a block placed twice is two things ' +
+        'to select.',
+    ),
+  },
+  {
+    optional: ['id'],
+    description:
+      'A block of the design project, placed here. Drawn only where an element is. Lowering puts ' +
+      'the block’s tree in its place.',
+  },
+)
+
+/**
+ * A file of the design project where a string can go: a picture's address, an icon's name.
+ * Lowering (`lower.ts`) writes the string the project gives the asset in its place.
+ */
+const ASSET = obj(
+  { $asset: lastingId('The id of the asset the design project holds.') },
+  {
+    description:
+      'A font, an icon or a picture of the design project, where a prop takes text. Lowering ' +
+      'writes the asset’s path or address in its place.',
+  },
+)
+
+/** The pairing a screen is designed in: a system and a palette, each by its name. */
+const PAIRING = obj(
+  {
+    system: str({ pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$', description: 'A system, by name.' }),
+    palette: str({ pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$', description: 'A palette, by name.' }),
+  },
+  {
+    description:
+      'The system and the palette the screen wears. The emitted file names them; the app ' +
+      'installs the theme.',
+  },
+)
+
+/**
+ * A value a state holds for an input: anything JSON says. It is data, never a binding or an
+ * element, and the emitters write it as a constant beside the screen.
+ */
+const DATA = union([str(), num(), bool(), nullable(str()), arr(ref('Data')), rec(ref('Data'))], {
+  description: 'A JSON value.',
+})
+
+/**
+ * One state the screen is designed in: empty, loading, an error, a long list. The first is the
+ * one shown first. An element that names states shows only in those.
+ */
+const STATE = obj(
+  {
+    id: lastingId('The state’s lasting id, which an element’s `states` names.'),
+    name: str({
+      description:
+        'What a designer calls it: `Empty`, `Saving failed`. Written in lower kebab case ' +
+        '(`saving-failed`), it is the literal the emitted screen’s `screenState` takes, so no ' +
+        'two states share it.',
+    }),
+    data: rec(ref('Data'), {
+      description:
+        'A value for some of the screen’s data inputs, by input name. An input left out is ' +
+        'sampled where the screen is drawn.',
+    }),
+  },
+  {
+    description:
+      'A state the screen is designed in, with the data it shows. The emitted file exports each ' +
+      'state’s data beside the component.',
   },
 )
 
@@ -235,6 +337,10 @@ const EXCEPTION = obj({
 
 const ELEMENT = obj(
   {
+    id: lastingId(
+      'The element’s lasting id, which a design project keeps through moves and edits. No two ' +
+        'elements of a screen share one.',
+    ),
     component: str({
       description:
         'A vocabulary member, or a compound part like `SettingsRow.Group`. Checked against the ' +
@@ -246,10 +352,15 @@ const ELEMENT = obj(
         'prop of the element is written here, and none beside it.',
     }),
     children: arr(ref('Value')),
+    states: arr(lastingId('A state the screen declares.'), {
+      description:
+        'The ids of the states the element shows in. Left out, it shows in every state. Only ' +
+        'where elements are drawn, and never on `root`.',
+    }),
     exception: ref('Exception'),
   },
   {
-    optional: ['props', 'children', 'exception'],
+    optional: ['id', 'props', 'children', 'states', 'exception'],
     description:
       'A member or a compound part, with its props and its children. An element has no field ' +
       'for a note or a comment: a remark for a reader goes in `purpose` or in an input’s `doc`.',
@@ -281,8 +392,11 @@ export const SCREEN_SHAPE: Shape = defs(
     ObjectValue: OBJECT_VALUE,
     Each: EACH,
     When: WHEN,
+    Block: BLOCK,
+    Asset: ASSET,
     Element: ELEMENT,
     Exception: EXCEPTION,
+    Data: DATA,
   },
   obj(
     {
@@ -290,6 +404,7 @@ export const SCREEN_SHAPE: Shape = defs(
         enum: [SPEC_ID],
         description: 'Identifies the shape. Bumped by a breaking change.',
       }),
+      id: lastingId('The screen’s lasting id in a design project.'),
       name: str({
         pattern: '^[A-Z][A-Za-z0-9]*$',
         description: 'The component the emitter writes.',
@@ -301,6 +416,7 @@ export const SCREEN_SHAPE: Shape = defs(
           'The platform the screen is for; `web` when absent. A member the registry marks absent ' +
           'on it is a fault that names the substitute.',
       }),
+      theme: PAIRING,
       types: rec(arr(str()), {
         description:
           'Module -> the type names the inputs mention. A screen is handed its own domain’s types ' +
@@ -316,6 +432,11 @@ export const SCREEN_SHAPE: Shape = defs(
           'only way behaviour enters a spec. Every binding in `root` names one of these, a ' +
           'function a member requires included.',
       }),
+      states: arr(STATE, {
+        description:
+          'The states the screen is designed in, the first shown first. An element’s `states` ' +
+          'names some of them.',
+      }),
       // `root` is last, after the inputs it binds. Written first, the tree would
       // let an author declare each input with every binding already in view. But
       // a model that writes it first must close the tree's brackets exactly, in
@@ -324,7 +445,7 @@ export const SCREEN_SHAPE: Shape = defs(
       // closed by closing everything. A document's own key order is free.
       root: ref('Element'),
     },
-    { optional: ['platform', 'types'] },
+    { optional: ['id', 'platform', 'theme', 'types', 'states'] },
   ),
   {
     description:
@@ -368,10 +489,26 @@ export interface SpecException {
   because: string
 }
 
+/** A block of a design project, placed where an element can go. */
+export interface SpecBlock {
+  $block: string
+  /** The placement's own lasting id. */
+  id?: string
+}
+
+/** An asset of a design project, where a string can go. */
+export interface SpecAsset {
+  $asset: string
+}
+
 export interface SpecElement {
+  /** The element's lasting id in a design project. */
+  id?: string
   component: string
   props?: Record<string, SpecValue>
   children?: SpecValue[]
+  /** The ids of the states the element shows in; every state when absent. */
+  states?: string[]
   exception?: SpecException
 }
 
@@ -385,6 +522,8 @@ export type SpecValue =
   | SpecElement
   | SpecEach
   | SpecWhen
+  | SpecBlock
+  | SpecAsset
   | SpecValue[]
 
 export interface ScreenInput {
@@ -393,15 +532,35 @@ export interface ScreenInput {
   doc?: string
 }
 
+/** The system and the palette a screen wears, each by its name. */
+export interface ScreenPairing {
+  system: string
+  palette: string
+}
+
+/** A state a screen is designed in, with a value for some of its data inputs. */
+export interface ScreenState {
+  id: string
+  name: string
+  /** Values for the screen's inputs in this state, by input name. An input left out is sampled. */
+  data: Record<string, unknown>
+}
+
 export interface ScreenSpec {
   spec: typeof SPEC_ID
+  /** The screen's lasting id in a design project. */
+  id?: string
   name: string
   purpose: string
   /** The platform the screen is for. `web` when absent. */
   platform?: Platform
+  /** The pairing the screen wears; the project's main pairing when absent. */
+  theme?: ScreenPairing
   /** Module -> type names, for the `import type` lines the inputs need. */
   types?: Record<string, string[]>
   inputs: ScreenInput[]
+  /** The states the screen is designed in; the first is shown first. */
+  states?: ScreenState[]
   root: SpecElement
 }
 
@@ -424,6 +583,34 @@ export const isEach = (value: SpecValue): value is SpecEach =>
 
 export const isWhen = (value: SpecValue): value is SpecWhen =>
   isObject(value) && typeof value['$when'] === 'string'
+
+/**
+ * The input a lowered screen decides its states by (`lower.ts`), when an element shows in some
+ * states only. A screen that declares states cannot declare an input of this name.
+ */
+export const SCREEN_STATE_INPUT = 'screenState'
+
+/**
+ * A state's literal: its name in lower kebab case (`Saving failed` and `SavingFailed` are
+ * `saving-failed`), which the lowered screen's `screenState` takes and its states' constant is
+ * keyed by. A name with no Latin letter or digit has its id as its literal.
+ */
+export function stateLiteral(state: Pick<ScreenState, 'id' | 'name'>): string {
+  const kebab = state.name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return kebab === '' ? state.id : kebab
+}
+
+export const isBlock = (value: SpecValue): value is SpecBlock =>
+  isObject(value) && typeof value['$block'] === 'string'
+
+export const isAsset = (value: SpecValue): value is SpecAsset =>
+  isObject(value) && typeof value['$asset'] === 'string'
 
 /** A value drawn from an input: a list (`$each`) or a choice (`$when`). */
 export const isDrawnFrom = (value: SpecValue): value is SpecEach | SpecWhen =>
