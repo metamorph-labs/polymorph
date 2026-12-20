@@ -171,6 +171,17 @@ describe('a link that is refused', () => {
     ])
   })
 
+  it('names a block the link carries that is not a block', async () => {
+    const { screen, blocks } = screenPayload()
+    const text = await deflated(
+      JSON.stringify({ screen, blocks: [{ ...blocks[0], name: 7 }, 'block'] }),
+    )
+    expect(faultsOf(await decodeLink(`v1.screen.${text}`, registry))).toEqual([
+      { file: '', path: '$.blocks[0].name', message: 'expected a string, got a number' },
+      { file: '', path: '$.blocks[1]', message: 'a block is an object with a `root`' },
+    ])
+  })
+
   it('refuses a screen that names an asset, since a link carries none', async () => {
     const screen: Screen = { ...structuredClone(WELCOME), theme: undefined } as Screen
     delete screen.theme

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { checkProject, checkScreen, MAX_DEPTH, type CheckResult } from './check'
 import type { Fault, Project, Screen, ScreenElement } from './model'
-import { ICON, PNG, registry, starter, WELCOME } from './project.fixture'
+import { ICON, PNG, registry, starter, WELCOME, withHouseScreens } from './project.fixture'
 import { LIMITS } from './safe'
 
 /**
@@ -377,6 +377,27 @@ describe('what the checker refuses, by where it is', () => {
       file: 'comments.json',
       path: '$.threads[0].comments[0].at',
     })
+  })
+})
+
+describe('screens that use every form a value takes', () => {
+  it('passes the repository’s screens that draw lists, choices and objects', () => {
+    expect(faultsOf(checkProject(withHouseScreens(), registry))).toEqual([])
+  })
+
+  it('refuses a placement or an asset reference that holds more than its fields', () => {
+    const faults = checked((project) => {
+      const children = welcome(project).root.children as unknown as Record<string, unknown>[]
+      children[3]!['props'] = {}
+      ;(children[0]!['props'] as Record<string, unknown>)['src'] = {
+        $asset: 'ast_logo0000',
+        alt: 'x',
+      }
+    })
+    expect(faults.map((fault) => fault.message)).toEqual([
+      'an asset reference holds `$asset` and nothing else, and this one has `alt` too',
+      'a placed block holds `$block` and `id`, and this one has `props` too',
+    ])
   })
 })
 

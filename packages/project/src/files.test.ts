@@ -7,7 +7,15 @@ import { checkProject, type CheckResult } from './check'
 import { fromFiles, toFiles } from './files'
 import { isId } from './ids'
 import type { Fault, Project } from './model'
-import { ICON, readJson, registry, ROOT, seeded, starter } from './project.fixture'
+import {
+  ICON,
+  readJson,
+  registry,
+  ROOT,
+  seeded,
+  starter,
+  withHouseScreens,
+} from './project.fixture'
 import { LIMITS } from './safe'
 import { nodesOf } from './tree'
 
@@ -49,8 +57,10 @@ const mulberry = (seed: number) => {
 
 describe('writing a project', () => {
   it('reads back as the project it was', () => {
-    const project = lawful(checkProject(starter(), registry))
-    expect(lawful(fromFiles(toFiles(project), registry))).toEqual(project)
+    for (const built of [starter(), withHouseScreens()]) {
+      const project = lawful(checkProject(built, registry))
+      expect(lawful(fromFiles(toFiles(project), registry))).toEqual(project)
+    }
   })
 
   it('writes the same bytes on every run and for every order of the input’s keys', () => {

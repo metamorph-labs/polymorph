@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { ScreenElement, ScreenValue } from './model'
 import { assetFile, blockFile, kebab, screenFile, sortedAssets } from './names'
 import { WELCOME } from './project.fixture'
-import { mapRoot, namedAssets, nodesOf, placedBlocks } from './tree'
+import { isNode, mapNodes, mapRoot, namedAssets, nodesOf, placedBlocks } from './tree'
 
 /** The names a project's files take, and the walk over a screen's tree. */
 
@@ -73,6 +73,19 @@ describe('the walk over a screen’s tree', () => {
       ['n_shut0000', '$.root.children[1].cases.shut'],
     ])
     expect(nodesOf(WELCOME.root)).toHaveLength(5)
+  })
+
+  it('tells a node from any other value, and maps a list of values', () => {
+    expect(isNode(tree)).toBe(true)
+    expect(isNode({ $block: 'blk_open0000', id: 'n_open0000' })).toBe(true)
+    // A node without its id is a node still: reading a file gives it one.
+    expect(isNode({ $block: 'blk_open0000' })).toBe(true)
+    for (const value of [null, 'Text', { component: 7 }, { $block: 7 }, []]) {
+      expect(isNode(value)).toBe(false)
+    }
+    const list = mapNodes([tree, 'text'] as ScreenValue, (node) => ({ ...node, id: 'n_same0000' }))
+    expect((list as ScreenElement[])[0]!.id).toBe('n_same0000')
+    expect((list as unknown[])[1]).toBe('text')
   })
 
   it('lists the blocks and assets a tree names', () => {

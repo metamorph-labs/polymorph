@@ -209,3 +209,18 @@ export function version0(): Map<string, string | Uint8Array> {
     ],
   ])
 }
+
+/**
+ * The starter with the repository's ticket and inbox screens added, which draw lists (`$each`),
+ * choices (`$when`), objects (`$object`) and props that hold elements.
+ */
+export function withHouseScreens(): Project {
+  const project = starter()
+  const make = idMaker(new Set(), seeded(29))
+  for (const name of ['ticket', 'inbox']) {
+    const screen = assignScreenIds(readJson(`design/screens/${name}.json`) as Screen, make)
+    project.screens[screen.id] = screen
+    project.manifest.screens.push(screen.id)
+  }
+  return project
+}
