@@ -247,6 +247,33 @@ and typecheck, as \`package.json\` names them. Its lint runs the red rules too
 only when its ESLint config loads them: it imports \`@polymorph/rules\` or spreads the fragment
 \`polymorph.eslint.mjs\` that \`init\` and \`add\` write.
 
+## A design project
+
+A design project is a folder of JSON files in the format Studio keeps a project in, often
+\`design/\` in the repository:
+
+| Path | Holds |
+| --- | --- |
+| \`project.json\` | The project's name, its main pairing, and its screens and blocks in order, by id |
+| \`systems/\`, \`palettes/\` | The system and palette documents its pairings name |
+| \`screens/<name>.json\` | One screen spec each, named for the screen in kebab case |
+| \`blocks/<name>.json\` | A part that screens place, \`{ "$block": "blk_…" }\` |
+| \`assets/\` | \`assets.json\`, and the files under \`fonts/\`, \`icons/\` and \`images/\` |
+| \`canvas.json\`, \`comments.json\` | Where Studio draws each screen, and the comments on them |
+
+Edit it as you edit code, with your own tools. Keep every \`id\` that is there and add none: a new
+screen is a file in \`screens/\` with no ids, and the project gives them. A screen is a spec as in
+step 4, and [references/screen-spec.md](references/screen-spec.md) lists what a design project adds
+to one. Check the folder after each edit:
+
+${commands(run, `project new design --system ${DEFAULT_SYSTEM}`, 'project check design')}
+
+\`project new\` writes an empty project to start from: one system and its palette, the folder's own
+or a house one. \`project check\` reads the folder as Studio reads it, prints each fault as
+\`<file> <JSON path>: <sentence>\`, and exits 1 on one. \`--previous <folder>\`, a copy of the version
+before, gives a screen whose ids were lost its ids back. \`new_project\` and \`check_project\` are
+the MCP tools of the same jobs.
+
 ## What application code may not contain
 
 - CSS files, \`<style>\` blocks, CSS-in-JS, or a stylesheet import other than a font package's.
@@ -271,7 +298,8 @@ only when its ESLint config loads them: it imports \`@polymorph/rules\` or sprea
           '@metamorph-labs/polymorph-* package, or that has a polymorph.json or ' +
           'polymorph/system-card.md. Covers reading the system card, choosing members, writing a ' +
           'screen spec or framework code, validating it against the red rules, fixing violations, ' +
-          'emitting a spec, and rendering it at phone and desktop width to read its layout faults. ' +
+          'emitting a spec, rendering it at phone and desktop width to read its layout faults, ' +
+          'and editing a Studio design project’s folder and checking it. ' +
           'Its references cover a screen written in code and its container, an AI chat or ' +
           'assistant screen, charts and dashboards, and rich text with mentions and comments.',
         body,

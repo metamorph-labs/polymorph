@@ -6,8 +6,8 @@
  * consumer writes code. It also reports when the code is unlawful, and which
  * rung of the exception ladder to use if the deviation is intended.
  *
- * Nine tools read, all over `@polymorph/registry`. Nothing here is a source of
- * truth. `thin-front.test.ts` checks that this package never opens the
+ * The tools that read answer over `@polymorph/registry`. Nothing here is a
+ * source of truth. `thin-front.test.ts` checks that this package never opens the
  * vocabulary, and `transcript.test.ts` runs the real server over a real
  * transport and checks that `validate` agrees with the local toolchain.
  *
@@ -22,10 +22,15 @@
  * spec in a browser at a phone width and a desktop width, and returns the
  * pictures and the layout faults measured in the page. It writes nothing.
  *
- * Four tools write, each one writing what a read tool answered: `emit_screen`
+ * `check_project` reads a design project's folder as Studio reads it, through
+ * the project core (`@polymorph/project`), and names each fault by its file
+ * and JSON path. It writes nothing.
+ *
+ * The tools that write each write what a read tool answered: `emit_screen`
  * compiles a validated spec to a TSX file, `install` applies an install plan,
- * `save_theme` saves an admitted pair, and `fix_file` applies the fixes to a
- * file. They write into the project the server was started for and nowhere
+ * `save_theme` saves an admitted pair, `fix_file` applies the fixes to a
+ * file, and `new_project` writes an empty design project `check_project`
+ * passes. They write into the project the server was started for and nowhere
  * else. A server with no project has none of them.
  *
  * Stdio only: a local package a consumer runs against their own repository. No
@@ -61,6 +66,7 @@ export type { ServerFlags, ToolAnswer, ToolCaller, ToolImage } from '@polymorph/
 export {
   browserAdvice,
   checkoutBrowserSetup,
+  checkProjectFolder,
   DEFAULT_THEME_DIR,
   DEGREES,
   emitScreen,
@@ -73,7 +79,9 @@ export {
   getThemeAxes,
   IGNORED,
   install,
+  newProject,
   NoComponentNamedError,
+  ProjectFolderError,
   PROJECTIONS,
   proposeTheme,
   RefusedWriteError,
@@ -91,6 +99,8 @@ export {
 
 export type {
   BrowserSetup,
+  CheckProjectAnswer,
+  CheckProjectArgs,
   ComponentAnswer,
   ComponentArgs,
   ComponentsAnswer,
@@ -100,6 +110,7 @@ export type {
   FixArgs,
   FixFileAnswer,
   FixFileArgs,
+  GivenIds,
   InstallAnswer,
   InstallArgs,
   InstallPlanArgs,
@@ -107,6 +118,8 @@ export type {
   MemberReading,
   Move,
   NamedRung,
+  NewProjectAnswer,
+  NewProjectArgs,
   Projection,
   ProposeAnswer,
   ProposeArgs,

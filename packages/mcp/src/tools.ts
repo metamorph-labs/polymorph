@@ -25,8 +25,8 @@ import {
 export * from './lookups'
 
 /**
- * The tools as functions: the nine that read are here or re-exported here, and
- * the four that write are in `write.ts`.
+ * The tools as functions: the tools that read are here or re-exported here,
+ * and the tools that write are in `write.ts`.
  *
  * None of them is a method on a server. The MCP wiring in `server.ts` is a
  * transport binding (names, schemas and a stdio pipe). Everything an agent can
@@ -103,6 +103,7 @@ export {
   EscapingDirError,
   fixFile,
   install,
+  newProject,
   RefusedWriteError,
   saveTheme,
   UnfinishedInstallError,
@@ -114,6 +115,8 @@ export type {
   FixFileArgs,
   InstallAnswer,
   InstallArgs,
+  NewProjectAnswer,
+  NewProjectArgs,
   SaveThemeAnswer,
   SaveThemeArgs,
 } from './write'
@@ -184,6 +187,18 @@ export type {
   ScreenView,
   Viewport,
 } from './render'
+
+/* -------------------------------------------------------------------------- */
+/* check_project                                                              */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * `check_project` is in its own module because it is the one tool that reads a folder: a design
+ * project's, through the project core. It is re-exported here so the server imports every tool
+ * from one place.
+ */
+export { checkProjectFolder, ProjectFolderError } from './design-project'
+export type { CheckProjectAnswer, CheckProjectArgs, GivenIds } from './design-project'
 
 /* -------------------------------------------------------------------------- */
 /* validate                                                                   */

@@ -14,8 +14,8 @@ import { VIEWPORTS } from './viewports'
 /**
  * `@polymorph/mcp`: the protocol wiring, and nothing else.
  *
- * One table of tools (`TOOLS`): thirteen names, thirteen argument schemas,
- * and the function each calls. Every answer comes from the tools' modules,
+ * One table of tools (`TOOLS`): each tool's name, its argument schema, and
+ * the function it calls. Every answer comes from the tools' modules,
  * and nothing in this file knows what a component is. `createServer`
  * registers the table with the SDK and writes each answer as text, and
  * `toolCaller` (`oneshot.ts`) calls the same table by name for a command line,
@@ -29,8 +29,8 @@ import { VIEWPORTS } from './viewports'
  * imports nothing that lints, parses, emits or formats. Each answer loads its
  * module the first time it runs: the lookups (`lookups.ts`), the checks
  * (`tools.ts`, which loads the red rules and the spec emitter), the writes
- * (`write.ts`), the theme proposal (`propose.ts`) and the browser
- * (`render.ts`). `thin-front.test.ts` holds this module's imports to that.
+ * (`write.ts`), the theme proposal (`propose.ts`), the browser
+ * (`render.ts`) and the design project's check (`design-project.ts`). `thin-front.test.ts` holds this module's imports to that.
  *
  * **Stdio only.** This is a local package a consumer runs against their own
  * repository. It works with every MCP client immediately, with no hosting and
@@ -41,11 +41,11 @@ import { VIEWPORTS } from './viewports'
  *
  * **Every tool declares its effect on a repository** through its annotations.
  * A client shows them to a user deciding whether to approve a call, and many
- * clients run a `readOnlyHint` tool without asking. Nine tools read and say
- * so. Four write, into the project the server was started for and nowhere
- * else, and each says which kind of write it is. A server with no project
- * registers only the nine, so it is exactly the read-only server its
- * annotations describe.
+ * clients run a `readOnlyHint` tool without asking. The tools that read say
+ * so. The tools that write write into the project the server was started for
+ * and nowhere else, and each says which kind of write it is. A server with no
+ * project registers only the tools that read, so it is exactly the read-only
+ * server its annotations describe.
  *
  * **Each fact is stated once.** Every client reads the instructions and the
  * whole tool list before its first call, and pays for each word of them in
@@ -55,7 +55,7 @@ import { VIEWPORTS } from './viewports'
  */
 
 /**
- * Read-only, non-destructive, no side effects. True of the nine that read.
+ * Read-only, non-destructive, no side effects. True of every tool that reads.
  * `render_screen` runs a browser to answer, and the browser writes no file and
  * reaches no network, so the same three words are true of it.
  */
@@ -92,6 +92,7 @@ const checks = () => import('./tools')
 const writes = () => import('./write')
 const proposals = () => import('./propose')
 const renders = () => import('./render')
+const projects = () => import('./design-project')
 
 /** An answer, as data. The server writes it as text, and the one-shot caller returns it. */
 const answered = (value: unknown): ToolAnswer => ({ value, images: [], isError: false })
@@ -108,15 +109,17 @@ const refused = (message: string): ToolAnswer => ({ value: message, images: [], 
 
 /**
  * The failures a write tool is expected to have: no project, a path that
- * leaves it, a file that belongs to somebody, a name the registry does not
- * have, or an install that stopped at a config it cannot edit. Each is a
+ * leaves it, a file that belongs to somebody, a folder that is not a design
+ * project's, a name the registry does not have, or an install that stopped at
+ * a config it cannot edit. Each is a
  * sentence written for an agent to act on. Anything else is rethrown, and the
  * SDK reports it as a tool error too, in the exception's own words.
  */
 async function refusal(error: unknown): Promise<ToolAnswer> {
-  const [write, lookup] = await Promise.all([writes(), lookups()])
+  const [write, lookup, project] = await Promise.all([writes(), lookups(), projects()])
   if (
     error instanceof write.RefusedWriteError ||
+    error instanceof project.ProjectFolderError ||
     error instanceof write.EscapingDirError ||
     error instanceof write.UnfinishedInstallError ||
     error instanceof lookup.UnknownItemError ||
@@ -225,18 +228,18 @@ const FRAMEWORKS_PARAGRAPH =
   'from script.'
 
 const WRITE_INSTRUCTIONS =
-  '\n\nFour tools write into the project. Each refuses anything unlawful and reports what ' +
+  '\n\nFive tools write into the project. Each refuses anything unlawful and reports what ' +
   'it wrote. `emit_screen` compiles a spec `validate` accepts to a file in the project’s ' +
   'framework, or to SwiftUI or Compose for a spec whose platform is `ios` or `android`, so a ' +
   'screen is a checked spec and not typed code. `install` vendors components and themes as ' +
   '`polymorph add` does. `save_theme` writes the system and palette `propose_theme` ' +
   'returned. `fix_file` applies `fix` to a file in the project, so you do not send its ' +
-  'contents.'
+  'contents. `new_project` starts a design project’s folder for `check_project` to check.'
 
 /**
  * The instructions a server sends at `initialize`: what the system is, the
  * order to call the tools in, the framework paragraph, and, with a project,
- * the four write tools and the line `release` holds when the project is on
+ * the write tools and the line `release` holds when the project is on
  * another release (`releaseInstruction` in `@polymorph/cli`).
  */
 export function instructionsFor(context: ToolContext, release = ''): string {
@@ -281,7 +284,7 @@ function tool<Shape extends ZodRawShapeCompat>(entry: {
   return { ...entry, writes: entry.writes === true, answer: entry.answer as ToolEntry['answer'] }
 }
 
-/** Every tool, in the order a server lists them: the nine that read, then the four that write. */
+/** Every tool, in the order a server lists them: the tools that read, then the tools that write. */
 export const TOOLS: readonly ToolEntry[] = [
   tool({
     name: 'search_components',
@@ -608,6 +611,28 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   }),
   tool({
+    name: 'check_project',
+    title: 'Check a design project',
+    description:
+      'Check a design project’s folder (`project.json`, `screens/`…) as Studio reads it: ' +
+      'each fault with its file, JSON path and element `id`. `ids` counts the parts with no ' +
+      'id, which keep the ids they had in `previous`. Call it after each edit. Writes nothing.',
+    inputSchema: {
+      path: z.string().describe('The folder: relative to the project, or absolute.'),
+      previous: z.string().optional().describe('The folder of the version before.'),
+    },
+    annotations: READS,
+    answer: async (context, args) => {
+      const project = await projects()
+      try {
+        return answered(project.checkProjectFolder(context, args))
+      } catch (error) {
+        if (error instanceof project.ProjectFolderError) return refused(error.message)
+        throw error
+      }
+    },
+  }),
+  tool({
     name: 'emit_screen',
     writes: true,
     title: 'Emit a screen',
@@ -723,6 +748,28 @@ export const TOOLS: readonly ToolEntry[] = [
       }
     },
   }),
+  tool({
+    name: 'new_project',
+    writes: true,
+    title: 'Start a design project',
+    description:
+      'Write an empty design project into a folder: `project.json`, a system and its palette, ' +
+      'no screens. The system is the folder’s own (`systems/`) or a house one. A file there is ' +
+      'kept; a folder with a `project.json` is refused.',
+    inputSchema: {
+      path: z.string().describe('Relative to the project: `design`.'),
+      system: z.string().optional().describe('Default `plain`.'),
+      name: z.string().optional(),
+    },
+    annotations: ADDS,
+    answer: async (context, args) => {
+      try {
+        return answered((await writes()).newProject(context, args))
+      } catch (error) {
+        return refusal(error)
+      }
+    },
+  }),
 ]
 
 /**
@@ -800,16 +847,24 @@ export const READ_TOOL_NAMES = [
   'fix',
   'propose_theme',
   'render_screen',
+  'check_project',
 ] as const
 
 /**
  * The tools that write, each paired with the read tool whose answer it writes:
  * `validate` checks a spec and `emit_screen` compiles it, `get_install_plan`
  * plans and `install` applies, `propose_theme` proposes and `save_theme` saves,
- * `fix` rewrites code it is given and `fix_file` rewrites a file. Registered
- * only when the server has a project.
+ * `fix` rewrites code it is given and `fix_file` rewrites a file, and
+ * `new_project` writes a design project that `check_project` passes.
+ * Registered only when the server has a project.
  */
-export const WRITE_TOOL_NAMES = ['emit_screen', 'install', 'save_theme', 'fix_file'] as const
+export const WRITE_TOOL_NAMES = [
+  'emit_screen',
+  'install',
+  'save_theme',
+  'fix_file',
+  'new_project',
+] as const
 
 /** Every tool a server with a project exposes. The transcript test asserts this list. */
 export const TOOL_NAMES = [...READ_TOOL_NAMES, ...WRITE_TOOL_NAMES] as const

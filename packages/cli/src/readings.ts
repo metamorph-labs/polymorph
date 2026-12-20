@@ -626,3 +626,97 @@ export function savedLines(answer: SavedReading): string[] {
   lines.push(answer.next)
   return lines
 }
+
+/* -------------------------------------------------------------------------- */
+/* A design project                                                           */
+/* -------------------------------------------------------------------------- */
+
+/** A fault in a design project's folder: its file, its JSON path and its sentence. */
+export interface ProjectFault {
+  file: string
+  path: string
+  message: string
+}
+
+export interface CheckProjectReading {
+  ok: boolean
+  folder: string
+  previous: string | null
+  holds: {
+    screens: number
+    blocks: number
+    systems: number
+    palettes: number
+    assets: number
+    frames: number
+    threads: number
+  } | null
+  faults: ProjectFault[]
+  warnings: ProjectFault[]
+  ids: { file: string; kept: number; new: number; paths: string[] }[]
+  notes: string[]
+}
+
+/** A fault as `<file> <JSON path>: <sentence>`, with no path when it is the whole file (`$`). */
+export const projectFaultLine = (fault: ProjectFault, marked = ''): string =>
+  `${fault.file}${fault.path === '$' ? '' : ` ${fault.path}`}${marked}: ${fault.message}`
+
+/**
+ * A check of a design project's folder: one line for each fault and each warning, the parts that
+ * take an id when the folder is read, the notes, what the project holds, and a count.
+ */
+export function checkedProjectLines(answer: CheckProjectReading): string[] {
+  const lines: string[] = []
+  for (const fault of answer.faults) lines.push(projectFaultLine(fault))
+  for (const warning of answer.warnings) lines.push(projectFaultLine(warning, WARNING))
+  for (const given of answer.ids) {
+    const counts = [
+      given.new > 0 ? `${given.new} new` : '',
+      given.kept > 0 ? `${given.kept} kept from ${answer.previous ?? 'the version before'}` : '',
+    ].filter(Boolean)
+    lines.push(row('ids', `${given.file}  ${counts.join(', ')}`))
+    for (const path of given.paths) lines.push(`             ${path}`)
+  }
+  for (const note of answer.notes) lines.push(`  · ${note}`)
+  const { holds } = answer
+  if (holds !== null) {
+    lines.push(
+      `${answer.folder}: ${plural(holds.screens, 'screen')}, ${plural(holds.blocks, 'block')}, ` +
+        `${plural(holds.systems, 'system')}, ${plural(holds.palettes, 'palette')}, ` +
+        `${plural(holds.assets, 'asset')}, ${plural(holds.frames, 'frame')}, ` +
+        `${plural(holds.threads, 'comment thread')}.`,
+    )
+  }
+  const counted =
+    answer.faults.length === 0 ? 'No faults.' : `${plural(answer.faults.length, 'fault')}.`
+  lines.push(
+    answer.warnings.length === 0
+      ? counted
+      : `${counted} ${plural(answer.warnings.length, 'warning')}.`,
+  )
+  return lines
+}
+
+export interface NewProjectReading {
+  created: boolean
+  folder: string
+  system: string
+  palette: string
+  written: string[]
+  kept: string[]
+  faults: ProjectFault[]
+  next: string
+}
+
+/** A new design project: what was written, what was already there, and what to do next. */
+export function newProjectLines(answer: NewProjectReading): string[] {
+  const lines: string[] = []
+  for (const path of answer.written) lines.push(row('wrote', path))
+  for (const path of answer.kept) lines.push(row('kept yours', path))
+  for (const fault of answer.faults) lines.push(projectFaultLine(fault))
+  if (answer.created) {
+    lines.push(row('pairing', `${answer.system} / ${answer.palette}`))
+  }
+  lines.push(answer.next)
+  return lines
+}

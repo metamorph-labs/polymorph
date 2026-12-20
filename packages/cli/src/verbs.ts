@@ -243,6 +243,29 @@ export const VERBS: readonly Verb[] = [
     needs: null,
   },
   {
+    name: 'project new',
+    group: 'start',
+    summary: 'Write an empty design project into a folder: one system and its palette, no screens.',
+    usage: 'polymorph project new <folder> [--system <name>] [--name <name>] [--json]',
+    flags: [
+      {
+        name: 'system',
+        value: 'name',
+        summary:
+          'a system the folder’s `systems/` holds, or a house system (default `plain`); its ' +
+          'default palette comes with it',
+      },
+      {
+        name: 'name',
+        value: 'name',
+        summary: 'the project’s name, as a person reads it (default the directory’s name)',
+      },
+      JSON_FLAG,
+    ],
+    tools: ['new_project'],
+    needs: 'tools',
+  },
+  {
     name: 'card',
     group: 'look up',
     summary: 'Print the system card: every member, the tokens, the red rules and the ladder.',
@@ -450,6 +473,26 @@ export const VERBS: readonly Verb[] = [
       JSON_FLAG,
     ],
     tools: ['render_screen'],
+    needs: 'tools',
+  },
+  {
+    name: 'project check',
+    group: 'check',
+    summary:
+      'Check a design project’s folder as Studio reads it, and print each fault with its file ' +
+      'and JSON path.',
+    usage: 'polymorph project check <folder> [--previous <folder>] [--json]',
+    flags: [
+      {
+        name: 'previous',
+        value: 'folder',
+        summary:
+          'the folder of the version before, from which a screen or block that lost its ids ' +
+          'takes them back',
+      },
+      JSON_FLAG,
+    ],
+    tools: ['check_project'],
     needs: 'tools',
   },
   {

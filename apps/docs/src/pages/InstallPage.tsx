@@ -67,10 +67,13 @@ const TOOL_HELP: Record<ReadTool | WriteTool, string> = {
   propose_theme: 'Turns a few words about a feel into a theme, and checks it.',
   render_screen:
     'Draws a screen at phone and desktop width and sends back the pictures, with any layout problems it found.',
+  check_project:
+    'Checks a Studio design project’s folder after an edit, and says where each problem is.',
   emit_screen: 'Writes a screen from its spec, for your framework, SwiftUI or Compose.',
   install: 'Copies components into your project, the way polymorph add does.',
   save_theme: 'Saves a theme that passed its checks as two JSON files.',
   fix_file: 'Applies the one-answer fixes to a file where it stands.',
+  new_project: 'Starts an empty Studio design project in a folder, with your theme or a house one.',
 }
 
 /** A numbered step: what to do on one side, what to copy on the other. */

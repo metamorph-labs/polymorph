@@ -73,10 +73,17 @@ export const MCP_READ_TOOLS = [
   'fix',
   'propose_theme',
   'render_screen',
+  'check_project',
 ] as const
 
 /** The MCP server's tools that write into the project, in the server's order. */
-export const MCP_WRITE_TOOLS = ['emit_screen', 'install', 'save_theme', 'fix_file'] as const
+export const MCP_WRITE_TOOLS = [
+  'emit_screen',
+  'install',
+  'save_theme',
+  'fix_file',
+  'new_project',
+] as const
 
 /** Where the site serves the plain-text files for agents (`src/llms.ts`). */
 export const AGENT_FILES = {

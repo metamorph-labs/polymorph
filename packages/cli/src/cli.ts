@@ -198,6 +198,12 @@ with \`--out\` writes the module that registers them: TypeScript for an app
 the Vite plugin does not build, or JavaScript (\`--format js\`) for a page with
 no build, which imports \`defineIcons\` from its \`polymorph.js\`.
 
+\`polymorph project\` reads and starts a design project: the folder of JSON
+Studio opens, with \`project.json\`, \`systems/\`, \`palettes/\`, \`screens/\`,
+\`blocks/\`, \`assets/\`, \`canvas.json\` and \`comments.json\`. \`check\` prints
+each fault as \`<file> <JSON path>: <sentence>\` and exits 1 on one; \`new\`
+writes an empty project with one system and its palette.
+
 \`polymorph check\` reads each .ts, .tsx, .vue, .svelte, .html and .css file it
 is named, and every one below each directory it is named (default: here), as
 application code, outside the vendored directory, and prints each violation
@@ -350,6 +356,8 @@ export function run(cli: Cli, argv: string[]): Outcome {
         // The tools answer asynchronously and this function is not; `main` runs them.
         cli.out(`polymorph ${command} runs through \`main\`, which waits for the tools`)
         return { code: 1 }
+      case 'project':
+        return projectCommand(cli, items)
       case undefined:
       case 'help':
       case '--help':
@@ -365,6 +373,28 @@ export function run(cli: Cli, argv: string[]): Outcome {
     cli.out(error.message)
     return { code: 1 }
   }
+}
+
+/**
+ * `polymorph project` with no verb, or one it does not have: the two verbs, which ask the tools
+ * and so run through `main`.
+ */
+function projectCommand(cli: Cli, items: string[]): Outcome {
+  const [word] = items
+  const verbs = VERBS.filter((verb) => verb.name.startsWith('project '))
+  if (word !== undefined && verbs.some((verb) => verb.name === `project ${word}`)) {
+    cli.out(`polymorph project ${word} runs through \`main\`, which waits for the tools`)
+    return { code: 1 }
+  }
+  cli.out(
+    [
+      ...(word === undefined ? [] : [`polymorph project: no such verb "${word}"`, '']),
+      'polymorph project — a design project’s folder, as Studio reads it',
+      '',
+      ...verbs.map((verb) => `  ${verb.usage}`),
+    ].join('\n'),
+  )
+  return { code: 2 }
 }
 
 /** An error a command reports as its message and exit code 1, rather than as a crash. */

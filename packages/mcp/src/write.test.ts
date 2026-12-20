@@ -46,7 +46,8 @@ import {
 import { codeFrameworkIn } from './write'
 
 /**
- * The four tools that write, tested without a protocol.
+ * The tools that write, tested without a protocol. `new_project` is tested beside
+ * `check_project`, in `design-project.test.ts`.
  *
  * Each one writes what a read tool answered, so each is tested for two things.
  * What arrives on disk must be what the machinery it fronts produces (the

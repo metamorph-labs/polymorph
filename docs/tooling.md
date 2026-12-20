@@ -4,7 +4,7 @@
 - At a glance
 - One registry, thin fronts
 - The registry and the system card: Generating it; Where its facts come from; What the registry contains; The system card
-- The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Writing: `prerender`; Themes: `theme propose`; Agents: `mcp` and `agents`
+- The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Writing: `prerender`; Themes: `theme propose`; Design projects: `project check` and `project new`; Agents: `mcp` and `agents`
 - The MCP server: The tools that read; Code checked against the registry; Seeing a screen: `render_screen`; The tools that write; The project; Registering it with a client
 - The screen spec: The format: `polymorph-screen/1`; Validation; Emitting TSX; Emitting SwiftUI and Compose; Where screens live; The agent loop
 - The workbench: Studio; Composer; Component browser and galleries; Sample pages, mood board, tokens; Relay
@@ -36,7 +36,7 @@ A few terms used throughout:
 | Command | What it does | Code |
 | --- | --- | --- |
 | `pnpm registry` | Builds `registry/registry.json`, its JSON Schema and the system card | `packages/registry/bin/registry.js` |
-| `pnpm polymorph <command>` | The CLI: `init`, `add`, `diff`, `update`, `theme`, `check`, and a verb for each MCP tool (`card`, `search`, `component`, `axes`, `plan`, `validate`, `fix`, `emit`, `render`, `theme propose`) and `mcp`, the server | `packages/cli` |
+| `pnpm polymorph <command>` | The CLI: `init`, `add`, `diff`, `update`, `theme`, `check`, and a verb for each MCP tool (`card`, `search`, `component`, `axes`, `plan`, `validate`, `fix`, `emit`, `render`, `theme propose`, `project check`, `project new`) and `mcp`, the server | `packages/cli` |
 | `pnpm mcp` | The MCP server, over stdio | `packages/mcp` |
 | `npx -y @metamorph-labs/polymorph@<range> <command>` | The CLI and the MCP server (`mcp`) from the published package, in any repository, with no checkout | `packages/tools` |
 | `pnpm emit <spec.json> [out.tsx \| out.vue \| out.svelte \| out.ts \| out.swift \| out.kt]` | Validates a screen spec and emits TSX (Solid's with `--framework solid`), a Vue or Svelte single-file component, an Angular standalone component, SwiftUI for a spec for `ios`, or Jetpack Compose for a spec for `android` | `packages/spec` |
@@ -287,7 +287,8 @@ polymorph. The other is installing the packages, which `init` sets up.
 
 Every tool of the [MCP server](#the-mcp-server) is also a verb: `card`, `search`, `component`,
 `axes` and `plan` look things up, `validate` and `render` check code and screens, `fix` and `emit`
-write, and `theme propose` proposes a theme and saves it. Each verb is the MCP tool of the same
+write, `theme propose` proposes a theme and saves it, and `project check` and `project new` check
+and start a design project's folder. Each verb is the MCP tool of the same
 job and returns the same answer, so a harness with a shell and no MCP client, or a skill that runs
 a command, can do all an agent with the server can. `mcp` starts the server itself.
 [The verbs that ask the MCP tools](#the-verbs-that-ask-the-mcp-tools) covers them.
@@ -332,6 +333,7 @@ The CLI has two roots. It reads the vocabulary from a source tree, and it instal
 ```text
 Start
   polymorph init <dir>                Write a new app: packages, theme, rules, agent tools and a first screen.
+  polymorph project new <folder>      Write an empty design project into a folder: one system and its palette, no screens.
 
 Look up
   polymorph card                      Print the system card: every member, the tokens, the red rules and the ladder.
@@ -344,6 +346,7 @@ Check
   polymorph validate <file...|->      Check code against the red rules, or a screen spec against the vocabulary.
   polymorph check [path...]           Run the red rules over directories and files, with no lint config.
   polymorph render [spec.json]        Draw a screen spec, or a page the dev server serves, in a browser, and report its layout faults beside the pictures.
+  polymorph project check <folder>    Check a design project’s folder as Studio reads it, and print each fault with its file and JSON path.
   polymorph diff                      List what you have changed in an install, and what has changed upstream.
 
 Write
@@ -408,6 +411,8 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | `--based-on <system>/<palette>` | `theme propose` | Where the proposal starts; either half may be left out |
 | `--pins <file>` | `theme propose` | A JSON file of a brand's exact colours per mode, as a palette's `pins`; the palette carries them as given |
 | `--save`, `--overwrite` | `theme propose` | Save the proposal; replace files already saved under its names |
+| `--previous <folder>` | `project check` | The folder of the version before, from which a screen or block that lost its ids takes them back |
+| `--system <name>`, `--name <name>` | `project new` | The system the project starts with, one the folder's `systems/` holds or a house one (default `plain`), and the project's name (default the directory's) |
 | `--project <path>`, `--read-only` | `mcp` | As for `polymorph-mcp`: the project the write tools write into, or none |
 | `--harness <list>` | `agents` | `claude`, `codex`, `cursor`, `generic` or `all`, comma-separated, added to the harnesses written before; with none and none written before, `claude,codex,cursor` |
 | `--remove <list>` | `agents` | Harnesses to stop writing for: the files only they read are removed where nobody edited them |
@@ -920,8 +925,9 @@ below each directory it is named, as application code, through `verify` from `@p
 
 ### The verbs that ask the MCP tools
 
-`card`, `search`, `component`, `axes`, `plan`, `validate`, `fix`, `emit`, `render` and
-`theme propose` each call an [MCP tool](#the-mcp-server) and print its answer. A verb is the tool
+`card`, `search`, `component`, `axes`, `plan`, `validate`, `fix`, `emit`, `render`,
+`theme propose`, `project check` and `project new` each call an [MCP tool](#the-mcp-server) and
+print its answer. A verb is the tool
 of the same job and gives the same answer: the CLI turns the flags into the tool's arguments, and
 the tool decides everything. Both read the vocabulary from the checkout that holds the bin, or
 from the published package, and write into the directory the command runs in, which is the
@@ -939,6 +945,8 @@ tools' project.
 | `fix` | `fix_file`; with `--dry-run` or `-`, `fix` |
 | `emit` | `emit_screen` |
 | `theme propose` | `propose_theme`; with `--save`, then `save_theme` |
+| `project check` | `check_project` |
+| `project new` | `new_project` |
 | `add` | the CLI's own installer, which the tool `install` also runs |
 
 A law holds the verb list to the server's table of tools
@@ -1103,6 +1111,28 @@ then calls `save_theme` with the two documents,
 into `--dir` (default `design`), and `--overwrite` replaces files already saved under the names.
 It exits 1 when the proposal is not lawful or the save wrote nothing.
 
+### Design projects: `project check` and `project new`
+
+```sh
+polymorph project new design --system plain
+polymorph project check design
+polymorph project check design --previous ../design-before
+```
+
+A design project is the folder of JSON files Studio keeps a project in (`packages/project`,
+[studio.md](studio.md)): `project.json`, `systems/`, `palettes/`, `screens/`, `blocks/`,
+`assets/`, `canvas.json` and `comments.json`. An agent edits it as it edits code, and checks it
+after each edit. `project check <folder>` calls `check_project` and prints each fault as
+`<file> <JSON path>: <sentence>`, or `<file>: <sentence>` for a whole file, then a warning for each
+comment thread whose element is gone, the files whose parts have no id, the notes and what the
+project holds. It exits 1 on a fault, and a warning does not change that. A folder that is not
+there, or a missing folder name, exits 2. `--previous` names the folder of the version before, a
+copy or a checkout of an earlier commit: a screen or block whose ids were lost takes them back
+from there. `project new <folder>` calls `new_project` and lists the files it wrote and the ones
+the folder held that it kept.
+
+`polymorph project` with no verb lists the two and exits 2.
+
 ### Agents: `mcp` and `agents`
 
 `polymorph agents [--harness <list>] [--remove <list>] [--framework <name>] [--native] [--no-claude-skills] [--force] [--dry-run]`
@@ -1167,6 +1197,7 @@ Marked `readOnlyHint`. None writes a file.
 | `fix` | Submit `code` (TSX, a Vue or Svelte component, an Angular module or template, or CSS, with the same optional `filename`, `surface` and `framework` as `validate`, read the same way) and get it back with every violation that has exactly one lawful rewrite already rewritten. A fault against the registry is a choice between near answers, so it is reported and never rewritten. Without `framework`, TSX is Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise. These are the rules' own fixes, the ones `eslint --fix` applies ([rules.md](rules.md#what-the-rules-fix) lists them). Whether the `<button>` fix applies is decided by the project rather than by a lint config (below). The answer contains the fixed `code`, `changed`, `fixed` (rule → how many of its reports the fixes resolved) and the remaining `violations`, which need a decision, each with its ladder rungs. A stylesheet comes back unchanged, because no CSS rule has a fix. Writes nothing. |
 | `propose_theme` | Turns an `intent` in plain words ("calmer, more editorial, warmer paper") into a complete candidate system and palette, resolved through the real engine, with a verdict (`lawful`, `faults`), its `warnings` (what a field left unset does, such as greys that take the accent's hue), a `rationale` per recognised word, the words that moved nothing in `unmapped`, and `words`: every piece of the intent in the order written, with its place and what the proposal made of it (`read`, `unread`, `unknown`, `ignored`, or `name` for the product's name). A word of the form `<axis>=<value>` sets an axis to one of the values `get_theme_axes` lists. A word of degree (slightly, very, less), which no move expresses, and an `<axis>=<value>` the catalogue does not have are in `unmapped` too, each with why in `unread`. Optional `basedOn: { system, palette }`. Optional `pins: { light, dark }` is a brand's exact colours per role ([theming.md](theming.md#pins)): the palette carries them as given, and the accent hue and the neutral hue and tint are read from the pinned fill and page. The recognised words are listed in the tool's description. The proposer is `proposeTheme` in `@polymorph/project/propose` (`packages/project/src/propose.ts`), which takes the house systems and palettes as an argument and runs in a page as on a server. |
 | `render_screen` | Draws a screen `spec` in a real browser under a `system` (and optional `palette` and `mode`; omitted, the project's pairing), or a page the project's dev server serves at `url`, light and dark, at a phone and a desktop width, and returns the layout faults measured in the page as data, followed by one PNG for each view. `data` and `empty` fill the spec's inputs. Needs Playwright's Chromium. Writes nothing. [Seeing a screen](#seeing-a-screen-render_screen) covers it. |
+| `check_project` | Takes `path`, a design project's folder (relative to the project, or absolute; a server with no project takes only an absolute one), and an optional `previous`, the folder of the version before. Reads the files the project's layout names (`isProjectPath` in `@polymorph/project`) and no other, follows no link, and checks them with the project core's `fromFiles`, as Studio reads a folder. The answer is `ok`, `holds` (how many screens, blocks, systems, palettes, assets, frames and comment threads), each fault with its `file` (as the folder holds it), its JSON `path` and the element's `id` when the file holds one, `warnings` (a comment thread whose element is gone), `ids` (for each file, how many parts have no id and take a new one, how many keep the one they had in `previous`, and the paths of the new parts of a file that holds ids) and `notes` (an older format, a screen in a file its name does not give, a screen `project.json` does not list). Writes nothing. |
 
 `validate`, `fix` and `fix_file` return a rule the groups report as a warning (the usage rules,
 [rules.md](rules.md#the-usage-rules)) in `warnings`, apart from `violations`, and `ok` reads the
@@ -1390,6 +1421,7 @@ agent's own copy of that output could drift from the vocabulary.
 | `emit_screen` | Takes `spec` (a screen spec, as an object or as JSON text, as `validate` takes it) and `path` (relative to the project). The framework is the `framework` argument or, without one, the path's extension: a `.tsx` file emits for Solid with `framework: "solid"` or in a package that depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, as `validate` checks a spec, and for React otherwise, a `.vue` or `.svelte` file for Vue or Svelte, and a `.ts` module an Angular standalone component. A spec whose platform is `ios` emits a `.swift` file and one for `android` a `.kt` file, and `framework` is refused for either; a Swift package, an Xcode project or a Gradle build with no `package.json` takes only its own platform's screens ([the project](#the-project)). Checks the spec exactly as `validate` does, a native spec against its platform's member package too; an unlawful spec writes nothing and returns its faults. A lawful one is compiled by the emitter (below), checked against the red rules (a native file against the native screen contract's law), and written, formatted with the Prettier config that applies to `path` (a native file as the emitter lays it out). The answer names the component (for SwiftUI the view, for Compose the composable), the `language` (`tsx`, `vue`, `svelte`, `angular`, `swift` or `kotlin`) and whether the file was `written`, `replaced` or `unchanged`, and adds a note when the package the file was written to does not depend on the framework's vocabulary (`@polymorph/react-ui`, `@polymorph/solid-ui`, …), which the file imports from. `framework: "elements"`, or a `.html` path in a project that uses the elements, is refused with the reason, because HTML has no way to bind a screen's callbacks and node renderers. |
 | `install` | `polymorph add <items>`, applied. It takes the same `items`, `dir` and `framework` as `get_install_plan` and does what that plan describes: it vendors the file closure, records it in the manifest, adds the packages to `package.json`, extends the lint configs, and for a theme adds the pre-paint script to `index.html` and one import to the app entry. The answer lists what was `written`, what `cameAlong`, the files it `kept` because they were the project's own, and the project files it `extended`. It does not run a package manager. In an elements install it vendors no member and says why, and writes a theme into the install's theme sheet. |
 | `save_theme` | Takes `system` and `palette` (the two documents `propose_theme` returns, as returned or edited since), an optional `dir` (default `design`) and `overwrite`. Admits the pair through the theme engine again. An unlawful pair writes nothing and returns the laws' messages. A lawful one is written as `<dir>/systems/<name>.json` and `<dir>/palettes/<name>.json`. The answer lists the font packages to install, each warning, the catalogue laws that did not run, and what to add to the build. |
+| `new_project` | Takes `path` (a folder of the project), an optional `system` (default `plain`) and an optional `name` (default the project directory's). Writes an empty design project there: `project.json` with the system and its default palette as the main pairing, the two documents, an empty asset list, canvas and comment list, and no screens. The system and palette are the folder's own when `systems/` or `palettes/` holds them, as `save_theme` writes them into `design/`, and the house ones otherwise. A file the folder holds is kept as it is. The folder as it would be is checked as `check_project` checks it first, and a fault writes nothing and comes back in `faults`. A folder that holds a `project.json` is refused. It writes into a git repository as well as a project the other write tools take. |
 | `fix_file` | Takes `path` (a TypeScript or JavaScript source file, a `.vue` or `.svelte` component, an Angular `.html` template, or a `.css` file, in the project), an optional `surface` and an optional `framework`. Without `framework`, the file and its package decide: a `.ts` module in a package that depends on `@polymorph/angular-ui`, or in a project whose manifest records Angular, is an Angular component, its inline template read; TSX is Solid's in a package that uses `@polymorph/solid-ui` and not `@polymorph/react-ui`. Applies `fix` to the file where it stands and writes it back when a fix changed it, so the code never passes through the conversation. The answer is `changed`, `fixed` and the remaining `violations`, without the code. A file that does not parse is left untouched. A stylesheet is also left untouched and only reported. |
 
 What the write tools do not do:
@@ -1429,8 +1461,8 @@ the project's lint config. If it cannot edit the config, a retry can then comple
 `install` returns an error that says the source is on disk, gives the lines to add, and says to
 call it again.
 
-`install` is annotated as an additive write. `emit_screen`, `save_theme` and `fix_file` are
-annotated as writes that can replace a file (`destructiveHint`).
+`install` and `new_project` are annotated as additive writes. `emit_screen`, `save_theme` and
+`fix_file` are annotated as writes that can replace a file (`destructiveHint`).
 
 ### The project
 
@@ -1459,8 +1491,8 @@ bin, or from the published package. It writes into the **project**: the director
 - Flags are parsed strictly. An unknown flag stops the server with a usage line, so a mistyped
   `--read-only` cannot start a server that writes.
 
-The tools are plain functions in `packages/mcp/src/tools.ts`, `propose.ts`, `render.ts` and
-`write.ts`.
+The tools are plain functions in `packages/mcp/src/tools.ts`, `propose.ts`, `render.ts`,
+`design-project.ts` and `write.ts`.
 `packages/mcp/src/server.ts` holds one table of them (`TOOLS`), each with its name, argument schema
 and annotations, and only binds it to the protocol. `toolCaller` (`oneshot.ts`) calls the same
 table by name outside the protocol, checking the arguments with each tool's schema as the SDK

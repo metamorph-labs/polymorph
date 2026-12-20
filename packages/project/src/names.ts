@@ -50,6 +50,47 @@ export const blockFile = (block: Pick<Block, 'name'>): string => `blocks/${kebab
 export const assetFile = (asset: Pick<Asset, 'kind' | 'file'>): string =>
   `${ASSET_FOLDERS[asset.kind]}/${asset.file}`
 
+/**
+ * The folders a project's files are in, relative to the project's folder, its top (`''`) first.
+ * A tool that reads a folder lists these and no other, so a project kept inside a repository's
+ * `design/` folder reads none of the repository's other files.
+ */
+export const PROJECT_FOLDERS: readonly string[] = [
+  '',
+  'systems',
+  'palettes',
+  'screens',
+  'blocks',
+  'assets',
+  ...Object.values(ASSET_FOLDERS),
+]
+
+/** A system's, a palette's, a screen's or a block's file: a JSON file in the folder of its kind. */
+const PART_FILE = /^(?:systems|palettes|screens|blocks)\/[^/]+\.json$/
+
+/** The files of the assets, by kind: any file directly in the kind's folder. */
+const ASSET_FILE = new RegExp(
+  `^(?:${Object.values(ASSET_FOLDERS)
+    .map((folder) => folder.replace('/', '\\/'))
+    .join('|')})\\/[^/]+$`,
+)
+
+/**
+ * Whether a path, relative to the project's folder, is a file the project's layout names
+ * (`model.ts`). `history/` is not: the history module keeps it, and a check of the project
+ * reads none of it.
+ */
+export function isProjectPath(path: string): boolean {
+  return (
+    path === MANIFEST_FILE ||
+    path === CANVAS_FILE ||
+    path === COMMENTS_FILE ||
+    path === ASSETS_FILE ||
+    PART_FILE.test(path) ||
+    ASSET_FILE.test(path)
+  )
+}
+
 /** Assets in the order `assets/assets.json` lists them: by kind, then by file. */
 export function sortedAssets<T extends Pick<Asset, 'kind' | 'file' | 'id'>>(
   assets: readonly T[],
