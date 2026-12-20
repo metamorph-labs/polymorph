@@ -9,8 +9,8 @@ import { OverlayPanel } from './OverlayPanel'
 
 /**
  * The panel that floats over Studio's canvas, in a real browser: its names, its fold, its
- * separator by key and by pointer, both directions of text, a space too narrow for it, and its
- * accessibility. The space it floats in is a container, as Studio's frame makes it.
+ * separator by key and by pointer, both directions of text, a space too narrow for it, hiding
+ * it, and its accessibility. The space it floats in is a container, as Studio's frame makes it.
  */
 
 let root: Root | null = null
@@ -237,6 +237,26 @@ describe('the overlay panel', () => {
     const { width, separator } = draw({ width: 400 })
     expect(width()).toBe(Math.round(400 - space(4) * 2))
     expect(getComputedStyle(separator()!).display).toBe('none')
+  })
+
+  it('draws nothing while its owner hides it, and draws at its width once shown', () => {
+    const { panel, width } = draw({ panel: { hidden: true } })
+    expect(panel.hidden).toBe(true)
+    expect(panel.getBoundingClientRect().height).toBe(0)
+    flushSync(() => {
+      root!.render(
+        <OverlayPanel
+          title="Design"
+          collapseLabel="Hide the design panel"
+          expandLabel="Show the design panel"
+          resizeLabel="Resize the design panel"
+        >
+          <p>What the panel holds.</p>
+        </OverlayPanel>,
+      )
+    })
+    expect(panel.hidden).toBe(false)
+    expect(width()).toBe(Math.round(space(10) * 3.5))
   })
 
   it('has no accessibility fault, open or folded', async () => {

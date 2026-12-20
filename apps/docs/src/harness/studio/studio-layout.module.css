@@ -16,18 +16,16 @@
   background: var(--pm-bg-app);
 }
 
-/* The bar's own padding is above and at the sides. The page header it holds brings the space
-   below its title. */
+/* The bar is one row of controls, with the same room above and below it. */
 .bar {
-  padding-block-start: var(--pm-space-6);
-  padding-inline: var(--pm-space-6);
+  padding-block: var(--pm-space-3);
+  padding-inline: var(--pm-space-5);
   border-block-end: 1px solid var(--pm-border-subtle);
 }
 
 @container (width < 28rem) {
   .bar {
-    padding-block-start: var(--pm-space-5);
-    padding-inline: var(--pm-space-5);
+    padding-inline: var(--pm-space-4);
   }
 }
 

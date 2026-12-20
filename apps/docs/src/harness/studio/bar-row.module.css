@@ -1,0 +1,53 @@
+/* Studio's bar as one row (`BarRow.tsx`). Harness CSS: a row whose parts give way in an order, and
+   an `<h1>` at the bar's size, which no member draws. Every design value is a token. */
+
+.row {
+  display: flex;
+  gap: var(--pm-space-4);
+  align-items: center;
+  min-inline-size: 0;
+}
+
+/* The title and the badge beside it keep their width. */
+.identity {
+  display: flex;
+  flex: none;
+  gap: var(--pm-space-3);
+  align-items: center;
+}
+
+/* The page's `<h1>`, drawn as Heading's `lg` size draws its step, the bar's largest text. */
+.title {
+  margin: 0;
+  font-family: var(--pm-text-lg-family);
+  font-size: var(--pm-text-lg-size);
+  font-weight: var(--pm-text-lg-weight);
+  line-height: var(--pm-text-lg-line-height);
+  letter-spacing: var(--pm-text-lg-tracking);
+  color: var(--pm-text-primary);
+  white-space: nowrap;
+}
+
+/* The project's name keeps its width, up to half the row. */
+.name {
+  flex: none;
+  max-inline-size: 50%;
+}
+
+/* The save mark has the room the other parts leave, and none when they leave none. */
+.status {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* The commands are as wide as all of them need (`BarRow.tsx` sets the basis it measures), and
+   they are the one part with width to give, so a squeeze narrows them and the Toolbar folds a
+   command away. */
+.commands {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+.end {
+  flex: none;
+}

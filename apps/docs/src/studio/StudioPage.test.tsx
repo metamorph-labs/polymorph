@@ -81,6 +81,12 @@ function button(name: string): HTMLButtonElement | undefined {
   )
 }
 
+/** The middle of an element's box, down the page. */
+function middle(element: Element): number {
+  const box = element.getBoundingClientRect()
+  return box.top + box.height / 2
+}
+
 /** What `find` finds, once it finds it: it throws until then, so `vi.waitFor` tries again. */
 function found<T>(find: () => T | null | undefined, what: string): T {
   const thing = find()
@@ -411,6 +417,95 @@ describe('the Studio page', () => {
     )
     expect(frame.getAttribute('sandbox')).toBe('allow-scripts')
     expect(browser.getByRole('combobox', { name: 'Screen' }).element()).toBeTruthy()
+  })
+
+  it('draws its bar as one row at a phone’s width, the commands that do not fit behind More', async () => {
+    await browser.viewport(390, 844)
+    try {
+      const { page } = await drawWithFolder()
+      const more = await vi.waitFor(() =>
+        found(
+          () =>
+            page.querySelector<HTMLElement>(
+              '[role="toolbar"][aria-label="Project"] [data-toolbar-part="more"] button',
+            ),
+          'more control',
+        ),
+      )
+      expect(commands(page).has('History')).toBe(false)
+      const title = page.querySelector('h1')!
+      for (const part of [button('Rename the project')!, more, button('Help')!]) {
+        expect(Math.abs(middle(part) - middle(title)), part.textContent ?? '').toBeLessThan(4)
+      }
+      // The project's name is not broken over two lines.
+      const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT)
+      let name: Node | null = walker.nextNode()
+      while (name !== null && name.textContent !== 'Relay') name = walker.nextNode()
+      const range = document.createRange()
+      range.selectNodeContents(name!)
+      expect(new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size).toBe(1)
+    } finally {
+      await browser.viewport(1440, 800)
+    }
+  })
+
+  it('shows one panel at a time at a phone’s width, and draws no history while it is closed', async () => {
+    await browser.viewport(390, 844)
+    try {
+      const { page, session } = await drawWithFolder()
+      const panel = (title: string) =>
+        found(
+          () =>
+            [...page.querySelectorAll('section')].find(
+              (section) => section.querySelector('h2')?.textContent === title,
+            ),
+          `${title} panel`,
+        )
+      await vi.waitFor(() => expect(panel('Design').hidden).toBe(false))
+      expect(panel('History').hidden).toBe(true)
+      expect(panel('History').getBoundingClientRect().height).toBe(0)
+
+      const more = page.querySelector<HTMLElement>('[data-toolbar-part="more"] button')!
+      await userEvent.click(more)
+      const history = await vi.waitFor(() =>
+        found(
+          () =>
+            [...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')].find((item) =>
+              item.textContent?.includes('History'),
+            ),
+          'History in the more menu',
+        ),
+      )
+      await userEvent.click(history)
+      await vi.waitFor(() => expect(panel('History').hidden).toBe(false))
+      expect(panel('Design').hidden).toBe(true)
+      expect(session.view.getSnapshot().panels).toEqual({ design: false, history: true })
+      await userEvent.keyboard('{Escape}')
+      await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull())
+
+      // Closing the history draws it no more, and focus goes to where History is offered.
+      await userEvent.click(button('Hide the history')!)
+      await vi.waitFor(() => expect(panel('History').hidden).toBe(true))
+      expect(panel('Design').hidden).toBe(false)
+      await vi.waitFor(() => expect(document.activeElement).toBe(more))
+    } finally {
+      await browser.viewport(1440, 800)
+    }
+  })
+
+  it('shows both panels side by side where they fit, and closes the history to nothing', async () => {
+    const { page, session } = await drawWithFolder()
+    const history = () =>
+      [...page.querySelectorAll('section')].find(
+        (section) => section.querySelector('h2')?.textContent === 'History',
+      )!
+    expect(history().hidden).toBe(true)
+    await userEvent.click(commands(page).get('History')!)
+    await vi.waitFor(() => expect(history().hidden).toBe(false))
+    expect(session.view.getSnapshot().panels).toEqual({ design: true, history: true })
+    await userEvent.click(button('Hide the history')!)
+    await vi.waitFor(() => expect(history().hidden).toBe(true))
+    await vi.waitFor(() => expect(document.activeElement).toBe(commands(page).get('History')))
   })
 
   it('has no accessibility fault, with no project open and with one open', async () => {

@@ -11,9 +11,10 @@ import {
   TYPE_BASE_RANGE_PX,
   type FontSpec,
 } from '@polymorph/theme'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { FAMILY_LOADERS } from '../../fonts'
+import { accentChange, COLOURED_STRENGTH } from './accent'
 import { useDesign } from './context'
 import { ChoiceField, SliderField, type Choice } from './fields'
 import { AccentSample } from './Samples'
@@ -109,11 +110,37 @@ export function SimpleControls() {
       `design:${spot}`,
     )
 
-  // The colour a designer matches starts at the accent's fill, so the picker opens on it.
-  const [matched, setMatched] = useState(() => readColour(token('light', '--pm-accent-bg') ?? ''))
+  // Setting the hue while the strength is None raises the strength in the same step
+  // (`accent.ts`). A slider moved on sends a step for each value, which the history merges into
+  // the first while the move goes on, under the latest label. So while the project is the one
+  // the last raising step made, the next step raises it too, and the merged step still says so.
+  const raisedTo = useRef<Project | null>(null)
+  const raised = useRef(false)
+  useEffect(() => {
+    if (!raised.current) return
+    raised.current = false
+    raisedTo.current = project
+  }, [project])
+  const setHue = (hue: number, tag?: string) => {
+    const raise =
+      palette.chromaBudget === 'none' ||
+      (raisedTo.current === project && palette.chromaBudget === COLOURED_STRENGTH)
+    const { ops, label } = accentChange(palette, hue, raise)
+    const refused = change('accent', ops, label, tag)
+    raised.current = raise && refused.length === 0
+    if (!raised.current) raisedTo.current = null
+  }
+
+  // The field shows the colour the designer typed while the accent is the hue it gave, and the
+  // accent's fill otherwise, so it opens on the accent and follows the slider and undo.
+  const [typed, setTyped] = useState<{ hex: string; accentHue: number } | null>(null)
+  const matched =
+    typed !== null && typed.accentHue === palette.accentHue
+      ? typed.hex
+      : readColour(token('light', '--pm-accent-bg') ?? '')
   const match = (hex: string) => {
-    setMatched(hex)
     const hue = oklchOf(hex)?.h ?? null
+    setTyped({ hex, accentHue: hue === null ? palette.accentHue : Math.round(hue) % 360 })
     if (hue === null) {
       change(
         'accent',
@@ -131,8 +158,8 @@ export function SimpleControls() {
       )
       return
     }
-    const rounded = Math.round(hue) % 360
-    seed('accent', 'accentHue', rounded, `Accent colour: ${hueWords(rounded)}`)
+    raisedTo.current = null
+    setHue(Math.round(hue) % 360)
   }
 
   const base = system.overrides?.type?.base ?? TYPE_BASE_PX
@@ -146,17 +173,13 @@ export function SimpleControls() {
         <SliderField
           spot="accent"
           label="Accent colour"
-          description={
-            palette.chromaBudget === 'none'
-              ? 'Colour strength is None under More controls, so the accent is drawn as ink. Raise it to see this hue.'
-              : 'The colour of the main buttons, links and focus.'
-          }
+          description="The colour of the main buttons, links and focus."
           value={palette.accentHue}
           min={0}
           max={359}
           step={1}
           format={hueWords}
-          onChange={(hue) => seed('accent', 'accentHue', hue, `Accent colour: ${hueWords(hue)}`)}
+          onChange={(hue) => setHue(hue, 'design:accent')}
         />
         <AccentSample system={system} palette={palette} />
         <FormField

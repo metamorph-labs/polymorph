@@ -6,7 +6,7 @@ import {
   type Pairing,
   type Project,
 } from '@polymorph/project'
-import { Alert, Stack, Tabs, Text } from '@polymorph/react-ui'
+import { Alert, Stack, Tabs } from '@polymorph/react-ui'
 import type { Mode } from '@polymorph/theme'
 import { useMemo, useState } from 'react'
 
@@ -16,6 +16,7 @@ import { builtReasons, compact, faultWords, operationWords, tryChange, type Disp
 import type { Proposer } from './looks'
 import { MoodWords } from './MoodWords'
 import { MoreControls } from './MoreControls'
+import { Readability } from './Readability'
 import { SimpleControls } from './SimpleControls'
 import { advancedSpots, placeFaults, SIMPLE_SPOTS } from './spots'
 import { SystemPicker } from './SystemPicker'
@@ -26,6 +27,9 @@ import { TokenTable } from './TokenTable'
  * pairing of a project through operations only. Every change is tried first, and one the
  * project's checker or the theme's laws refuse is not handed to the store: the panel says why
  * beside the control that made it.
+ *
+ * Its top is one row: the system it edits with that system's menu, and whether the pairing is
+ * readable, which opens the list of what to fix. The tabs follow at once.
  *
  * The panel holds no project of its own. The page passes the project, the pairing to edit and
  * the store's `dispatch`, and the project that comes back after a change is the one the panel
@@ -128,27 +132,13 @@ export function DesignPanel({
     errorAt,
   }
 
-  const count = verdict.faults.length
   return (
     <DesignContext value={design}>
-      <Stack gap={5}>
-        <SystemPicker {...(onPairingChange === undefined ? {} : { onPairingChange })} />
-        {count === 0 ? (
-          <Text size="sm" tone="secondary">
-            {`Everything is readable: ${String(verdict.checked)} pairs of colours pass the contrast rules.`}
-          </Text>
-        ) : (
-          <Alert
-            tone="warning"
-            title={count === 1 ? '1 thing to fix' : `${String(count)} things to fix`}
-          >
-            {placed.unplaced.length > 0
-              ? compact(placed.unplaced.map(faultWords))
-              : SIMPLE_SPOTS.some((spot) => placed.bySpot.has(spot.id))
-                ? 'Each one is shown beside the setting that causes it.'
-                : 'Each one is shown beside the setting that causes it, under More controls.'}
-          </Alert>
-        )}
+      <Stack gap={4}>
+        <SystemPicker
+          {...(onPairingChange === undefined ? {} : { onPairingChange })}
+          end={<Readability verdict={verdict} placed={placed} />}
+        />
         <Tabs tabs={TABS} value={tab} onChange={setTab} keepMounted>
           <Tabs.Content value="look">
             <Stack gap={6}>

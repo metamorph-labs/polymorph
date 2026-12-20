@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { loadSystemFonts } from '../fonts'
 import { OverlayPanel } from '../harness/studio/OverlayPanel'
-import { StudioLayout } from '../harness/studio/StudioLayout'
+import { StudioLayout, useOnePanelAtATime } from '../harness/studio/StudioLayout'
 import { useMeta } from '../meta'
 import { REGISTRY } from '../registry'
 import { DEFAULT_SYSTEM, findSystem } from '../themes'
@@ -16,6 +16,7 @@ import { LinkDialog } from './shell/LinkDialog'
 import { NewProjectDialog } from './shell/NewProjectDialog'
 import { OpenDialog } from './shell/OpenDialog'
 import { OutsideChangesDialog } from './shell/OutsideChangesDialog'
+import { designShown, withPanel } from './shell/panels'
 import { type DesignSlot, type PreviewSlot, type StudioSlotProps } from './shell/slots'
 import { StartView } from './shell/StartView'
 import { StudioBar } from './shell/StudioBar'
@@ -132,7 +133,7 @@ function Studio({
     hadProject.current = hasProject
     const timer = window.setTimeout(() => {
       if (document.activeElement !== document.body && document.activeElement !== null) return
-      document.querySelector<HTMLElement>('[role="toolbar"][aria-label="Project"] button')?.focus()
+      shownCommands()[0]?.focus()
     }, 0)
     return () => window.clearTimeout(timer)
   }, [hasProject])
@@ -167,31 +168,7 @@ function Studio({
         ) : (
           <>
             <Preview {...slot} />
-            <OverlayPanel
-              title="Design"
-              collapseLabel="Hide the design panel"
-              expandLabel="Show the design panel"
-              resizeLabel="Resize the design panel"
-              collapsed={!view.panels.design}
-              onCollapsedChange={(collapsed) =>
-                session.view.set({ panels: { ...view.panels, design: !collapsed } })
-              }
-            >
-              <Design {...slot} />
-            </OverlayPanel>
-            <OverlayPanel
-              edge="end"
-              title="History"
-              collapseLabel="Hide the history"
-              expandLabel="Show the history"
-              resizeLabel="Resize the history panel"
-              collapsed={!view.panels.history}
-              onCollapsedChange={(collapsed) =>
-                session.view.set({ panels: { ...view.panels, history: !collapsed } })
-              }
-            >
-              <HistoryPanel />
-            </OverlayPanel>
+            <Panels slot={slot} design={Design} />
           </>
         )}
       </StudioLayout>
@@ -201,6 +178,84 @@ function Studio({
       <KeysDialog open={dialog === 'keys'} onOpenChange={shown('keys')} />
       <OutsideChangesDialog />
       <LinkDialog />
+    </>
+  )
+}
+
+/**
+ * The project commands a person can see: the bar's Toolbar draws a command that does not fit
+ * hidden, in its more control's menu, and the more control is the last of these.
+ */
+function shownCommands(): HTMLElement[] {
+  const toolbar = document.querySelector('[role="toolbar"][aria-label="Project"]')
+  return [...(toolbar?.querySelectorAll<HTMLElement>('button') ?? [])].filter(
+    (button) => button.closest('[data-overflowed]') === null,
+  )
+}
+
+/**
+ * The bar's History command, or the Toolbar's more control while History is folded into it: where
+ * focus goes when the history panel it was in is closed.
+ */
+function historyCommand(): HTMLElement | undefined {
+  const shown = shownCommands()
+  return shown.find((button) => button.textContent === 'History') ?? shown.at(-1)
+}
+
+/**
+ * The design panel at the start edge and the history panel at the end edge. The design panel
+ * folds to its header. The history panel draws nothing while it is closed, because the bar's
+ * History command opens it. Where the space holds one panel at a time, opening one closes the
+ * other (`shell/panels.ts`).
+ */
+function Panels({ slot, design: Design }: { slot: StudioSlotProps; design: DesignSlot }) {
+  const session = useSession()
+  const view = useView()
+  const onePanel = useOnePanelAtATime()
+  const { panels } = view
+
+  // Closing the history from inside it hides the control that closed it, so focus goes to the
+  // command that opens it again.
+  const historyOpen = useRef(panels.history)
+  useEffect(() => {
+    const closed = historyOpen.current && !panels.history
+    historyOpen.current = panels.history
+    if (!closed) return
+    const active = document.activeElement
+    if (active === null || active === document.body || active.closest('[hidden]') !== null) {
+      historyCommand()?.focus()
+    }
+  }, [panels.history])
+
+  return (
+    <>
+      <OverlayPanel
+        title="Design"
+        collapseLabel="Hide the design panel"
+        expandLabel="Show the design panel"
+        resizeLabel="Resize the design panel"
+        hidden={!designShown(panels, onePanel)}
+        collapsed={!panels.design}
+        onCollapsedChange={(collapsed) =>
+          session.view.set({ panels: withPanel(panels, 'design', !collapsed, onePanel) })
+        }
+      >
+        <Design {...slot} />
+      </OverlayPanel>
+      <OverlayPanel
+        edge="end"
+        title="History"
+        collapseLabel="Hide the history"
+        expandLabel="Show the history"
+        resizeLabel="Resize the history panel"
+        hidden={!panels.history}
+        collapsed={false}
+        onCollapsedChange={(collapsed) =>
+          session.view.set({ panels: withPanel(panels, 'history', !collapsed, onePanel) })
+        }
+      >
+        <HistoryPanel />
+      </OverlayPanel>
     </>
   )
 }

@@ -18,6 +18,7 @@ import { REGISTRY } from '../../registry'
 import { installThemes } from '../../themes'
 import { smallProject } from '../storage/project.fixture'
 import { STUDIO_PAIRING } from '../StudioPage'
+import { COLOURED_STRENGTH } from './accent'
 import { DesignPanel } from './DesignPanel'
 import type { Dispatch, DispatchOptions } from './edit'
 import type { Proposer } from './looks'
@@ -117,8 +118,33 @@ function under(control: Element): string {
 
 const SKIP = ['region', 'page-has-heading-one']
 
+/** What `find` finds, once it finds it: it throws until then, so `vi.waitFor` tries again. */
+function found<T>(find: () => T | null | undefined, what: string): T {
+  const thing = find()
+  if (thing === null || thing === undefined) throw new Error(`There is no ${what} yet.`)
+  return thing
+}
+
+/** The small project with its palette's colour strength raised from None. */
+function coloured(): Project {
+  const project = smallProject()
+  return {
+    ...project,
+    palettes: { neutral: { ...project.palettes.neutral!, chromaBudget: 'medium' } },
+  }
+}
+
+/** The small project with a second system, which nothing wears. */
+function twoSystems(): Project {
+  const project = smallProject()
+  return {
+    ...project,
+    systems: { ...project.systems, other: { ...project.systems.plain!, name: 'other' } },
+  }
+}
+
 describe('the simple controls', () => {
-  it('draws one labelled control for each first decision, and says the pairing is readable', () => {
+  it('draws one labelled control for each first decision', () => {
     draw()
     for (const name of ['Accent colour', 'Tint in the greys', 'Text size']) {
       expect(page.getByRole('slider', { name }).elements()).toHaveLength(1)
@@ -137,7 +163,8 @@ describe('the simple controls', () => {
     for (const name of ['Spacing', 'Contrast', 'Light or dark at first']) {
       expect(page.getByRole('radiogroup', { name }).elements()).toHaveLength(1)
     }
-    expect(host!.textContent).toMatch(/Everything is readable: \d+ pairs of colours pass/)
+    // No sentence sends the designer elsewhere to make the first control work.
+    expect(host!.textContent).not.toContain('More controls, so')
   })
 
   it('dispatches the axis a choice sets, labelled in the designer’s words', async () => {
@@ -161,7 +188,7 @@ describe('the simple controls', () => {
   })
 
   it('dispatches a slider’s steps under one tag, so a drag is one step of the history', async () => {
-    const { sent } = draw()
+    const { sent } = draw(coloured())
     const accent = page.getByRole('slider', { name: 'Accent colour' }).element() as HTMLElement
     const hue = Number(accent.getAttribute('aria-valuenow'))
     accent.focus()
@@ -173,6 +200,54 @@ describe('the simple controls', () => {
     ])
     expect(sent.map(({ options }) => options.tag)).toEqual(['design:accent', 'design:accent'])
     expect(accent.getAttribute('aria-valuetext')).toMatch(/, \d+°$/)
+  })
+
+  it('raises a colour strength of None with the accent’s hue, in the same step, and says both', async () => {
+    const { sent } = draw()
+    const accent = page.getByRole('slider', { name: 'Accent colour' }).element() as HTMLElement
+    const hue = Number(accent.getAttribute('aria-valuenow'))
+    expect(under(accent)).toBe('The colour of the main buttons, links and focus.')
+    accent.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await userEvent.keyboard('{ArrowRight}')
+    const raise = (value: number): Operation[] => [
+      { type: 'palette.set', name: 'neutral', path: ['accentHue'], value },
+      { type: 'palette.set', name: 'neutral', path: ['chromaBudget'], value: COLOURED_STRENGTH },
+    ]
+    // Each step of the move raises it, so the history's merged step, which keeps the latest
+    // operations under the latest label, raises it too.
+    expect(sent.map(({ ops }) => ops)).toEqual([raise(hue + 1), raise(hue + 2)])
+    for (const { options } of sent) {
+      expect(options).toEqual({
+        label: expect.stringMatching(/^Accent colour: .+, and colour strength: Medium$/),
+        tag: 'design:accent',
+      })
+    }
+    // A later move, once the strength is the designer's, sets the hue alone.
+    await userEvent.click(page.getByRole('radio', { name: 'Roomy' }))
+    accent.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(last(sent)?.ops).toEqual([
+      { type: 'palette.set', name: 'neutral', path: ['accentHue'], value: hue + 3 },
+    ])
+  })
+
+  it('shows the colour to match as the accent, and the colour typed while the accent is its hue', async () => {
+    const { sent } = draw(coloured())
+    const field = page.getByRole('textbox', { name: 'Match a colour you have' })
+    const input = field.element() as HTMLInputElement
+    const before = input.value
+    const accent = page.getByRole('slider', { name: 'Accent colour' }).element() as HTMLElement
+    accent.focus()
+    for (let step = 0; step < 30; step += 1) await userEvent.keyboard('{ArrowRight}')
+    await vi.waitFor(() => expect(input.value).not.toBe(before))
+
+    await userEvent.fill(field, '3366cc')
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() =>
+      expect(last(sent)?.ops[0]).toMatchObject({ type: 'palette.set', path: ['accentHue'] }),
+    )
+    expect(input.value.toLowerCase()).toContain('3366cc')
   })
 
   it('sets the text size as the type base, and a font with its fallback class', async () => {
@@ -227,11 +302,19 @@ describe('a fault the pairing has', () => {
     }
   }
 
-  it('is counted at the top and shown beside the pin that causes it', async () => {
+  it('is counted at the top, listed there, and shown beside the pin that causes it', async () => {
     draw(faulty())
-    const alert = host!.querySelector('[role="alert"], [role="status"]')
-    expect(alert?.textContent).toMatch(/\d+ things? to fix/)
-    expect(alert?.textContent).toMatch(/under More controls\.$/)
+    const count = page.getByRole('button', { name: /^\d+ to fix$/ })
+    await userEvent.click(count)
+    const list = await vi.waitFor(() =>
+      found(() => document.querySelector('[role="dialog"][aria-label="Readability"]'), 'list'),
+    )
+    expect(list.textContent).toMatch(/\d+ things? to fix/)
+    expect(list.querySelectorAll('li').length).toBeGreaterThan(0)
+    expect(list.textContent).toMatch(/Hard to read in light mode: /)
+    expect(list.textContent).toMatch(/under More controls\.$/)
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(document.querySelector('[aria-label="Readability"]')).toBeNull())
     const more = page.getByRole('button', { name: /^More controls \(\d+ to fix\)$/ })
     await userEvent.click(more)
     await userEvent.click(page.getByRole('button', { name: /^Colour \(\d+ to fix\)$/ }))
@@ -346,36 +429,150 @@ describe('the token table', () => {
       expect(host!.textContent).toMatch(/Follows the palette and Contrast\. No override sets it\./),
     )
   })
+
+  it('lists the families in words with the custom properties each holds, and opens one in place', async () => {
+    draw()
+    await userEvent.click(page.getByRole('tab', { name: 'Tokens' }))
+    const families = page.getByRole('list', { name: 'Token families' }).element()
+    const items = [...families.querySelectorAll('li')]
+    const background = items.find(
+      (item) => item.querySelector('button')?.textContent === 'Background',
+    )
+    expect(background?.textContent).toContain('--pm-bg-*')
+    expect(items.some((item) => item.querySelector('button')?.textContent === 'Corners')).toBe(true)
+    // No family is named by its key alone.
+    expect(items.map((item) => item.querySelector('button')?.textContent)).not.toContain('bg')
+
+    await userEvent.click(page.getByRole('button', { name: 'Corners', exact: true }))
+    expect(page.getByRole('heading', { name: 'Corners' }).elements()).toHaveLength(1)
+    expect(
+      page.getByRole('table', { name: /^The corners tokens in light mode/ }).elements(),
+    ).toHaveLength(1)
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('All token families'))
+    await userEvent.click(page.getByRole('button', { name: 'All token families' }))
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Corners'))
+  })
+
+  it('finds a family by its words or by its key', async () => {
+    draw()
+    await userEvent.click(page.getByRole('tab', { name: 'Tokens' }))
+    const search = page.getByRole('searchbox', { name: 'Search the tokens' })
+    await userEvent.fill(search, 'corners')
+    await vi.waitFor(() =>
+      expect(
+        page
+          .getByRole('heading', { level: 3 })
+          .elements()
+          .map((heading) => heading.textContent),
+      ).toEqual(['Corners']),
+    )
+    expect(host!.textContent).toContain('--pm-radius-md')
+    await userEvent.fill(search, 'radius')
+    await vi.waitFor(() =>
+      expect(
+        page
+          .getByRole('heading', { level: 3 })
+          .elements()
+          .map((heading) => heading.textContent),
+      ).toContain('Corners'),
+    )
+  })
+})
+
+describe('the top of the panel', () => {
+  it('puts the system and its menu first, the word on readability beside them, then the tabs', async () => {
+    draw()
+    const system = page.getByRole('combobox', { name: 'System' }).element()
+    const actions = page.getByRole('button', { name: 'Actions for the system plain' }).element()
+    const readable = page.getByRole('button', { name: 'Readable' }).element()
+    const tabs = page.getByRole('tablist').element()
+    const order = [system, actions, readable, tabs]
+    for (const [index, element] of order.entries()) {
+      const next = order[index + 1]
+      if (next === undefined) continue
+      expect(element.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    }
+    // The system, its menu and the word sit on one row, and the tabs follow it.
+    const middle = (element: Element) => {
+      const box = element.getBoundingClientRect()
+      return box.top + box.height / 2
+    }
+    expect(Math.abs(middle(actions) - middle(system))).toBeLessThan(4)
+    expect(Math.abs(middle(readable) - middle(system))).toBeLessThan(4)
+    expect(tabs.getBoundingClientRect().top).toBeGreaterThan(system.getBoundingClientRect().bottom)
+    expect(host!.textContent).not.toMatch(/Everything is readable/)
+
+    await userEvent.click(readable)
+    await vi.waitFor(() =>
+      expect(document.querySelector('[aria-label="Readability"]')?.textContent).toMatch(
+        /^Everything is readable: \d+ pairs of colours pass/,
+      ),
+    )
+  })
 })
 
 describe('the systems', () => {
+  /** A menu item, by its words, once the system's menu is open. */
+  const item = (name: string | RegExp) =>
+    vi.waitFor(() =>
+      found(
+        () =>
+          [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((candidate) =>
+            typeof name === 'string'
+              ? candidate.textContent === name
+              : name.test(candidate.textContent ?? ''),
+          ),
+        `menu item ${String(name)}`,
+      ),
+    )
+  const menu = (system: string) =>
+    userEvent.click(page.getByRole('button', { name: `Actions for the system ${system}` }))
+
   it('says how many screens wear each, duplicates one, renames the copy and deletes it', async () => {
     const { sent } = draw()
     const system = page.getByRole('combobox', { name: 'System' }).element()
-    expect(under(system)).toBe('1 screen wears it. It is the project’s main system')
-    expect(page.getByRole('button', { name: 'Delete' }).element().hasAttribute('disabled')).toBe(
-      true,
+    await userEvent.click(system)
+    const option = await vi.waitFor(() =>
+      found(() => document.querySelector('[role="option"]'), 'option'),
     )
-    expect(host!.textContent).toMatch(
-      /You can delete a system once nothing wears it\. This one is worn by the project’s main pairing\./,
-    )
+    expect(option.textContent).toContain('1 screen wears it. It is the project’s main system')
+    await userEvent.keyboard('{Escape}')
 
-    await userEvent.click(page.getByRole('button', { name: 'Duplicate' }))
+    // Delete is off, and its words say why.
+    await menu('plain')
+    const off = await item(/^Delete/)
+    expect(off.textContent).toBe('Delete (the only system)')
+    expect(off.getAttribute('aria-disabled') ?? off.getAttribute('data-disabled')).not.toBeNull()
+
+    await userEvent.click(await item('Duplicate'))
     expect(last(sent)?.ops[0]).toMatchObject({ type: 'system.add', system: { name: 'plain-copy' } })
     await vi.waitFor(() => expect(system.textContent).toMatch(/plain-copy/))
+    await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull())
 
-    await userEvent.click(page.getByRole('button', { name: /^Edit System name/ }))
-    await userEvent.fill(page.getByRole('textbox', { name: 'System name' }), 'Brand')
+    await menu('plain-copy')
+    await userEvent.click(await item('Rename'))
+    const name = page.getByRole('textbox', { name: 'Name' })
+    await vi.waitFor(() => expect((name.element() as HTMLInputElement).value).toBe('plain-copy'))
+    await userEvent.fill(name, 'My Brand')
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Saved as “my-brand”')
     await userEvent.keyboard('{Enter}')
-    expect(last(sent)?.ops).toEqual([{ type: 'system.rename', from: 'plain-copy', to: 'brand' }])
-    await vi.waitFor(() => expect(system.textContent).toMatch(/brand/))
+    expect(last(sent)?.ops).toEqual([{ type: 'system.rename', from: 'plain-copy', to: 'my-brand' }])
+    await vi.waitFor(() => expect(system.textContent).toMatch(/my-brand/))
+    await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull())
 
-    await userEvent.click(page.getByRole('button', { name: 'Delete' }))
+    await menu('my-brand')
+    await userEvent.click(await item('Delete'))
     await userEvent.click(page.getByRole('button', { name: 'Delete' }).last())
     await vi.waitFor(() =>
-      expect(last(sent)?.ops).toEqual([{ type: 'system.remove', name: 'brand' }]),
+      expect(last(sent)?.ops).toEqual([{ type: 'system.remove', name: 'my-brand' }]),
     )
     await vi.waitFor(() => expect(system.textContent).toMatch(/plain/))
+  })
+
+  it('says in the menu that a system a screen wears is kept', async () => {
+    draw(twoSystems())
+    await menu('plain')
+    expect((await item(/^Delete/)).textContent).toBe('Delete (in use)')
   })
 })
 
@@ -454,7 +651,7 @@ describe('the mood words', () => {
 })
 
 describe('accessibility', () => {
-  it('has no fault in the simple controls, with More controls open, or in the token table', async () => {
+  it('has no fault in the simple controls, with More controls open, or in the token families', async () => {
     draw()
     expect(await accessibilityFaults(host!, { skip: SKIP })).toEqual([])
     await userEvent.click(page.getByRole('button', { name: 'More controls' }))
@@ -465,7 +662,8 @@ describe('accessibility', () => {
     await userEvent.click(page.getByRole('button', { name: 'About this system' }))
     expect(await accessibilityFaults(host!, { skip: SKIP })).toEqual([])
     await userEvent.click(page.getByRole('tab', { name: 'Tokens' }))
-    await userEvent.click(page.getByRole('button', { name: /^radius/ }))
+    expect(await accessibilityFaults(host!, { skip: SKIP })).toEqual([])
+    await userEvent.click(page.getByRole('button', { name: 'Corners', exact: true }))
     expect(await accessibilityFaults(host!, { skip: SKIP })).toEqual([])
   }, 60_000)
 })

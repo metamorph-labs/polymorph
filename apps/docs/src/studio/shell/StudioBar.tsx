@@ -2,23 +2,26 @@ import {
   Badge,
   Banner,
   Button,
-  Inline,
   InlineEdit,
   Menu,
-  PageHeader,
   Stack,
   Text,
   Toolbar,
   type ToolbarItem,
 } from '@polymorph/react-ui'
 
+import { BarRow } from '../../harness/studio/BarRow'
+import { useOnePanelAtATime } from '../../harness/studio/StudioLayout'
 import { useDispatch, useProjectState, useSession, useView } from '../state/context'
 import { saveMark, type ProjectState } from '../state/project-store'
+import { withPanel } from './panels'
 
 /**
- * Studio's bar: its name, the open project's name, which a person edits in place, the project
- * commands, the mark that says where the project is saved, and the help menu. Under them, while
- * another tab writes the project, the banner that says this tab only reads it.
+ * Studio's bar, one row: its name and the Beta badge, the open project's name, which a person
+ * edits in place, the mark that says where the project is saved, the project commands and the
+ * help menu. The commands that do not fit fold into the Toolbar's more control, so the row never
+ * wraps (`BarRow`). Under the row, while another tab writes the project, the banner that says
+ * this tab only reads it.
  */
 
 /** What the save mark says. */
@@ -41,6 +44,7 @@ export function StudioBar({ onNew, onOpen, onBrowserSupport, onKeys }: StudioBar
   const session = useSession()
   const state = useProjectState()
   const view = useView()
+  const onePanel = useOnePanelAtATime()
   const dispatch = useDispatch()
   const { project, history, writable } = state
   const editable = project !== null && writable
@@ -74,53 +78,66 @@ export function StudioBar({ onNew, onOpen, onBrowserSupport, onKeys }: StudioBar
       pressed: view.panels.history,
       disabled: project === null,
       onSelect: () =>
-        session.view.set({ panels: { ...view.panels, history: !view.panels.history } }),
+        session.view.set({
+          panels: withPanel(view.panels, 'history', !view.panels.history, onePanel),
+        }),
     },
   ]
 
   return (
     <Stack gap={3}>
-      <Inline justify="between" align="center" gap={4} wrap>
-        <Inline gap={3} align="baseline" wrap>
-          <PageHeader title="Studio" />
-          <Badge tone="accent">Beta</Badge>
-        </Inline>
-        <Inline gap={2} align="center" wrap>
-          <Toolbar label="Project" items={commands} overflowLabel="More project commands" />
+      <BarRow
+        title="Studio"
+        beside={<Badge tone="accent">Beta</Badge>}
+        {...(project === null
+          ? {}
+          : {
+              name: (
+                <InlineEdit
+                  label="Project name"
+                  messages={{
+                    edit: () => 'Rename the project',
+                    save: 'Save the name',
+                    cancel: 'Keep the name',
+                  }}
+                  size="sm"
+                  value={project.manifest.name}
+                  required
+                  disabled={!editable}
+                  onCommit={(name) =>
+                    dispatch([{ type: 'project.rename', name: name.trim() }], {
+                      label: 'Rename the project',
+                    })
+                  }
+                />
+              ),
+              status: (
+                <Text size="sm" tone="secondary" lines={1}>
+                  {markText(state)}
+                </Text>
+              ),
+            })}
+        commands={
+          <Toolbar
+            label="Project"
+            size="sm"
+            items={commands}
+            overflowLabel="More project commands"
+          />
+        }
+        end={
           <Menu
             align="end"
-            trigger={<Button variant="ghost" tone="neutral" label="Help" />}
+            trigger={
+              <Button variant="ghost" tone="neutral" size="sm" iconOnly icon="help" label="Help" />
+            }
             items={[
               { label: 'Browser support', onSelect: onBrowserSupport },
               { label: 'Keyboard keys', onSelect: onKeys },
             ]}
           />
-        </Inline>
-      </Inline>
-      {project === null ? null : (
-        <Inline gap={4} align="center" wrap>
-          <InlineEdit
-            label="Project name"
-            messages={{
-              edit: () => 'Rename the project',
-              save: 'Save the name',
-              cancel: 'Keep the name',
-            }}
-            size="sm"
-            value={project.manifest.name}
-            required
-            disabled={!editable}
-            onCommit={(name) =>
-              dispatch([{ type: 'project.rename', name: name.trim() }], {
-                label: 'Rename the project',
-              })
-            }
-          />
-          <Text size="sm" tone="secondary">
-            {markText(state)}
-          </Text>
-        </Inline>
-      )}
+        }
+      />
       {project !== null && !writable ? (
         <Banner
           tone="info"

@@ -33,7 +33,7 @@ import {
   type Mode,
 } from '@polymorph/theme'
 
-import { SPACING } from './words'
+import { familyName, SPACING } from './words'
 
 /**
  * Editing a token in the token table. A token is what the theme derives from the system and the
@@ -396,19 +396,44 @@ export const SOURCE_WORDS: Record<TokenRow['source'], string> = {
   pin: 'Pinned',
 }
 
-/** The rows that match a search: by name, value or family, ignoring case. */
+/** The rows that match a search: by name, value, or family in words or by its key, ignoring case. */
 export function matching(rows: readonly TokenRow[], search: string): TokenRow[] {
   const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean)
   if (words.length === 0) return [...rows]
   return rows.filter((row) => {
-    const text = `${row.name} ${row.value} ${row.family} ${row.source}`.toLowerCase()
+    const text =
+      `${row.name} ${row.value} ${row.family} ${familyName(row.family)} ${row.source}`.toLowerCase()
     return words.every((word) => text.includes(word))
   })
 }
 
-/** The rows by family, the families in alphabetical order. */
+/** The rows by family, the families in the order of their names in words. */
 export function byFamily(rows: readonly TokenRow[]): [string, TokenRow[]][] {
   const groups = new Map<string, TokenRow[]>()
   for (const row of rows) groups.set(row.family, [...(groups.get(row.family) ?? []), row])
-  return [...groups.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  return [...groups.entries()].sort(([a], [b]) => familyName(a).localeCompare(familyName(b), 'en'))
+}
+
+/**
+ * The custom properties a family's tokens are named under, as a designer who writes CSS reads
+ * them: `--pm-bg-*`. Tokens whose names start alike are one pattern, cut at the last hyphen they
+ * share, and a token alone is its own name.
+ */
+export function familyPattern(names: readonly string[]): string {
+  const stems = new Map<string, string[]>()
+  for (const name of names) {
+    const stem = /^--pm-[a-z0-9]+/.exec(name)?.[0] ?? name
+    stems.set(stem, [...(stems.get(stem) ?? []), name])
+  }
+  return [...stems.values()]
+    .map((group) => {
+      if (group.length === 1) return group[0] as string
+      let shared = group[0] as string
+      for (const name of group) {
+        while (!name.startsWith(shared)) shared = shared.slice(0, -1)
+      }
+      return `${shared.slice(0, shared.lastIndexOf('-') + 1)}*`
+    })
+    .sort()
+    .join(', ')
 }

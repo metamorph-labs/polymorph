@@ -2,8 +2,8 @@
 
 Studio's own pieces that no member can be. Studio's interface is application code under
 `src/studio/`, composed from members and held to every red rule. What is here is the tool's chrome
-around those members: a surface that pans and zooms, a panel that floats over it, the frame that
-holds both, and the frame a screen is drawn in. It sits in the harness zone, which the `HARNESS` glob in `eslint.config.ts` exempts from
+around those members: a surface that pans and zooms, a panel that floats over it, the bar's row,
+the frame that holds them, the space a screen is shown in and the frame a screen is drawn in. It sits in the harness zone, which the `HARNESS` glob in `eslint.config.ts` exempts from
 the application rules, because each piece draws with a stylesheet and raw elements.
 
 The exemption is bounded. Each piece here keeps three rules:
@@ -27,13 +27,15 @@ Studio's interface wears the site's default pairing, whatever look the site is s
 
 | Piece | What it is | Why no member can be it |
 | --- | --- | --- |
-| `StudioLayout` | The frame: the bar across the top and the space under it that the canvas fills and the panels float in. It fills the shell's content region, and it is the theme scope of Studio's pairing, in the document's mode. | A page archetype gives a page a reading measure and lets it scroll. A tool's surface is the whole region, and no member scopes a pairing. |
+| `StudioLayout` | The frame: the bar across the top and the space under it that the canvas fills and the panels float in. It fills the shell's content region, and it is the theme scope of Studio's pairing, in the document's mode. It measures the space under the bar and says, through `useOnePanelAtATime`, whether two panels fit there side by side at their first width (`panels.ts`). | A page archetype gives a page a reading measure and lets it scroll. A tool's surface is the whole region, and no member scopes a pairing. |
+| `BarRow` | The bar as one row that never wraps: the page's `<h1>` at the bar's size, a badge, the project's name, the save mark, the commands and what follows them. The commands are as wide as all of them need, measured from the Toolbar's items, or as the row leaves; the Toolbar folds what does not fit into its more control, and the save mark has what room is left. | PageHeader draws its `<h1>` at one size, by law, and Heading draws no `<h1>`. No member lays out a row whose parts give way in this order. |
 | `Canvas` | A viewport onto a surface with no edge. Its content is placed and scaled by one CSS transform (`view.ts`). It pans with a drag on its empty surface, the middle button, the wheel and the arrow keys, and zooms with the wheel and control or command held, a trackpad's pinch, and `+`, `-` and `0`. It shows its zoom and says it once it rests. | No member pans or zooms what it holds. A ScrollArea scrolls a box that has edges. |
-| `OverlayPanel` | A panel docked at the start or the end edge of the space under the bar, over the canvas and outside its transform, so it keeps its size at every zoom. It folds to its header, by itself or as its owner says, and the edge it faces the canvas with is a separator that sets its width by pointer or by key. | A Drawer is modal and covers the page. A SplitPane takes room from the canvas instead of floating over it. |
+| `OverlayPanel` | A panel docked at the start or the end edge of the space under the bar, over the canvas and outside its transform, so it keeps its size at every zoom. It folds to its header, by itself or as its owner says, and the edge it faces the canvas with is a separator that sets its width by pointer or by key. Its owner can hide it, and then it draws nothing. | A Drawer is modal and covers the page. A SplitPane takes room from the canvas instead of floating over it. |
 | `PreviewStage` | The space under the bar where Studio shows one screen, in the room the open panels leave, centred and no wider than a desktop screen at its own size. Where the space is too narrow for a panel beside the screen, the panel covers it. | No member lays out the space between panels that float over a tool's surface. |
 | `ScreenFrame` | One screen of a design project drawn live in the screen page (`screen.html`) inside a frame sandboxed to scripts alone, at a phone's, a tablet's, a desktop's or a given width, scaled down to fit, with the device's name under it. It talks to the page by the messages `src/screen/protocol.ts` defines: a change to what is drawn draws again, and a change to the look alone swaps the theme sheet. As a still picture it shows an SVG copy of the page the frame made of itself, and removes the frame. | A screen wears its own pairing and must not reach Studio's page, so it is drawn in another document, and no member holds one. |
 
 `view.ts` holds the canvas's arithmetic: where a point is drawn, the zoom steps the keys move
-through, and the zoom a wheel's travel gives.
+through, and the zoom a wheel's travel gives. `panels.ts` holds the width two panels need side by
+side.
 
 The tests are beside the pieces and run in the `docs` browser project (`vitest.config.ts`).
