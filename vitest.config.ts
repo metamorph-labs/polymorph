@@ -35,6 +35,8 @@ const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url))
  *    bridge's tests (`@polymorph/elements-ui`, over `@polymorph/elements`).
  *  - `hosted` — the same chromium, for the workbench's two components from
  *    other libraries (`apps/workbench/src/hosted`).
+ *  - `docs` — the same chromium, for the docs site's browser tests: Studio's
+ *    engine worker, in the site's files named `<name>.browser.test.ts`.
  *  - one project for each product app in `apps/`, named after its folder —
  *    the same chromium, for the app's render tests (`APP_SCREEN_TESTS`).
  *    Its logic tests run in `logic`. The apps are read from the folder
@@ -142,6 +144,41 @@ const hostedProject = (engine: Engine) => ({
   test: {
     name: named('hosted', engine),
     include: [HOSTED_TESTS],
+    ...serialOffChromium(engine),
+    browser: browser(engine),
+  },
+})
+
+/** The docs site's tests that need a browser, which the `docs` project runs and `logic` leaves alone. */
+const DOCS_BROWSER_TESTS = 'src/**/*.browser.test.ts'
+
+/*
+ * The docs site's browser tests, each named `<name>.browser.test.ts` under `apps/docs/src`.
+ * Studio's engine is a module worker, which only a browser starts. The project is rooted at the
+ * site, which installs what the worker loads. Prettier's standalone build, its plugins and
+ * TypeScript are listed up front, because the worker imports each on first use, and a dependency
+ * the optimizer finds in the middle of a run reloads the page. The worker is built as a module.
+ */
+const docsProject = (engine: Engine) => ({
+  root: dir('./apps/docs'),
+  define: { __PM_ENGINE__: JSON.stringify(engine) },
+  optimizeDeps: {
+    // The worker's static graph, so its packages are bundled before the first test.
+    entries: ['src/studio/engine/worker.ts'],
+    include: [
+      'prettier/standalone',
+      'prettier/plugins/typescript',
+      'prettier/plugins/estree',
+      'prettier/plugins/html',
+      'prettier/plugins/babel',
+      'prettier/plugins/angular',
+      'typescript',
+    ],
+  },
+  worker: { format: 'es' as const },
+  test: {
+    name: named('docs', engine),
+    include: [DOCS_BROWSER_TESTS],
     ...serialOffChromium(engine),
     browser: browser(engine),
   },
@@ -561,6 +598,7 @@ const browserProjects = (engine: Engine) => [
   angularProject(engine),
   elementsProject(engine),
   hostedProject(engine),
+  docsProject(engine),
   ...PRODUCT_APPS.map((name) => appProject(name, engine)),
 ]
 
@@ -708,8 +746,13 @@ export default defineConfig({
               // read the registry and Swift sources as text; `swift test` renders.
               'packages/native/src/**/*.test.ts',
             ],
-            // The hosted components' tests need a browser, and the `hosted` project runs them.
-            [...configDefaults.exclude, `apps/workbench/${HOSTED_TESTS}`],
+            // The hosted components' tests need a browser, and the `hosted` project runs them. So
+            // do the docs site's browser tests, which the `docs` project runs.
+            [
+              ...configDefaults.exclude,
+              `apps/workbench/${HOSTED_TESTS}`,
+              `apps/docs/${DOCS_BROWSER_TESTS}`,
+            ],
           ),
         },
       },

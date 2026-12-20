@@ -29,17 +29,20 @@
     "@fontsource-variable/source-serif-4": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "@polymorph/engine": "workspace:*",
+    "@polymorph/project": "workspace:*",
     "@polymorph/react": "workspace:*",
     "@polymorph/react-ui": "workspace:*",
     "@polymorph/recipes": "workspace:*",
     "@polymorph/registry": "workspace:*",
+    "@polymorph/spec": "workspace:*",
     "@polymorph/theme": "workspace:*",
+    "prettier": "^3.9.6",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "typescript": "^5.9.3"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.4",
-    "typescript": "^5.9.3",
     "vite": "^8.1.5"
   }
 }

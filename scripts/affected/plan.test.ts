@@ -79,13 +79,14 @@ const steps = (result: Plan) => {
 }
 
 describe('the plan for one change', () => {
-  it('a guide: the docs site is built and checked, and the logic project runs', () => {
+  it('a guide: the docs site is built and checked, and the logic project and the site’s browser tests run', () => {
     const result = plan(modified('docs/theming.md'), facts)
     expect(result.full).toBe(false)
     expect(result.typecheck).toEqual(['apps/docs/tsconfig.json'])
     expect(result.lint).toEqual({ eslint: [], stylelint: [], prettier: ['docs/theming.md'] })
     expect(result.inventory).toBe(false)
-    expect(projects(result)).toEqual(['logic:files'])
+    // The site reads its guides as data, which vitest cannot follow, so its browser project runs whole.
+    expect(projects(result)).toEqual(['logic:files', 'docs'])
     expect(result.coverage).toBe(false)
     expect(result.builds).toEqual(['@polymorph/docs'])
     expect(result.stages).toEqual({
@@ -288,6 +289,7 @@ describe('the plan for one change', () => {
       [
         'angular',
         'core',
+        'docs',
         'elements',
         'hosted',
         'logic:files',
@@ -808,7 +810,7 @@ describe('the hosted jobs', () => {
       typecheck: true,
       lint: true,
       logic: true,
-      browser: false,
+      browser: true,
       apps: true,
       packages: false,
       engines: false,
