@@ -1,0 +1,105 @@
+/**
+ * Studio's view: what a person is looking at, apart from the project. The selection, the canvas's
+ * place and zoom, which panels are open, and how the preview shows a screen: on which device, in
+ * which mode and direction, in which state. None of it is in the project's files or its history,
+ * so looking around never makes a change to save or to undo.
+ *
+ * The selection holds lasting ids, never places in a tree, so a selected element stays selected
+ * when it moves.
+ */
+
+/** Where the canvas's content is drawn and at what scale (`harness/studio/view.ts`). */
+export interface CanvasPlace {
+  x: number
+  y: number
+  zoom: number
+}
+
+/** A device the preview draws a screen at: a named one, or a width in CSS pixels. */
+export type Device = 'phone' | 'tablet' | 'desktop' | number
+
+/** The width of each named device, in CSS pixels. */
+export const DEVICE_WIDTHS = { phone: 390, tablet: 834, desktop: 1280 } as const
+
+/** The width a device draws at. */
+export const deviceWidth = (device: Device): number =>
+  typeof device === 'number' ? device : DEVICE_WIDTHS[device]
+
+export interface StudioView {
+  /** The lasting ids of what is selected: screens, elements, frames. */
+  selection: readonly string[]
+  canvas: CanvasPlace
+  /** Which of Studio's panels are open. */
+  panels: { design: boolean; history: boolean }
+  /** The device the preview draws at. */
+  device: Device
+  /** The mode the preview shows a screen in. */
+  mode: 'light' | 'dark'
+  /** The direction of text the preview shows a screen in. */
+  dir: 'ltr' | 'rtl'
+  /** The screen on show, by id, or `null` for the project's first. */
+  screen: string | null
+  /** The state of the screen on show, by id, or `null` for its first. */
+  state: string | null
+}
+
+export const START: StudioView = {
+  selection: [],
+  canvas: { x: 0, y: 0, zoom: 1 },
+  panels: { design: true, history: false },
+  device: 'desktop',
+  mode: 'light',
+  dir: 'ltr',
+  screen: null,
+  state: null,
+}
+
+export interface ViewStore {
+  subscribe(listener: () => void): () => void
+  getSnapshot(): StudioView
+  /** Changes some of the view. A change that leaves every field as it was notifies no one. */
+  set(change: Partial<StudioView>): void
+  /** The view a newly opened project starts with: nothing selected, the first screen on show. */
+  reset(): void
+}
+
+/** Whether a change leaves the view as it was. */
+function same(view: StudioView, change: Partial<StudioView>): boolean {
+  return (Object.keys(change) as (keyof StudioView)[]).every((key) => {
+    const value = change[key]
+    const held = view[key]
+    if (Array.isArray(value) && Array.isArray(held)) {
+      return value.length === held.length && value.every((item, index) => item === held[index])
+    }
+    if (typeof value === 'object' && value !== null && typeof held === 'object' && held !== null) {
+      const fields = Object.keys(value) as (keyof typeof value)[]
+      return fields.every((field) => value[field] === held[field])
+    }
+    return value === held
+  })
+}
+
+/** A new view store, at the start view or at `initial`. */
+export function createViewStore(initial: Partial<StudioView> = {}): ViewStore {
+  let view: StudioView = { ...START, ...initial }
+  const listeners = new Set<() => void>()
+  const notify = () => {
+    for (const listener of listeners) listener()
+  }
+  return {
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    getSnapshot: () => view,
+    set(change) {
+      if (same(view, change)) return
+      view = { ...view, ...change }
+      notify()
+    },
+    reset() {
+      view = { ...view, selection: [], screen: null, state: null }
+      notify()
+    },
+  }
+}

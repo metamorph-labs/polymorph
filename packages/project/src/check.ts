@@ -153,6 +153,14 @@ interface TreeRead {
   placements: { path: string; block: string }[]
   /** The paths where an asset stood. */
   assetPaths: Set<string>
+  /** Every block and asset id the tree names, at any depth, those the project lacks included. */
+  named: Named
+}
+
+/** The blocks and assets a tree names. */
+interface Named {
+  blocks: Set<string>
+  assets: Set<string>
 }
 
 /**
@@ -178,6 +186,7 @@ function readTree(
     reachable: new Set(),
     placements: [],
     assetPaths: new Set(),
+    named: { blocks: new Set(), assets: new Set() },
   }
   /** The blocks being inlined, outermost first. Inside one, its own faults are its file's. */
   const inside: string[] = []
@@ -218,6 +227,7 @@ function readTree(
       }
       node(value['id'], path)
       const id = value['$block']
+      if (typeof id === 'string') read.named.blocks.add(id)
       if (!isId(id, 'block')) {
         fault(
           `${path}.$block`,
@@ -254,6 +264,7 @@ function readTree(
         )
       }
       const id = value['$asset']
+      if (typeof id === 'string') read.named.assets.add(id)
       const asset = typeof id === 'string' ? own(context.assets, id) : undefined
       if (!isId(id, 'asset') || asset === undefined) {
         fault(
@@ -369,12 +380,18 @@ interface ScreenCheck {
  * Checks one screen as written: the fields a project adds, then the rest with the screen spec's
  * validator, its placed blocks inlined. A fault inside a placed block is reported in the block's
  * file, saying which screen places it where.
+ *
+ * `validates` says, from the blocks and assets the screen names, whether the spec's validator
+ * runs: a scoped check (`CheckOptions.only`) leaves it out for a screen the change did not reach.
+ * Everything else is read whatever it says, because the project's ids and references are read
+ * from it.
  */
 function checkScreenDocument(
   raw: unknown,
   registry: ProjectRegistry,
   context: ScreenContext,
   pairings: ((pairing: Pairing, file: string, path: string) => Fault[]) | null,
+  validates: (named: Named) => boolean = () => true,
 ): ScreenCheck & { file: string } {
   const result: ScreenCheck & { file: string } = {
     file: 'screens/',
@@ -471,6 +488,7 @@ function checkScreenDocument(
   for (const entry of tree.own) result.ids.push(entry)
   result.reachable = tree.reachable
   for (const { block } of tree.placements) result.places.add(block)
+  if (!validates(tree.named)) return result
 
   const lowered = Object.fromEntries(
     Object.entries(raw).filter(([key]) => key !== 'id' && key !== 'theme' && key !== 'states'),
@@ -553,13 +571,115 @@ function knownNames(registry: ProjectRegistry): Set<string> {
 }
 
 /**
- * Checks a project in memory: `Project`'s shape, read from any value. The faults name the file
- * each is in, as the folder lays the project out (`names.ts`), and the JSON path in it.
+ * The parts of a project a change touched, by the files they are kept in: the manifest, each
+ * system and palette by name, each screen, block and asset by id (its entry or its bytes), the
+ * canvas and the comments. A part the change removed is named too, so what pointed at it is read
+ * again. `changedParts` finds them.
  */
-export function checkProject(input: unknown, registry: ProjectRegistry): CheckResult {
+export interface CheckScope {
+  manifest?: boolean
+  systems?: readonly string[]
+  palettes?: readonly string[]
+  screens?: readonly string[]
+  blocks?: readonly string[]
+  assets?: readonly string[]
+  canvas?: boolean
+  comments?: boolean
+}
+
+export interface CheckOptions {
+  /**
+   * Checks only what a change touched, for a project the whole check accepted before the change.
+   * Each part the scope names is checked in full. A part it leaves out is taken to be as the
+   * check before found it, lawful, so its own checks are not run again: the theme's schema for a
+   * system or palette, the spec's validator for a screen, the shape of a file, an asset's bytes.
+   * What reads more than one part is checked over the whole project as always: every id unique,
+   * every reference resolved, the manifest's lists, and the spec's validator for a screen that
+   * places a block or names an asset the scope names. So for such a project the scoped check
+   * reports exactly the faults the whole check reports (`check-scope.test.ts`), and the cost of
+   * a change grows with what it touches, not with the project.
+   */
+  only?: CheckScope
+}
+
+/** The keys of a record whose value is not the same object in another, either way round. */
+function differing(before: object, after: object): string[] {
+  const a = before as Record<string, unknown>
+  const b = after as Record<string, unknown>
+  const keys = Object.keys(b).filter((key) => !Object.hasOwn(a, key) || a[key] !== b[key])
+  for (const key of Object.keys(a)) if (!Object.hasOwn(b, key)) keys.push(key)
+  return keys
+}
+
+/**
+ * The parts `after` holds that are not the very objects `before` holds, and the parts it no
+ * longer holds: the scope of the change from one to the other. The operations never change an
+ * object in place and keep every part they do not change as the same object, so comparing by
+ * identity finds what a group of operations touched without reading what it holds.
+ */
+export function changedParts(before: Project, after: Project): CheckScope {
+  const assets = new Set([
+    ...differing(before.assets, after.assets),
+    ...differing(before.files, after.files),
+  ])
+  return {
+    manifest: before.manifest !== after.manifest,
+    systems: differing(before.systems, after.systems),
+    palettes: differing(before.palettes, after.palettes),
+    screens: differing(before.screens, after.screens),
+    blocks: differing(before.blocks, after.blocks),
+    assets: [...assets],
+    canvas: before.canvas !== after.canvas,
+    comments: before.comments !== after.comments,
+  }
+}
+
+/**
+ * The projects a whole check accepted, each with the registry it was checked with, so a change
+ * to one of them is checked in its scope (`ops.ts`). A project is never changed in place, so an
+ * object accepted once stays lawful.
+ */
+const accepted = new WeakMap<object, ProjectRegistry>()
+
+/** Whether the whole check accepted this very project object with this registry. */
+export const wasAccepted = (project: object, registry: ProjectRegistry): boolean =>
+  accepted.get(project) === registry
+
+/**
+ * Records a project as accepted with a registry: one a whole check accepted, or one a scoped
+ * check accepted that was made from an accepted project.
+ */
+export function rememberAccepted(project: object, registry: ProjectRegistry): void {
+  accepted.set(project, registry)
+}
+
+/**
+ * Checks a project in memory: `Project`'s shape, read from any value. The faults name the file
+ * each is in, as the folder lays the project out (`names.ts`), and the JSON path in it. With
+ * `only`, it checks what a change touched (`CheckOptions`).
+ */
+export function checkProject(
+  input: unknown,
+  registry: ProjectRegistry,
+  options: CheckOptions = {},
+): CheckResult {
   if (!isRecord(input)) {
     return { faults: [{ file: '', path: '$', message: 'a project is an object' }] }
   }
+  const scope = options.only
+  /** Whether the part of a kind is checked in full: always, unless the scope leaves it out. */
+  const inScope = (kind: 'systems' | 'palettes' | 'screens' | 'blocks' | 'assets') => {
+    if (scope === undefined) return () => true
+    const named = new Set(scope[kind] ?? [])
+    return (key: string) => named.has(key)
+  }
+  const systemInScope = inScope('systems')
+  const paletteInScope = inScope('palettes')
+  const screenInScope = inScope('screens')
+  const blockInScope = inScope('blocks')
+  const assetInScope = inScope('assets')
+  const fileInScope = (part: 'manifest' | 'canvas' | 'comments') =>
+    scope === undefined || scope[part] === true
   const faults: Fault[] = []
   const top = (key: string, message: string) => faults.push({ file: '', path: `$.${key}`, message })
   for (const key of PROJECT_KEYS) {
@@ -603,7 +723,9 @@ export function checkProject(input: unknown, registry: ProjectRegistry): CheckRe
 
   // The manifest.
   const manifestIn = input['manifest']
-  const manifestFaults = shapeFaults(MANIFEST_SHAPE, manifestIn, MANIFEST_FILE)
+  const manifestFaults = fileInScope('manifest')
+    ? shapeFaults(MANIFEST_SHAPE, manifestIn, MANIFEST_FILE)
+    : []
   faults.push(...manifestFaults)
   const manifest = manifestFaults.length === 0 ? (manifestIn as ProjectManifest) : null
   if (manifest !== null && manifest.name.trim() === '') {
@@ -622,7 +744,9 @@ export function checkProject(input: unknown, registry: ProjectRegistry): CheckRe
       continue
     }
     const file = systemFile(name)
-    const parsed = systemSchema.safeParse(raw)
+    const parsed = systemInScope(name)
+      ? systemSchema.safeParse(raw)
+      : { success: true as const, data: raw as System }
     if (!parsed.success) faults.push(...zodFaults(parsed.error.issues, file))
     else if (parsed.data.name !== name) {
       faults.push({
@@ -649,7 +773,9 @@ export function checkProject(input: unknown, registry: ProjectRegistry): CheckRe
       continue
     }
     const file = paletteFile(name)
-    const parsed = paletteSchema.safeParse(raw)
+    const parsed = paletteInScope(name)
+      ? paletteSchema.safeParse(raw)
+      : { success: true as const, data: raw as Palette }
     if (!parsed.success) faults.push(...zodFaults(parsed.error.issues, file))
     else if (parsed.data.name !== name) {
       faults.push({
@@ -719,7 +845,8 @@ export function checkProject(input: unknown, registry: ProjectRegistry): CheckRe
   for (const [key, raw] of Object.entries(assetsIn)) {
     const index = order.indexOf(raw as Asset)
     const path = `$.assets[${index === -1 ? key : index}]`
-    const shaped = shapeFaults(ASSET_SHAPE, raw, ASSETS_FILE, path)
+    const full = assetInScope(key)
+    const shaped = full ? shapeFaults(ASSET_SHAPE, raw, ASSETS_FILE, path) : []
     faults.push(...shaped)
     if (shaped.length > 0) continue
     const asset = raw as Asset
@@ -748,6 +875,8 @@ export function checkProject(input: unknown, registry: ProjectRegistry): CheckRe
       })
     }
     assetFiles.set(file, asset.id)
+    // What is left reads the asset and its bytes alone.
+    if (!full) continue
     if (asset.kind === 'font' && (asset.family === undefined || asset.family.trim() === '')) {
       faults.push({
         file: ASSETS_FILE,
@@ -839,7 +968,7 @@ export function checkProject(input: unknown, registry: ProjectRegistry): CheckRe
       faults.push({ file, path: '$', message: `a block nests deeper than ${MAX_DEPTH} levels` })
       continue
     }
-    const shaped = shapeFaults(BLOCK_SHAPE, raw, file)
+    const shaped = blockInScope(key) ? shapeFaults(BLOCK_SHAPE, raw, file) : []
     faults.push(...shaped)
     if (shaped.length > 0) continue
     const block = raw as Block
@@ -899,7 +1028,16 @@ export function checkProject(input: unknown, registry: ProjectRegistry): CheckRe
   const screenInfo = new Map<string, { reachable: Set<string>; states: Set<string> }>()
   const placedAnywhere = new Set<string>()
   for (const [key, raw] of Object.entries(screensIn)) {
-    const checked = checkScreenDocument(raw, registry, context, pairingFaults)
+    const checked = checkScreenDocument(
+      raw,
+      registry,
+      context,
+      pairingFaults,
+      (named) =>
+        screenInScope(key) ||
+        [...named.blocks].some(blockInScope) ||
+        [...named.assets].some(assetInScope),
+    )
     faults.push(...checked.faults)
     const id = isRecord(raw) ? raw['id'] : undefined
     if (isId(id, 'screen') && id !== key) {
@@ -1011,7 +1149,7 @@ export function checkProject(input: unknown, registry: ProjectRegistry): CheckRe
 
   // The canvas.
   const canvasIn = input['canvas']
-  const canvasFaults = shapeFaults(CANVAS_SHAPE, canvasIn, CANVAS_FILE)
+  const canvasFaults = fileInScope('canvas') ? shapeFaults(CANVAS_SHAPE, canvasIn, CANVAS_FILE) : []
   faults.push(...canvasFaults)
   if (canvasFaults.length === 0) {
     const canvas = canvasIn as Canvas
@@ -1087,13 +1225,15 @@ export function checkProject(input: unknown, registry: ProjectRegistry): CheckRe
   // Comments.
   const lost: LostThread[] = []
   const commentsIn = input['comments']
-  const commentFaults = Array.isArray(commentsIn)
-    ? commentsIn.flatMap((thread, index) =>
-        shapeFaults(THREAD_SHAPE, thread, COMMENTS_FILE, `$.threads[${index}]`),
-      )
-    : Object.hasOwn(input, 'comments')
-      ? [{ file: '', path: '$.comments', message: 'expected an array of threads' }]
-      : []
+  const commentFaults = !fileInScope('comments')
+    ? []
+    : Array.isArray(commentsIn)
+      ? commentsIn.flatMap((thread, index) =>
+          shapeFaults(THREAD_SHAPE, thread, COMMENTS_FILE, `$.threads[${index}]`),
+        )
+      : Object.hasOwn(input, 'comments')
+        ? [{ file: '', path: '$.comments', message: 'expected an array of threads' }]
+        : []
   faults.push(...commentFaults)
   if (commentFaults.length === 0 && Array.isArray(commentsIn)) {
     const notes = new Set(
@@ -1149,6 +1289,10 @@ export function checkProject(input: unknown, registry: ProjectRegistry): CheckRe
     files: filesIn as Record<string, Uint8Array>,
     canvas: canvasIn as Canvas,
     comments: commentsIn as CommentThread[],
+  }
+  if (scope === undefined) {
+    rememberAccepted(input, registry)
+    rememberAccepted(project, registry)
   }
   return { project, lost }
 }

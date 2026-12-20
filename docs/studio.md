@@ -10,35 +10,117 @@ site's server stores nothing a person makes in it.
 | Firefox and Safari | One project file that Studio downloads on Save and reads back on Open. These browsers do not let a page write to a folder. |
 | Every browser | Studio also keeps the open project in the browser's own storage, so a closed tab or a crash loses no work. This copy is a safety net, and the folder or the project file is the project. |
 
-Studio is in beta, and the page carries a "Beta" badge. The page draws its bar, its canvas and its
-design panel. Opening and saving a project are not built yet, so the New, Open and Save commands
-are shown and disabled.
+Studio is in beta, and the page carries a "Beta" badge.
 
 ## The page
 
-The page has three parts.
+While no project is open, the page offers to start one or open one, and lists the projects the
+browser keeps a copy of. Once a project is open, the page has four parts.
 
-- **The bar** across the top holds Studio's name, the "Beta" badge and the project commands: New,
-  Open and Save.
-- **The canvas** fills the space under the bar. It is where the project's screens are laid out,
-  each at its device's real width. It is empty until a project is open.
-- **The design panel** floats over the canvas at the start edge, which is the left in a
+- **The bar** across the top holds Studio's name, the "Beta" badge, the project commands (New,
+  Open, Save, Download, Undo, Redo and History) and the Help menu. Under them are the project's
+  name, which the person edits in place, and the save mark, which says where the project is saved.
+- **The preview** fills the space under the bar. It shows the project's screens under the
+  project's system.
+- **The design panel** floats over the preview at the start edge, which is the left in a
   left-to-right language. It holds the project's design system: its colours, type, corners and
-  spacing, with the simple choices first. Until a project is open it says what it will hold.
+  spacing, with the simple choices first.
+- **The history panel** floats at the end edge. It is folded to its header until the person opens
+  it, with its own fold control or the History command.
 
-The panel keeps its size at every zoom of the canvas. Its fold control, at the end of its header,
-folds it to its header and opens it again. Its end edge sets its width: drag the edge, or move to
-it with Tab and press the left and right arrow keys, with Shift for larger steps. Home and End give
-the least and the most width, and Enter folds the panel. In a window too narrow for the panel
-beside the canvas, the panel spans the canvas and its width is not set.
+Each panel keeps its size at every zoom of the canvas. Its fold control, at the end of its header,
+folds it to its header and opens it again. The edge it faces the preview with sets its width: drag
+the edge, or move to it with Tab and press the left and right arrow keys, with Shift for larger
+steps. Home and End give the least and the most width, and Enter folds the panel. In a window too
+narrow for a panel beside the preview, the panel spans it and its width is not set.
 
 Studio's own interface keeps one look, the site's default system with its default palette, whatever
 system the site's switcher shows. It follows the reader's light or dark mode. The screens of a
 project wear the project's own system.
 
+## Starting, opening and saving a project
+
+**New** asks for the product's name and where its look starts.
+
+- **One of the house looks**: a house system and a house palette, copied into the project under
+  the product's name in kebab case ("Brew & Co" makes the system and the palette `brew-co`). The
+  copy is the product's own from the first change, and the house files are never changed. A name
+  that starts with no letter loses what comes before its first letter, and a name with no letter
+  gives `product`.
+- **The starter project**: a few ready-made screens to try a system on, with its system and
+  palette renamed to the product's name. New offers it once the page has a starter project.
+
+A new project has no place yet. The browser keeps it until the person saves it.
+
+**Open** opens a folder, in Chrome and Edge, or a project file, in every browser. It also lists the
+projects the browser keeps a copy of: "Reopen" with the folder's name for a project kept in a
+folder, and "Restore" with the project's name for one that had no folder. A folder that holds no
+`project.json`, or a file that is not a project, is refused with the reason.
+
+**Save** writes the project to where it is kept: the folder at once, or a download of the project
+file. A project with no place yet is saved to a folder the person picks in Chrome and Edge, which
+must not already hold a project, and is downloaded as a project file in Firefox and Safari. From
+then on the folder or the file is where it is kept. **Download** downloads a project file of the
+project, history included, and leaves it where it is kept.
+
+The save mark says one of these:
+
+| The mark | What it means |
+| --- | --- |
+| Saved to `<folder>` | The folder holds the project as it is now. |
+| Saved to `<name>.polymorph` | The last download holds the project as it is now. |
+| Saved in this browser only | Only the browser's own copy holds the latest change. |
+| Unsaved changes | A change is waiting to be written, which takes a second. |
+| Read-only in this tab | Another tab writes the project. |
+
+**A tab that only reads the project.** A second tab that opens a project another tab writes shows a
+banner that says so, and follows each save of the first tab. Once the first tab lets the project
+go, the banner offers "Take over", which reads the project again from where it is kept and makes
+this tab the one that writes it.
+
+**A change made to the folder outside Studio** is taken in as a step of the history, "Changes made
+outside Studio", which undo takes back. Where it meets a change Studio has not written yet, Studio
+stops writing to the folder and asks, for each file both changed, whether to keep Studio's version
+or take the folder's. A change made outside that does not make a lawful project is left out, Studio
+says why, and Studio's version is written back.
+
+**A change the core refuses** changes nothing. A toast names the change and the first reason.
+
+## The history panel
+
+The panel holds Undo and Redo, the latest steps by what each did, the latest first, and the
+project's named versions. "Name this version" keeps the project as it is now under a name. Each
+version's menu restores it, as one step that undo takes back, or compares it with the project now,
+as a list of what changed: the project's name and main pairing, and each system, palette, screen,
+block and asset added, removed or changed, with the count of elements changed in a screen or a
+block.
+
+## Keys
+
+| Key | What it does |
+| --- | --- |
+| Command or Control with Z | Undo |
+| Command or Control with Shift and Z, or with Y | Redo |
+| Command or Control with S | Save |
+
+In a text field, Z and Y undo and redo the typing, as in any field. In a dialog, only Save is
+Studio's. When a project opens and the control that opened it is gone, focus goes to the first
+project command.
+
+## Opening a link
+
+An agent hands a designer a theme or a screen as a link to `/studio#open=v1.<kind>.<payload>`
+(the core's link module). On load, Studio reads the fragment once, clears it from the address bar
+and checks the payload. It then names what arrives and asks before it adds anything. A theme
+becomes a system and a palette of the open project, each under a name the project does not hold
+yet, or a new project when none is open. A screen becomes a screen of the open project, with the
+blocks it places, each with ids of its own. Either is one step that undo takes back. A link that
+does not read is refused with the reason.
+
 ## Moving around the canvas
 
-The canvas is reachable with Tab. Its name is "Screens", and it says the keys below to a screen
+Until the preview draws the project's screens, the space under the bar is an empty canvas. The
+canvas is reachable with Tab. Its name is "Screens", and it says the keys below to a screen
 reader.
 
 | To | With a pointer | With the keyboard |
@@ -168,6 +250,14 @@ the rules it keeps.
 - **Its pairing.** `apps/docs/src/harness/studio/StudioLayout.tsx` is a theme scope of the site's
   default pairing, in the document's mode. A tooltip or a menu a member draws outside the page is
   in the document's pairing, because the scope is an element and the overlay is not inside it.
+- **Its state.** `apps/docs/src/studio/state/` holds the project store, one external store of the
+  open project, its undo history, its log and where it is kept, which every change goes through as
+  a labelled group of operations; the view store, which holds what a person looks at (the
+  selection by lasting id, the canvas, the open panels, the device, mode, direction and state on
+  show) and never reaches the project's files; and the session, which joins them to the stores in
+  `storage/`. Parts of the page read them through the hooks in `state/context.tsx`.
+- **Its slots.** The design panel's body and the preview are parts of their own, which the page
+  hands the open project, the means to change it and the view (`shell/slots.tsx`).
 - **Its tests.** The render tests of the page and of the harness pieces run in the `docs` browser
   project ([verification.md](verification.md#test-projects)): a `.test.tsx` in Studio's folders
   runs in Chromium, and a `.test.ts` runs in `logic`.

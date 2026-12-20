@@ -27,7 +27,7 @@ import type { SpecException } from '@polymorph/spec/schema'
 import type { Palette, System } from '@polymorph/theme'
 
 import { fromBase64, toBase64 } from './base64'
-import { checkProject } from './check'
+import { changedParts, checkProject, rememberAccepted, wasAccepted } from './check'
 import { isId, newId, type IdKind } from './ids'
 import {
   ASSET_KINDS,
@@ -444,12 +444,41 @@ export function apply(project: Project, op: Operation, ctx: OpContext): ApplyRes
  * makes is checked once, by `checkProject`. So a group can make a change no single operation
  * could: a `patch` and the exception it declares, set together. A refusal names the operation at
  * fault by its index, or the last one when the group as a whole is at fault.
+ *
+ * When the project handed in is one the checker accepted, or one `applyAll` made, the check reads
+ * only what the group touched (`changedParts`, `CheckOptions.only`), which reports exactly what
+ * the whole check would. So a change to one system of a large project costs what that system
+ * costs, and a slider that applies a change on every move stays quick.
  */
 export function applyAll(
   project: Project,
   ops: readonly Operation[],
   ctx: OpContext,
 ): ApplyAllResult {
+  const staged = stage(project, ops, ctx)
+  if (!staged.ok) return staged
+  const current = staged.project
+  if (current !== project) {
+    const scoped = wasAccepted(project, ctx.registry)
+    const checked = checkProject(
+      current,
+      ctx.registry,
+      scoped ? { only: changedParts(project, current) } : {},
+    )
+    if ('faults' in checked) {
+      return { ok: false, project, faults: checked.faults, index: Math.max(ops.length - 1, 0) }
+    }
+    rememberAccepted(current, ctx.registry)
+  }
+  return { ok: true, project: current, inverse: staged.inverse }
+}
+
+/**
+ * The operations of a group applied one after another, each checked by its own fields and for ids
+ * that stay unique, with the project they make left unchecked: `applyAll` less its last check.
+ * The law of the scoped check reads the project a refused group would have made.
+ */
+export function stage(project: Project, ops: readonly Operation[], ctx: OpContext): ApplyAllResult {
   let current = project
   const inverse: Operation[] = []
   for (const [index, op] of ops.entries()) {
@@ -475,12 +504,6 @@ export function applyAll(
     }
     current = step.project
     inverse.unshift(step.inverse)
-  }
-  if (current !== project) {
-    const checked = checkProject(current, ctx.registry)
-    if ('faults' in checked) {
-      return { ok: false, project, faults: checked.faults, index: Math.max(ops.length - 1, 0) }
-    }
   }
   return { ok: true, project: current, inverse }
 }

@@ -21,8 +21,8 @@
  */
 
 export * from './model'
-export { checkProject, checkScreen, MAX_DEPTH } from './check'
-export type { Checked, CheckResult, ScreenContext } from './check'
+export { changedParts, checkProject, checkScreen, MAX_DEPTH } from './check'
+export type { Checked, CheckOptions, CheckResult, CheckScope, ScreenContext } from './check'
 export {
   assignIds,
   assignScreenIds,

@@ -20,6 +20,11 @@
   box-shadow: var(--pm-shadow-raised);
 }
 
+/* Docked at the end edge instead. */
+.panel[data-edge='end'] {
+  inset-inline: auto var(--pm-space-4);
+}
+
 /* Folded, the panel is its header alone. */
 .panel[data-collapsed] {
   inset-block-end: auto;
@@ -86,11 +91,17 @@
   }
 }
 
+/* A panel at the end edge faces the canvas with its start edge. */
+.panel[data-edge='end'] .handle {
+  inset-inline: calc(var(--pm-space-2) * -1) auto;
+}
+
 /* In a space too narrow for a panel beside the canvas, the panel spans it, and has no width of
    its own to set. A width set before the space narrowed is held inside it. */
 @container (width < 30rem) {
-  .panel {
-    inset-inline-end: var(--pm-space-4);
+  .panel,
+  .panel[data-edge='end'] {
+    inset-inline: var(--pm-space-4);
     inline-size: auto;
     min-inline-size: 0;
     max-inline-size: calc(100% - var(--pm-space-4) * 2);
