@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest'
  * The composer validates documents in the page through three subpaths:
  * `@polymorph/spec/validate`, `@polymorph/spec/schema` and
  * `@polymorph/registry/shape`. A screen drawn at run time (`@polymorph/screen`)
- * reads those and `@polymorph/spec/action-type`. They reach
+ * reads those, `@polymorph/spec/action-type` and `@polymorph/spec/lower`, which
+ * lowers a screen a design project wrote before it is drawn. They reach
  * `@polymorph/registry/platforms` and `@polymorph/registry/frameworks` for the
  * platform and framework names. They are useful only because they do NOT load
  * the registry builder's `node:fs`/`typescript` or the emitter's Prettier. This
@@ -34,6 +35,7 @@ const ENTRIES = {
   '@polymorph/spec/validate': 'packages/spec/src/validate.ts',
   '@polymorph/spec/action-type': 'packages/spec/src/action-type.ts',
   '@polymorph/spec/schema': 'packages/spec/src/schema.ts',
+  '@polymorph/spec/lower': 'packages/spec/src/lower.ts',
   '@polymorph/registry/shape': 'packages/registry/src/shape.ts',
   '@polymorph/spec/emit-browser': 'packages/spec/src/emit-browser.ts',
   '@polymorph/spec/prettier-standalone': 'packages/spec/src/prettier-standalone.ts',
@@ -50,6 +52,7 @@ const SUBPATHS: Record<string, string> = {
   '@polymorph/spec/schema': 'packages/spec/src/schema.ts',
   '@polymorph/spec/validate': 'packages/spec/src/validate.ts',
   '@polymorph/spec/action-type': 'packages/spec/src/action-type.ts',
+  '@polymorph/spec/lower': 'packages/spec/src/lower.ts',
   // The usage rules' definitions, which the red rules read too. It imports nothing.
   '@polymorph/rules/usage': 'packages/rules/src/usage.ts',
 }
