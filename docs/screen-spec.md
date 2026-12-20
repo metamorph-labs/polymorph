@@ -26,11 +26,14 @@ Written by hand, beside the emitted file:
 | Field | Required | Holds | What it is |
 | --- | --- | --- | --- |
 | `spec` | yes | `"polymorph-screen/1"` | Identifies the shape. Bumped by a breaking change. |
+| `id` | no | text, `^[a-z]+_[a-z0-9]{8}$` | The screen’s lasting id in a design project. |
 | `name` | yes | text, `^[A-Z][A-Za-z0-9]*$` | The component the emitter writes. |
 | `purpose` | yes | text | One sentence. Becomes the emitted file’s doc comment. |
 | `platform` | no | `"web"`, `"ios"`, `"android"` | The platform the screen is for; `web` when absent. A member the registry marks absent on it is a fault that names the substitute. |
+| `theme` | no | a pairing |  |
 | `types` | no | names, each with a list of texts | Module -> the type names the inputs mention. A screen is handed its own domain’s types (`Ticket`) and some of the vocabulary’s (`DataTableColumn`), and neither can be derived from the tree — the emitter writes `import type` lines from this and `tsc` checks them. Each key is a module specifier and each name an identifier. There is no default or namespace import: a type is imported by its own name and an input writes it bare, `ReactNode` from `react` and not `React.ReactNode`. |
 | `inputs` | yes | a list of objects | What the screen is handed: data and callbacks. Everything a binding can name, and the only way behaviour enters a spec. Every binding in `root` names one of these, a function a member requires included. |
+| `states` | no | a list of states | The states the screen is designed in, the first shown first. An element’s `states` names some of them. |
 | `root` | yes | an element |  |
 
 ## Values
@@ -43,9 +46,11 @@ A member or a compound part, with its props and its children. An element has no 
 
 | Field | Required | Holds | What it is |
 | --- | --- | --- | --- |
+| `id` | no | text, `^[a-z]+_[a-z0-9]{8}$` | The element’s lasting id, which a design project keeps through moves and edits. No two elements of a screen share one. |
 | `component` | yes | text | A vocabulary member, or a compound part like `SettingsRow.Group`. Checked against the registry — an invented name is a fault here rather than a runtime surprise. |
 | `props` | no | names, each with a value | Every prop must exist on that component. That is what makes style unsayable. Every prop of the element is written here, and none beside it. |
 | `children` | no | a list of values |  |
+| `states` | no | a list of texts | The ids of the states the element shows in. Left out, it shows in every state. Only where elements are drawn, and never on `root`. |
 | `exception` | no | an exception |  |
 
 ### A binding
@@ -92,6 +97,64 @@ What is drawn depends on a boolean or a union of string literals, one subtree fo
 | `rung` | yes | an integer | Which rung of the exception ladder (docs/rules.md) this is: 2 a contextual scope, 3 an instance patch, 4 a bespoke zone. Rung 1 is not an exception and rung 5 is a promotion, not a screen. |
 | `because` | yes | text | Written for the reviewer who finds this in the inventory a year from now. |
 
+## What a design project adds
+
+A design project writes five things into a screen that no emitter and no renderer reads:
+a lasting id on the screen, each state and each element (`id`, `^[a-z]+_[a-z0-9]{8}$`), the
+pairing the screen wears (`theme`), the states it is designed in (`states`, and an element's
+`states`), and references to its own blocks and assets (`$block`, `$asset`). Every one is
+optional, and a spec with none of them is the spec it was.
+
+The check holds an element's `states` to the states the screen declares, a state's `data` to
+its declared data inputs, a placed block to a place where an element is drawn and an asset to a
+prop that takes text. Whether a block, an asset or a pairing exists is the design project's to
+check, as the spec does not hold them.
+
+Before a spec is emitted or drawn it is lowered (`@polymorph/spec/lower`): each placed block is
+the block's tree, each asset the text the project gives it, and the ids are dropped. An element
+shown in some states is drawn inside a `$when` on a `screenState` input, whose type
+is the union of the states' names in lower kebab case. The emitted file names the pairing in its
+doc comment, and a web framework's file exports each state's data as `<Name>States`, typed by
+the screen's props. A SwiftUI or Compose screen has no place for sample data, so it has no states
+constant. At run time the walk draws one state, the first the screen declares unless the host
+names another, and a node carries its element's id.
+
+### A pairing: `theme`
+
+The system and the palette the screen wears. The emitted file names them; the app installs the theme.
+
+| Field | Required | Holds | What it is |
+| --- | --- | --- | --- |
+| `system` | yes | text, `^[a-z][a-z0-9]*(-[a-z0-9]+)*$` | A system, by name. |
+| `palette` | yes | text, `^[a-z][a-z0-9]*(-[a-z0-9]+)*$` | A palette, by name. |
+
+### A state
+
+A state the screen is designed in, with the data it shows. The emitted file exports each state’s data beside the component.
+
+| Field | Required | Holds | What it is |
+| --- | --- | --- | --- |
+| `id` | yes | text, `^[a-z]+_[a-z0-9]{8}$` | The state’s lasting id, which an element’s `states` names. |
+| `name` | yes | text | What a designer calls it: `Empty`, `Saving failed`. Written in lower kebab case (`saving-failed`), it is the literal the emitted screen’s `screenState` takes, so no two states share it. |
+| `data` | yes | names, each with a JSON value | A value for some of the screen’s data inputs, by input name. An input left out is filled as the screen’s host fills it. |
+
+### A placed block: `$block`
+
+A block of the design project, placed here. Drawn only where an element is. Lowering puts the block’s tree in its place.
+
+| Field | Required | Holds | What it is |
+| --- | --- | --- | --- |
+| `$block` | yes | text, `^[a-z]+_[a-z0-9]{8}$` | The id of the block the design project holds. |
+| `id` | no | text, `^[a-z]+_[a-z0-9]{8}$` | The id of this placement, apart from the block’s own: a block placed twice is two things to select. |
+
+### An asset: `$asset`
+
+A font, an icon or a picture of the design project, where a prop takes text. Lowering writes the asset’s path or address in its place.
+
+| Field | Required | Holds | What it is |
+| --- | --- | --- | --- |
+| `$asset` | yes | text, `^[a-z]+_[a-z0-9]{8}$` | The id of the asset the design project holds. |
+
 ## Input types
 
 An input's `type` is one TypeScript type, which a web screen declares as it is written. On a native screen it is mapped by the native screen contract's table, and lands in the model, the actions, or the view's own parameters. Each row is the table run on its type.
@@ -132,7 +195,7 @@ Every fault the check gives is a path and a sentence that says what is wrong and
 
 | Written | Path | The check says |
 | --- | --- | --- |
-| a field the format does not have | `$.notes` | `notes` is not in the schema — the fields here are `spec`, `name`, `purpose`, `platform`, `types`, `inputs` and `root` |
+| a field the format does not have | `$.notes` | `notes` is not in the schema — the fields here are `spec`, `id`, `name`, `purpose`, `platform`, `theme`, `types`, `inputs`, `states` and `root` |
 | an input named with a reserved word | `$.inputs[0].name` | `class` is a word the language has taken — the emitted component destructures its inputs, and no parameter can be called that |
 | an input declared twice | `$.inputs[1].name` | `title` is declared twice — the props interface would hold one field and the destructuring two identifiers of the same name |
 | an input type that is not one TypeScript type | `$.inputs[0].type` | `string; let x = 1` runs on past the end of one type — an input's type is one TypeScript type, written into the props interface as it stands |
@@ -188,6 +251,18 @@ Every fault the check gives is a path and a sentence that says what is wrong and
 | --- | --- | --- |
 | a scope that is not declared | `$.root.children[0]` | `DensityScope` is a rung-2 exception and is not declared — add "exception": { "rung": 2, "because": "…" } |
 | an exception at the wrong rung | `$.root.children[0].exception.rung` | `DensityScope` is rung 2, declared as rung 4 — declare `"rung": 2` |
+
+### What a design project adds
+
+| Written | Path | The check says |
+| --- | --- | --- |
+| an element shown in a state the screen does not declare | `$.root.children[0].states[0]` | `st_missing1` is no state the screen declares — its states are `st_saved001` |
+| states on `root` | `$.root.states` | `root` is drawn in every state — give `states` to the elements inside it that some states leave out |
+| state data for an input the screen does not declare | `$.states[0].data.count` | a state holds data for the screen's inputs, and the screen declares no input `count` — declare it in `inputs`, or leave it out of the state |
+| two states with one name in the emitted screen | `$.states[1].name` | `saved` is `saved` in the emitted screen, as the state at `$.states[0]` is — name the two apart |
+| one lasting id on two elements | `$.root.children[0].id` | `n_page0001` is the id of `$.root` too — a lasting id names one thing, so a selection, a comment or a history entry finds it; give this one an id of its own, or leave it out and let the design project give one |
+| a block placed where data is | `$.root.children[0].props.level` | a block is drawn as elements, and this is data, where nothing is drawn — place the block among children, or in a prop that takes a node |
+| an asset where something is drawn | `$.root.children[0].children[0]` | an asset is written as text where a prop takes it, and this is a place where things are drawn — put the asset where a prop takes text: a picture’s `src`, an icon’s name |
 
 ### Native screens
 

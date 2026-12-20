@@ -45,7 +45,7 @@ dependencies, and runs in a page, a worker and a server alike.
 | `@polymorph/screen/vocabulary` | `VOCABULARY`: the members, their props, parts and lawful cells, generated from the registry of the release you install.                                     |
 | `@polymorph/screen/vocabulary/<Member>` | one member's generated metadata fragment, for a selective renderer. |
 | `@polymorph/screen/select` | `selectVocabulary(fragments)`: combines selected fragments with the small all-name catalogue, preserving typo and refused-member faults without loading every member's metadata. |
-| `@polymorph/screen/check`      | `checkScreen(document, { framework?, members?, addresses? })`: the spec validator's faults, plus a member the host does not allow and an address a screen may not hold. `checkAnswer(text, options)`: the same for a model's whole answer as text, with an answer cut short as a fault. |
+| `@polymorph/screen/check`      | `checkScreen(document, { framework?, members?, addresses?, blocks?, assets?, state? })`: the spec validator's faults, plus a member the host does not allow and an address a screen may not hold, in each state a design project's screen declares. `checkAnswer(text, options)`: the same for a model's whole answer as text, with an answer cut short as a fault. |
 | `@polymorph/screen/partial`    | `parsePartial(text)`: the document a model's answer holds so far, for drawing while it streams, and the prose around it.                                    |
 | `@polymorph/screen/walk`       | `createScreen(options)`: the document, the host's data and the vocabulary, resolved into what a renderer draws, with actions, controlled values and faults. |
 | `@polymorph/screen/card`       | `runtimeCard({ framework?, members?, addresses? })`: the text a host puts in the model's system prompt. `polymorph card --runtime` prints the same text.  |
@@ -121,6 +121,12 @@ behaves the same in each of them:
   makes `parsePartial`, `checkScreen`, `createScreen` or `update` throw, and each takes time in
   proportion to what it reads;
 - a member that hosts another library's code (`ThirdParty`) is drawn only where the host names it;
+- a screen a design project wrote is lowered first (`@polymorph/spec/lower`): a placed block is
+  drawn from the host's `blocks`, an asset as the text the host's `assets` gives it, and a screen
+  with states in one state, `state` or the first it declares, whose data fills each input the
+  host's data leaves out. What another state shows is drawn as nothing in its place, a block or an
+  asset the host does not give is a fault, a fault inside a placed block is at the placement, and
+  each node carries its element's lasting id (`node.id`);
 - a node that cannot be drawn is drawn as nothing and reported with its path. Each fault is told
   to `onFault` once in a drawing, by its path and message. A drawing begins when the screen is
   made, when a stream begins, and when the host gives a whole document, not streaming, that

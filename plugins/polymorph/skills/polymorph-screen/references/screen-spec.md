@@ -104,6 +104,18 @@ are drawn, among children or in a prop that takes a node. An action called with 
 Content that is sometimes absent is otherwise a prop bound to an input that is empty while there
 is nothing to show, on a member that draws nothing when it is given nothing.
 
+## What a design project adds
+
+A screen saved in a design project may hold more: a lasting `id` on the screen, each element and
+each state; the pairing it wears, `"theme": { "system": "plain", "palette": "zinc" }`; the states
+it is designed in, `"states": [{ "id", "name", "data" }]`, with an element's `"states"` naming
+the ones it shows in; a block placed where an element goes, `{ "$block": "blk_…" }`; and an asset
+where a prop takes text, `{ "$asset": "ast_…" }`. Keep each one a spec you change already has,
+and add none: the design project gives ids. `emit` gives a screen with states a `screenState`
+input, which says the state it shows, and exports each state's data beside the component, in a
+constant named for the screen. A spec that places a block or an asset is emitted
+where its design project is, which holds them.
+
 ## Exceptions
 
 An element may declare a rung of the exception ladder (rungs 2 and 4 on a

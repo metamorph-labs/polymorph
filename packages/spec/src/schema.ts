@@ -292,7 +292,7 @@ const STATE = obj(
     data: rec(ref('Data'), {
       description:
         'A value for some of the screen’s data inputs, by input name. An input left out is ' +
-        'sampled where the screen is drawn.',
+        'filled as the screen’s host fills it.',
     }),
   },
   {
@@ -396,6 +396,8 @@ export const SCREEN_SHAPE: Shape = defs(
     Asset: ASSET,
     Element: ELEMENT,
     Exception: EXCEPTION,
+    Pairing: PAIRING,
+    State: STATE,
     Data: DATA,
   },
   obj(
@@ -416,7 +418,7 @@ export const SCREEN_SHAPE: Shape = defs(
           'The platform the screen is for; `web` when absent. A member the registry marks absent ' +
           'on it is a fault that names the substitute.',
       }),
-      theme: PAIRING,
+      theme: ref('Pairing'),
       types: rec(arr(str()), {
         description:
           'Module -> the type names the inputs mention. A screen is handed its own domain’s types ' +
@@ -432,7 +434,7 @@ export const SCREEN_SHAPE: Shape = defs(
           'only way behaviour enters a spec. Every binding in `root` names one of these, a ' +
           'function a member requires included.',
       }),
-      states: arr(STATE, {
+      states: arr(ref('State'), {
         description:
           'The states the screen is designed in, the first shown first. An element’s `states` ' +
           'names some of them.',

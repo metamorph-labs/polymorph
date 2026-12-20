@@ -60,6 +60,8 @@ describe('the format', () => {
       'Element',
       'Exception',
       'ObjectValue',
+      'Pairing',
+      'State',
       'Value',
       'When',
     ])
