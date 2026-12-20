@@ -41,6 +41,11 @@
  *  - `og.png`, the picture a link preview shows;
  *  - `robots.txt`, and `sitemap.xml` when the address is known.
  *
+ * Before it draws a page it checks the build's routes that are tools with code of their own,
+ * Studio among them (`scripts/site/route-budget.mjs`): the home page loads none of their code, and
+ * what each loads stays under its ceilings in `scripts/size/routes.json`. Once the pages are
+ * written it removes the build's manifest, which that check reads and no page does.
+ *
  * It also builds every demo application into `dist/demos/<app>/`, so the
  * landing page can show each one running and link to it. A demo is an app
  * under `apps/` with a `theme.config.ts`, but for this site and the workbench.
@@ -58,10 +63,20 @@
  *   pnpm site --no-demos     # the same without the demos: the landing page shows their pictures
  *   pnpm site --no-build     # write the pages from the dist that is there
  *   pnpm site --dev-demos    # build only the demos, where `pnpm dev:docs` serves them from
+ *   pnpm site --rebase [route…] --reason "<why>"
+ *                            # write the routes' ceilings from what they measure, then go on
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createServer } from 'node:http'
 import { availableParallelism } from 'node:os'
 import { dirname, extname, join, normalize, resolve } from 'node:path'
@@ -69,6 +84,8 @@ import { fileURLToPath, URL } from 'node:url'
 
 import { chromium } from 'playwright'
 import ts from 'typescript'
+
+import { BUDGETS, checkRoutes, MANIFEST } from './site/route-budget.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = resolve(ROOT, 'apps/docs/dist')
@@ -205,6 +222,30 @@ if (!existsSync(join(DIST, 'index.html'))) {
 const TEMPLATE = readFileSync(join(DIST, 'index.html'))
 if (TEMPLATE.includes(SAVED)) {
   fail('apps/docs/dist already holds saved pages. Run `pnpm site` without --no-build.')
+}
+
+/**
+ * The routes that are tools with code of their own: the home page loads none of it, and what each
+ * loads stays under its ceilings (`scripts/site/route-budget.mjs`). `--rebase` writes the ceilings
+ * from the measurement first, by the rule `pnpm size --rebase` follows: a rise needs `--reason`,
+ * and a rise of more than a tenth the route's name.
+ */
+{
+  const rebase = process.argv.includes('--rebase')
+  const reasonAt = process.argv.indexOf('--reason')
+  const reason = reasonAt === -1 ? '' : (process.argv[reasonAt + 1] ?? '')
+  const named = process.argv
+    .slice(2)
+    .filter((arg, index) => !arg.startsWith('--') && index + 2 !== reasonAt + 1)
+  const result = checkRoutes(DIST, ROOT, { rebase, reason, named })
+  for (const line of result.lines) process.stdout.write(`site: ${line}\n`)
+  if (result.faults.length > 0) {
+    fail(`the routes' budget:\n  ${result.faults.join('\n  ')}`)
+  }
+  if (rebase) {
+    writeFileSync(resolve(ROOT, BUDGETS), `${JSON.stringify(result.budgets, null, 2)}\n`)
+    process.stdout.write(`site: wrote ${BUDGETS}\n`)
+  }
 }
 
 /**
@@ -501,6 +542,9 @@ for (const [route, html] of pages) {
 }
 writeFileSync(join(DIST, '404.html'), finish(notFound.html))
 writeFileSync(join(DIST, 'og.png'), preview)
+// The build's manifest is the routes' check's input and no page's, and a host would serve it with
+// the site. It stays until the pages are written, so `--no-build` can run again after a fault.
+rmSync(join(DIST, dirname(MANIFEST)), { recursive: true, force: true })
 
 const robots = ['User-agent: *', 'Allow: /']
 if (SITE_URL !== null) {

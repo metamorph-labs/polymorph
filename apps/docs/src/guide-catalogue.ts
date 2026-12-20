@@ -91,6 +91,13 @@ export const GUIDES: readonly Guide[] = [
       'Serve your app under a strict Content Security Policy: what each directive needs, policies you can copy, and the few things a strict policy still blocks.',
   },
   {
+    slug: 'studio',
+    title: 'Studio',
+    group: 'design',
+    description:
+      'Make your own design system and design your screens with it, right in your browser. Studio is in beta.',
+  },
+  {
     slug: 'theming',
     title: 'Theming',
     group: 'design',

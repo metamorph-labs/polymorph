@@ -42,6 +42,6 @@ export const THEME_OPTIONS: PolymorphThemeOptions = {
   defaultSystem: 'pop',
   // The site serves every demo from one origin, and a browser keeps one store for an origin.
   // The name keeps this app's theme choice apart from the site's and the other demos'.
-  storage: 'studio',
+  storage: 'fernlight',
   pairings: 'all',
 }

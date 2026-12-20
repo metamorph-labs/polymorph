@@ -245,7 +245,8 @@ so a release is uploaded by hand (CONTRIBUTING.md). Browser tests need
   find it with `pnpm size --why`. When the growth is what the change is for,
   `pnpm size --rebase --reason "<why>"` writes the ceilings from the measurement and keeps the
   reason on the fixture. It refuses a rise with no reason, and a rise of more than a tenth unless
-  the fixture is named.
+  the fixture is named. The docs site's Studio route has ceilings of the same kind in
+  `scripts/size/routes.json`, which `pnpm site` holds and `pnpm site --rebase` writes.
 - **Browser performance is on demand.** `pnpm performance` records host-sensitive cold/warm paint,
   update, scroll and heap numbers for representative DataTable and VirtualList screens. It is not
   a gate; product RUM belongs to consuming applications.

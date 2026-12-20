@@ -8,7 +8,7 @@
     "predev": "node ../../packages/registry/bin/registry.js",
     "dev": "vite",
     "prebuild": "node ../../packages/registry/bin/registry.js",
-    "build": "vite build",
+    "build": "vite build --manifest",
     "preview": "vite preview"
   },
   "dependencies": {

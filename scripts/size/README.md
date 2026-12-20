@@ -18,6 +18,11 @@ ceiling is the measured size plus the headroom `headroom.mjs` states; request co
 `pnpm size --rebase` writes them from a measurement. A ceiling that rises needs `--reason`, which
 is kept as the entry's `reason`.
 
+`routes.json` holds the ceilings of the docs site's routes that are tools with code of their own,
+Studio among them. `pnpm site` measures them on the site's build and holds them to these ceilings,
+with the same headroom (`scripts/site/route-budget.mjs`), and `pnpm site --rebase` writes them.
+`pnpm size` does not read the file.
+
 A bundled fixture's JavaScript is what the page fetches as it loads: its entry and every chunk
 the entry imports statically. A chunk only a dynamic import names is fetched when the page asks
 for it and is not counted. The one such chunk is the drawings of the icon roles the page never

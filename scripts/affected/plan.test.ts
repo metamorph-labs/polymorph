@@ -79,13 +79,15 @@ const steps = (result: Plan) => {
 }
 
 describe('the plan for one change', () => {
-  it('a guide: the docs site is built and checked, and the logic project runs', () => {
+  it('a guide: the docs site is built and checked, and the logic project and the site’s browser project run', () => {
     const result = plan(modified('docs/theming.md'), facts)
     expect(result.full).toBe(false)
     expect(result.typecheck).toEqual(['apps/docs/tsconfig.json'])
     expect(result.lint).toEqual({ eslint: [], stylelint: [], prettier: ['docs/theming.md'] })
     expect(result.inventory).toBe(false)
-    expect(projects(result)).toEqual(['logic:files'])
+    // The site reads a guide as data, which vitest cannot follow, so the site's browser project
+    // runs whole.
+    expect(projects(result)).toEqual(['logic:files', 'docs'])
     expect(result.coverage).toBe(false)
     expect(result.builds).toEqual(['@polymorph/docs'])
     expect(result.stages).toEqual({
@@ -288,6 +290,7 @@ describe('the plan for one change', () => {
       [
         'angular',
         'core',
+        'docs',
         'elements',
         'hosted',
         'logic:files',
@@ -442,6 +445,15 @@ describe('tests, fixtures and pages', () => {
       expect.arrayContaining(['@polymorph/engine', '@polymorph/vue', '@polymorph/vue-ui']),
     )
     expect(result.stages.buildPackages).not.toContain('@polymorph/react-ui')
+  })
+
+  it('the routes’ budget is the site check’s, and no size fixture’s', () => {
+    for (const path of ['scripts/site/route-budget.mjs', 'scripts/size/routes.json']) {
+      const result = plan(modified(path), facts)
+      expect(ruleOf({ path, status: 'M' }, facts).rule, path).toBe('the site check')
+      expect(result.stages.site, path).toBe(true)
+      expect(result.stages.size, path).toEqual([])
+    }
   })
 })
 
@@ -808,7 +820,7 @@ describe('the hosted jobs', () => {
       typecheck: true,
       lint: true,
       logic: true,
-      browser: false,
+      browser: true,
       apps: true,
       packages: false,
       engines: false,

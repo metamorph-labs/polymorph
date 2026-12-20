@@ -365,7 +365,11 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
     rule: 'the Astro gate',
     effect: { stages: { astro: true } },
   },
-  { match: /^scripts\/site\.mjs$/, rule: 'the site check', effect: { stages: { site: true } } },
+  {
+    match: /^scripts\/(site\.mjs$|site\/|size\/routes\.json$)/,
+    rule: 'the site check',
+    effect: { stages: { site: true } },
+  },
   {
     match: /^scripts\/layout\.mjs$/,
     rule: 'the layout scan',

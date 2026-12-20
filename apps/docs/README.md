@@ -51,10 +51,18 @@ article.
 | `/tokens` | Colour roles, the type ramp and the scales, painted with the live pairing | `src/pages/TokensPage.tsx` |
 | `/motion` | Every motion pattern, re-triggerable, at each temperament | `src/pages/MotionPage.tsx` |
 | `/principles` | The exception ladder and the red rules, from the registry | `src/pages/PrinciplesPage.tsx` |
+| `/studio` | Studio, the design tool, in beta: its bar, an empty canvas and the design panel ([studio.md](../../docs/studio.md)) | `src/studio/`, `src/harness/studio/` |
 | any other address | A page that says the address has no page | `src/pages/NotFoundPage.tsx` |
 
 `src/router.ts` is the router: it reads the address, and it turns a click on a link to a page of
 the site into a navigation. A link to a file the site serves (`/llms.txt`) is left to the browser.
+
+Studio is the one page that is a tool. It fills the shell's content region, which does not scroll
+there, and has no footer. It wears the site's default pairing whatever the system switcher says,
+so its own interface keeps one look. Its modules are in `src/studio/` and the pieces no member can
+be in `src/harness/studio/` ([README](src/harness/studio/README.md)). Only `src/pages.ts` loads
+them, by a dynamic import, so no other page's files include them (`src/studio-split.test.ts`), and
+the site check holds Studio's files to a size budget (The static site, below).
 
 The guides are the files in `docs/`. `src/guide-catalogue.ts` puts every file there in a group
 and an order, and `src/guide-links.ts` rewrites each file's links: a link to another guide becomes its route, a link to a

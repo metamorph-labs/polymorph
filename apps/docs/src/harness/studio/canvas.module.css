@@ -1,0 +1,74 @@
+/* Studio's canvas (`Canvas.tsx`). Harness CSS: a viewport that pans and zooms what it holds,
+   which no member does. Every design value is a token. The place and scale of the content and
+   of the dots are the view's, written by the component as inline styles. */
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The surface: a field of dots on the subtle background, so the canvas reads apart from the
+   panels over it and a pan shows on an empty canvas. A touch drags the canvas and does not
+   scroll the page, and a drag selects no text. */
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background-color: var(--pm-bg-subtle);
+  background-image: radial-gradient(circle, var(--pm-border-default) 1px, transparent 1px);
+}
+
+.viewport[data-panning] {
+  cursor: grabbing;
+}
+
+/* The focus mark is a line on the canvas's own edge, inside it, because the panels and the bar
+   meet the canvas at every other edge. */
+.viewport:focus-visible {
+  outline: 2px solid var(--pm-border-focus);
+  outline-offset: -2px;
+}
+
+/* The content, placed by the view's transform from the canvas's top left corner in every
+   direction of text, because the view's numbers are measured from there. */
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+/* The zoom, at the canvas's bottom end. It takes no press, so a drag that starts on it pans. */
+.zoom {
+  position: absolute;
+  inset-block-end: var(--pm-space-4);
+  inset-inline-end: var(--pm-space-4);
+  margin: 0;
+  padding: var(--pm-space-1) var(--pm-space-3);
+  pointer-events: none;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  font-variant-numeric: tabular-nums;
+  color: var(--pm-text-secondary);
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-control);
+}
+
+/* The zoom as a screen reader hears it: read, and drawn for nobody. */
+.said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

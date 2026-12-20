@@ -29,6 +29,7 @@ describe('the search index', () => {
       '/motion',
       '/principles',
       '/testing',
+      '/studio',
     ])
   })
 
