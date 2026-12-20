@@ -101,6 +101,31 @@ async function sheetsText(): Promise<string> {
   return parts.join('\n').replace(/:root\b/g, 'html')
 }
 
+/** A length in a viewport unit: `100dvh`, `50vw`. */
+const VIEWPORT_LENGTH = /(?<![\w.-])(\d*\.?\d+)(d|s|l)?v(h|w|min|max)\b/g
+
+/**
+ * Rules with each viewport length written in pixels of the frame's viewport. An engine sizes the
+ * viewport of an SVG drawn as an image in its own way, and a shell that is `100dvh` tall would
+ * then be shorter or taller in the picture than in the frame.
+ */
+export function inViewport(text: string, width: number, height: number): string {
+  const sides = { h: height, w: width, min: Math.min(width, height), max: Math.max(width, height) }
+  // An address (a font written in as a data address) is left as it is.
+  return text
+    .split(/(url\([^)]*\))/)
+    .map((part, index) =>
+      index % 2 === 1
+        ? part
+        : part.replace(
+            VIEWPORT_LENGTH,
+            (_whole, amount: string, _kind, axis: keyof typeof sides) =>
+              `${String((Number(amount) * sides[axis]) / 100)}px`,
+          ),
+    )
+    .join('')
+}
+
 /** The type of a font file, by its first bytes. */
 function fontType(bytes: Uint8Array): string {
   const tag = String.fromCharCode(...bytes.subarray(0, 4))
@@ -202,7 +227,7 @@ export async function snapshot(faces: readonly SentFace[] = []): Promise<Snapsho
   for (const attribute of page.attributes) html.setAttribute(attribute.name, attribute.value)
   const head = document.createElementNS(XHTML, 'head')
   const style = document.createElementNS(XHTML, 'style')
-  style.textContent = `${sentFacesText(faces)}\n${await sheetsText()}`
+  style.textContent = `${sentFacesText(faces)}\n${inViewport(await sheetsText(), width, page.clientHeight)}`
   head.append(style)
   html.append(head, body)
 

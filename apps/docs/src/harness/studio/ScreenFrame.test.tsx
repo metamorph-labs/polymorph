@@ -286,6 +286,27 @@ describe('the screen frame', () => {
     expect(picture.naturalWidth).toBe(390)
   })
 
+  it('draws its picture at the page’s own size, scaled and cut as the frame is', async () => {
+    // A phone in a space 300 pixels wide: the picture keeps the page's proportions, and what is
+    // below the device's height is cut, as the frame cuts it.
+    draw({ still: true }, 300)
+    const picture = await vi.waitFor(
+      () => {
+        const image = host!.querySelector('img')
+        expect(image).not.toBeNull()
+        return image!
+      },
+      { timeout: 20_000 },
+    )
+    await picture.decode()
+    const scale = picture.getBoundingClientRect().width / picture.naturalWidth
+    expect(scale).toBeGreaterThan(0.7)
+    expect(scale).toBeLessThan(0.78)
+    expect(picture.getBoundingClientRect().height / scale).toBeCloseTo(picture.naturalHeight, 0)
+    const box = picture.parentElement!.getBoundingClientRect()
+    expect(box.height / scale).toBeCloseTo(844, -1)
+  })
+
   it('writes the page, its styles and its pictures into the picture', async () => {
     const { answered, handle } = draw()
     await answered(1)

@@ -61,12 +61,14 @@
   transform-origin: 0 0;
 }
 
-/* The still picture, over the frame that makes the next one. */
+/* The still picture, over the frame that makes the next one. It is drawn at the size of the page
+   it pictures and scaled as the frame is, so a page taller than the device is cut at the device's
+   height as the frame cuts it, and no engine resizes the picture's own drawing. */
 .picture {
   position: absolute;
   top: 0;
   left: 0;
   display: block;
-  inline-size: 100%;
-  block-size: 100%;
+  max-inline-size: none;
+  transform-origin: 0 0;
 }

@@ -373,7 +373,12 @@ export function ScreenFrame({
             />
           ) : null}
           {still && picture !== null ? (
-            <img className={styles.picture} src={picture.url} alt={title} />
+            <img
+              className={styles.picture}
+              src={picture.url}
+              alt={title}
+              style={{ transform: `scale(${String(scale)})` }}
+            />
           ) : null}
         </div>
       </div>
