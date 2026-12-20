@@ -1,0 +1,13 @@
+/* A colour token's value beside its text (`Swatch.tsx`). Harness CSS: a patch of a project's
+   colour, which no member draws. Every design value is a token; the colour is the component's
+   inline style. */
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--pm-space-4);
+  block-size: var(--pm-space-4);
+  vertical-align: middle;
+  border: 1px solid var(--pm-border-default);
+  border-radius: var(--pm-radius-detail);
+}

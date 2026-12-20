@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { LOOK_LIMITS, LOOK_PROTOCOL, readAnswer, readLook, type LookMessage } from './frame-look'
+import {
+  LOOK_LIMITS,
+  LOOK_PROTOCOL,
+  matchingEntries,
+  readAnswer,
+  readLook,
+  type LookMessage,
+} from './frame-look'
 
 /**
  * The readers of the look protocol take a message only when every field is what the protocol
@@ -19,7 +26,7 @@ const LOOK: LookMessage = {
     { family: 'Brand Sans', bytes: new Uint8Array([1, 2, 3]), weight: '100 900', style: 'normal' },
   ],
   icons: { delete: [['path', { d: 'M4 4h16' }]], damson: [['circle', { cx: 12, cy: 12, r: 4 }]] },
-  entries: [0, 2],
+  match: 'disabled',
   force: 'hover',
 }
 
@@ -33,10 +40,10 @@ describe('readLook', () => {
     expect(readLook(LOOK)).toEqual({ message: LOOK })
   })
 
-  it('takes a look with no entries and no forced state', () => {
-    const { entries: _entries, force: _force, ...rest } = LOOK
+  it('takes a look with no match and no forced state', () => {
+    const { match: _match, force: _force, ...rest } = LOOK
     const read = readLook(rest)
-    expect('message' in read && read.message.entries).toBe(undefined)
+    expect('message' in read && read.message.match).toBe(undefined)
     expect('message' in read && read.message.force).toBe(undefined)
   })
 
@@ -81,9 +88,17 @@ describe('readLook', () => {
     expect(refusal({ ...LOOK, icons: { Mark: [] } })).toMatch(/kebab/)
   })
 
-  it('refuses a forced state it does not know and an entry that is no place', () => {
+  it('refuses a forced state and a match it does not know', () => {
     expect(refusal({ ...LOOK, force: 'visited' })).toMatch(/force/)
-    expect(refusal({ ...LOOK, entries: [-1] })).toMatch(/entries/)
+    expect(refusal({ ...LOOK, match: 'hidden' })).toBe('`match` is `disabled` or `error`')
+    expect(refusal({ ...LOOK, match: 'toString' })).toMatch(/match/)
+  })
+
+  it('finds the entries a match names', () => {
+    expect(matchingEntries(['default', 'disabled', 'with an error', 'invalid'], 'error')).toEqual([
+      2, 3,
+    ])
+    expect(matchingEntries(['default', 'loading + disabled'], 'disabled')).toEqual([1])
   })
 
   it('reads only fields an object holds as its own', () => {

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   LOOK_PROTOCOL,
   readAnswer,
+  type EntryMatch,
   type ForcedState,
   type LookDrawing,
   type LookDrawn,
@@ -47,8 +48,8 @@ export interface GalleryFrameProps {
   title: string
   look: GalleryLook
   mode: 'light' | 'dark'
-  /** The entries to draw, by their place in the fixture. Every entry when absent. */
-  entries?: readonly number[]
+  /** The entries to draw, by what their names say. Every entry when absent. */
+  match?: EntryMatch
   /** The state every control is drawn in. At rest when absent. */
   force?: ForcedState
   /** Hears each look once it has settled in the frame. */
@@ -115,7 +116,7 @@ export function GalleryFrame({
   title,
   look,
   mode,
-  entries,
+  match,
   force,
   onDrawn,
   onRefused,
@@ -142,7 +143,7 @@ export function GalleryFrame({
       mode,
       fonts: look.fonts,
       icons: look.icons,
-      ...(entries === undefined ? {} : { entries: [...entries] }),
+      ...(match === undefined ? {} : { match }),
       ...(force === undefined ? {} : { force }),
     }
     listeners.current = { onDrawn, onRefused }
@@ -226,10 +227,9 @@ export function GalleryFrame({
   }, [send])
 
   // A new look, mode, choice of entries or state goes to a frame that is ready.
-  const entriesKey = entries === undefined ? '' : entries.join(',')
   useEffect(() => {
     send()
-  }, [send, look, mode, entriesKey, force])
+  }, [send, look, mode, match, force])
 
   // `height` is the first height only: the frame's document writes its own measured height on
   // the element from then on (`frame.tsx`), and React never writes it again.

@@ -31,6 +31,23 @@ export const LOOK_LIMITS = {
 export const FORCED_STATES = ['hover', 'focus', 'pressed'] as const
 export type ForcedState = (typeof FORCED_STATES)[number]
 
+/**
+ * The entries of a gallery a look can ask for by their names: those in a disabled state, and
+ * those that show an error. A fixture names each entry after the state its spec's States table
+ * gives it, so the name is what says it.
+ */
+export const ENTRY_MATCHES = {
+  disabled: /disabled/i,
+  error: /error|invalid|reject/i,
+} as const
+export type EntryMatch = keyof typeof ENTRY_MATCHES
+
+/** The places of the entries whose names match, in order. */
+export const matchingEntries = (names: readonly string[], match: EntryMatch): number[] =>
+  names
+    .map((name, index) => (ENTRY_MATCHES[match].test(name) ? index : -1))
+    .filter((index) => index >= 0)
+
 /** The tags an icon's drawing is made of, as the icon compiler writes it (`design/icons.md`). */
 export const DRAWING_TAGS = ['path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon']
 
@@ -62,8 +79,8 @@ export interface LookMessage {
   fonts: LookFont[]
   /** The product's icons, by role or by a name of its own. */
   icons: Record<string, LookDrawing>
-  /** The entries of the gallery to draw, by their place in it. Every entry when absent. */
-  entries?: number[]
+  /** The entries of the gallery to draw, by what their names say. Every entry when absent. */
+  match?: EntryMatch
   /** The state every control of the gallery is drawn in. At rest when absent. */
   force?: ForcedState
 }
@@ -240,12 +257,16 @@ export function readLook(data: unknown): LookRead<LookMessage> {
     fonts,
     icons,
   }
-  const entries = field(fields, 'entries')
-  if (entries !== undefined) {
-    if (!Array.isArray(entries) || !entries.every(isCount)) {
-      return refuse('`entries` lists places in the gallery: whole numbers from zero')
+  const match = field(fields, 'match')
+  if (match !== undefined) {
+    if (typeof match !== 'string' || !Object.hasOwn(ENTRY_MATCHES, match)) {
+      return refuse(
+        `\`match\` is ${Object.keys(ENTRY_MATCHES)
+          .map((each) => `\`${each}\``)
+          .join(' or ')}`,
+      )
     }
-    message.entries = entries
+    message.match = match as EntryMatch
   }
   const force = field(fields, 'force')
   if (force !== undefined) {

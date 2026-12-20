@@ -103,15 +103,17 @@ describe('GalleryFrame', () => {
     expect(Number(frame().getAttribute('height'))).toBeGreaterThan(240)
   }, 60000)
 
-  it('draws only the entries it names, and again in the other mode', async () => {
-    const { frame, drawn, rerender } = draw({ entries: [0] })
+  it('draws only the entries its match names, and again in the other mode', async () => {
+    const { frame, drawn, rerender } = draw({ match: 'disabled' })
     await settle(drawn, 1)
     const inner = frame().contentDocument!
-    expect(inner.querySelectorAll('section').length).toBe(1)
-    rerender({ mode: 'dark', entries: [0, 1] })
+    const titles = () => [...inner.querySelectorAll('section h2')].map((title) => title.textContent)
+    expect(titles().length).toBeGreaterThan(0)
+    expect(titles().every((title) => /disabled/.test(title ?? ''))).toBe(true)
+    rerender({ mode: 'dark', match: undefined })
     await settle(drawn, 2)
     await expect.poll(() => inner.documentElement.getAttribute('data-mode')).toBe('dark')
-    await expect.poll(() => inner.querySelectorAll('section').length).toBe(2)
+    await expect.poll(() => titles().length).toBeGreaterThan(10)
   }, 60000)
 
   it('holds a forced state on every control', async () => {

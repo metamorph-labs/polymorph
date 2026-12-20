@@ -7,7 +7,13 @@ import { StrictMode, useEffect, useLayoutEffect, useRef, useSyncExternalStore } 
 import { createRoot } from 'react-dom/client'
 
 import { FAMILY_LOADERS, installFonts } from './fonts'
-import { LOOK_PROTOCOL, readLook, type LookAnswer, type LookMessage } from './frame-look'
+import {
+  LOOK_PROTOCOL,
+  matchingEntries,
+  readLook,
+  type LookAnswer,
+  type LookMessage,
+} from './frame-look'
 import { holdForced } from './frame-states'
 import { Gallery } from './harness/Gallery'
 import { ensurePairing, installThemes } from './themes'
@@ -314,7 +320,7 @@ function loadLookFonts(message: LookMessage): void {
     const key = `${font.family}|${font.weight ?? ''}|${font.style ?? ''}|${font.bytes.byteLength}`
     if (addedFaces.has(key)) continue
     addedFaces.add(key)
-    const face = new FontFace(font.family, font.bytes, {
+    const face = new FontFace(font.family, new Uint8Array(font.bytes), {
       ...(font.weight === undefined ? {} : { weight: font.weight }),
       ...(font.style === undefined ? {} : { style: font.style }),
       display: 'swap',
@@ -402,13 +408,21 @@ function LookHost({ states }: { states: ComponentStates }) {
     }
   }, [current])
   if (current === null) return null
+  const { match } = current.message
+  const only =
+    match === undefined
+      ? undefined
+      : matchingEntries(
+          states.entries.map((entry) => entry.name),
+          match,
+        )
   return (
     <div ref={root}>
       <Gallery
         key={current.icons}
         states={states}
         untitled
-        {...(current.message.entries === undefined ? {} : { only: current.message.entries })}
+        {...(only === undefined ? {} : { only })}
       />
     </div>
   )
