@@ -231,18 +231,6 @@ export function withProps(element: Element, props: Record<string, unknown>): Ele
   return Object.keys(props).length > 0 ? ({ ...rest, props } as Element) : (rest as Element)
 }
 
-/** The value with every node's `id` and every element's `states` left out, at any depth. */
-export function withoutIds(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(withoutIds)
-  if (!isRecord(value)) return value
-  const next: Record<string, unknown> = {}
-  for (const [key, field] of Object.entries(value)) {
-    if (isTreeNode(value) && (key === 'id' || (key === 'states' && isElementNode(value)))) continue
-    next[key] = withoutIds(field)
-  }
-  return next
-}
-
 /**
  * Whether two values are equal key for key and byte for byte, in any key order. A key whose value
  * is `undefined` counts as a key. The same object is equal to itself without a look inside, so

@@ -2149,16 +2149,3 @@ export function newElement(
     },
   }
 }
-
-/* -------------------------------------------------------------------------- */
-/* Reading operations                                                         */
-/* -------------------------------------------------------------------------- */
-
-/** The screen an operation changes, when it changes one. */
-export function screenOf(op: Operation): string | undefined {
-  if (op.type.startsWith('element.') || op.type.startsWith('state.'))
-    return (op as { screen: string }).screen
-  if (op.type === 'screen.add') return op.screen.id
-  if (op.type.startsWith('screen.')) return (op as { id: string }).id
-  return undefined
-}

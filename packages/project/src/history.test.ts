@@ -389,6 +389,24 @@ describe('restoring', () => {
   })
 })
 
+it('removes a palette before the palette it names as its more-contrast partner', () => {
+  const azure = start.palettes['azure']!
+  const added = applyAll(
+    start,
+    [
+      { type: 'palette.add', palette: { ...azure, name: 'ocean-strong' } },
+      { type: 'palette.add', palette: { ...azure, name: 'ocean', moreContrast: 'ocean-strong' } },
+    ],
+    ctx,
+  )
+  if (!added.ok) throw new Error(JSON.stringify(added.faults))
+  const built = restore(added.project, start, ctx)
+  expect(built.ok && built.ops).toEqual([
+    { type: 'palette.remove', name: 'ocean' },
+    { type: 'palette.remove', name: 'ocean-strong' },
+  ])
+})
+
 describe('comparing', () => {
   it('lists what changed, part by part and element by element', () => {
     const next = applyAll(
@@ -420,6 +438,28 @@ describe('comparing', () => {
     expect(comparison.comments.removed).toEqual(['cmt_thread02'])
     expect(comparison.same).toBe(false)
     expect(compare(start, starterProject()).same).toBe(true)
+  })
+
+  it('lists the elements of a changed block', () => {
+    const next = applyAll(
+      start,
+      [
+        {
+          type: 'block.set',
+          id: 'blk_promo000',
+          name: 'Offer card',
+          root: { ...(start.blocks['blk_promo000']?.root as Element), props: { label: 'Offer' } },
+        },
+      ],
+      ctx,
+    )
+    if (!next.ok) throw new Error(JSON.stringify(next.faults))
+    expect(compare(start, next.project).blocks).toEqual({
+      added: [],
+      removed: [],
+      changed: ['blk_promo000'],
+      elements: { blk_promo000: { added: [], removed: [], changed: ['n_promo000'], moved: [] } },
+    })
   })
 
   it('notices a new order on its own', () => {

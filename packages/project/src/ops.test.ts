@@ -744,6 +744,139 @@ describe('a new element', () => {
   })
 })
 
+describe('every member', () => {
+  it('that a new element is made for is lawful on a screen, and a refusal names the prop', () => {
+    let made = 0
+    for (const member of REGISTRY.components) {
+      const result = newElement(member.name, REGISTRY, { newId: counterIds(80_000) })
+      if (!result.ok) {
+        expect(result.faults[0]?.message, member.name).toMatch(
+          /^requires (`\w+`, which needs data shaped for code|a handler \(`\w+`\) a design cannot say)$/,
+        )
+        continue
+      }
+      made += 1
+      const placed = applyAll(
+        start,
+        [
+          {
+            type: 'element.insert',
+            screen: WELCOME,
+            parent: 'n_welcome0',
+            index: 0,
+            node: result.element,
+          },
+        ],
+        ctx,
+      )
+      expect(placed.ok && placed.project !== start, member.name).toBe(true)
+    }
+    expect(made).toBeGreaterThan(REGISTRY.components.length / 2)
+  })
+})
+
+describe('nodes inside a value form and blocks inside blocks', () => {
+  const listed = (project: Project) =>
+    applied(project, {
+      type: 'element.insert',
+      screen: SETTINGS,
+      parent: (project.screens[SETTINGS]?.root as Element).id as string,
+      index: 0,
+      node: {
+        id: 'n_list0000',
+        component: 'Stack',
+        children: [
+          {
+            $each: 'items',
+            as: 'item',
+            element: { id: 'n_eachtext', component: 'Text', children: [{ $: 'item' }] },
+          } as never,
+        ],
+      },
+    })
+
+  it('refuse to take, wrap or unwrap a node a value form places', () => {
+    const withList = applied(start, {
+      type: 'screen.set',
+      id: SETTINGS,
+      field: 'inputs',
+      value: [...(start.screens[SETTINGS]?.inputs ?? []), { name: 'items', type: 'string[]' }],
+    })
+    const project = listed(withList)
+    for (const op of [
+      { type: 'element.remove', screen: SETTINGS, id: 'n_eachtext' },
+      {
+        type: 'element.wrap',
+        screen: SETTINGS,
+        id: 'n_eachtext',
+        wrapper: { id: 'n_wrapper0', component: 'Stack' },
+      },
+      { type: 'element.move', screen: SETTINGS, id: 'n_eachtext', parent: 'n_list0000', index: 0 },
+    ] as Operation[]) {
+      expect(refused(project, op)[0], op.type).toMatch(/^op\.id: /)
+    }
+    applied(project, {
+      type: 'element.setProp',
+      screen: SETTINGS,
+      id: 'n_eachtext',
+      name: 'tone',
+      value: 'secondary',
+    })
+  })
+
+  it('refuse a block another block places, and an asset a block uses, naming the block', () => {
+    const inner = {
+      type: 'block.add',
+      block: {
+        id: 'blk_inner000',
+        name: 'Inner',
+        root: {
+          id: 'n_inner000',
+          component: 'Image',
+          props: { src: { $asset: 'ast_hero0000' }, alt: 'A hill' },
+        },
+      },
+    } as unknown as Operation
+    const outer = {
+      type: 'block.add',
+      block: {
+        id: 'blk_outer000',
+        name: 'Outer',
+        root: {
+          id: 'n_outer000',
+          component: 'Stack',
+          children: [{ $block: 'blk_inner000', id: 'n_innerat0' }],
+        },
+      },
+    } as unknown as Operation
+    const project = applied(start, inner, outer)
+    expect(refused(project, { type: 'block.remove', id: 'blk_inner000' })).toEqual([
+      'op.id: the block is still placed by the block `blk_outer000`',
+    ])
+    const placed = applied(project, {
+      type: 'element.insert',
+      screen: SETTINGS,
+      parent: (project.screens[SETTINGS]?.root as Element).id as string,
+      index: 0,
+      node: { $block: 'blk_outer000', id: 'n_outerat0' } as never,
+    })
+    expect(refused(placed, { type: 'asset.remove', id: 'ast_hero0000' })).toEqual([
+      'op.id: the asset is still used by the screen `scr_welcome0`, the block `blk_inner000`',
+    ])
+    expect(
+      refused(placed, {
+        type: 'block.set',
+        id: 'blk_inner000',
+        root: { id: 'n_inner000', component: 'Image', props: { alt: 'A hill' } },
+      }),
+    ).toEqual([
+      'blocks.blk_inner000.root: `Image` is missing its required prop `src`',
+      'blocks.blk_outer000.root.children[0]: `Image` is missing its required prop `src`',
+      'screens.scr_settings.root.children[0].children[0]: `Image` is missing its required prop `src`',
+    ])
+  })
+})
+
 describe('ids and bytes', () => {
   it('makes ids of the lasting form, and round-trips bytes through base64', () => {
     expect(newId('scr')).toMatch(/^scr_[a-z0-9]{8}$/)

@@ -4,6 +4,7 @@ import { decide, oneOffs, repeated, type Decision } from './decide'
 import type { Element, Project } from './model'
 import { applyAll, type Operation } from './ops'
 import { setPin } from './system'
+import { isElementNode, places } from './tree'
 import {
   counterIds,
   deepFreeze,
@@ -152,6 +153,24 @@ describe('the one-off', () => {
         },
       ],
     })
+    if (decision.ok) applied(project, decision.ops)
+  })
+
+  it('reads a part’s own props, and wraps a part it cannot change', () => {
+    const group = places(project.screens[SETTINGS]!.root).find(
+      (place) => isElementNode(place.node) && place.node.component === 'SettingsRow.Group',
+    )?.node as Element
+    const decision = way(
+      decide(
+        project,
+        SETTINGS,
+        group.id as string,
+        { kind: 'density', value: 'comfortable' },
+        BECAUSE,
+        ctx(),
+      ),
+    )
+    expect(decision).toMatchObject({ ok: true, rung: 2 })
     if (decision.ok) applied(project, decision.ops)
   })
 
