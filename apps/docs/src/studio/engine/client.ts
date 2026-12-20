@@ -1,4 +1,4 @@
-import type { ProposeAnswer } from '@polymorph/project/propose'
+import type { ProposeAnswer, ProposeArgs } from '@polymorph/project/propose'
 import type { Registry } from '@polymorph/registry'
 import type { Palette, System } from '@polymorph/engine'
 import type { ScreenSpec } from '@polymorph/spec/schema'
@@ -32,9 +32,11 @@ export interface StudioEngine {
   audit(system: System, palette: Palette): Promise<Audit>
   /**
    * A system and a palette proposed from plain words, and a brand's exact colours when it has
-   * them, with the words the proposal read and the ones it did not understand.
+   * them, with the words the proposal read and the ones it did not understand. `basedOn` names
+   * the house system, or palette, the proposal starts from; without it the proposal starts from
+   * the house system the words move least.
    */
-  propose(words: string, pins?: Pins): Promise<ProposeAnswer>
+  propose(words: string, pins?: Pins, basedOn?: ProposeArgs['basedOn']): Promise<ProposeAnswer>
   /** Stops the worker. A call made after it never settles. */
   close(): void
 }
@@ -95,7 +97,12 @@ export function startStudioEngine(
   return {
     emit: (spec, target, options = {}) => call('emit', { spec, target, options }),
     audit: (system, palette) => call('audit', { system, palette }),
-    propose: (words, pins) => call('propose', pins === undefined ? { words } : { words, pins }),
+    propose: (words, pins, basedOn) =>
+      call('propose', {
+        words,
+        ...(pins === undefined ? {} : { pins }),
+        ...(basedOn === undefined ? {} : { basedOn }),
+      }),
     close: () => worker.terminate(),
   }
 }

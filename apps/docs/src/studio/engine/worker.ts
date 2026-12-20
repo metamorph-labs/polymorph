@@ -75,8 +75,12 @@ const ANSWER: {
 } = {
   emit: ({ spec, target, options }, from) => emitted(spec, target, options, from),
   audit: async ({ system, palette }, from) => auditPair(system, palette, from.components),
-  propose: async ({ words, pins }, from) =>
-    proposeTheme(from.theme, { intent: words, ...(pins === undefined ? {} : { pins }) }),
+  propose: async ({ words, pins, basedOn }, from) =>
+    proposeTheme(from.theme, {
+      intent: words,
+      ...(pins === undefined ? {} : { pins }),
+      ...(basedOn === undefined ? {} : { basedOn }),
+    }),
 }
 
 async function answer(request: Request): Promise<Response> {
