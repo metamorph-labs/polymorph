@@ -103,12 +103,19 @@ to two places, the file is a conflict. Studio keeps its own version and asks the
 keep. The history is Studio's own record, and Studio's history is kept. The merged project is
 checked before Studio takes it in.
 
+**The history after a change made outside.** When Studio reads a project, it replays the history
+to its latest step and compares the result with the project's files. If they differ, the history
+gains one step, "Changes made outside Studio", that turns one into the other, so undo can take back
+an agent's edit like any other. A history that does not read, or does not lead to the project, is
+set aside: the project opens with a new history, and Studio says why.
+
 **One project file.** Firefox and Safari do not let a page write to a folder. There a project is
 one JSON file that holds every file of the folder by its path, with the bytes of a font or an image
 in base64. Open reads it and Save downloads it again under the project's name. The browser puts it
 in the downloads folder and renames it if a file there has the same name. The file holds the
 history, so named versions stay with the project. A file larger than a project may be (50 MB) is
-refused before it is read.
+refused before it is read. In a folder, the history is held to that limit apart from the project's
+files.
 
 **The browser's own copy.** Every browser keeps a copy of the open project in IndexedDB, written a
 second after the changes pause and at once when the page is hidden or closed. It is a safety net,
@@ -132,10 +139,15 @@ What each engine lacks, beside the folder picker:
 
 The code is in two places. `packages/project/src/storage.ts` holds what needs no browser: the
 `ProjectStore` interface the three places share, the layout's paths, the difference between two
-sets of files, the saver that writes only that difference, and the merge. The stores are in
+sets of files, the saver that writes only that difference, the merge, and a project with its
+history as a store holds them (`toStore`, `fromStore`). The stores are in
 `apps/docs/src/studio/storage/`: `folder.ts`, `file.ts`, `autosave.ts`, `lock.ts` and
 `capabilities.ts`, which says what the browser offers. Their tests run in the `docs` browser
 project, with the browser's private file system standing in for a folder the person picks.
+`apps/docs/src/studio/foundation.browser.test.ts` holds all of it together: a project built only
+by operations, undone and redone, saved to each place and reopened as the same project with the
+same history, a project in the format before this one upgraded, and every screen emitted for every
+target by the engine worker.
 
 ## How the page is built
 
