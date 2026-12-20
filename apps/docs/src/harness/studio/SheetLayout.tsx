@@ -15,13 +15,29 @@ export interface SheetLayoutProps {
   label: string
   /** The controls held at the top. */
   head: ReactNode
+  /** Whether a panel is open at the start edge, so the sheet's content sits clear of it. */
+  startPanel?: boolean
+  /** Whether a panel is open at the end edge. */
+  endPanel?: boolean
   children: ReactNode
 }
 
-export function SheetLayout({ label, head, children }: SheetLayoutProps) {
+export function SheetLayout({
+  label,
+  head,
+  startPanel = false,
+  endPanel = false,
+  children,
+}: SheetLayoutProps) {
   return (
     // The region scrolls, so it is a tab stop: a keyboard reaches it to scroll it.
-    <section className={styles.sheet} aria-label={label} tabIndex={0}>
+    <section
+      className={styles.sheet}
+      aria-label={label}
+      tabIndex={0}
+      data-start-panel={startPanel ? '' : undefined}
+      data-end-panel={endPanel ? '' : undefined}
+    >
       <div className={styles.head}>{head}</div>
       <div className={styles.body}>{children}</div>
     </section>

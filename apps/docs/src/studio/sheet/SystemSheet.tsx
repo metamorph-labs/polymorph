@@ -17,6 +17,7 @@ import { useMemo } from 'react'
 
 import { GalleryFrame } from '../../harness/studio/GalleryFrame'
 import { SheetLayout } from '../../harness/studio/SheetLayout'
+import { pairingWords } from '../state/pairing-words'
 import { REGISTRY } from '../../registry'
 import type { StudioSlotProps } from '../shell/slots'
 import type { SheetView } from '../state/view-store'
@@ -89,7 +90,7 @@ export function SystemSheet({
           Your system
         </Heading>
         <Text size="sm" tone="secondary">
-          {`Every part of your interface, drawn in ${pairing.system} with ${pairing.palette}. Open one to see what it is made of and to change how it alone looks.`}
+          {`Every part of your interface, drawn in ${pairingWords(pairing)}. Open one to see what it is made of and to change how it alone looks.`}
         </Text>
       </Stack>
       <Inline gap={4} wrap align="end">
@@ -131,7 +132,12 @@ export function SystemSheet({
   )
 
   return (
-    <SheetLayout label="Your system" head={head}>
+    <SheetLayout
+      label="Your system"
+      head={head}
+      startPanel={view.panels.design}
+      endPanel={view.panels.history}
+    >
       <Stack gap={5}>
         {look.ok ? null : (
           <Alert tone="warning" title="Your system can’t be drawn right now">

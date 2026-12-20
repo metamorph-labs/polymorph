@@ -163,13 +163,25 @@ describe('the Studio page', () => {
       'Open',
       'Save',
       'Download',
+      'Export',
+      'Screens',
+      'System sheet',
       'Undo',
       'Redo',
       'History',
     ])
     expect(shown.get('New')?.disabled).toBe(false)
     expect(shown.get('Open')?.disabled).toBe(false)
-    for (const name of ['Save', 'Download', 'Undo', 'Redo', 'History']) {
+    for (const name of [
+      'Save',
+      'Download',
+      'Export',
+      'Screens',
+      'System sheet',
+      'Undo',
+      'Redo',
+      'History',
+    ]) {
       expect(shown.get(name)?.disabled, name).toBe(true)
     }
     expect(page.querySelector('h2')?.textContent).toBe('Make your own design system')
@@ -506,6 +518,34 @@ describe('the Studio page', () => {
     await userEvent.click(button('Hide the history')!)
     await vi.waitFor(() => expect(history().hidden).toBe(true))
     await vi.waitFor(() => expect(document.activeElement).toBe(commands(page).get('History')))
+  })
+
+  it('switches the space under the bar between the screens and the system sheet', async () => {
+    const { page, session } = await drawWithFolder()
+    await userEvent.click(commands(page).get('System sheet')!)
+    await vi.waitFor(() => expect(session.view.getSnapshot().area).toBe('sheet'))
+    expect(page.textContent).not.toContain('Previewing Relay')
+    await userEvent.click(commands(page).get('Screens')!)
+    await vi.waitFor(() => expect(page.textContent).toContain('Previewing Relay'))
+  })
+
+  it('opens the export of the system from the bar', async () => {
+    const { page } = await drawWithFolder()
+    await userEvent.click(commands(page).get('Export')!)
+    await vi.waitFor(() =>
+      expect(document.querySelector('[role="dialog"]')?.textContent ?? '').toContain('Download'),
+    )
+  })
+
+  it('offers the project’s fonts, icons and images under the design panel’s Brand files tab', async () => {
+    const handle = await folderWithProject()
+    const made = testSession({ pickFolder: () => Promise.resolve(handle) })
+    await made.session.openFolder()
+    draw({ session: made.session, preview: PreviewProbe })
+    await userEvent.click(browser.getByRole('tab', { name: 'Brand files' }))
+    await vi.waitFor(() =>
+      expect(browser.getByRole('tab', { name: 'Fonts' }).element()).toBeTruthy(),
+    )
   })
 
   it('has no accessibility fault, with no project open and with one open', async () => {

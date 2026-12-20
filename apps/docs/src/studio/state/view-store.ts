@@ -56,6 +56,8 @@ export interface StudioView {
   canvas: CanvasPlace
   /** Which of Studio's panels are open. */
   panels: { design: boolean; history: boolean }
+  /** What the space under the bar shows: the project's screens or its system sheet. */
+  area: 'screens' | 'sheet'
   /** What the system sheet shows. */
   sheet: SheetView
   /** The device the preview draws at. */
@@ -76,6 +78,7 @@ export const START: StudioView = {
   selection: [],
   canvas: { x: 0, y: 0, zoom: 1 },
   panels: { design: true, history: false },
+  area: 'screens',
   sheet: SHEET_START,
   device: 'desktop',
   mode: 'light',

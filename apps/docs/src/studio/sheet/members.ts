@@ -1,4 +1,4 @@
-import type { Project, ProjectRegistry, System, TokenRow } from '@polymorph/project'
+import type { ProjectRegistry, System, TokenRow } from '@polymorph/project'
 import type { Registry, RegistryComponent } from '@polymorph/registry'
 import { memberSlug } from '@polymorph/registry/exceptions'
 import { RADIUS_STEPS, SHADOW_STEPS, SPACE_STEPS, type ComponentException } from '@polymorph/theme'
@@ -339,20 +339,8 @@ export function impactWords(
   return `${member} on ${String(screens.length)} ${screens.length === 1 ? 'screen' : 'screens'}`
 }
 
-/** The project's main pairing, or the one chosen when the project still holds it. */
-export function sheetPairing(
-  project: Project,
-  chosen: { system: string; palette: string } | null,
-): { system: string; palette: string } {
-  if (
-    chosen !== null &&
-    Object.hasOwn(project.systems, chosen.system) &&
-    Object.hasOwn(project.palettes, chosen.palette)
-  ) {
-    return chosen
-  }
-  return project.manifest.main
-}
+/** The pairing the sheet draws: the one the design panel edits. */
+export { editedPairing as sheetPairing } from '../state/pairing'
 
 /** Whether a registry is the whole registry the sheet reads, and not the run-time table. */
 export const isFullRegistry = (registry: ProjectRegistry): registry is Registry =>

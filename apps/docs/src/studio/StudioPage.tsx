@@ -8,7 +8,9 @@ import { useMeta } from '../meta'
 import { REGISTRY } from '../registry'
 import { DEFAULT_SYSTEM, findSystem } from '../themes'
 import { StudioDesign } from './design/StudioDesign'
+import { StudioExport } from './export/StudioExport'
 import { StudioPreview } from './preview/StudioPreview'
+import { SystemSheet } from './sheet/SystemSheet'
 import { BrowserSupportDialog, KeysDialog } from './shell/HelpDialogs'
 import { HistoryPanel } from './shell/HistoryPanel'
 import { commandFor } from './shell/keys'
@@ -102,7 +104,7 @@ function Studio({
   const session = useSession()
   const state = useProjectState()
   const view = useView()
-  const [dialog, setDialog] = useState<'new' | 'open' | 'browsers' | 'keys' | null>(null)
+  const [dialog, setDialog] = useState<'new' | 'open' | 'export' | 'browsers' | 'keys' | null>(null)
   const show = (name: typeof dialog) => () => setDialog(name)
   const shown = (name: typeof dialog) => (open: boolean) => setDialog(open ? name : null)
 
@@ -158,6 +160,7 @@ function Studio({
           <StudioBar
             onNew={show('new')}
             onOpen={show('open')}
+            onExport={show('export')}
             onBrowserSupport={show('browsers')}
             onKeys={show('keys')}
           />
@@ -167,13 +170,14 @@ function Studio({
           <StartView onNew={show('new')} onOpen={show('open')} />
         ) : (
           <>
-            <Preview {...slot} />
+            {slot.view.area === 'sheet' ? <SystemSheet {...slot} /> : <Preview {...slot} />}
             <Panels slot={slot} design={Design} />
           </>
         )}
       </StudioLayout>
       <NewProjectDialog open={dialog === 'new'} onOpenChange={shown('new')} />
       <OpenDialog open={dialog === 'open'} onOpenChange={shown('open')} />
+      <StudioExport open={dialog === 'export'} onOpenChange={shown('export')} />
       <BrowserSupportDialog open={dialog === 'browsers'} onOpenChange={shown('browsers')} />
       <KeysDialog open={dialog === 'keys'} onOpenChange={shown('keys')} />
       <OutsideChangesDialog />

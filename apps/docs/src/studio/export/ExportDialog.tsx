@@ -5,6 +5,7 @@ import {
   type Project,
   type ProjectRegistry,
 } from '@polymorph/project'
+import { pairingWords } from '../state/pairing-words'
 import { Alert, Button, Dialog, List, Stack, Text } from '@polymorph/react-ui'
 import { useMemo, useState } from 'react'
 
@@ -117,7 +118,7 @@ export function ExportDialog({
       }}
       size="lg"
       title="Export your design"
-      description={`The files a developer or an agent needs to build with ${pairing.system} and ${pairing.palette}.`}
+      description={`The files a developer or an agent needs to build with ${pairingWords(pairing)}.`}
       closeLabel="Close"
       footer={
         result?.ok === true ? (

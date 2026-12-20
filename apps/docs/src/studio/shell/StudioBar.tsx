@@ -38,9 +38,11 @@ export interface StudioBarProps {
   onOpen: () => void
   onBrowserSupport: () => void
   onKeys: () => void
+  /** Opens the export of the system's files, stylesheet and design tokens. */
+  onExport: () => void
 }
 
-export function StudioBar({ onNew, onOpen, onBrowserSupport, onKeys }: StudioBarProps) {
+export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }: StudioBarProps) {
   const session = useSession()
   const state = useProjectState()
   const view = useView()
@@ -58,6 +60,22 @@ export function StudioBar({ onNew, onOpen, onBrowserSupport, onKeys }: StudioBar
       label: 'Download',
       disabled: project === null,
       onSelect: () => void session.download(),
+    },
+    { id: 'export', label: 'Export', disabled: project === null, onSelect: onExport },
+    { kind: 'separator' },
+    {
+      id: 'screens',
+      label: 'Screens',
+      pressed: view.area === 'screens',
+      disabled: project === null,
+      onSelect: () => session.view.set({ area: 'screens' }),
+    },
+    {
+      id: 'sheet',
+      label: 'System sheet',
+      pressed: view.area === 'sheet',
+      disabled: project === null,
+      onSelect: () => session.view.set({ area: 'sheet' }),
     },
     { kind: 'separator' },
     {

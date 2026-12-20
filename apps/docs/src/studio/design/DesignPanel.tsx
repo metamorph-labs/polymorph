@@ -8,7 +8,7 @@ import {
 } from '@polymorph/project'
 import { Alert, Stack, Tabs } from '@polymorph/react-ui'
 import type { Mode } from '@polymorph/theme'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { REGISTRY } from '../../registry'
 import { DesignContext, type Design } from './context'
@@ -44,6 +44,8 @@ export interface DesignPanelProps {
   onPairingChange?: (pairing: Pairing) => void
   /** The engine that proposes looks from words. The panel starts its own when none is given. */
   engine?: Proposer
+  /** The project's fonts, icons and images, under the Brand files tab. */
+  brand?: ReactNode
 }
 
 /** The panel's tabs. */
@@ -51,6 +53,7 @@ const TABS = [
   { value: 'look', label: 'Look' },
   { value: 'words', label: 'Mood words' },
   { value: 'tokens', label: 'Tokens' },
+  { value: 'brand', label: 'Brand files' },
 ]
 
 export function DesignPanel({
@@ -59,6 +62,7 @@ export function DesignPanel({
   dispatch,
   onPairingChange,
   engine,
+  brand = null,
 }: DesignPanelProps) {
   const [refusal, setRefusal] = useState<{ spot: string; reasons: readonly string[] } | null>(null)
   const [tab, setTab] = useState('look')
@@ -152,6 +156,7 @@ export function DesignPanel({
           <Tabs.Content value="tokens">
             <TokenTable />
           </Tabs.Content>
+          <Tabs.Content value="brand">{brand}</Tabs.Content>
         </Tabs>
       </Stack>
     </DesignContext>
