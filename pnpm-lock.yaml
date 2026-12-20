@@ -1607,6 +1607,9 @@ importers:
       '@polymorph/registry':
         specifier: workspace:*
         version: link:../registry
+      '@polymorph/spec':
+        specifier: workspace:*
+        version: link:../spec
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

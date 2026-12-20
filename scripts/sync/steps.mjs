@@ -48,6 +48,11 @@ export const STEPS = [
     from: 'packages/spec/src/reference.ts',
   },
   {
+    script: 'project:schema',
+    writes: "the project format's JSON Schemas",
+    from: 'packages/project/src/shape.ts',
+  },
+  {
     script: 'agents',
     writes: "the coding agents' plugin, its marketplaces and server.json",
     from: 'packages/cli/src/plugin.ts and the skill texts',

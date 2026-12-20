@@ -14,16 +14,27 @@ import { describe, expect, it } from 'vitest'
  * the reason it runs in a browser. Type-only imports are skipped, as the compiler erases them
  * (`verbatimModuleSyntax`), and so are the package's own tests.
  *
- * The walk follows `@polymorph/theme` into its source, because the build inlines it: a node
- * module the theme came to import would reach the package's page through it.
+ * The walk follows `@polymorph/theme`, and the spec's validator with the registry modules it
+ * reads, into their source, because the build inlines them: a node module one of them came to
+ * import would reach the package's page through it.
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
 const SRC = 'packages/project/src'
 
-/** The workspace packages the build inlines, by specifier, and the file each names. */
+/** The workspace modules the build inlines, by specifier, and the file each names. */
 const INLINED: Record<string, string> = {
   '@polymorph/theme': 'packages/theme/src/index.ts',
+  // The screen spec's validator and schema, and the registry's pure modules they read: the same
+  // modules the run-time core inlines (`packages/screen/src/browser-surface.test.ts`).
+  '@polymorph/spec/schema': 'packages/spec/src/schema.ts',
+  '@polymorph/spec/validate': 'packages/spec/src/validate.ts',
+  '@polymorph/spec/action-type': 'packages/spec/src/action-type.ts',
+  '@polymorph/registry/shape': 'packages/registry/src/shape.ts',
+  '@polymorph/registry/platforms': 'packages/registry/src/platforms.ts',
+  '@polymorph/registry/frameworks': 'packages/registry/src/frameworks.ts',
+  '@polymorph/registry/runtime-members': 'packages/registry/src/runtime-members.ts',
+  '@polymorph/rules/usage': 'packages/rules/src/usage.ts',
 }
 
 /** The packages a module may import, each with why it runs in a browser. */
@@ -101,6 +112,10 @@ describe('the project core runs in a page', () => {
 
   it('walks into the theme engine it inlines', () => {
     expect(reach('propose.ts').files.has('packages/theme/src/index.ts')).toBe(true)
+  })
+
+  it('walks into the screen spec’s validator, which the checker runs', () => {
+    expect(reach('index.ts').files.has('packages/spec/src/validate.ts')).toBe(true)
   })
 
   it('would fail on the spec emitter, which loads Prettier and TypeScript', () => {

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by `pnpm project:schema` from packages/project/src/shape.ts. Do not edit.",
+  "title": "A Polymorph project’s asset list, `assets/assets.json`",
+  "type": "object",
+  "description": "The fonts, icons and images a project holds, each with its file.",
+  "properties": {
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ast_[a-z0-9]{8}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "font",
+              "icon",
+              "image"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "The asset’s name, as a person reads it."
+          },
+          "file": {
+            "type": "string",
+            "description": "The file in the kind’s folder (`assets/fonts`, `assets/icons`, `assets/images`).",
+            "pattern": "^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)*\\.[a-z0-9]+$"
+          },
+          "family": {
+            "type": "string",
+            "description": "For a font: the family name a system’s `fonts` slot names."
+          },
+          "shareable": {
+            "type": "boolean",
+            "description": "For a font: whether its licence allows sharing the file with the project."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "assets"
+  ],
+  "additionalProperties": false
+}

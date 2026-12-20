@@ -122,9 +122,13 @@ const PACKAGES = [
   // types included (`packages/screen/scripts/emit-types.mjs`).
   { dir: 'packages/screen', bundled: ['@polymorph/registry', '@polymorph/spec'] },
   // The design project core: the project format and the theme proposer. Its build inlines the
-  // theme engine, types included, as the engine's does (`packages/project/vite.build.config.ts`,
-  // `packages/project/scripts/emit-types.mjs`), and keeps `culori` and `zod` as dependencies.
-  { dir: 'packages/project', bundled: ['@polymorph/theme'] },
+  // theme engine and the spec's and the registry's pure modules, types included
+  // (`packages/project/vite.build.config.ts`, `packages/project/scripts/emit-types.mjs`), and
+  // keeps `culori` and `zod` as dependencies.
+  {
+    dir: 'packages/project',
+    bundled: ['@polymorph/theme', '@polymorph/registry', '@polymorph/spec'],
+  },
   { dir: 'packages/react', bundled: [] },
   // CSS Modules source, packed as it is: `build: false` skips the build and
   // allows the `src/` directory every other package keeps out of its tarball.

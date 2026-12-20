@@ -14,16 +14,17 @@ import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /**
- * Emit the project package's declarations, with those of the theme engine it
+ * Emit the project package's declarations, with those of the modules it
  * inlines.
  *
- * The build inlines `@polymorph/theme` (`vite.build.config.ts`), which is not
- * published, so a declaration that still named `@polymorph/theme` would leave
- * a consumer's TypeScript with nothing there, and every type it names would be
+ * The build inlines `@polymorph/theme` and the pure modules of
+ * `@polymorph/spec` and `@polymorph/registry` (`vite.build.config.ts`), none
+ * of which is published, so a declaration that still named one would leave a
+ * consumer's TypeScript with nothing there, and every type it names would be
  * `any`. As the engine and the screen core do
  * (`packages/engine/scripts/emit-types.mjs`,
- * `packages/screen/scripts/emit-types.mjs`), the theme's declarations are
- * emitted into `types/_internal/theme/`, and every specifier that names it is
+ * `packages/screen/scripts/emit-types.mjs`), their declarations are emitted
+ * into `types/_internal/<package>/`, and every specifier that names one is
  * rewritten to a relative path. The published types are then as
  * self-contained as the published code.
  *
@@ -49,7 +50,7 @@ rmSync(NEXT, { recursive: true, force: true })
 cpSync(SCRATCH, NEXT, { recursive: true })
 
 /** The workspace packages the build inlines, by name. */
-const INLINED = ['theme']
+const INLINED = ['theme', 'spec', 'registry']
 
 const exportsOf = (name) =>
   JSON.parse(readFileSync(resolve(REPO, 'packages', name, 'package.json'), 'utf8')).exports
@@ -172,4 +173,6 @@ rmSync(TYPES, { recursive: true, force: true })
 renameSync(NEXT, TYPES)
 rmSync(SCRATCH, { recursive: true, force: true })
 
-console.log('project: declarations at dist/types/, with the inlined theme engine inside')
+console.log(
+  'project: declarations at dist/types/, with the inlined theme engine, spec and registry modules inside',
+)

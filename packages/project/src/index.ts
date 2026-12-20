@@ -8,16 +8,62 @@
  * module (`browser-surface.test.ts` holds it to that), and it reads no file: whatever a project is
  * read from, a folder, a downloaded file or a link, the caller reads it and hands the data in.
  *
- * It holds the format's identifier and the theme proposer, which turns plain words, and a brand's
- * exact colours, into a checked system and palette (`./propose`).
+ * It holds the format (`model.ts`) and its checker (`check.ts`), lasting ids (`ids.ts`), a project as
+ * the files of its folder (`files.ts`) and as one project file (`bundle.ts`), the upgrade of an
+ * older format (`upgrade.ts`), what may come in from outside (`safe.ts`), the payload of a Studio
+ * link (`link.ts`), the format's published JSON Schemas (`schema.ts`), and the theme proposer,
+ * which turns plain words, and a brand's exact colours, into a checked system and palette
+ * (`./propose`).
  */
 
-/**
- * The format of a project, written into every project's manifest. A minor release may add to the
- * format; only a major release removes from it, with a step that upgrades an older project. A
- * tool refuses a project whose format it does not know and names the version that reads it.
- */
-export const PROJECT_FORMAT = 'polymorph-project/1'
+export * from './model'
+export { checkProject, checkScreen, MAX_DEPTH } from './check'
+export type { Checked, CheckResult, ScreenContext } from './check'
+export {
+  assignIds,
+  assignScreenIds,
+  ID_PATTERN,
+  ID_PREFIXES,
+  idMaker,
+  idPattern,
+  idsOf,
+  isId,
+  matchBlockIds,
+  matchIds,
+  newId,
+} from './ids'
+export type { IdKind, IdPrefix, MatchOptions, RandomBytes } from './ids'
+export { fromFiles, jsonText, ordered, toFiles } from './files'
+export type { KeyOrder, ReadOptions } from './files'
+export { bundle, BUNDLE_EXTENSION, BUNDLE_FORMAT, pathFault, unbundle } from './bundle'
+export { fromBase64, fromBase64Url, toBase64, toBase64Url } from './base64'
+export { upgrade, UPGRADES } from './upgrade'
+export type { UpgradeStep } from './upgrade'
+export {
+  EXTENSIONS,
+  LIMITS,
+  readableSize,
+  sanitiseSvg,
+  sizeFault,
+  sniff,
+  SVG_MAX_DEPTH,
+  SVG_MAX_ELEMENTS,
+} from './safe'
+export type { FileType, Limited, SvgResult } from './safe'
+export { decodeLink, encodeLink, LINK_LIMIT, LINK_VERSION, MAX_INFLATED } from './link'
+export type { LinkPayload } from './link'
+export { jsonSchema, SCHEMA_DIR, SCHEMA_DOCUMENTS, schemaFiles } from './schema'
+export {
+  assetFile,
+  blockFile,
+  kebab,
+  paletteFile,
+  screenFile,
+  sortedAssets,
+  systemFile,
+} from './names'
+export { isNode, mapNodes, mapRoot, namedAssets, nodesOf, placedBlocks } from './tree'
+export type { TreeNode, Visited } from './tree'
 
 export {
   COLOUR_NAMES,
