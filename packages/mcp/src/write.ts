@@ -1364,7 +1364,7 @@ export function newProject(context: WriteContext, args: NewProjectArgs): NewProj
     faults: [],
     next:
       `Add each screen as ${there('screens/<name>.json')}, a screen spec named in PascalCase, ` +
-      'with no ids: the project gives them. Then call `check_project` on the folder after each ' +
-      'edit, until it has no fault.',
+      'with no ids: the project gives them. After each edit, check the folder with ' +
+      '`check_project` or `polymorph project check`, until it has no fault.',
   }
 }
