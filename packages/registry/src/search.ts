@@ -8,13 +8,13 @@ import type { RegistryComponent } from './vocabulary'
 /**
  * Search over the registry. It lives here, not in the MCP server, so that the
  * two fronts that browse the vocabulary (the agent's `search_components` and
- * the workbench's Components page) rank with the same rule. The registry is
+ * the docs site's components page) rank with the same rule. The registry is
  * the single source of what exists, and this file is the single source of how
  * a query finds it. No front computes anything the registry does not hold.
  *
  * It is published as its own subpath (`@polymorph/registry/search`) and is
  * browser-safe because its only value import is a JSON document, which a
- * bundler inlines. So the workbench can rank in the page, while the root index
+ * bundler inlines. So the docs site can rank in the page, while the root index
  * keeps `buildRegistry` and its `node:fs` for the tools that run with file
  * access.
  *

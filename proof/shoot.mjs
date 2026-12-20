@@ -12,9 +12,12 @@ import { chromium } from 'playwright'
  * every scene described as data rather than as a sequence of clicks. A scene
  * that needs interaction declares it in `act`.
  *
- * It shoots the **built** app rather than the dev server. `vite preview` serves
+ * It shoots the **built** apps rather than the dev servers. `vite preview` serves
  * what ships, and a proof taken against a dev bundle would only prove something
- * about the dev bundle.
+ * about the dev bundle. Two apps are served: the workbench draws Relay and the
+ * sample pages, and the docs site's specimen document draws each member's
+ * gallery (`/frame.html?component=<member>`). A scene names the docs site with
+ * `site: 'docs'`.
  *
  * The viewport is a parameter rather than a constant, because the phone lane
  * (`docs/layout.md`, the phone register) is the same pipeline at a different
@@ -25,7 +28,14 @@ import { chromium } from 'playwright'
  */
 
 export const PORT = 4173
-const ORIGIN = `http://localhost:${PORT}`
+
+/** The app each scene is drawn in, by the `site` it names, and the port it is served on. */
+const SITES = {
+  workbench: { filter: '@polymorph/workbench', port: PORT },
+  docs: { filter: '@polymorph/docs', port: PORT + 1 },
+}
+
+const originOf = (site) => `http://localhost:${SITES[site].port}`
 
 /** The desktop the baseline and churn scenes are shot at, and the phone lane's phone. */
 export const DESKTOP = { width: 1440, height: 900 }
@@ -50,20 +60,20 @@ export async function capture(command, args) {
   return out.trim()
 }
 
-async function reachable() {
+async function reachable(origin) {
   try {
-    return (await fetch(ORIGIN)).ok
+    return (await fetch(origin)).ok
   } catch {
     return false
   }
 }
 
-async function waitForServer() {
+async function waitForServer(origin) {
   for (let attempt = 0; attempt < 100; attempt += 1) {
-    if (await reachable()) return
+    if (await reachable(origin)) return
     await new Promise((resolve) => setTimeout(resolve, 200))
   }
-  throw new Error(`proof: ${ORIGIN} never came up`)
+  throw new Error(`proof: ${origin} never came up`)
 }
 
 /**
@@ -75,7 +85,7 @@ async function waitForServer() {
  */
 export async function openStudio({ viewport = DESKTOP } = {}) {
   /*
-   * Nothing else may be on the port.
+   * Nothing else may be on either port.
    *
    * Otherwise `vite preview` without `--strictPort` moves to the next free port,
    * this script keeps polling the original, and every screenshot shows whatever
@@ -83,11 +93,13 @@ export async function openStudio({ viewport = DESKTOP } = {}) {
    * Both paths are closed: the check below, and `--strictPort` so vite refuses
    * to move.
    */
-  if (await reachable()) {
-    throw new Error(
-      `proof: something is already serving ${ORIGIN}.\n` +
-        'Stop it first — otherwise the screenshots would be of that, not of this build.',
-    )
+  for (const site of Object.keys(SITES)) {
+    if (await reachable(originOf(site))) {
+      throw new Error(
+        `proof: something is already serving ${originOf(site)}.\n` +
+          'Stop it first — otherwise the screenshots would be of that, not of this build.',
+      )
+    }
   }
 
   const build = await run('pnpm', ['build'])
@@ -98,21 +110,14 @@ export async function openStudio({ viewport = DESKTOP } = {}) {
    * wrapper. Killing the pid kills pnpm and leaves the real vite process holding
    * the port, which causes the stale-server problem above.
    */
-  const server = spawn(
-    'pnpm',
-    [
-      '--filter',
-      '@polymorph/workbench',
-      'exec',
-      'vite',
-      'preview',
-      '--strictPort',
-      '--port',
-      String(PORT),
-    ],
-    { stdio: 'ignore', detached: true },
+  const servers = Object.values(SITES).map(({ filter, port }) =>
+    spawn(
+      'pnpm',
+      ['--filter', filter, 'exec', 'vite', 'preview', '--strictPort', '--port', String(port)],
+      { stdio: 'ignore', detached: true },
+    ),
   )
-  await waitForServer()
+  for (const site of Object.keys(SITES)) await waitForServer(originOf(site))
 
   const browser = await chromium.launch()
   const page = await browser.newPage({ viewport, deviceScaleFactor: 2 })
@@ -150,7 +155,9 @@ export async function openStudio({ viewport = DESKTOP } = {}) {
      */
     async shot(directory, name, scene) {
       mkdirSync(directory, { recursive: true })
-      await page.goto(`${ORIGIN}${scene.route}`, { waitUntil: 'networkidle' })
+      await page.goto(`${originOf(scene.site ?? 'workbench')}${scene.route}`, {
+        waitUntil: 'networkidle',
+      })
       await page.evaluate((attributes) => {
         for (const [attribute, value] of Object.entries(attributes)) {
           if (value === undefined) document.documentElement.removeAttribute(attribute)
@@ -168,15 +175,19 @@ export async function openStudio({ viewport = DESKTOP } = {}) {
     async close() {
       await browser.close()
       // The group, not the pid. See the `detached` note above.
-      try {
-        process.kill(-server.pid, 'SIGTERM')
-      } catch {
-        server.kill()
+      for (const server of servers) {
+        try {
+          process.kill(-server.pid, 'SIGTERM')
+        } catch {
+          server.kill()
+        }
       }
-      // The next churn rebuilds and serves on the same port. Returning before
-      // the socket is free would trip the port check above.
-      for (let attempt = 0; attempt < 50 && (await reachable()); attempt += 1) {
-        await new Promise((resolve) => setTimeout(resolve, 100))
+      // The next churn rebuilds and serves on the same ports. Returning before
+      // the sockets are free would trip the port check above.
+      for (const site of Object.keys(SITES)) {
+        for (let attempt = 0; attempt < 50 && (await reachable(originOf(site))); attempt += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 100))
+        }
       }
     },
   }

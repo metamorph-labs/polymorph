@@ -10,8 +10,8 @@ import { ModeSwitch } from './ModeSwitch'
  *
  * `'use client'` because the controlled entry holds its choice in state and passes a handler.
  *
- * The first entry follows the document, so in the workbench gallery it shows and sets the
- * workbench's own mode. The controlled entry holds its choice the way an application that saves
+ * The first entry follows the document, so in a gallery it shows and sets the mode of the page
+ * that draws it. The controlled entry holds its choice the way an application that saves
  * it does, and the contract's keys run there, so the behaviour law does not change the mode of
  * the page it runs on.
  */

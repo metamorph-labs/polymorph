@@ -15,7 +15,6 @@ import {
 } from '@polymorph/react-ui'
 import { useState } from 'react'
 
-import { DRAFT_SYSTEM, getDraftRuntime } from '../draft-boot'
 import { findPairing, SYSTEMS } from '../themes'
 import styles from './MoodboardPage.module.css'
 import { useThemeAttributes } from './useThemeAttributes'
@@ -23,8 +22,8 @@ import { useThemeAttributes } from './useThemeAttributes'
 /**
  * The mood board shows the current system on one page: its direction text, type, palette, shape,
  * components and both modes. Everything is live. The swatches read `var(--pm-*)` and the collage
- * uses vocabulary members. So the board shows whatever pairing the toolbar (or an ambient draft)
- * has applied. Switching the system changes the look while the labels stay the same.
+ * uses vocabulary members. So the board shows whatever pairing the toolbar has applied. Switching
+ * the system changes the look while the labels stay the same.
  *
  * This is harness chrome, so it may use its own layout. Every colour, length and face below still
  * comes from a `--pm-*` token.
@@ -32,8 +31,7 @@ import { useThemeAttributes } from './useThemeAttributes'
 
 /**
  * Each shipped system's `**Direction:**` paragraph, read from its rationale file. The board
- * quotes it verbatim. Drafts have no rationale yet, and the board says so rather than inventing
- * one.
+ * quotes it verbatim. A system with no rationale file is said to have none.
  */
 const RATIONALES = import.meta.glob('../../../design/systems/*.md', {
   eager: true,
@@ -106,11 +104,10 @@ function Collage({ mode }: { mode: Mode }) {
 
 export function MoodboardPage() {
   const attributes = useThemeAttributes()
-  const wearingDraft = attributes.system === DRAFT_SYSTEM
   const theme = findPairing(attributes.system, attributes.palette)
   const system = SYSTEMS.find((candidate) => candidate.name === attributes.system)
-  const axes = wearingDraft ? (getDraftRuntime()?.resolved.axes ?? theme.axes) : theme.axes
-  const direction = wearingDraft ? null : directionOf(attributes.system)
+  const axes = theme.axes
+  const direction = directionOf(attributes.system)
   const glass = axes.depth === 'glass'
 
   return (
@@ -119,15 +116,8 @@ export function MoodboardPage() {
         <p className={styles.eyebrow}>
           {attributes.system} / {attributes.palette}
         </p>
-        <h1 className={styles.title}>
-          {wearingDraft ? 'Your draft' : (system?.name ?? attributes.system)}
-        </h1>
-        <p className={styles.direction}>
-          {direction ??
-            (wearingDraft
-              ? 'Rationale unwritten — drafts earn one at save. The board below is already telling you what it will need to say.'
-              : 'No rationale on file for this system.')}
-        </p>
+        <h1 className={styles.title}>{system?.name ?? attributes.system}</h1>
+        <p className={styles.direction}>{direction ?? 'No rationale on file for this system.'}</p>
         <div className={styles.axes}>
           {AXIS_NAMES.map((axis) => (
             <span key={axis} className={styles.axisChip}>

@@ -1,6 +1,5 @@
 import { DATA_ATTRS, FONT_ROLES, fontSlot } from '@polymorph/engine'
 
-import { DRAFT_SYSTEM, draftFontFamilies } from './draft-boot'
 import { DEFAULT_SYSTEM, SYSTEMS } from './themes'
 
 /**
@@ -19,8 +18,8 @@ import { DEFAULT_SYSTEM, SYSTEMS } from './themes'
  * (`pnpm add` in each app).
  *
  * Loading is triggered by the `data-system` attribute rather than by the pickers, because every
- * system change sets that attribute. The toolbar, the studio, Relay's settings screen and the
- * proof harness all set it. The proof harness sets attributes directly on purpose
+ * system change sets that attribute. The toolbar, Relay's settings screen and the proof harness
+ * all set it. The proof harness sets attributes directly on purpose
  * (`proof/shoot.mjs`). fontsource ships `font-display: swap` and every slot has a fallback stack,
  * so text stays visible while a family loads.
  */
@@ -36,15 +35,13 @@ import { FAMILY_LOADERS } from './fonts.gen'
 const started = new Set<string>()
 
 /**
- * Starts loading the named families. Exported for the one caller that is not a system: the
- * studio previews a draft, whose slots may name any family in the catalogue before any system
- * declares that combination.
+ * Starts loading the named families.
  *
  * A family that fails to load is handled by `font-display: swap` and the fallback stacks. The
  * page stays legible and the failed request is still in the network log, so the rejection is not
  * rethrown. An unmapped family is treated the same way.
  */
-export function loadFontFamilies(families: readonly string[]): void {
+function loadFontFamilies(families: readonly string[]): void {
   for (const family of families) {
     if (started.has(family)) continue
     started.add(family)
@@ -53,14 +50,6 @@ export function loadFontFamilies(families: readonly string[]): void {
 }
 
 function loadSystemFonts(name: string): void {
-  // The draft is not in `SYSTEMS`, so its families come from the runtime slot. Otherwise a reload
-  // into an ambient draft would render fallback faces without any error.
-  if (name === DRAFT_SYSTEM) {
-    const families = draftFontFamilies()
-    if (families !== null) loadFontFamilies(families)
-    return
-  }
-
   const system = SYSTEMS.find((candidate) => candidate.name === name)
   if (!system) return
   loadFontFamilies(FONT_ROLES.map((role) => fontSlot(system.fonts, role).family))

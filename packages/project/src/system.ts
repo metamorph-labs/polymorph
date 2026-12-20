@@ -3,9 +3,8 @@
  * comes from, the operations that set a system-wide override, a member exception or a palette pin,
  * and the readability verdict on a pairing, with each fault naming the field that causes it.
  *
- * The verdict runs the same checks, in the same order and with the same words, as the
- * workbench's draft studio (`apps/workbench/src/studio/draft.ts`) and the docs site's engine
- * (`apps/docs/src/studio/engine/audit.ts`), so a pairing reads the same in every tool.
+ * The verdict runs the same checks, in the same order and with the same words, as the docs site's
+ * engine (`apps/docs/src/studio/engine/audit.ts`), so a pairing reads the same in every tool.
  */
 
 import { auditExceptions, memberSlug } from '@polymorph/registry/exceptions'

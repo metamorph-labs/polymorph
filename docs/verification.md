@@ -1313,11 +1313,13 @@ failed.
 What one run does:
 
 1. **Clears `proof/shots/`** and records the commit.
-2. **Builds and serves the real app.** Each "studio" runs `pnpm build`, serves the built workbench
-   with `vite preview --strictPort` on port 4173, and drives Chromium through Playwright at a device
-   scale factor of 2. It refuses to start if something already serves port 4173, because the shots
-   would then show that server. It shoots the built app, not the dev server, because the claims are
-   about what ships.
+2. **Builds and serves the real apps.** Each "studio" runs `pnpm build`, serves the built workbench
+   with `vite preview --strictPort` on port 4173 and the built docs site on port 4174, and drives
+   Chromium through Playwright at a device scale factor of 2. The workbench draws Relay and the page
+   exemplars. The docs site's specimen document draws each member's gallery
+   (`/frame.html?component=<member>`). It refuses to start if something already serves either port,
+   because the shots would then show that server. It shoots the built apps, not the dev servers,
+   because the claims are about what ships.
 3. **Shoots the baseline scenes** at 1440×900 (`BASELINE_SCENES`): Relay's inbox under a set of
    house systems, each in its own default palette and in light, dark or both; the form, settings,
    command palette and glass overlays; two page exemplars; the chart members; the two motion
@@ -1342,10 +1344,10 @@ phone lane reports a fault, if the product logs a page error, a console error or
 are regenerated rather than committed. Every run deletes and rewrites the directory, so the shots
 are the run's full output, not a selection.
 
-**Running it:** Chromium must be installed and port 4173 free. It builds once per studio and runs
-the full suite for three of the churns, so it is slow. Churn edits are applied to real files and
-restored afterwards. It works on a dirty tree, but do not edit the decision files a churn touches
-while it runs. No gate runs it.
+**Running it:** Chromium must be installed and ports 4173 and 4174 free. It builds once per studio
+and runs the full suite for three of the churns, so it is slow. Churn edits are applied to real
+files and restored afterwards. It works on a dirty tree, but do not edit the decision files a churn
+touches while it runs. No gate runs it.
 
 ### The phone lane
 

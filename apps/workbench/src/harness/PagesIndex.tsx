@@ -7,8 +7,8 @@ import { navigate } from './router'
  *
  * It lists seven exemplars, each an invented product for one archetype, plus Relay, the demo
  * product. Each uses only the vocabulary and no CSS, so each is also a proof artifact. Each
- * renders under the pairing the toolbar (or an ambient draft) has applied. The purpose of the
- * index is to change the system and then review the same decision across seven products.
+ * renders under the pairing the toolbar has applied. The purpose of the index is to change the
+ * system and then review the same decision across seven products.
  */
 
 const EXEMPLARS: {
@@ -78,8 +78,8 @@ export function PagesIndex() {
         <Text>
           Whole screens, one per archetype, each a different product — because a design system is
           judged on an app, not on a swatch. Every page is composed from the vocabulary with no
-          stylesheet of its own, and every page wears whatever the toolbar wears: switch the system,
-          or bring your studio draft, and walk them again.
+          stylesheet of its own, and every page wears whatever the toolbar wears: switch the system
+          and walk them again.
         </Text>
       </Stack>
 

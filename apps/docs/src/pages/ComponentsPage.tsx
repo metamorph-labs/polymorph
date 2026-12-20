@@ -31,8 +31,7 @@ import { componentSlug, REGISTRY } from '../registry'
  * do not nest in its panel. SearchPage's measure is for a column of results, not a grid of cards.
  *
  * The filter ranks with the registry's own search (`listTiers`), the rule the
- * workbench and the MCP server use, so a query finds the same members
- * everywhere. It matches a member's name, its summary, its props and its
+ * MCP server uses, so a query finds the same members everywhere. It matches a member's name, its summary, its props and its
  * variants.
  *
  * The cards draw no live specimen. A specimen per member needs the galleries

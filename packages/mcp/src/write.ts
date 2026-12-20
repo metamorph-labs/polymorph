@@ -839,10 +839,10 @@ export const DEFAULT_THEME_DIR = 'design'
  *
  * The files follow the layout of this repository's own catalogue:
  * `<dir>/systems/<name>.json` and `<dir>/palettes/<name>.json`, two-space JSON
- * with a trailing newline. The workbench studio, the Vite plugin and a person
- * all read them the same way. Wiring them into a build belongs to the
- * project's own configuration, which this does not edit. `next` says what to
- * add.
+ * with a trailing newline. Studio keeps a project's systems and palettes in the
+ * same format, and the Vite plugin and a person read them the same way. Wiring
+ * them into a build belongs to the project's own configuration, which this does
+ * not edit. `next` says what to add.
  */
 export function saveTheme(context: WriteContext, args: SaveThemeArgs): SaveThemeAnswer {
   // A native app reads a theme as a catalogue pairing or a server's token

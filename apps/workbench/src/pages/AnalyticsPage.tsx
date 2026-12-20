@@ -21,7 +21,7 @@ import { PAGES_ROOT } from './routes'
  * There are seven exemplars, each an invented product, with one rule: vocabulary only, no CSS,
  * and realistic fixture data. Each is also a proof artifact, a page type the system can express
  * with no hand-written style. Together they show the designer how a design looks across an app,
- * under the current pairing (including a draft).
+ * under the current pairing.
  *
  * Like Relay, an exemplar replaces the workbench shell, because AppShell is 100vh and renders its
  * own `<main>`. The rail's one working item returns to the index. Everything else is the

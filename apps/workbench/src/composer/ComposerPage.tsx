@@ -50,7 +50,7 @@ import {
 
 /**
  * The composer builds screens from the vocabulary as a `polymorph-screen/1` document. It renders
- * live under the pairing the toolbar (or an ambient draft) has applied.
+ * live under the pairing the toolbar has applied.
  *
  * It has three panes. The layers pane shows the document as a tree, and selection happens there.
  * The canvas is a preview, not a click target, because catching clicks on it would need a raw
@@ -298,7 +298,7 @@ export function ComposerPage() {
     <Stack gap={6} p={7}>
       <PageHeader
         title="Composer"
-        description="A screen, assembled from the vocabulary — saved as the same document an agent writes and the emitter compiles. It renders under whatever the toolbar wears; bring your draft."
+        description="A screen, assembled from the vocabulary — saved as the same document an agent writes and the emitter compiles. It renders under whatever the toolbar wears."
         actions={
           <>
             <Button

@@ -166,8 +166,9 @@ import { states as virtualList } from './structure/virtual-list.states'
  *
  * A separate entry point (`@polymorph/react-ui/galleries`) rather than part of the
  * package root, so a real application never bundles the fixtures. It has two
- * consumers: the workbench gallery harness and the completeness law
- * (`laws.test.tsx`), which needs the same list to know what to check.
+ * consumers: the docs site's galleries (`apps/docs/src/frame.tsx`) and the
+ * completeness law (`laws.test.tsx`), which needs the same list to know what to
+ * check.
  */
 export const GALLERIES: readonly ComponentStates[] = [
   icon,

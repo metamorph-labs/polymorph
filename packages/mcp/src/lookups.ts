@@ -103,7 +103,7 @@ const NEAREST_LIMIT = 3
  * is never offered.
  */
 export function searchComponents(context: ToolContext, args: SearchArgs = {}): SearchHit[] {
-  // The ranking itself is in the registry, so the workbench's Components page
+  // The ranking itself is in the registry, so the docs site's components page
   // and this tool give the same answer to the same query. Neither front
   // computes what the registry does not know.
   const filters: SearchFilters = {
