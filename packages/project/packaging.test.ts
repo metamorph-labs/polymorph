@@ -141,10 +141,17 @@ describe('the published build', () => {
         ['palettes/neutral.json', readFileSync(${JSON.stringify(resolve(ROOT, 'design/palettes/neutral.json'))}, 'utf8')],
       ])
       const read = fromFiles(unbundle(bundle(files)).files, registry)
+      const ctx = { registry }
+      const step = 'project' in read
+        ? root.perform(read.project, root.createHistory(), [{ type: 'project.rename', name: 'Renamed' }], { label: 'Rename' }, ctx)
+        : read
+      const back = step.ok ? root.undo(step.project, step.history, ctx) : step
       console.log(JSON.stringify({
         format: root.PROJECT_FORMAT,
         read: 'project' in read && checkProject(read.project, registry).project !== undefined,
         files: 'project' in read ? [...toFiles(read.project).keys()] : read.faults,
+        renamed: step.ok ? [step.project.manifest.name, back.ok && back.project.manifest.name] : step.faults,
+        readable: 'project' in read && root.readability(read.project, read.project.manifest.main, registry).lawful,
         same: root.proposeTheme === propose.proposeTheme,
         lawful: answer.lawful,
         words: answer.words.map((word) => [word.text, word.reading]),
@@ -167,6 +174,8 @@ describe('the published build', () => {
         'canvas.json',
         'comments.json',
       ],
+      renamed: ['Renamed', 'Probe'],
+      readable: true,
       same: true,
       lawful: true,
       words: [

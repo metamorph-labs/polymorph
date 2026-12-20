@@ -9,6 +9,7 @@
  */
 
 import { auditExceptions, memberSlug } from '@polymorph/registry/exceptions'
+import type { SpecMember, SpecProp } from '@polymorph/spec/validate'
 import {
   auditCoherence,
   auditGlassPairings,
@@ -35,10 +36,25 @@ import {
   type System,
 } from '@polymorph/theme'
 
-import type { ProjectRegistry } from './integrity'
-import type { Fault, Pairing, Project } from './model'
-import type { Built, DocumentPath } from './ops'
+import type { Pairing, Project, ProjectRegistry } from './model'
+import type { Built, DocumentPath, OperationFault } from './ops'
 import { isRecord } from './places'
+
+/**
+ * What the system work reads of the registry beyond what the checker reads: the tokens each
+ * member's stylesheet reads, the theme's colour roles and custom properties, and the named data
+ * types a prop takes. The registry (`@polymorph/registry`'s `Registry`) holds them, and the
+ * run-time vocabulary table does not, so the token table, the reach of a change and a decision
+ * take the registry itself.
+ */
+export interface SystemRegistry extends ProjectRegistry {
+  readonly components: readonly (SpecMember & { readonly tokens: readonly string[] })[]
+  readonly theme: {
+    readonly colorRoles: Readonly<Record<string, readonly string[]>>
+    readonly customProperties: readonly string[]
+  }
+  readonly dataTypes: readonly { readonly name: string; readonly fields: readonly SpecProp[] }[]
+}
 
 /* -------------------------------------------------------------------------- */
 /* The token table                                                            */
@@ -64,14 +80,14 @@ export interface TokenRow {
 export type TokenTable = Record<Mode, TokenRow[]>
 
 export type TokenTableResult =
-  { ok: true; table: TokenTable; theme: ResolvedTheme } | { ok: false; faults: Fault[] }
+  { ok: true; table: TokenTable; theme: ResolvedTheme } | { ok: false; faults: OperationFault[] }
 
 /** The system and the palette a pairing names, or the faults when the project lacks either. */
 function documents(
   project: Project,
   pairing: Pairing,
-): { system: System; palette: Palette } | Fault[] {
-  const faults: Fault[] = []
+): { system: System; palette: Palette } | OperationFault[] {
+  const faults: OperationFault[] = []
   const system = project.systems[pairing.system]
   const palette = project.palettes[pairing.palette]
   if (system === undefined) {
@@ -147,7 +163,7 @@ function tokensByMode(theme: ResolvedTheme): Record<Mode, Map<string, string>> {
 }
 
 /** A token's family by its name: the registry's colour family for a colour role, else its scale. */
-export function familyOf(registry: ProjectRegistry): (name: string) => string {
+export function familyOf(registry: SystemRegistry): (name: string) => string {
   const colours = new Map<string, string>()
   for (const [family, roles] of Object.entries(registry.theme.colorRoles)) {
     for (const role of roles) colours.set(cssVarName(role), family)
@@ -178,7 +194,7 @@ export function familyOf(registry: ProjectRegistry): (name: string) => string {
 export function tokenTable(
   project: Project,
   pairing: Pairing,
-  registry: ProjectRegistry,
+  registry: SystemRegistry,
 ): TokenTableResult {
   const found = documents(project, pairing)
   if (Array.isArray(found)) return { ok: false, faults: found }
@@ -282,15 +298,24 @@ const sameException = (a: ExceptionKey, b: ExceptionKey) =>
  * The operation that gives a member its own step for one class of one family, system-wide: it
  * replaces the exception for the same member, family and class, or adds one. `component` may be
  * the member's name or its slug.
+ *
+ * An exception for a member the registry does not hold, or for a class the member's stylesheet
+ * does not read, is refused, as the registry's exception audit refuses it. The project checker
+ * cannot hold this, because the vocabulary it reads names no member's tokens.
  */
 export function setMemberException(
   project: Project,
   name: string,
   exception: ComponentException,
+  registry: SystemRegistry,
 ): Built {
   const system = project.systems[name]
   if (system === undefined) return missing('system', name)
   const next = { ...exception, component: memberSlug(exception.component) } as ComponentException
+  const audit = auditExceptions(registry.components, [next])
+  if (audit.length > 0) {
+    return { ok: false, faults: audit.map((message) => ({ path: 'exception', message })) }
+  }
   const list = system.overrides?.exceptions ?? []
   const at = list.findIndex((item) => sameException(item, next))
   const exceptions =
@@ -421,7 +446,7 @@ const COHERENCE_CONTROLS: Record<string, DocumentPath[]> = {
  * palette's seeds for the role's family, and the system's contrast temperament.
  */
 function colourControls(
-  registry: ProjectRegistry,
+  registry: SystemRegistry,
   pairing: Pairing,
   palette: Palette,
   mode: Mode,
@@ -469,7 +494,7 @@ function colourControls(
 export function readability(
   project: Project,
   pairing: Pairing,
-  registry: ProjectRegistry,
+  registry: SystemRegistry,
 ): Readability {
   const found = documents(project, pairing)
   if (Array.isArray(found)) {

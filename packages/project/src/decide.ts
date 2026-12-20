@@ -14,15 +14,15 @@
  * on the same member in more than one place, which is the sign the system should decide it.
  */
 
-import type { SpecValue } from '@polymorph/spec/schema'
 import type { ComponentException } from '@polymorph/theme'
 
 import { impact, memberOf, pairingOf, type Change, type Impact } from './impact'
-import type { ProjectRegistry } from './integrity'
-import type { Element, Fault, Pairing, Project, Screen } from './model'
-import { applyAll, newId, type OpContext, type Operation } from './ops'
-import { readability, setAxis, setMemberException, tokenTable } from './system'
-import { isElementNode, isRecord, placeOf, places } from './places'
+import { newId } from './ids'
+import type { Pairing, Project, Screen, ScreenElement, ScreenValue } from './model'
+import { applyAll, type OpContext, type Operation, type OperationFault } from './ops'
+import { isRecord, placeOf, places } from './places'
+import { readability, setAxis, setMemberException, tokenTable, type SystemRegistry } from './system'
+import { isElementValue } from './tree'
 
 /* -------------------------------------------------------------------------- */
 /* Wishes                                                                     */
@@ -54,8 +54,8 @@ function wishProp(wish: Wish): { name: string; value: string | number } {
   }
 }
 
-function wishFaults(wish: unknown): Fault[] {
-  const fault = (message: string): Fault[] => [{ path: 'wish', message }]
+function wishFaults(wish: unknown): OperationFault[] {
+  const fault = (message: string): OperationFault[] => [{ path: 'wish', message }]
   if (!isRecord(wish)) return fault('a wish is an object whose `kind` names it')
   switch (wish['kind']) {
     case 'space':
@@ -91,7 +91,7 @@ function allows(type: string, value: string | number): boolean {
 type Props = readonly { name: string; type: string }[]
 
 /** The props of a member or of one of its parts, as the registry records them. */
-function propsOf(registry: ProjectRegistry, component: string): Props | undefined {
+function propsOf(registry: SystemRegistry, component: string): Props | undefined {
   const [owner, part] = component.split('.') as [string, string | undefined]
   const member = registry.components.find((candidate) => candidate.name === owner)
   if (member === undefined) return undefined
@@ -101,11 +101,16 @@ function propsOf(registry: ProjectRegistry, component: string): Props | undefine
 }
 
 /** The fields of the data type a `patch` prop takes, or none when the member has no patch. */
-function patchFields(registry: ProjectRegistry, props: Props): Props {
+function patchFields(registry: SystemRegistry, props: Props): Props {
   const patch = props.find((prop) => prop.name === 'patch')
   if (patch === undefined) return []
   const name = patch.type.split('|')[0]?.trim()
   return registry.dataTypes.find((type) => type.name === name)?.fields ?? []
+}
+
+/** What a decision needs beyond the project: the registry with its tokens and data types. */
+export interface DecideContext extends OpContext {
+  registry: SystemRegistry
 }
 
 /* -------------------------------------------------------------------------- */
@@ -114,11 +119,12 @@ function patchFields(registry: ProjectRegistry, props: Props): Props {
 
 /** The one-off: the rung and the operations that make it. */
 export type OneOffWay =
-  { ok: true; rung: 1 | 2 | 3 | 4; ops: Operation[] } | { ok: false; faults: Fault[] }
+  { ok: true; rung: 1 | 2 | 3 | 4; ops: Operation[] } | { ok: false; faults: OperationFault[] }
 
 /** The system update: the operations, the system they change, and what the change reaches. */
 export type SystemWay =
-  { ok: true; system: string; ops: Operation[]; impact: Impact } | { ok: false; faults: Fault[] }
+  | { ok: true; system: string; ops: Operation[]; impact: Impact }
+  | { ok: false; faults: OperationFault[] }
 
 export interface Decision {
   oneOff: OneOffWay
@@ -128,10 +134,14 @@ export interface Decision {
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length
 
 /** The smallest control height and the target size in a pairing's tokens, by name, in px. */
-function belowTarget(project: Project, pairing: Pairing, registry: ProjectRegistry): Fault[] {
+function belowTarget(
+  project: Project,
+  pairing: Pairing,
+  registry: SystemRegistry,
+): OperationFault[] {
   const table = tokenTable(project, pairing, registry)
   if (!table.ok) return table.faults
-  const faults: Fault[] = []
+  const faults: OperationFault[] = []
   for (const row of table.table.light) {
     if (!/^--pm-(control-height-(sm|md|lg)|hit-target)$/.test(row.name)) continue
     const px = /^(\d+(?:\.\d+)?)px$/.exec(row.value)
@@ -146,7 +156,11 @@ function belowTarget(project: Project, pairing: Pairing, registry: ProjectRegist
 }
 
 /** The contrast faults of a pairing, as plain faults. */
-function contrastFaults(project: Project, pairing: Pairing, registry: ProjectRegistry): Fault[] {
+function contrastFaults(
+  project: Project,
+  pairing: Pairing,
+  registry: SystemRegistry,
+): OperationFault[] {
   return readability(project, pairing, registry)
     .faults.filter((fault) => ['resolve', 'contrast', 'gradient', 'glass'].includes(fault.kind))
     .map((fault) => ({ path: 'readability', message: fault.message }))
@@ -177,9 +191,9 @@ export function decide(
   id: string,
   wish: Wish,
   because: string,
-  ctx: OpContext,
+  ctx: DecideContext,
 ): Decision {
-  const refuse = (faults: Fault[]) =>
+  const refuse = (faults: OperationFault[]) =>
     ({ oneOff: { ok: false, faults }, update: { ok: false, faults } }) as Decision
   const invalid = wishFaults(wish)
   if (invalid.length > 0) return refuse(invalid)
@@ -187,7 +201,7 @@ export function decide(
   if (screen === undefined)
     return refuse([{ path: 'screen', message: 'the project has no such screen' }])
   const node = placeOf(screen.root, id)?.node
-  if (node === undefined || !isElementNode(node)) {
+  if (node === undefined || !isElementValue(node)) {
     return refuse([{ path: 'element', message: `the screen holds no element \`${id}\`` }])
   }
   return {
@@ -200,7 +214,7 @@ function checked(
   project: Project,
   rung: 1 | 2 | 3 | 4,
   ops: Operation[],
-  ctx: OpContext,
+  ctx: DecideContext,
 ): OneOffWay {
   const result = applyAll(project, ops, ctx)
   return result.ok ? { ok: true, rung, ops } : { ok: false, faults: result.faults }
@@ -209,10 +223,10 @@ function checked(
 function oneOff(
   project: Project,
   screen: Screen,
-  element: Element,
+  element: ScreenElement,
   wish: Wish,
   because: string,
-  ctx: OpContext,
+  ctx: DecideContext,
 ): OneOffWay {
   const props = propsOf(ctx.registry, element.component)
   if (props === undefined) {
@@ -256,11 +270,11 @@ function oneOff(
     screen: screen.id,
     id,
     wrapper: {
-      id: make('n'),
+      id: make('element'),
       component,
       props: wrapperProps,
       exception: { rung, because },
-    } as Element,
+    } as ScreenElement,
   })
 
   if (wish.kind === 'density') {
@@ -291,7 +305,7 @@ function oneOff(
           screen: screen.id,
           id,
           name: 'patch',
-          value: { $object: { ...(fields as Record<string, SpecValue>), [name]: value } },
+          value: { $object: { ...(fields as Record<string, ScreenValue>), [name]: value } },
         },
         { type: 'element.setException', screen: screen.id, id, exception: { rung: 3, because } },
       ],
@@ -303,7 +317,7 @@ function oneOff(
 
 /** The class of a family a member reads, preferring the surface, then the control. */
 function classRead(
-  registry: ProjectRegistry,
+  registry: SystemRegistry,
   member: string,
   family: 'radius' | 'inset',
 ): string | undefined {
@@ -316,10 +330,10 @@ function classRead(
 function systemUpdate(
   project: Project,
   screen: Screen,
-  element: Element,
+  element: ScreenElement,
   wish: Wish,
   because: string,
-  ctx: OpContext,
+  ctx: DecideContext,
 ): SystemWay {
   const pairing = pairingOf(project, screen)
   const member = memberOf(element.component)
@@ -385,7 +399,7 @@ function systemUpdate(
       step: wish.step,
       because,
     } as ComponentException
-    const built = setMemberException(project, pairing.system, exception)
+    const built = setMemberException(project, pairing.system, exception, ctx.registry)
     if (!built.ok) return built
     ops = built.ops
     change = { kind: 'exception', component: member, family, class: name } as Change
@@ -431,10 +445,10 @@ export interface OneOffPlace {
 }
 
 /** What a one-off does and to which member, in words that are equal for equal wishes. */
-function wishOf(element: Element): { member: string; wish: string } {
+function wishOf(element: ScreenElement): { member: string; wish: string } {
   const props = element.props ?? {}
   const wrapped = (element.children ?? [])
-    .filter(isElementNode)
+    .filter(isElementValue)
     .map((child) => memberOf(child.component))
   const inside = wrapped.length > 0 ? wrapped.join(' ') : memberOf(element.component)
   switch (element.component) {
@@ -465,10 +479,10 @@ function wishOf(element: Element): { member: string; wish: string } {
 /** Every element that declares an exception, in the project's order: screens, then blocks. */
 export function oneOffs(project: Project): OneOffPlace[] {
   const found: OneOffPlace[] = []
-  const walk = (root: Element, where: { screen: string } | { block: string }) => {
+  const walk = (root: ScreenElement, where: { screen: string } | { block: string }) => {
     for (const place of places(root)) {
       const node = place.node
-      if (!isElementNode(node) || node.exception === undefined) continue
+      if (!isElementValue(node) || node.exception === undefined) continue
       found.push({
         ...where,
         element: node.id as string,
@@ -485,7 +499,7 @@ export function oneOffs(project: Project): OneOffPlace[] {
   }
   for (const id of project.manifest.blocks) {
     const block = project.blocks[id]
-    if (block !== undefined && isElementNode(block.root)) walk(block.root, { block: id })
+    if (block !== undefined && isElementValue(block.root)) walk(block.root, { block: id })
   }
   return found
 }

@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { decide, oneOffs, repeated, type Decision } from './decide'
-import type { Element, Project } from './model'
+import type { ScreenElement, Project } from './model'
 import { applyAll, type Operation } from './ops'
 import { setPin } from './system'
-import { isElementNode, places } from './places'
-import {
-  counterIds,
-  deepFreeze,
-  REGISTRY,
-  starterProject,
-  wholeProjectFaults,
-} from './testing/starter'
+import { places } from './places'
+import { isElementValue } from './tree'
+import { counterIds, deepFreeze, REGISTRY, starterProject, wholeProjectFaults } from './ops.fixture'
 
 /**
  * The one-off-or-update decision: the lowest rung that makes a wish on one element, the system
@@ -23,8 +18,8 @@ const WELCOME = 'scr_welcome0'
 const SETTINGS = 'scr_settings'
 const BECAUSE = 'The offer card sits on a photograph and needs more room.'
 
-const card = (id: string): Element => {
-  const text: Element = {
+const card = (id: string): ScreenElement => {
+  const text: ScreenElement = {
     id: `${id.slice(0, -1)}t`,
     component: 'Text',
     children: ['Ten days in Lisbon.'],
@@ -35,7 +30,7 @@ const card = (id: string): Element => {
 /** The starter with a card in each screen, to decide wishes on. */
 function withCards(): Project {
   const start = starterProject()
-  const settingsRoot = (start.screens[SETTINGS]?.root as Element).id as string
+  const settingsRoot = (start.screens[SETTINGS]?.root as ScreenElement).id as string
   const result = applyAll(
     start,
     [
@@ -158,8 +153,8 @@ describe('the one-off', () => {
 
   it('reads a part’s own props, and wraps a part it cannot change', () => {
     const group = places(project.screens[SETTINGS]!.root).find(
-      (place) => isElementNode(place.node) && place.node.component === 'SettingsRow.Group',
-    )?.node as Element
+      (place) => isElementValue(place.node) && place.node.component === 'SettingsRow.Group',
+    )?.node as ScreenElement
     const decision = way(
       decide(
         project,

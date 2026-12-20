@@ -24,11 +24,12 @@ import {
   type History,
   type Log,
 } from './history'
-import type { Element, Project } from './model'
-import { applyAll, toBase64, type Operation } from './ops'
+import { toBase64 } from './base64'
+import type { Project, ScreenElement } from './model'
+import { applyAll, type Operation } from './ops'
 import { equal } from './places'
-import { generate, random } from './testing/random'
-import { canonical, counterIds, deepFreeze, PNG, REGISTRY, starterProject } from './testing/starter'
+import { generate, random } from './random.fixture'
+import { canonical, counterIds, deepFreeze, PNG, REGISTRY, starterProject } from './ops.fixture'
 
 /**
  * The history: undo and redo with merging by tag, the log and its files, restoring a version by
@@ -303,13 +304,17 @@ describe('restoring', () => {
   })
 
   it('swaps elements between two screens, emptying one first', () => {
-    const settingsRoot = start.screens['scr_settings']?.root as Element
-    const theirs: Element = { id: 'n_plain000', component: 'Text', children: ['Plain words.'] }
-    const ours = start.screens[WELCOME]?.root.children?.[0] as Element
+    const settingsRoot = start.screens['scr_settings']?.root as ScreenElement
+    const theirs: ScreenElement = {
+      id: 'n_plain000',
+      component: 'Text',
+      children: ['Plain words.'],
+    }
+    const ours = start.screens[WELCOME]?.root.children?.[0] as ScreenElement
     const before = applyAll(
       start,
       [
-        { type: 'thread.remove', id: 'cmt_thread01' },
+        { type: 'thread.remove', id: 'thr_thread01' },
         {
           type: 'element.insert',
           screen: 'scr_settings',
@@ -348,14 +353,14 @@ describe('restoring', () => {
       const emptied = built.ops.find(
         (op) =>
           op.type === 'screen.replace' &&
-          equal(op.screen.root, { id: counterIds(5000)('n'), component: 'Stack' }),
+          equal(op.screen.root, { id: counterIds(5000)('element'), component: 'Stack' }),
       )
       expect(emptied).toBeDefined()
     }
   })
 
   it('writes again what uses an asset whose bytes changed under the same id', () => {
-    const image = (start.screens[WELCOME]?.root.children?.[2] as Element).id as string
+    const image = (start.screens[WELCOME]?.root.children?.[2] as ScreenElement).id as string
     const removed = applyAll(
       start,
       [
@@ -370,14 +375,14 @@ describe('restoring', () => {
         {
           type: 'asset.add',
           asset: { id: 'ast_hero0000', kind: 'image', name: 'Hero', file: 'hero.png' },
-          data: toBase64(new Uint8Array([9, 9, 9])),
+          data: toBase64(new Uint8Array([...PNG, 9, 9, 9])),
         },
         {
           type: 'element.setProp',
           screen: WELCOME,
           id: image,
           name: 'src',
-          value: { $asset: 'ast_hero0000' } as never,
+          value: { $asset: 'ast_hero0000' },
         },
       ],
       ctx,
@@ -417,7 +422,7 @@ describe('comparing', () => {
         { type: 'element.move', screen: WELCOME, id: 'n_start000', parent: 'n_welcome0', index: 0 },
         { type: 'system.set', name: 'plain', path: ['overrides', 'radius', 'md'], value: 6 },
         { type: 'note.remove', id: 'nte_legal000' },
-        { type: 'thread.remove', id: 'cmt_thread02' },
+        { type: 'thread.remove', id: 'thr_thread02' },
       ]
         .reverse()
         .sort((a) => (a.type === 'thread.remove' ? -1 : 0)) as Operation[],
@@ -435,7 +440,7 @@ describe('comparing', () => {
     })
     expect(comparison.systems).toEqual({ added: [], removed: [], changed: ['plain'] })
     expect(comparison.canvas.notes).toEqual({ added: [], removed: ['nte_legal000'], changed: [] })
-    expect(comparison.comments.removed).toEqual(['cmt_thread02'])
+    expect(comparison.comments.removed).toEqual(['thr_thread02'])
     expect(comparison.same).toBe(false)
     expect(compare(start, starterProject()).same).toBe(true)
   })
@@ -448,7 +453,10 @@ describe('comparing', () => {
           type: 'block.set',
           id: 'blk_promo000',
           name: 'Offer card',
-          root: { ...(start.blocks['blk_promo000']?.root as Element), props: { label: 'Offer' } },
+          root: {
+            ...(start.blocks['blk_promo000']?.root as ScreenElement),
+            props: { label: 'Offer' },
+          },
         },
       ],
       ctx,

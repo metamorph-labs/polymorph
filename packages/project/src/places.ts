@@ -11,29 +11,12 @@
  * changes nothing returns the same object it was given.
  */
 
-import type { AssetReference, BlockPlacement, Element } from './model'
+import type { ScreenElement } from './model'
+import { isElementValue, isNode, type TreeNode } from './tree'
 
 /** Whether a value is a plain object: not `null`, not a list. */
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-
-/** Whether a value is an element: an object that names a `component`. */
-export const isElementNode = (value: unknown): value is Element =>
-  isRecord(value) && typeof value['component'] === 'string'
-
-/** Whether a value is a placed block. */
-export const isPlacement = (value: unknown): value is BlockPlacement =>
-  isRecord(value) && typeof value['$block'] === 'string'
-
-/** Whether a value names an asset where a string goes. */
-export const isAssetReference = (value: unknown): value is AssetReference =>
-  isRecord(value) && typeof value['$asset'] === 'string'
-
-/** A node: an element or a placed block. */
-export type TreeNode = Element | BlockPlacement
-
-export const isTreeNode = (value: unknown): value is TreeNode =>
-  isElementNode(value) || isPlacement(value)
 
 /** Where a node sits in the element that holds it. */
 export type Seat =
@@ -48,25 +31,25 @@ export type Seat =
 export interface Place {
   node: TreeNode
   /** The nearest element that holds it; `null` for the root. */
-  parent: Element | null
+  parent: ScreenElement | null
   seat: Seat
-  /** The spec path of the node from the tree's root: `root.children[1].props.control`. */
+  /** The path of the node as the spec's validator writes it: `$.root.children[1].props.control`. */
   path: string
 }
 
 /** Every node of a tree, in document order: an element before what it holds. */
-export function places(root: Element, path = 'root'): Place[] {
+export function places(root: ScreenElement, path = '$.root'): Place[] {
   const found: Place[] = []
-  const seated = (value: unknown, parent: Element | null, seat: Seat, at: string) => {
-    if (isTreeNode(value)) {
+  const seated = (value: unknown, parent: ScreenElement | null, seat: Seat, at: string) => {
+    if (isNode(value)) {
       found.push({ node: value, parent, seat, path: at })
-      if (isElementNode(value)) inside(value, at)
+      if (isElementValue(value)) inside(value, at)
       return
     }
     nested(value, parent, at)
   }
-  const nested = (value: unknown, parent: Element | null, at: string) => {
-    if (isTreeNode(value)) {
+  const nested = (value: unknown, parent: ScreenElement | null, at: string) => {
+    if (isNode(value)) {
       seated(value, parent, { kind: 'nested' }, at)
     } else if (Array.isArray(value)) {
       value.forEach((item, index) => nested(item, parent, `${at}[${index}]`))
@@ -78,12 +61,12 @@ export function places(root: Element, path = 'root'): Place[] {
         }
       } else if (isRecord(value['$object'])) {
         for (const [key, field] of Object.entries(value['$object'])) {
-          nested(field, parent, `${at}.$object.${key}`)
+          nested(field, parent, `${at}.${key}`)
         }
       }
     }
   }
-  const inside = (element: Element, at: string) => {
+  const inside = (element: ScreenElement, at: string) => {
     for (const [name, value] of Object.entries(element.props ?? {})) {
       if (Array.isArray(value)) {
         value.forEach((item, index) =>
@@ -112,7 +95,7 @@ export function places(root: Element, path = 'root'): Place[] {
 }
 
 /** The place of the node with this id, or `undefined`. */
-export function placeOf(root: Element, id: string): Place | undefined {
+export function placeOf(root: ScreenElement, id: string): Place | undefined {
   return places(root).find((place) => place.node.id === id)
 }
 
@@ -125,7 +108,7 @@ export function idsIn(value: unknown): string[] {
       return
     }
     if (!isRecord(item)) return
-    if (isTreeNode(item) && typeof item.id === 'string') ids.push(item.id)
+    if (isNode(item) && typeof item.id === 'string') ids.push(item.id)
     for (const [key, field] of Object.entries(item)) {
       if (key !== 'id') walk(field)
     }
@@ -134,43 +117,15 @@ export function idsIn(value: unknown): string[] {
   return ids
 }
 
-/** Every block id a value places, at any depth. */
-export function blocksIn(value: unknown): string[] {
-  const found: string[] = []
-  const walk = (item: unknown) => {
-    if (Array.isArray(item)) item.forEach(walk)
-    else if (isRecord(item)) {
-      if (isPlacement(item)) found.push(item.$block)
-      Object.values(item).forEach(walk)
-    }
-  }
-  walk(value)
-  return found
-}
-
-/** Every asset id a value names, at any depth. */
-export function assetsIn(value: unknown): string[] {
-  const found: string[] = []
-  const walk = (item: unknown) => {
-    if (Array.isArray(item)) item.forEach(walk)
-    else if (isRecord(item)) {
-      if (isAssetReference(item)) found.push(item.$asset)
-      Object.values(item).forEach(walk)
-    }
-  }
-  walk(value)
-  return found
-}
-
 /**
  * The tree with the node of this id replaced by what `rewrite` returns. Only the objects on the
  * way to the node are new; the tree is the same object when no node has the id.
  */
 export function rewriteNode(
-  root: Element,
+  root: ScreenElement,
   id: string,
   rewrite: (node: TreeNode) => TreeNode,
-): Element {
+): ScreenElement {
   const walk = (value: unknown): unknown => {
     if (Array.isArray(value)) {
       let changed = false
@@ -182,7 +137,7 @@ export function rewriteNode(
       return changed ? next : value
     }
     if (!isRecord(value)) return value
-    if (isTreeNode(value) && value.id === id) return rewrite(value)
+    if (isNode(value) && value.id === id) return rewrite(value)
     let changed = false
     const next: Record<string, unknown> = {}
     for (const [key, field] of Object.entries(value)) {
@@ -192,14 +147,14 @@ export function rewriteNode(
     }
     return changed ? next : value
   }
-  return walk(root) as Element
+  return walk(root) as ScreenElement
 }
 
 /**
  * An element with the item at a seat in it taken out. A list left empty is left out, and so is a
  * `props` left with no prop, as a file would have neither.
  */
-export function takeFrom(element: Element, seat: Seat): Element {
+export function takeFrom(element: ScreenElement, seat: Seat): ScreenElement {
   if (seat.kind === 'children') {
     const children = [...(element.children ?? [])]
     children.splice(seat.index, 1)
@@ -220,15 +175,17 @@ export function takeFrom(element: Element, seat: Seat): Element {
 }
 
 /** An element with these children, and no `children` key when there are none. */
-export function withChildren(element: Element, children: readonly unknown[]): Element {
+export function withChildren(element: ScreenElement, children: readonly unknown[]): ScreenElement {
   const { children: _left, ...rest } = element
-  return children.length > 0 ? ({ ...rest, children } as Element) : (rest as Element)
+  return children.length > 0 ? ({ ...rest, children } as ScreenElement) : (rest as ScreenElement)
 }
 
 /** An element with these props, and no `props` key when there are none. */
-export function withProps(element: Element, props: Record<string, unknown>): Element {
+export function withProps(element: ScreenElement, props: Record<string, unknown>): ScreenElement {
   const { props: _left, ...rest } = element
-  return Object.keys(props).length > 0 ? ({ ...rest, props } as Element) : (rest as Element)
+  return Object.keys(props).length > 0
+    ? ({ ...rest, props } as ScreenElement)
+    : (rest as ScreenElement)
 }
 
 /**

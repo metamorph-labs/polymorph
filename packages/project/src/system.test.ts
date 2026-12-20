@@ -13,7 +13,7 @@ import {
   setPin,
   tokenTable,
 } from './system'
-import { canonical, deepFreeze, REGISTRY, starterProject } from './testing/starter'
+import { canonical, deepFreeze, REGISTRY, starterProject } from './ops.fixture'
 
 /**
  * The system core: the token table of a pairing and where each value comes from, the operations
@@ -111,11 +111,14 @@ describe('the operations on a system and a palette', () => {
       step: 'lg' as const,
       because: 'Cards sit on photographs and need a softer corner.',
     }
-    const once = applied(start, setMemberException(start, 'plain', exception))
+    const once = applied(start, setMemberException(start, 'plain', exception, REGISTRY))
     expect(once.systems['plain']?.overrides?.exceptions).toEqual([
       { ...exception, component: 'card' },
     ])
-    const twice = applied(once, setMemberException(once, 'plain', { ...exception, step: 'sm' }))
+    const twice = applied(
+      once,
+      setMemberException(once, 'plain', { ...exception, step: 'sm' }, REGISTRY),
+    )
     expect(twice.systems['plain']?.overrides?.exceptions).toEqual([
       { ...exception, component: 'card', step: 'sm' },
     ])
@@ -124,17 +127,24 @@ describe('the operations on a system and a palette', () => {
     expect(removeMemberException(start, 'plain', exception)).toEqual({ ok: true, ops: [] })
   })
 
-  it('refuse an exception on a class the member does not read', () => {
-    const built = setMemberException(start, 'plain', {
+  it('refuse an exception on a class the member does not read, and on no member', () => {
+    const badge = {
       component: 'Badge',
-      family: 'inset',
-      class: 'pane',
+      family: 'inset' as const,
+      class: 'pane' as const,
       step: 3,
       because: 'Badges need more room on this product.',
+    }
+    const built = setMemberException(start, 'plain', badge, REGISTRY)
+    expect(built.ok).toBe(false)
+    expect(!built.ok && built.faults[0]?.path).toBe('exception')
+    expect(setMemberException(start, 'plain', { ...badge, component: 'nobody' }, REGISTRY).ok).toBe(
+      false,
+    )
+    expect(setMemberException(start, 'nowhere', badge, REGISTRY)).toEqual({
+      ok: false,
+      faults: [{ path: 'system', message: 'the project has no system `nowhere`' }],
     })
-    if (!built.ok) throw new Error('refused')
-    const result = applyAll(start, built.ops, ctx)
-    expect(result.ok).toBe(false)
   })
 
   it('copy a system and a palette under free names', () => {

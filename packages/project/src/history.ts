@@ -17,17 +17,12 @@
  * step of history that can itself be undone.
  */
 
-import {
-  applyAll,
-  fromBase64,
-  newId,
-  toBase64,
-  type Built,
-  type OpContext,
-  type Operation,
-} from './ops'
-import type { Block, Fault, Project, Screen } from './model'
-import { assetsIn, blocksIn, equal, isElementNode, isRecord, places, type Place } from './places'
+import { fromBase64, toBase64 } from './base64'
+import { newId } from './ids'
+import type { Block, Project, Screen } from './model'
+import { applyAll, type Built, type OpContext, type Operation, type OperationFault } from './ops'
+import { equal, isRecord, places, type Place } from './places'
+import { isElementValue, namedAssets, placedBlocks } from './tree'
 
 /* -------------------------------------------------------------------------- */
 /* Undo and redo                                                              */
@@ -85,7 +80,7 @@ export function historyEntry(
   details: StepDetails,
 ): HistoryEntry {
   return {
-    id: details.id ?? newId('hst'),
+    id: details.id ?? newId('history'),
     at: details.at ?? new Date().toISOString(),
     label: details.label,
     ops,
@@ -167,7 +162,7 @@ export function commit(history: History, entry: HistoryEntry): History {
 
 export type HistoryResult =
   | { ok: true; project: Project; history: History; entry: HistoryEntry }
-  | { ok: false; project: Project; history: History; faults: Fault[] }
+  | { ok: false; project: Project; history: History; faults: OperationFault[] }
 
 /**
  * Applies a group of operations and commits it as one step. On refusal the project and the
@@ -192,7 +187,7 @@ export function perform(
   }
 }
 
-const nothingTo = (what: string): Fault[] => [
+const nothingTo = (what: string): OperationFault[] => [
   { path: 'history', message: `there is nothing to ${what}` },
 ]
 
@@ -339,7 +334,7 @@ export function nameVersion(
 ): { log: Log; version: Version } {
   const seq = head(log)
   const version: Version = {
-    id: details.id ?? newId('ver'),
+    id: details.id ?? newId('version'),
     name,
     at: details.at ?? new Date().toISOString(),
     snapshot: seq,
@@ -399,7 +394,8 @@ export function compact(log: Log, sizeLimit = DEFAULTS.sizeLimit): Log {
   return current
 }
 
-export type ProjectAtResult = { ok: true; project: Project } | { ok: false; faults: Fault[] }
+export type ProjectAtResult =
+  { ok: true; project: Project } | { ok: false; faults: OperationFault[] }
 
 /**
  * The project after the entry `seq`: the latest snapshot at or before it, with the entries since
@@ -464,7 +460,7 @@ export function toLog(log: Log, options: Pick<LogOptions, 'chunk'> = {}): Map<st
   return files
 }
 
-export type FromLogResult = { ok: true; log: Log } | { ok: false; faults: Fault[] }
+export type FromLogResult = { ok: true; log: Log } | { ok: false; faults: OperationFault[] }
 
 /**
  * The log `toLog` wrote, read back from the files of `history/`. A file in another format, an
@@ -476,7 +472,7 @@ export function fromLog(
   files: ReadonlyMap<string, string> | Record<string, string>,
 ): FromLogResult {
   const all = files instanceof Map ? [...files] : Object.entries(files)
-  const faults: Fault[] = []
+  const faults: OperationFault[] = []
   const read = (path: string, text: string): Record<string, unknown> | undefined => {
     let value: unknown
     try {
@@ -568,7 +564,7 @@ const holderKey = (holder: Holder) => `${holder.kind} ${holder.id}`
 /** The ids a screen or a block holds besides its own: its states' and its nodes'. */
 function heldIds(holder: Screen | Block): string[] {
   const states = 'states' in holder && Array.isArray(holder.states) ? holder.states : []
-  const nodes = isElementNode(holder.root) ? places(holder.root) : []
+  const nodes = isElementValue(holder.root) ? places(holder.root) : []
   return [
     ...states.map((state) => state.id),
     ...nodes.map((place: Place) => place.node.id as string),
@@ -649,7 +645,7 @@ export function restore(project: Project, target: Project, ctx: OpContext): Buil
         !equal(project.files[id], target.files[id])),
   )
   const usesChanged = (holder: Screen | Block) =>
-    assetsIn(holder.root).some((id) => changedAssets.includes(id))
+    namedAssets(holder.root).some((id) => changedAssets.includes(id))
 
   // The screens and blocks to write, and every id each holds now.
   const pending = new Map<string, { holder: Holder; next: Screen | Block; exists: boolean }>()
@@ -687,7 +683,7 @@ export function restore(project: Project, target: Project, ctx: OpContext): Buil
   const release = (key: string) => {
     for (const [id, owner] of held) if (owner === key) held.delete(id)
   }
-  const placeholder = () => ({ id: make('n'), component: 'Stack' })
+  const placeholder = () => ({ id: make('element'), component: 'Stack' })
   const empty = (key: string) => {
     const [kind, id] = key.split(' ') as ['screen' | 'block', string]
     if (kind === 'screen') {
@@ -762,8 +758,8 @@ export function restore(project: Project, target: Project, ctx: OpContext): Buil
 
   // What the target drops, once nothing uses it: blocks after the blocks that place them,
   // palettes after the palettes that name them as their more-contrast partner.
-  const rootNow = (id: string) => (target.blocks[id] ?? project.blocks[id])?.root
-  for (const id of removalOrder(dropped, (block) => blocksIn(rootNow(block)))) {
+  const rootNow = (id: string) => (target.blocks[id] ?? project.blocks[id])?.root ?? null
+  for (const id of removalOrder(dropped, (block) => placedBlocks(rootNow(block)))) {
     ops.push({ type: 'block.remove', id })
   }
   for (const id of Object.keys(project.assets)) {
@@ -886,7 +882,7 @@ function ownContent(node: unknown): unknown {
   const reduce = (value: unknown, top: boolean): unknown => {
     if (Array.isArray(value)) return value.map((item) => reduce(item, false))
     if (!isRecord(value)) return value
-    if (!top && typeof value['id'] === 'string' && (isElementNode(value) || '$block' in value)) {
+    if (!top && typeof value['id'] === 'string' && (isElementValue(value) || '$block' in value)) {
       return { id: value['id'] }
     }
     return Object.fromEntries(
@@ -931,8 +927,8 @@ function keptInOrder(before: readonly string[], after: readonly string[]): Set<s
  * it keep: moving one element up a list moves that one, not every element it passed.
  */
 function treeChanges(a: Screen | Block, b: Screen | Block): TreeChanges {
-  const before = isElementNode(a.root) ? places(a.root) : []
-  const after = isElementNode(b.root) ? places(b.root) : []
+  const before = isElementValue(a.root) ? places(a.root) : []
+  const after = isElementValue(b.root) ? places(b.root) : []
   const was = new Map(before.map((place) => [place.node.id as string, place]))
   const is = new Map(after.map((place) => [place.node.id as string, place]))
   const moved = new Set<string>()

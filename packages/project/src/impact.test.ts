@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { impact, memberOf, wearing } from './impact'
 import { applyAll } from './ops'
-import { deepFreeze, REGISTRY, starterProject } from './testing/starter'
+import { deepFreeze, REGISTRY, starterProject } from './ops.fixture'
 
 /**
  * The reach of a change to a system: the tokens, the members that read them, the screens that

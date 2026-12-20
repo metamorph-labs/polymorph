@@ -1,6 +1,7 @@
 import type { Palette, System } from '@polymorph/theme'
 
-import type { Project } from '../model'
+import type { IdKind } from './ids'
+import type { Project, ProjectRegistry } from './model'
 import {
   cloneToSystem,
   duplicateScreen,
@@ -8,10 +9,10 @@ import {
   removeElement,
   removeScreen,
   type Operation,
-} from '../ops'
-import type { ProjectRegistry } from '../integrity'
-import { blocksIn, isElementNode, isPlacement, places, type Place } from '../places'
-import { PNG } from './starter'
+} from './ops'
+import { places, type Place } from './places'
+import { isElementValue, isPlacement, placedBlocks } from './tree'
+import { PNG } from './project.fixture'
 
 /**
  * A seeded generator of operations for the laws: the same seed gives the same sequence on every
@@ -60,7 +61,7 @@ type Maker = (
   project: Project,
   rand: Random,
   registry: ProjectRegistry,
-  make: (prefix: string) => string,
+  make: (kind: IdKind) => string,
 ) => Operation[] | null
 
 const WORDS = ['Trips', 'Bookings', 'Journeys', 'Atlas', 'Harbour', 'Ledger', 'Orbit']
@@ -83,7 +84,7 @@ function someNode(project: Project, rand: Random, keep: (place: Place) => boolea
 
 /** An element that holds children which are nodes, so a node put among them is at home. */
 const isContainer = (place: Place) =>
-  isElementNode(place.node) &&
+  isElementValue(place.node) &&
   ['Stack', 'Inline', 'Card', 'Grid', 'SettingsPage', 'SettingsRow.Group'].includes(
     place.node.component,
   )
@@ -112,12 +113,12 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
           type: 'screen.add',
           screen: {
             spec: 'polymorph-screen/1',
-            id: make('scr'),
+            id: make('screen'),
             name: `${rand.pick(WORDS)}View${rand.int(1000)}`,
             purpose: 'A screen the generator made.',
             inputs: [],
             root: {
-              id: make('n'),
+              id: make('element'),
               component: 'Stack',
               props: { gap: 3 },
               children: [text.element],
@@ -207,10 +208,10 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
       const found = someNode(project, rand, isContainer)
       if (found === null) return null
       const parent = found.place.node
-      if (!isElementNode(parent)) return null
+      if (!isElementValue(parent)) return null
       const placeBlock = rand.chance(0.15) && project.manifest.blocks.length > 0
       const node = placeBlock
-        ? { $block: rand.pick(project.manifest.blocks) as string, id: make('n') }
+        ? { $block: rand.pick(project.manifest.blocks) as string, id: make('element') }
         : newElement(rand.pick(INSERTABLE) as string, registry, { newId: make })
       if (!placeBlock && !(node as { ok: boolean }).ok) return null
       return [
@@ -246,7 +247,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
       const found = someNode(project, rand, (place) => place.seat.kind !== 'root')
       if (found === null) return null
       const target = rand.pick(places(found.screen.root).filter(isContainer))
-      if (target === undefined || !isElementNode(target.node)) return null
+      if (target === undefined || !isElementValue(target.node)) return null
       return [
         {
           type: 'element.move',
@@ -294,8 +295,8 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
   setProp: [
     6,
     (project, rand) => {
-      const found = someNode(project, rand, (place) => isElementNode(place.node))
-      if (found === null || !isElementNode(found.place.node)) return null
+      const found = someNode(project, rand, (place) => isElementValue(place.node))
+      if (found === null || !isElementValue(found.place.node)) return null
       const element = found.place.node
       const base = {
         type: 'element.setProp' as const,
@@ -340,9 +341,9 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
         project,
         rand,
         (place) =>
-          isElementNode(place.node) && ['Stack', 'Inline', 'Card'].includes(place.node.component),
+          isElementValue(place.node) && ['Stack', 'Inline', 'Card'].includes(place.node.component),
       )
-      if (found === null || !isElementNode(found.place.node)) return null
+      if (found === null || !isElementValue(found.place.node)) return null
       const base = { screen: found.screen.id, id: found.place.node.id as string }
       if (found.place.node.exception !== undefined) {
         return [
@@ -371,9 +372,9 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
       const found = someNode(
         project,
         rand,
-        (place) => isElementNode(place.node) && typeof place.node.children?.[0] === 'string',
+        (place) => isElementValue(place.node) && typeof place.node.children?.[0] === 'string',
       )
-      if (found === null || !isElementNode(found.place.node)) return null
+      if (found === null || !isElementValue(found.place.node)) return null
       const children = found.place.node.children ?? []
       const base = {
         type: 'element.setText' as const,
@@ -398,7 +399,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
       )
       if (screen === undefined) return null
       const place = rand.pick(
-        places(screen.root).filter((candidate) => isElementNode(candidate.node)),
+        places(screen.root).filter((candidate) => isElementValue(candidate.node)),
       )
       if (place === undefined) return null
       const state = rand.pick(screen.states ?? [])
@@ -424,7 +425,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
             {
               type: 'state.add',
               screen: screen.id,
-              state: { id: make('st'), name: rand.pick(TEXTS) as string, data: {} },
+              state: { id: make('state'), name: rand.pick(TEXTS) as string, data: {} },
             },
           ]
         case 1:
@@ -525,10 +526,10 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
             {
               type: 'block.add',
               block: {
-                id: make('blk'),
+                id: make('block'),
                 name: `Note ${rand.int(1000)}`,
                 root: {
-                  id: make('n'),
+                  id: make('element'),
                   component: 'Card',
                   props: { label: 'Note' },
                   children: [text.element],
@@ -540,7 +541,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
         case 1: {
           const placed = new Set(
             [...screensOf(project), ...Object.values(project.blocks)].flatMap((holder) =>
-              blocksIn(holder.root),
+              placedBlocks(holder.root),
             ),
           )
           const free = project.manifest.blocks.filter((block) => !placed.has(block))
@@ -570,7 +571,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
         return [
           {
             type: 'asset.add',
-            asset: { id: make('ast'), kind: 'image', name: file, file },
+            asset: { id: make('asset'), kind: 'image', name: file, file },
             data: btoa(String.fromCharCode(...PNG)),
           },
         ]
@@ -591,7 +592,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
                 {
                   type: 'frame.add',
                   frame: {
-                    id: make('frm'),
+                    id: make('frame'),
                     screen: screen.id,
                     x: rand.int(4000),
                     y: rand.int(2000),
@@ -644,7 +645,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
             {
               type: 'group.add',
               group: {
-                id: make('grp'),
+                id: make('group'),
                 name: 'Flow',
                 frames: project.canvas.frames.slice(0, 1).map((frame) => frame.id),
               },
@@ -661,7 +662,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
             {
               type: 'note.add',
               note: {
-                id: make('nte'),
+                id: make('note'),
                 x: rand.int(100),
                 y: rand.int(100),
                 width: 200,
@@ -687,7 +688,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
       const from = someNode(
         project,
         rand,
-        (place) => isElementNode(place.node) && place.node.component === 'Button',
+        (place) => isElementValue(place.node) && place.node.component === 'Button',
       )
       const to = rand.pick(screensOf(project))
       if (from === null || to === undefined) return null
@@ -695,7 +696,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
         {
           type: 'arrow.add',
           arrow: {
-            id: make('arw'),
+            id: make('arrow'),
             from: { screen: from.screen.id, element: from.place.node.id as string },
             to: { screen: to.id },
           },
@@ -716,12 +717,12 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
                 {
                   type: 'thread.add',
                   thread: {
-                    id: make('cmt'),
+                    id: make('thread'),
                     on: { screen: found.screen.id, element: found.place.node.id as string },
                     resolved: false,
                     comments: [
                       {
-                        id: make('cmt'),
+                        id: make('comment'),
                         author: 'Ada',
                         at: '2026-01-06T09:00:00.000Z',
                         text: 'Why?',
@@ -742,7 +743,7 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
                   type: 'comment.add',
                   thread: thread.id,
                   comment: {
-                    id: make('cmt'),
+                    id: make('comment'),
                     author: 'Lin',
                     at: '2026-01-06T10:00:00.000Z',
                     text: 'Because.',
@@ -770,7 +771,7 @@ export function generate(
   project: Project,
   rand: Random,
   registry: ProjectRegistry,
-  make: (prefix: string) => string,
+  make: (kind: IdKind) => string,
 ): Generated {
   for (;;) {
     let roll = rand.next() * TOTAL

@@ -7,55 +7,51 @@
  * operation that undoes it.
  *
  * `apply` never mutates. It checks the operation's own fields, makes the change on new objects,
- * and then checks what the change touched: each screen and block must still be a lawful screen in
- * the registry, each system and palette must still parse, and every id must stay unique and every
- * reference resolve (`integrity.ts`). A change that fails any check is refused, and the project
+ * and then checks the project the change makes with the project checker (`check.ts`): each screen
+ * and block a lawful screen in the registry, each system and palette parsed by the theme, every id
+ * unique and every reference resolved. A change that fails any check is refused, and the project
  * handed in is returned as it was, the same object.
  *
  * An operation that removes something another part of the project points at is refused rather
  * than widened: removing a screen a frame draws, a state an element shows in, a block a screen
  * places. The helpers at the end build the group of operations that does the whole job
  * (`removeScreen`, `removeElement`), so what is removed is always named in the group.
+ *
+ * An element operation names a node of the screen's own tree. The elements of a placed block are
+ * the block's, and the run-time walk names them `<placement id>/<element id>`. An operation that
+ * names one that way is refused: a block changes through `block.set`, which changes every place
+ * the block is placed.
  */
 
-import type { SpecException, SpecValue } from '@polymorph/spec/schema'
+import type { SpecException } from '@polymorph/spec/schema'
 import type { Palette, System } from '@polymorph/theme'
 
+import { fromBase64, toBase64 } from './base64'
+import { checkProject } from './check'
+import { isId, newId, type IdKind } from './ids'
 import {
-  blockFaults,
-  hasId,
-  ID_PATTERN,
-  integrityFaults,
-  kebab,
-  paletteFaults,
-  repeatedIdFaults,
-  screenFaults,
-  systemFaults,
+  ASSET_KINDS,
+  type Arrow,
+  type Asset,
+  type Block,
+  type Comment,
+  type CommentThread,
+  type Frame,
+  type Group,
+  type Json,
+  type Note,
+  type Pairing,
+  type Project,
   type ProjectRegistry,
-} from './integrity'
-import type {
-  Arrow,
-  Asset,
-  Block,
-  Comment,
-  CommentThread,
-  Element,
-  Fault,
-  Frame,
-  Group,
-  Note,
-  Pairing,
-  Project,
-  Screen,
-  ScreenState,
+  type Screen,
+  type ScreenElement,
+  type ScreenState,
+  type ScreenValue,
 } from './model'
+import { kebab } from './names'
 import {
-  assetsIn,
-  blocksIn,
   idsIn,
-  isElementNode,
   isRecord,
-  isTreeNode,
   placeOf,
   places,
   rewriteNode,
@@ -63,10 +59,9 @@ import {
   withChildren,
   withProps,
   type Place,
-  type TreeNode,
 } from './places'
-
-export type { ProjectRegistry } from './integrity'
+import { sizeFault } from './safe'
+import { isElementValue, isNode, namedAssets, placedBlocks, type TreeNode } from './tree'
 
 /* -------------------------------------------------------------------------- */
 /* The operations                                                             */
@@ -134,11 +129,11 @@ export type Operation =
       list?: true
     }
   /** `count` nodes from `id` on, among their siblings, become the children of `wrapper`. */
-  | { type: 'element.wrap'; screen: string; id: string; wrapper: Element; count?: number }
+  | { type: 'element.wrap'; screen: string; id: string; wrapper: ScreenElement; count?: number }
   /** The element is replaced by its children. */
   | { type: 'element.unwrap'; screen: string; id: string }
   /** `value` left out removes the prop. */
-  | { type: 'element.setProp'; screen: string; id: string; name: string; value?: SpecValue }
+  | { type: 'element.setProp'; screen: string; id: string; name: string; value?: ScreenValue }
   /**
    * A text child: replaced at `index`, inserted there with `insert`, or removed with `text: null`.
    */
@@ -155,7 +150,7 @@ export type Operation =
   | { type: 'element.setStates'; screen: string; id: string; states?: string[] }
   | { type: 'state.add'; screen: string; state: ScreenState; index?: number }
   | { type: 'state.remove'; screen: string; id: string }
-  | { type: 'state.set'; screen: string; id: string; name?: string; data?: Record<string, unknown> }
+  | { type: 'state.set'; screen: string; id: string; name?: string; data?: Record<string, Json> }
   | { type: 'system.add'; system: System }
   | { type: 'system.remove'; name: string }
   | { type: 'system.rename'; from: string; to: string }
@@ -168,7 +163,7 @@ export type Operation =
   | { type: 'block.add'; block: Block; index?: number }
   | { type: 'block.remove'; id: string }
   /** `purpose: null` removes the purpose. */
-  | { type: 'block.set'; id: string; root?: Element; name?: string; purpose?: string | null }
+  | { type: 'block.set'; id: string; root?: ScreenElement; name?: string; purpose?: string | null }
   /** `data` is the file's bytes in base64. */
   | { type: 'asset.add'; asset: Asset; data: string }
   | { type: 'asset.remove'; id: string }
@@ -196,55 +191,29 @@ export type OperationType = Operation['type']
 export interface OpContext {
   /** The registry the screens are checked against. */
   registry: ProjectRegistry
-  /** Makes a fresh id for a helper; `newId` when left out. */
-  newId?: (prefix: string) => string
+  /** Makes a fresh id of a kind for a helper; `newId` from `ids.ts` when left out. */
+  newId?: (kind: IdKind) => string
+}
+
+/**
+ * Why a change is refused. A fault in the change itself has no `file`, and its `path` starts at
+ * what was handed in (`op.id`, `wish`). A fault in the project the change would make is the
+ * checker's (`Fault` in `model.ts`): it names the file and the JSON path in it.
+ */
+export interface OperationFault {
+  file?: string
+  path: string
+  message: string
+  id?: string
 }
 
 export type ApplyResult =
   | { ok: true; project: Project; inverse: Operation }
-  | { ok: false; project: Project; faults: Fault[] }
+  | { ok: false; project: Project; faults: OperationFault[] }
 
 export type ApplyAllResult =
   | { ok: true; project: Project; inverse: Operation[] }
-  | { ok: false; project: Project; faults: Fault[]; index: number }
-
-/* -------------------------------------------------------------------------- */
-/* Ids and bytes                                                              */
-/* -------------------------------------------------------------------------- */
-
-const ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789'
-
-/** A fresh lasting id with this prefix: eight base-36 characters from `crypto.getRandomValues`. */
-export function newId(prefix: string): string {
-  const bytes = new Uint8Array(8)
-  crypto.getRandomValues(bytes)
-  return `${prefix}_${[...bytes].map((byte) => ID_ALPHABET[byte % 36]).join('')}`
-}
-
-/** Bytes as base64, as an operation carries them. */
-export function toBase64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let start = 0; start < bytes.length; start += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000))
-  }
-  return btoa(binary)
-}
-
-/** Base64 as bytes, or `null` when the text is not base64. */
-export function fromBase64(text: string): Uint8Array | null {
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(text) || text.length % 4 !== 0) return null
-  const binary = atob(text)
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
-  return bytes
-}
-
-/** The largest file of each kind an asset may hold, in bytes. */
-export const ASSET_LIMITS: Readonly<Record<Asset['kind'], number>> = {
-  font: 2 * 1024 * 1024,
-  icon: 64 * 1024,
-  image: 5 * 1024 * 1024,
-}
+  | { ok: false; project: Project; faults: OperationFault[]; index: number }
 
 /* -------------------------------------------------------------------------- */
 /* The operation's own fields                                                 */
@@ -369,7 +338,7 @@ function isKind(value: unknown, kind: FieldKind): boolean {
     case 'string':
       return typeof value === 'string'
     case 'id':
-      return typeof value === 'string' && ID_PATTERN.test(value)
+      return isId(value)
     case 'index':
       return Number.isInteger(value) && (value as number) >= 0
     case 'number':
@@ -401,8 +370,30 @@ function isKind(value: unknown, kind: FieldKind): boolean {
   }
 }
 
+/**
+ * Whether a value names an element inside a placed block, as the run-time walk names it:
+ * `<placement id>/<element id>`.
+ */
+const isBlockAddress = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false
+  const parts = value.split('/')
+  return parts.length === 2 && parts.every((part) => isId(part))
+}
+
+/** Why a field does not hold its kind. */
+function kindFault(field: string, value: unknown, kind: FieldKind): OperationFault {
+  if (kind === 'id' && isBlockAddress(value)) {
+    const [placement] = value.split('/')
+    return {
+      path: `op.${field}`,
+      message: `\`${value}\` names an element of the block placed as \`${placement}\`, which the screen does not hold — change the block with \`block.set\`, and every place it is placed changes with it`,
+    }
+  }
+  return { path: `op.${field}`, message: `is ${KIND_SENTENCES[kind]}` }
+}
+
 /** The faults of an operation's own fields: a known type, each field of its kind, no other. */
-export function operationFaults(op: unknown): Fault[] {
+export function operationFaults(op: unknown): OperationFault[] {
   if (!isRecord(op) || typeof op['type'] !== 'string') {
     return [{ path: 'op', message: 'an operation is an object whose `type` names it' }]
   }
@@ -410,11 +401,9 @@ export function operationFaults(op: unknown): Fault[] {
   if (table === undefined) {
     return [{ path: 'op.type', message: `\`${op['type']}\` is not an operation` }]
   }
-  const faults: Fault[] = []
+  const faults: OperationFault[] = []
   for (const [field, kind] of Object.entries(table.required)) {
-    if (!isKind(op[field], kind)) {
-      faults.push({ path: `op.${field}`, message: `is ${KIND_SENTENCES[kind]}` })
-    }
+    if (!isKind(op[field], kind)) faults.push(kindFault(field, op[field], kind))
   }
   for (const [field, value] of Object.entries(op)) {
     if (field === 'type' || field in table.required) continue
@@ -422,7 +411,7 @@ export function operationFaults(op: unknown): Fault[] {
     if (kind === undefined) {
       faults.push({ path: `op.${field}`, message: `\`${op['type']}\` has no field \`${field}\`` })
     } else if (value !== undefined && !isKind(value, kind)) {
-      faults.push({ path: `op.${field}`, message: `is ${KIND_SENTENCES[kind]}` })
+      faults.push(kindFault(field, value, kind))
     }
   }
   return faults
@@ -432,17 +421,9 @@ export function operationFaults(op: unknown): Fault[] {
 /* Applying                                                                   */
 /* -------------------------------------------------------------------------- */
 
-/** What a change touched, so `apply` checks those parts again. */
-interface Touched {
-  screens?: string[]
-  blocks?: string[]
-  systems?: string[]
-  palettes?: string[]
-}
+type Step = { project: Project; inverse: Operation } | OperationFault[]
 
-type Step = { project: Project; inverse: Operation; touched: Touched } | Fault[]
-
-const refusal = (path: string, message: string): Fault[] => [{ path, message }]
+const refusal = (path: string, message: string): OperationFault[] => [{ path, message }]
 
 /**
  * Applies one operation. On success it returns the new project and the operation that undoes
@@ -459,11 +440,10 @@ export function apply(project: Project, op: Operation, ctx: OpContext): ApplyRes
  * inverse undoes the group: each operation's inverse, last first.
  *
  * Each operation's own fields are checked as it comes, and so is every id staying unique, because
- * the next operation finds what it changes by id. Whether the screens, blocks, systems and
- * palettes the group touched are lawful, and whether every reference resolves, is checked once,
- * on the project the whole group makes. So a group can make a change no single operation could:
- * a `patch` and the exception it declares, set together. A refusal names the operation at fault
- * by its index, or the last one when the group as a whole is at fault.
+ * the next operation, and each inverse, finds what it changes by id. The project the whole group
+ * makes is checked once, by `checkProject`. So a group can make a change no single operation
+ * could: a `patch` and the exception it declares, set together. A refusal names the operation at
+ * fault by its index, or the last one when the group as a whole is at fault.
  */
 export function applyAll(
   project: Project,
@@ -472,7 +452,6 @@ export function applyAll(
 ): ApplyAllResult {
   let current = project
   const inverse: Operation[] = []
-  const touched: Required<Touched> = { screens: [], blocks: [], systems: [], palettes: [] }
   for (const [index, op] of ops.entries()) {
     const shape = operationFaults(op)
     if (shape.length > 0) return { ok: false, project, faults: shape, index }
@@ -482,61 +461,67 @@ export function applyAll(
       ctx,
     )
     if (Array.isArray(step)) return { ok: false, project, faults: step, index }
-    const repeated = repeatedIdFaults(step.project)
-    if (repeated.length > 0) return { ok: false, project, faults: repeated, index }
+    const repeated = repeatedId(step.project)
+    if (repeated !== undefined) {
+      return {
+        ok: false,
+        project,
+        faults: refusal(
+          'op',
+          `\`${repeated}\` would be the id of two parts of the project — every id names one thing`,
+        ),
+        index,
+      }
+    }
     current = step.project
     inverse.unshift(step.inverse)
-    touched.screens.push(...(step.touched.screens ?? []))
-    touched.blocks.push(...(step.touched.blocks ?? []))
-    touched.systems.push(...(step.touched.systems ?? []))
-    touched.palettes.push(...(step.touched.palettes ?? []))
   }
-  const faults = checkTouched(current, touched, ctx.registry)
-  if (faults.length > 0) return { ok: false, project, faults, index: Math.max(ops.length - 1, 0) }
+  if (current !== project) {
+    const checked = checkProject(current, ctx.registry)
+    if ('faults' in checked) {
+      return { ok: false, project, faults: checked.faults, index: Math.max(ops.length - 1, 0) }
+    }
+  }
   return { ok: true, project: current, inverse }
 }
 
-/** The screens that place a block, at any depth through other blocks. */
-function placing(
-  project: Project,
-  blocks: readonly string[],
-): { screens: string[]; blocks: string[] } {
-  const reached = new Set(blocks)
-  let grew = true
-  while (grew) {
-    grew = false
-    for (const block of Object.values(project.blocks)) {
-      if (reached.has(block.id)) continue
-      if (blocksIn(block.root).some((id) => reached.has(id))) {
-        reached.add(block.id)
-        grew = true
-      }
+/**
+ * The first id the project holds twice, or `undefined`. It reads the ids the checker holds
+ * unique: each screen with its states and nodes, each block with its nodes, the assets, the
+ * canvas, the threads and their comments.
+ */
+function repeatedId(project: Project): string | undefined {
+  const seen = new Set<string>()
+  const repeated = (ids: Iterable<unknown>): string | undefined => {
+    for (const id of ids) {
+      if (typeof id !== 'string') continue
+      if (seen.has(id)) return id
+      seen.add(id)
     }
+    return undefined
   }
-  const screens = Object.values(project.screens)
-    .filter((screen) => blocksIn(screen.root).some((id) => reached.has(id)))
-    .map((screen) => screen.id)
-  return { screens, blocks: [...reached] }
-}
-
-function checkTouched(project: Project, touched: Touched, registry: ProjectRegistry): Fault[] {
-  const faults = integrityFaults(project)
-  if (faults.length > 0) return faults
-  const through = placing(project, touched.blocks ?? [])
-  for (const id of new Set([...(touched.blocks ?? []), ...through.blocks])) {
-    if (project.blocks[id] !== undefined) faults.push(...blockFaults(project, id, registry))
+  const groups: Iterable<unknown>[] = [
+    ...Object.values(project.screens).flatMap((screen) => [
+      [screen.id],
+      (screen.states ?? []).map((state) => state.id),
+      idsIn(screen.root),
+    ]),
+    ...Object.values(project.blocks).flatMap((block) => [[block.id], idsIn(block.root)]),
+    Object.keys(project.assets),
+    project.canvas.frames.map((frame) => frame.id),
+    project.canvas.groups.map((group) => group.id),
+    project.canvas.arrows.map((arrow) => arrow.id),
+    project.canvas.notes.map((note) => note.id),
+    ...project.comments.flatMap((thread) => [
+      [thread.id],
+      thread.comments.map((comment) => comment.id),
+    ]),
+  ]
+  for (const ids of groups) {
+    const found = repeated(ids)
+    if (found !== undefined) return found
   }
-  for (const id of new Set([...(touched.screens ?? []), ...through.screens])) {
-    const screen = project.screens[id]
-    if (screen !== undefined) faults.push(...screenFaults(project, screen, registry))
-  }
-  for (const name of new Set(touched.systems ?? [])) {
-    if (project.systems[name] !== undefined) faults.push(...systemFaults(project, name, registry))
-  }
-  for (const name of new Set(touched.palettes ?? [])) {
-    if (project.palettes[name] !== undefined) faults.push(...paletteFaults(project, name))
-  }
-  return faults
+  return undefined
 }
 
 /* ---- small immutable edits ----------------------------------------------- */
@@ -596,7 +581,6 @@ const projectStep = {
     return {
       project: { ...project, manifest: { ...project.manifest, name: op.name } },
       inverse: { type: 'project.rename', name: project.manifest.name },
-      touched: {},
     }
   },
   'project.setMain'(project: Project, op: Extract<Operation, { type: 'project.setMain' }>): Step {
@@ -609,7 +593,6 @@ const projectStep = {
         },
       },
       inverse: { type: 'project.setMain', main: project.manifest.main },
-      touched: {},
     }
   },
   'project.reorder'(project: Project, op: Extract<Operation, { type: 'project.reorder' }>): Step {
@@ -638,7 +621,6 @@ const projectStep = {
         ...(op.screens === undefined ? {} : { screens: project.manifest.screens }),
         ...(op.blocks === undefined ? {} : { blocks: project.manifest.blocks }),
       },
-      touched: {},
     }
   },
 }
@@ -646,11 +628,11 @@ const projectStep = {
 /* ---- screens ------------------------------------------------------------- */
 
 /** The faults of a screen's own fields that the spec validator does not read. */
-function screenShapeFaults(screen: Record<string, unknown>, path: string): Fault[] {
-  const faults: Fault[] = []
+function screenShapeFaults(screen: Record<string, unknown>, path: string): OperationFault[] {
+  const faults: OperationFault[] = []
   if (typeof screen['id'] !== 'string')
     faults.push({ path: `${path}.id`, message: 'a screen has an id' })
-  if (!isElementNode(screen['root'])) {
+  if (!isElementValue(screen['root'])) {
     faults.push({ path: `${path}.root`, message: 'a screen holds one element at its root' })
   }
   if (screen['theme'] !== undefined && !isKind(screen['theme'], 'pairing')) {
@@ -671,7 +653,7 @@ function screenShapeFaults(screen: Record<string, unknown>, path: string): Fault
   return faults
 }
 
-function stateShapeFaults(state: unknown, path: string): Fault[] {
+function stateShapeFaults(state: unknown, path: string): OperationFault[] {
   if (
     !isRecord(state) ||
     typeof state['id'] !== 'string' ||
@@ -717,7 +699,6 @@ const screenStep = {
         manifest: { ...project.manifest, screens: order },
       },
       inverse: { type: 'screen.remove', id: op.screen.id },
-      touched: { screens: [op.screen.id] },
     }
   },
   'screen.remove'(project: Project, op: Extract<Operation, { type: 'screen.remove' }>): Step {
@@ -735,7 +716,6 @@ const screenStep = {
         manifest: { ...project.manifest, screens: without(project.manifest.screens, index) },
       },
       inverse: { type: 'screen.add', screen, index },
-      touched: {},
     }
   },
   'screen.set'(project: Project, op: Extract<Operation, { type: 'screen.set' }>): Step {
@@ -759,7 +739,6 @@ const screenStep = {
         field: op.field,
         ...(before === undefined ? {} : { value: before }),
       },
-      touched: { screens: [op.id] },
     }
   },
   'screen.replace'(project: Project, op: Extract<Operation, { type: 'screen.replace' }>): Step {
@@ -771,7 +750,6 @@ const screenStep = {
     return {
       project: withScreen(project, op.screen),
       inverse: { type: 'screen.replace', id: op.id, screen },
-      touched: { screens: [op.id] },
     }
   },
 }
@@ -783,7 +761,7 @@ function locate(
   project: Project,
   screenId: string,
   id: string,
-): { screen: Screen; place: Place } | Fault[] {
+): { screen: Screen; place: Place } | OperationFault[] {
   const screen = project.screens[screenId]
   if (screen === undefined) return refusal('op.screen', 'the project has no such screen')
   const place = placeOf(screen.root, id)
@@ -792,15 +770,15 @@ function locate(
 }
 
 /** The element a node is put into, by id, which must be an element of the screen. */
-function parentElement(screen: Screen, id: string): Element | Fault[] {
+function parentElement(screen: Screen, id: string): ScreenElement | OperationFault[] {
   const place = placeOf(screen.root, id)
-  if (place === undefined || !isElementNode(place.node)) {
+  if (place === undefined || !isElementValue(place.node)) {
     return refusal('op.parent', `the screen holds no element \`${id}\``)
   }
   return place.node
 }
 
-function withRoot(project: Project, screen: Screen, root: Element): Project {
+function withRoot(project: Project, screen: Screen, root: ScreenElement): Project {
   return withScreen(project, { ...screen, root })
 }
 
@@ -809,14 +787,14 @@ function withRoot(project: Project, screen: Screen, root: Element): Project {
  * value already takes no other: setting the prop to a list is how a slot comes to hold several.
  */
 function putInto(
-  element: Element,
+  element: ScreenElement,
   node: unknown,
   slot: string | undefined,
   index: number,
   list: boolean,
-): Element | Fault[] {
+): ScreenElement | OperationFault[] {
   if (slot === undefined) {
-    const children = inserted(element.children ?? [], node as SpecValue, index)
+    const children = inserted(element.children ?? [], node as ScreenValue, index)
     if (children === null) return refusal('op.index', 'is past the end of the children')
     return withChildren(element, children)
   }
@@ -832,14 +810,14 @@ function putInto(
       `the prop \`${slot}\` holds a value already; set it to a list to hold more`,
     )
   }
-  const items = inserted(held, node as SpecValue, index)
+  const items = inserted(held, node as ScreenValue, index)
   if (items === null) return refusal('op.index', `is past the end of the prop \`${slot}\``)
   return withProps(element, { ...(element.props ?? {}), [slot]: items })
 }
 
 /** The insert that puts a node back where it was taken from. */
 function insertBack(screen: Screen, place: Place, node: TreeNode): Operation {
-  const parent = place.parent as Element
+  const parent = place.parent as ScreenElement
   const seat = place.seat
   if (seat.kind === 'children') {
     return {
@@ -864,7 +842,7 @@ function insertBack(screen: Screen, place: Place, node: TreeNode): Operation {
 }
 
 /** Why a place cannot be taken from or put into, or `null`. */
-function seatFault(place: Place, what: string): Fault[] | null {
+function seatFault(place: Place, what: string): OperationFault[] | null {
   if (place.seat.kind === 'root') return refusal('op.id', `the root cannot be ${what}`)
   if (place.seat.kind === 'nested') {
     return refusal(
@@ -879,7 +857,7 @@ const elementStep = {
   'element.insert'(project: Project, op: Extract<Operation, { type: 'element.insert' }>): Step {
     const screen = project.screens[op.screen]
     if (screen === undefined) return refusal('op.screen', 'the project has no such screen')
-    if (!isTreeNode(op.node) || !hasId(op.node)) {
+    if (!isNode(op.node) || !isId(op.node.id)) {
       return refusal('op.node', 'a node is an element or a placed block, with its id')
     }
     const parent = parentElement(screen, op.parent)
@@ -893,7 +871,6 @@ const elementStep = {
         rewriteNode(screen.root, op.parent, () => written),
       ),
       inverse: { type: 'element.remove', screen: op.screen, id: op.node.id as string },
-      touched: { screens: [op.screen] },
     }
   },
   'element.remove'(project: Project, op: Extract<Operation, { type: 'element.remove' }>): Step {
@@ -902,14 +879,13 @@ const elementStep = {
     const { screen, place } = found
     const seat = seatFault(place, 'removed')
     if (seat !== null) return seat
-    const parent = place.parent as Element
+    const parent = place.parent as ScreenElement
     const root = rewriteNode(screen.root, parent.id as string, (node) =>
-      takeFrom(node as Element, place.seat),
+      takeFrom(node as ScreenElement, place.seat),
     )
     return {
       project: withRoot(project, screen, root),
       inverse: insertBack(screen, place, place.node),
-      touched: { screens: [op.screen] },
     }
   },
   'element.move'(project: Project, op: Extract<Operation, { type: 'element.move' }>): Step {
@@ -925,9 +901,9 @@ const elementStep = {
       Operation,
       { type: 'element.insert' }
     >
-    const from = place.parent as Element
+    const from = place.parent as ScreenElement
     const taken = rewriteNode(screen.root, from.id as string, (node) =>
-      takeFrom(node as Element, place.seat),
+      takeFrom(node as ScreenElement, place.seat),
     )
     const parent = parentElement({ ...screen, root: taken }, op.parent)
     if (Array.isArray(parent)) return parent
@@ -948,15 +924,14 @@ const elementStep = {
         index: back.index,
         ...(back.list ? { list: true as const } : {}),
       },
-      touched: { screens: [op.screen] },
     }
   },
   'element.wrap'(project: Project, op: Extract<Operation, { type: 'element.wrap' }>): Step {
     const found = locate(project, op.screen, op.id)
     if (Array.isArray(found)) return found
     const { screen, place } = found
-    if (place.seat.kind === 'nested') return seatFault(place, 'wrapped') as Fault[]
-    if (!isElementNode(op.wrapper) || !hasId(op.wrapper)) {
+    if (place.seat.kind === 'nested') return seatFault(place, 'wrapped') as OperationFault[]
+    if (!isElementValue(op.wrapper) || !isId(op.wrapper.id)) {
       return refusal('op.wrapper', 'a wrapper is an element with its id')
     }
     if (op.wrapper.children !== undefined) {
@@ -967,17 +942,17 @@ const elementStep = {
     }
     const count = op.count ?? 1
     if (count < 1) return refusal('op.count', 'a wrap takes one node or more')
-    const wrapping = (items: readonly unknown[]): Element => ({
+    const wrapping = (items: readonly unknown[]): ScreenElement => ({
       ...op.wrapper,
-      children: items as SpecValue[],
+      children: items as ScreenValue[],
     })
-    let root: Element
+    let root: ScreenElement
     if (place.seat.kind === 'root') {
       if (count !== 1) return refusal('op.count', 'the root is one node')
       root = wrapping([screen.root])
     } else {
       const seat = place.seat
-      const parent = place.parent as Element
+      const parent = place.parent as ScreenElement
       const listed =
         seat.kind === 'children'
           ? (parent.children ?? [])
@@ -991,8 +966,8 @@ const elementStep = {
             `the prop \`${(seat as { slot: string }).slot}\` holds one node`,
           )
         root = rewriteNode(screen.root, parent.id as string, (node) =>
-          withProps(node as Element, {
-            ...((node as Element).props ?? {}),
+          withProps(node as ScreenElement, {
+            ...((node as ScreenElement).props ?? {}),
             [(seat as { slot: string }).slot]: wrapping([place.node]),
           }),
         )
@@ -1003,9 +978,9 @@ const elementStep = {
         items.splice(seat.index, count, wrapping(listed.slice(seat.index, seat.index + count)))
         root = rewriteNode(screen.root, parent.id as string, (node) =>
           seat.kind === 'children'
-            ? withChildren(node as Element, items)
-            : withProps(node as Element, {
-                ...((node as Element).props ?? {}),
+            ? withChildren(node as ScreenElement, items)
+            : withProps(node as ScreenElement, {
+                ...((node as ScreenElement).props ?? {}),
                 [seat.slot]: items,
               }),
         )
@@ -1014,34 +989,34 @@ const elementStep = {
     return {
       project: withRoot(project, screen, root),
       inverse: { type: 'element.unwrap', screen: op.screen, id: op.wrapper.id as string },
-      touched: { screens: [op.screen] },
     }
   },
   'element.unwrap'(project: Project, op: Extract<Operation, { type: 'element.unwrap' }>): Step {
     const found = locate(project, op.screen, op.id)
     if (Array.isArray(found)) return found
     const { screen, place } = found
-    if (place.seat.kind === 'nested') return seatFault(place, 'unwrapped') as Fault[]
+    if (place.seat.kind === 'nested') return seatFault(place, 'unwrapped') as OperationFault[]
     const element = place.node
-    if (!isElementNode(element))
+    if (!isElementValue(element))
       return refusal('op.id', 'a placed block holds no children to unwrap')
     const children = element.children ?? []
     const first = children[0]
     if (first === undefined)
       return refusal('op.id', 'the element has no children; remove it instead')
-    if (!hasId(first)) return refusal('op.id', 'the element’s first child is not a node with an id')
+    if (!isNode(first) || !isId(first.id))
+      return refusal('op.id', 'the element’s first child is not a node with an id')
     const { children: _children, ...wrapper } = element
     const inverse: Operation = {
       type: 'element.wrap',
       screen: op.screen,
       id: (first as TreeNode).id as string,
-      wrapper: wrapper as Element,
+      wrapper: wrapper as ScreenElement,
       ...(children.length === 1 ? {} : { count: children.length }),
     }
-    let root: Element
+    let root: ScreenElement
     const seat = place.seat
     if (seat.kind === 'root' || (seat.kind === 'prop' && !seat.list)) {
-      if (children.length !== 1 || !isElementNode(first)) {
+      if (children.length !== 1 || !isElementValue(first)) {
         return refusal(
           'op.id',
           'the element’s place holds one element, and it has several children',
@@ -1050,14 +1025,14 @@ const elementStep = {
       root =
         seat.kind === 'root'
           ? first
-          : rewriteNode(screen.root, (place.parent as Element).id as string, (node) =>
-              withProps(node as Element, {
-                ...((node as Element).props ?? {}),
+          : rewriteNode(screen.root, (place.parent as ScreenElement).id as string, (node) =>
+              withProps(node as ScreenElement, {
+                ...((node as ScreenElement).props ?? {}),
                 [seat.slot]: first,
               }),
             )
     } else {
-      const parent = place.parent as Element
+      const parent = place.parent as ScreenElement
       const listed =
         seat.kind === 'children'
           ? (parent.children ?? [])
@@ -1066,21 +1041,27 @@ const elementStep = {
       items.splice(seat.index, 1, ...children)
       root = rewriteNode(screen.root, parent.id as string, (node) =>
         seat.kind === 'children'
-          ? withChildren(node as Element, items)
-          : withProps(node as Element, { ...((node as Element).props ?? {}), [seat.slot]: items }),
+          ? withChildren(node as ScreenElement, items)
+          : withProps(node as ScreenElement, {
+              ...((node as ScreenElement).props ?? {}),
+              [seat.slot]: items,
+            }),
       )
     }
-    return { project: withRoot(project, screen, root), inverse, touched: { screens: [op.screen] } }
+    return { project: withRoot(project, screen, root), inverse }
   },
   'element.setProp'(project: Project, op: Extract<Operation, { type: 'element.setProp' }>): Step {
     const found = locate(project, op.screen, op.id)
     if (Array.isArray(found)) return found
     const { screen, place } = found
-    if (!isElementNode(place.node)) return refusal('op.id', 'a placed block has no props')
+    if (!isElementValue(place.node)) return refusal('op.id', 'a placed block has no props')
     if (op.name === 'children') return refusal('op.name', 'children are not a prop')
     const before = place.node.props?.[op.name]
     const root = rewriteNode(screen.root, op.id, (node) =>
-      withProps(node as Element, withKey((node as Element).props ?? {}, op.name, op.value)),
+      withProps(
+        node as ScreenElement,
+        withKey((node as ScreenElement).props ?? {}, op.name, op.value),
+      ),
     )
     return {
       project: withRoot(project, screen, root),
@@ -1091,14 +1072,13 @@ const elementStep = {
         name: op.name,
         ...(before === undefined ? {} : { value: before }),
       },
-      touched: { screens: [op.screen] },
     }
   },
   'element.setText'(project: Project, op: Extract<Operation, { type: 'element.setText' }>): Step {
     const found = locate(project, op.screen, op.id)
     if (Array.isArray(found)) return found
     const { screen, place } = found
-    if (!isElementNode(place.node)) return refusal('op.id', 'a placed block has no text')
+    if (!isElementValue(place.node)) return refusal('op.id', 'a placed block has no text')
     const children = place.node.children ?? []
     const held = children[op.index]
     let next: unknown[]
@@ -1116,8 +1096,10 @@ const elementStep = {
         op.text === null ? without(children, op.index) : replacedAt(children, op.index, op.text)
       inverse = op.text === null ? { ...base, text: held, insert: true } : { ...base, text: held }
     }
-    const root = rewriteNode(screen.root, op.id, (node) => withChildren(node as Element, next))
-    return { project: withRoot(project, screen, root), inverse, touched: { screens: [op.screen] } }
+    const root = rewriteNode(screen.root, op.id, (node) =>
+      withChildren(node as ScreenElement, next),
+    )
+    return { project: withRoot(project, screen, root), inverse }
   },
   'element.setException'(
     project: Project,
@@ -1126,7 +1108,7 @@ const elementStep = {
     const found = locate(project, op.screen, op.id)
     if (Array.isArray(found)) return found
     const { screen, place } = found
-    if (!isElementNode(place.node)) return refusal('op.id', 'a placed block takes no exception')
+    if (!isElementValue(place.node)) return refusal('op.id', 'a placed block takes no exception')
     const before = place.node.exception
     const root = rewriteNode(screen.root, op.id, (node) => withKey(node, 'exception', op.exception))
     return {
@@ -1137,7 +1119,6 @@ const elementStep = {
         id: op.id,
         ...(before === undefined ? {} : { exception: before }),
       },
-      touched: { screens: [op.screen] },
     }
   },
   'element.setStates'(
@@ -1147,7 +1128,7 @@ const elementStep = {
     const found = locate(project, op.screen, op.id)
     if (Array.isArray(found)) return found
     const { screen, place } = found
-    if (!isElementNode(place.node))
+    if (!isElementValue(place.node))
       return refusal('op.id', 'a placed block shows where it is placed')
     if (op.states !== undefined && new Set(op.states).size !== op.states.length) {
       return refusal('op.states', 'lists a state twice')
@@ -1162,7 +1143,6 @@ const elementStep = {
         id: op.id,
         ...(before === undefined ? {} : { states: before }),
       },
-      touched: { screens: [op.screen] },
     }
   },
 }
@@ -1173,7 +1153,7 @@ const elementStep = {
 function stateUsers(project: Project, screen: Screen, id: string): string[] {
   const users: string[] = []
   for (const place of places(screen.root)) {
-    if (isElementNode(place.node) && place.node.states?.includes(id)) {
+    if (isElementValue(place.node) && place.node.states?.includes(id)) {
       users.push(`the element \`${place.node.id}\``)
     }
   }
@@ -1203,7 +1183,6 @@ const stateStep = {
     return {
       project: withScreen(project, { ...screen, states }),
       inverse: { type: 'state.remove', screen: op.screen, id: op.state.id },
-      touched: { screens: [op.screen] },
     }
   },
   'state.remove'(project: Project, op: Extract<Operation, { type: 'state.remove' }>): Step {
@@ -1221,7 +1200,6 @@ const stateStep = {
         withKey(screen, 'states', states.length > 0 ? states : undefined),
       ),
       inverse: { type: 'state.add', screen: op.screen, state, index },
-      touched: { screens: [op.screen] },
     }
   },
   'state.set'(project: Project, op: Extract<Operation, { type: 'state.set' }>): Step {
@@ -1247,7 +1225,6 @@ const stateStep = {
         ...(op.name === undefined ? {} : { name: state.name }),
         ...(op.data === undefined ? {} : { data: state.data }),
       },
-      touched: { screens: [op.screen] },
     }
   },
 }
@@ -1332,7 +1309,7 @@ function setAt(
   document: unknown,
   path: DocumentPath,
   value: unknown,
-): { document: unknown; inverse: { path: DocumentPath; value?: unknown } } | Fault[] {
+): { document: unknown; inverse: { path: DocumentPath; value?: unknown } } | OperationFault[] {
   if (path.length === 0) {
     return { document: value, inverse: { path: [], value: document } }
   }
@@ -1394,7 +1371,6 @@ function themeSteps<D extends ThemeDocument>(document: D) {
     ...project,
     [plural]: record,
   })
-  const touched = (name: string): Touched => ({ [plural]: [name] })
   return {
     add(project: Project, given: unknown): Step {
       if (!isRecord(given) || typeof given['name'] !== 'string') {
@@ -1407,7 +1383,6 @@ function themeSteps<D extends ThemeDocument>(document: D) {
       return {
         project: put(project, { ...held(project), [name]: given as Doc }),
         inverse: { type: `${document}.remove`, name } as Operation,
-        touched: touched(name),
       }
     },
     remove(project: Project, name: string): Step {
@@ -1419,7 +1394,6 @@ function themeSteps<D extends ThemeDocument>(document: D) {
       return {
         project: put(project, withoutKey(held(project), name)),
         inverse: { type: `${document}.add`, [document]: doc } as unknown as Operation,
-        touched: {},
       }
     },
     rename(project: Project, from: string, to: string): Step {
@@ -1435,7 +1409,6 @@ function themeSteps<D extends ThemeDocument>(document: D) {
           renamedKey(held(moved), from, to, { ...held(moved)[from], name: to } as Doc),
         ),
         inverse: { type: `${document}.rename`, from: to, to: from } as Operation,
-        touched: touched(to),
       }
     },
     set(project: Project, name: string, path: DocumentPath, value: unknown): Step {
@@ -1456,7 +1429,6 @@ function themeSteps<D extends ThemeDocument>(document: D) {
           path: written.inverse.path,
           ...('value' in written.inverse ? { value: written.inverse.value } : {}),
         } as Operation,
-        touched: touched(name),
       }
     },
   }
@@ -1490,10 +1462,10 @@ const themeStep = {
 function blockUsers(project: Project, id: string): string[] {
   return [
     ...Object.values(project.screens)
-      .filter((screen) => blocksIn(screen.root).includes(id))
+      .filter((screen) => placedBlocks(screen.root).includes(id))
       .map((screen) => `the screen \`${screen.id}\``),
     ...Object.values(project.blocks)
-      .filter((block) => block.id !== id && blocksIn(block.root).includes(id))
+      .filter((block) => block.id !== id && placedBlocks(block.root).includes(id))
       .map((block) => `the block \`${block.id}\``),
   ]
 }
@@ -1504,7 +1476,7 @@ const blockStep = {
     if (
       typeof block.id !== 'string' ||
       typeof block.name !== 'string' ||
-      !isElementNode(block.root)
+      !isElementValue(block.root)
     ) {
       return refusal('op.block', 'a block has an id, a name and one element at its root')
     }
@@ -1522,7 +1494,6 @@ const blockStep = {
         manifest: { ...project.manifest, blocks: order },
       },
       inverse: { type: 'block.remove', id: block.id },
-      touched: { blocks: [block.id] },
     }
   },
   'block.remove'(project: Project, op: Extract<Operation, { type: 'block.remove' }>): Step {
@@ -1539,13 +1510,12 @@ const blockStep = {
         manifest: { ...project.manifest, blocks: without(project.manifest.blocks, index) },
       },
       inverse: { type: 'block.add', block, index },
-      touched: {},
     }
   },
   'block.set'(project: Project, op: Extract<Operation, { type: 'block.set' }>): Step {
     const block = project.blocks[op.id]
     if (block === undefined) return refusal('op.id', 'the project has no such block')
-    if (op.root !== undefined && !isElementNode(op.root))
+    if (op.root !== undefined && !isElementValue(op.root))
       return refusal('op.root', 'a block holds one element')
     let next: Block = block
     if (op.root !== undefined) next = { ...next, root: op.root }
@@ -1560,14 +1530,13 @@ const blockStep = {
         ...(op.name === undefined ? {} : { name: block.name }),
         ...(op.purpose === undefined ? {} : { purpose: block.purpose ?? null }),
       },
-      touched: { blocks: [op.id] },
     }
   },
   'asset.add'(project: Project, op: Extract<Operation, { type: 'asset.add' }>): Step {
     const asset = op.asset
     if (
       typeof asset.id !== 'string' ||
-      !(asset.kind in ASSET_LIMITS) ||
+      !(ASSET_KINDS as readonly string[]).includes(asset.kind) ||
       typeof asset.name !== 'string'
     ) {
       return refusal(
@@ -1579,13 +1548,8 @@ const blockStep = {
       return refusal('op.asset.id', 'the project has this asset already')
     const bytes = fromBase64(op.data)
     if (bytes === null) return refusal('op.data', 'is the file’s bytes in base64')
-    const limit = ASSET_LIMITS[asset.kind]
-    if (bytes.length > limit) {
-      return refusal(
-        'op.data',
-        `an ${asset.kind} file holds at most ${limit / 1024} KB, and this one holds ${Math.ceil(bytes.length / 1024)} KB`,
-      )
-    }
+    const size = sizeFault(asset.kind, bytes.length)
+    if (size !== null) return refusal('op.data', size)
     return {
       project: {
         ...project,
@@ -1593,7 +1557,6 @@ const blockStep = {
         files: { ...project.files, [asset.id]: bytes },
       },
       inverse: { type: 'asset.remove', id: asset.id },
-      touched: {},
     }
   },
   'asset.remove'(project: Project, op: Extract<Operation, { type: 'asset.remove' }>): Step {
@@ -1603,10 +1566,10 @@ const blockStep = {
       return refusal('op.id', 'the project has no such asset')
     const users = [
       ...Object.values(project.screens)
-        .filter((screen) => assetsIn(screen.root).includes(op.id))
+        .filter((screen) => namedAssets(screen.root).includes(op.id))
         .map((screen) => `the screen \`${screen.id}\``),
       ...Object.values(project.blocks)
-        .filter((block) => assetsIn(block.root).includes(op.id))
+        .filter((block) => namedAssets(block.root).includes(op.id))
         .map((block) => `the block \`${block.id}\``),
     ]
     if (users.length > 0) return refusal('op.id', `the asset is still used by ${users.join(', ')}`)
@@ -1617,7 +1580,6 @@ const blockStep = {
         files: withoutKey(project.files, op.id),
       },
       inverse: { type: 'asset.add', asset, data: toBase64(bytes) },
-      touched: {},
     }
   },
 }
@@ -1640,7 +1602,6 @@ function canvasAdd<K extends CanvasList>(list: K, singular: string) {
     return {
       project: { ...project, canvas: { ...project.canvas, [list]: items } },
       inverse: { type: `${singular}.remove`, id: item.id } as Operation,
-      touched: {},
     }
   }
 }
@@ -1661,7 +1622,6 @@ function canvasRemove<K extends CanvasList>(
     return {
       project: { ...project, canvas: { ...project.canvas, [list]: without(items, index) } },
       inverse: { type: `${singular}.add`, [singular]: item, index } as Operation,
-      touched: {},
     }
   }
 }
@@ -1683,7 +1643,6 @@ function canvasSet<K extends CanvasList>(
   return {
     project: { ...project, canvas: { ...project.canvas, [list]: replacedAt(items, index, next) } },
     inverse: inverseOf(item),
-    touched: {},
   }
 }
 
@@ -1786,7 +1745,6 @@ const commentStep = {
     return {
       project: { ...project, comments },
       inverse: { type: 'thread.remove', id: thread.id },
-      touched: {},
     }
   },
   'thread.remove'(project: Project, op: Extract<Operation, { type: 'thread.remove' }>): Step {
@@ -1796,7 +1754,6 @@ const commentStep = {
     return {
       project: { ...project, comments: without(project.comments, index) },
       inverse: { type: 'thread.add', thread, index },
-      touched: {},
     }
   },
   'thread.resolve'(project: Project, op: Extract<Operation, { type: 'thread.resolve' }>): Step {
@@ -1809,7 +1766,6 @@ const commentStep = {
         comments: replacedAt(project.comments, index, { ...thread, resolved: op.resolved }),
       },
       inverse: { type: 'thread.resolve', id: op.id, resolved: thread.resolved },
-      touched: {},
     }
   },
   'comment.add'(project: Project, op: Extract<Operation, { type: 'comment.add' }>): Step {
@@ -1828,7 +1784,6 @@ const commentStep = {
         comments: replacedAt(project.comments, index, { ...thread, comments }),
       },
       inverse: { type: 'comment.remove', thread: op.thread, id: comment.id },
-      touched: {},
     }
   },
   'comment.remove'(project: Project, op: Extract<Operation, { type: 'comment.remove' }>): Step {
@@ -1847,7 +1802,6 @@ const commentStep = {
         }),
       },
       inverse: { type: 'comment.add', thread: op.thread, comment, index: position },
-      touched: {},
     }
   },
 }
@@ -1874,14 +1828,12 @@ const STEPS: {
 /* Helpers that build operations                                              */
 /* -------------------------------------------------------------------------- */
 
-export type Built = { ok: true; ops: Operation[] } | { ok: false; faults: Fault[] }
-
-const PREFIX = { screen: 'scr', state: 'st', element: 'n', frame: 'frm' } as const
+export type Built = { ok: true; ops: Operation[] } | { ok: false; faults: OperationFault[] }
 
 /** A tree with every id replaced by a fresh one, and the map from each old id to its new one. */
 export function freshIds<T>(
   value: T,
-  make: (prefix: string) => string,
+  make: (kind: IdKind) => string,
   map = new Map<string, string>(),
 ): { value: T; ids: Map<string, string> } {
   const walk = (item: unknown): unknown => {
@@ -1889,8 +1841,8 @@ export function freshIds<T>(
     if (!isRecord(item)) return item
     const next: Record<string, unknown> = {}
     for (const [key, field] of Object.entries(item)) {
-      if (key === 'id' && isTreeNode(item) && typeof field === 'string') {
-        const fresh = make(PREFIX.element)
+      if (key === 'id' && isNode(item) && typeof field === 'string') {
+        const fresh = make('element')
         map.set(field, fresh)
         next[key] = fresh
       } else next[key] = walk(field)
@@ -1931,7 +1883,7 @@ export function duplicateScreen(
   const make = ctx.newId ?? newId
   const states = new Map<string, string>()
   const copiedStates = screen.states?.map((state) => {
-    const fresh = make(PREFIX.state)
+    const fresh = make('state')
     states.set(state.id, fresh)
     return { ...state, id: fresh }
   })
@@ -1942,7 +1894,7 @@ export function duplicateScreen(
     const next: Record<string, unknown> = {}
     for (const [key, field] of Object.entries(value)) {
       next[key] =
-        key === 'states' && isElementNode(value) && Array.isArray(field)
+        key === 'states' && isElementValue(value) && Array.isArray(field)
           ? field.map((state) => states.get(state as string) ?? state)
           : remapStates(field)
     }
@@ -1950,11 +1902,11 @@ export function duplicateScreen(
   }
   const copy: Screen = {
     ...screen,
-    id: make(PREFIX.screen),
+    id: make('screen'),
     name: freeName(project, changes.name ?? `${screen.name}Copy`),
     ...(changes.theme === undefined ? {} : { theme: changes.theme }),
     ...(copiedStates === undefined ? {} : { states: copiedStates }),
-    root: remapStates(root) as Element,
+    root: remapStates(root) as ScreenElement,
   }
   const ops: Operation[] = [
     { type: 'screen.add', screen: copy, index: project.manifest.screens.indexOf(id) + 1 },
@@ -1969,7 +1921,7 @@ export function duplicateScreen(
       type: 'frame.add',
       frame: {
         ...rest,
-        id: make(PREFIX.frame),
+        id: make('frame'),
         screen: copy.id,
         x: right + 80,
         ...(mapped === undefined ? {} : { state: mapped }),
@@ -2080,8 +2032,8 @@ function seedFor(
   prop: { name: string; type: string },
   member: string,
   registry: ProjectRegistry,
-  make: (prefix: string) => string,
-): { value: SpecValue } | { fault: string } {
+  make: (kind: IdKind) => string,
+): { value: ScreenValue } | { fault: string } {
   const type = prop.type.replace(/\s*\|\s*undefined\s*$/, '').trim()
   if (type.includes('=>'))
     return { fault: `requires a handler (\`${prop.name}\`) a design cannot say` }
@@ -2089,9 +2041,9 @@ function seedFor(
   if (type === 'number') return { value: 0 }
   if (type === 'boolean') return { value: false }
   if (type === 'number[]' || type === 'readonly number[]') return { value: [3, 5, 4, 8, 6, 7] }
-  if (/\bReact(Node|Element)\b/.test(type)) {
+  if (/\bReact(Node|ScreenElement)\b/.test(type)) {
     return {
-      value: { id: make(PREFIX.element), component: 'Text', children: ['Content'] } as SpecValue,
+      value: { id: make('element'), component: 'Text', children: ['Content'] } as ScreenValue,
     }
   }
   const branches = type.split('|').map(literalOf)
@@ -2102,7 +2054,7 @@ function seedFor(
       return { value: 'confirm' }
     if (branches.length === 2 && branches.includes(true) && branches.includes(false))
       return { value: false }
-    return { value: (branches.find((branch) => branch !== null) ?? null) as SpecValue }
+    return { value: (branches.find((branch) => branch !== null) ?? null) as ScreenValue }
   }
   return { fault: `requires \`${prop.name}\`, which needs data shaped for code` }
 }
@@ -2117,7 +2069,7 @@ export function newElement(
   member: string,
   registry: ProjectRegistry,
   ctx: Pick<OpContext, 'newId'> = {},
-): { ok: true; element: Element } | { ok: false; faults: Fault[] } {
+): { ok: true; element: ScreenElement } | { ok: false; faults: OperationFault[] } {
   const make = ctx.newId ?? newId
   const [owner, part] = member.split('.') as [string, string | undefined]
   const component = registry.components.find((candidate) => candidate.name === owner)
@@ -2129,8 +2081,8 @@ export function newElement(
   if (props === undefined) {
     return { ok: false, faults: refusal('member', `the vocabulary has no member \`${member}\``) }
   }
-  const values: Record<string, SpecValue> = {}
-  const faults: Fault[] = []
+  const values: Record<string, ScreenValue> = {}
+  const faults: OperationFault[] = []
   for (const prop of props) {
     if (prop.optional || prop.name === 'children' || prop.name.includes('.')) continue
     const seed = seedFor(prop, member, registry, make)
@@ -2142,7 +2094,7 @@ export function newElement(
   return {
     ok: true,
     element: {
-      id: make(PREFIX.element),
+      id: make('element'),
       component: member,
       ...(Object.keys(values).length > 0 ? { props: values } : {}),
       ...(children !== undefined && !children.optional ? { children: [member] } : {}),

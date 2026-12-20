@@ -11,7 +11,10 @@
  * It holds the format (`model.ts`) and its checker (`check.ts`), lasting ids (`ids.ts`), a project as
  * the files of its folder (`files.ts`) and as one project file (`bundle.ts`), the upgrade of an
  * older format (`upgrade.ts`), what may come in from outside (`safe.ts`), the payload of a Studio
- * link (`link.ts`), the format's published JSON Schemas (`schema.ts`), and the theme proposer,
+ * link (`link.ts`), the format's published JSON Schemas (`schema.ts`), the operations that are the
+ * one way a project changes (`ops.ts`), undo, redo, the history log and versions (`history.ts`),
+ * the system's token table, overrides and readability (`system.ts`), the reach of a system change
+ * (`impact.ts`), a one-off or a system change for one wish (`decide.ts`), and the theme proposer,
  * which turns plain words, and a brand's exact colours, into a checked system and palette
  * (`./propose`).
  */
@@ -64,6 +67,113 @@ export {
 } from './names'
 export { isNode, mapNodes, mapRoot, namedAssets, nodesOf, placedBlocks } from './tree'
 export type { TreeNode, Visited } from './tree'
+export { equal, idsIn, placeOf, places } from './places'
+export type { Place, Seat } from './places'
+
+export {
+  apply,
+  applyAll,
+  cloneToSystem,
+  duplicateScreen,
+  FRAME_FIELDS,
+  freshIds,
+  newElement,
+  NOTE_FIELDS,
+  OPERATION_TYPES,
+  operationFaults,
+  removeElement,
+  removeScreen,
+  SCREEN_FIELDS,
+} from './ops'
+export type {
+  ApplyAllResult,
+  ApplyResult,
+  Built,
+  DocumentPath,
+  FrameField,
+  NoteField,
+  OpContext,
+  Operation,
+  OperationFault,
+  OperationType,
+  ScreenField,
+} from './ops'
+export {
+  commit,
+  compact,
+  compare,
+  createHistory,
+  forgetVersion,
+  fromLog,
+  head,
+  HISTORY_LIMIT,
+  historyEntry,
+  LOG_FORMAT,
+  logSize,
+  nameVersion,
+  perform,
+  projectAt,
+  record,
+  redo,
+  restore,
+  restoreVersion,
+  sameContent,
+  startLog,
+  toLog,
+  undo,
+} from './history'
+export type {
+  Changes,
+  Comparison,
+  FromLogResult,
+  History,
+  HistoryEntry,
+  HistoryResult,
+  Log,
+  LogEntry,
+  LogOptions,
+  ProjectAtResult,
+  Snapshot,
+  StepDetails,
+  TreeChanges,
+  Version,
+} from './history'
+export {
+  duplicatePalette,
+  duplicateSystem,
+  familyOf,
+  readability,
+  removeMemberException,
+  setAxis,
+  setMemberException,
+  setOverride,
+  setPin,
+  tokenTable,
+} from './system'
+export type {
+  Control,
+  ExceptionKey,
+  Readability,
+  ReadabilityFault,
+  ReadabilityKind,
+  SystemRegistry,
+  TokenRow,
+  TokenSource,
+  TokenTable,
+  TokenTableResult,
+} from './system'
+export { impact, memberOf, pairingOf, wearing } from './impact'
+export type { Change, Impact, ScreenImpact } from './impact'
+export { decide, DENSITIES, oneOffs, RADIUS_STEPS, repeated } from './decide'
+export type {
+  DecideContext,
+  Decision,
+  OneOffPlace,
+  OneOffWay,
+  Repeat,
+  SystemWay,
+  Wish,
+} from './decide'
 
 export {
   COLOUR_NAMES,

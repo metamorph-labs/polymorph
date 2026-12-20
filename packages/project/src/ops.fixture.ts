@@ -1,64 +1,54 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-
-import { loadRegistry } from '@polymorph/registry'
 import type { Palette, System } from '@polymorph/theme'
 
-import {
-  blockFaults,
-  integrityFaults,
-  paletteFaults,
-  screenFaults,
-  systemFaults,
-  type ProjectRegistry,
-} from '../integrity'
-import type { Element, Fault, Project, Screen } from '../model'
-import { equal, isRecord, isTreeNode } from '../places'
+import { checkProject } from './check'
+import { ID_PREFIXES, type IdKind } from './ids'
+import type { Fault, Project, Screen, ScreenElement } from './model'
+import { equal, isRecord } from './places'
+import { PNG, readJson, registry, ROOT } from './project.fixture'
+import type { SystemRegistry } from './system'
+import { isNode } from './tree'
 
 /**
- * What the core's tests share: the registry, the house systems and palettes as their files hold
- * them, ids made from a counter, a starter project that uses every part of the format, and a
- * check of a whole project that reads every part of it.
+ * What the operations' tests share: the registry, the house systems and palettes as their files
+ * hold them, ids made from a counter, a starter project that uses every part of the format, and
+ * the project checker's faults for a whole project, found once for each project object.
  */
 
-export const ROOT = resolve(import.meta.dirname, '../../../..')
+export { PNG, ROOT }
 
-export const REGISTRY: ProjectRegistry = loadRegistry(ROOT)
+export const REGISTRY: SystemRegistry = registry
 
 /** A house system as `design/systems/<name>.json` holds it. */
 export function houseSystem(name: string): System {
-  return JSON.parse(readFileSync(resolve(ROOT, `design/systems/${name}.json`), 'utf8')) as System
+  return readJson(`design/systems/${name}.json`) as System
 }
 
 /** A house palette as `design/palettes/<name>.json` holds it. */
 export function housePalette(name: string): Palette {
-  return JSON.parse(readFileSync(resolve(ROOT, `design/palettes/${name}.json`), 'utf8')) as Palette
+  return readJson(`design/palettes/${name}.json`) as Palette
 }
 
 /** Ids from a counter, `n_00000001` and on, so a test's ids are the same on every run. */
-export function counterIds(start = 0): (prefix: string) => string {
+export function counterIds(start = 0): (kind: IdKind) => string {
   let next = start
-  return (prefix) => {
+  return (kind) => {
     next += 1
-    return `${prefix}_${next.toString(36).padStart(8, '0')}`
+    return `${ID_PREFIXES[kind]}_${next.toString(36).padStart(8, '0')}`
   }
 }
 
 /** A value with an id given to every element and placed block that lacks one. */
-export function withIds<T>(value: T, make: (prefix: string) => string): T {
+export function withIds<T>(value: T, make: (kind: IdKind) => string): T {
   const walk = (item: unknown): unknown => {
     if (Array.isArray(item)) return item.map(walk)
     if (!isRecord(item)) return item
     const next: Record<string, unknown> = {}
-    if (isTreeNode(item) && item.id === undefined) next['id'] = make('n')
+    if (isNode(item) && item.id === undefined) next['id'] = make('element')
     for (const [key, field] of Object.entries(item)) next[key] = walk(field)
     return next
   }
   return walk(value) as T
 }
-
-/** A small PNG's first bytes: enough to be an image's file. */
-export const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82])
 
 /**
  * A project that uses every part of the format: two systems and three palettes from the house,
@@ -110,19 +100,20 @@ export function starterProject(): Project {
     } as Screen,
     make,
   )
-  const settingsSpec = JSON.parse(
-    readFileSync(resolve(ROOT, 'design/screens/settings.json'), 'utf8'),
-  ) as Omit<Screen, 'id'>
+  const settingsSpec = readJson('design/screens/settings.json') as Omit<Screen, 'id'>
   const settings: Screen = withIds({ ...settingsSpec, id: 'scr_settings' } as Screen, make)
-  const promo: Element = withIds(
-    {
-      id: 'n_promo000',
-      component: 'Card',
-      props: { label: 'Summer offer' },
-      children: [{ component: 'Text', children: ['Ten percent off every booking this June.'] }],
-    } as Element,
-    make,
-  )
+  const promo: ScreenElement = {
+    id: 'n_promo000',
+    component: 'Card',
+    props: { label: 'Summer offer' },
+    children: [
+      {
+        id: 'n_promotxt',
+        component: 'Text',
+        children: ['Ten percent off every booking this June.'],
+      },
+    ],
+  }
   return {
     manifest: {
       format: 'polymorph-project/1',
@@ -186,7 +177,7 @@ export function starterProject(): Project {
     },
     comments: [
       {
-        id: 'cmt_thread01',
+        id: 'thr_thread01',
         on: { screen: welcome.id, element: 'n_heading0' },
         resolved: false,
         comments: [
@@ -194,7 +185,7 @@ export function starterProject(): Project {
         ],
       },
       {
-        id: 'cmt_thread02',
+        id: 'thr_thread02',
         on: { note: 'nte_legal000' },
         resolved: true,
         comments: [
@@ -205,52 +196,19 @@ export function starterProject(): Project {
   }
 }
 
-/** Faults already found, by the objects they were found in: a screen, its blocks and its assets. */
-const screenCache = new WeakMap<object, WeakMap<object, WeakMap<object, Fault[]>>>()
-const documentCache = new WeakMap<object, Fault[]>()
-
-function cachedScreen(project: Project, screen: Screen, registry: ProjectRegistry): Fault[] {
-  const byBlocks = screenCache.get(screen) ?? new WeakMap<object, WeakMap<object, Fault[]>>()
-  screenCache.set(screen, byBlocks)
-  const byAssets = byBlocks.get(project.blocks) ?? new WeakMap<object, Fault[]>()
-  byBlocks.set(project.blocks, byAssets)
-  const known = byAssets.get(project.assets)
-  if (known !== undefined) return known
-  const faults = screenFaults(project, screen, registry)
-  byAssets.set(project.assets, faults)
-  return faults
-}
-
-function cachedDocument(document: object, find: () => Fault[]): Fault[] {
-  const known = documentCache.get(document)
-  if (known !== undefined) return known
-  const faults = find()
-  documentCache.set(document, faults)
-  return faults
-}
+const checked = new WeakMap<object, Fault[]>()
 
 /**
- * Every fault of a whole project: ids and references, every screen and block against the
- * registry, every system and palette against the theme. It reads every part, where an operation
- * is checked only on the parts it touched, so a law that runs it after each operation finds a
- * change that reached further than it said. A screen, a system or a palette that is the same
- * object as one checked before, beside the same blocks and assets, has the same faults, so those
- * are found once.
+ * The project checker's faults for a whole project, or none when it is lawful. A project object
+ * checked before has the same faults, so a law that checks after every operation checks each
+ * project it reaches once.
  */
-export function wholeProjectFaults(project: Project, registry = REGISTRY): Fault[] {
-  const faults = integrityFaults(project)
-  if (faults.length > 0) return faults
-  for (const screen of Object.values(project.screens)) {
-    faults.push(...cachedScreen(project, screen, registry))
-  }
-  for (const id of Object.keys(project.blocks)) faults.push(...blockFaults(project, id, registry))
-
-  for (const [name, system] of Object.entries(project.systems)) {
-    faults.push(...cachedDocument(system, () => systemFaults(project, name, registry)))
-  }
-  for (const [name, palette] of Object.entries(project.palettes)) {
-    faults.push(...cachedDocument(palette, () => paletteFaults(project, name)))
-  }
+export function wholeProjectFaults(project: Project, vocabulary = REGISTRY): Fault[] {
+  const known = checked.get(project)
+  if (known !== undefined) return known
+  const result = checkProject(project, vocabulary)
+  const faults = 'faults' in result ? result.faults : []
+  checked.set(project, faults)
   return faults
 }
 

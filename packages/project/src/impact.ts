@@ -12,10 +12,10 @@
 import { memberSlug } from '@polymorph/registry/exceptions'
 import type { ComponentException } from '@polymorph/theme'
 
-import type { ProjectRegistry } from './integrity'
-import type { Block, Element, Pairing, Project, Screen } from './model'
-import { familyOf } from './system'
-import { blocksIn, isElementNode, isPlacement, places } from './places'
+import type { Block, Pairing, Project, Screen, ScreenElement } from './model'
+import { places } from './places'
+import { familyOf, type SystemRegistry } from './system'
+import { isElementValue, isPlacement, placedBlocks } from './tree'
 
 /** A change to a system, as far as its reach is concerned. */
 export type Change =
@@ -69,9 +69,9 @@ export function wearing(project: Project, system: string): string[] {
 }
 
 /** The elements of a tree that draw one of the members, by id, in document order. */
-function drawing(root: Element, members: ReadonlySet<string>): string[] {
+function drawing(root: ScreenElement, members: ReadonlySet<string>): string[] {
   return places(root)
-    .filter((place) => isElementNode(place.node) && members.has(memberOf(place.node.component)))
+    .filter((place) => isElementValue(place.node) && members.has(memberOf(place.node.component)))
     .map((place) => place.node.id as string)
 }
 
@@ -83,7 +83,7 @@ export function impact(
   project: Project,
   system: string,
   change: Change | readonly Change[],
-  registry: ProjectRegistry,
+  registry: SystemRegistry,
 ): Impact {
   const changes = Array.isArray(change) ? (change as readonly Change[]) : [change as Change]
   const family = familyOf(registry)
@@ -121,7 +121,7 @@ export function impact(
   const drawn = new Set(
     Object.values(project.blocks)
       .filter(
-        (block: Block) => isElementNode(block.root) && drawing(block.root, members).length > 0,
+        (block: Block) => isElementValue(block.root) && drawing(block.root, members).length > 0,
       )
       .map((block) => block.id),
   )
@@ -129,7 +129,7 @@ export function impact(
   while (grew) {
     grew = false
     for (const block of Object.values(project.blocks)) {
-      if (!drawn.has(block.id) && blocksIn(block.root).some((id) => drawn.has(id))) {
+      if (!drawn.has(block.id) && placedBlocks(block.root).some((id) => drawn.has(id))) {
         drawn.add(block.id)
         grew = true
       }

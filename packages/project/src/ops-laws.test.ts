@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Project } from './model'
 import { apply, applyAll, OPERATION_TYPES, type OperationType } from './ops'
-import { generate, random } from './testing/random'
+import { generate, random } from './random.fixture'
 import {
   canonical,
   counterIds,
@@ -11,14 +11,14 @@ import {
   same,
   starterProject,
   wholeProjectFaults,
-} from './testing/starter'
+} from './ops.fixture'
 
 /**
  * The laws every operation keeps, over sequences a seeded generator makes on the starter project.
  *
- * - An operation that applies leaves a project the whole-project check accepts. That check reads
- *   every screen, block, system and palette, where `apply` checks only what the operation
- *   touched, so an operation that reached further than it said is caught here.
+ * - An operation that applies leaves a project the project checker (`checkProject`) accepts.
+ *   `apply` runs the same checker, so this law holds `apply` to checking the project it returns,
+ *   whatever it changed.
  * - Applying an operation and then its inverse gives back a project equal to the first, key for
  *   key and byte for byte. The same holds for a whole sequence and its inverse group.
  * - A refused operation returns the very project it was given, which is frozen, so a change made
@@ -31,7 +31,7 @@ const ctx = { registry: REGISTRY }
 const SEQUENCES = 1000
 const LENGTH = 4
 
-/** The whole-project check, read again only for the parts an operation made anew. */
+/** The checker's faults for each project object, found once. */
 const checked = new WeakMap<Project, string>()
 function lawful(project: Project): string {
   const known = checked.get(project)

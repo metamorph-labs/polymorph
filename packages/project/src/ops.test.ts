@@ -1,20 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Element, Project } from './model'
+import type { ScreenElement, Project } from './model'
 import {
   apply,
   applyAll,
-  ASSET_LIMITS,
   cloneToSystem,
   duplicateScreen,
-  fromBase64,
   newElement,
-  newId,
   OPERATION_TYPES,
   operationFaults,
   removeElement,
   removeScreen,
-  toBase64,
   type Operation,
 } from './ops'
 import {
@@ -24,8 +20,11 @@ import {
   REGISTRY,
   starterProject,
   wholeProjectFaults,
-} from './testing/starter'
+} from './ops.fixture'
+import { toBase64 } from './base64'
 import { placeOf } from './places'
+import { ICON } from './project.fixture'
+import { LIMITS } from './safe'
 
 /**
  * What each operation does and refuses, case by case. The laws over generated sequences
@@ -50,11 +49,16 @@ function refused(project: Project, ...ops: Operation[]): string[] {
   const result = applyAll(project, ops, ctx)
   expect(result.ok).toBe(false)
   expect(result.project).toBe(project)
-  return result.ok ? [] : result.faults.map((fault) => `${fault.path}: ${fault.message}`)
+  if (result.ok) return []
+  return result.faults.map((fault) =>
+    fault.file === undefined
+      ? `${fault.path}: ${fault.message}`
+      : `${fault.file} ${fault.path}: ${fault.message}`,
+  )
 }
 
 const element = (project: Project, screen: string, id: string) =>
-  placeOf((project.screens[screen] as { root: Element }).root, id)?.node as Element
+  placeOf((project.screens[screen] as { root: ScreenElement }).root, id)?.node as ScreenElement
 
 const start = deepFreeze(starterProject())
 
@@ -145,7 +149,9 @@ describe('the project', () => {
   it('refuses a main pairing it does not hold and an order that drops a screen', () => {
     expect(
       refused(start, { type: 'project.setMain', main: { system: 'press', palette: 'azure' } }),
-    ).toEqual(['manifest.main.system: names the system `press`, which is not here'])
+    ).toEqual([
+      'project.json $.main.system: `press` is no system of the project — name a system the project holds',
+    ])
     expect(refused(start, { type: 'project.reorder', screens: [WELCOME] })).toEqual([
       'op.screens: a new order lists every screen once',
     ])
@@ -156,7 +162,7 @@ describe('screens', () => {
   it('are refused while a frame, an arrow or a thread points at them, naming each', () => {
     expect(refused(start, { type: 'screen.remove', id: WELCOME })).toEqual([
       'op.id: the screen is still used by the frame `frm_phone000`, the frame `frm_desktop0`, ' +
-        'the arrow `arw_settings`, the thread `cmt_thread01`',
+        'the arrow `arw_settings`, the thread `thr_thread01`',
     ])
   })
 
@@ -188,10 +194,12 @@ describe('screens', () => {
   it('refuse a name the spec refuses, a name another screen has, and an unknown field', () => {
     expect(
       refused(start, { type: 'screen.set', id: WELCOME, field: 'name', value: 'welcome view' }),
-    ).toEqual([expect.stringMatching(/^screens\.scr_welcome0\.name: /)])
+    ).toEqual(['screens/ $.name: "welcome view" does not match /^[A-Z][A-Za-z0-9]*$/'])
     expect(
       refused(start, { type: 'screen.set', id: WELCOME, field: 'name', value: 'SettingsView' }),
-    ).toEqual(['screens.scr_settings.name: shares its file name with the screen `scr_welcome0`'])
+    ).toEqual([
+      'screens/settings-view.json $.name: the screen writes `screens/settings-view.json`, as `scr_welcome0` does — each screen has a name of its own',
+    ])
     expect(
       refused(start, { type: 'screen.set', id: WELCOME, field: 'root' as 'name', value: {} }),
     ).toEqual(['op.field: a screen sets name, purpose, theme, inputs, types, platform'])
@@ -208,7 +216,8 @@ describe('screens', () => {
     ]
     expect(add.screen.name).toBe('WelcomeViewCopy')
     expect(next.manifest.screens).toEqual([WELCOME, add.screen.id, SETTINGS])
-    const settingsButton = (add.screen.root.children?.[4] as Element).children?.[1] as Element
+    const settingsButton = (add.screen.root.children?.[4] as ScreenElement)
+      .children?.[1] as ScreenElement
     expect(settingsButton.id).not.toBe('n_settings')
     expect(add.screen.states?.[1]?.id).not.toBe('st_signedin')
     expect(settingsButton.states).toEqual([add.screen.states?.[1]?.id])
@@ -239,7 +248,7 @@ describe('screens', () => {
 })
 
 describe('elements', () => {
-  const text = (id: string, words: string): Element => ({
+  const text = (id: string, words: string): ScreenElement => ({
     id,
     component: 'Text',
     children: [words],
@@ -253,7 +262,7 @@ describe('elements', () => {
       index: 1,
       node: text('n_inserted', 'Hello'),
     })
-    expect((next.screens[WELCOME]?.root.children?.[1] as Element).id).toBe('n_inserted')
+    expect((next.screens[WELCOME]?.root.children?.[1] as ScreenElement).id).toBe('n_inserted')
     expect(
       refused(start, {
         type: 'element.insert',
@@ -322,14 +331,16 @@ describe('elements', () => {
         index: 0,
         node: text('n_heading0', 'Twice'),
       }),
-    ).toEqual(['n_heading0: the id `n_heading0` is used twice'])
+    ).toEqual([
+      'op: `n_heading0` would be the id of two parts of the project — every id names one thing',
+    ])
     expect(
       refused(start, {
         type: 'element.insert',
         screen: WELCOME,
         parent: 'n_welcome0',
         index: 0,
-        node: { component: 'Text', children: ['No id'] } as Element,
+        node: { component: 'Text', children: ['No id'] } as ScreenElement,
       }),
     ).toEqual(['op.node: a node is an element or a placed block, with its id'])
   })
@@ -339,7 +350,7 @@ describe('elements', () => {
       'op.id: the root cannot be removed',
     ])
     expect(refused(start, { type: 'element.remove', screen: WELCOME, id: 'n_settings' })).toEqual([
-      'canvas.arrows[0].from: starts at `n_settings`, which its screen does not hold',
+      'canvas.json $.arrows[0].from.element: `n_settings` is no element of the screen',
     ])
     const built = removeElement(start, WELCOME, 'n_actions0')
     expect(built.ok && built.ops).toEqual([
@@ -362,7 +373,7 @@ describe('elements', () => {
       index: 2,
     })
     expect(
-      element(next, WELCOME, 'n_actions0').children?.map((child) => (child as Element).id),
+      element(next, WELCOME, 'n_actions0').children?.map((child) => (child as ScreenElement).id),
     ).toEqual(['n_start000', 'n_settings', 'n_heading0'])
     expect(
       refused(start, {
@@ -397,7 +408,7 @@ describe('elements', () => {
       id: 'n_welcome0',
       wrapper: { id: 'n_rootwrap', component: 'Stack' },
     })
-    expect((wrapped.screens[WELCOME]?.root as Element).id).toBe('n_rootwrap')
+    expect((wrapped.screens[WELCOME]?.root as ScreenElement).id).toBe('n_rootwrap')
     expect(refused(start, { type: 'element.unwrap', screen: WELCOME, id: 'n_welcome0' })).toEqual([
       'op.id: the element’s place holds one element, and it has several children',
     ])
@@ -420,7 +431,7 @@ describe('elements', () => {
         value: { $object: { gap: 1 } },
       }),
     ).toEqual([
-      'screens.scr_welcome0.root: `Stack` is a rung-3 exception and is not declared — add "exception": { "rung": 3, "because": "…" }',
+      'screens/welcome-view.json $.root: `Stack` is a rung-3 exception and is not declared — add "exception": { "rung": 3, "because": "…" }',
     ])
     applied(
       start,
@@ -480,7 +491,7 @@ describe('elements', () => {
         states: ['st_nowhere0'],
       }),
     ).toEqual([
-      'screens.scr_welcome0.root.children[4].children[0].states: shows in the state `st_nowhere0`, which the screen does not have',
+      'screens/welcome-view.json $.root.children[4].children[0].states[0]: `st_nowhere0` is no state of this screen — name a state the screen declares in `states`',
     ])
   })
 })
@@ -509,7 +520,7 @@ describe('states', () => {
         state: { id: 'st_digest00', name: 'X', data: { nope: 1 } },
       }),
     ).toEqual([
-      "screens.scr_settings.states[0].data.nope: gives a value to `nope`, which is not one of the screen's inputs",
+      'screens/settings-view.json $.states[0].data.nope: `nope` is no input of the screen — a state holds values for the inputs the screen declares',
     ])
   })
 })
@@ -569,37 +580,32 @@ describe('systems and palettes', () => {
         value: { sm: 20, md: 4 },
       }),
     ).toEqual([
-      expect.stringMatching(/^systems\.plain\.overrides\.radius: radius must stay monotone/),
+      "systems/plain.json $.overrides.radius: radius must stay monotone: merged ladder is sm 20 / md 4 / lg 14 over geometry 'soft' (4/8/14)",
     ])
     expect(
       refused(start, { type: 'palette.set', name: 'azure', path: ['accentHue'], value: 'blue' }),
-    ).toEqual([expect.stringMatching(/^palettes\.azure\.accentHue: /)])
+    ).toEqual([expect.stringMatching(/^palettes\/azure\.json \$\.accentHue: /)])
     expect(
       refused(start, { type: 'system.set', name: 'plain', path: ['name'], value: 'other' }),
     ).toEqual(['op.path: a system is renamed by `system.rename`'])
   })
 
-  it('hold a member exception to a member that reads the class it points at', () => {
-    expect(
-      refused(start, {
-        type: 'system.set',
-        name: 'plain',
-        path: ['overrides', 'exceptions'],
-        value: [
-          {
-            component: 'nobody',
-            family: 'radius',
-            class: 'control',
-            step: 'pill',
-            because: 'A test of the law.',
-          },
-        ],
-      }),
-    ).toEqual([
-      expect.stringMatching(
-        /^systems\.plain\.overrides\.exceptions\[0\]: exceptions: no member called 'nobody'/,
-      ),
-    ])
+  it('leave a member exception to the system work, as the checker reads no member’s tokens', () => {
+    const next = applied(start, {
+      type: 'system.set',
+      name: 'plain',
+      path: ['overrides', 'exceptions'],
+      value: [
+        {
+          component: 'nobody',
+          family: 'radius',
+          class: 'control',
+          step: 'pill',
+          because: 'A test of the law.',
+        },
+      ],
+    })
+    expect(next.systems['plain']?.overrides?.exceptions).toHaveLength(1)
   })
 
   it('replace a whole document at the empty path', () => {
@@ -631,8 +637,7 @@ describe('blocks and assets', () => {
         root: { id: 'n_promo000', component: 'Buton' },
       }),
     ).toEqual([
-      expect.stringMatching(/^blocks\.blk_promo000\.root: /),
-      expect.stringMatching(/^screens\.scr_welcome0\.root\.children\[3\]: /),
+      'blocks/promo-card.json $.root: where `WelcomeView` places it at `$.root.children[3]`: no component called `Buton` — did you mean `Button`?',
     ])
   })
 
@@ -644,27 +649,29 @@ describe('blocks and assets', () => {
         root: {
           id: 'n_promo000',
           component: 'Card',
-          children: [{ $block: 'blk_promo000', id: 'n_loop0000' } as unknown as Element],
+          children: [{ $block: 'blk_promo000', id: 'n_loop0000' }],
         },
       }),
-    ).toContain('blocks.blk_promo000: places the block `blk_promo000` inside itself')
+    ).toEqual([
+      'blocks/promo-card.json $.root: the block places itself, through the blocks it places — a block cannot hold itself',
+    ])
   })
 
   it('keep an asset’s bytes, held to its kind’s size', () => {
-    const bytes = new Uint8Array([1, 2, 3, 250])
+    const bytes = new TextEncoder().encode(ICON)
     const next = applied(start, {
       type: 'asset.add',
       asset: { id: 'ast_logo0000', kind: 'icon', name: 'Logo', file: 'logo.svg' },
       data: toBase64(bytes),
     })
-    expect([...(next.files['ast_logo0000'] ?? [])]).toEqual([1, 2, 3, 250])
+    expect(next.files['ast_logo0000']).toEqual(bytes)
     expect(
       refused(start, {
         type: 'asset.add',
         asset: { id: 'ast_logo0000', kind: 'icon', name: 'Logo', file: 'logo.svg' },
-        data: toBase64(new Uint8Array(ASSET_LIMITS.icon + 1)),
+        data: toBase64(new Uint8Array(LIMITS.icon + 1)),
       }),
-    ).toEqual(['op.data: an icon file holds at most 64 KB, and this one holds 65 KB'])
+    ).toEqual(['op.data: an icon may be at most 64 KB, and this one is 64 KB (65537 bytes)'])
     expect(
       refused(start, {
         type: 'asset.add',
@@ -681,7 +688,7 @@ describe('the canvas and the comments', () => {
       'op.id: the frame is still used by the group `grp_welcome0`',
     ])
     expect(refused(start, { type: 'note.remove', id: 'nte_legal000' })).toEqual([
-      'op.id: the note is still used by the thread `cmt_thread02`',
+      'op.id: the note is still used by the thread `thr_thread02`',
     ])
     expect(
       refused(start, {
@@ -690,9 +697,7 @@ describe('the canvas and the comments', () => {
         field: 'state',
         value: 'st_signedin',
       }),
-    ).toEqual([
-      'canvas.frames[2].state: shows the state `st_signedin`, which its screen does not have',
-    ])
+    ).toEqual(['canvas.json $.frames[2].state: `st_signedin` is no state of the screen'])
   })
 
   it('add, resolve and remove comments', () => {
@@ -700,7 +705,7 @@ describe('the canvas and the comments', () => {
       start,
       {
         type: 'comment.add',
-        thread: 'cmt_thread01',
+        thread: 'thr_thread01',
         comment: {
           id: 'cmt_reply000',
           author: 'Lin',
@@ -708,7 +713,7 @@ describe('the canvas and the comments', () => {
           text: 'Yes.',
         },
       },
-      { type: 'thread.resolve', id: 'cmt_thread01', resolved: true },
+      { type: 'thread.resolve', id: 'thr_thread01', resolved: true },
     )
     expect(next.comments[0]).toMatchObject({
       resolved: true,
@@ -780,7 +785,7 @@ describe('nodes inside a value form and blocks inside blocks', () => {
     applied(project, {
       type: 'element.insert',
       screen: SETTINGS,
-      parent: (project.screens[SETTINGS]?.root as Element).id as string,
+      parent: (project.screens[SETTINGS]?.root as ScreenElement).id as string,
       index: 0,
       node: {
         id: 'n_list0000',
@@ -790,7 +795,7 @@ describe('nodes inside a value form and blocks inside blocks', () => {
             $each: 'items',
             as: 'item',
             element: { id: 'n_eachtext', component: 'Text', children: [{ $: 'item' }] },
-          } as never,
+          },
         ],
       },
     })
@@ -825,7 +830,7 @@ describe('nodes inside a value form and blocks inside blocks', () => {
   })
 
   it('refuse a block another block places, and an asset a block uses, naming the block', () => {
-    const inner = {
+    const inner: Operation = {
       type: 'block.add',
       block: {
         id: 'blk_inner000',
@@ -836,8 +841,8 @@ describe('nodes inside a value form and blocks inside blocks', () => {
           props: { src: { $asset: 'ast_hero0000' }, alt: 'A hill' },
         },
       },
-    } as unknown as Operation
-    const outer = {
+    }
+    const outer: Operation = {
       type: 'block.add',
       block: {
         id: 'blk_outer000',
@@ -848,7 +853,7 @@ describe('nodes inside a value form and blocks inside blocks', () => {
           children: [{ $block: 'blk_inner000', id: 'n_innerat0' }],
         },
       },
-    } as unknown as Operation
+    }
     const project = applied(start, inner, outer)
     expect(refused(project, { type: 'block.remove', id: 'blk_inner000' })).toEqual([
       'op.id: the block is still placed by the block `blk_outer000`',
@@ -856,9 +861,9 @@ describe('nodes inside a value form and blocks inside blocks', () => {
     const placed = applied(project, {
       type: 'element.insert',
       screen: SETTINGS,
-      parent: (project.screens[SETTINGS]?.root as Element).id as string,
+      parent: (project.screens[SETTINGS]?.root as ScreenElement).id as string,
       index: 0,
-      node: { $block: 'blk_outer000', id: 'n_outerat0' } as never,
+      node: { $block: 'blk_outer000', id: 'n_outerat0' },
     })
     expect(refused(placed, { type: 'asset.remove', id: 'ast_hero0000' })).toEqual([
       'op.id: the asset is still used by the screen `scr_welcome0`, the block `blk_inner000`',
@@ -870,18 +875,7 @@ describe('nodes inside a value form and blocks inside blocks', () => {
         root: { id: 'n_inner000', component: 'Image', props: { alt: 'A hill' } },
       }),
     ).toEqual([
-      'blocks.blk_inner000.root: `Image` is missing its required prop `src`',
-      'blocks.blk_outer000.root.children[0]: `Image` is missing its required prop `src`',
-      'screens.scr_settings.root.children[0].children[0]: `Image` is missing its required prop `src`',
+      'blocks/inner.json $.root: where `SettingsView` places it at `$.root.children[0].children[0]`: `Image` is missing its required prop `src`',
     ])
-  })
-})
-
-describe('ids and bytes', () => {
-  it('makes ids of the lasting form, and round-trips bytes through base64', () => {
-    expect(newId('scr')).toMatch(/^scr_[a-z0-9]{8}$/)
-    const bytes = new Uint8Array(70_000).map((_, index) => index % 256)
-    expect([...(fromBase64(toBase64(bytes)) ?? [])]).toEqual([...bytes])
-    expect(fromBase64('abc')).toBeNull()
   })
 })
