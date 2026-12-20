@@ -55,7 +55,7 @@ Terms used on this page:
 | `pnpm typecheck` | every workspace TypeScript project, `tsc --noEmit` (`vue-tsc` for the Vue packages, `svelte-check` for the Svelte packages, `ngc` for the Angular packages, templates included, with the TypeScript 6.0 they install; the Solid packages are TSX that `tsc` reads with Solid's JSX types) | yes |
 | `pnpm lint` | ESLint (including the red rules), Stylelint, Prettier | yes |
 | `pnpm inventory` | no red rule turned off outside a declared `<Bespoke>` zone | yes |
-| `pnpm test` | the `logic`, `core`, `ui`, `vue`, `solid`, `svelte`, `angular`, `elements` and `hosted` test projects, and each product app's | yes, in two steps: `pnpm test --project '!logic'`, every project but `logic`, and `pnpm test:logic` |
+| `pnpm test` | the `logic`, `core`, `ui`, `vue`, `solid`, `svelte`, `angular`, `elements`, `hosted` and `docs` test projects, and each product app's | yes, in two steps: `pnpm test --project '!logic'`, every project but `logic`, and `pnpm test:logic` |
 | `pnpm test:logic` | the `logic` project in two halves that together run every file once: `pnpm test:coverage`, then `pnpm test:unmeasured` ([Coverage ratchet](#coverage-ratchet)) | yes: the gate's one run of the `logic` project |
 | `pnpm test:coverage` | the `logic` project's measured half, held to coverage thresholds | yes, in `pnpm test:logic` |
 | `pnpm test:unmeasured` | the `logic` files `scripts/logic-halves/unmeasured.ts` lists, whose work runs in child processes or in no measured package, without coverage | yes, in `pnpm test:logic` |
@@ -81,7 +81,7 @@ Terms used on this page:
 
 | Project | Environment | Root | Picks up |
 | --- | --- | --- | --- |
-| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}`, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts`, `scripts/**/*.test.ts` (the plan of `pnpm gate:affected`, the load-failure finder and the hosted workflow) |
+| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}` but Studio's render tests, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts`, `scripts/**/*.test.ts` (the plan of `pnpm gate:affected`, the load-failure finder and the hosted workflow) |
 | `core` | Chromium, through Playwright | `packages/react` | `packages/{engine,react}/src/**/*.test.{ts,tsx}`, the run-time renderer's tests (`packages/react/src/screen/`) among them |
 | `ui` | Chromium, through Playwright | `packages/react-ui` | `src/**/*.test.{ts,tsx}`, with `src/test-setup.ts`. Includes the behaviour conformance law (`src/conformance.test.tsx`), which runs every statement in every spec's `contract` fence against the React shell; [conformance.md](conformance.md) has the grammar, the runner, each shell's adapter and the ledgers |
 | `vue` | Chromium, through Playwright | `packages/vue-ui` | `src/**/*.test.ts`, with `src/test-setup.ts`: the Vue shell's laws over the generated members (completeness, identity, axe), its behaviour conformance law (`src/conformance.test.ts`), which runs every contract statement of every member the Vue shell ships through the Vue adapter, with the React law's runner and locators, and is shown a false statement of every kind, and the members' behaviour tests beside them (`src/<tier>/<member>.test.ts`) for what the contract grammar cannot state ([shells.md](shells.md)) |
@@ -142,6 +142,12 @@ explicit line in the test.
 **`hosted`** runs the workbench's two components from other libraries
 (`apps/workbench/src/hosted/**/*.test.tsx`) in the same browser, rooted at the app, which is the
 only package that installs those libraries. `logic` leaves that directory alone.
+
+**`docs`** runs the docs site's Studio render tests (`apps/docs/src/studio/**/*.test.tsx` and
+`apps/docs/src/harness/studio/**/*.test.tsx`) in the same browser, rooted at the site. As in a
+product app, a `.test.tsx` in those folders is a render test and a `.test.ts` is logic. The site
+installs no testing library, so the tests render with React's root and act through Vitest's browser
+commands. `logic` leaves those files alone and runs the rest of the site's tests.
 
 **A product app.** Every folder in `apps/` but the workbench and the docs site is a product app
 built from the members. The repository reads the apps from the folder, so an app is built,

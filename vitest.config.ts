@@ -35,6 +35,8 @@ const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url))
  *    bridge's tests (`@polymorph/elements-ui`, over `@polymorph/elements`).
  *  - `hosted` — the same chromium, for the workbench's two components from
  *    other libraries (`apps/workbench/src/hosted`).
+ *  - `docs` — the same chromium, for Studio on the docs site and the harness
+ *    pieces it draws with (`apps/docs/src/studio`, `apps/docs/src/harness/studio`).
  *  - one project for each product app in `apps/`, named after its folder —
  *    the same chromium, for the app's render tests (`APP_SCREEN_TESTS`).
  *    Its logic tests run in `logic`. The apps are read from the folder
@@ -142,6 +144,34 @@ const hostedProject = (engine: Engine) => ({
   test: {
     name: named('hosted', engine),
     include: [HOSTED_TESTS],
+    ...serialOffChromium(engine),
+    browser: browser(engine),
+  },
+})
+
+/**
+ * The docs site's tests that need a browser: the render tests of Studio (`apps/docs/src/studio`)
+ * and of the harness pieces it draws with (`apps/docs/src/harness/studio`). As in a product app, a
+ * `.test.tsx` there runs in the browser and a `.test.ts` is logic, in node, with the rest of the
+ * site's tests.
+ */
+const DOCS_BROWSER_TESTS = ['src/studio/**/*.test.tsx', 'src/harness/studio/**/*.test.tsx']
+
+/*
+ * The docs site's browser tests, rooted at the app, so the dep optimizer resolves React from it.
+ * The app installs no testing library: the tests render with React's own root and act through
+ * Vitest's browser commands. `axe-core` is listed up front for the reason the `ui` project lists
+ * its own.
+ */
+const docsProject = (engine: Engine) => ({
+  root: dir('./apps/docs'),
+  define: { __PM_ENGINE__: JSON.stringify(engine) },
+  plugins: [react()],
+  resolve: { dedupe: ['react', 'react-dom'] },
+  optimizeDeps: { include: ['react-dom/client', 'axe-core'] },
+  test: {
+    name: named('docs', engine),
+    include: DOCS_BROWSER_TESTS,
     ...serialOffChromium(engine),
     browser: browser(engine),
   },
@@ -561,6 +591,7 @@ const browserProjects = (engine: Engine) => [
   angularProject(engine),
   elementsProject(engine),
   hostedProject(engine),
+  docsProject(engine),
   ...PRODUCT_APPS.map((name) => appProject(name, engine)),
 ]
 
@@ -709,7 +740,12 @@ export default defineConfig({
               'packages/native/src/**/*.test.ts',
             ],
             // The hosted components' tests need a browser, and the `hosted` project runs them.
-            [...configDefaults.exclude, `apps/workbench/${HOSTED_TESTS}`],
+            // So do Studio's, which the `docs` project runs.
+            [
+              ...configDefaults.exclude,
+              `apps/workbench/${HOSTED_TESTS}`,
+              ...DOCS_BROWSER_TESTS.map((pattern) => `apps/docs/${pattern}`),
+            ],
           ),
         },
       },

@@ -1,0 +1,102 @@
+/* A panel over Studio's canvas (`OverlayPanel.tsx`). Harness CSS: a surface that floats over a
+   canvas that pans, which no member draws. Every design value is a token. A person's chosen
+   width is the component's inline style, held to the bounds below. */
+
+/* Docked at the start edge of the space it floats in, the full height of that space less a
+   margin, above the canvas. */
+.panel {
+  position: absolute;
+  inset-block: var(--pm-space-4);
+  inset-inline-start: var(--pm-space-4);
+  z-index: var(--pm-z-raise);
+  display: flex;
+  flex-direction: column;
+  inline-size: calc(var(--pm-space-10) * 3.5);
+  min-inline-size: calc(var(--pm-space-10) * 2.5);
+  max-inline-size: calc(var(--pm-space-10) * 6);
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-surface);
+  box-shadow: var(--pm-shadow-raised);
+}
+
+/* Folded, the panel is its header alone. */
+.panel[data-collapsed] {
+  inset-block-end: auto;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  gap: var(--pm-space-2);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--pm-space-2);
+  padding-inline: var(--pm-space-5) var(--pm-space-3);
+}
+
+/* What the panel holds scrolls inside it, under the header. */
+.body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: var(--pm-space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block-start: 1px solid var(--pm-border-subtle);
+}
+
+/* The separator on the panel's end edge: a strip wider than the line it draws, so a pointer
+   finds it, centred on the edge. */
+.handle {
+  position: absolute;
+  inset-block: var(--pm-space-4);
+  inset-inline-end: calc(var(--pm-space-2) * -1);
+  inline-size: var(--pm-space-4);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* The line, drawn on the edge while a pointer is on the separator or it has focus. */
+.handle::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - 1px);
+  inline-size: 2px;
+  content: '';
+  border-radius: var(--pm-radius-pill);
+}
+
+@media (hover: hover) {
+  .handle:hover::after {
+    background: var(--pm-border-strong);
+  }
+}
+
+.handle:focus-visible {
+  outline: none;
+}
+
+.handle:focus-visible::after {
+  background: var(--pm-border-focus);
+}
+
+@media (forced-colors: active) {
+  .handle:focus-visible::after {
+    background: Highlight;
+  }
+}
+
+/* In a space too narrow for a panel beside the canvas, the panel spans it, and has no width of
+   its own to set. A width set before the space narrowed is held inside it. */
+@container (width < 30rem) {
+  .panel {
+    inset-inline-end: var(--pm-space-4);
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: calc(100% - var(--pm-space-4) * 2);
+  }
+
+  .handle {
+    display: none;
+  }
+}

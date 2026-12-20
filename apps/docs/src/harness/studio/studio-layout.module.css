@@ -1,0 +1,40 @@
+/* Studio's frame (`StudioLayout.tsx`). Harness CSS: a tool that fills the shell's content region,
+   which no member lays out. Every design value is a token.
+
+   The frame is a theme scope, so it draws its own page colour, text colour and face, which
+   would otherwise come from the document's pairing. It is as tall as the region's visible
+   height (`100cqb`, the region being the nearest container), and never shorter than a canvas a
+   person can work in, below which the region scrolls. */
+
+.studio {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100cqb;
+  min-block-size: calc(var(--pm-space-10) * 5);
+  font-family: var(--pm-font-body);
+  color: var(--pm-text-primary);
+  background: var(--pm-bg-app);
+}
+
+/* The bar's own padding is above and at the sides. The page header it holds brings the space
+   below its title. */
+.bar {
+  padding-block-start: var(--pm-space-6);
+  padding-inline: var(--pm-space-6);
+  border-block-end: 1px solid var(--pm-border-subtle);
+}
+
+@container (width < 28rem) {
+  .bar {
+    padding-block-start: var(--pm-space-5);
+    padding-inline: var(--pm-space-5);
+  }
+}
+
+/* The space the canvas fills and the panels float in. It is a container, so a panel knows when
+   the space is too narrow to float beside the canvas. */
+.workspace {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+}
