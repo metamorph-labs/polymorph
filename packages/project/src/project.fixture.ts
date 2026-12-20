@@ -160,3 +160,52 @@ export function starter(): Project {
     ],
   }
 }
+
+/**
+ * A project in format 0, the format before lasting ids, as its folder held it: no ids anywhere,
+ * the manifest's screens an object from name to file, and frames that name their screen.
+ */
+export function version0(): Map<string, string | Uint8Array> {
+  const text = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
+  return new Map<string, string | Uint8Array>([
+    [
+      'project.json',
+      text({
+        format: 'polymorph-project/0',
+        polymorph: '1.0.30',
+        name: 'Relay',
+        main: { system: 'plain', palette: 'neutral' },
+        screens: { WelcomeView: 'screens/welcome.json', SettingsView: 'screens/settings.json' },
+      }),
+    ],
+    ['systems/plain.json', text(readJson('design/systems/plain.json'))],
+    ['palettes/neutral.json', text(readJson('design/palettes/neutral.json'))],
+    [
+      'screens/welcome.json',
+      text({
+        spec: 'polymorph-screen/1',
+        name: 'WelcomeView',
+        purpose: 'Greets a person and starts them off.',
+        inputs: [{ name: 'onStart', type: '() => void' }],
+        root: {
+          component: 'Stack',
+          children: [
+            { component: 'Text', children: ['Welcome'] },
+            { component: 'Button', props: { label: 'Start', onClick: { $: 'onStart' } } },
+          ],
+        },
+      }),
+    ],
+    ['screens/settings.json', text(readJson('design/screens/settings.json'))],
+    [
+      'canvas.json',
+      text({
+        frames: [
+          { screen: 'WelcomeView', x: 0, y: 0, width: 390, height: 844 },
+          { screen: 'SettingsView', x: 440, y: 0, width: 390, height: 844 },
+        ],
+        notes: [{ x: 0, y: -80, width: 240, text: 'First run', kind: 'note' }],
+      }),
+    ],
+  ])
+}

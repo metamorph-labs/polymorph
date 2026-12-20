@@ -6,6 +6,7 @@ import { checkScreen } from './check'
 import { BLOCK_ORDER, jsonText, PALETTE_ORDER, SCREEN_ORDER, SYSTEM_ORDER } from './files'
 import { assignScreenIds, idMaker, matchBlockIds } from './ids'
 import type { Block, Fault, ProjectRegistry, Screen } from './model'
+import { blockFile } from './names'
 import { LIMITS, readableSize, sizeFault } from './safe'
 import { BLOCK_SHAPE } from './shape'
 
@@ -207,7 +208,17 @@ export async function decodeLink(input: string, registry: ProjectRegistry): Prom
     blocks: Object.fromEntries(blocks.map((block) => [block.id, block])),
     assets: {},
   })
-  if ('faults' in checked) return checked
+  if ('faults' in checked) {
+    // The checker names a screen's or a block's file; a link names where it is in the payload.
+    const at = new Map(blocks.map((block, index) => [blockFile(block), `$.blocks[${index}]`]))
+    return {
+      faults: checked.faults.map((fault) => ({
+        ...fault,
+        file: '',
+        path: `${at.get(fault.file) ?? '$.screen'}${fault.path.slice(1)}`,
+      })),
+    }
+  }
   return { kind: 'screen', screen: checked.screen, blocks }
 }
 

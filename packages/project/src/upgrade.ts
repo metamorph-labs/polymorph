@@ -49,16 +49,16 @@ const written = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n
 
 /**
  * Format 0, the format before lasting ids: the manifest listed its screens as an object from each
- * screen's name to its file, a screen and its elements had no ids, there were no blocks, and a
- * frame on the canvas named its screen by name and had no id. The step gives each screen and
- * frame an id, lists the screens by id in the order the object held them, moves each screen to
+ * screen's name to its file, a screen and its elements had no ids, there were no blocks, a frame
+ * on the canvas named its screen by name, and frames and notes had no ids. The step gives each
+ * screen, frame and note an id, lists the screens by id in the order the object held them, moves each screen to
  * the file its name gives, and leaves the elements' ids to the reader, which gives every element
  * that has none an id (`fromFiles`).
  */
 const fromVersion0: UpgradeStep = {
   from: 0,
   changes:
-    'each screen and frame gains a lasting id, the manifest lists the screens by id, and each screen moves to the file its name gives',
+    'each screen, frame and note gains a lasting id, the manifest lists the screens by id, and each screen moves to the file its name gives',
   run: (files, random) => {
     const manifest = parsed(files.get(MANIFEST_FILE))
     const fault = (file: string, path: string, message: string) => ({
@@ -116,7 +116,9 @@ const fromVersion0: UpgradeStep = {
           ),
           groups: [],
           arrows: [],
-          notes: Array.isArray(canvas['notes']) ? canvas['notes'] : [],
+          notes: (Array.isArray(canvas['notes']) ? canvas['notes'] : []).map((note: unknown) =>
+            isRecord(note) && note['id'] === undefined ? { ...note, id: make('note') } : note,
+          ),
         }),
       )
     }

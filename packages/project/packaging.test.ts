@@ -12,7 +12,7 @@ import { buildProject, lockProjectDist } from './dist-lock'
  *
  * The workspace consumes source, and every other test runs against source, so a fault here shows
  * only in a host's install: an export the build did not write, a module that still imports
- * `@polymorph/theme` (which is not published), a dependency the manifest does not declare, or
+ * `@polymorph/theme`, `@polymorph/spec` or `@polymorph/registry` (none is published), a dependency the manifest does not declare, or
  * declarations that leave a type `any`. It runs the build itself and holds the lock over `dist/`
  * from the build to its last read. It lives at the package root, in the `logic` project, because
  * it reads files on disk.
@@ -64,8 +64,9 @@ describe('the manifest', () => {
     expect(manifest.sideEffects).toBe(false)
   })
 
-  it('depends on what the inlined theme engine imports, and names the engine as bundled', () => {
+  it('depends on what the inlined theme engine imports, and names what it inlines as bundled', () => {
     // The publish step drops `@polymorph/theme`, which it names as `bundled`, and keeps the rest.
+    // The spec and the registry, which the build inlines too, are development dependencies.
     expect(Object.keys(manifest.dependencies).sort()).toEqual(['@polymorph/theme', 'culori', 'zod'])
     const theme = JSON.parse(
       readFileSync(resolve(ROOT, 'packages/theme/package.json'), 'utf8'),
@@ -74,12 +75,17 @@ describe('the manifest', () => {
     expect(manifest.dependencies['zod']).toBe(theme.dependencies['zod'])
     expect(manifest.peerDependencies).toBeUndefined()
     const script = readFileSync(resolve(ROOT, 'scripts/publish-packages.mjs'), 'utf8')
-    expect(script).toContain("{ dir: 'packages/project', bundled: ['@polymorph/theme'] }")
+    expect(script).toContain(
+      "dir: 'packages/project',\n    bundled: ['@polymorph/theme', '@polymorph/registry', '@polymorph/spec'],",
+    )
+    expect(Object.keys(manifest.devDependencies)).toEqual(
+      expect.arrayContaining(['@polymorph/registry', '@polymorph/spec']),
+    )
   })
 
-  it('ships its build, its readme and its changelog', () => {
-    expect(manifest.files).toEqual(['dist', 'README.md', 'CHANGELOG.md'])
-    for (const file of ['README.md', 'CHANGELOG.md']) {
+  it('ships its build, the format’s JSON Schemas, its readme and its changelog', () => {
+    expect(manifest.files).toEqual(['dist', 'schema', 'README.md', 'CHANGELOG.md'])
+    for (const file of ['README.md', 'CHANGELOG.md', 'schema/project.schema.json']) {
       expect(existsSync(resolve(PACKAGE, file)), file).toBe(true)
     }
   })
@@ -125,10 +131,20 @@ describe('the published build', () => {
       import { readFileSync } from 'node:fs'
       const root = await import('./dist/index.js')
       const propose = await import('./dist/propose.js')
+      const { checkProject, fromFiles, toFiles, bundle, unbundle } = root
       const registry = JSON.parse(readFileSync(${JSON.stringify(resolve(ROOT, 'registry/registry.json'))}, 'utf8'))
       const answer = propose.proposeTheme(registry.theme, { intent: 'calmer, zesty, for Ledger' })
+      const manifest = { format: root.PROJECT_FORMAT, polymorph: '1.0.30', name: 'Probe', main: { system: 'plain', palette: 'neutral' }, screens: [], blocks: [] }
+      const files = new Map([
+        ['project.json', JSON.stringify(manifest)],
+        ['systems/plain.json', readFileSync(${JSON.stringify(resolve(ROOT, 'design/systems/plain.json'))}, 'utf8')],
+        ['palettes/neutral.json', readFileSync(${JSON.stringify(resolve(ROOT, 'design/palettes/neutral.json'))}, 'utf8')],
+      ])
+      const read = fromFiles(unbundle(bundle(files)).files, registry)
       console.log(JSON.stringify({
         format: root.PROJECT_FORMAT,
+        read: 'project' in read && checkProject(read.project, registry).project !== undefined,
+        files: 'project' in read ? [...toFiles(read.project).keys()] : read.faults,
         same: root.proposeTheme === propose.proposeTheme,
         lawful: answer.lawful,
         words: answer.words.map((word) => [word.text, word.reading]),
@@ -142,6 +158,15 @@ describe('the published build', () => {
       .trim()
     expect(JSON.parse(out)).toEqual({
       format: 'polymorph-project/1',
+      read: true,
+      files: [
+        'project.json',
+        'systems/plain.json',
+        'palettes/neutral.json',
+        'assets/assets.json',
+        'canvas.json',
+        'comments.json',
+      ],
       same: true,
       lawful: true,
       words: [
@@ -152,8 +177,12 @@ describe('the published build', () => {
     })
   }, 30_000)
 
-  it('carries the declarations of the theme engine it inlines', () => {
-    expect(readdirSync(resolve(DIST, 'types/_internal'))).toEqual(['theme'])
+  it('carries the declarations of the modules it inlines', () => {
+    expect(readdirSync(resolve(DIST, 'types/_internal')).sort()).toEqual([
+      'registry',
+      'spec',
+      'theme',
+    ])
   })
 
   /** As a strict consumer's compiler reads them: no `skipLibCheck`, no node. */

@@ -43,7 +43,10 @@ export function readableSize(bytes: number): string {
 export function sizeFault(kind: Limited, size: number): string | null {
   const limit = LIMITS[kind]
   if (size <= limit) return null
-  return `${WHAT[kind]} may be at most ${readableSize(limit)}, and this one is ${readableSize(size)}`
+  // A size that rounds to the limit is given in bytes too, so the two never read the same.
+  const said = readableSize(size)
+  const exact = said === readableSize(limit) ? `${said} (${size} bytes)` : said
+  return `${WHAT[kind]} may be at most ${readableSize(limit)}, and this one is ${exact}`
 }
 
 /* -------------------------------------------------------------------------- */

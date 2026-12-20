@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { checkProject, checkScreen, MAX_DEPTH, type CheckResult } from './check'
-import type { Fault, Project, Screen } from './model'
+import type { Fault, Project, Screen, ScreenElement } from './model'
 import { ICON, PNG, registry, starter, WELCOME } from './project.fixture'
 import { LIMITS } from './safe'
 
@@ -125,7 +125,7 @@ describe('what the checker refuses, by where it is', () => {
   it('checks the fields a project adds to a screen', () => {
     const faults = checked((project) => {
       const screen = welcome(project)
-      const [image, hello] = screen.root.children as [
+      const [image, hello] = screen.root.children as unknown as [
         Record<string, unknown>,
         Record<string, unknown>,
       ]
@@ -175,7 +175,8 @@ describe('what the checker refuses, by where it is', () => {
 
   it('refuses a placement of no block, a block that places itself and a block element with states', () => {
     const missing = checked((project) => {
-      ;(welcome(project).root.children as Record<string, unknown>[])[3]!['$block'] = 'blk_gone0000'
+      ;(welcome(project).root.children as unknown as Record<string, unknown>[])[3]!['$block'] =
+        'blk_gone0000'
     })
     expect(missing).toEqual([
       expect.objectContaining({
@@ -238,7 +239,7 @@ describe('what the checker refuses, by where it is', () => {
     const big = new Uint8Array(LIMITS.icon + 1)
     big.set(new TextEncoder().encode('<svg'))
     expect(at((project) => (project.files['ast_arrow000'] = big))).toEqual([
-      'assets/icons/arrow.svg $: an icon may be at most 64 KB, and this one is 64 KB',
+      'assets/icons/arrow.svg $: an icon may be at most 64 KB, and this one is 64 KB (65537 bytes)',
     ])
     expect(at((project) => (project.files['ast_other000'] = PNG))).toEqual([
       'assets/ $: the project holds bytes for `ast_other000`, which no asset names',
@@ -397,7 +398,7 @@ describe('what a project cannot do to the checker', () => {
     for (let level = 0; level < MAX_DEPTH; level += 1)
       deep = { component: 'Stack', children: [deep] }
     const faults = checked((project) => {
-      welcome(project).root = { ...(deep as never), id: 'n_stack000' }
+      welcome(project).root = { ...deep, id: 'n_stack000' } as unknown as ScreenElement
     })
     expect(faults).toContainEqual({
       file: 'screens/welcome-view.json',

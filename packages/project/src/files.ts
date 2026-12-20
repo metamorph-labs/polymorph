@@ -25,7 +25,7 @@ import {
   sortedAssets,
   systemFile,
 } from './names'
-import { LIMITS, readableSize, sanitiseSvg } from './safe'
+import { sanitiseSvg, sizeFault } from './safe'
 import {
   isAssetReference,
   isElementValue,
@@ -349,17 +349,8 @@ export function fromFiles(
   let total = 0
   for (const content of input.values())
     total += typeof content === 'string' ? content.length : content.byteLength
-  if (total > LIMITS.project) {
-    return {
-      faults: [
-        {
-          file: '',
-          path: '$',
-          message: `a project may be at most ${readableSize(LIMITS.project)}, and this one is ${readableSize(total)}`,
-        },
-      ],
-    }
-  }
+  const size = sizeFault('project', total)
+  if (size !== null) return { faults: [{ file: '', path: '$', message: size }] }
   const upgraded = upgrade(input, options.random)
   if ('faults' in upgraded) return upgraded
   const files = upgraded.files
@@ -409,13 +400,13 @@ export function fromFiles(
 
   // Screens and blocks, with their ids matched or made.
   const previous = options.previous
-  const previousIds = new Set<string>()
-  const claimed = new Set<string>()
-  const claim = (ids: Iterable<string>) => {
-    for (const id of ids) claimed.add(id)
-  }
-  const nodeIds = (root: unknown): string[] => {
+  /** The ids a part holds below itself: its states' and its nodes'. */
+  const innerIds = (part: unknown): string[] => {
     const out: string[] = []
+    if (isRecord(part) && Array.isArray(part['states'])) {
+      for (const state of part['states'])
+        if (isRecord(state) && typeof state['id'] === 'string') out.push(state['id'])
+    }
     const walk = (at: unknown) => {
       if (Array.isArray(at)) at.forEach(walk)
       else if (isRecord(at)) {
@@ -423,91 +414,89 @@ export function fromFiles(
         Object.values(at).forEach(walk)
       }
     }
-    walk(root)
+    walk(isRecord(part) ? part['root'] : undefined)
     return out
   }
-  if (previous !== undefined) {
-    for (const screen of Object.values(previous.screens))
-      for (const id of nodeIds(screen.root)) previousIds.add(id)
-    for (const block of Object.values(previous.blocks))
-      for (const id of nodeIds(block.root)) previousIds.add(id)
+  const previousIds = new Set<string>()
+  for (const part of [
+    ...Object.values(previous?.screens ?? {}),
+    ...Object.values(previous?.blocks ?? {}),
+  ]) {
+    for (const id of innerIds(part)) previousIds.add(id)
   }
-  /** The ids another part of the previous project held, and those claimed by a file read already. */
-  const takenFor = (ownPrevious: readonly string[]): MatchOptions['taken'] => {
-    const mine = new Set(ownPrevious)
-    return new Set([...claimed, ...[...previousIds].filter((id) => !mine.has(id))])
-  }
-  const matchOptions = (ownPrevious: readonly string[]): MatchOptions => ({
-    taken: takenFor(ownPrevious),
-    ...(options.random === undefined ? {} : { random: options.random }),
-  })
-
+  /** Ids read already, which a part read later does not take again. */
+  const claimed = new Set<string>()
   const fresh = idMaker(claimed, options.random)
-  const screens: Record<string, unknown> = {}
-  const screenOrder: string[] = []
-  for (const path of paths.filter((candidate) => SCREEN_PATH.test(candidate))) {
-    const raw = json(path)
-    if (!isRecord(raw) || !isRecord(raw['root'])) {
-      // The checker says what is wrong with it, under the id it names or one it is given.
-      const id =
-        isRecord(raw) && isId(raw['id'], 'screen')
-          ? raw['id']
-          : `scr_${String(screenOrder.length).padStart(8, '0')}`
-      define(screens, id, raw)
-      screenOrder.push(id)
-      continue
-    }
-    const before =
-      previous === undefined
-        ? undefined
-        : ((isId(raw['id'], 'screen') && Object.hasOwn(previous.screens, raw['id'])
-            ? previous.screens[raw['id']]
-            : undefined) ??
-          Object.values(previous.screens).find((screen) => screenFile(screen) === path))
-    const matched = matchIds(
-      before,
-      raw as unknown as Screen,
-      matchOptions(before === undefined ? [] : nodeIds(before.root)),
-    )
-    // A screen file copied from another keeps that one's id; the copy, read second, gets its own.
-    const screen = Object.hasOwn(screens, matched.id)
-      ? { ...matched, id: fresh('screen') }
-      : matched
-    claim([screen.id, ...nodeIds(screen.root)])
-    define(screens, screen.id, screen)
-    screenOrder.push(screen.id)
-  }
 
-  const blocks: Record<string, unknown> = {}
-  const blockOrder: string[] = []
-  for (const path of paths.filter((candidate) => BLOCK_PATH.test(candidate))) {
-    const raw = json(path)
-    if (!isRecord(raw) || !isRecord(raw['root'])) {
-      const id =
-        isRecord(raw) && isId(raw['id'], 'block')
-          ? raw['id']
-          : `blk_${String(blockOrder.length).padStart(8, '0')}`
-      define(blocks, id, raw)
-      blockOrder.push(id)
-      continue
+  /**
+   * Reads the screens or the blocks: each file matched to its counterpart in `previous`, the part
+   * written to the same path, or else the part whose id it holds when that part's own file is gone
+   * (the part was renamed). An id a file holds that another part held before, as a copied file
+   * does, is not kept, and without `previous` the first file in path order keeps a repeated id.
+   */
+  const readParts = <T extends Screen | Block>(
+    pattern: RegExp,
+    kind: 'screen' | 'block',
+    before: Record<string, T> | undefined,
+    fileOf: (part: T) => string,
+    match: (previous: T | undefined, next: T, options: MatchOptions) => T,
+  ): { parts: Record<string, unknown>; order: string[] } => {
+    const parts: Record<string, unknown> = {}
+    const order: string[] = []
+    for (const path of paths.filter((candidate) => pattern.test(candidate))) {
+      const raw = json(path)
+      if (!isRecord(raw) || !isRecord(raw['root'])) {
+        // The checker says what is wrong with it, under the id it names or one it is given.
+        const id =
+          isRecord(raw) && isId(raw['id'], kind) && !Object.hasOwn(parts, raw['id'])
+            ? raw['id']
+            : fresh(kind)
+        define(parts, id, raw)
+        order.push(id)
+        continue
+      }
+      const id = raw['id']
+      const held =
+        before !== undefined && typeof id === 'string' && Object.hasOwn(before, id)
+          ? before[id]
+          : undefined
+      const counterpart =
+        (before === undefined
+          ? undefined
+          : Object.values(before).find((part) => fileOf(part) === path)) ??
+        (held !== undefined && !files.has(fileOf(held)) ? held : undefined)
+      const next = (held !== undefined && held !== counterpart
+        ? { ...raw, id: undefined }
+        : raw) as unknown as T
+      const mine = new Set(innerIds(counterpart))
+      const matched = match(counterpart, next, {
+        taken: new Set([...claimed, ...[...previousIds].filter((other) => !mine.has(other))]),
+        ...(options.random === undefined ? {} : { random: options.random }),
+      })
+      const part =
+        Object.hasOwn(parts, matched.id) || claimed.has(matched.id)
+          ? { ...matched, id: fresh(kind) }
+          : matched
+      for (const inner of [part.id, ...innerIds(part)]) claimed.add(inner)
+      define(parts, part.id, part)
+      order.push(part.id)
     }
-    const before =
-      previous === undefined
-        ? undefined
-        : ((isId(raw['id'], 'block') && Object.hasOwn(previous.blocks, raw['id'])
-            ? previous.blocks[raw['id']]
-            : undefined) ??
-          Object.values(previous.blocks).find((block) => blockFile(block) === path))
-    const matched = matchBlockIds(
-      before,
-      raw as unknown as Block,
-      matchOptions(before === undefined ? [] : nodeIds(before.root)),
-    )
-    const block = Object.hasOwn(blocks, matched.id) ? { ...matched, id: fresh('block') } : matched
-    claim([block.id, ...nodeIds(block.root)])
-    define(blocks, block.id, block)
-    blockOrder.push(block.id)
+    return { parts, order }
   }
+  const { parts: screens, order: screenOrder } = readParts<Screen>(
+    SCREEN_PATH,
+    'screen',
+    previous?.screens,
+    screenFile,
+    matchIds,
+  )
+  const { parts: blocks, order: blockOrder } = readParts<Block>(
+    BLOCK_PATH,
+    'block',
+    previous?.blocks,
+    blockFile,
+    matchBlockIds,
+  )
 
   // Assets and their bytes.
   const assetsDocument = json(ASSETS_FILE)

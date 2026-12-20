@@ -111,35 +111,46 @@ const lacksId = (node: { id?: unknown }) => typeof node.id !== 'string' || node.
 
 /**
  * Gives every element, placed block and state of the project's screens and blocks that has no id
- * a new one, unique in the project. Nothing else changes, and a project that lacks none comes
- * back as it was.
+ * a new one, unique in the project. Nothing else changes, and each screen and block that lacks
+ * none is kept as the same object.
  */
 export function assignIds(project: Project, random?: RandomBytes): Project {
   const make = idMaker(idsOf(project), random)
-  const fill = (node: TreeNode): TreeNode =>
-    lacksId(node) ? { ...node, id: make('element') } : node
   const screens = Object.fromEntries(
     Object.entries(project.screens).map(([key, screen]) => [key, assignScreenIds(screen, make)]),
   )
   const blocks = Object.fromEntries(
-    Object.entries(project.blocks).map(([key, block]): [string, Block] => [
-      key,
-      { ...block, root: mapRoot(block.root, fill) },
-    ]),
+    Object.entries(project.blocks).map(([key, block]): [string, Block] => {
+      if (!treeLacksId(block.root)) return [key, block]
+      return [key, { ...block, root: mapRoot(block.root, fillWith(make)) }]
+    }),
   )
   return { ...project, screens, blocks }
 }
 
-/** A screen with an id on itself, its states and every node that lacked one. */
-export function assignScreenIds(screen: Screen, make: (kind: IdKind) => string): Screen {
-  const fill = (node: TreeNode): TreeNode =>
+/** Whether a node of a tree has no id. */
+const treeLacksId = (root: ScreenElement): boolean =>
+  nodesOf(root).some(({ node }) => lacksId(node))
+
+const fillWith =
+  (make: (kind: IdKind) => string) =>
+  (node: TreeNode): TreeNode =>
     lacksId(node) ? { ...node, id: make('element') } : node
+
+/**
+ * A screen with an id on itself, its states and every node that lacked one. A screen that lacks
+ * none comes back as the same object.
+ */
+export function assignScreenIds(screen: Screen, make: (kind: IdKind) => string): Screen {
+  const states = screen.states?.some(lacksId) === true
+  const root = treeLacksId(screen.root)
+  if (!lacksId(screen) && !states && !root) return screen
   const out: Screen = {
     ...screen,
     id: lacksId(screen) ? make('screen') : screen.id,
-    root: mapRoot(screen.root, fill),
+    root: root ? mapRoot(screen.root, fillWith(make)) : screen.root,
   }
-  if (screen.states !== undefined) {
+  if (screen.states !== undefined && states) {
     out.states = screen.states.map((state) =>
       lacksId(state) ? { ...state, id: make('state') } : state,
     )
@@ -288,7 +299,7 @@ function matchTree(
  * The second rule comes before the third because an edit that moves an element shifts the paths
  * of those after it, and matching by place first would give a moved element its neighbour's id.
  * An id is given once. The screen's own id is kept when well formed, else taken from `previous`;
- * a state keeps its id, else takes the id of the state of the same name.
+ * a state keeps its id by the first rule, else takes the id of the state of the same name.
  */
 export function matchIds(
   previous: Screen | undefined,
@@ -307,9 +318,13 @@ export function matchIds(
   const out: Screen = { ...next, id: screenId, root }
   if (next.states !== undefined) {
     const stateUsed = new Set<string>()
+    const taken = options.taken ?? new Set<string>()
+    const held = new Set((previous?.states ?? []).map((state) => state.id))
+    /** A state's id as the file wrote it, and the id it is given, where they differ. */
+    const renamed = new Map<string, string>()
     out.states = next.states.map((state): ScreenState => {
       const own = state.id as unknown
-      if (isId(own, 'state') && !stateUsed.has(own)) {
+      if (isId(own, 'state') && !stateUsed.has(own) && (held.has(own) || !taken.has(own))) {
         stateUsed.add(own)
         return state
       }
@@ -318,8 +333,17 @@ export function matchIds(
       )
       const id = named?.id ?? make('state')
       stateUsed.add(id)
+      if (typeof own === 'string') renamed.set(own, id)
       return { ...state, id }
     })
+    // An element shows in the states it named, under their new ids.
+    if (renamed.size > 0) {
+      out.root = mapRoot(out.root, (node) =>
+        'states' in node && Array.isArray(node.states)
+          ? { ...node, states: node.states.map((state) => renamed.get(state) ?? state) }
+          : node,
+      )
+    }
   }
   return out
 }
