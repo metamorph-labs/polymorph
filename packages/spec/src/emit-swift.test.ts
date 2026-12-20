@@ -4,17 +4,14 @@ import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 
 import { loadRegistry, type Registry } from '@polymorph/registry'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 import { EMITTED_MARKER, emitScreen } from './emit'
-import {
-  MissingContractError,
-  NATIVE_FILES,
-  nativeInputFault,
-  readNativePackage,
-} from './emit-native'
+import { MissingContractError, NATIVE_FILES, nativeInputFault } from './emit-native'
 import { SWIFT_RULES, swiftNames, swiftScreenViolations } from './emit-swift'
 import { emitCheckedScreen, validateSpec } from './lawful'
+import { readNativePackage } from './native-package'
 import { isElement, SPEC_ID, type ScreenInput, type ScreenSpec, type SpecElement } from './schema'
 import {
   isActionType,
@@ -476,6 +473,7 @@ describe('the type table', () => {
         SWIFT_RULES,
         null,
         ['ProbeModel', 'ProbeActions', 'ProbeView'],
+        ts,
       )
     expect(fault('type')).toMatch(/enum named `Type` after the input, and the file already uses/)
     expect(fault('string')).toMatch(/enum named `String`/)
@@ -492,6 +490,7 @@ describe('the type table', () => {
         SWIFT_RULES,
         null,
         [],
+        ts,
       )
     expect(fault('{ shown: number; total: number }')).toMatch(/^is an object type literal/)
     expect(fault('{ shown: number }[]')).toMatch(/^is an object type literal/)
@@ -1137,6 +1136,7 @@ describe('a chart’s rows, as the web types them', () => {
         SWIFT_RULES,
         null,
         [],
+        ts,
       ),
     ).toBe(
       'is a `Record` keyed by `number`; only a `Record` keyed by `string` maps, as a dictionary',

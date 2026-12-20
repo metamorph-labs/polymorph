@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "incremental": true,
+    "tsBuildInfoFile": "../../node_modules/.cache/tsbuildinfo/project-node.tsbuildinfo",
+    // The tests and the build's node files. Separate from `tsconfig.json` so the package's own
+    // source keeps `"types": []`: it must typecheck with no node in scope.
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["src/**/*.test.ts", "*.test.ts", "dist-lock.ts", "vite.build.config.ts"]
+}

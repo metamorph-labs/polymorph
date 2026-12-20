@@ -7,6 +7,7 @@ import {
 } from '@polymorph/rules/verify'
 import type { Registry } from '@polymorph/registry'
 import { FRAMEWORK_EXTENSIONS } from '@polymorph/registry/frameworks'
+import ts from 'typescript'
 
 import { emitScreen, UnemittedFrameworkError, type EmitOptions } from './emit'
 import { emittedFaults } from './emitted-paths'
@@ -66,7 +67,7 @@ export function validateSpec(
     }
     Object.assign(
       judges,
-      platform === 'ios' ? swiftJudges(options.native) : kotlinJudges(options.native),
+      platform === 'ios' ? swiftJudges(options.native, ts) : kotlinJudges(options.native, ts),
     )
   }
   return validateComposition(registry, document, judges, options)

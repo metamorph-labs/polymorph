@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { emitScreen } from './src/emit'
-import { readNativePackage } from './src/emit-native'
+import { readNativePackage } from './src/native-package'
 import type { ScreenSpec } from './src/schema'
 
 /**

@@ -83,6 +83,7 @@ const TOOLS = [
   '@polymorph/rules',
   '@polymorph/theme',
   '@polymorph/screen',
+  '@polymorph/project',
 ]
 
 /** The bins' reads beyond those packages. */
@@ -588,6 +589,12 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
     packages: ['@polymorph/screen'],
     paths: PUBLISH,
     reasons: ['builds the run-time core, which bundles the registry’s table and the spec’s check'],
+  },
+  {
+    file: 'packages/project/packaging.test.ts',
+    packages: ['@polymorph/project', '@polymorph/theme'],
+    paths: PUBLISH,
+    reasons: ['builds the design project core, which bundles the theme engine'],
   },
   {
     file: 'packages/svelte/packaging.test.ts',

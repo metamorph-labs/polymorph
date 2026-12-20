@@ -72,6 +72,7 @@
   "devDependencies": {
     "@polymorph/cli": "workspace:*",
     "@polymorph/mcp": "workspace:*",
+    "@polymorph/project": "workspace:*",
     "@polymorph/registry": "workspace:*",
     "@polymorph/rules": "workspace:*",
     "@polymorph/spec": "workspace:*",

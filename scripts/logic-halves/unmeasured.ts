@@ -5,7 +5,7 @@
  * without it. `vitest.config.ts` makes the halves from this list when `PM_LOGIC_HALF` is
  * `measured` or `unmeasured`; with the variable unset the project is whole.
  *
- * Coverage measures the seven packages its `include` names, and only code that runs in the test's
+ * Coverage measures the eight packages its `include` names, and only code that runs in the test's
  * own process. A file belongs here when leaving it out of the coverage run cannot lower a
  * threshold:
  *
@@ -106,6 +106,7 @@ export const UNMEASURED: readonly UnmeasuredFile[] = [
   { file: 'packages/angular-ui/packaging.test.ts', reason: 'spawns', note: 'the published build' },
   { file: 'packages/elements/packaging.test.ts', reason: 'spawns', note: 'the published build' },
   { file: 'packages/screen/packaging.test.ts', reason: 'spawns', note: 'the published build' },
+  { file: 'packages/project/packaging.test.ts', reason: 'spawns', note: 'the published build' },
   { file: 'packages/rules/packaging.test.ts', reason: 'spawns', note: 'the published build' },
   {
     file: 'packages/angular-ui/server-render.test.ts',

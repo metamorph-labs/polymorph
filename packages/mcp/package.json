@@ -11,6 +11,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@polymorph/cli": "workspace:*",
+    "@polymorph/project": "workspace:*",
     "@polymorph/registry": "workspace:*",
     "@polymorph/rules": "workspace:*",
     "@polymorph/spec": "workspace:*",

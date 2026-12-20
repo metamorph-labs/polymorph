@@ -17,8 +17,8 @@ const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 /**
  * The projects that run by default (`docs/verification.md`):
  *  - `logic` — node, for pure logic: the theme, the rules, the registry, the
- *    tools, the run-time screen core, the shells' and native packages'
- *    file-reading laws, and the eval
+ *    tools, the run-time screen core, the design project core, the shells'
+ *    and native packages' file-reading laws, and the eval
  *  - `core` / `ui` — real chromium via Playwright, because Radix overlays and
  *    motion are unreliable in jsdom. `core` runs the tests of
  *    `@polymorph/engine` and `@polymorph/react`; `ui` runs the vocabulary's,
@@ -35,8 +35,9 @@ const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url))
  *    bridge's tests (`@polymorph/elements-ui`, over `@polymorph/elements`).
  *  - `hosted` — the same chromium, for the workbench's two components from
  *    other libraries (`apps/workbench/src/hosted`).
- *  - `docs` — the same chromium, for Studio on the docs site and the harness
- *    pieces it draws with (`apps/docs/src/studio`, `apps/docs/src/harness/studio`).
+ *  - `docs` — the same chromium, for Studio on the docs site: its interface, the
+ *    harness pieces it draws with (`apps/docs/src/studio`, `apps/docs/src/harness/studio`)
+ *    and its engine worker (`<name>.browser.test.ts`).
  *  - one project for each product app in `apps/`, named after its folder —
  *    the same chromium, for the app's render tests (`APP_SCREEN_TESTS`).
  *    Its logic tests run in `logic`. The apps are read from the folder
@@ -151,24 +152,46 @@ const hostedProject = (engine: Engine) => ({
 
 /**
  * The docs site's tests that need a browser: the render tests of Studio (`apps/docs/src/studio`)
- * and of the harness pieces it draws with (`apps/docs/src/harness/studio`). As in a product app, a
- * `.test.tsx` there runs in the browser and a `.test.ts` is logic, in node, with the rest of the
- * site's tests.
+ * and of the harness pieces it draws with (`apps/docs/src/harness/studio`), and the tests named
+ * `<name>.browser.test.ts`, such as Studio's engine worker's. As in a product app, a `.test.tsx`
+ * there runs in the browser and a `.test.ts` is logic, in node, with the rest of the site's tests.
  */
-const DOCS_BROWSER_TESTS = ['src/studio/**/*.test.tsx', 'src/harness/studio/**/*.test.tsx']
+const DOCS_BROWSER_TESTS = [
+  'src/studio/**/*.test.tsx',
+  'src/harness/studio/**/*.test.tsx',
+  'src/**/*.browser.test.ts',
+]
 
 /*
  * The docs site's browser tests, rooted at the app, so the dep optimizer resolves React from it.
  * The app installs no testing library: the tests render with React's own root and act through
  * Vitest's browser commands. `axe-core` is listed up front for the reason the `ui` project lists
- * its own.
+ * its own. Studio's engine is a module worker, which only a browser starts. Prettier's standalone
+ * build, its plugins and TypeScript are listed up front, because the worker imports each on first
+ * use, and a dependency the optimizer finds in the middle of a run reloads the page. The worker
+ * is built as a module.
  */
 const docsProject = (engine: Engine) => ({
   root: dir('./apps/docs'),
   define: { __PM_ENGINE__: JSON.stringify(engine) },
   plugins: [react()],
   resolve: { dedupe: ['react', 'react-dom'] },
-  optimizeDeps: { include: ['react-dom/client', 'axe-core'] },
+  optimizeDeps: {
+    // The worker's static graph, so its packages are bundled before the first test.
+    entries: ['src/studio/engine/worker.ts'],
+    include: [
+      'react-dom/client',
+      'axe-core',
+      'prettier/standalone',
+      'prettier/plugins/typescript',
+      'prettier/plugins/estree',
+      'prettier/plugins/html',
+      'prettier/plugins/babel',
+      'prettier/plugins/angular',
+      'typescript',
+    ],
+  },
+  worker: { format: 'es' as const },
   test: {
     name: named('docs', engine),
     include: DOCS_BROWSER_TESTS,
@@ -644,7 +667,7 @@ export default defineConfig({
      */
     coverage: {
       provider: 'v8',
-      include: ['packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**'],
+      include: ['packages/{theme,rules,registry,cli,mcp,spec,screen,project}/src/**'],
       // The emitters' snapshot files are emitted screens in other languages (Kotlin, Swift,
       // Svelte, Vue), not modules a test runs.
       exclude: ['**/__snapshots__/**'],
@@ -713,13 +736,13 @@ export default defineConfig({
             // are covered by the law tests, but which tickets a filter keeps is
             // application logic, and it can be wrong like any other.
             [
-              'packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts',
+              'packages/{theme,rules,registry,cli,mcp,spec,screen,project}/src/**/*.test.ts',
               // The packaging laws and the scratch-app acceptance test: node tests
               // about files on disk. Kept out of each package's `src/` so a browser
               // project does not claim them. The `pnpm new:member` generator test
               // is here for the same reason: it writes files and edits four lists,
               // which needs no browser.
-              'packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts',
+              'packages/{engine,react,rules,cli,mcp,spec,screen,project,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts',
               // The member descriptions and the generators that write the shells from them.
               'packages/shells/src/**/*.test.ts',
               // `.tsx` for the composer's renderer law. A test of React output is

@@ -81,7 +81,7 @@ Terms used on this page:
 
 | Project | Environment | Root | Picks up |
 | --- | --- | --- | --- |
-| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}` but Studio's render tests, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts`, `scripts/**/*.test.ts` (the plan of `pnpm gate:affected`, the load-failure finder and the hosted workflow) |
+| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen,project}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,project,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}` but Studio's render tests and the site's `*.browser.test.ts`, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts`, `scripts/**/*.test.ts` (the plan of `pnpm gate:affected`, the load-failure finder and the hosted workflow) |
 | `core` | Chromium, through Playwright | `packages/react` | `packages/{engine,react}/src/**/*.test.{ts,tsx}`, the run-time renderer's tests (`packages/react/src/screen/`) among them |
 | `ui` | Chromium, through Playwright | `packages/react-ui` | `src/**/*.test.{ts,tsx}`, with `src/test-setup.ts`. Includes the behaviour conformance law (`src/conformance.test.tsx`), which runs every statement in every spec's `contract` fence against the React shell; [conformance.md](conformance.md) has the grammar, the runner, each shell's adapter and the ledgers |
 | `vue` | Chromium, through Playwright | `packages/vue-ui` | `src/**/*.test.ts`, with `src/test-setup.ts`: the Vue shell's laws over the generated members (completeness, identity, axe), its behaviour conformance law (`src/conformance.test.ts`), which runs every contract statement of every member the Vue shell ships through the Vue adapter, with the React law's runner and locators, and is shown a false statement of every kind, and the members' behaviour tests beside them (`src/<tier>/<member>.test.ts`) for what the contract grammar cannot state ([shells.md](shells.md)) |
@@ -89,6 +89,7 @@ Terms used on this page:
 | `solid` | Chromium, through Playwright | `packages/solid-ui` | `src/**/*.test.{ts,tsx}`, with `src/test-setup.ts`, compiled by Solid's plugin: the Solid shell's laws over the generated members (completeness, identity, axe), its behaviour conformance law (`src/conformance.test.ts`) through the Solid adapter, the foundation's machine service, effects and slot conventions (`src/conventions/foundation.test.tsx`), and the members' behaviour tests beside them (`src/<tier>/<member>.test.tsx`) ([shells.md](shells.md#the-solid-laws)) |
 | `angular` | Chromium, through Playwright | `packages/angular-ui` | `{angular,angular-ui}/src/**/*.test.ts` under `packages/`, with `packages/angular-ui/src/test-setup.ts`, compiled ahead of time by Angular's compiler (`packages/angular-ui/vitest.plugins.ts`): the foundation's Zag adapter against three machines (`packages/angular/src/zag/zag.test.ts`), the Angular shell's laws over the generated members (completeness, identity, axe), its behaviour conformance law (`src/conformance.test.ts`) through the Angular adapter, and the members' behaviour tests beside them ([shells.md](shells.md#the-angular-laws)) |
 | `elements` | Chromium, through Playwright | `packages/elements-ui` | `src/**/*.test.{ts,tsx}`, with `src/test-setup.ts`: the elements' laws over each fixture entry mounted as a page's markup (completeness, identity, axe), the parity law (`src/parity/`), which compares each entry's document with the Solid member's, the behaviour conformance law (`src/conformance.test.ts`) through the elements adapter, the shared behaviour laws through the elements mount or adapter (`src/<tier>/<member>.test.ts`, and `src/direction.test.ts` for the reading direction), and the bridge's tests (`src/bridge/*.test.ts`), the base class's among them: a slot that keeps the elements it still holds, `fillSlot` and a member that throws ([shells.md](shells.md#the-elements-laws)), and the run-time renderer's tests (`src/screen/`). A change to `packages/solid` or `packages/solid-ui` reaches every element, so it runs this project with the `solid` one |
+| `docs` | Chromium, through Playwright | `apps/docs` | `src/**/*.browser.test.ts`: the site's tests that need a browser, such as Studio's engine, a module worker (`src/studio/engine/`) |
 | one per product app, named after its folder in `apps/` | Chromium, through Playwright | `apps/<name>` | `src/**/*.test.tsx`, with `src/test/setup.ts` when the app has one, and `virtual:polymorph/theme` resolved to `src/test/theme-module.ts` when the app has one (a product app, below) |
 | the `-firefox` and `-webkit` twin of each project above but `logic`: `core-firefox`, `ui-webkit` and the rest | Firefox or WebKit | as above | as above; only defined when `PM_BROWSER_MATRIX=1`, which `pnpm gate:engines` sets |
 
@@ -143,11 +144,15 @@ explicit line in the test.
 (`apps/workbench/src/hosted/**/*.test.tsx`) in the same browser, rooted at the app, which is the
 only package that installs those libraries. `logic` leaves that directory alone.
 
-**`docs`** runs the docs site's Studio render tests (`apps/docs/src/studio/**/*.test.tsx` and
-`apps/docs/src/harness/studio/**/*.test.tsx`) in the same browser, rooted at the site. As in a
-product app, a `.test.tsx` in those folders is a render test and a `.test.ts` is logic. The site
+**`docs`** runs the docs site's tests that need a browser in the same browser, rooted at the site:
+Studio's render tests (`apps/docs/src/studio/**/*.test.tsx` and
+`apps/docs/src/harness/studio/**/*.test.tsx`) and every file named `<name>.browser.test.ts`. As in
+a product app, a `.test.tsx` in those folders is a render test and a `.test.ts` is logic. The site
 installs no testing library, so the tests render with React's root and act through Vitest's browser
-commands. `logic` leaves those files alone and runs the rest of the site's tests.
+commands. Studio's engine is a module worker that loads Prettier's standalone build and TypeScript
+on first use, which the project lists for the dep optimizer up front, so a run does not reload the
+page when the worker first imports them. `logic` leaves those files alone and runs the site's other
+tests.
 
 **A product app.** Every folder in `apps/` but the workbench and the docs site is a product app
 built from the members. The repository reads the apps from the folder, so an app is built,
@@ -392,7 +397,7 @@ pnpm test:coverage    # PM_LOGIC_HALF=measured vitest run --project logic --cove
 pnpm test:unmeasured  # PM_LOGIC_HALF=unmeasured vitest run --project logic
 ```
 
-Coverage is V8 coverage over `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**`, reported as text
+Coverage is V8 coverage over `packages/{theme,rules,registry,cli,mcp,spec,screen,project}/src/**`, reported as text
 and as HTML in `coverage/` (gitignored). The thresholds in `vitest.config.ts` (statements 89%,
 branches 81%, functions 94%, lines 91%) are set at the tree's measured coverage, rounded down. They
 only go up. Raise them when real coverage rises, and never lower one to admit a regression.

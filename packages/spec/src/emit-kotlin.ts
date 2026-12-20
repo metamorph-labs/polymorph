@@ -1,5 +1,3 @@
-import { sep } from 'node:path'
-
 import type { ScreenInput, ScreenSpec } from './schema'
 import {
   atom,
@@ -41,6 +39,7 @@ import {
   type TypeRules,
   type Walk,
 } from './emit-native'
+import { given, type TypeScript } from './typescript-api'
 import { KOTLIN_KEYWORDS, nativeDeclarations, type NativePackage } from './validate'
 
 /**
@@ -204,7 +203,7 @@ export function kotlinPackageOf(filepath: string | undefined): string | null {
   const parts = segments.slice(root + 1)
   if (parts.length === 0) return null
   if (parts.some((part) => !/^[a-z_][a-z0-9_]*$/.test(part) || KOTLIN_KEYWORDS.has(part))) {
-    throw new KotlinPackageError(parts.join(sep))
+    throw new KotlinPackageError(parts.join('/'))
   }
   return parts.join('.')
 }
@@ -671,27 +670,30 @@ function packageNames(code: string, own: ReadonlySet<string>): string[] {
 
 /**
  * The emitted file, from a lawful `android` spec and the member package.
- * `marker` is the text every emitted file's header holds, and `kotlinPackage`
- * the package the file declares, if any (`kotlinPackageOf`).
+ * `marker` is the text every emitted file's header holds, `kotlinPackage`
+ * the package the file declares, if any (`kotlinPackageOf`), and `ts` reads
+ * the inputs' types; a spec with no inputs needs none.
  */
 export function kotlinScreen(
   spec: ScreenSpec,
   native: NativePackage,
   marker: string,
   kotlinPackage: string | null,
+  ts: TypeScript | null,
 ): string {
   const contract = readKotlinContract(native.contract, native.calls)
   const names = kotlinNames(spec.name)
-  const context = {
+  const context = () => ({
+    ts: given(ts),
     modules: modulesOf(spec),
     contract,
     rules: KOTLIN_RULES,
     taken: new Set([...Object.values(spec.types ?? {}).flat(), ...Object.values(names)]),
-  }
+  })
 
   const inputs = spec.inputs.map((input) => {
     try {
-      return { input, mapped: mapInput(input, context) }
+      return { input, mapped: mapInput(input, context()) }
     } catch (error) {
       if (error instanceof Unmapped) {
         throw new KotlinContractError(`the input \`${input.name}\`’s type ${error.message}`)
@@ -874,9 +876,14 @@ export function kotlinScreen(
 }
 
 /** The validator's judges for an `android` screen, with the member package when it is at hand. */
-export const kotlinJudges = (native: NativePackage | undefined) =>
-  nativeJudges(KOTLIN, KOTLIN_RULES, readKotlinContract, native, (name) =>
-    nativeDeclarations('android', name),
+export const kotlinJudges = (native: NativePackage | undefined, ts: TypeScript) =>
+  nativeJudges(
+    KOTLIN,
+    KOTLIN_RULES,
+    readKotlinContract,
+    native,
+    (name) => nativeDeclarations('android', name),
+    ts,
   )
 
 /* -------------------------------------------------------------------------- */

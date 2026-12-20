@@ -46,6 +46,7 @@ export const PACKAGE_BUILDS: readonly PackageBuild[] = [
     reads:
       "ng-packagr maps `@polymorph/angular` to the foundation's `dist/` and the engine to its `dist/types`",
   },
+  { name: '@polymorph/project', after: [ENGINE] },
   {
     name: '@polymorph/tools',
     after: [ENGINE, '@polymorph/elements-ui'],

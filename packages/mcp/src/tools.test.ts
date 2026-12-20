@@ -26,7 +26,7 @@ import {
 } from '@polymorph/theme'
 import { describe, expect, it } from 'vitest'
 
-import { COLOUR_NAMES } from './propose-colours'
+import { COLOUR_NAMES } from '@polymorph/project/propose'
 import { TOOLS } from './server'
 import {
   DEGREES,

@@ -37,6 +37,7 @@ import {
   type Walk,
   element,
 } from './emit-native'
+import { given, type TypeScript } from './typescript-api'
 import { nativeDeclarations, SWIFT_KEYWORDS, type NativePackage } from './validate'
 
 /**
@@ -439,21 +440,28 @@ function inertResult(result: NativeType, action: string, names: { actions: strin
 
 /**
  * The emitted file, from a lawful `ios` spec and the member package.
- * `marker` is the text every emitted file's header holds.
+ * `marker` is the text every emitted file's header holds, and `ts` reads the
+ * inputs' types; a spec with no inputs needs none.
  */
-export function swiftScreen(spec: ScreenSpec, native: NativePackage, marker: string): string {
+export function swiftScreen(
+  spec: ScreenSpec,
+  native: NativePackage,
+  marker: string,
+  ts: TypeScript | null,
+): string {
   const contract = readSwiftContract(native.contract)
   const names = swiftNames(spec.name)
-  const context = {
+  const context = () => ({
+    ts: given(ts),
     modules: modulesOf(spec),
     contract,
     rules: SWIFT_RULES,
     taken: new Set([...Object.values(spec.types ?? {}).flat(), ...Object.values(names)]),
-  }
+  })
 
   const inputs = spec.inputs.map((input) => {
     try {
-      return { input, mapped: mapInput(input, context) }
+      return { input, mapped: mapInput(input, context()) }
     } catch (error) {
       if (error instanceof Unmapped) {
         throw new SwiftContractError(`the input \`${input.name}\`’s type ${error.message}`)
@@ -587,9 +595,14 @@ export function swiftScreen(spec: ScreenSpec, native: NativePackage, marker: str
 }
 
 /** The validator's judges for an `ios` screen, with the member package when it is at hand. */
-export const swiftJudges = (native: NativePackage | undefined) =>
-  nativeJudges(SWIFT, SWIFT_RULES, readSwiftContract, native, (name) =>
-    nativeDeclarations('ios', name),
+export const swiftJudges = (native: NativePackage | undefined, ts: TypeScript) =>
+  nativeJudges(
+    SWIFT,
+    SWIFT_RULES,
+    readSwiftContract,
+    native,
+    (name) => nativeDeclarations('ios', name),
+    ts,
   )
 
 /* -------------------------------------------------------------------------- */

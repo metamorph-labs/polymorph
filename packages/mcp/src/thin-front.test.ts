@@ -102,6 +102,10 @@ describe('the MCP server is a front, not a second source of truth', () => {
     expect(Object.keys(manifest.dependencies).sort()).toEqual([
       '@modelcontextprotocol/sdk',
       '@polymorph/cli',
+      // `propose_theme` calls the theme proposer, which lives in the project core so a design
+      // tool in a page runs the same words through the same table. It reads the catalogue it is
+      // handed, the registry's, and computes nothing the next entry does not already allow.
+      '@polymorph/project',
       '@polymorph/registry',
       '@polymorph/rules',
       // `validate` takes a spec as well as code, and the spec half is checked
@@ -209,7 +213,8 @@ describe('the MCP server is a front, not a second source of truth', () => {
       /^zod$/,
       /^@polymorph\/registry\/(?:frameworks|platforms|runtime-members)$/,
       // `propose_theme`'s description lists its words, and the table that holds
-      // them is in `propose.ts`, which links the theme engine.
+      // them is the project core's proposer, which links the theme engine.
+      /^@polymorph\/project\/propose$/,
       /^@polymorph\/theme$/,
     ]
     const sources = new Map(files.map(({ file, source }) => [file, source]))

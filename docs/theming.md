@@ -1649,8 +1649,9 @@ the same admission, and so does `save_theme` before it writes the two documents 
 
 **Proposing from a brief.** A product that has no theme yet writes one from its brief:
 `polymorph theme propose "<brief>" --name <product> --save --dir design` (the MCP tool
-`propose_theme`, `packages/mcp/src/propose.ts`) proposes the two documents, admits them, and with
-`--save` writes them. It reads these parts of a brief:
+`propose_theme`, which calls `proposeTheme` from `@polymorph/project/propose`) proposes the two
+documents, admits them, and with `--save` writes them. The proposer runs in a page as on a server,
+so a design tool reads a brief with the same table. It reads these parts of a brief:
 
 - **The table's words** ("calm", "editorial", "dense", "sticker", "bouncy", `pill buttons`, `bold
   headings`), each a step along an axis or one value, in the order written, and `<axis>=<value>`
@@ -1674,7 +1675,9 @@ along each axis that is a scale, one for any other axis they change, and the ste
 budget. A tie goes to the system nearest the first designed system, so a tie brings in no choice
 no word asked for. The answer's `basedOn.why` says which rule chose it. Every word the tool could
 not place comes back in `unmapped`, and with why in `unread` when it read the word and could not
-apply it. This brief
+apply it. `words` lists every piece of the brief in the order written, with where it stands and
+what the proposal made of it: `read`, `unread` (read and not applied), `unknown`, `ignored` (a
+word such as "and" or "the") or `name` (the product's name and the word before it). This brief
 
 ```sh
 polymorph theme propose "playful, loud, sticker-like class parents directory, sunny yellow and hot pink, rounded friendly type, bouncy" --name classmates

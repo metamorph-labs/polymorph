@@ -1,8 +1,9 @@
 import { FRAMEWORK_VOCABULARY, vueBinding, type VueBinding } from '@polymorph/registry/frameworks'
 import type { Registry, RegistryProp } from '@polymorph/registry'
-import { format, type Options } from 'prettier'
-import ts from 'typescript'
+import type { Options } from 'prettier'
+import type ts from 'typescript'
 
+import type { Formatter } from './emit-core'
 import { nodeInputs, propTypes, withNodeType } from './emit-vue'
 import { angularClassName } from './validate'
 import {
@@ -20,6 +21,7 @@ import {
   type SpecValue,
   type SpecWhen,
 } from './schema'
+import { given, type TypeScript } from './typescript-api'
 
 /**
  * Spec to an Angular standalone component.
@@ -139,14 +141,21 @@ interface Walk {
   nodes: ReadonlySet<string>
   /** Whether a node input was drawn, so the component imports `NgTemplateOutlet`. */
   outlets: boolean
+  /** The compiler's parser, which reads a callback's parameters from its type; `null` with no inputs. */
+  ts: TypeScript | null
 }
 
-/** The module, formatted. `header` is the doc comment the React emitter writes. */
+/**
+ * The module, formatted. `header` is the doc comment the React emitter writes, `format` formats
+ * the module as TypeScript, and `ts` reads a callback's parameters from its type.
+ */
 export async function angularScreen(
   written: ScreenSpec,
   registry: Registry,
   header: string,
   local: Options | null,
+  format: Formatter,
+  ts: TypeScript | null,
 ): Promise<string> {
   const spec = withNodeType(written, 'angular')
   const types = propTypes(registry)
@@ -166,6 +175,7 @@ export async function angularScreen(
     items: [],
     nodes: nodeInputs(spec, 'angular'),
     outlets: false,
+    ts,
   }
   const root = elementLines(spec.root, walk, 4)
   const markup = [...walk.hoisted.flat(), ...root]
@@ -514,9 +524,10 @@ function read(path: string, walk: Walk): string {
 function handler(value: SpecValue, prop: RegistryProp | undefined, walk: Walk): string {
   if (!isBinding(value)) return expression(value, walk, 'handler')
   const [root = value.$, ...rest] = value.$.split('.')
-  const screen = pathType(walk.inputs.get(root), rest)
+  const ts = given(walk.ts)
+  const screen = pathType(ts, walk.inputs.get(root), rest)
   const passed = value.with ?? []
-  const count = (type: string | undefined) => (type === undefined ? null : parameterCount(type))
+  const count = (type: string | undefined) => (type === undefined ? null : parameterCount(ts, type))
   // A callback whose type is not written out is taken to want the event, unless items come first.
   const screenCount = count(screen)
   const screenTakes = screenCount === null ? passed.length === 0 : screenCount > passed.length
@@ -613,16 +624,16 @@ const quoteKey = (key: string): string => (IDENTIFIER.test(key) ? key : attribut
 /* -------------------------------------------------------------------------- */
 
 /** The type a type's text parses to, as an alias's right-hand side, with its file. */
-function typeNode(text: string): { node: ts.TypeNode; file: ts.SourceFile } | null {
+function typeNode(ts: TypeScript, text: string): { node: ts.TypeNode; file: ts.SourceFile } | null {
   const file = ts.createSourceFile('type.ts', `type T = ${text}`, ts.ScriptTarget.Latest, true)
   const [alias] = file.statements
   return alias !== undefined && ts.isTypeAliasDeclaration(alias) ? { node: alias.type, file } : null
 }
 
 /** The members of a union, without `undefined` and `null`, parentheses removed. */
-function members(node: ts.TypeNode): ts.TypeNode[] {
-  if (ts.isParenthesizedTypeNode(node)) return members(node.type)
-  if (ts.isUnionTypeNode(node)) return node.types.flatMap(members)
+function members(ts: TypeScript, node: ts.TypeNode): ts.TypeNode[] {
+  if (ts.isParenthesizedTypeNode(node)) return members(ts, node.type)
+  if (ts.isUnionTypeNode(node)) return node.types.flatMap((type) => members(ts, type))
   if (node.kind === ts.SyntaxKind.UndefinedKeyword) return []
   if (ts.isLiteralTypeNode(node) && node.literal.kind === ts.SyntaxKind.NullKeyword) return []
   return [node]
@@ -632,10 +643,10 @@ function members(node: ts.TypeNode): ts.TypeNode[] {
  * How many parameters the function a type describes takes, or `null` when the
  * type is not one function type written out (an alias, an interface).
  */
-function parameterCount(text: string): number | null {
-  const parsed = typeNode(text)
+function parameterCount(ts: TypeScript, text: string): number | null {
+  const parsed = typeNode(ts, text)
   if (parsed === null) return null
-  const functions = members(parsed.node).filter(ts.isFunctionTypeNode)
+  const functions = members(ts, parsed.node).filter(ts.isFunctionTypeNode)
   const [only] = functions
   return functions.length === 1 && only !== undefined ? only.parameters.length : null
 }
@@ -645,17 +656,17 @@ function parameterCount(text: string): number | null {
  * in `{ onSave: () => void }`. `undefined` when the path leaves the types
  * written out as object literals.
  */
-function pathType(text: string | undefined, path: string[]): string | undefined {
+function pathType(ts: TypeScript, text: string | undefined, path: string[]): string | undefined {
   const [segment, ...rest] = path
   if (text === undefined || segment === undefined) return text
-  const parsed = typeNode(text)
+  const parsed = typeNode(ts, text)
   if (parsed === null) return undefined
-  for (const member of members(parsed.node)) {
+  for (const member of members(ts, parsed.node)) {
     if (!ts.isTypeLiteralNode(member)) continue
     for (const field of member.members) {
       if (field.name === undefined || field.name.getText(parsed.file) !== segment) continue
       if (ts.isPropertySignature(field) && field.type !== undefined) {
-        return pathType(field.type.getText(parsed.file), rest)
+        return pathType(ts, field.type.getText(parsed.file), rest)
       }
       if (ts.isMethodSignature(field) && rest.length === 0) {
         return `(${field.parameters.map((parameter) => parameter.getText(parsed.file)).join(', ')}) => void`

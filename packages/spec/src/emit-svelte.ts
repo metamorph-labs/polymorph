@@ -1,8 +1,9 @@
 import { FRAMEWORK_VOCABULARY, type VueBinding } from '@polymorph/registry/frameworks'
 import type { Registry } from '@polymorph/registry'
-import { format, type Options } from 'prettier'
+import type { Options } from 'prettier'
 
 import { restParameters } from './action-type'
+import type { Formatter } from './emit-core'
 import { bindingReader, jsString, nodeInputs, withNodeType } from './emit-vue'
 import {
   drawsNothingAt,
@@ -114,12 +115,16 @@ interface Walk {
   local: { indent: number; snippets: Markup[] }[]
 }
 
-/** The component, formatted. `header` is the doc comment the React emitter writes. */
+/**
+ * The component, formatted. `header` is the doc comment the React emitter writes, and `format`
+ * formats each script as TypeScript.
+ */
 export async function svelteScreen(
   written: ScreenSpec,
   registry: Registry,
   header: string,
   local: Options | null,
+  format: Formatter,
 ): Promise<string> {
   const spec = withNodeType(written, 'svelte')
   const inputs = new Set(spec.inputs.map((input) => input.name))

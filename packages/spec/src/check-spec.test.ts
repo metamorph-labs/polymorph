@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { buildRegistry, type Registry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
-import { readNativePackage } from './emit-native'
+import { readNativePackage } from './native-package'
 import { checkSpec, emitCheckedScreen, validateSpec } from './lawful'
 import { SPEC_ID, type ScreenSpec, type SpecElement } from './schema'
 

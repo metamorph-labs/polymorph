@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 
 import { loadRegistry, type Registry } from '@polymorph/registry'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 import { EMITTED_MARKER, emitScreen } from './emit'
@@ -15,13 +16,9 @@ import {
   KotlinPackageError,
   kotlinScreenViolations,
 } from './emit-kotlin'
-import {
-  MissingContractError,
-  NATIVE_FILES,
-  nativeInputFault,
-  readNativePackage,
-} from './emit-native'
+import { MissingContractError, NATIVE_FILES, nativeInputFault } from './emit-native'
 import { emitCheckedScreen, validateSpec } from './lawful'
+import { readNativePackage } from './native-package'
 import { isElement, SPEC_ID, type ScreenInput, type ScreenSpec, type SpecElement } from './schema'
 import { isActionType, isViewInput, type NativePackage } from './validate'
 
@@ -495,7 +492,7 @@ describe('the type table, in Kotlin', () => {
 
   it('refuses what the table does not map, in Kotlin’s words', () => {
     const fault = (type: string, name = 'value') =>
-      nativeInputFault({ name, type }, { ...probe(), types }, KOTLIN_RULES, null, [])
+      nativeInputFault({ name, type }, { ...probe(), types }, KOTLIN_RULES, null, [], ts)
     expect(fault('{ shown: number; total: number }')).toMatch(
       /^is an object type literal — Kotlin types by name/,
     )

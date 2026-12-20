@@ -263,6 +263,9 @@ importers:
       '@polymorph/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@polymorph/project':
+        specifier: workspace:*
+        version: link:../../packages/project
       '@polymorph/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -275,22 +278,28 @@ importers:
       '@polymorph/registry':
         specifier: workspace:*
         version: link:../../packages/registry
+      '@polymorph/spec':
+        specifier: workspace:*
+        version: link:../../packages/spec
       '@polymorph/theme':
         specifier: workspace:*
         version: link:../../packages/theme
+      prettier:
+        specifier: ^3.9.6
+        version: 3.9.6
       react:
         specifier: ^19.2.8
         version: 19.2.8
       react-dom:
         specifier: ^19.2.8
         version: 19.2.8(react@19.2.8)
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^5.1.4
         version: 5.2.0(vite@8.3.0(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1))
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
       vite:
         specifier: ^8.1.5
         version: 8.3.0(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)
@@ -1539,6 +1548,9 @@ importers:
       '@polymorph/cli':
         specifier: workspace:*
         version: link:../cli
+      '@polymorph/project':
+        specifier: workspace:*
+        version: link:../project
       '@polymorph/registry':
         specifier: workspace:*
         version: link:../registry
@@ -1573,6 +1585,31 @@ importers:
       jiti:
         specifier: ^2.7.0
         version: 2.7.0
+
+  packages/project:
+    dependencies:
+      '@polymorph/theme':
+        specifier: workspace:*
+        version: link:../theme
+      culori:
+        specifier: ^4.0.2
+        version: 4.0.2
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
+    devDependencies:
+      '@polymorph/conformance':
+        specifier: workspace:*
+        version: link:../conformance
+      '@polymorph/registry':
+        specifier: workspace:*
+        version: link:../registry
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ^8.1.5
+        version: 8.3.0(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)
 
   packages/react:
     dependencies:
@@ -2164,6 +2201,9 @@ importers:
       '@polymorph/mcp':
         specifier: workspace:*
         version: link:../mcp
+      '@polymorph/project':
+        specifier: workspace:*
+        version: link:../project
       '@polymorph/registry':
         specifier: workspace:*
         version: link:../registry
