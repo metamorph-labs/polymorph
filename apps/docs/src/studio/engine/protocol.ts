@@ -29,7 +29,7 @@ export interface EmitOptions {
 /** A brand's exact colours per role, as `proposeTheme` takes them. */
 export type Pins = NonNullable<ProposeArgs['pins']>
 
-/** The theme laws' verdict on a system and a palette, as the workbench's studio derives it. */
+/** The theme laws' verdict on a system and a palette (`audit.ts`). */
 export interface Audit {
   /** No law refused the pair. */
   lawful: boolean

@@ -24,9 +24,8 @@ import { auditExceptions } from '@polymorph/registry/exceptions'
 import type { Audit } from './protocol'
 
 /**
- * The theme laws' verdict on a system and a palette: the checks the workbench's studio runs on
- * every change of a draft (`apps/workbench/src/studio/draft.ts`, `deriveDraft`), in the same
- * order and with the same wording.
+ * The theme laws' verdict on a system and a palette: the checks Studio runs on every change of a
+ * pairing, in the order and with the wording the theme engine gives them.
  *
  *  - `resolveTheme`, which throws when the contrast law runs out of room, so a pair it refuses has
  *    no theme and no sheet.
