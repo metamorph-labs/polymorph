@@ -92,34 +92,15 @@ const COMMAND_PALETTE_SCENE = {
 }
 
 /**
- * A chart gallery scene.
- *
- * A gallery page opens on its own header and the member index, but these shots
- * are for the marks. So these scenes scroll the first fixture to the top of the
- * viewport before the shot, keeping its name in frame. `scrollY` gives a
- * distance instead, for a scene whose subject is not a single chart frame.
+ * A member's gallery: every entry of its states fixture, in order, drawn by the
+ * docs site's specimen document (`apps/docs/src/frame.tsx`). The page opens on
+ * the member's name and its first entry, which is each fixture's main
+ * composition, so a scene shoots it as it opens.
  */
-const chartScene = (route, attrs, scrollY) => ({
-  route,
+const gallery = (member, attrs) => ({
+  site: 'docs',
+  route: `/frame.html?component=${member}`,
   attrs,
-  act: async (page) => {
-    await page.evaluate((to) => {
-      const root = document.scrollingElement
-      if (root === null) return
-      if (to !== undefined) {
-        root.scrollTop = to
-        return
-      }
-      // The chart frame is a `figure`, and the gallery's entry heading sits just
-      // above it. 180px also clears the sticky topbar. At 120 the heading lands
-      // under the topbar and is cut in half.
-      const figure = document.querySelector('figure')
-      // Throws rather than silently shooting the top of the page. A member with
-      // no frame (Sparkline, which has no axes) passes a distance in `scrollY`.
-      if (figure === null) throw new Error('no chart frame on this page; pass scrollY')
-      root.scrollTop = figure.getBoundingClientRect().top + root.scrollTop - 180
-    }, scrollY)
-  },
 })
 
 const FLAGSHIP_LIGHT = { 'data-system': 'plain', 'data-palette': 'neutral', 'data-mode': 'light' }
@@ -249,28 +230,24 @@ const BASELINE_SCENES = {
    * entry is its main composition. Plus the panel, which is what a block is: a
    * chart inside a titled surface it does not own.
    */
-  'charts-bar-plain': chartScene('/gallery/bar-chart', FLAGSHIP_LIGHT),
-  'charts-line-plain': chartScene('/gallery/line-chart', FLAGSHIP_LIGHT),
-  'charts-area-plain': chartScene('/gallery/area-chart', FLAGSHIP_LIGHT),
-  'charts-heatmap-plain': chartScene('/gallery/heatmap', FLAGSHIP_LIGHT),
-  'charts-donut-plain': chartScene('/gallery/donut-chart', FLAGSHIP_LIGHT),
-  // The sparkline has no frame to anchor on, because it has no axes. This scene
-  // gives a distance and shows several at once, which matches how a sparkline
-  // is read: beside a number, not alone.
-  'charts-sparkline-plain': chartScene('/gallery/sparkline', FLAGSHIP_LIGHT, 700),
+  'charts-bar-plain': gallery('BarChart', FLAGSHIP_LIGHT),
+  'charts-line-plain': gallery('LineChart', FLAGSHIP_LIGHT),
+  'charts-area-plain': gallery('AreaChart', FLAGSHIP_LIGHT),
+  'charts-heatmap-plain': gallery('Heatmap', FLAGSHIP_LIGHT),
+  'charts-donut-plain': gallery('DonutChart', FLAGSHIP_LIGHT),
+  // Several sparklines at once, which matches how a sparkline is read: beside a
+  // number, not alone.
+  'charts-sparkline-plain': gallery('Sparkline', FLAGSHIP_LIGHT),
   // The composition, in dark mode. The dark wheel is the light one re-lit, not
-  // a second set of hues, and only a dark frame shows that. Anchored by
-  // distance rather than by the frame, because the block here is a stat row and
-  // a panel, and scrolling to the chart would crop half of it.
-  'charts-panel-plain-dark': chartScene(
-    '/gallery/dashboard',
-    { ...pairing('plain', 'neutral'), 'data-mode': 'dark' },
-    620,
-  ),
+  // a second set of hues, and only a dark frame shows that.
+  'charts-panel-plain-dark': gallery('Dashboard', {
+    ...pairing('plain', 'neutral'),
+    'data-mode': 'dark',
+  }),
 
   // The before frame for churn g. A hued palette, because rotating an
   // achromatic palette's `accentHue` changes nothing: the wheel has no anchor.
-  'charts-donut-ember': chartScene('/gallery/donut-chart', EMBER_LIGHT),
+  'charts-donut-ember': gallery('DonutChart', EMBER_LIGHT),
 
   'form-pastel-light': {
     route: '/relay/new',
@@ -352,28 +329,22 @@ function sheetArrived(page) {
 }
 
 const PHONE_SCENES = {
-  'phone-button': { route: '/gallery/button' },
-  'phone-hero': { route: '/gallery/hero' },
-  'phone-table': { route: '/gallery/table' },
-  'phone-data-table': { route: '/gallery/data-table' },
-  'phone-form-page': { route: '/gallery/form-page' },
-  'phone-list-page': { route: '/gallery/list-page' },
-  'phone-dashboard': { route: '/gallery/dashboard' },
-  'phone-auth-page': { route: '/gallery/auth-page' },
-  'phone-conversation-page': { route: '/gallery/conversation-page' },
-  'phone-master-detail-page': { route: '/gallery/master-detail-page' },
+  'phone-button': gallery('Button'),
+  'phone-hero': gallery('Hero'),
+  'phone-table': gallery('Table'),
+  'phone-data-table': gallery('DataTable'),
+  'phone-form-page': gallery('FormPage'),
+  'phone-list-page': gallery('ListPage'),
+  'phone-dashboard': gallery('Dashboard'),
+  'phone-auth-page': gallery('AuthPage'),
+  'phone-conversation-page': gallery('ConversationPage'),
+  'phone-master-detail-page': gallery('MasterDetailPage'),
   /*
-   * The sheet, shot in Relay rather than in `/gallery/dialog` because the
-   * gallery shot does not work.
-   *
-   * A Dialog is portalled to the document with no z-index of its own. It paints
-   * above the page because it comes last. That holds in a product but not in
-   * the workbench, whose toolbar is `position: sticky; z-index: 10`. At desktop
-   * width this does not matter, because the panel is a card in the middle of the
-   * screen. At 375 the panel covers the whole screen, so the workbench toolbar
-   * paints over the panel it is meant to display and the frame shows a blank
-   * white rectangle. Relay has no such chrome, and a sheet over a real screen is
-   * a better picture anyway.
+   * The sheet, shot in Relay rather than in Dialog's gallery, because a gallery
+   * draws every `defaultOpen` entry at once. At 375 each open Dialog is a sheet
+   * that covers the whole screen, so the shot shows the last of them over the
+   * others and none of the page under it. A sheet over a real screen is the
+   * picture this scene is for.
    */
   'phone-dialog': {
     ...OVERLAY_SCENE,
@@ -383,11 +354,10 @@ const PHONE_SCENES = {
    * The overlay slice (`docs/layout.md`, sheets): an open menu, select, picker
    * and toast at phone width, where the sheet register and the Toaster's phone
    * geometry apply. Shot in Relay for phone-dialog's reason, which applies more
-   * strongly here. A gallery page renders every `defaultOpen` fixture at once,
-   * which at 375 stacks all of a member's open sheets on the same bottom edge.
-   * The workbench also mounts no `<Toaster />` outside the toast fixture. Relay
-   * routes have no workbench chrome, and a sheet over a real screen is a better
-   * picture anyway.
+   * strongly here. A gallery renders every `defaultOpen` fixture at once, which
+   * at 375 stacks all of a member's open sheets on the same bottom edge, and it
+   * mounts no `<Toaster />` outside the toast fixture. A sheet over a real
+   * screen is a better picture anyway.
    *
    * Each sheet act waits for arrival (the panel's bottom edge meeting the
    * viewport), not for mount. The panel mounts off-screen and moves in on a
@@ -718,7 +688,7 @@ const CHURNS = [
      * one that shipped.
      */
     suite: 'typecheck',
-    scenes: { 'churn-g-chart-repalette': chartScene('/gallery/donut-chart', EMBER_LIGHT) },
+    scenes: { 'churn-g-chart-repalette': gallery('DonutChart', EMBER_LIGHT) },
   },
 ]
 
