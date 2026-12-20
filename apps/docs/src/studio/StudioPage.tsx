@@ -8,6 +8,7 @@ import { useMeta } from '../meta'
 import { REGISTRY } from '../registry'
 import { DEFAULT_SYSTEM, findSystem } from '../themes'
 import { StudioDesign } from './design/StudioDesign'
+import { StudioPreview } from './preview/StudioPreview'
 import { BrowserSupportDialog, KeysDialog } from './shell/HelpDialogs'
 import { HistoryPanel } from './shell/HistoryPanel'
 import { commandFor } from './shell/keys'
@@ -15,12 +16,7 @@ import { LinkDialog } from './shell/LinkDialog'
 import { NewProjectDialog } from './shell/NewProjectDialog'
 import { OpenDialog } from './shell/OpenDialog'
 import { OutsideChangesDialog } from './shell/OutsideChangesDialog'
-import {
-  PreviewPlaceholder,
-  type DesignSlot,
-  type PreviewSlot,
-  type StudioSlotProps,
-} from './shell/slots'
+import { type DesignSlot, type PreviewSlot, type StudioSlotProps } from './shell/slots'
 import { StartView } from './shell/StartView'
 import { StudioBar } from './shell/StudioBar'
 import { StudioProvider, useProjectState, useSession, useView } from './state/context'
@@ -88,7 +84,7 @@ export function StudioPage({ design, preview, session: given }: StudioPageProps)
 
   return (
     <StudioProvider session={session} registry={REGISTRY}>
-      <Studio design={design ?? StudioDesign} preview={preview ?? PreviewPlaceholder} />
+      <Studio design={design ?? StudioDesign} preview={preview ?? StudioPreview} />
       <Toaster />
     </StudioProvider>
   )

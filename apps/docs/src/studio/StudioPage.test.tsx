@@ -401,6 +401,18 @@ describe('the Studio page', () => {
     ])
   })
 
+  it('draws the open project’s first screen in the preview, in a frame of its own', async () => {
+    const handle = await folderWithProject()
+    const made = testSession({ pickFolder: () => Promise.resolve(handle) })
+    await made.session.openFolder()
+    const page = draw({ session: made.session, design: DesignProbe })
+    const frame = await vi.waitFor(() =>
+      found(() => page.querySelector<HTMLIFrameElement>('iframe'), 'the screen’s frame'),
+    )
+    expect(frame.getAttribute('sandbox')).toBe('allow-scripts')
+    expect(browser.getByRole('combobox', { name: 'Screen' }).element()).toBeTruthy()
+  })
+
   it('has no accessibility fault, with no project open and with one open', async () => {
     const { session } = testSession()
     const empty = draw({ session })
