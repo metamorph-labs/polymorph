@@ -242,3 +242,32 @@ export function withoutIds(value: unknown): unknown {
   }
   return next
 }
+
+/**
+ * Whether two values are equal key for key and byte for byte, in any key order. A key whose value
+ * is `undefined` counts as a key. The same object is equal to itself without a look inside, so
+ * two projects that share most of their parts compare quickly.
+ */
+export function equal(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (a instanceof Uint8Array || b instanceof Uint8Array) {
+    return (
+      a instanceof Uint8Array &&
+      b instanceof Uint8Array &&
+      a.length === b.length &&
+      a.every((byte, index) => byte === b[index])
+    )
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return (
+      Array.isArray(a) &&
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((item, index) => equal(item, b[index]))
+    )
+  }
+  if (!isRecord(a) || !isRecord(b)) return false
+  const keys = Object.keys(a)
+  if (keys.length !== Object.keys(b).length) return false
+  return keys.every((key) => key in b && equal(a[key], b[key]))
+}

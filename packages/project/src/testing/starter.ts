@@ -13,7 +13,7 @@ import {
   type ProjectRegistry,
 } from '../integrity'
 import type { Element, Fault, Project, Screen } from '../model'
-import { isRecord, isTreeNode } from '../tree'
+import { equal, isRecord, isTreeNode } from '../tree'
 
 /**
  * What the core's tests share: the registry, the house systems and palettes as their files hold
@@ -272,35 +272,8 @@ export function canonical(value: unknown): string {
   return JSON.stringify(walk(value))
 }
 
-/**
- * Whether two values are equal key for key and byte for byte, in any key order. A key whose value
- * is `undefined` is a key, so a change that leaves one behind is not equal to one that removed
- * it. Objects that are the same object are equal without a look inside, which is what makes the
- * check quick on projects that share most of their parts.
- */
-export function same(a: unknown, b: unknown): boolean {
-  if (a === b) return true
-  if (a instanceof Uint8Array || b instanceof Uint8Array) {
-    return (
-      a instanceof Uint8Array &&
-      b instanceof Uint8Array &&
-      a.length === b.length &&
-      a.every((byte, index) => byte === b[index])
-    )
-  }
-  if (Array.isArray(a) || Array.isArray(b)) {
-    return (
-      Array.isArray(a) &&
-      Array.isArray(b) &&
-      a.length === b.length &&
-      a.every((item, index) => same(item, b[index]))
-    )
-  }
-  if (!isRecord(a) || !isRecord(b)) return false
-  const keys = Object.keys(a)
-  if (keys.length !== Object.keys(b).length) return false
-  return keys.every((key) => key in b && same(a[key], b[key]))
-}
+/** Whether two values are equal key for key and byte for byte; `equal` from the tree module. */
+export const same = equal
 
 /** A value frozen to its leaves, so a change made in place throws. */
 export function deepFreeze<T>(value: T): T {
