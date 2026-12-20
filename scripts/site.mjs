@@ -276,7 +276,12 @@ const server = createServer((request, response) => {
   // site's two other real entries.
   const entry = path === '/frame.html' || path === '/screen.html'
   if (asset || entry) {
-    response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' })
+    const headers = { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }
+    // Studio draws each screen in a frame sandboxed to scripts alone, whose document has an
+    // opaque origin, so its scripts and fonts are requests from another origin. The host allows
+    // them for the built files (`apps/docs/public/_headers`), and this server does the same.
+    if (path.startsWith('/assets/')) headers['Access-Control-Allow-Origin'] = '*'
+    response.writeHead(200, headers)
     response.end(readFileSync(file))
     return
   }

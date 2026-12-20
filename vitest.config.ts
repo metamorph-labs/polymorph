@@ -8,6 +8,7 @@ import { playwright } from '@vitest/browser-playwright'
 import solid from 'vite-plugin-solid'
 import { configDefaults, defineConfig } from 'vitest/config'
 
+import { sandboxedScreen } from './apps/docs/src/screen/serve.ts'
 import { angularPlugins } from './packages/angular-ui/vitest.plugins.ts'
 import { ANGULAR_HOST, reachThroughPlugin } from './packages/elements-ui/reach-through.ts'
 import { logicHalf, logicPatterns } from './scripts/logic-halves/unmeasured.ts'
@@ -162,6 +163,26 @@ const DOCS_BROWSER_TESTS = [
   'src/**/*.browser.test.ts',
 ]
 
+/**
+ * The test server wraps each dynamic `import()` it serves in a call to its browser runner, which
+ * a test's own document has. The screen page, which Studio's tests load in a frame, has none, so
+ * it is given the one Vitest gives a worker: it calls the import as it is.
+ */
+const screenPageRunner = () => ({
+  name: 'pm-screen-page-runner',
+  transformIndexHtml(_html: string, context: { path: string }) {
+    if (context.path !== '/screen.html') return undefined
+    return [
+      {
+        tag: 'script',
+        children:
+          'globalThis.__vitest_browser_runner__ ??= { wrapDynamicImport: (load) => load() }',
+        injectTo: 'head-prepend' as const,
+      },
+    ]
+  },
+})
+
 /*
  * The docs site's browser tests, rooted at the app, so the dep optimizer resolves React from it.
  * The app installs no testing library: the tests render with React's own root and act through
@@ -174,11 +195,14 @@ const DOCS_BROWSER_TESTS = [
 const docsProject = (engine: Engine) => ({
   root: dir('./apps/docs'),
   define: { __PM_ENGINE__: JSON.stringify(engine) },
-  plugins: [react()],
+  // The screen page loads in a sandboxed frame in Studio's tests, as it does in Studio, and its
+  // code is served to that frame's opaque origin (`src/screen/serve.ts`).
+  plugins: [react(), sandboxedScreen(), screenPageRunner()],
   resolve: { dedupe: ['react', 'react-dom'] },
   optimizeDeps: {
-    // The worker's static graph, so its packages are bundled before the first test.
-    entries: ['src/studio/engine/worker.ts'],
+    // The worker's static graph, so its packages are bundled before the first test, and the
+    // screen page's, which a test loads in a frame.
+    entries: ['src/studio/engine/worker.ts', 'src/screen/main.tsx'],
     include: [
       'react-dom/client',
       'axe-core',
