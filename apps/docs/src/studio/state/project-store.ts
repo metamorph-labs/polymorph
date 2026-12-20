@@ -273,7 +273,8 @@ export function createProjectStore(options: ProjectStoreOptions): ProjectStore {
     },
 
     close() {
-      set({ ...EMPTY, recent: state.recent, revision: state.revision + 1 })
+      // The list of saved projects and a link's offer are the page's, not the project's.
+      set({ ...EMPTY, recent: state.recent, offer: state.offer, revision: state.revision + 1 })
     },
 
     adopt(project, log, entry) {

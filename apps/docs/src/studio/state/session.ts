@@ -235,6 +235,8 @@ export function createSession(options: SessionOptions): Session {
   let open: Open | null = null
   let autosave: Promise<Autosave | null> | null = null
   let offered: LinkPayload | null = null
+  /** The close under way, which a start waits for. */
+  let closing: Promise<void> = Promise.resolve()
   /** Whether a failed write has been reported, so a write that keeps failing says so once. */
   const reported = { copy: false, folder: false, watch: false }
 
@@ -613,6 +615,9 @@ export function createSession(options: SessionOptions): Session {
     capabilities: platform.capabilities,
 
     async start() {
+      // A page drawn again at once, as React's strict mode does, closes the session and starts
+      // it again; the start waits for the close, so it opens the database the close let go.
+      await closing
       document.addEventListener('visibilitychange', onHide)
       window.addEventListener('pagehide', onPageHide)
       const text = linkIn(window.location.hash)
@@ -782,14 +787,17 @@ export function createSession(options: SessionOptions): Session {
       store.set({ offer: null })
     },
 
-    async close() {
+    close() {
       document.removeEventListener('visibilitychange', onHide)
       window.removeEventListener('pagehide', onPageHide)
-      await closeOpen()
-      store.close()
-      const db = await autosave
-      autosave = null
-      db?.close()
+      closing = (async () => {
+        await closeOpen()
+        store.close()
+        const db = await autosave
+        autosave = null
+        db?.close()
+      })()
+      return closing
     },
   }
 }

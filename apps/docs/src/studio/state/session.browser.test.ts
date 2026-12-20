@@ -140,6 +140,35 @@ describe('a project kept in a folder', () => {
   })
 })
 
+describe('a session started again at once', () => {
+  it('lists the saved projects and keeps a link’s offer when it is started, closed and started', async () => {
+    const first = open()
+    await first.session.newProject({
+      kind: 'look',
+      name: 'Atlas',
+      system: 'plain',
+      palette: 'neutral',
+    })
+    await vi.waitFor(() => expect(saveMark(state(first.session)).kind).toBe('browser'))
+    await first.session.close()
+    const { session } = open({}, { database: first.database })
+    const project = smallProject()
+    const encoded = await encodeLink({
+      kind: 'theme',
+      system: project.systems['plain']!,
+      palette: project.palettes['neutral']!,
+    })
+    if ('fault' in encoded) throw new Error(encoded.fault)
+    history.replaceState(history.state, '', `#open=${encoded.text}`)
+    // React's strict mode starts the page, closes it and starts it again, without waiting.
+    const starting = session.start()
+    void session.close()
+    await Promise.all([starting, session.start()])
+    expect(state(session).recent.map((saved) => saved.name)).toEqual(['Atlas'])
+    expect(state(session).offer?.kind).toBe('theme')
+  })
+})
+
 describe('a project kept in a project file', () => {
   const projectFile = () =>
     new File([bundle(toStore(smallProject()))], 'Relay.polymorph', { type: 'application/json' })
