@@ -101,6 +101,13 @@ describe('Studio’s engine, in a worker', () => {
     expect(audit.css).toContain('--pm-')
   }, 60_000)
 
+  it('proposes from the house system it is told to start from', async () => {
+    const proposal = await engine.propose('calm, editorial', undefined, { system: 'journal' })
+    expect(proposal.basedOn.system).toBe('journal')
+    expect(proposal.basedOn.why).toBe('The system named.')
+    expect(proposal.lawful).toBe(true)
+  }, 60_000)
+
   it('audits an exception the registry refuses, with the law’s words', async () => {
     const proposal = await engine.propose('calm')
     const system = proposal.system as System

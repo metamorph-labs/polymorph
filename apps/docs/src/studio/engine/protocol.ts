@@ -45,7 +45,10 @@ export interface Audit {
 export interface Calls {
   emit: { args: { spec: ScreenSpec; target: EmitTarget; options: EmitOptions }; answer: string }
   audit: { args: { system: System; palette: Palette }; answer: Audit }
-  propose: { args: { words: string; pins?: Pins }; answer: ProposeAnswer }
+  propose: {
+    args: { words: string; pins?: Pins; basedOn?: ProposeArgs['basedOn'] }
+    answer: ProposeAnswer
+  }
 }
 
 export type Call = keyof Calls
