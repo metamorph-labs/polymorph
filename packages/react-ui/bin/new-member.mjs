@@ -838,6 +838,10 @@ function pinnedOn(file, pattern) {
   return /toBe\((\d+)\)/.exec(line ?? '')?.[1] ?? 'n'
 }
 
+/**
+ * The composer's palette census, which pins how many members compose with the mouse. The
+ * checklist names it only in a tree that has it.
+ */
 const PALETTE_LAW = 'apps/workbench/src/composer/palette.test.ts'
 const INSERTABLE_LINE = /expect\(INSERTABLE\.length\)\.toBe\(/
 const CODE_WIRED_LINE = /expect\(CODE_WIRED\.length\)\.toBe\(/
@@ -878,12 +882,16 @@ const CHECKLIST = [
     '  `contract` statement names is found; HANDLERS, further down, the handler an',
     '  `activates` or `nothing` statement watches (packages/react-ui/src/conformance.test.tsx).',
   ],
-  [
-    `${lineOf(PALETTE_LAW, INSERTABLE_LINE)}  INSERTABLE.length, now ${pinnedOn(PALETTE_LAW, INSERTABLE_LINE)}: one more once the`,
-    `  registry builds, if ${name} composes with the mouse; otherwise CODE_WIRED.length`,
-    `  on the next line, now ${pinnedOn(PALETTE_LAW, CODE_WIRED_LINE)}. The comment above both says which`,
-    `  members are which and why; add ${name} to it.`,
-  ],
+  ...(existsSync(resolve(ROOT, PALETTE_LAW))
+    ? [
+        [
+          `${lineOf(PALETTE_LAW, INSERTABLE_LINE)}  INSERTABLE.length, now ${pinnedOn(PALETTE_LAW, INSERTABLE_LINE)}: one more once the`,
+          `  registry builds, if ${name} composes with the mouse; otherwise CODE_WIRED.length`,
+          `  on the next line, now ${pinnedOn(PALETTE_LAW, CODE_WIRED_LINE)}. The comment above both says which`,
+          `  members are which and why; add ${name} to it.`,
+        ],
+      ]
+    : []),
   [
     '`git add` the new files before the logic suite: packages/rules/src/client-directive.test.ts',
     "  lists files with `git ls-files`, so it reads no untracked file's 'use client'.",

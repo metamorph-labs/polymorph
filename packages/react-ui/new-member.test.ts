@@ -323,8 +323,6 @@ describe('the entries it cannot write', () => {
       'packages/spec/src/angular.test.ts',
       'PARTS',
       'HANDLERS',
-      'apps/workbench/src/composer/palette.test.ts',
-      'CODE_WIRED.length',
       'git ls-files',
       'CARD_CEILING_CHARS',
     ]) {
@@ -346,12 +344,22 @@ describe('the entries it cannot write', () => {
     expect(real.stdout).toContain(
       lineIn('packages/conformance/src/parts.ts', /^export const PARTS\b/),
     )
-    const palette = readFileSync(
-      resolve(REPO, 'apps/workbench/src/composer/palette.test.ts'),
-      'utf8',
-    )
-    const insertable = /expect\(INSERTABLE\.length\)\.toBe\((\d+)\)/.exec(palette)?.[1]
-    expect(real.stdout).toContain(`INSERTABLE.length, now ${insertable ?? ''}`)
+  })
+
+  it('names the palette census only in a tree that has one', () => {
+    // The copy holds the files the generator writes, and no palette census.
+    expect(first.stdout).not.toContain('INSERTABLE.length')
+    const law = 'apps/workbench/src/composer/palette.test.ts'
+    const real = generateIn(REPO, 'Sketchpad', '--dry-run')
+    if (!existsSync(resolve(REPO, law))) {
+      expect(real.stdout).not.toContain('INSERTABLE.length')
+      return
+    }
+    const lines = readFileSync(resolve(REPO, law), 'utf8').split('\n')
+    const line = lines.findIndex((each) => /expect\(INSERTABLE\.length\)\.toBe\(/.test(each))
+    const insertable = /toBe\((\d+)\)/.exec(lines[line] ?? '')?.[1]
+    expect(real.stdout).toContain(`${law}:${line + 1}  INSERTABLE.length, now ${insertable ?? ''}`)
+    expect(real.stdout).toContain('CODE_WIRED.length')
   })
 })
 

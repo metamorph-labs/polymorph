@@ -117,7 +117,7 @@ the `pnpm add <package> --filter <app>` command that fixes it.
 | `components` | The member list in `packages/react-ui/src/galleries.ts`; props and lawful cells from the exported TypeScript types; states from each states fixture; file and package closures from the import graph; `tokens` and `dataAttributes` from each stylesheet; `purpose` from the doc comment; `spec` and `anatomy` from `design/components/*.md` and `design/archetypes/*.md` |
 | `platforms`, and each member's `platforms` | `design/platforms/*.json`, checked by the platform law before anything is built |
 | `frameworks`, and each member's `frameworks` | `design/frameworks/*.json`, checked before anything is built; a native member's `shell` from that framework's tree (`packages/<framework>-ui/src/`) |
-| `packages` | The `dependencies` of `packages/react-ui`, `packages/react` and `apps/workbench`; a `workspace:` range becomes a caret on the package's own version |
+| `packages` | The `dependencies` of `packages/react-ui`, `packages/react` and `apps/docs`; a `workspace:` range becomes a caret on the package's own version |
 | `vendor.frameworks.<framework>.packages` | The `dependencies` of that framework's foundation and vocabulary only (`packages/<framework>`, `packages/<framework>-ui`), read the same way |
 | `theme` | `design/systems/*.json` and `design/palettes/*.json`, resolved through `@polymorph/theme` |
 | `exceptions.ladder` | The numbered rungs in [rules.md](rules.md) |
@@ -167,7 +167,7 @@ outline:
   every Zag machine to that version, and the other frameworks take a caret range.
 - **`packages`** — the version range of every other installable package, the one it was built
   against: the installed packages, what React's vendored members and the ladder's primitives
-  import, and the systems' webfonts, read from the React manifests and the workbench. Two
+  import, and the systems' webfonts, read from the React manifests and the docs site's. Two
   manifests that declare one package at different ranges stop the build.
 - **`icons`** — icon sizes, the closed set of icon roles, and `trailing`: the roles a Button's
   trailing icon may take.
@@ -1318,17 +1318,19 @@ answers at the address, the answer says to start the dev server.
 
 Three decisions shape the tool.
 
-**Where the page is built and served.** The drawing is done by the workbench, not by the server:
-`apps/workbench/screen.html` is a second document of that app, and `src/screen/main.tsx` draws the
-spec as the composer does, with the run-time renderer `@polymorph/react/screen` and the real
-vocabulary ([run-time-screens.md](run-time-screens.md)). The server passes the page the spec, the
+**Where the page is built and served.** The drawing is done by the docs site, not by the server:
+`apps/docs/screen.html` is a third document of that app, with no route and no chrome, and
+`src/screen/main.tsx` draws the spec with the run-time renderer `@polymorph/react/screen` and the
+real vocabulary ([run-time-screens.md](run-time-screens.md)). The site's crawlers are told not to
+index it. The server passes the page the spec, the
 pairing, the data and its registry's member names, by which a layout fault names a member. What
 the spec's names mean is the run-time core's vocabulary table, which `pnpm registry` writes from
 the same registry, so the page loads no registry of its own. The server runs over stdio from a checkout and its
 dependency list is pinned, so it has no bundler and may print nothing on stdout. Its entry point
-names a program the workbench owns, `apps/workbench/screen.build.mjs`. The first call to the tool
-runs that program as a child process. It builds the screen page in memory with the workbench's own
-Vite configuration and sends the files back over the process channel. The files stay in the
+names a program the docs site owns, `apps/docs/screen.build.mjs`. The first call to the tool runs
+that program as a child process. It builds the screen page in memory with the site's own Vite
+configuration, in a mode that leaves out the files only the site serves, and sends the files back
+over the process channel. The files stay in the
 server's memory for its lifetime, as the registry does, so a change to the vocabulary shows after
 the server restarts. The browser is given the files by request interception under an address
 nothing listens on. No port is opened and no file is written. Every other request the page makes
@@ -1855,9 +1857,10 @@ decision everywhere.
 | `/overview` | Overview and gallery index | `apps/workbench/src/harness/HomePage.tsx` |
 | `/relay/…` | Relay, the demo product | `apps/workbench/src/relay/` |
 
-`screen.html` is a second document of the app, with no toolbar and no route. It draws one screen
-spec for the MCP tool `render_screen` ([above](#seeing-a-screen-render_screen)), and its code is in
-`apps/workbench/src/screen/`.
+The page the MCP tool `render_screen` draws a screen spec in
+([above](#seeing-a-screen-render_screen)) is a document of the docs site, `apps/docs/screen.html`,
+and its code is in `apps/docs/src/screen/`. The composer draws with the same options from its own
+module (`src/composer/draw.tsx`).
 
 The studio, composer, sample pages and Relay are application code and follow every red rule: no
 stylesheets, no `style` or `className`, vocabulary only. `apps/*/src/harness/` is the one

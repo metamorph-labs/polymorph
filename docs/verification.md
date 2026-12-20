@@ -61,7 +61,7 @@ Terms used on this page:
 | `pnpm test:unmeasured` | the `logic` files `scripts/logic-halves/unmeasured.ts` lists, whose work runs in child processes or in no measured package, without coverage | yes, in `pnpm test:logic` |
 | `pnpm build` | the workbench and docs apps build | yes |
 | `pnpm site` | every page of the built docs site renders in Chromium without an error and links only to pages the site has, on a desktop and again at 375px on a dark device, where no region draws nothing; the step writes each page as static HTML ([The site check](#the-site-check)) | yes, on the build `pnpm build` made |
-| `pnpm layout` | no page of the built workbench has a layout fault: every member's gallery, the Relay screens and the sample pages, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
+| `pnpm layout` | no scanned page has a layout fault: every member's gallery in the built docs site, the Relay screens and the sample pages in the built workbench, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
 | `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship), several at once, each after the builds it reads (`scripts/build-packages.mjs`, `scripts/build-packages/steps.ts`) | yes |
 | `pnpm size` | what a consumer ships stays under its budget | yes |
 | `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, linking `polymorph.css` or `polymorph-base.css`, with the same boxes before and after its script and what a reader typed before it kept ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
@@ -830,9 +830,10 @@ A step runs unless the plan can show that nothing it reads changed:
   read) changed. Otherwise it reads the changed files, and the whole package of a changed stylesheet
   or template, which a rule reads beside the file it lints.
 - **Builds and stages.** An application builds when it changed or imports what did; the site check
-  runs when the docs site does (its sources, `docs/`, or a package it imports) and the layout scan
-  when the workbench does (its sources, or a member, a recipe or another package it imports: its
-  galleries draw every member). A size fixture is
+  runs when the docs site does (its sources, `docs/`, or a package it imports). The layout scan
+  runs when the workbench does, when a package the docs site imports does (the galleries draw
+  every member), or when a file of the specimen document the galleries are drawn in changed
+  (`GALLERY_DOCUMENT` in `scripts/affected/plan.ts`). A size fixture is
   measured when a package it imports changed or imports what did, the static-page check when the
   elements vocabulary did, the Next.js gate when a package its application installs did, or the
   CLI's code that assembles it, and the Astro check when a package its site installs or it builds
@@ -1389,7 +1390,7 @@ no way to add a colour, a length or a control of its own.
   stylesheet, no `className`, no `style` outside the one declared zone, no raw control, no icon
   import or inline `<svg>`. Spacing is a typed token step chosen through a prop
   (`<Stack gap={6}>`), so an off-scale value is a type error.
-- `packages/rules/src/repo-laws.test.ts` asks ESLint which rules govern `apps/workbench/src/App.tsx`
+- `packages/rules/src/repo-laws.test.ts` asks ESLint which rules govern `apps/docs/src/App.tsx`
   and requires every application rule to be among them. It also catches a stylesheet under `apps/`
   that nobody imports, which ESLint would never visit.
 - The screen-spec format: `packages/spec/src/spec.test.ts` ("has no field for a style or for
@@ -1466,7 +1467,7 @@ either on the first attempt or after correcting itself using the system's own fe
   spoken to by hand over stdio and exits 0 once it has answered everything sent before stdin
   closed.
 - `packages/mcp/src/render.test.ts`: `render_screen` as a function, in a real Chromium over the
-  page the workbench's builder builds in memory. A lawful spec comes back as one PNG for each width,
+  page the docs site's builder builds in memory. A lawful spec comes back as one PNG for each width,
   of the window's size. A row told not to wrap is reported at the phone's width and not the
   desktop's. The populated and the empty drawing are different pictures. Every request that cannot
   be drawn (an unlawful spec, an unknown system, data for an input the spec does not declare) is

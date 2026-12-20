@@ -1229,4 +1229,5 @@ is exempt from every ESLint red rule and from the inventory, and it is the only 
 where a stylesheet may exist. The CSS motion law still applies to it. Relay and the page exemplars
 get no exemption. The glob is written in `eslint.config.ts`, `packages/rules/src/inventory.js` and
 `packages/rules/src/repo-laws.test.ts`, so widening it takes deliberate edits in all three.
-`apps/workbench/src/harness/README.md` explains it.
+`apps/docs/src/harness/README.md` explains it for the docs site, and
+`apps/workbench/src/harness/README.md` for the workbench.

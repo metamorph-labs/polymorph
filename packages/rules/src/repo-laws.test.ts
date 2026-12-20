@@ -64,7 +64,7 @@ describe('apps/ contains no stylesheets', () => {
 
 describe('the exception ladder stays visible', () => {
   it('documents why the harness is exempt, where the exemption lives', () => {
-    const readme = readFileSync(resolve(ROOT, 'apps/workbench/src/harness/README.md'), 'utf8')
+    const readme = readFileSync(resolve(ROOT, 'apps/docs/src/harness/README.md'), 'utf8')
     expect(readme).toMatch(/exempt/i)
     expect(readme).toMatch(/red rule/i)
   })
@@ -119,7 +119,7 @@ describe('the one-h1 law counts a pair', () => {
    * probe renamed in only one place then fails the law instead of silently
    * reopening the race.
    */
-  const TRANSIENT_PROBE = 'apps/workbench/src/relay/validate-probe.tsx'
+  const TRANSIENT_PROBE = 'apps/docs/src/validate-probe.tsx'
 
   const APP_FILES = walk(resolve(ROOT, 'apps'))
     .filter((file) => file.endsWith('.tsx'))
@@ -225,8 +225,8 @@ describe('the one-h1 law counts a pair', () => {
  */
 describe('both stages of the red rules are switched on', () => {
   const SUBJECTS = {
-    app: 'apps/workbench/src/App.tsx',
-    harness: 'apps/workbench/src/harness/HomePage.tsx',
+    app: 'apps/docs/src/App.tsx',
+    harness: 'apps/docs/src/harness/Brand.tsx',
     vocabulary: 'packages/react-ui/src/controls/Button.tsx',
   }
 
@@ -305,7 +305,7 @@ describe('both stages of the red rules are switched on', () => {
 describe('both stages of the CSS rules are switched on', () => {
   const SUBJECTS = {
     vocabulary: 'packages/recipes/src/controls/button.module.css',
-    harness: 'apps/workbench/src/harness/Toolbar.module.css',
+    harness: 'apps/docs/src/harness/brand.module.css',
   }
 
   const resolved: Record<keyof typeof SUBJECTS, string[]> = { vocabulary: [], harness: [] }
@@ -579,31 +579,6 @@ describe('the pattern-scoped namespaces point at real files', () => {
       )
       expect(declared, `${namespace} is owned by files that never mention it`).toBe(true)
     }
-  })
-})
-
-describe('the layout primitives make app CSS unnecessary', () => {
-  /**
-   * Checks that the workbench overview page is composed entirely of vocabulary
-   * primitives: no stylesheet import, no `style` prop, no `className`. It is in
-   * the harness, so no lint rule applies to it, which is why this test asserts
-   * it.
-   */
-  const source = readFileSync(resolve(ROOT, 'apps/workbench/src/harness/HomePage.tsx'), 'utf8')
-
-  it('imports no stylesheet', () => {
-    expect(source).not.toMatch(/\.css['"]/)
-  })
-
-  it('sets no style or className', () => {
-    expect(source).not.toMatch(/\bstyle=/)
-    expect(source).not.toMatch(/\bclassName=/)
-  })
-
-  it('gets its spacing from the primitives', () => {
-    expect(source).toMatch(/from '@polymorph\/react-ui'/)
-    expect(source).toMatch(/<Stack/)
-    expect(source).toMatch(/gap=\{\d\}/)
   })
 })
 

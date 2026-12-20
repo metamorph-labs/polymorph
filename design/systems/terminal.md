@@ -58,7 +58,7 @@ terminal's colour seeds are in `design/palettes/petrol.json`.
 | mono | **JetBrains Mono Variable** (`jetbrains-mono`) | For what a technical tool shows: IDs, hashes, payloads. Wide language coverage, unambiguous glyphs, variable weight. |
 
 The engine derives the fallbacks as in pastel. The apps load the fonts
-(`apps/workbench/src/fonts.ts`), never the library.
+(`apps/docs/src/fonts.ts`), never the library.
 
 ## What inspecting `/tokens` settled
 

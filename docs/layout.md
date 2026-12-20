@@ -440,8 +440,8 @@ coarse pointers; drag-to-dismiss sheets; and disabling user zoom.
 
 **The layout measure** is one function, `measureLayout`
 ([`packages/engine/src/testing/measure.ts`](../packages/engine/src/testing/measure.ts)). It runs in
-the page it measures and imports nothing. `pnpm layout` loads it into each page of the built
-workbench, `render_screen` calls it in the page it draws a spec in, and an application's screen
+the page it measures and imports nothing. `pnpm layout` loads it into each page it scans in the
+built apps, `render_screen` calls it in the page it draws a spec in, and an application's screen
 test imports it from `@polymorph/engine/testing` and calls it in the page the test renders into. A
 member that fits its gallery can still fail inside a product: a figure in the product's longest
 currency, a label in its language, a member in a column narrower than any fixture's. The

@@ -335,7 +335,7 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
     ],
   },
   {
-    file: 'apps/workbench/src/member-slug.test.ts',
+    file: 'apps/docs/src/member-slug.test.ts',
     packages: ['@polymorph/engine', '@polymorph/registry'],
     paths: REGISTRY_INPUTS,
     reasons: [
