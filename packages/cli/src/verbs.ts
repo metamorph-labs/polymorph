@@ -245,9 +245,7 @@ export const VERBS: readonly Verb[] = [
   {
     name: 'project new',
     group: 'start',
-    summary:
-      'Write an empty design project into a folder: one system and its palette, no screens, ' +
-      'for Studio and an agent to edit.',
+    summary: 'Write an empty design project into a folder: one system and its palette, no screens.',
     usage: 'polymorph project new <folder> [--system <name>] [--name <name>] [--json]',
     flags: [
       {
