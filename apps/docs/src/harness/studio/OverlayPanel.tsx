@@ -22,7 +22,9 @@ import styles from './overlay-panel.module.css'
  * Home and End, to set its width, and Enter on the separator folds the panel, as the
  * window-splitter pattern says. The width lasts for the panel's life. Its default, least and most
  * widths are tokens in its stylesheet, which the separator reads back from the panel to say its
- * value. Whether it is folded is its own, or its owner's when `collapsed` is given.
+ * value. Whether it is folded is its own, or its owner's when `collapsed` is given. An owner that
+ * shows one panel at a time hides the other with `hidden`, which keeps what it holds, its width
+ * and its fold, and draws nothing.
  */
 export interface OverlayPanelProps {
   /** The panel's heading, which names it. */
@@ -40,6 +42,8 @@ export interface OverlayPanelProps {
   onCollapsedChange?: (collapsed: boolean) => void
   /** The edge of the space the panel is docked at: the start edge unless given. */
   edge?: 'start' | 'end'
+  /** Draws nothing, while keeping what the panel holds as it is. */
+  hidden?: boolean
   children: ReactNode
 }
 
@@ -79,6 +83,7 @@ export function OverlayPanel({
   collapsed: held,
   onCollapsedChange,
   edge = 'start',
+  hidden = false,
   children,
 }: OverlayPanelProps) {
   const panel = useRef<HTMLElement>(null)
@@ -100,13 +105,13 @@ export function OverlayPanel({
   useLayoutEffect(() => {
     const element = panel.current
     const space = element?.parentElement
-    if (element == null || space == null || collapsed) return
+    if (element == null || space == null || collapsed || hidden) return
     const measure = () => setReading(read(element))
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(space)
     return () => observer.disconnect()
-  }, [collapsed, width])
+  }, [collapsed, hidden, width])
 
   /** Sets the width, held to the stylesheet's bounds. */
   function resize(next: number) {
@@ -186,6 +191,7 @@ export function OverlayPanel({
       aria-labelledby={titleId}
       data-collapsed={collapsed ? '' : undefined}
       data-edge={edge}
+      hidden={hidden}
       style={width === null ? undefined : { inlineSize: width }}
     >
       <div className={styles.header}>

@@ -20,6 +20,11 @@
   box-shadow: var(--pm-shadow-raised);
 }
 
+/* Hidden by its owner, which shows another panel in its place. */
+.panel[hidden] {
+  display: none;
+}
+
 /* Docked at the end edge instead. */
 .panel[data-edge='end'] {
   inset-inline: auto var(--pm-space-4);
