@@ -428,7 +428,7 @@ const SCRIPT_RULES: { match: RegExp; rule: string; effect: Partial<Effect> }[] =
   {
     // Each is read or run by a law in the `logic` project, and by no other step.
     match:
-      /^scripts\/((emit-theme|spec-reference|agents|publish-packages|published-ranges|published-side-effects|trust-npmjs|sync|which|docs-index)\.mjs$|sync\/)/,
+      /^scripts\/((emit-theme|spec-reference|agents|publish-packages|published-ranges|published-side-effects|trust-npmjs|sync|which|docs-index|project-schema)\.mjs$|sync\/)/,
     rule: 'a script a law reads',
     effect: {},
   },

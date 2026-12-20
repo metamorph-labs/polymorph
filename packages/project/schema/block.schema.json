@@ -29,7 +29,7 @@
   "additionalProperties": false,
   "$defs": {
     "Value": {
-      "description": "A literal, a binding, an element, a structured object, a list drawn from an input (`$each`), a choice by an input (`$when`), or a list of those. There is no expression form: a spec composes and binds, it does not compute.",
+      "description": "A literal, a binding, an element, a structured object, a list drawn from an input (`$each`), a choice by an input (`$when`), a placed block (`$block`), an asset (`$asset`), or a list of those. There is no expression form: a spec composes and binds, it does not compute.",
       "anyOf": [
         {
           "type": "string"
@@ -64,6 +64,12 @@
         },
         {
           "$ref": "#/$defs/When"
+        },
+        {
+          "$ref": "#/$defs/Block"
+        },
+        {
+          "$ref": "#/$defs/Asset"
         },
         {
           "type": "array",
@@ -178,6 +184,41 @@
       ],
       "additionalProperties": false
     },
+    "Block": {
+      "type": "object",
+      "description": "A block of the design project, placed here. Drawn only where an element is. Lowering puts the block’s tree in its place.",
+      "properties": {
+        "$block": {
+          "type": "string",
+          "description": "The id of the block the design project holds.",
+          "pattern": "^[a-z]+_[a-z0-9]{8}$"
+        },
+        "id": {
+          "type": "string",
+          "description": "The id of this placement, apart from the block’s own: a block placed twice is two things to select.",
+          "pattern": "^[a-z]+_[a-z0-9]{8}$"
+        }
+      },
+      "required": [
+        "$block"
+      ],
+      "additionalProperties": false
+    },
+    "Asset": {
+      "type": "object",
+      "description": "A font, an icon or a picture of the design project, where a prop takes text. Lowering writes the asset’s path or address in its place.",
+      "properties": {
+        "$asset": {
+          "type": "string",
+          "description": "The id of the asset the design project holds.",
+          "pattern": "^[a-z]+_[a-z0-9]{8}$"
+        }
+      },
+      "required": [
+        "$asset"
+      ],
+      "additionalProperties": false
+    },
     "Element": {
       "type": "object",
       "description": "A member or a compound part, with its props and its children. An element has no field for a note or a comment: a remark for a reader goes in `purpose` or in an input’s `doc`.",
@@ -204,9 +245,6 @@
             "$ref": "#/$defs/Value"
           }
         },
-        "exception": {
-          "$ref": "#/$defs/Exception"
-        },
         "states": {
           "type": "array",
           "description": "The ids of the screen’s states this element shows in. Left out: every state.",
@@ -214,10 +252,12 @@
             "type": "string",
             "pattern": "^st_[a-z0-9]{8}$"
           }
+        },
+        "exception": {
+          "$ref": "#/$defs/Exception"
         }
       },
       "required": [
-        "id",
         "component"
       ],
       "additionalProperties": false
@@ -239,6 +279,91 @@
         "because"
       ],
       "additionalProperties": false
+    },
+    "Pairing": {
+      "type": "object",
+      "description": "The system and the palette the screen wears. The emitted file names them; the app installs the theme.",
+      "properties": {
+        "system": {
+          "type": "string",
+          "description": "A system, by name.",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "palette": {
+          "type": "string",
+          "description": "A palette, by name.",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        }
+      },
+      "required": [
+        "system",
+        "palette"
+      ],
+      "additionalProperties": false
+    },
+    "State": {
+      "type": "object",
+      "description": "A state the screen is designed in, with the data it shows. The emitted file exports each state’s data beside the component.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The state’s lasting id, which an element’s `states` names.",
+          "pattern": "^[a-z]+_[a-z0-9]{8}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "What a designer calls it: `Empty`, `Saving failed`. Written in lower kebab case (`saving-failed`), it is the literal the emitted screen’s `screenState` takes, so no two states share it."
+        },
+        "data": {
+          "type": "object",
+          "description": "A value for some of the screen’s data inputs, by input name. An input left out is filled as the screen’s host fills it.",
+          "additionalProperties": {
+            "$ref": "#/$defs/Data"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Data": {
+      "description": "A JSON value.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Data"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Data"
+          }
+        }
+      ]
     },
     "Placement": {
       "type": "object",
