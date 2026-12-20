@@ -30,6 +30,20 @@ const FILE_SOURCE = '^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)*\\.[a-z0-9]+$'
 const id = (kind: Parameters<typeof idPattern>[0], description?: string): Shape =>
   str({ pattern: idPattern(kind), ...(description === undefined ? {} : { description }) })
 
+/**
+ * An element named from outside its screen's tree: its id, or, inside a placed block, the ids of
+ * the placements it is reached through and its own, joined by `/`. A block placed twice holds the
+ * same element ids twice, so the placement tells them apart.
+ */
+const elementReference = (): Shape => {
+  const one = idPattern('element').replace(/^\^|\$$/g, '')
+  return str({
+    pattern: `^${one}(/${one})*$`,
+    description:
+      'An element of the screen: its id, or inside a placed block `<placement id>/<element id>`.',
+  })
+}
+
 export const PAIRING_SHAPE: Shape = obj(
   {
     system: str({ pattern: NAME_SOURCE, description: 'A system the project holds, by name.' }),
@@ -263,7 +277,7 @@ export const GROUP_SHAPE: Shape = obj({
 export const ARROW_SHAPE: Shape = obj(
   {
     id: id('arrow'),
-    from: obj({ screen: id('screen'), element: id('element') }),
+    from: obj({ screen: id('screen'), element: elementReference() }),
     to: obj({ screen: id('screen'), state: id('state') }, { optional: ['state'] }),
   },
   { description: 'A flow: from an element on a screen to the screen it opens.' },
@@ -304,7 +318,7 @@ export const THREAD_SHAPE: Shape = obj(
     id: id('thread'),
     on: union([
       obj(
-        { screen: id('screen'), element: id('element'), state: id('state') },
+        { screen: id('screen'), element: elementReference(), state: id('state') },
         { optional: ['element', 'state'] },
       ),
       obj({ note: id('note') }),
