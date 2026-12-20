@@ -17,9 +17,9 @@ import { ADDRESS_KEYS, ADDRESS_SCHEMES } from '@polymorph/registry/runtime-membe
 import { validate as validateShape } from '@polymorph/registry/shape'
 import {
   actionScope,
+  areAlternatives,
   BUTTON,
   dangerBeforeOthers,
-  extraMainButtons,
   GROUP_DIVIDER,
   groupsOf,
   isMainButton,
@@ -36,12 +36,16 @@ import {
   BOOLEAN_CASES,
   branchesOf,
   decidesByBoolean,
+  isAsset,
   isBinding,
+  isBlock,
   isEach,
   isElement,
   isObjectValue,
   isWhen,
   SCREEN_SHAPE,
+  SCREEN_STATE_INPUT,
+  stateLiteral,
   type Binding,
   type ScreenInput,
   type ScreenSpec,
@@ -275,7 +279,8 @@ export interface NativePackage {
 /** The object forms a value takes, each by the key that names it. */
 const VALUE_FORMS =
   'an object here is a binding (`$`), an element (`component`), a structured object ' +
-  '(`$object`), a list (`$each`) or a case (`$when`)'
+  '(`$object`), a list (`$each`), a case (`$when`), a placed block (`$block`) or an asset ' +
+  '(`$asset`)'
 
 /** What the shape check adds where a value is an object of no form the format has. */
 const PLAIN_OBJECT =
@@ -349,6 +354,29 @@ export function validateSpec(
   checkInputNames(spec, faults)
   checkInputTypes(spec, faults, judges.inputType)
   checkTypeImports(spec, faults)
+  checkStates(spec, faults)
+
+  /** The states the screen declares, by id. */
+  const declaredStates = new Set((spec.states ?? []).map((state) => state.id))
+  /** Every lasting id the screen holds, with the path it was first written at. */
+  const ids = new Map<string, string>()
+  const recordId = (id: string | undefined, path: string): void => {
+    if (id === undefined) return
+    const before = ids.get(id)
+    if (before === undefined) {
+      ids.set(id, path)
+      return
+    }
+    faults.push({
+      path: `${path}.id`,
+      message:
+        `\`${id}\` is the id of \`${before}\` too — a lasting id names one thing, so a selection, ` +
+        'a comment or a history entry finds it; give this one an id of its own, or leave it out ' +
+        'and let the design project give one',
+    })
+  }
+  recordId(spec.id, '$')
+  ;(spec.states ?? []).forEach((state, index) => recordId(state.id, `$.states[${index}]`))
 
   /* ---- the walk --------------------------------------------------------- */
 
@@ -437,7 +465,22 @@ export function validateSpec(
       else walkWhen(value, path, rendered, scope, surface)
       return
     }
-    if (isElement(value)) walkElement(value, path, scope, surface)
+    if (isBlock(value)) {
+      // Whether the block exists is the design project's check: a spec does not hold its blocks.
+      if (place !== 'drawn') faults.push({ path, message: blockNotDrawnHere(place) })
+      recordId(value.id, path)
+      return
+    }
+    if (isAsset(value)) {
+      if (rendered || place !== 'data') {
+        faults.push({
+          path,
+          message: assetNotHere(place === 'event' && !rendered ? 'event' : 'drawn'),
+        })
+      }
+      return
+    }
+    if (isElement(value)) walkElement(value, path, scope, surface, place)
   }
 
   /** `$each`: its list, its item's name, and its element with the item in scope. */
@@ -602,9 +645,14 @@ export function validateSpec(
     path: string,
     scope: Scope,
     surface: string | null,
+    place: Place | 'root',
   ): void => {
     const props = element.props ?? {}
     const known = knownSurface(element.component, components, primitives, platform)
+    recordId(element.id, path)
+    if (element.states !== undefined) {
+      checkElementStates(element.states, `${path}.states`, place, declaredStates, faults)
+    }
     // Same as the emitter: a compound part adds its owner, whether or not the
     // registry knows the name.
     used.add(element.component.split('.')[0] ?? element.component)
@@ -635,6 +683,15 @@ export function validateSpec(
         const declared = known.types.get(name)
         if (declared === undefined || (cell && (name === 'variant' || name === 'tone'))) continue
         checkBinding(element.component, name, declared, value, `${path}.props.${name}`, scope)
+        if (isAsset(value) && !takesText(declared.type)) {
+          faults.push({
+            path: `${path}.props.${name}`,
+            message:
+              `\`${element.component}\` prop \`${name}\` wants \`${abbreviated(declared.type)}\`, ` +
+              'and an asset is written as text — put the asset where a prop takes text: a ' +
+              'picture’s `src`, an icon’s name',
+          })
+        }
       }
       const children = element.children ?? []
       const declared = known.types.get('children')
@@ -665,7 +722,7 @@ export function validateSpec(
     )
   }
 
-  walkElement(spec.root, '$.root', new Map(), null)
+  walkElement(spec.root, '$.root', new Map(), null, 'root')
   checkUsage(spec.root, registry.icons.trailing, faults)
   checkScreenName(spec, screenImports(used, composed, framework), faults)
   if (isNativePlatform(platform)) {
@@ -710,6 +767,149 @@ function checkInputNames(spec: ScreenSpec, faults: SpecFault[]): void {
     }
     seen.add(input.name)
   })
+}
+
+/* -------------------------------------------------------------------------- */
+/* What a design project adds                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The states a screen declares. Each state's literal (`stateLiteral`) is a case of the
+ * `screenState` input a lowered screen decides by and a key of the emitted states' constant, so
+ * two states may not share one, and the screen may not declare an input of that name itself. A
+ * state holds data for the screen's data inputs: a key that names no input, or an action, would
+ * be a value no prop receives.
+ */
+function checkStates(spec: ScreenSpec, faults: SpecFault[]): void {
+  const states = spec.states ?? []
+  if (states.length > 0) {
+    spec.inputs.forEach((input, index) => {
+      if (input.name !== SCREEN_STATE_INPUT) return
+      faults.push({
+        path: `$.inputs[${index}].name`,
+        message:
+          `\`${SCREEN_STATE_INPUT}\` is the input a screen with states is emitted with, which ` +
+          'says the state it shows — name this input for what it holds',
+      })
+    })
+  }
+  const inputs = new Map(spec.inputs.map((input) => [input.name, input.type]))
+  const literals = new Map<string, number>()
+  states.forEach((state, index) => {
+    const path = `$.states[${index}]`
+    const literal = stateLiteral(state)
+    const before = literals.get(literal)
+    if (before === undefined) literals.set(literal, index)
+    else {
+      faults.push({
+        path: `${path}.name`,
+        message:
+          `\`${abbreviated(state.name)}\` is \`${literal}\` in the emitted screen, as the state at ` +
+          `\`$.states[${before}]\` is — name the two apart`,
+      })
+    }
+    for (const name of Object.keys(state.data)) {
+      const type = inputs.get(name)
+      if (type === undefined) {
+        faults.push({
+          path: `${path}.data.${name}`,
+          message:
+            `a state holds data for the screen's inputs, and the screen declares no input ` +
+            `\`${name}\` — declare it in \`inputs\`, or leave it out of the state`,
+        })
+      } else if (isActionType(type)) {
+        faults.push({
+          path: `${path}.data.${name}`,
+          message:
+            `\`${name}\` is an action, and a state holds data — the container supplies what an ` +
+            'action does; leave it out of the state',
+        })
+      }
+    }
+  })
+}
+
+/**
+ * An element's `states`: the states it shows in, each one the screen declares. A lowered screen
+ * draws the element inside a `$when` on its state, so `states` stands only where elements are
+ * drawn, and never on `root`, which every state draws.
+ */
+function checkElementStates(
+  states: readonly string[],
+  path: string,
+  place: Place | 'root',
+  declared: ReadonlySet<string>,
+  faults: SpecFault[],
+): void {
+  if (place === 'root') {
+    faults.push({
+      path,
+      message:
+        '`root` is drawn in every state — give `states` to the elements inside it that some ' +
+        'states leave out',
+    })
+    return
+  }
+  if (place !== 'drawn') {
+    faults.push({
+      path,
+      message:
+        `an element shows by state only where elements are drawn, and this is ` +
+        `${place === 'event' ? 'an event' : 'data'} — give \`states\` to the element that holds it`,
+    })
+    return
+  }
+  if (states.length === 0) {
+    faults.push({
+      path,
+      message:
+        '`states` names no state, so the element shows in none — name the states it shows in, ' +
+        'or leave `states` out to show it in every state',
+    })
+  }
+  const seen = new Set<string>()
+  states.forEach((state, index) => {
+    if (seen.has(state)) {
+      faults.push({ path: `${path}[${index}]`, message: `\`${state}\` is named twice` })
+    }
+    seen.add(state)
+    if (!declared.has(state)) {
+      faults.push({
+        path: `${path}[${index}]`,
+        message:
+          `\`${state}\` is no state the screen declares` +
+          (declared.size === 0
+            ? ' — the screen declares no `states`'
+            : ` — its states are ${listed([...declared].map((id) => `\`${id}\``))}`),
+      })
+    }
+  })
+}
+
+/** Where a placed block was written in a place no element is drawn. */
+function blockNotDrawnHere(place: Place): string {
+  return (
+    `a block is drawn as elements, and this is ${place === 'event' ? 'an event' : 'data'}, ` +
+    'where nothing is drawn — place the block among children, or in a prop that takes a node'
+  )
+}
+
+/** Where an asset was written in a place that takes no text. */
+function assetNotHere(place: 'drawn' | 'event'): string {
+  return (
+    `an asset is written as text where a prop takes it, and this is ` +
+    (place === 'drawn' ? 'a place where things are drawn' : 'an event') +
+    ' — put the asset where a prop takes text: a picture’s `src`, an icon’s name'
+  )
+}
+
+/**
+ * Whether a prop's printed type takes text: `string`, or a string literal in a union. A type the
+ * check cannot read (a named type) is taken to, as the compiler decides it.
+ */
+function takesText(type: string): boolean {
+  const parts = readableParts(type)
+  return parts === null || parts.some((part) => part === 'string' || isStringLiteral(part))
 }
 
 /* -------------------------------------------------------------------------- */
@@ -902,8 +1102,14 @@ function bindingFaults(value: unknown, path: string): SpecFault[] {
   }
   if (faults.length > 0) return faults
 
-  return Object.entries(record).flatMap(([key, item]) => bindingFaults(item, `${path}.${key}`))
+  return Object.entries(record).flatMap(([key, item]) =>
+    // A state's data is data: a value there named `$` is not a binding.
+    key === 'data' && STATE_PATH.test(path) ? [] : bindingFaults(item, `${path}.${key}`),
+  )
 }
+
+/** Where a state is in a document, whose `data` holds values and no bindings. */
+const STATE_PATH = /^\$\.states\[\d+\]$/
 
 /** An index into a list, which a spec reads as an item of `$each` or as an input of its own. */
 const INDEX = /\[[^\]]*\]/
@@ -938,7 +1144,7 @@ const notAPath = (written: string, instead: string): string =>
   `\`${abbreviated(written)}\` is not a path — ${instead}`
 
 /** The fields of an element, as `ELEMENT` in the schema lists them. */
-const ELEMENT_FIELDS = new Set(['component', 'props', 'children', 'exception'])
+const ELEMENT_FIELDS = new Set(['id', 'component', 'props', 'children', 'states', 'exception'])
 
 /**
  * Every prop written as a field of its element, beside `props`, by the path
@@ -2384,8 +2590,11 @@ const writtenOf = (value: SpecValue | undefined): Written =>
 interface UsageScope {
   readonly name: string
   readonly scope: ActionScope
-  /** Each main Button's path, with the branches of the `$when`s between it and the scope. */
-  readonly buttons: { at: string; branches: Branches }[]
+  /**
+   * Each main Button's path, with the branches of the `$when`s between it and the scope, and the
+   * states it shows in (`null` for every state).
+   */
+  readonly buttons: { at: string; branches: Branches; states: readonly string[] | null }[]
   /** The main Buttons an `$each` draws once for each item, which are more than one by themselves. */
   readonly repeated: Set<string>
 }
@@ -2477,35 +2686,39 @@ function checkUsage(
     }
   }
 
+  /** The states shown both by an element's `states` and by those of the elements around it. */
+  type Shown = readonly string[] | null
+
   const value = (
     written: SpecValue,
     path: string,
     scope: UsageScope | null,
     branches: Branches,
+    shown: Shown,
   ): void => {
     if (Array.isArray(written)) {
       row(written, path)
-      written.forEach((item, index) => value(item, `${path}[${index}]`, scope, branches))
+      written.forEach((item, index) => value(item, `${path}[${index}]`, scope, branches, shown))
     } else if (isObjectValue(written)) {
       for (const [key, field] of Object.entries(written.$object)) {
         const why = addressSchemeFault(key, field)
         if (why !== null) faults.push({ path: `${path}.${key}`, message: why })
-        value(field, `${path}.${key}`, scope, branches)
+        value(field, `${path}.${key}`, scope, branches, shown)
       }
     } else if (isEach(written)) {
       // The element is drawn once for each item, so a main Button it holds outside a scope of
       // its own is drawn as many times in the scope around it.
       const before = scope?.buttons.length ?? 0
-      element(written.element, `${path}.element`, scope, branches)
+      element(written.element, `${path}.element`, scope, branches, shown)
       for (const { at } of scope?.buttons.slice(before) ?? []) scope?.repeated.add(at)
     } else if (isWhen(written)) {
       // One branch is drawn, so two main Buttons in two branches of one `$when` are alternatives,
       // as two branches of one conditional are to the rule.
       branchesOf(written).forEach(([key, branch], index) =>
-        value(branch, `${path}.${key}`, scope, [...branches, [written, index]]),
+        value(branch, `${path}.${key}`, scope, [...branches, [written, index]], shown),
       )
     } else if (isElement(written)) {
-      element(written, path, scope, branches)
+      element(written, path, scope, branches, shown)
     }
   }
 
@@ -2514,12 +2727,17 @@ function checkUsage(
     path: string,
     scope: UsageScope | null,
     branches: Branches,
+    around: Shown,
   ): void => {
     if (written.component === 'Bespoke') return
+    // Two main Buttons shown in no state in common never render together.
+    const own = written.states
+    const shown =
+      own === undefined ? around : around === null ? own : around.filter((id) => own.includes(id))
     const props = written.props ?? {}
     if (written.component === BUTTON) {
       const main = isMainButton(writtenOf(props['variant']), writtenOf(props['tone']))
-      if (main === true && scope !== null) scope.buttons.push({ at: path, branches })
+      if (main === true && scope !== null) scope.buttons.push({ at: path, branches, states: shown })
       const role = props['trailingIcon']
       if (trailing !== undefined && typeof role === 'string' && !isTrailingRole(role, trailing)) {
         faults.push({
@@ -2545,14 +2763,20 @@ function checkUsage(
       const why = addressSchemeFault(name, held)
       if (why !== null) faults.push({ path: `${path}.props.${name}`, message: why })
       const outside = opened !== null && opened.scope.outside.includes(name)
-      value(held, `${path}.props.${name}`, outside ? scope : inner, outside ? branches : within)
+      value(
+        held,
+        `${path}.props.${name}`,
+        outside ? scope : inner,
+        outside ? branches : within,
+        shown,
+      )
     }
     if (written.children !== undefined) {
-      value(written.children, `${path}.children`, inner, within)
+      value(written.children, `${path}.children`, inner, within, shown)
     }
   }
 
-  element(root, '$.root', null, [])
+  element(root, '$.root', null, [], null)
 
   for (const scope of scopes) {
     for (const at of scope.repeated) {
@@ -2566,7 +2790,7 @@ function checkUsage(
       })
     }
     const counted = scope.buttons.filter(({ at }) => !scope.repeated.has(at))
-    for (const index of extraMainButtons(counted.map(({ branches }) => branches))) {
+    for (const index of extraMainButtons(counted)) {
       faults.push({
         path: counted[index]?.at ?? '$.root',
         message:
@@ -2576,6 +2800,29 @@ function checkUsage(
       })
     }
   }
+}
+
+/**
+ * The main Buttons of one scope that are one too many, by their index in document order: each one
+ * that renders beside a main Button before it. Two render together unless they are branches of
+ * one `$when` (`areAlternatives`) or show in no state in common.
+ */
+function extraMainButtons(
+  buttons: readonly { branches: Branches; states: readonly string[] | null }[],
+): number[] {
+  const meet = (a: readonly string[] | null, b: readonly string[] | null) =>
+    a === null || b === null || a.some((id) => b.includes(id))
+  return buttons.flatMap((button, index) =>
+    buttons
+      .slice(0, index)
+      .some(
+        (earlier) =>
+          !areAlternatives(earlier.branches, button.branches) &&
+          meet(earlier.states, button.states),
+      )
+      ? [index]
+      : [],
+  )
 }
 
 /* -------------------------------------------------------------------------- */

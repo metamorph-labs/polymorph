@@ -1,3 +1,5 @@
+import { hasAdditions, lower, type LowerOptions } from '@polymorph/spec/lower'
+import type { ScreenSpec } from '@polymorph/spec/schema'
 import { validateSpec, type SpecFault } from '@polymorph/spec/validate'
 
 import { isCallback, MAX_TYPE_LENGTH, typeTooLong } from './actions'
@@ -65,6 +67,12 @@ import { VOCABULARY } from './vocabulary'
  * A document nested deeper than `MAX_DEPTH` (`depth.ts`) is one fault, and is
  * not validated, as the validator reads it by recursion.
  *
+ * A document with what a design project adds is validated as written, and
+ * the faults the walk adds are those of the document lowered
+ * (`@polymorph/spec/lower`) to each state it declares, or to `state`, as the
+ * walk draws it. A placed block or an asset the host does not give is a
+ * fault, and a fault in a placed block is at the placement's path.
+ *
  * It runs in a page and in Node alike. It reads only the document, and never
  * runs or inserts anything it holds.
  *
@@ -76,6 +84,12 @@ import { VOCABULARY } from './vocabulary'
 export interface ScreenCheckOptions extends MemberOptions {
   /** The vocabulary to check against. The generated table when absent. */
   vocabulary?: ScreenVocabulary
+  /** The design project's blocks, by id, as the walk is given them (`ScreenOptions.blocks`). */
+  blocks?: LowerOptions['blocks']
+  /** The text each asset is drawn as, by id (`ScreenOptions.assets`). */
+  assets?: LowerOptions['assets']
+  /** The one state to check a screen with states in. Every state it declares when absent. */
+  state?: string
 }
 
 export interface ScreenCheck {
@@ -123,17 +137,63 @@ export function checkScreen(document: unknown, options: ScreenCheckOptions = {})
       !withinRefused(fault.path) ||
       (!fault.message.includes(' has no prop ') && !fault.message.includes(' takes no children')),
   )
-  const all = [
-    ...faults,
-    ...runTimeFaults(
-      vocabulary,
-      document,
-      allowed,
-      new Set(faults.map(({ path }) => path)),
-      options.addresses ?? 'allowed',
-    ),
-  ]
+  const validated = new Set(faults.map(({ path }) => path))
+  const all = [...faults]
+  const seen = new Set<string>()
+  for (const drawn of drawings(document, options)) {
+    const found = [
+      ...drawn.faults,
+      ...runTimeFaults(
+        vocabulary,
+        drawn.document,
+        allowed,
+        validated,
+        options.addresses ?? 'allowed',
+      ).map((fault) => ({ ...fault, path: drawn.written(fault.path) })),
+    ]
+    // A fault every state's drawing has is one fault.
+    for (const fault of found) {
+      const key = `${fault.path}\u0000${fault.message}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      all.push(fault)
+    }
+  }
   return { ok: all.length === 0, faults: all }
+}
+
+/** A document as the walk draws it, with what could not be lowered and the way back to its paths. */
+interface Drawing {
+  document: unknown
+  faults: readonly SpecFault[]
+  written: (path: string) => string
+}
+
+/**
+ * The documents the walk can draw from one document: itself, when it holds no addition, else one
+ * lowering for each state the check reads (`state`, or each declared state, or none), with each
+ * part another state shows left as `null` in its place, as the walk lowers it.
+ */
+function drawings(document: unknown, options: ScreenCheckOptions): Drawing[] {
+  const itself = (path: string) => path
+  if (!isRecord(document) || !hasAdditions(document as unknown as ScreenSpec)) {
+    return [{ document, faults: [], written: itself }]
+  }
+  const declared = Array.isArray(document['states']) ? (document['states'] as unknown[]) : []
+  const ids = declared.flatMap((state) =>
+    isRecord(state) && typeof state['id'] === 'string' ? [state['id']] : [],
+  )
+  const states: (string | undefined)[] =
+    options.state !== undefined ? [options.state] : ids.length > 0 ? ids : [undefined]
+  return states.map((state) => {
+    const lowered = lower(document as unknown as ScreenSpec, {
+      keepPlaces: true,
+      ...(options.blocks === undefined ? {} : { blocks: options.blocks }),
+      ...(options.assets === undefined ? {} : { assets: options.assets }),
+      ...(state === undefined ? {} : { state }),
+    })
+    return { document: lowered.spec, faults: lowered.faults, written: lowered.written }
+  })
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

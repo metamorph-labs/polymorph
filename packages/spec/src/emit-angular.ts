@@ -146,13 +146,15 @@ interface Walk {
 }
 
 /**
- * The module, formatted. `header` is the doc comment the React emitter writes, `format` formats
- * the module as TypeScript, and `ts` reads a callback's parameters from its type.
+ * The module, formatted. `header` is the doc comment the React emitter writes, `states` the
+ * constant of the states' data or `null`, `format` formats the module as TypeScript, and `ts`
+ * reads a callback's parameters from its type.
  */
 export async function angularScreen(
   written: ScreenSpec,
   registry: Registry,
   header: string,
+  states: string | null,
   local: Options | null,
   format: Formatter,
   ts: TypeScript | null,
@@ -186,6 +188,7 @@ export async function angularScreen(
     '',
     propsInterface(spec),
     '',
+    ...(states === null ? [] : [states, '']),
     '@Component({',
     `  selector: '${angularScreenSelector(spec.name)}',`,
     `  imports: [${[...(walk.outlets ? ['NgTemplateOutlet'] : []), ...[...walk.used].sort()].join(', ')}],`,

@@ -186,6 +186,30 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
     ],
   },
   {
+    file: 'packages/spec/additions-emit.test.ts',
+    packages: [
+      '@polymorph/spec',
+      '@polymorph/registry',
+      '@polymorph/rules',
+      '@polymorph/react',
+      '@polymorph/react-ui',
+      '@polymorph/vue',
+      '@polymorph/vue-ui',
+      '@polymorph/svelte',
+      '@polymorph/svelte-ui',
+      '@polymorph/solid',
+      '@polymorph/solid-ui',
+      '@polymorph/angular',
+      '@polymorph/angular-ui',
+    ],
+    paths: [...REGISTRY_INPUTS, ...NATIVE_CONTRACTS, ...LINTERS],
+    reasons: [
+      'emits a screen with a design project’s additions for every web framework and both phones',
+      'typechecks the React screen with tsc and the Angular screen with ngc against the vocabularies’ source, and compiles the Vue and Svelte screens with their compilers',
+      'lints each web screen with the red rules and formats it with the repository’s Prettier settings',
+    ],
+  },
+  {
     file: 'packages/spec/src/angular.test.ts',
     packages: [
       '@polymorph/spec',

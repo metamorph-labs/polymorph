@@ -82,7 +82,8 @@ export interface DrawOptions {
   renderBinding?: (path: string, value: unknown) => ReactNode
   /**
    * Wraps the drawing of every node, a fault drawn in place among them. A
-   * design tool draws its selection around each element here.
+   * design tool draws its selection around each element here, and finds the
+   * element in its project by the node's lasting id (`node.id`).
    */
   decorate?: (drawn: ReactNode, node: ScreenNode) => ReactNode
   /**

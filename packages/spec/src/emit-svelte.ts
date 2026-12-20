@@ -116,13 +116,15 @@ interface Walk {
 }
 
 /**
- * The component, formatted. `header` is the doc comment the React emitter writes, and `format`
- * formats each script as TypeScript.
+ * The component, formatted. `header` is the doc comment the React emitter writes, `states` the
+ * constant of the states' data or `null`, which the module script exports, and `format` formats
+ * each script as TypeScript.
  */
 export async function svelteScreen(
   written: ScreenSpec,
   registry: Registry,
   header: string,
+  states: string | null,
   local: Options | null,
   format: Formatter,
 ): Promise<string> {
@@ -146,7 +148,14 @@ export async function svelteScreen(
 
   const typescript = { ...local, parser: 'typescript' }
   const module = await format(
-    [header, ...imports(spec, walk), '', propsInterface(spec), ''].join('\n'),
+    [
+      header,
+      ...imports(spec, walk),
+      '',
+      propsInterface(spec),
+      '',
+      ...(states === null ? [] : [states, '']),
+    ].join('\n'),
     typescript,
   )
   const instance =

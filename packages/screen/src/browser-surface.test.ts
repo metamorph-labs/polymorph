@@ -33,6 +33,7 @@ const PURE: Record<string, string> = {
   '@polymorph/registry/runtime-card': 'packages/registry/src/runtime-card.ts',
   '@polymorph/registry/runtime-members': 'packages/registry/src/runtime-members.ts',
   '@polymorph/spec/schema': 'packages/spec/src/schema.ts',
+  '@polymorph/spec/lower': 'packages/spec/src/lower.ts',
   '@polymorph/spec/validate': 'packages/spec/src/validate.ts',
   '@polymorph/spec/action-type': 'packages/spec/src/action-type.ts',
   '@polymorph/rules/usage': 'packages/rules/src/usage.ts',

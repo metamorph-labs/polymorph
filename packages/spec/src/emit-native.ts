@@ -1,7 +1,9 @@
 import type ts from 'typescript'
 
 import {
+  isAsset,
   isBinding,
+  isBlock,
   isEach,
   isElement,
   isObjectValue,
@@ -1508,6 +1510,9 @@ function valueOf(
   if (isEach(raw) || isWhen(raw)) {
     return refuse(`\`${isEach(raw) ? '$each' : '$when'}\`, which draws views`)
   }
+  // `emitWith` lowers a screen first, so neither reaches an emitter.
+  if (isBlock(raw) || isAsset(raw))
+    return refuse(`\`${isBlock(raw) ? '$block' : '$asset'}\` unlowered`)
 
   if (isBinding(raw) && raw.with !== undefined) {
     return dialect.given(passing(raw, shape.base, where, walk), shape, 'action')
