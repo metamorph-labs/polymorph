@@ -240,3 +240,49 @@ export const SHADOW_STEP_WORDS: Record<string, string> = {
   raised: 'Soft',
   overlay: 'Strong',
 }
+
+/**
+ * Each family of the token table, in a designer's words. The keys are the families the core
+ * groups tokens by (`familyOf` in `@polymorph/project`): the registry's colour families, the
+ * scales, and the first word of a token no family or scale lists. The registry names the families
+ * and says nothing more of each, so the words are written here.
+ */
+export const TOKEN_FAMILY_WORDS: Record<string, string> = {
+  accent: 'Accent',
+  axis: 'Style axes',
+  background: 'Background',
+  bg: 'Background wash',
+  border: 'Border',
+  chart: 'Charts',
+  chip: 'Chips',
+  control: 'Control heights',
+  focus: 'Focus',
+  font: 'Fonts',
+  glow: 'Glow',
+  gradient: 'Gradients',
+  hit: 'Touch targets',
+  hover: 'Hover',
+  icon: 'Icons',
+  inset: 'Padding',
+  material: 'Glass material',
+  motion: 'Motion',
+  nav: 'Navigation',
+  neutral: 'Neutral',
+  numeric: 'Numbers',
+  overline: 'Overlines',
+  radius: 'Corners',
+  selection: 'Selection',
+  shadow: 'Shadows',
+  shell: 'App shell',
+  space: 'Spacing',
+  status: 'Status',
+  text: 'Text',
+  texture: 'Texture',
+  type: 'Type',
+  z: 'Layers',
+}
+
+/** A family's name in words: its own words, or its key with a capital for a family not listed. */
+export function familyName(family: string): string {
+  return TOKEN_FAMILY_WORDS[family] ?? `${family.charAt(0).toUpperCase()}${family.slice(1)}`
+}

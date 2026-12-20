@@ -7,6 +7,7 @@ import { smallProject } from '../storage/project.fixture'
 import {
   baseFor,
   byFamily,
+  familyPattern,
   matching,
   readColour,
   readPx,
@@ -14,6 +15,7 @@ import {
   tokenFollows,
   type Edited,
 } from './tokens'
+import { familyName, TOKEN_FAMILY_WORDS } from './words'
 
 /**
  * Editing a token in the token table: each value an override, an assignment or a pin can set
@@ -208,16 +210,36 @@ describe('editing a token', () => {
 })
 
 describe('searching and grouping the table', () => {
-  it('matches every word typed against the name, the value, the family and the source', () => {
+  it('matches every word typed against the name, the value, the family in words or by key and the source', () => {
     const rows = table(smallProject()).light
     expect(matching(rows, 'radius md').map((found) => found.name)).toContain('--pm-radius-md')
+    expect(matching(rows, 'corners md').map((found) => found.name)).toContain('--pm-radius-md')
     expect(matching(rows, '  ').length).toBe(rows.length)
     expect(matching(rows, 'no-such-token')).toEqual([])
   })
 
-  it('groups the rows by family in alphabetical order', () => {
-    const families = byFamily(table(smallProject()).light).map(([family]) => family)
-    expect(families).toEqual([...families].sort())
+  it('groups the rows by family in the alphabetical order of the families’ words', () => {
+    const families = byFamily(table(smallProject()).light).map(([family]) => familyName(family))
+    expect(families).toEqual([...families].sort((a, b) => a.localeCompare(b, 'en')))
     expect(new Set(families).size).toBe(families.length)
+  })
+
+  it('names every family the table has in words', () => {
+    for (const [family] of byFamily(table(smallProject()).light)) {
+      expect(TOKEN_FAMILY_WORDS[family], family).toBeDefined()
+    }
+    expect(familyName('bg')).toBe('Background wash')
+    expect(familyName('unheard')).toBe('Unheard')
+  })
+
+  it('writes the custom properties a family holds as the patterns they share', () => {
+    expect(familyPattern(['--pm-bg-app', '--pm-bg-inset', '--pm-bg-raised'])).toBe('--pm-bg-*')
+    expect(familyPattern(['--pm-chip-on'])).toBe('--pm-chip-on')
+    expect(familyPattern(['--pm-control-height-sm', '--pm-control-height-md'])).toBe(
+      '--pm-control-height-*',
+    )
+    expect(
+      familyPattern(['--pm-danger-bg', '--pm-danger-text', '--pm-info-bg', '--pm-info-text']),
+    ).toBe('--pm-danger-*, --pm-info-*')
   })
 })
