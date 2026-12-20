@@ -19,6 +19,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { FAMILY_LOADERS } from '../fonts'
 import { ensurePairing, installThemes, SYSTEMS } from '../themes'
 import { addressOf, drawFault, EVERY_MEMBER, MEMBERS, resolveComponent } from './draw'
+import { startFrame } from './frame'
 
 /**
  * The screen page: a document that draws one screen spec and measures it.
@@ -37,6 +38,10 @@ import { addressOf, drawFault, EVERY_MEMBER, MEMBERS, resolveComponent } from '.
  *
  * The page talks through one object on `window`, because the tool calls it from outside the
  * document. Everything that crosses is JSON.
+ *
+ * The same page is Studio's screen frame when it has a parent window: Studio draws it in a
+ * sandboxed `<iframe>` and talks to it by `postMessage` (`frame.tsx`, `protocol.ts`). A frame is
+ * sent its theme sheet, so it installs none of the site's pairings and offers no `window` object.
  */
 
 /** A member's name, as the request lists the server's registry. */
@@ -96,9 +101,12 @@ declare global {
   }
 }
 
+/** Whether the page is drawn inside another window: Studio's screen frame. */
+const framed = window.parent !== window
+
 // Supplies the theme values and the eager pairings before anything is drawn, as the site's
 // `main.tsx` does.
-installThemes()
+if (!framed) installThemes()
 
 const container = document.getElementById('root')
 if (!container) throw new Error('screen: #root missing from screen.html')
@@ -193,4 +201,5 @@ async function draw(request: DrawRequest): Promise<DrawReport> {
   return { fills: [...screen.fills], failures }
 }
 
-window.polymorphScreen = { draw, measure: () => measureLayout(memberNames) }
+if (framed) startFrame(container)
+else window.polymorphScreen = { draw, measure: () => measureLayout(memberNames) }
