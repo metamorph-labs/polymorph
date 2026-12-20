@@ -164,8 +164,8 @@ describe('the MCP server is a front, not a second source of truth', () => {
   })
 
   it('writes through one function, in one module', () => {
-    // The four write tools are annotated as writes. This check keeps the other
-    // nine true to their read-only annotation: no file but `write.ts` may write
+    // The write tools are annotated as writes. This check keeps the tools that
+    // read true to their read-only annotation: no file but `write.ts` may write
     // to a filesystem, so a read tool cannot gain writes one `writeFileSync` at
     // a time.
     const WRITES = /\b(?:writeFileSync|appendFileSync|mkdirSync|cpSync|copyFileSync|renameSync)\b/g
@@ -246,7 +246,7 @@ describe('the MCP server is a front, not a second source of truth', () => {
     ).toEqual([])
   })
 
-  it('exposes nine tools that read and four that write, and no more', () => {
+  it('exposes ten tools that read and five that write, and no more', () => {
     expect([...READ_TOOL_NAMES]).toEqual([
       'search_components',
       'get_component',
@@ -262,10 +262,19 @@ describe('the MCP server is a front, not a second source of truth', () => {
       // The only one whose answer is a picture. It draws a spec `validate`
       // accepts in a browser and measures it, and writes nothing.
       'render_screen',
+      // The only one that reads a folder: a design project's, as Studio reads
+      // it. It reads only the files the project's layout names.
+      'check_project',
     ])
     // Each writes what its matching read tool answered: a validated spec, an
-    // install plan, a proposed pair, a fix.
-    expect([...WRITE_TOOL_NAMES]).toEqual(['emit_screen', 'install', 'save_theme', 'fix_file'])
+    // install plan, a proposed pair, a fix, a project the check passes.
+    expect([...WRITE_TOOL_NAMES]).toEqual([
+      'emit_screen',
+      'install',
+      'save_theme',
+      'fix_file',
+      'new_project',
+    ])
     expect([...TOOL_NAMES]).toEqual([...READ_TOOL_NAMES, ...WRITE_TOOL_NAMES])
   })
 })

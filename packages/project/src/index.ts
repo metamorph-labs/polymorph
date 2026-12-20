@@ -54,10 +54,17 @@ export { decodeLink, encodeLink, LINK_LIMIT, LINK_VERSION, MAX_INFLATED } from '
 export type { LinkPayload } from './link'
 export { jsonSchema, SCHEMA_DIR, SCHEMA_DOCUMENTS, schemaFiles } from './schema'
 export {
+  ASSET_FOLDERS,
   assetFile,
+  ASSETS_FILE,
   blockFile,
+  CANVAS_FILE,
+  COMMENTS_FILE,
+  isProjectPath,
   kebab,
+  MANIFEST_FILE,
   paletteFile,
+  PROJECT_FOLDERS,
   screenFile,
   sortedAssets,
   systemFile,

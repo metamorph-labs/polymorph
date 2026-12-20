@@ -6,12 +6,13 @@ import {
   realpathSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { basename, dirname, relative, resolve, sep } from 'node:path'
 
 import {
   addElements,
   applyPlan,
   checkoutHolding,
+  DEFAULT_SYSTEM,
   escapes,
   EscapingDirError,
   MANIFEST_FILE,
@@ -43,8 +44,19 @@ import {
   type ScreenSpec,
   type SpecFault,
 } from '@polymorph/spec'
+import {
+  fromFiles,
+  MANIFEST_FILE as PROJECT_FILE,
+  paletteFile,
+  PROJECT_FORMAT,
+  systemFile,
+  toFiles,
+  type Fault,
+  type Project as DesignProject,
+} from '@polymorph/project'
 import { admitTheme, type AdmittedFont } from '@polymorph/theme'
 
+import { inFolder, readFolder } from './design-project'
 import { codeFrameworkIn, declares, installFrameworkOf, vocabularyFor } from './project'
 import { submittedDocument, type SubmittedSpec } from './submitted'
 import { ladderOf, withClimb, withMembers, type Rung, type Violation } from './violations'
@@ -53,7 +65,7 @@ import { ladderOf, withClimb, withMembers, type Rung, type Violation } from './v
 export { codeFrameworkIn, installFrameworkOf, vocabularyFor }
 
 /**
- * The four tools that write, as functions.
+ * The tools that write, as functions.
  *
  * The read tools answer questions about the system. These tools put part of it
  * in the caller's repository. Each one calls machinery that already exists and
@@ -74,7 +86,8 @@ export { codeFrameworkIn, installFrameworkOf, vocabularyFor }
  * same check its read-only counterpart uses: `emit_screen` runs `validate`'s
  * spec check and then the red rules over what it emitted, `save_theme` runs the
  * admission `propose_theme` reports, `install` applies `get_install_plan`'s
- * plan, and `fix_file` writes only what the rules' own fixes produced. A
+ * plan, `fix_file` writes only what the rules' own fixes produced, and
+ * `new_project` writes a design project that `check_project`'s check admits. A
  * refusal writes nothing and says why. The one write that can stop halfway is
  * an install whose last step, editing the project's own lint config, cannot be
  * done automatically. It reports what it wrote and how to finish.
@@ -83,8 +96,9 @@ export { codeFrameworkIn, installFrameworkOf, vocabularyFor }
  * not write itself, and any file it wrote that has been edited since, as
  * `polymorph add` does. `emit_screen` replaces a file only when that file is
  * itself an emitted screen. `save_theme` names an existing file instead of
- * replacing it, unless the caller passes `overwrite`. `fix_file` is the one
- * tool whose job is to edit a file somebody wrote. It changes only what a fix
+ * replacing it, unless the caller passes `overwrite`. `new_project` keeps every
+ * file the folder holds. `fix_file` is the one tool whose job is to edit a file
+ * somebody wrote. It changes only what a fix
  * changes, and lists the changes.
  *
  * Takes the context structurally instead of importing `ToolContext`, for the
@@ -1155,4 +1169,202 @@ async function heldBack(
     `${count} raw \`<button>\` could be rewritten as \`Button\` and ${count === 1 ? 'was' : 'were'} ` +
       `left reported: ${why}, so there is no module known to import \`Button\` from`,
   ]
+}
+
+/* -------------------------------------------------------------------------- */
+/* new_project                                                                */
+/* -------------------------------------------------------------------------- */
+
+export interface NewProjectArgs {
+  /** The folder the project is written into, relative to the project the server was started for. */
+  path: string
+  /**
+   * The system the project starts with: one the folder's `systems/` holds, or a house system
+   * (`plain` when omitted). Its default palette comes with it, from the folder or the house.
+   */
+  system?: string
+  /** The project's name, as a person reads it. Omitted, the name of the project's directory. */
+  name?: string
+}
+
+export interface NewProjectAnswer {
+  /** Whether the project's files are on disk when the call returns. */
+  created: boolean
+  /** The folder, relative to the project. */
+  folder: string
+  /** The project's name, and the pairing its screens wear when they name none. */
+  name: string
+  system: string
+  palette: string
+  /** The files written, relative to the project. */
+  written: string[]
+  /** The files the folder held already that the project reads as they are, relative to the project. */
+  kept: string[]
+  /** Why nothing was written: the check of the folder as it would be. Empty when it was written. */
+  faults: Fault[]
+  next: string
+}
+
+/**
+ * The repository a design project is written into. A design project needs no app beside it, so a
+ * git repository is a project here too, beside the markers `markedProject` reads: a designer's
+ * repository may hold nothing but the project's folder.
+ */
+function designRepository(context: WriteContext): string {
+  if (context.project !== undefined && existsSync(resolve(context.project, '.git'))) {
+    return context.project
+  }
+  try {
+    return markedProject(context).path
+  } catch (error) {
+    if (!(error instanceof RefusedWriteError) || context.project === undefined) throw error
+    throw new RefusedWriteError(
+      `polymorph: ${context.project} is not a git repository and has no package.json or ` +
+        `${MANIFEST_FILE}, and no Package.swift, Xcode project or Gradle build, so it is not the ` +
+        'repository to write into — start the server from your repository, or pass ' +
+        '`--project <path>`',
+    )
+  }
+}
+
+/** A house system or palette document, as the registry names its file. */
+function houseDocument(context: WriteContext, file: string): unknown {
+  return JSON.parse(readFileSync(resolve(context.root, file), 'utf8')) as unknown
+}
+
+/**
+ * An empty design project, written into a folder of the project: `project.json` naming one
+ * system and its palette as the main pairing, the two documents, an empty canvas, no assets, no
+ * screens and no comments. It is what an agent starts from, so its first edit is to a lawful
+ * project.
+ *
+ * The system is one the folder holds already, as `save_theme` writes a product's own into
+ * `design/systems/`, or a house system copied in. Its default palette, and that palette's
+ * more-contrast partner, come from the folder or the house the same way. A file the folder holds
+ * already is kept as it is and never replaced, so a `design/` folder with the product's own theme
+ * becomes a project around it.
+ *
+ * **Nothing unlawful is written.** The folder as it would be, its own files and the new ones, is
+ * read and checked by the project core (`fromFiles`, as `check_project` reads a folder) before
+ * anything is written. A fault writes nothing and comes back in `faults`. A folder that holds a
+ * `project.json` is refused: it is a project already.
+ *
+ * It writes into a repository: a git repository, or one `markedProject` admits.
+ */
+export function newProject(context: WriteContext, args: NewProjectArgs): NewProjectAnswer {
+  const project = designRepository(context)
+  const full = placed(project, args.path, '`path`')
+  const folder = { full, shown: relative(project, full).split(sep).join('/') || '.' }
+  const there = (file: string): string => inFolder(folder, file)
+  if (existsSync(resolve(full, PROJECT_FILE))) {
+    throw new RefusedWriteError(
+      `polymorph: ${there(PROJECT_FILE)} is there already, so ${folder.shown} is a design project — ` +
+        '`check_project` checks it',
+    )
+  }
+  const read = existsSync(full) ? readFolder(folder) : { files: new Map<string, Uint8Array>() }
+  const decoded = (path: string): unknown => {
+    const content = 'files' in read ? read.files.get(path) : undefined
+    if (content === undefined) return undefined
+    try {
+      return JSON.parse(new TextDecoder().decode(content)) as unknown
+    } catch {
+      return null
+    }
+  }
+
+  const systemName = args.system ?? DEFAULT_SYSTEM
+  const house = context.registry.theme
+  const ownSystem = decoded(systemFile(systemName))
+  const houseSystem = house.systems.find((entry) => entry.name === systemName)
+  if (ownSystem === undefined && houseSystem === undefined) {
+    throw new RefusedWriteError(
+      `polymorph: there is no system called "${systemName}" in ${there('systems')} or among the ` +
+        `house systems (${house.systems.map((entry) => entry.name).join(', ')})`,
+    )
+  }
+  // A file of the folder's own is used as it is, even one that does not parse: the check names it.
+  const system =
+    ownSystem !== undefined
+      ? ownSystem
+      : houseDocument(context, (houseSystem as { file: string }).file)
+  const paletteName = (system as { defaultPalette?: unknown } | null)?.defaultPalette
+  const name = args.name ?? basename(project)
+  const answer = {
+    created: false,
+    folder: folder.shown,
+    name,
+    system: systemName,
+    palette: typeof paletteName === 'string' ? paletteName : '',
+    written: [] as string[],
+    kept: [] as string[],
+  }
+  if ('faults' in read) {
+    return {
+      ...answer,
+      faults: read.faults.map((fault) => ({ ...fault, file: there(fault.file) })),
+      next: 'Nothing was written. Answer the faults and call it again.',
+    }
+  }
+
+  // The palettes the system wears: its default, and that palette's more-contrast partner.
+  const palettes: Record<string, unknown> = {}
+  const addPalette = (wanted: unknown): void => {
+    if (typeof wanted !== 'string' || Object.hasOwn(palettes, wanted)) return
+    const own = decoded(paletteFile(wanted))
+    const houseEntry = house.palettes.find((entry) => entry.name === wanted)
+    // A palette in neither place is left out, and the check names it.
+    if (own === undefined && houseEntry === undefined) return
+    const document =
+      own !== undefined ? own : houseDocument(context, (houseEntry as { file: string }).file)
+    palettes[wanted] = document
+    addPalette((document as { moreContrast?: unknown } | null)?.moreContrast)
+  }
+  addPalette(paletteName)
+
+  const first = toFiles({
+    manifest: {
+      format: PROJECT_FORMAT,
+      polymorph: context.registry.version,
+      name,
+      main: { system: systemName, palette: answer.palette },
+      screens: [],
+      blocks: [],
+    },
+    systems: { [systemName]: system } as DesignProject['systems'],
+    palettes: palettes as DesignProject['palettes'],
+    screens: {},
+    blocks: {},
+    assets: {},
+    files: {},
+    canvas: { frames: [], groups: [], arrows: [], notes: [] },
+    comments: [],
+  })
+  const adds = [...first].filter(([path]) => !read.files.has(path))
+  const checked = fromFiles(new Map([...read.files, ...adds]), context.registry)
+  if ('faults' in checked) {
+    return {
+      ...answer,
+      faults: checked.faults.map((fault) => ({ ...fault, file: there(fault.file) })),
+      next:
+        'Nothing was written. The faults are in the folder as it would be, its own files and the ' +
+        'new ones: answer them and call it again.',
+    }
+  }
+
+  // Every destination is checked before any is written, as `save_theme` checks both of its.
+  const writes = adds.map(([path, contents]) => ({ path: there(path), contents: String(contents) }))
+  for (const file of writes) placed(project, file.path, 'a written path')
+  for (const file of writes) land(project, file.path, file.contents)
+  return {
+    ...answer,
+    created: true,
+    written: writes.map((file) => file.path),
+    kept: [...read.files.keys()].map(there),
+    faults: [],
+    next:
+      `Add each screen as ${there('screens/<name>.json')}, a screen spec named in PascalCase, ` +
+      'with no ids: the project gives them. Then call `check_project` on the folder after each ' +
+      'edit, until it has no fault.',
+  }
 }

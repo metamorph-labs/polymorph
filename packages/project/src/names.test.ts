@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
+import { toFiles } from './files'
 import type { ScreenElement, ScreenValue } from './model'
-import { assetFile, blockFile, kebab, screenFile, sortedAssets } from './names'
-import { WELCOME } from './project.fixture'
+import {
+  assetFile,
+  blockFile,
+  isProjectPath,
+  kebab,
+  PROJECT_FOLDERS,
+  screenFile,
+  sortedAssets,
+} from './names'
+import { starter, WELCOME } from './project.fixture'
 import { isNode, mapNodes, mapRoot, namedAssets, nodesOf, placedBlocks } from './tree'
 
 /** The names a project's files take, and the walk over a screen's tree. */
@@ -23,6 +32,27 @@ describe('file names', () => {
     expect(assetFile({ kind: 'font', file: 'geist.woff2' })).toBe('assets/fonts/geist.woff2')
     expect(assetFile({ kind: 'icon', file: 'arrow.svg' })).toBe('assets/icons/arrow.svg')
     expect(assetFile({ kind: 'image', file: 'logo.png' })).toBe('assets/images/logo.png')
+  })
+
+  it('names the files of the layout, and no other', () => {
+    for (const path of toFiles(starter()).keys()) expect(isProjectPath(path), path).toBe(true)
+    for (const path of [
+      'README.md',
+      'systems/plain.md',
+      'screens/drafts/inbox.json',
+      'screens/inbox.JSON',
+      'history/.gitignore',
+      'assets/logo.png',
+      'assets/images/old/logo.png',
+      'project.json/x',
+    ]) {
+      expect(isProjectPath(path), path).toBe(false)
+    }
+    // Every file of the layout is directly in one of the folders a reader lists.
+    for (const path of toFiles(starter()).keys()) {
+      const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : ''
+      expect(PROJECT_FOLDERS, path).toContain(folder)
+    }
   })
 
   it('sorts assets by kind, then file, then id', () => {

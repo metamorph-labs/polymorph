@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+  readdirSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
@@ -110,16 +118,16 @@ describe('an agent uses the system', () => {
     const writes: readonly string[] = WRITE_TOOL_NAMES
     for (const tool of tools) {
       // A client asks a person about every call to a tool not marked safe, and a
-      // tool that writes while marked safe is worse. Nine read, four write, and
-      // each one says which.
+      // tool that writes while marked safe is worse. Each tool says whether it
+      // reads or writes.
       expect(tool.annotations?.readOnlyHint, tool.name).toBe(!writes.includes(tool.name))
       expect((tool.description ?? '').length, tool.name).toBeGreaterThan(60)
     }
 
-    // Of the four that write, only the install is additive: it adds files and
-    // config lines, and keeps any file somebody has edited. The others can
-    // replace one (their own earlier output, one the caller said to overwrite,
-    // a source file a fix rewrote), and their annotations say so.
+    // Of the tools that write, the install and `new_project` are additive: they
+    // add files, and keep any file somebody has edited. The others can replace
+    // one (their own earlier output, one the caller said to overwrite, a source
+    // file a fix rewrote), and their annotations say so.
     const destructive = tools.filter((tool) => tool.annotations?.destructiveHint === true)
     expect(destructive.map((tool) => tool.name).sort()).toEqual([
       'emit_screen',
@@ -611,6 +619,55 @@ describe('an agent uses the system', () => {
     expect(readFileSync(inProject(path), 'utf8')).toContain('<Button label="Save" />')
   })
 
+  it('15b. starts a design project around its theme, edits it like code, and checks it', async () => {
+    // The theme saved in step 15 is in `design/`, so the project starts from it.
+    const started = await callJson<{ created: boolean; written: string[]; kept: string[] }>(
+      'new_project',
+      { path: 'design', system: proposed.system.name, name: 'Scratch' },
+    )
+    expect(started.created).toBe(true)
+    expect(started.written).toContain('design/project.json')
+    expect(started.kept).toEqual([
+      `design/palettes/${proposed.palette.name}.json`,
+      `design/systems/${proposed.system.name}.json`,
+    ])
+
+    // The agent writes a screen with its own tools, and leaves the ids to the project.
+    mkdirSync(inProject('design/screens'), { recursive: true })
+    const screen = {
+      spec: 'polymorph-screen/1',
+      name: 'WelcomeView',
+      purpose: 'A greeting.',
+      inputs: [],
+      root: { component: 'Stack', children: [{ component: 'Text', children: ['Hello'] }] },
+    }
+    writeFileSync(inProject('design/screens/welcome-view.json'), JSON.stringify(screen))
+    const checked = await callJson<{ ok: boolean; ids: { file: string; new: number }[] }>(
+      'check_project',
+      { path: 'design' },
+    )
+    expect(checked.ok).toBe(true)
+    expect(checked.ids).toEqual([
+      { file: 'design/screens/welcome-view.json', kept: 0, new: 3, paths: [] },
+    ])
+
+    // A value the member does not take is a fault at its file and JSON path.
+    const wrong = { ...screen, root: { component: 'Badge', props: { tone: 'loud' } } }
+    writeFileSync(inProject('design/screens/welcome-view.json'), JSON.stringify(wrong))
+    const faulty = await callJson<{ ok: boolean; faults: { file: string; path: string }[] }>(
+      'check_project',
+      { path: 'design' },
+    )
+    expect(faulty.ok).toBe(false)
+    expect(faulty.faults).toContainEqual(
+      expect.objectContaining({
+        file: 'design/screens/welcome-view.json',
+        path: '$.root.props.tone',
+      }),
+    )
+    writeFileSync(inProject('design/screens/welcome-view.json'), JSON.stringify(screen))
+  })
+
   it('16. is refused with a message it can act on, and nothing is written', async () => {
     const before = readdirSync(PROJECT, { recursive: true }).sort()
 
@@ -722,7 +779,7 @@ describe('a server started read-only', () => {
     await reader?.close()
   })
 
-  it('offers the nine tools that read, and no tool that writes', async () => {
+  it('offers the tools that read, and no tool that writes', async () => {
     const { tools } = await reader.listTools()
     expect(tools.map((tool) => tool.name).sort()).toEqual([...READ_TOOL_NAMES].sort())
     expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true)

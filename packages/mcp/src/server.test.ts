@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { PassThrough } from 'node:stream'
@@ -213,6 +213,11 @@ describe('a server with a project', () => {
     expect(
       (await json<{ requested: string[] }>('install', { items: ['bespoke'] })).requested,
     ).toEqual(['Bespoke'])
+
+    expect((await json<{ created: boolean }>('new_project', { path: 'studio' })).created).toBe(true)
+    expect(existsSync(resolve(PROJECT, 'studio/project.json'))).toBe(true)
+    // The read tool that checks what it wrote.
+    expect((await json<{ ok: boolean }>('check_project', { path: 'studio' })).ok).toBe(true)
   })
 
   it('answers an expected failure as a tool error with a message', async () => {
@@ -226,6 +231,9 @@ describe('a server with a project', () => {
       ['install', { items: ['nothing-called-this'] }, 'nothing in the registry'],
       ['save_theme', { system: {}, palette: {}, dir: '/elsewhere' }, 'must stay inside'],
       ['fix_file', { path: 'src/Missing.tsx' }, 'does not exist'],
+      ['new_project', { path: '../studio' }, 'must stay inside'],
+      ['new_project', { path: 'other', system: 'nothing-called-this' }, 'no system called'],
+      ['check_project', { path: 'missing' }, 'there is no folder missing'],
     ] as const) {
       const answer = await call(name, args)
       expect(answer.isError, name).toBe(true)
@@ -247,6 +255,24 @@ describe('a server with no project', () => {
     expect(reader.getInstructions()).not.toContain('write into the project')
     // `fix` is a read: code in, code out. It is there without a project.
     expect(tools.map((tool) => tool.name)).toContain('fix')
+    await reader.close()
+  })
+
+  it('checks a design project named by its absolute path, and refuses a relative one', async () => {
+    const reader = await connect()
+    const relative = (await reader.callTool({
+      name: 'check_project',
+      arguments: { path: 'design' },
+    })) as { isError?: boolean; content: { text: string }[] }
+    expect(relative.isError).toBe(true)
+    expect(relative.content[0]?.text).toContain('by its absolute path')
+
+    const missing = resolve(PROJECT, 'no-such-folder')
+    const absolute = (await reader.callTool({
+      name: 'check_project',
+      arguments: { path: missing },
+    })) as { isError?: boolean; content: { text: string }[] }
+    expect(absolute.content[0]?.text).toContain(`there is no folder ${missing}`)
     await reader.close()
   })
 
@@ -297,8 +323,8 @@ describe('what a client reads before its first call', () => {
     'Raise the ceiling here only with the reason in the same commit.'
 
   it.each([
-    ['a server with no project', undefined, 16_500],
-    ['a server with a project', PROJECT, 22_800],
+    ['a server with no project', undefined, 18_100],
+    ['a server with a project', PROJECT, 25_300],
   ])('keeps %s under its ceiling', async (_, project, ceiling) => {
     const characters = await size(project)
     expect(

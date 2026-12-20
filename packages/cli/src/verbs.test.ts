@@ -135,6 +135,17 @@ describe('the help', () => {
     expect(run(cli, ['card']).code).toBe(1)
     expect(lines.join('\n')).toContain('runs through `main`')
     expect(run(cli, ['theme', 'propose', 'calm']).code).toBe(1)
+    expect(run(cli, ['project', 'check', 'design']).code).toBe(1)
+  })
+
+  it('lists the verbs of `project` when it is named without one, as a usage error', async () => {
+    for (const argv of [['project'], ['project', 'checks']]) {
+      const { code, out } = await polymorph(argv)
+      expect(code, argv.join(' ')).toBe(2)
+      for (const verb of VERBS.filter((entry) => entry.name.startsWith('project '))) {
+        expect(out, argv.join(' ')).toContain(verb.usage)
+      }
+    }
   })
 
   it('answers a command it does not have as a usage error', async () => {
@@ -171,6 +182,10 @@ describe('a command line a verb cannot read', () => {
       [['render', 'spec.json', '--any-host'], '`--any-host` allows the address `--url` names'],
       [['theme', 'propose'], 'say what the theme should be'],
       [['theme', 'propose', 'calm', '--overwrite'], 'say where `--save` writes'],
+      [['project', 'check'], 'name one folder'],
+      [['project', 'check', 'a', 'b'], 'name one folder'],
+      [['project', 'check', 'missing'], 'there is no folder missing'],
+      [['project', 'new'], 'name one folder'],
     ]
     for (const [argv, said] of cases) {
       const { calls, tools } = recording()

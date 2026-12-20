@@ -9,10 +9,12 @@ import { unknownFlag } from './flags'
 import type { InstallPlan } from './plan'
 import {
   axesLines,
+  checkedProjectLines,
   componentLines,
   countLine,
   WARNING,
   faultLines,
+  newProjectLines,
   pictureName,
   plural,
   planLines,
@@ -23,8 +25,10 @@ import {
   searchLines,
   violationLines,
   type AxesReading,
+  type CheckProjectReading,
   type ComponentReading,
   type Fault,
+  type NewProjectReading,
   type ProposalReading,
   type RenderReading,
   type Reported,
@@ -157,6 +161,10 @@ export async function runToolVerb(cli: Cli, verb: Verb, argv: string[]): Promise
         return await render(verb, asked)
       case 'theme propose':
         return await propose(verb, asked)
+      case 'project check':
+        return await checkProject(verb, asked)
+      case 'project new':
+        return await newProject(verb, asked)
       default:
         throw new Error(`polymorph: ${verb.name} names the tools and has no runner`)
     }
@@ -897,6 +905,70 @@ async function propose(verb: Verb, asked: Asked): Promise<Outcome> {
     else for (const line of savedLines(saved)) cli.out(line)
   }
   return { code: proposed.lawful && saved?.saved === true ? 0 : 1 }
+}
+
+/* -------------------------------------------------------------------------- */
+/* A design project                                                           */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * A folder named on the command line, as the tools take it: relative to the root when it is
+ * inside it, which is the project the tools read against, and absolute when it is not.
+ */
+function folderArgument(cli: Cli, folder: string): string {
+  const path = fromRoot(cli, folder)
+  return leaves(path) ? resolve(cli.root, folder) : path === '' ? '.' : path
+}
+
+/** A folder named on the command line that must be there, or a usage error that says why not. */
+function namedFolder(verb: Verb, cli: Cli, folder: string, flag?: string): string {
+  const full = resolve(cli.root, folder)
+  const named = flag === undefined ? '' : `\`--${flag}\` `
+  if (!existsSync(full)) throw new UsageError(verb, `${named}there is no folder ${folder}`)
+  if (!statSync(full).isDirectory()) {
+    throw new UsageError(verb, `${named}${folder} is a file; name a design project's folder`)
+  }
+  return folderArgument(cli, folder)
+}
+
+/**
+ * `project check`: `check_project` on a folder, each fault printed as `<file> <JSON path>:
+ * <sentence>`. It exits 1 on a fault; a warning, an id given and a note do not.
+ */
+async function checkProject(verb: Verb, asked: Asked): Promise<Outcome> {
+  const { cli, args, json, ask } = asked
+  if (args.positionals.length !== 1) {
+    throw new UsageError(verb, 'name one folder: `project check <folder>`')
+  }
+  const path = namedFolder(verb, cli, args.positionals[0] as string)
+  const before = args.values.get('previous')
+  const previous = before === undefined ? undefined : namedFolder(verb, cli, before, 'previous')
+  const answer = await ask('check_project', {
+    path,
+    ...(previous === undefined ? {} : { previous }),
+  })
+  if (answer.isError) return refused(asked, answer)
+  const value = answer.value as CheckProjectReading
+  if (json) printJson(cli, value)
+  else for (const line of checkedProjectLines(value)) cli.out(line)
+  return { code: value.ok ? 0 : 1 }
+}
+
+/** `project new`: `new_project` on a folder of the project, which it creates when it is not there. */
+async function newProject(verb: Verb, asked: Asked): Promise<Outcome> {
+  const { cli, args, json, ask } = asked
+  if (args.positionals.length !== 1) {
+    throw new UsageError(verb, 'name one folder: `project new <folder>`')
+  }
+  const answer = await ask('new_project', {
+    path: folderArgument(cli, args.positionals[0] as string),
+    ...passed(args, 'system', 'name'),
+  })
+  if (answer.isError) return refused(asked, answer)
+  const value = answer.value as NewProjectReading
+  if (json) printJson(cli, value)
+  else for (const line of newProjectLines(value)) cli.out(line)
+  return { code: value.created ? 0 : 1 }
 }
 
 /* -------------------------------------------------------------------------- */

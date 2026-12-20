@@ -14,11 +14,13 @@ import { runtimeCard } from '../../screen/src/card'
 import { toolCaller } from './oneshot'
 import { createServer, encoded, TOOL_NAMES, TOOLS, WRITE_TOOL_NAMES } from './server'
 import type {
+  CheckProjectAnswer,
   ComponentAnswer,
   ComponentsAnswer,
   EmitScreenAnswer,
   FixAnswer,
   FixFileAnswer,
+  NewProjectAnswer,
   ProposeAnswer,
   RenderScreenAnswer,
   SaveThemeAnswer,
@@ -197,6 +199,29 @@ describe('every tool is a verb, and every verb names a tool that exists', () => 
       unread: { word: string; why: string }[]
     }>()
     expectTypeOf<SaveThemeAnswer>().toMatchTypeOf<{ saved: boolean; written: string[] }>()
+    expectTypeOf<CheckProjectAnswer>().toMatchTypeOf<{
+      ok: boolean
+      folder: string
+      previous: string | null
+      holds: Record<
+        'screens' | 'blocks' | 'systems' | 'palettes' | 'assets' | 'frames' | 'threads',
+        number
+      > | null
+      faults: { file: string; path: string; message: string }[]
+      warnings: { file: string; path: string; message: string }[]
+      ids: { file: string; kept: number; new: number; paths: string[] }[]
+      notes: string[]
+    }>()
+    expectTypeOf<NewProjectAnswer>().toMatchTypeOf<{
+      created: boolean
+      folder: string
+      system: string
+      palette: string
+      written: string[]
+      kept: string[]
+      faults: { file: string; path: string; message: string }[]
+      next: string
+    }>()
     expectTypeOf<ValidateAnswer>().toMatchTypeOf<{
       violations?: { climb: { rung: number; name: string }[] }[]
     }>()
