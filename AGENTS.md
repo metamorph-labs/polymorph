@@ -101,7 +101,7 @@ and on a schedule the owner keeps, not before each patch; a fault they find is f
 `pnpm gate` is the web gate:
 typecheck, lint, inventory, the browser projects, the `logic` project once in two halves (the files
 that run a measured package's code in process with coverage, and the rest without), the apps' builds, the docs site written as
-static pages, which fails on a page error or a dead link, the layout scan of the workbench's pages, the packages' builds, the size budgets, the static-page check, which loads the
+static pages, which fails on a page error or a dead link, the layout scan of the members' galleries and the sample screens, the packages' builds, the size budgets, the static-page check, which loads the
 elements' no-build files into a page served as plain files on Chromium, the Next.js gate,
 which builds an App Router application from the published React builds, and the Astro check,
 which builds an Astro site with the React integration from the same builds and installs Astro

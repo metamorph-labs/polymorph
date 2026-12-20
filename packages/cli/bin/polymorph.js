@@ -29,7 +29,7 @@ import { createJiti } from 'jiti'
  * need the server's code, which `packages/cli/src` may not import. So this file
  * builds both functions from `packages/mcp/src` with the context the MCP bin
  * builds: the registry, this checkout as the root the vocabulary is read from,
- * the working directory as the project, and the workbench's screen builder.
+ * the working directory as the project, and the docs site's screen builder.
  * Each is loaded the first time a verb calls it, so `add` or `diff` never loads
  * the linters the tools carry.
  */
@@ -48,7 +48,7 @@ const context = (project) => ({
   registry,
   root: SOURCE,
   project,
-  screenBuilder: resolve(SOURCE, 'apps/workbench/screen.build.mjs'),
+  screenBuilder: resolve(SOURCE, 'apps/docs/screen.build.mjs'),
 })
 
 let caller

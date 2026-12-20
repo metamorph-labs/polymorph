@@ -103,6 +103,27 @@ describe('the plan for one change', () => {
     expect(result.enginesOwed).toBe(false)
   })
 
+  it('a page of the docs site: the site is built and checked, and the layout scan is not', () => {
+    const result = plan(modified('apps/docs/src/pages/HomePage.tsx'), facts)
+    expect(result.builds).toEqual(['@polymorph/docs'])
+    expect(result.stages.site).toBe(true)
+    expect(result.stages.layout).toBe(false)
+    expect(result.reasons['stage:layout']).toBe(
+      'skipped: nothing the galleries or the sample screens are drawn with changed',
+    )
+  })
+
+  it('a file the galleries are drawn with: the layout scan, and both builds it reads', () => {
+    const result = plan(modified('apps/docs/src/harness/Gallery.tsx'), facts)
+    expect(result.builds).toEqual(['@polymorph/docs', '@polymorph/workbench'])
+    expect(result.stages.site).toBe(true)
+    expect(result.stages.layout).toBe(true)
+    expect(result.reasons['stage:layout']).toContain('the members’ galleries are drawn with')
+    expect(result.reasons['build:@polymorph/workbench']).toBe(
+      'runs: the layout scan reads its build',
+    )
+  })
+
   it('one screen of an app: that app is checked, tested and built, and nothing else', () => {
     const screen = 'apps/mail/src/screens/ContactsPage.tsx'
     const result = plan(modified(screen), facts)

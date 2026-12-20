@@ -34,6 +34,7 @@
     "@polymorph/react-ui": "workspace:*",
     "@polymorph/recipes": "workspace:*",
     "@polymorph/registry": "workspace:*",
+    "@polymorph/screen": "workspace:*",
     "@polymorph/spec": "workspace:*",
     "@polymorph/theme": "workspace:*",
     "prettier": "^3.9.6",

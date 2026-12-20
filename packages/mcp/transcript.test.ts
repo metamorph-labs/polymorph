@@ -814,7 +814,7 @@ describe('validate agrees with the local toolchain, on identical input', () => {
    * the probe here without the matching edit there fails a law instead of
    * causing a race.
    */
-  const PROBE = 'apps/workbench/src/relay/validate-probe.tsx'
+  const PROBE = 'apps/docs/src/validate-probe.tsx'
   const code = readFileSync(resolve(ROOT, 'packages/rules/fixtures/app-violations.tsx'), 'utf8')
 
   interface Reported {

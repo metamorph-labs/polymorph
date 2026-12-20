@@ -353,10 +353,10 @@ describe('the ranges an install writes', () => {
     }
   }
 
-  const react = (workbench: Record<string, string>) => ({
+  const react = (docs: Record<string, string>) => ({
     'packages/react-ui': { version: '1.0.0', dependencies: { 'react-aria': '^3.50.0' } },
     'packages/react': { version: '1.0.0', dependencies: { lucide: '^1.27.0' } },
-    'apps/workbench': { dependencies: workbench },
+    'apps/docs': { dependencies: docs },
   })
 
   it('refuses two React manifests that range one package differently, whichever is asked for', () => {
@@ -365,7 +365,7 @@ describe('the ranges an install writes', () => {
     const disagree = react({ 'react-aria': '^3.49.0' })
     const message =
       'registry: packages/react-ui/package.json declares react-aria at ^3.50.0 and ' +
-      'apps/workbench/package.json declares it at ^3.49.0 — an install writes one range for ' +
+      'apps/docs/package.json declares it at ^3.49.0 — an install writes one range for ' +
       'it, so make them agree'
     expect(thrown(disagree, (root) => readPackageVersions(root, ['react-aria']))).toBe(message)
     expect(thrown(disagree, (root) => readPackageVersions(root, ['lucide']))).toBe(message)

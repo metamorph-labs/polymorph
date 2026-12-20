@@ -90,7 +90,6 @@ export default defineConfig({
       'src/pages/index.ts',
       'src/harness/MoodboardPage.tsx',
       'src/composer/index.ts',
-      'screen.html',
     ],
   },
   server: {
@@ -112,7 +111,6 @@ export default defineConfig({
         './src/pages/index.ts',
         './src/harness/MoodboardPage.tsx',
         './src/composer/index.ts',
-        './src/screen/main.tsx',
       ],
     },
   },
@@ -126,16 +124,8 @@ export default defineConfig({
      */
     chunkSizeWarningLimit: 2_400,
     rolldownOptions: {
-      /**
-       * Two HTML entries. `index.html` is the workbench. `screen.html` is the screen page: the
-       * document the MCP tool `render_screen` draws a spec in (`src/screen/main.tsx`). It is a
-       * separate entry because the tool loads it with no toolbar, router or registry around the
-       * screen. `screen.build.mjs` builds that entry alone, in memory, for the tool. It is listed
-       * here so that every build of the workbench compiles it too.
-       */
       input: {
         main: src('./index.html'),
-        screen: src('./screen.html'),
       },
     },
   },

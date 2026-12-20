@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * `pnpm layout` measures the workbench's own pages for layout faults.
+ * `pnpm layout` measures the members' galleries and the sample screens for
+ * layout faults.
  *
  * It opens every member's gallery, the Relay screens and the sample pages in
  * Chromium, in three views (`VIEWS`), and runs the layout measure on each: the
@@ -20,14 +21,19 @@
  * draws the member in a way no screen does, or the measure when the report is
  * false (`packages/mcp/src/measure.test.ts` holds a page for each).
  *
- * It measures the built workbench (`apps/workbench/dist`, so run `pnpm build`
- * first) and serves it itself, on a port the system picks, so two runs on one
- * machine do not meet. `pnpm gate` runs it after the apps' builds.
+ * A gallery is drawn whole by the docs site's specimen document
+ * (`apps/docs/src/frame.tsx`, at `/frame.html?component=<member>`), every entry
+ * in one page. The Relay screens and the sample pages are drawn by the
+ * workbench (`WORKBENCH`). The scan measures the built apps (`apps/docs/dist`
+ * and `apps/workbench/dist`, so run `pnpm build` first) and serves each itself,
+ * on a port the system picks, so two runs on one machine do not meet.
+ * `pnpm gate` runs it after the apps' builds.
  *
- * `node scripts/layout.mjs [pattern…]`: a pattern is a regular expression, and
- * only the routes one of them matches are measured, so
- * `pnpm layout breadcrumbs '^/pages/'` measures one gallery and the sample
- * pages.
+ * `node scripts/layout.mjs [pattern…]`: a pattern is a regular expression,
+ * matched against a page's address without regard to case, and only the pages
+ * one of them matches are measured, so `pnpm layout breadcrumbs '^/pages/'`
+ * measures one gallery and the sample pages. Only the builds the chosen pages
+ * are drawn in need to exist.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -40,7 +46,14 @@ import { chromium } from 'playwright'
 import ts from 'typescript'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const DIST = resolve(ROOT, 'apps/workbench/dist')
+
+/**
+ * The builds the pages are drawn in. The docs site draws every member's
+ * gallery. The workbench draws Relay and the sample pages, and its routes are
+ * read from where it declares them.
+ */
+const DOCS = { app: 'apps/docs', dist: resolve(ROOT, 'apps/docs/dist') }
+const WORKBENCH = { app: 'apps/workbench', dist: resolve(ROOT, 'apps/workbench/dist') }
 
 /**
  * The views each page is measured in: the narrowest phone the system supports
@@ -77,20 +90,14 @@ const PIXEL = Buffer.from(
 /** Pages measured at once. Each is a tab of one browser. */
 const WORKERS = Math.max(1, Math.min(4, availableParallelism() - 1))
 
-if (!existsSync(join(DIST, 'index.html'))) {
-  console.error('layout: apps/workbench/dist is missing. Run `pnpm build` first.')
-  process.exit(1)
-}
-
 const jiti = createJiti(import.meta.url)
 const source = (path) => jiti.import(resolve(ROOT, path))
 
 /**
- * The routes, read from where the workbench declares them. A member is in the
- * catalogue once it has a spec and a component, and its gallery's address is
- * its slug. Relay's screens are addressed inside `RelayApp`, which draws them,
- * so their paths are restated here: the inbox, the form, the settings and one
- * ticket.
+ * The pages. A member is in the catalogue once it has a spec and a component,
+ * and its gallery's address names it. Relay's screens are addressed inside
+ * `RelayApp`, which draws them, so their paths are restated here: the inbox,
+ * the form, the settings and one ticket.
  */
 const { loadRegistry } = await source('packages/registry/src/cache.ts')
 const { memberSlug } = await source('packages/registry/src/exceptions.ts')
@@ -101,18 +108,34 @@ const members = loadRegistry(ROOT).components.map((component) => component.name)
 const names = Object.fromEntries(members.map((name) => [memberSlug(name), name]))
 
 const routes = [
-  ...members.map((name) => ({ path: `/gallery/${memberSlug(name)}`, gallery: name })),
-  ...['', '/new', '/settings', '/t/T-2041'].map((rest) => ({ path: `${RELAY_ROOT}${rest}` })),
-  ...EXEMPLAR_SLUGS.map((slug) => ({ path: `${PAGES_ROOT}/${slug}` })),
+  ...members.map((name) => ({
+    site: DOCS,
+    path: `/frame.html?component=${encodeURIComponent(name)}`,
+    gallery: name,
+  })),
+  ...['', '/new', '/settings', '/t/T-2041'].map((rest) => ({
+    site: WORKBENCH,
+    path: `${RELAY_ROOT}${rest}`,
+  })),
+  ...EXEMPLAR_SLUGS.map((slug) => ({ site: WORKBENCH, path: `${PAGES_ROOT}/${slug}` })),
 ]
 
-const patterns = process.argv.slice(2).map((pattern) => new RegExp(pattern))
+const patterns = process.argv.slice(2).map((pattern) => new RegExp(pattern, 'i'))
 const chosen = routes.filter(
   (route) => patterns.length === 0 || patterns.some((pattern) => pattern.test(route.path)),
 )
 if (chosen.length === 0) {
   console.error('layout: no route matches.')
   process.exit(1)
+}
+
+/** The builds the chosen pages are drawn in. */
+const sites = [...new Set(chosen.map((route) => route.site))]
+for (const site of sites) {
+  if (!existsSync(join(site.dist, 'index.html'))) {
+    console.error(`layout: ${site.app}/dist is missing. Run \`pnpm build\` first.`)
+    process.exit(1)
+  }
 }
 
 /**
@@ -142,21 +165,28 @@ const TYPES = {
 }
 
 /**
- * The built workbench, served as its host serves it: a file where one exists,
- * and the application's one document for every route.
+ * A built app, served as its host serves it: a file where one exists, and the
+ * application's one document for every route. Returns the address it listens
+ * at and the server.
  */
-const server = createServer((request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname))
-  const file = join(DIST, path)
-  const found = file.startsWith(DIST) && existsSync(file) && statSync(file).isFile()
-  const served = found ? file : join(DIST, 'index.html')
-  response.writeHead(200, {
-    'content-type': TYPES[extname(served)] ?? 'application/octet-stream',
+async function serve(dist) {
+  const server = createServer((request, response) => {
+    const path = normalize(decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname))
+    const file = join(dist, path)
+    const found = file.startsWith(dist) && existsSync(file) && statSync(file).isFile()
+    const served = found ? file : join(dist, 'index.html')
+    response.writeHead(200, {
+      'content-type': TYPES[extname(served)] ?? 'application/octet-stream',
+    })
+    response.end(readFileSync(served))
   })
-  response.end(readFileSync(served))
-})
-await new Promise((ready) => server.listen(0, '127.0.0.1', ready))
-const origin = `http://127.0.0.1:${server.address().port}`
+  await new Promise((ready) => server.listen(0, '127.0.0.1', ready))
+  return { server, origin: `http://127.0.0.1:${server.address().port}` }
+}
+
+/** Each chosen build's server, by build. */
+const servers = new Map()
+for (const site of sites) servers.set(site, await serve(site.dist))
 
 /** One page, drawn and settled, then measured. Returns what is wrong with it, as lines. */
 async function measure(page, route) {
@@ -164,7 +194,7 @@ async function measure(page, route) {
   const onError = (error) => errors.push(`It threw: ${error.message}`)
   page.on('pageerror', onError)
   try {
-    await page.goto(`${origin}${route.path}`, { waitUntil: 'networkidle' })
+    await page.goto(`${servers.get(route.site).origin}${route.path}`, { waitUntil: 'networkidle' })
     // Layout is final once the fonts are in and a frame has been drawn with them.
     await page.evaluate(async () => {
       const frame = () => new Promise((drawn) => globalThis.requestAnimationFrame(() => drawn()))
@@ -231,7 +261,7 @@ try {
   }
 } finally {
   await browser.close()
-  server.close()
+  for (const { server } of servers.values()) server.close()
 }
 
 failures.sort((a, b) => a.route.localeCompare(b.route) || a.view - b.view)

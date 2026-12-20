@@ -10,12 +10,14 @@ import type { ScreenSpec } from './src/schema'
 import { validateSpec } from './src/validate'
 
 /**
- * The round trip: Relay's screens, re-expressed as specs.
+ * The round trip: screens described instead of written.
  *
  * The claim is that a screen can be described instead of written. The way to
  * test that is to describe screens that already exist and check whether the
- * description holds. `design/screens/*.json` holds Relay's three screens as
- * composition. This file emits them and asks two questions.
+ * description holds. `design/screens/*.json` holds a support desk's screens as
+ * composition. This file emits them and asks whether the vocabulary accepts
+ * them, and whether the three written as a container and a view have the shape
+ * a container renders.
  *
  * **Does the vocabulary accept it?** The emitted files are written into
  * `packages/spec/.emitted/` and typechecked against the real
@@ -25,13 +27,8 @@ import { validateSpec } from './src/validate'
  * not have would fail against the component's actual types. The test needs no
  * knowledge of what `ListPage` takes.
  *
- * **Do the specs still describe Relay?** A spec that stopped covering the
- * screen it was written from would pass every test above while describing
- * nothing real. So the last law reads the hand-written screens and checks that
- * the specs mention what they compose.
- *
- * **Does it hold for screens not listed here?** The three above are listed by
- * hand because the questions asked of them are about Relay. Every other law in
+ * **Does it hold for screens not listed here?** The three below are listed by
+ * hand because the question asked of them is about their container. Every other law in
  * this file globs `design/screens/` instead, because the *composer* also saves
  * there. A screen made with the mouse must validate, emit and typecheck as
  * strictly as one written by hand, and a law that names its subjects cannot
@@ -44,15 +41,14 @@ import { validateSpec } from './src/validate'
  */
 
 const ROOT = resolve(import.meta.dirname, '../..')
-const RELAY = 'apps/workbench/src/relay'
 const SCREENS_DIR = resolve(ROOT, 'design/screens')
 const EMITTED = resolve(import.meta.dirname, '.emitted')
 
-/** The three screens Relay was written from, and the file each mirrors. */
+/** The three screens written as a container and a view, and the view each spec emits. */
 const SCREENS = [
-  { spec: 'inbox', view: 'InboxView', from: 'InboxPage.tsx' },
-  { spec: 'new-ticket', view: 'NewTicketView', from: 'NewTicketPage.tsx' },
-  { spec: 'settings', view: 'SettingsView', from: 'SettingsPage.tsx' },
+  { spec: 'inbox', view: 'InboxView' },
+  { spec: 'new-ticket', view: 'NewTicketView' },
+  { spec: 'settings', view: 'SettingsView' },
 ]
 
 /** Everything in the directory, both shipped and composer-saved. */
@@ -75,11 +71,11 @@ let typecheck: { code: number; output: string }
 beforeAll(async () => {
   mkdirSync(EMITTED, { recursive: true })
 
-  // The domain type a real consumer would already have. Relay's `Ticket` lives
-  // in the screen's own directory. The emitted view only needs it to exist.
+  // The domain types a real consumer would already have, in the screen's own
+  // directory. The emitted views only need them to exist.
   writeFileSync(
     resolve(EMITTED, 'tickets.ts'),
-    readFileSync(resolve(ROOT, RELAY, 'tickets.ts'), 'utf8'),
+    readFileSync(resolve(import.meta.dirname, 'fixtures/tickets.ts'), 'utf8'),
   )
 
   for (const file of EVERY) {
@@ -150,29 +146,7 @@ describe('every screen in design/screens/, by construction', () => {
   })
 })
 
-describe('Relay’s screens, re-expressed as specs', () => {
-  it('still describe the screens they were written from', () => {
-    /*
-     * This law keeps the round trip meaningful. Everything above would pass if
-     * a spec stopped covering its screen, because it would be a lawful
-     * description of something that no longer exists. So the hand-written
-     * screen is read for the components it composes, and the spec must mention
-     * them.
-     *
-     * The check is deliberately one-directional. A spec may name *more* than its
-     * screen (the emitted view takes as props what the container computes, and a
-     * container may wrap things the view does not). It may not name fewer,
-     * because that is the direction drift goes.
-     */
-    for (const screen of SCREENS) {
-      const spec = JSON.stringify(specOf(screen.spec))
-      const missing = [...composedBy(screen.from)]
-        .filter((name) => !spec.includes(`"${name}"`))
-        .sort()
-      expect(missing, `${screen.spec} no longer covers ${screen.from}`).toEqual([])
-    }
-  })
-
+describe('the screens written as a container and a view', () => {
   it('produce views a container can actually render', () => {
     // Every input is a prop the container supplies, so a view with no inputs
     // would be a screen with no data. A view that binds something it was not
@@ -189,30 +163,6 @@ describe('Relay’s screens, re-expressed as specs', () => {
     }
   })
 })
-
-/**
- * The components a screen composes in its returned tree.
- *
- * It is scoped to the `return`, and that boundary is the container/view split.
- * Above it a screen has state, derived data and, in InboxPage, column
- * definitions whose cells render `Avatar` and `Badge`. Those are *code*: a
- * function per cell, which a spec cannot express and correctly receives as an
- * input. Below the return is composition, which is what a spec is for. A scan
- * of the whole file would require the spec to cover the cell renderers, and a
- * spec that covered them would no longer be declarative.
- */
-function composedBy(file: string): Set<string> {
-  const source = readFileSync(resolve(ROOT, RELAY, file), 'utf8')
-  const tree = source.slice(source.lastIndexOf('\n  return ('))
-
-  const names = [...tree.matchAll(/<([A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)?)[\s/>]/g)].map(
-    (match) => match[1] as string,
-  )
-
-  // `SettingsArchetype` is `SettingsPage` under an alias. The screen and the
-  // archetype share a name, and only the container has to disambiguate.
-  return new Set(names.filter((name) => name !== 'SettingsArchetype'))
-}
 
 /**
  * A project for one `tsc` run over one scratch directory.

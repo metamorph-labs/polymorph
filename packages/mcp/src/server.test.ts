@@ -37,8 +37,8 @@ interface Answer {
   text: string
 }
 
-/** The page `render_screen` draws in is built by the workbench, as the entry point says. */
-const SCREEN_BUILDER = resolve(ROOT, 'apps/workbench/screen.build.mjs')
+/** The page `render_screen` draws in is built by the docs site, as the entry point says. */
+const SCREEN_BUILDER = resolve(ROOT, 'apps/docs/screen.build.mjs')
 
 async function connect(project?: string, screenBuilder?: string): Promise<Client> {
   const [near, far] = InMemoryTransport.createLinkedPair()

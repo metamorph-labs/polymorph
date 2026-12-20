@@ -59,12 +59,13 @@ const PUBLISHED: Record<string, string> = Object.fromEntries(
 /**
  * Where a linked package can be found, in pnpm's per-package layout. A caller
  * names the directories to look in first: a framework's packages, whose
- * install holds that framework and its tools.
+ * install holds that framework and its tools. The docs site's install holds
+ * every system's webfonts, which no package installs.
  */
 const NODE_MODULES = [
   resolve(ROOT, 'packages/react-ui/node_modules'),
   resolve(ROOT, 'packages/react/node_modules'),
-  resolve(ROOT, 'apps/workbench/node_modules'),
+  resolve(ROOT, 'apps/docs/node_modules'),
   resolve(ROOT, 'node_modules'),
 ]
 

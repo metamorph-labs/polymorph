@@ -716,7 +716,7 @@ describe('install', () => {
     // The checkout the server reads from (what `pnpm mcp` gives a server started
     // in this repository), and a package inside it. Nothing may be written, so
     // the test checks only the refusal.
-    for (const inside of [ROOT, resolve(ROOT, 'apps/workbench')]) {
+    for (const inside of [ROOT, resolve(ROOT, 'apps/docs')]) {
       expect(() =>
         install({ registry, root: ROOT, project: inside }, { items: ['button'] }),
       ).toThrow('a checkout of polymorph itself')

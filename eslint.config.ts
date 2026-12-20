@@ -36,10 +36,11 @@ import tseslint from 'typescript-eslint'
 const APP_CODE = ['apps/**/*.{ts,tsx}']
 
 /**
- * The dev harness is a tool for inspecting the system, not product code. It
- * draws swatches in arbitrary resolved colours, and its toolbar is plain HTML
- * outside the vocabulary. The exemption is declared here and explained in
- * `apps/workbench/src/harness/README.md`. Relay, the demo product, has none.
+ * The harness is what an app shows of the system that no member can be: a
+ * swatch in an arbitrary resolved colour, a frame around a specimen, a toolbar
+ * of plain HTML outside the vocabulary it switches. The exemption is declared
+ * here and explained in `apps/docs/src/harness/README.md`. A screen built from
+ * the vocabulary has none.
  */
 const HARNESS = ['apps/*/src/harness/**']
 

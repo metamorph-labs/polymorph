@@ -194,11 +194,13 @@ describe('what the inventory looks at', () => {
     expect(collectExceptions(ROOT).filter((exception) => exception.rung === null)).toEqual([])
   })
 
-  it('gives the rung-4 zone a reason specific enough to review', () => {
-    const [bespoke] = collectExceptions(ROOT).filter(
-      (exception) => exception.rung === RUNGS.bespoke,
-    )
-    expect(bespoke?.reason.length, 'a one-word reason is not a reason').toBeGreaterThan(30)
+  it('gives every rung-4 zone a reason specific enough to review', () => {
+    const zones = collectExceptions(ROOT).filter((exception) => exception.rung === RUNGS.bespoke)
+    for (const zone of zones) {
+      expect(zone.reason.length, `${zone.file}: a one-word reason is not a reason`).toBeGreaterThan(
+        30,
+      )
+    }
   })
 })
 

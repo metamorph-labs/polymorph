@@ -97,11 +97,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CDN = join(ROOT, 'packages/elements-ui/dist/cdn')
 const PAGES = join(ROOT, 'scripts/no-build-page')
 /**
- * The webfonts the pages link, served from the workbench's install. A page wearing a system
- * loads that system's fonts, as `polymorph init --framework elements` writes it, so no member
- * warns that a font is missing. They are served here because the gate reaches no network.
+ * The webfonts the pages link, served from the docs site's install, which holds every system's
+ * families. A page wearing a system loads that system's fonts, as `polymorph init --framework
+ * elements` writes it, so no member warns that a font is missing. They are served here because
+ * the gate reaches no network.
  */
-const FONTS = join(ROOT, 'apps/workbench/node_modules/@fontsource-variable')
+const FONTS = join(ROOT, 'apps/docs/node_modules/@fontsource-variable')
 
 /** The fixed order. */
 const ENGINES = [

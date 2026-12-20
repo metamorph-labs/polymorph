@@ -323,6 +323,26 @@ const ENGINE_OWED = [
 /** A package's page: its `README.md` or its `CHANGELOG.md`. */
 const PACKAGE_PAGE = /^[^/]+\/[^/]+\/(README|CHANGELOG)\.md$/
 
+/**
+ * The files of the docs site's specimen document that the layout scan draws each member's whole
+ * gallery with (`scripts/layout.mjs`): the document, its module, the gallery's harness, and the
+ * site's themes, fonts and configuration. The packages it imports reach the scan through the
+ * graph.
+ */
+const GALLERY_DOCUMENT: ReadonlySet<string> = new Set([
+  'apps/docs/frame.html',
+  'apps/docs/src/frame.tsx',
+  'apps/docs/src/harness/Gallery.tsx',
+  'apps/docs/src/harness/gallery.module.css',
+  'apps/docs/src/themes.ts',
+  'apps/docs/src/fonts.ts',
+  'apps/docs/src/fonts.gen.ts',
+  'apps/docs/vite.config.ts',
+])
+
+/** The applications whose builds the layout scan draws its pages in. */
+const LAYOUT_APPS: readonly string[] = ['apps/docs', 'apps/workbench']
+
 /** The files ESLint reads. */
 const ESLINT_FILE = /\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte)$/
 /** Files a rule reads beside the file it lints: an Angular template, an imported stylesheet. */
@@ -645,8 +665,13 @@ function classify(change: Change, facts: Facts): Effect {
   if (owner) {
     const project = projectOf(path, facts.vitest)
     const test = project !== undefined
+    const gallery = GALLERY_DOCUMENT.has(path)
     return {
-      rule: test ? `a test of ${owner.name}` : `a file of ${owner.name}`,
+      rule: test
+        ? `a test of ${owner.name}`
+        : gallery
+          ? `a file of ${owner.name} the members’ galleries are drawn with`
+          : `a file of ${owner.name}`,
       logic: true,
       own: owner.dir,
       test,
@@ -655,6 +680,7 @@ function classify(change: Change, facts: Facts): Effect {
       engines:
         ENGINE_OWED.some((pattern) => pattern.test(path)) ||
         (project !== undefined && project.engine !== 'node'),
+      ...(gallery ? { stages: { layout: true } } : {}),
     }
   }
 
@@ -1191,23 +1217,37 @@ export function plan(changes: Change[], facts: Facts): Plan {
   reasons.coverage =
     'owed at the full gate: coverage measures the logic project whole, and its thresholds are held at a release'
 
-  /* The applications' builds, the site and the layout scan. */
+  /*
+   * The applications' builds, the site and the layout scan. The scan draws every member's gallery
+   * in the docs site's specimen document and the sample screens in the workbench, so it runs when
+   * the workbench is reached, when a package the docs site imports is, or when a file of the
+   * specimen document changed (`GALLERY_DOCUMENT`). A guide reaches the docs site and draws no
+   * gallery.
+   */
   const stageBy = (stage: keyof NonNullable<Effect['stages']>) =>
     first((effect) => effect.stages?.[stage])
   const site = runtime.has('apps/docs') || stageBy('site') !== undefined
-  const layout = runtime.has('apps/workbench') || stageBy('layout') !== undefined
+  const galleries = (facts.packages.find((entry) => entry.dir === 'apps/docs')?.runtime ?? [])
+    .map((name) => facts.packages.find((entry) => entry.name === name)?.dir)
+    .find((dir) => dir !== undefined && runtime.has(dir))
+  const layoutBy = runtime.has('apps/workbench') ? 'apps/workbench' : galleries
+  const layout = layoutBy !== undefined || stageBy('layout') !== undefined
   const builds = facts.packages
     .filter((entry) => entry.dir.startsWith('apps/'))
     .filter(
       (entry) =>
         runtime.has(entry.dir) ||
         (entry.dir === 'apps/docs' && site) ||
-        (entry.dir === 'apps/workbench' && layout),
+        (LAYOUT_APPS.includes(entry.dir) && layout),
     )
     .map((entry) => {
+      const readers = [
+        ...(entry.dir === 'apps/docs' && site ? ['the site check'] : []),
+        ...(LAYOUT_APPS.includes(entry.dir) && layout ? ['the layout scan'] : []),
+      ]
       reasons[`build:${entry.name}`] = runtime.has(entry.dir)
         ? `runs: ${entry.name} ${runtime.get(entry.dir)}`
-        : `runs: ${entry.dir === 'apps/docs' ? 'the site check' : 'the layout scan'} reads its build`
+        : `runs: ${readers.join(' and ')} ${readers.length === 1 ? 'reads' : 'read'} its build`
       return entry.name
     })
     .sort()
@@ -1217,8 +1257,14 @@ export function plan(changes: Change[], facts: Facts): Plan {
     ? `runs: ${runtime.has('apps/docs') ? `@polymorph/docs ${runtime.get('apps/docs')}` : because(stageBy('site') as { change: Change; effect: Effect })}`
     : 'skipped: nothing the docs site is built from changed'
   reasons['stage:layout'] = layout
-    ? `runs: ${runtime.has('apps/workbench') ? `@polymorph/workbench ${runtime.get('apps/workbench')}` : because(stageBy('layout') as { change: Change; effect: Effect })}`
-    : 'skipped: nothing the workbench is built from changed'
+    ? `runs: ${
+        layoutBy === 'apps/workbench'
+          ? `@polymorph/workbench ${runtime.get(layoutBy)}`
+          : layoutBy !== undefined
+            ? `the galleries draw ${nameOf(layoutBy)}, which ${runtime.get(layoutBy)}`
+            : because(stageBy('layout') as { change: Change; effect: Effect })
+      }`
+    : 'skipped: nothing the galleries or the sample screens are drawn with changed'
 
   /*
    * The size budgets, the static-page check and the Next.js gate, and the builds they read. A

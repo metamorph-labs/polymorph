@@ -9,8 +9,8 @@ import { describe, expect, it } from 'vitest'
  * Checks that two implementations of the slug rule agree. `gallerySlug` is in the engine, and
  * the fixtures and the identity attribute (`memberAttr`) use it. `memberSlug` is in the registry,
  * and the exceptions audit uses it. The registry sits below the engine and does not depend on it,
- * so the rule exists twice and this law keeps the copies in step. This app is the only package
- * allowed to import both, so the check lives here. It runs over every member name in the real
+ * so the rule exists twice and this law keeps the copies in step. Only an app may import both,
+ * and the docs site does, so the check lives here. It runs over every member name in the real
  * catalogue, not a sample, so a name on which the two disagree cannot ship.
  */
 describe('memberSlug matches gallerySlug', () => {

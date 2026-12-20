@@ -14,7 +14,7 @@ import {
 import { readSystems } from './theme'
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const WORKBENCH = resolve(ROOT, 'apps/workbench')
+const DOCS = resolve(ROOT, 'apps/docs')
 
 /** A guest system with the given fonts and heading weights. */
 function guest(
@@ -96,8 +96,8 @@ describe('the font loaders', () => {
     ])
     // The body family draws no heading step, so the weight is not asked of it.
     expect(loaderOf(loaders, 'Space Grotesk Variable').demands).toEqual([])
-    // Lora's weight axis is 400–700 in the package the workbench installs, so 300 is refused.
-    expect(() => assertWeightsShipped(WORKBENCH, '@polymorph/workbench', loaders)).toThrow(
+    // Lora's weight axis is 400–700 in the package the docs site installs, so 300 is refused.
+    expect(() => assertWeightsShipped(DOCS, '@polymorph/docs', loaders)).toThrow(
       'system "light-headings" sets overrides.type.titleWeight 300, and "Lora Variable" ' +
         'draws weights 400–700 only',
     )
@@ -142,27 +142,27 @@ describe('a heading weight the family must ship', () => {
   })
 
   it('reads the axis from the package the app installs', () => {
-    // Lora's axis is 400–700 and Space Grotesk's 300–700, in the packages the workbench installs.
+    // Lora's axis is 400–700 and Space Grotesk's 300–700, in the packages the docs site installs.
     const refused = fontLoaders([
       guest({ display: { family: 'Lora Variable' } }, { displayWeight: 300 }),
     ]).filter((loader) => loader.family === 'Lora Variable')
-    expect(() => assertWeightsShipped(WORKBENCH, '@polymorph/workbench', refused)).toThrow(
-      'registry: @polymorph/workbench cannot draw a heading weight a system file sets:\n' +
+    expect(() => assertWeightsShipped(DOCS, '@polymorph/docs', refused)).toThrow(
+      'registry: @polymorph/docs cannot draw a heading weight a system file sets:\n' +
         '  system "light-headings" sets overrides.type.displayWeight 300, and "Lora Variable" ' +
         'draws weights 400–700 only',
     )
     const drawn = fontLoaders([
       guest({ body: { family: 'Space Grotesk Variable' } }, { titleWeight: 300 }),
     ]).filter((loader) => loader.family === 'Space Grotesk Variable')
-    expect(() => assertWeightsShipped(WORKBENCH, '@polymorph/workbench', drawn)).not.toThrow()
+    expect(() => assertWeightsShipped(DOCS, '@polymorph/docs', drawn)).not.toThrow()
   })
 
   it('leaves a package that is not installed to the install check', () => {
-    // The workbench installs no static Inter, so the weight check passes it on.
+    // The docs site installs no static Inter, so the weight check passes it on.
     const loaders = [staticLoader]
-    expect(() => assertWeightsShipped(WORKBENCH, '@polymorph/workbench', loaders)).not.toThrow()
-    expect(() => assertResolvable(WORKBENCH, '@polymorph/workbench', loaders)).toThrow(
-      'pnpm add @fontsource/inter --filter @polymorph/workbench',
+    expect(() => assertWeightsShipped(DOCS, '@polymorph/docs', loaders)).not.toThrow()
+    expect(() => assertResolvable(DOCS, '@polymorph/docs', loaders)).toThrow(
+      'pnpm add @fontsource/inter --filter @polymorph/docs',
     )
   })
 })

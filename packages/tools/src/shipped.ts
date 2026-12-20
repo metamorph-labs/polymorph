@@ -29,7 +29,7 @@ export function shippedRegistry(): Registry {
   return JSON.parse(readFileSync(resolve(SOURCE, 'registry/registry.json'), 'utf8')) as Registry
 }
 
-/** The page `render_screen` draws in, built by the workbench when the package was built. */
+/** The page `render_screen` draws in, built by the docs site's builder with the package. */
 export const SCREEN_PAGE = resolve(SOURCE, 'screen')
 
 /**

@@ -46,7 +46,7 @@ const REGISTRY_INPUTS = [
   'packages/{react,vue,svelte,solid,angular,elements}/src/**',
   'packages/{vue,svelte,solid,angular,elements}-ui/src/**',
   'packages/*/package.json',
-  'apps/workbench/package.json',
+  'apps/docs/package.json',
   '!packages/*/src/**/*.test.{ts,tsx}',
 ]
 
@@ -67,6 +67,31 @@ const NATIVE_STARTERS = [
 
 /** The publish step's rewrites, which the packaging laws run on the built manifest. */
 const PUBLISH = ['scripts/publish-packages.mjs', 'scripts/published-*.mjs']
+
+/**
+ * The screen page `render_screen` draws in, which the docs site's builder builds in memory
+ * (`apps/docs/screen.build.mjs`): its document and modules, the site's themes and fonts it draws
+ * with, and the site's configuration and manifest the build reads.
+ */
+const SCREEN_PAGE = [
+  'apps/docs/screen.html',
+  'apps/docs/screen.build.mjs',
+  'apps/docs/src/screen/**',
+  'apps/docs/src/themes.ts',
+  'apps/docs/src/fonts.ts',
+  'apps/docs/src/fonts.gen.ts',
+  'apps/docs/src/llms.ts',
+  'apps/docs/vite.config.ts',
+  'apps/docs/package.json',
+]
+
+/** The packages the screen page draws with, beyond the bins' own. */
+const SCREEN_PAGE_PACKAGES = [
+  '@polymorph/engine',
+  '@polymorph/react',
+  '@polymorph/react-ui',
+  '@polymorph/recipes',
+]
 
 /** The Relay screens the emitters write into the workbench, which their laws compare. */
 const RELAY_VIEWS = ['apps/workbench/src/relay/**']
@@ -207,11 +232,11 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
   },
   {
     file: 'packages/mcp/transcript.test.ts',
-    packages: [...TOOLS, '@polymorph/workbench'],
-    paths: TOOLS_PATHS,
+    packages: [...TOOLS, ...SCREEN_PAGE_PACKAGES],
+    paths: [...TOOLS_PATHS, ...SCREEN_PAGE],
     reasons: [
-      'drives the MCP server over stdio, which builds the registry and renders with the workbench’s screen builder',
-      'runs the repository’s ESLint on a probe under apps/workbench, so the lint configuration reaches it',
+      'drives the MCP server over stdio, which builds the registry and renders with the docs site’s screen builder',
+      'runs the repository’s ESLint on a probe under apps/docs, so the lint configuration reaches it',
       'holds the system card to its character budget',
     ],
   },
@@ -286,8 +311,8 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
   },
   {
     file: 'packages/tools/packaging.test.ts',
-    packages: [...TOOLS, '@polymorph/tools', '@polymorph/elements-ui', '@polymorph/workbench'],
-    paths: [...TOOLS_PATHS, ...PUBLISH, ...NATIVE_STARTERS, 'LICENSE', 'NOTICE'],
+    packages: [...TOOLS, ...SCREEN_PAGE_PACKAGES, '@polymorph/tools', '@polymorph/elements-ui'],
+    paths: [...TOOLS_PATHS, ...SCREEN_PAGE, ...PUBLISH, ...NATIVE_STARTERS, 'LICENSE', 'NOTICE'],
     reasons: [
       'builds and packs the tools as the publish step does: the registry, the screen page, the elements’ no-build files and the native starters',
       'runs the installed bins and the MCP server outside the checkout',
@@ -311,7 +336,7 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
     ],
   },
   {
-    file: 'apps/workbench/src/member-slug.test.ts',
+    file: 'apps/docs/src/member-slug.test.ts',
     packages: ['@polymorph/engine', '@polymorph/registry'],
     paths: REGISTRY_INPUTS,
     reasons: [
@@ -385,10 +410,10 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
   },
   {
     file: 'packages/mcp/src/render.test.ts',
-    packages: [...TOOLS, '@polymorph/workbench'],
-    paths: TOOLS_PATHS,
+    packages: [...TOOLS, ...SCREEN_PAGE_PACKAGES],
+    paths: [...TOOLS_PATHS, ...SCREEN_PAGE],
     reasons: [
-      '`render_screen` builds the workbench’s screen page (apps/workbench/screen.build.mjs) and draws it in Chromium',
+      '`render_screen` builds the docs site’s screen page (apps/docs/screen.build.mjs) and draws it in Chromium',
     ],
   },
   {
@@ -411,10 +436,10 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
   },
   {
     file: 'packages/mcp/src/verbs.test.ts',
-    packages: [...TOOLS, '@polymorph/workbench'],
-    paths: [...TOOLS_PATHS, 'platforms/ios/Examples/Relay/Screens/**'],
+    packages: [...TOOLS, ...SCREEN_PAGE_PACKAGES],
+    paths: [...TOOLS_PATHS, ...SCREEN_PAGE, 'platforms/ios/Examples/Relay/Screens/**'],
     reasons: [
-      'runs every CLI verb that asks the server, which builds the registry and renders with the workbench’s screen builder',
+      'runs every CLI verb that asks the server, which builds the registry and renders with the docs site’s screen builder',
       'emits the iOS example’s settings screen',
     ],
   },

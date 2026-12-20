@@ -34,7 +34,7 @@ import { createJiti } from 'jiti'
  * ignored, and someone who asked for a read-only server would get one that
  * writes.
  *
- * `render_screen` draws in a page the workbench owns. This file names the
+ * `render_screen` draws in a page the docs site owns. This file names the
  * program that builds it, as it names the two roots, and the tool runs that
  * program the first time it is called (`src/render.ts`).
  *
@@ -75,7 +75,7 @@ try {
     registry: loadRegistry(SOURCE),
     root: SOURCE,
     project: PROJECT,
-    screenBuilder: resolve(SOURCE, 'apps/workbench/screen.build.mjs'),
+    screenBuilder: resolve(SOURCE, 'apps/docs/screen.build.mjs'),
   })
 } catch (error) {
   console.error(`polymorph-mcp: ${error instanceof Error ? error.message : String(error)}`)
