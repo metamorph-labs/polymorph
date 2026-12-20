@@ -7,6 +7,7 @@ import { StudioLayout } from '../harness/studio/StudioLayout'
 import { useMeta } from '../meta'
 import { REGISTRY } from '../registry'
 import { DEFAULT_SYSTEM, findSystem } from '../themes'
+import { StudioDesign } from './design/StudioDesign'
 import { BrowserSupportDialog, KeysDialog } from './shell/HelpDialogs'
 import { HistoryPanel } from './shell/HistoryPanel'
 import { commandFor } from './shell/keys'
@@ -15,7 +16,6 @@ import { NewProjectDialog } from './shell/NewProjectDialog'
 import { OpenDialog } from './shell/OpenDialog'
 import { OutsideChangesDialog } from './shell/OutsideChangesDialog'
 import {
-  DesignPlaceholder,
   PreviewPlaceholder,
   type DesignSlot,
   type PreviewSlot,
@@ -88,7 +88,7 @@ export function StudioPage({ design, preview, session: given }: StudioPageProps)
 
   return (
     <StudioProvider session={session} registry={REGISTRY}>
-      <Studio design={design ?? DesignPlaceholder} preview={preview ?? PreviewPlaceholder} />
+      <Studio design={design ?? StudioDesign} preview={preview ?? PreviewPlaceholder} />
       <Toaster />
     </StudioProvider>
   )

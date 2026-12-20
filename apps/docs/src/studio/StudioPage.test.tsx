@@ -380,6 +380,27 @@ describe('the Studio page', () => {
     await vi.waitFor(() => expect(document.title).toBe('Studio · Polymorph'))
   })
 
+  it('draws the design panel in its slot, and a change made there is one step of the history', async () => {
+    const handle = await folderWithProject()
+    const made = testSession({ pickFolder: () => Promise.resolve(handle) })
+    await made.session.openFolder()
+    draw({ session: made.session, preview: PreviewProbe })
+    const system = state(made.session).project!.manifest.main.system
+    const before = state(made.session).project!.systems[system]!.axes.geometry
+    await userEvent.click(browser.getByRole('combobox', { name: 'Corners' }))
+    const other = browser
+      .getByRole('option')
+      .elements()
+      .find((option) => option.getAttribute('aria-selected') !== 'true')!
+    await userEvent.click(other)
+    await vi.waitFor(() =>
+      expect(state(made.session).project!.systems[system]!.axes.geometry).not.toBe(before),
+    )
+    expect(state(made.session).history.past.map((entry) => entry.label)).toEqual([
+      expect.stringMatching(/^Corners: /),
+    ])
+  })
+
   it('has no accessibility fault, with no project open and with one open', async () => {
     const { session } = testSession()
     const empty = draw({ session })

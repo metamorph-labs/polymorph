@@ -8,6 +8,8 @@
  * when it moves.
  */
 
+import type { Pairing } from '@polymorph/project'
+
 /** Where the canvas's content is drawn and at what scale (`harness/studio/view.ts`). */
 export interface CanvasPlace {
   x: number
@@ -41,6 +43,8 @@ export interface StudioView {
   screen: string | null
   /** The state of the screen on show, by id, or `null` for its first. */
   state: string | null
+  /** The system and palette the design panel edits, or `null` for the project's main pairing. */
+  pairing: Pairing | null
 }
 
 export const START: StudioView = {
@@ -52,6 +56,7 @@ export const START: StudioView = {
   dir: 'ltr',
   screen: null,
   state: null,
+  pairing: null,
 }
 
 export interface ViewStore {
@@ -98,7 +103,7 @@ export function createViewStore(initial: Partial<StudioView> = {}): ViewStore {
       notify()
     },
     reset() {
-      view = { ...view, selection: [], screen: null, state: null }
+      view = { ...view, selection: [], screen: null, state: null, pairing: null }
       notify()
     },
   }
