@@ -1,0 +1,262 @@
+{
+  "spec": "polymorph-screen/1",
+  "id": "scr_assist00",
+  "name": "Assistant",
+  "purpose": "Pilot, an assistant: a conversation above the box where you write the next message.",
+  "inputs": [
+    {
+      "name": "turns",
+      "type": "{ id: string; role: 'user' | 'assistant'; author: string; text: string }[]"
+    },
+    {
+      "name": "isEmpty",
+      "type": "boolean"
+    },
+    {
+      "name": "isStreaming",
+      "type": "boolean"
+    },
+    {
+      "name": "onSend",
+      "type": "(text: string) => void"
+    }
+  ],
+  "states": [
+    {
+      "id": "st_assist01",
+      "name": "Default",
+      "data": {
+        "isEmpty": false,
+        "isStreaming": false,
+        "turns": [
+          {
+            "author": "Ada Okonkwo",
+            "id": "u1",
+            "role": "user",
+            "text": "Why did the delivery job retry the same webhook four times last night?"
+          },
+          {
+            "author": "Pilot",
+            "id": "a1",
+            "role": "assistant",
+            "text": "The endpoint answered 503 each time, and the job retries any 5xx answer up to four times with a growing wait. The fourth try came at 02:14 and also failed, so the job gave up and marked the event as undelivered."
+          },
+          {
+            "author": "Ada Okonkwo",
+            "id": "u2",
+            "role": "user",
+            "text": "Can it wait longer between tries?"
+          },
+          {
+            "author": "Pilot",
+            "id": "a2",
+            "role": "assistant",
+            "text": "Yes. Set the wait to start at one minute and double each time. Four tries then cover about fifteen minutes, which is longer than most of last month’s outages."
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_assist02",
+      "name": "Empty",
+      "data": {
+        "isEmpty": true,
+        "isStreaming": false,
+        "turns": []
+      }
+    },
+    {
+      "id": "st_assist03",
+      "name": "Loading",
+      "data": {
+        "isEmpty": false,
+        "isStreaming": true,
+        "turns": [
+          {
+            "author": "Ada Okonkwo",
+            "id": "u1",
+            "role": "user",
+            "text": "Why did the delivery job retry the same webhook four times last night?"
+          },
+          {
+            "author": "Pilot",
+            "id": "a1",
+            "role": "assistant",
+            "text": "The endpoint answered 503 each time, and the job retries any 5xx answer up to four times with a growing wait. The fourth try came at 02:14 and also failed, so the job gave up and marked the event as undelivered."
+          },
+          {
+            "author": "Ada Okonkwo",
+            "id": "u2",
+            "role": "user",
+            "text": "Can it wait longer between tries?"
+          }
+        ]
+      }
+    }
+  ],
+  "root": {
+    "id": "n_hqf9eycz",
+    "component": "AppShell",
+    "props": {
+      "brand": {
+        "id": "n_zfiup46p",
+        "component": "Badge",
+        "props": {
+          "tone": "accent",
+          "variant": "solid"
+        },
+        "children": [
+          "Pilot"
+        ]
+      },
+      "sidebar": [
+        {
+          "id": "n_y2fva0jz",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Workspace"
+          },
+          "children": [
+            {
+              "id": "n_63br3md5",
+              "component": "AppShell.NavItem",
+              "props": {
+                "current": true,
+                "icon": "comment",
+                "label": "Chats"
+              }
+            },
+            {
+              "id": "n_hpny14c0",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "folder",
+                "label": "Projects"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n_jtk9bpyq",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Pilot"
+          },
+          "children": [
+            {
+              "id": "n_bwozs8vk",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "tool",
+                "label": "Tools"
+              }
+            },
+            {
+              "id": "n_gg9m3kcr",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "settings",
+                "label": "Settings"
+              }
+            }
+          ]
+        }
+      ],
+      "sidebarFooter": {
+        "id": "n_tkb60rvu",
+        "component": "AppShell.UserCard",
+        "props": {
+          "detail": "ada@relay.example",
+          "name": "Ada Okonkwo"
+        }
+      },
+      "topbar": {
+        "$object": {
+          "trailing": {
+            "id": "n_lszajbbk",
+            "component": "Button",
+            "props": {
+              "icon": "share",
+              "label": "Share chat",
+              "size": "sm",
+              "tone": "neutral",
+              "variant": "outline"
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "id": "n_60v1857m",
+        "component": "ConversationPage",
+        "props": {
+          "composer": {
+            "id": "n_aoersinv",
+            "component": "PromptInput",
+            "props": {
+              "label": "Message Pilot",
+              "onSubmit": {
+                "$": "onSend"
+              },
+              "placeholder": "Ask about a delivery…",
+              "streaming": {
+                "$": "isStreaming"
+              }
+            }
+          },
+          "thread": {
+            "id": "n_6robvl4n",
+            "component": "ChatThread",
+            "props": {
+              "empty": {
+                "id": "n_qg3gulyu",
+                "component": "EmptyState",
+                "props": {
+                  "description": "Ask about your deliveries, your logs or your settings.",
+                  "icon": "comment",
+                  "title": "Ask Pilot anything"
+                }
+              },
+              "label": "Conversation",
+              "streaming": {
+                "$": "isStreaming"
+              }
+            },
+            "children": [
+              {
+                "$each": "turns",
+                "as": "turn",
+                "key": "id",
+                "element": {
+                  "id": "n_nnewkf7e",
+                  "component": "ChatMessage",
+                  "props": {
+                    "author": {
+                      "$": "turn.author"
+                    },
+                    "role": {
+                      "$": "turn.role"
+                    }
+                  },
+                  "children": [
+                    {
+                      "id": "n_maxe97pb",
+                      "component": "Markdown",
+                      "children": [
+                        {
+                          "$": "turn.text"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "title": "Webhook retries"
+        }
+      }
+    ]
+  }
+}

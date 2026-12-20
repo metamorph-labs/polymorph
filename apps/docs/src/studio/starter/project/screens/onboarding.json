@@ -1,0 +1,389 @@
+{
+  "spec": "polymorph-screen/1",
+  "id": "scr_onboard0",
+  "name": "Onboarding",
+  "purpose": "The second step of setting up a Northbeam workspace: inviting the team.",
+  "types": {
+    "@polymorph/react-ui": [
+      "Step"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "invites",
+      "type": "string[]"
+    },
+    {
+      "name": "roles",
+      "type": "{ value: string; label: string }[]"
+    },
+    {
+      "name": "role",
+      "type": "string"
+    },
+    {
+      "name": "steps",
+      "type": "Step[]"
+    },
+    {
+      "name": "activeStep",
+      "type": "number"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onOpenWorkspace",
+      "type": "() => void"
+    },
+    {
+      "name": "onContinue",
+      "type": "() => void"
+    }
+  ],
+  "states": [
+    {
+      "id": "st_onboard1",
+      "name": "Default",
+      "data": {
+        "activeStep": 1,
+        "description": "Northbeam is better with the people you already work with. Nobody is charged until they sign in.",
+        "invites": [
+          "maya@northbeam.example",
+          "tobi@northbeam.example"
+        ],
+        "role": "editor",
+        "roles": [
+          {
+            "label": "Viewer",
+            "value": "viewer"
+          },
+          {
+            "label": "Editor",
+            "value": "editor"
+          },
+          {
+            "label": "Admin",
+            "value": "admin"
+          }
+        ],
+        "steps": [
+          {
+            "description": "What to call it",
+            "label": "Workspace"
+          },
+          {
+            "description": "Who works in it",
+            "label": "Invite your team"
+          },
+          {
+            "description": "What we send you",
+            "label": "Defaults"
+          }
+        ],
+        "title": "Invite your team"
+      }
+    },
+    {
+      "id": "st_onboard2",
+      "name": "Finished",
+      "data": {
+        "activeStep": 3,
+        "description": "Your workspace is ready for your team.",
+        "invites": [
+          "maya@northbeam.example",
+          "tobi@northbeam.example"
+        ],
+        "role": "editor",
+        "roles": [
+          {
+            "label": "Viewer",
+            "value": "viewer"
+          },
+          {
+            "label": "Editor",
+            "value": "editor"
+          },
+          {
+            "label": "Admin",
+            "value": "admin"
+          }
+        ],
+        "steps": [
+          {
+            "description": "What to call it",
+            "label": "Workspace"
+          },
+          {
+            "description": "Who works in it",
+            "label": "Invite your team"
+          },
+          {
+            "description": "What we send you",
+            "label": "Defaults"
+          }
+        ],
+        "title": "You’re all set"
+      }
+    }
+  ],
+  "root": {
+    "id": "n_i58eit0x",
+    "component": "AppShell",
+    "props": {
+      "brand": {
+        "id": "n_e21mrozb",
+        "component": "Badge",
+        "props": {
+          "tone": "accent",
+          "variant": "solid"
+        },
+        "children": [
+          "Northbeam"
+        ]
+      },
+      "sidebar": [
+        {
+          "id": "n_5dd562zx",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Set up"
+          },
+          "children": [
+            {
+              "id": "n_2mcxg214",
+              "component": "AppShell.NavItem",
+              "props": {
+                "current": true,
+                "icon": "home",
+                "label": "Get started"
+              }
+            },
+            {
+              "id": "n_lohq85p4",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "upload",
+                "label": "Import your data"
+              }
+            },
+            {
+              "id": "n_e2anb5ad",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "link",
+                "label": "Connect a tool"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n_gp3eymep",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Workspace"
+          },
+          "children": [
+            {
+              "id": "n_seqyi0ym",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "team",
+                "label": "Members"
+              }
+            },
+            {
+              "id": "n_8hwivujv",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "settings",
+                "label": "Settings"
+              }
+            }
+          ]
+        }
+      ],
+      "sidebarFooter": {
+        "id": "n_1rpixauo",
+        "component": "AppShell.UserCard",
+        "props": {
+          "detail": "priya@northbeam.example",
+          "name": "Priya Raman"
+        }
+      },
+      "topbar": {
+        "$object": {
+          "trailing": {
+            "id": "n_1s065i7w",
+            "component": "Button",
+            "props": {
+              "icon": "help",
+              "label": "Setup guide",
+              "size": "sm",
+              "tone": "neutral",
+              "variant": "outline"
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "id": "n_go0siqxa",
+        "component": "FormPage",
+        "props": {
+          "actions": [
+            {
+              "id": "n_5dix6lps",
+              "component": "Button",
+              "props": {
+                "label": "Back",
+                "onClick": {
+                  "$": "onBack"
+                },
+                "tone": "neutral",
+                "variant": "ghost"
+              },
+              "states": [
+                "st_onboard1"
+              ]
+            },
+            {
+              "id": "n_v9012o96",
+              "component": "Button",
+              "props": {
+                "label": "Continue",
+                "type": "submit"
+              },
+              "states": [
+                "st_onboard1"
+              ]
+            },
+            {
+              "id": "n_cup9s6ct",
+              "component": "Button",
+              "props": {
+                "icon": "confirm",
+                "label": "Go to your workspace",
+                "onClick": {
+                  "$": "onOpenWorkspace"
+                }
+              },
+              "states": [
+                "st_onboard2"
+              ]
+            }
+          ],
+          "description": {
+            "$": "description"
+          },
+          "onSubmit": {
+            "$": "onContinue"
+          },
+          "title": {
+            "$": "title"
+          }
+        },
+        "children": [
+          {
+            "id": "n_umqcgk7o",
+            "component": "Stepper",
+            "props": {
+              "activeIndex": {
+                "$": "activeStep"
+              },
+              "steps": {
+                "$": "steps"
+              }
+            }
+          },
+          {
+            "id": "n_p66693t5",
+            "component": "Alert",
+            "props": {
+              "title": "Northbeam is ready",
+              "tone": "success"
+            },
+            "children": [
+              "Your workspace is set up, and two invitations are on the way. You can change all of this later in Workspace settings."
+            ],
+            "states": [
+              "st_onboard2"
+            ]
+          },
+          {
+            "id": "n_msyu0bgc",
+            "component": "Card",
+            "children": [
+              {
+                "id": "n_5pd9vx13",
+                "component": "Stack",
+                "props": {
+                  "gap": 5
+                },
+                "children": [
+                  {
+                    "id": "n_kpwngg9x",
+                    "component": "FormField",
+                    "props": {
+                      "description": "Press Enter or type a comma after each address. You can paste a whole list.",
+                      "label": "Invite by email",
+                      "required": true
+                    },
+                    "children": [
+                      {
+                        "id": "n_hzemx5fb",
+                        "component": "TagInput",
+                        "props": {
+                          "max": 25,
+                          "placeholder": "maya@northbeam.example",
+                          "value": {
+                            "$": "invites"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "n_3y4vh3ej",
+                    "component": "FormField",
+                    "props": {
+                      "description": "The starting role for everyone you invite now. You can change it for each person later.",
+                      "label": "They join as"
+                    },
+                    "children": [
+                      {
+                        "id": "n_vz0q31sa",
+                        "component": "Select",
+                        "props": {
+                          "options": {
+                            "$": "roles"
+                          },
+                          "value": {
+                            "$": "role"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "states": [
+              "st_onboard1"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

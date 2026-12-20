@@ -1,0 +1,178 @@
+{
+  "spec": "polymorph-screen/1",
+  "id": "scr_signin00",
+  "name": "SignIn",
+  "purpose": "Northbeam’s sign-in page, with a password or a one-time code.",
+  "inputs": [
+    {
+      "name": "email",
+      "type": "string"
+    },
+    {
+      "name": "onSignIn",
+      "type": "() => void"
+    }
+  ],
+  "states": [
+    {
+      "id": "st_signin01",
+      "name": "Default",
+      "data": {
+        "email": "priya@northbeam.example"
+      }
+    },
+    {
+      "id": "st_signin02",
+      "name": "One-time code",
+      "data": {
+        "email": "priya@northbeam.example"
+      }
+    }
+  ],
+  "root": {
+    "id": "n_ppngxbqa",
+    "component": "AuthPage",
+    "props": {
+      "brand": {
+        "id": "n_a1w00hfw",
+        "component": "Badge",
+        "props": {
+          "tone": "accent",
+          "variant": "solid"
+        },
+        "children": [
+          "Northbeam"
+        ]
+      },
+      "cardFooter": [
+        "Don’t have an account? ",
+        {
+          "id": "n_amtrhp8k",
+          "component": "Link",
+          "props": {
+            "href": "/signup"
+          },
+          "children": [
+            "Create a workspace"
+          ]
+        }
+      ],
+      "description": "Use the address your workspace invited.",
+      "onSubmit": {
+        "$": "onSignIn"
+      },
+      "title": "Sign in"
+    },
+    "children": [
+      {
+        "id": "n_mq60tj44",
+        "component": "FormField",
+        "props": {
+          "label": "Email"
+        },
+        "children": [
+          {
+            "id": "n_946cdh3i",
+            "component": "Input",
+            "props": {
+              "autoComplete": "email",
+              "placeholder": "you@northbeam.example",
+              "type": "email",
+              "value": {
+                "$": "email"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_qnzqz4z8",
+        "component": "FormField",
+        "props": {
+          "label": "Password",
+          "labelEnd": {
+            "id": "n_bpzuiq4u",
+            "component": "Link",
+            "props": {
+              "href": "/reset",
+              "variant": "standalone"
+            },
+            "children": [
+              "Forgot your password?"
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "n_kcyjkg3d",
+            "component": "PasswordInput",
+            "props": {
+              "toggleLabel": "Show password"
+            }
+          }
+        ],
+        "states": [
+          "st_signin01"
+        ]
+      },
+      {
+        "id": "n_3cr06qva",
+        "component": "FormField",
+        "props": {
+          "description": "We sent six digits to that address. It expires in ten minutes.",
+          "label": "One-time code"
+        },
+        "children": [
+          {
+            "id": "n_dql5i031",
+            "component": "OTPInput"
+          }
+        ],
+        "states": [
+          "st_signin02"
+        ]
+      },
+      {
+        "id": "n_ms928xvo",
+        "component": "Stack",
+        "props": {
+          "gap": 3
+        },
+        "children": [
+          {
+            "id": "n_umck6cv2",
+            "component": "Button",
+            "props": {
+              "label": "Sign in",
+              "type": "submit"
+            }
+          },
+          {
+            "id": "n_yb02l9fy",
+            "component": "Button",
+            "props": {
+              "label": "Use a one-time code",
+              "tone": "neutral",
+              "variant": "ghost"
+            },
+            "states": [
+              "st_signin01"
+            ]
+          },
+          {
+            "id": "n_q66iipip",
+            "component": "Button",
+            "props": {
+              "label": "Use your password instead",
+              "tone": "neutral",
+              "variant": "ghost"
+            },
+            "states": [
+              "st_signin02"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

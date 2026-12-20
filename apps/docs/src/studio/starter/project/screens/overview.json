@@ -1,0 +1,492 @@
+{
+  "spec": "polymorph-screen/1",
+  "id": "scr_overvw00",
+  "name": "Overview",
+  "purpose": "Meter’s product overview: four numbers, sign-ups over two weeks, the top events and where visitors come from.",
+  "types": {
+    "@polymorph/react-ui": [
+      "ChartDatum",
+      "DonutCenter",
+      "DonutSegment",
+      "StatProps"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "stats",
+      "type": "StatProps[]"
+    },
+    {
+      "name": "days",
+      "type": "ChartDatum[]"
+    },
+    {
+      "name": "events",
+      "type": "ChartDatum[]"
+    },
+    {
+      "name": "sources",
+      "type": "DonutSegment[]"
+    },
+    {
+      "name": "center",
+      "type": "DonutCenter"
+    },
+    {
+      "name": "isLoading",
+      "type": "boolean"
+    }
+  ],
+  "states": [
+    {
+      "id": "st_overvw01",
+      "name": "Default",
+      "data": {
+        "center": {
+          "label": "sessions",
+          "value": "48.2k"
+        },
+        "days": [
+          {
+            "activated": 96,
+            "day": "2026-08-01",
+            "signups": 310
+          },
+          {
+            "activated": 111,
+            "day": "2026-08-02",
+            "signups": 341
+          },
+          {
+            "activated": 118,
+            "day": "2026-08-03",
+            "signups": 354
+          },
+          {
+            "activated": 108,
+            "day": "2026-08-04",
+            "signups": 323
+          },
+          {
+            "activated": 105,
+            "day": "2026-08-05",
+            "signups": 312
+          },
+          {
+            "activated": 70,
+            "day": "2026-08-06",
+            "signups": 220
+          },
+          {
+            "activated": 66,
+            "day": "2026-08-07",
+            "signups": 208
+          },
+          {
+            "activated": 117,
+            "day": "2026-08-08",
+            "signups": 352
+          },
+          {
+            "activated": 132,
+            "day": "2026-08-09",
+            "signups": 383
+          },
+          {
+            "activated": 139,
+            "day": "2026-08-10",
+            "signups": 396
+          },
+          {
+            "activated": 129,
+            "day": "2026-08-11",
+            "signups": 365
+          },
+          {
+            "activated": 126,
+            "day": "2026-08-12",
+            "signups": 354
+          },
+          {
+            "activated": 91,
+            "day": "2026-08-13",
+            "signups": 262
+          },
+          {
+            "activated": 87,
+            "day": "2026-08-14",
+            "signups": 250
+          }
+        ],
+        "events": [
+          {
+            "count": 412000,
+            "event": "Viewed dashboard"
+          },
+          {
+            "count": 268000,
+            "event": "Ran a query"
+          },
+          {
+            "count": 114000,
+            "event": "Shared a report"
+          },
+          {
+            "count": 61000,
+            "event": "Invited teammate"
+          },
+          {
+            "count": 42000,
+            "event": "Exported CSV"
+          }
+        ],
+        "isLoading": false,
+        "sources": [
+          {
+            "key": "organic",
+            "label": "Organic",
+            "value": 41
+          },
+          {
+            "key": "referral",
+            "label": "Referral",
+            "value": 27
+          },
+          {
+            "key": "paid",
+            "label": "Paid",
+            "value": 19
+          },
+          {
+            "key": "direct",
+            "label": "Direct",
+            "value": 13
+          }
+        ],
+        "stats": [
+          {
+            "delta": {
+              "direction": "up",
+              "positive": true,
+              "value": "4.2%"
+            },
+            "label": "Monthly active users",
+            "numeric": true,
+            "value": "48,210"
+          },
+          {
+            "delta": {
+              "direction": "up",
+              "positive": true,
+              "value": "2pts"
+            },
+            "label": "Signup to activated",
+            "value": "31%"
+          },
+          {
+            "delta": {
+              "direction": "down",
+              "positive": true,
+              "value": "0.1pts"
+            },
+            "label": "Weekly churn",
+            "value": "0.8%"
+          },
+          {
+            "label": "Events today",
+            "numeric": true,
+            "value": "1.2M"
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_overvw02",
+      "name": "Loading",
+      "data": {
+        "days": [],
+        "events": [],
+        "isLoading": true,
+        "sources": [],
+        "stats": [
+          {
+            "delta": {
+              "direction": "up",
+              "positive": true,
+              "value": "4.2%"
+            },
+            "label": "Monthly active users",
+            "loading": true,
+            "numeric": true,
+            "value": "48,210"
+          },
+          {
+            "delta": {
+              "direction": "up",
+              "positive": true,
+              "value": "2pts"
+            },
+            "label": "Signup to activated",
+            "loading": true,
+            "value": "31%"
+          },
+          {
+            "delta": {
+              "direction": "down",
+              "positive": true,
+              "value": "0.1pts"
+            },
+            "label": "Weekly churn",
+            "loading": true,
+            "value": "0.8%"
+          },
+          {
+            "label": "Events today",
+            "loading": true,
+            "numeric": true,
+            "value": "1.2M"
+          }
+        ]
+      }
+    }
+  ],
+  "root": {
+    "id": "n_js7tjy4p",
+    "component": "AppShell",
+    "props": {
+      "brand": {
+        "id": "n_12rz8i0b",
+        "component": "Badge",
+        "props": {
+          "tone": "accent",
+          "variant": "solid"
+        },
+        "children": [
+          "Meter"
+        ]
+      },
+      "sidebar": [
+        {
+          "id": "n_45wm2gbv",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Product"
+          },
+          "children": [
+            {
+              "id": "n_o67b9z4c",
+              "component": "AppShell.NavItem",
+              "props": {
+                "current": true,
+                "icon": "home",
+                "label": "Overview"
+              }
+            },
+            {
+              "id": "n_xkanm14f",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "search",
+                "label": "Events"
+              }
+            },
+            {
+              "id": "n_c935mol1",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "filter",
+                "label": "Funnels"
+              }
+            },
+            {
+              "id": "n_cdfoics3",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "refresh",
+                "label": "Retention"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n_0q0nn8eu",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Workspace"
+          },
+          "children": [
+            {
+              "id": "n_pplkael7",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "team",
+                "label": "Team"
+              }
+            },
+            {
+              "id": "n_p0a1c4bk",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "document",
+                "label": "Billing"
+              }
+            },
+            {
+              "id": "n_zjg0vqgx",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "settings",
+                "label": "Settings"
+              }
+            }
+          ]
+        }
+      ],
+      "sidebarFooter": {
+        "id": "n_1656beqs",
+        "component": "AppShell.UserCard",
+        "props": {
+          "detail": "ana@meter.example",
+          "name": "Ana Duarte"
+        }
+      },
+      "topbar": {
+        "$object": {
+          "trailing": {
+            "id": "n_u6e87r3b",
+            "component": "Button",
+            "props": {
+              "icon": "share",
+              "label": "Share report",
+              "size": "sm",
+              "tone": "neutral",
+              "variant": "outline"
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "id": "n_8zfjesk5",
+        "component": "Dashboard",
+        "props": {
+          "description": "Last 14 days, all workspaces.",
+          "primary": [
+            {
+              "id": "n_lpktx95d",
+              "component": "Dashboard.Panel",
+              "props": {
+                "title": "Sign-ups and activations"
+              },
+              "children": [
+                {
+                  "id": "n_zz0uhlev",
+                  "component": "LineChart",
+                  "props": {
+                    "data": {
+                      "$": "days"
+                    },
+                    "label": "Sign-ups and activations by day, last 14 days",
+                    "loading": {
+                      "$": "isLoading"
+                    },
+                    "series": [
+                      {
+                        "$object": {
+                          "key": "signups",
+                          "label": "Sign-ups"
+                        }
+                      },
+                      {
+                        "$object": {
+                          "key": "activated",
+                          "label": "Activated"
+                        }
+                      }
+                    ],
+                    "variant": "area",
+                    "x": {
+                      "$object": {
+                        "key": "day",
+                        "label": "Day",
+                        "scale": "time"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "n_2vlh86jj",
+              "component": "Dashboard.Panel",
+              "props": {
+                "title": "Top events"
+              },
+              "children": [
+                {
+                  "id": "n_lm9r5j3x",
+                  "component": "BarChart",
+                  "props": {
+                    "data": {
+                      "$": "events"
+                    },
+                    "label": "Top five events by volume",
+                    "loading": {
+                      "$": "isLoading"
+                    },
+                    "orientation": "horizontal",
+                    "series": [
+                      {
+                        "$object": {
+                          "key": "count",
+                          "label": "Events"
+                        }
+                      }
+                    ],
+                    "x": {
+                      "$object": {
+                        "key": "event",
+                        "label": "Event",
+                        "scale": "band"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "secondary": {
+            "id": "n_01v3npz7",
+            "component": "Dashboard.Panel",
+            "props": {
+              "title": "Traffic sources"
+            },
+            "children": [
+              {
+                "id": "n_tc4gy49u",
+                "component": "DonutChart",
+                "props": {
+                  "center": {
+                    "$": "center"
+                  },
+                  "label": "Traffic share by source",
+                  "loading": {
+                    "$": "isLoading"
+                  },
+                  "segments": {
+                    "$": "sources"
+                  }
+                }
+              }
+            ]
+          },
+          "stats": {
+            "$": "stats"
+          },
+          "title": "Product overview"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "spec": "polymorph-screen/1",
+  "id": "scr_issue000",
+  "name": "Issue",
+  "purpose": "One Sprintline issue: its status and owner, its activity and details, and the facts beside them.",
+  "types": {
+    "@polymorph/react-ui": [
+      "DescriptionListItem",
+      "TabDescriptor",
+      "TimelineEvent"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "tabs",
+      "type": "TabDescriptor[]"
+    },
+    {
+      "name": "activity",
+      "type": "TimelineEvent[]"
+    },
+    {
+      "name": "facts",
+      "type": "DescriptionListItem[]"
+    },
+    {
+      "name": "meta",
+      "type": "DescriptionListItem[]"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onDone",
+      "type": "() => void"
+    }
+  ],
+  "states": [
+    {
+      "id": "st_issue001",
+      "name": "Default",
+      "data": {
+        "activity": [
+          {
+            "detail": "Escalated from support after a second customer hit it on the annual plan.",
+            "icon": "add",
+            "time": "2026-08-11",
+            "title": "Opened by Marguerite Osei",
+            "tone": "info"
+          },
+          {
+            "icon": "user",
+            "time": "2026-08-11",
+            "title": "Assigned to Rhea Castellanos"
+          },
+          {
+            "detail": "Four more reports overnight, all on the retry path.",
+            "icon": "warning",
+            "time": "2026-08-13",
+            "title": "Priority raised to High",
+            "tone": "warning"
+          },
+          {
+            "detail": "Retries now carry the original key, so the promo survives the second call.",
+            "icon": "link",
+            "time": "2026-08-17",
+            "title": "Linked pull request 2184"
+          },
+          {
+            "detail": "Waiting on a second approval before Thursday’s release.",
+            "icon": "refresh",
+            "time": "2026-08-18",
+            "title": "Moved to In review",
+            "tone": "accent"
+          }
+        ],
+        "facts": [
+          {
+            "detail": "Marguerite Osei, customer support",
+            "term": "Reported by"
+          },
+          {
+            "detail": "Web checkout, in Chrome and Safari",
+            "term": "Environment"
+          },
+          {
+            "detail": "2026.8.1",
+            "term": "Affected release"
+          },
+          {
+            "detail": "Six, five of them on the annual plan",
+            "term": "Customers affected"
+          }
+        ],
+        "meta": [
+          {
+            "detail": "Sprint 34, closes 28 August",
+            "term": "Sprint"
+          },
+          {
+            "detail": "Checkout reliability",
+            "term": "Epic"
+          },
+          {
+            "detail": "Ola Fadipe",
+            "term": "Reviewer"
+          }
+        ],
+        "tabs": [
+          {
+            "count": 5,
+            "icon": "time",
+            "label": "Activity",
+            "value": "activity"
+          },
+          {
+            "icon": "document",
+            "label": "Details",
+            "value": "details"
+          }
+        ]
+      }
+    }
+  ],
+  "root": {
+    "id": "n_6vpqycoe",
+    "component": "AppShell",
+    "props": {
+      "brand": {
+        "id": "n_czdl1jqk",
+        "component": "Badge",
+        "props": {
+          "tone": "accent",
+          "variant": "solid"
+        },
+        "children": [
+          "Sprintline"
+        ]
+      },
+      "sidebar": [
+        {
+          "id": "n_jds1gi8u",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Work"
+          },
+          "children": [
+            {
+              "id": "n_agr3fdvn",
+              "component": "AppShell.NavItem",
+              "props": {
+                "current": true,
+                "icon": "table",
+                "label": "Board"
+              }
+            },
+            {
+              "id": "n_fswyrw86",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "inbox",
+                "label": "Backlog"
+              }
+            },
+            {
+              "id": "n_290ee22v",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "time",
+                "label": "Sprints"
+              }
+            },
+            {
+              "id": "n_ne2sfkaf",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "document",
+                "label": "Roadmap"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n_z93xy8f6",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Workspace"
+          },
+          "children": [
+            {
+              "id": "n_kvcmv1dv",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "team",
+                "label": "Team"
+              }
+            },
+            {
+              "id": "n_a13u50k5",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "settings",
+                "label": "Settings"
+              }
+            }
+          ]
+        }
+      ],
+      "sidebarFooter": {
+        "id": "n_7tfsv5b4",
+        "component": "AppShell.UserCard",
+        "props": {
+          "detail": "rhea@sprintline.example",
+          "name": "Rhea Castellanos"
+        }
+      },
+      "topbar": {
+        "$object": {
+          "trailing": {
+            "id": "n_rst8mpsp",
+            "component": "Button",
+            "props": {
+              "icon": "share",
+              "label": "Share",
+              "size": "sm",
+              "tone": "neutral",
+              "variant": "outline"
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "id": "n_nyp3o8vc",
+        "component": "DetailPage",
+        "props": {
+          "actions": {
+            "id": "n_9ic3bsb0",
+            "component": "Button",
+            "props": {
+              "icon": "confirm",
+              "label": "Mark as done",
+              "onClick": {
+                "$": "onDone"
+              }
+            }
+          },
+          "aside": [
+            {
+              "id": "n_vjcm9873",
+              "component": "Card",
+              "children": [
+                {
+                  "id": "n_isjcg3hg",
+                  "component": "Stat",
+                  "props": {
+                    "description": "Re-pointed after the repro",
+                    "label": "Estimate",
+                    "value": "5 pts"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "n_og5mbx7r",
+              "component": "Card",
+              "children": [
+                {
+                  "id": "n_7rqrikhp",
+                  "component": "Stat",
+                  "props": {
+                    "delta": {
+                      "$object": {
+                        "direction": "up",
+                        "positive": false,
+                        "value": "3 days"
+                      }
+                    },
+                    "label": "Days open",
+                    "value": "8"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "n_6jws57b9",
+              "component": "Card",
+              "children": [
+                {
+                  "id": "n_ox4cfkur",
+                  "component": "DescriptionList",
+                  "props": {
+                    "items": {
+                      "$": "meta"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "backLabel": "Board",
+          "meta": [
+            {
+              "id": "n_4uov7zlx",
+              "component": "Badge",
+              "props": {
+                "tone": "accent"
+              },
+              "children": [
+                "In review"
+              ]
+            },
+            {
+              "id": "n_262wx9lw",
+              "component": "Badge",
+              "props": {
+                "tone": "danger",
+                "variant": "outline"
+              },
+              "children": [
+                "High"
+              ]
+            },
+            {
+              "id": "n_jnuxu3mj",
+              "component": "Badge",
+              "props": {
+                "tone": "neutral"
+              },
+              "children": [
+                "SPL-482"
+              ]
+            },
+            {
+              "id": "n_ylsgltvr",
+              "component": "Inline",
+              "props": {
+                "align": "center",
+                "gap": 2
+              },
+              "children": [
+                {
+                  "id": "n_3vm3vajp",
+                  "component": "Avatar",
+                  "props": {
+                    "name": "Rhea Castellanos",
+                    "size": "sm"
+                  }
+                },
+                {
+                  "id": "n_ikwsm3gl",
+                  "component": "Text",
+                  "children": [
+                    "Rhea Castellanos"
+                  ]
+                }
+              ]
+            }
+          ],
+          "onBack": {
+            "$": "onBack"
+          },
+          "tabs": {
+            "id": "n_zrq62q92",
+            "component": "Tabs",
+            "props": {
+              "tabs": {
+                "$": "tabs"
+              }
+            },
+            "children": [
+              {
+                "id": "n_ebzivkme",
+                "component": "Tabs.Content",
+                "props": {
+                  "value": "activity"
+                },
+                "children": [
+                  {
+                    "id": "n_rep77ow8",
+                    "component": "Card",
+                    "children": [
+                      {
+                        "id": "n_w9hze9d7",
+                        "component": "Timeline",
+                        "props": {
+                          "events": {
+                            "$": "activity"
+                          },
+                          "label": "Issue activity"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "n_c2b0jbpp",
+                "component": "Tabs.Content",
+                "props": {
+                  "value": "details"
+                },
+                "children": [
+                  {
+                    "id": "n_qsluv0k2",
+                    "component": "Card",
+                    "children": [
+                      {
+                        "id": "n_x555efpn",
+                        "component": "Stack",
+                        "props": {
+                          "gap": 4
+                        },
+                        "children": [
+                          {
+                            "id": "n_p641m2om",
+                            "component": "Text",
+                            "children": [
+                              "A customer who applies a promo code and then hits a card decline keeps the order but loses the discount: the retry rebuilds the cart without the code, and the second attempt charges the full amount."
+                            ]
+                          },
+                          {
+                            "id": "n_715n6upf",
+                            "component": "DescriptionList",
+                            "props": {
+                              "items": {
+                                "$": "facts"
+                              },
+                              "orientation": "horizontal"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "title": "Checkout drops the promo code on retry"
+        }
+      }
+    ]
+  }
+}
