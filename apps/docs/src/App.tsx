@@ -17,6 +17,7 @@ import {
   NotFoundPage,
   PrinciplesPage,
   StartPage,
+  StudioPage,
   SystemsPage,
   TestingPage,
   TokensPage,
@@ -36,6 +37,7 @@ import { DEFAULT_SYSTEM, findSystem, selectPalette, selectSystem } from './theme
 const SECTIONS = [
   { path: '/guides', label: 'Guides', pages: ENTRY_PAGES.map((page) => page.path) },
   { path: '/components', label: 'Components', pages: [] },
+  { path: '/studio', label: 'Studio', pages: [] },
 ] as const
 
 function inSection(path: string, section: (typeof SECTIONS)[number]): boolean {
@@ -50,11 +52,13 @@ function inSection(path: string, section: (typeof SECTIONS)[number]): boolean {
  * What a route draws and which content layout the shell gives it. `'page'` is
  * the shell's bounded reading surface, for a page composed from members with no
  * archetype around it. `'full'` gives the region to a page archetype, which
- * brings its own measure and padding.
+ * brings its own measure and padding. A route that fills the region, as Studio
+ * does, has no footer under it, because the region does not scroll there.
  */
 interface Route {
   layout: 'page' | 'full'
   page: ReactNode
+  footer?: boolean
 }
 
 function initialSystem(): string {
@@ -151,6 +155,7 @@ export function App() {
     if (path === '/start') return { layout: 'full', page: <StartPage /> }
     if (path === '/install') return { layout: 'full', page: <InstallPage /> }
     if (path === '/testing') return { layout: 'page', page: <TestingPage /> }
+    if (path === '/studio') return { layout: 'full', page: <StudioPage />, footer: false }
     return { layout: 'page', page: <NotFoundPage /> }
   })()
 
@@ -210,7 +215,7 @@ export function App() {
       <ChunkBoundary>
         <Suspense fallback={null}>
           {route.page}
-          <SiteFooter inset={route.layout === 'full'} />
+          {route.footer === false ? null : <SiteFooter inset={route.layout === 'full'} />}
         </Suspense>
       </ChunkBoundary>
     </AppShell>

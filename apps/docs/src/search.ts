@@ -41,6 +41,11 @@ export const SITE_PAGES: readonly SitePage[] = [
   { path: '/motion', label: 'Motion', keywords: ['animation', 'temperament'] },
   { path: '/principles', label: 'Principles', keywords: ['laws', 'exceptions', 'ladder'] },
   { path: '/testing', label: 'Testing', keywords: ['tests', 'roles', 'queries', 'focus'] },
+  {
+    path: '/studio',
+    label: 'Studio',
+    keywords: ['design', 'editor', 'canvas', 'screens', 'design system', 'beta'],
+  },
 ]
 
 /** The palette's group names, in the order the groups are listed. */

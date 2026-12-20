@@ -64,6 +64,14 @@ export const InstallPage = page(() =>
   import('./pages/InstallPage').then((module) => module.InstallPage),
 )
 export const StartPage = page(() => import('./pages/StartPage').then((module) => module.StartPage))
+/**
+ * Studio, the design tool. Its modules are under `studio/` and `harness/studio/`, and nothing
+ * else in the site imports them, so this import is the one way into them and the home page loads
+ * none of them (`studio-split.test.ts`, and the route's budget in `scripts/site.mjs`).
+ */
+export const StudioPage = page(() =>
+  import('./studio/StudioPage').then((module) => module.StudioPage),
+)
 export const NotFoundPage = page(() =>
   import('./pages/NotFoundPage').then((module) => module.NotFoundPage),
 )
@@ -90,5 +98,6 @@ export function pageFor(path: string): { preload: () => Promise<void> } {
   if (path === '/start') return StartPage
   if (path === '/install') return InstallPage
   if (path === '/testing') return TestingPage
+  if (path === '/studio') return StudioPage
   return NotFoundPage
 }
