@@ -181,8 +181,10 @@ export type {
 } from './decide'
 export {
   bytesOf,
+  catchUp,
   changesBetween,
   diffFiles,
+  fromStore,
   HISTORY_FOLDER,
   isHistoryPath,
   isProjectPath,
@@ -191,12 +193,15 @@ export {
   reconcile,
   sameFile,
   saver,
+  OUTSIDE_CHANGES,
   textOf,
+  toStore,
   unchanged,
   UnreadableProject,
   withChanges,
 } from './storage'
 export type {
+  CatchUpResult,
   FileChanges,
   FileConflict,
   FileContent,
@@ -204,6 +209,7 @@ export type {
   ProjectStore,
   Reconciled,
   Saver,
+  Stored,
   StoredFiles,
   StoreKind,
 } from './storage'

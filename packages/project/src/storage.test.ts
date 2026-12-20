@@ -1,19 +1,37 @@
 import { describe, expect, it } from 'vitest'
 
 import { fromFiles, toFiles } from './files'
+import {
+  createHistory,
+  head,
+  nameVersion,
+  perform,
+  projectAt,
+  record,
+  sameContent,
+  startLog,
+  toLog,
+  type History,
+  type Log,
+} from './history'
 import type { Project, Screen, ScreenElement } from './model'
 import { screenFile } from './names'
 import { registry, starter, WELCOME } from './project.fixture'
+import type { Operation } from './ops'
 import {
   bytesOf,
+  catchUp,
   changesBetween,
   diffFiles,
+  fromStore,
   isHistoryPath,
   isProjectPath,
   projectFileName,
   reconcile,
   sameFile,
+  OUTSIDE_CHANGES,
   saver,
+  toStore,
   withChanges,
   type FileChanges,
   type FileContent,
@@ -632,5 +650,129 @@ describe('a change made outside, merged with Studio’s', () => {
       )
       expect(both.conflicts.map(({ at }) => at)).toEqual([['$.root']])
     })
+  })
+})
+
+describe('a project and its history, as a store holds them', () => {
+  const ctx = { registry }
+
+  /** The starter with a few steps of history, each recorded in the log. */
+  function worked(): { project: Project; log: Log; history: History } {
+    let project = starter()
+    let history = createHistory()
+    let log = startLog(project)
+    const steps: [string, Operation[]][] = [
+      ['Rename the project', [{ type: 'project.rename', name: 'Relay two' }]],
+      ['Move the note', [{ type: 'note.set', id: 'nte_first000', field: 'x', value: 120 }]],
+      [
+        'Label the button',
+        [
+          {
+            type: 'element.setProp',
+            screen: WELCOME.id,
+            id: 'n_start000',
+            name: 'label',
+            value: 'Begin',
+          },
+        ],
+      ],
+    ]
+    for (const [label, ops] of steps) {
+      const result = perform(project, history, ops, { label }, ctx)
+      if (!result.ok) throw new Error(JSON.stringify(result.faults, null, 2))
+      project = result.project
+      history = result.history
+      log = record(log, result.entry, project)
+    }
+    log = nameVersion(log, 'Before the review', project).log
+    return { project, log, history }
+  }
+
+  it('writes the history beside the project, with its .gitignore', () => {
+    const { project, log } = worked()
+    const files = toStore(project, log)
+    expect(files.get('history/.gitignore')).toBe('*\n')
+    for (const path of files.keys()) expect(isProjectPath(path), path).toBe(true)
+    expect([...files.keys()].filter(isHistoryPath).sort()).toEqual([...toLog(log).keys()].sort())
+    expect([...toStore(project).keys()].some(isHistoryPath)).toBe(false)
+  })
+
+  it('reads back the same project and the same log', () => {
+    const { project, log } = worked()
+    const read = fromStore(toStore(project, log), registry)
+    if ('faults' in read) throw new Error(JSON.stringify(read.faults, null, 2))
+    expect(read.historyFaults).toEqual([])
+    expect(sameContent(read.project, project)).toBe(true)
+    expect(diffFiles(toLog(read.log), toLog(log))).toEqual({ added: [], changed: [], removed: [] })
+    expect(read.log.versions.map((version) => version.name)).toEqual(['Before the review'])
+  })
+
+  it('starts a log for a project with no history', () => {
+    const read = fromStore(toStore(starter()), registry)
+    if ('faults' in read) throw new Error(JSON.stringify(read.faults, null, 2))
+    expect(read.log.entries).toEqual([])
+    expect(read.log.snapshots).toHaveLength(1)
+    // A history folder that holds only its .gitignore is no history either.
+    const ignored = new Map(toStore(starter())).set('history/.gitignore', '*\n')
+    const again = fromStore(ignored, registry)
+    expect('faults' in again ? again.faults : again.historyFaults).toEqual([])
+  })
+
+  it('gives the project’s faults when the project does not read', () => {
+    const { project, log } = worked()
+    const files = toStore(project, log)
+    files.set('project.json', '{')
+    const read = fromStore(files, registry)
+    expect('faults' in read && read.faults[0]?.file).toBe('project.json')
+  })
+
+  it('opens the project with a new log when the history does not read', () => {
+    const { project, log } = worked()
+    const broken = toStore(project, log)
+    broken.set('history/versions.json', 'not json')
+    const read = fromStore(broken, registry)
+    if ('faults' in read) throw new Error(JSON.stringify(read.faults, null, 2))
+    expect(read.historyFaults).toEqual([{ path: 'history/versions.json', message: 'is not JSON' }])
+    expect(read.log.entries).toEqual([])
+    expect(sameContent(read.project, project)).toBe(true)
+    const bytes = toStore(project, log).set('history/log/1.json', new Uint8Array([0xff, 0xfe]))
+    const unreadable = fromStore(bytes, registry)
+    expect('faults' in unreadable ? [] : unreadable.historyFaults).toEqual([
+      { file: 'history/log/1.json', path: '$', message: 'the file is not UTF-8 text' },
+    ])
+  })
+
+  it('records a change made outside Studio as one more step, so the log leads to the project', () => {
+    const { project, log } = worked()
+    const files = toStore(project, log)
+    // An agent edits the welcome screen while Studio is closed.
+    const edited = edit<Screen>(files, WELCOME_FILE, (screen) => {
+      ;(element(screen, 'n_hello000') as { children: string[] }).children = ['Hello, agent']
+    })
+    const read = fromStore(edited, registry)
+    if ('faults' in read) throw new Error(JSON.stringify(read.faults, null, 2))
+    expect(read.historyFaults).toEqual([])
+    expect(read.log.entries.at(-1)?.label).toBe(OUTSIDE_CHANGES)
+    expect(head(read.log)).toBe(head(log) + 1)
+    const latest = projectAt(read.log, head(read.log), ctx)
+    expect(latest.ok && sameContent(latest.project, read.project)).toBe(true)
+    // The step undoes: its inverse gives back the project the log held.
+    const before = projectAt(read.log, head(log), ctx)
+    expect(before.ok && sameContent(before.project, project)).toBe(true)
+  })
+
+  it('leaves a log that leads to the project as it is', () => {
+    const { project, log } = worked()
+    const caught = catchUp(log, project, ctx)
+    expect(caught.ok && caught.log).toBe(log)
+    expect(caught.ok && caught.entry).toBeUndefined()
+  })
+
+  it('starts again when the log cannot reach the project', () => {
+    const { project, log } = worked()
+    // A log whose only snapshot is gone after its entries begin cannot replay them.
+    const cut: Log = { ...log, snapshots: [], versions: [] }
+    const caught = catchUp(cut, project, ctx)
+    expect(caught.ok).toBe(false)
   })
 })

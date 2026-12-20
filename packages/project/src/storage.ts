@@ -1,6 +1,23 @@
 import { BUNDLE_EXTENSION, pathFault } from './bundle'
-import type { Fault, Json } from './model'
+import type { Checked } from './check'
+import { fromFiles, toFiles, type ReadOptions } from './files'
+import {
+  fromLog,
+  head,
+  historyEntry,
+  projectAt,
+  record,
+  restore,
+  sameContent,
+  startLog,
+  toLog,
+  type HistoryEntry,
+  type Log,
+  type LogOptions,
+} from './history'
+import type { Fault, Json, Project, ProjectRegistry } from './model'
 import { ASSETS_FILE, CANVAS_FILE, COMMENTS_FILE, MANIFEST_FILE } from './names'
+import { applyAll, type OpContext, type OperationFault } from './ops'
 import { isNode } from './tree'
 
 /**
@@ -662,4 +679,104 @@ function mergeFile(
   }
   if (meeting.at.length > 0) return { at: meeting.at, elements: [...elements].sort(byPath) }
   return { content: `${JSON.stringify(value, null, 2)}\n`, ...none }
+}
+
+/* -------------------------------------------------------------------------- */
+/* A project and its history, as a store holds them                           */
+/* -------------------------------------------------------------------------- */
+
+/** The history's `.gitignore`, which keeps the history out of git unless a person adds it. */
+const HISTORY_IGNORE = `${HISTORY_FOLDER}/.gitignore`
+
+/**
+ * A project's files with its history's, as a store holds them: the folder's files (`toFiles`)
+ * and, with a log, the files of `history/` (`toLog`), its `.gitignore` among them.
+ */
+export function toStore(
+  project: Project,
+  log?: Log,
+  options: Pick<LogOptions, 'chunk'> = {},
+): Map<string, FileContent> {
+  const files = new Map<string, FileContent>(toFiles(project))
+  if (log !== undefined) for (const [path, text] of toLog(log, options)) files.set(path, text)
+  return files
+}
+
+/** A project read from a store, with its log. */
+export interface Stored extends Checked {
+  /** The project's log: the one its history holds, brought up to the project, or a new one. */
+  log: Log
+  /**
+   * Why the history was not kept, when it was not: files that do not read as a log, or a log
+   * that does not lead to the project. The project opens all the same, with a new log.
+   */
+  historyFaults: OperationFault[]
+}
+
+/** The label of the step a log gains for changes made to the files outside Studio. */
+export const OUTSIDE_CHANGES = 'Changes made outside Studio'
+
+/**
+ * Reads a project and its history from the files a store holds. The project is read and checked
+ * by `fromFiles`, which upgrades an older format; a fault there is the result. The history is read
+ * by `fromLog` and brought up to the project (`catchUp`), since a person or an agent may have
+ * changed the files while Studio was closed. A history that does not read, or does not lead to
+ * the project, is set aside with its faults, and the project starts a new log: a broken history
+ * never keeps a project from opening.
+ */
+export function fromStore(
+  files: StoredFiles,
+  registry: ProjectRegistry,
+  options: ReadOptions = {},
+): Stored | { faults: Fault[] } {
+  const documents = new Map<string, FileContent>()
+  const history = new Map<string, FileContent>()
+  for (const [path, content] of files)
+    (isHistoryPath(path) ? history : documents).set(path, content)
+  const read = fromFiles(documents, registry, options)
+  if ('faults' in read) return read
+  const fresh = (historyFaults: OperationFault[]): Stored => ({
+    ...read,
+    log: startLog(read.project),
+    historyFaults,
+  })
+  if (![...history.keys()].some((path) => path !== HISTORY_IGNORE)) return fresh([])
+  const texts = new Map<string, string>()
+  for (const [path, content] of history) {
+    const text = textOf(content)
+    if (text === null)
+      return fresh([{ file: path, path: '$', message: 'the file is not UTF-8 text' }])
+    texts.set(path, text)
+  }
+  const logged = fromLog(texts)
+  if (!logged.ok) return fresh(logged.faults)
+  const caught = catchUp(logged.log, read.project, { registry })
+  return caught.ok ? { ...read, log: caught.log, historyFaults: [] } : fresh(caught.faults)
+}
+
+export type CatchUpResult =
+  { ok: true; log: Log; entry?: HistoryEntry } | { ok: false; faults: OperationFault[] }
+
+/**
+ * The log brought up to a project. When the project after the log's latest step is the project,
+ * the log is as it was. Otherwise the log gains one step, `label`, that turns that project into
+ * this one, built by `restore` and checked by applying it, so every later step continues from the
+ * project as it is now: one a person or an agent changed outside Studio, while it was closed or
+ * while it was open.
+ */
+export function catchUp(
+  log: Log,
+  project: Project,
+  ctx: OpContext,
+  label = OUTSIDE_CHANGES,
+): CatchUpResult {
+  const latest = projectAt(log, head(log), ctx)
+  if (!latest.ok) return latest
+  if (sameContent(latest.project, project)) return { ok: true, log }
+  const built = restore(latest.project, project, ctx)
+  if (!built.ok) return built
+  const applied = applyAll(latest.project, built.ops, ctx)
+  if (!applied.ok) return { ok: false, faults: applied.faults }
+  const entry = historyEntry(built.ops, applied.inverse, { label })
+  return { ok: true, log: record(log, entry, project), entry }
 }
