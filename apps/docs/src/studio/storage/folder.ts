@@ -1,4 +1,5 @@
 import {
+  isHistoryPath,
   isProjectPath,
   LIMITS,
   MANIFEST_FILE,
@@ -164,14 +165,19 @@ export function folderStore(
     return files
   }
 
-  /** Refuses a folder whose project files hold more bytes together than a project may. */
-  function guard(total: number) {
+  /**
+   * Refuses a folder whose project files hold more bytes together than a project may, before they
+   * are read. The history is counted apart, since it has a limit of its own and a project with a
+   * long history is no larger for it.
+   */
+  function guard(total: number, what: 'files' | 'history') {
     if (total <= limit) return
+    const held = what === 'files' ? 'the folder’s project files hold' : 'its history holds'
     throw new UnreadableProject([
       {
         file: '',
         path: '$',
-        message: `a project may be at most ${readableSize(limit)}, and the folder’s project files hold more`,
+        message: `a project may be at most ${readableSize(limit)}, and ${held} more`,
       },
     ])
   }
@@ -229,11 +235,12 @@ export function folderStore(
       serial(async () => {
         const listed = await list()
         const sized: [string, File][] = []
-        let total = 0
+        const totals = { files: 0, history: 0 }
         for (const [path, entry] of listed) {
           const file = await entry.getFile()
-          total += file.size
-          guard(total)
+          const what = isHistoryPath(path) ? 'history' : 'files'
+          totals[what] += file.size
+          guard(totals[what], what)
           sized.push([path, file])
         }
         stats.clear()

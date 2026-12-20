@@ -165,7 +165,26 @@ describe('a project kept in a folder', () => {
     await folderStore(folder).write(toFiles(smallProject()))
     const read = folderStore(folder, { limit: 64 }).read()
     await expect(read).rejects.toBeInstanceOf(UnreadableProject)
-    await expect(read).rejects.toThrow('a project may be at most 64 bytes')
+    await expect(read).rejects.toThrow(
+      'a project may be at most 64 bytes, and the folder’s project files hold more',
+    )
+  })
+
+  it('counts the history apart from the project’s files', async () => {
+    const folder = await scratch()
+    const files = toFiles(smallProject())
+    const size = [...files.values()].reduce(
+      (sum, content) => sum + (typeof content === 'string' ? content.length : content.byteLength),
+      0,
+    )
+    await folderStore(folder).write(files)
+    await folderStore(folder).write(new Map([['history/log/1.json', 'x'.repeat(size)]]))
+    // Each is under the limit, and the two together are over it.
+    expect((await folderStore(folder, { limit: size + 10 }).read()).size).toBe(files.size + 1)
+    await put(folder, 'history/snapshots/0.json', 'x'.repeat(20))
+    await expect(folderStore(folder, { limit: size + 10 }).read()).rejects.toThrow(
+      'and its history holds more',
+    )
   })
 })
 
