@@ -128,12 +128,19 @@ describe('the canvas', () => {
     await vi.waitFor(() => expectView(view(), { x: 0, y: 0, zoom: 1 }))
   })
 
-  it('stops at its least and most zoom', async () => {
-    const { viewport, view } = draw()
+  // Each bound is reached from a view that starts on it, so a test types two keys, not fifty. A run
+  // of keys that outlasts its test goes on typing into the next test's canvas.
+  it('stops at its most zoom', async () => {
+    const { viewport, view } = draw(undefined, { x: 0, y: 0, zoom: ZOOM_MAX })
     viewport.focus()
-    await userEvent.keyboard('='.repeat(20))
+    await userEvent.keyboard('==')
     await vi.waitFor(() => expect(view()?.zoom).toBe(ZOOM_MAX))
-    await userEvent.keyboard('-'.repeat(30))
+  })
+
+  it('stops at its least zoom', async () => {
+    const { viewport, view } = draw(undefined, { x: 0, y: 0, zoom: ZOOM_MIN })
+    viewport.focus()
+    await userEvent.keyboard('--')
     await vi.waitFor(() => expect(view()?.zoom).toBe(ZOOM_MIN))
     expect(shown()).toBe('10%')
   })
