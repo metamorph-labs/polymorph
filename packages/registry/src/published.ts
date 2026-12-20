@@ -39,3 +39,10 @@ export const PUBLISHED_NAMES: Readonly<Record<string, string>> = {
  * installed copy, and never under an alias, because nothing imports it.
  */
 export const TOOLS_PACKAGE = '@polymorph/tools'
+
+/**
+ * The design project core (`packages/project`): the project format and the theme proposer, which
+ * Studio's page and the tools read. It is published for a host that edits a design project. An
+ * app's code never imports it, so no app install names it.
+ */
+export const PROJECT_PACKAGE = '@polymorph/project'

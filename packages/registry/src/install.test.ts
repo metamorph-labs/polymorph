@@ -26,6 +26,7 @@ import {
   PUBLISHED_REGISTRY,
   readFrameworkPackageVersions,
   readPackageVersions,
+  PROJECT_PACKAGE,
   RUNTIME_PACKAGES,
   SOLID_PACKAGES,
   SVELTE_PACKAGES,
@@ -141,6 +142,17 @@ describe('the published packages', () => {
       expect(INSTALLED_PACKAGES).not.toContain(name)
       expect(registry.packages[name], name).toBeUndefined()
     }
+  })
+
+  it('publishes the design project core, and keeps it out of an app install', () => {
+    // Studio's page and the tools read it; an app's code never imports it.
+    expect(
+      workspace.get(PROJECT_PACKAGE),
+      `${PROJECT_PACKAGE} is a workspace package`,
+    ).toBeDefined()
+    expect(PUBLISHED_NAMES[PROJECT_PACKAGE]).toBeDefined()
+    expect(INSTALLED_PACKAGES).not.toContain(PROJECT_PACKAGE)
+    expect(registry.packages[PROJECT_PACKAGE]).toBeUndefined()
   })
 
   it('publishes the tools under the scope’s own name, and keeps them out of what an app imports', () => {

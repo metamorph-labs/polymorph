@@ -13,7 +13,7 @@ import {
   type MappedFramework,
 } from './frameworks'
 import { derived, exists, oneRead, readText } from './reading'
-import { PUBLISHED_NAMES, TOOLS_PACKAGE } from './published'
+import { PROJECT_PACKAGE, PUBLISHED_NAMES, TOOLS_PACKAGE } from './published'
 
 /**
  * What an install needs, published here instead of left to the installer.
@@ -587,7 +587,7 @@ function manifestAt(root: string, pkg: string): Manifest {
  * tool that needs only a package's name (the release line, the agent files)
  * does not load the TypeScript compiler this module reads imports with.
  */
-export { PUBLISHED_NAMES, TOOLS_PACKAGE } from './published'
+export { PROJECT_PACKAGE, PUBLISHED_NAMES, TOOLS_PACKAGE } from './published'
 
 /**
  * The Vue foundation and vocabulary. The registry ranges them in
@@ -650,12 +650,14 @@ export const PUBLISHED_REGISTRY = 'https://npm.pkg.github.com'
  * Solid, Angular and elements packages (`FRAMEWORK_PACKAGES`) are published too. Each is
  * ranged with its own framework (`readFrameworkPackageVersions`), and a React
  * install never names them. Nor does it name the run-time packages
- * (`RUNTIME_PACKAGES`), or the tools (`TOOLS_PACKAGE`), which no code imports.
+ * (`RUNTIME_PACKAGES`), the tools (`TOOLS_PACKAGE`), which no code imports, or the design
+ * project core (`PROJECT_PACKAGE`), which no app's code imports.
  */
 export const INSTALLED_PACKAGES = Object.keys(PUBLISHED_NAMES).filter(
   (name) =>
     name !== RECIPES_PACKAGE &&
     name !== TOOLS_PACKAGE &&
+    name !== PROJECT_PACKAGE &&
     !FRAMEWORK_PACKAGES.includes(name) &&
     !RUNTIME_PACKAGES.includes(name),
 )
