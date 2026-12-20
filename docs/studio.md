@@ -17,26 +17,52 @@ Studio is in beta, and the page carries a "Beta" badge.
 While no project is open, the page offers to start one or open one, and lists the projects the
 browser keeps a copy of. Once a project is open, the page has four parts.
 
-- **The bar** across the top holds Studio's name, the "Beta" badge, the project commands (New,
-  Open, Save, Download, Undo, Redo and History) and the Help menu. Under them are the project's
-  name, which the person edits in place, and the save mark, which says where the project is saved.
+- **The bar** across the top is one row: Studio's name and the "Beta" badge, the project's name,
+  which the person edits in place, the save mark, which says where the project is saved, the
+  project commands (New, Open, Save, Download, Undo, Redo and History) and the Help menu. The row
+  never wraps. Where it is too narrow for every command, the commands that do not fit are in the
+  menu of the toolbar's more control, and the save mark gives up its room before the commands do.
 - **The preview** fills the space under the bar. It shows the project's screens under the
   project's system.
 - **The design panel** floats over the preview at the start edge, which is the left in a
   left-to-right language. It holds the project's design system: its colours, type, corners and
   spacing, with the simple choices first.
-- **The history panel** floats at the end edge. It is folded to its header until the person opens
-  it, with its own fold control or the History command.
+- **The history panel** floats at the end edge while it is open. The History command opens and
+  closes it, and so does the fold control in its header. Closed, it draws nothing, and focus goes
+  to the History command, or to the more control while History is in its menu.
 
-Each panel keeps its size at every zoom of the canvas. Its fold control, at the end of its header,
-folds it to its header and opens it again. The edge it faces the preview with sets its width: drag
-the edge, or move to it with Tab and press the left and right arrow keys, with Shift for larger
-steps. Home and End give the least and the most width, and Enter folds the panel. In a window too
-narrow for a panel beside the preview, the panel spans it and its width is not set.
+Each panel keeps its size at every zoom of the canvas. The design panel's fold control, at the end
+of its header, folds it to its header and opens it again. The edge a panel faces the preview with
+sets its width: drag the edge, or move to it with Tab and press the left and right arrow keys, with
+Shift for larger steps. Home and End give the least and the most width, and Enter folds the panel.
+In a window too narrow for a panel beside the preview, the panel spans it and its width is not
+set. In a window too narrow for both panels side by side at their first width, one panel is shown
+at a time: opening the history closes the design panel and hides it, and opening the design panel
+closes the history.
 
 Studio's own interface keeps one look, the site's default system with its default palette, whatever
 system the site's switcher shows. It follows the reader's light or dark mode. The screens of a
 project wear the project's own system.
+
+## The design panel
+
+The top of the panel is one row. It names the system the panel edits, in a list of the project's
+systems that says how many screens wear each, and that system's menu: Duplicate, Rename and Delete.
+Rename asks for the name in a dialog and shows the name as a system file takes it. Delete is off
+while a screen wears the system or while it is the only one, and its words say which. Beside them,
+a word says whether every pair of colours can be read: "Readable", or how many things there are to
+fix. It opens the list of what to fix, and each one is also shown beside the setting that causes
+it. The tabs follow: Look, Mood words and Tokens.
+
+**The accent colour** is the first control. A palette whose colour strength is None draws its
+accent as ink, so moving the accent's hue there also raises the strength to Medium, the strength
+most of the house palettes with colour have. It is one step of the history, and the step's name
+says both changes.
+
+**The Tokens tab** lists the token families by name in words, such as Background, Corners and
+Spacing, with the custom properties each holds under it, such as `--pm-bg-*`, and how many tokens
+it has. A family opens in the list's place, with a way back. A search matches a token's name and
+value and a family's words or its key, and shows each family that has a match.
 
 ## Starting, opening and saving a project
 
