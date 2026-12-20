@@ -1,0 +1,13 @@
+/* A sample of a pairing that is not Studio's own (`PairingSample.tsx`). Harness CSS: the page of
+   the sample's pairing, which no member paints, because no member is a theme scope. Every design
+   value is a token, read inside the sample's own pairing. */
+
+.sample {
+  display: block;
+  padding: var(--pm-space-4);
+  background: var(--pm-bg-app);
+  color: var(--pm-text-primary);
+  font-family: var(--pm-font-body);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-surface);
+}
