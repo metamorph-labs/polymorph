@@ -201,8 +201,11 @@ so a release is uploaded by hand (CONTRIBUTING.md). Browser tests need
   - The Vue, Svelte, Solid and Angular members, their states fixtures, indexes and galleries,
     and each foundation's `Icon` and glyph data, and the elements' definition modules, fixtures,
     index, galleries, `definitions.ts` and `poly-icon`: `pnpm shells`.
-  - The native contracts, `platforms/ios/Sources/PolymorphUI/Generated/` and
-    `platforms/android/ui/src/generated/`: `pnpm native:contracts`.
+  - The native contracts, `platforms/ios/Sources/PolymorphUI/Generated/`,
+    `platforms/android/ui/src/generated/` and the spec's copies of them,
+    `packages/spec/src/native/{ios,android}.gen.ts`: `pnpm native:contracts`.
+  - The design project's JSON Schemas, `packages/project/schema/`: `pnpm project:schema`, from
+    `packages/project/src/shape.ts`.
   - The native red rules' icon tables, `platforms/ios/Lint/Sources/PolymorphLintRules/Generated/`
     and `platforms/android/lint/src/generated/kotlin/`: `pnpm native:lint`.
   - The native token sources, `platforms/ios/Sources/PolymorphTokens/Generated/`,
