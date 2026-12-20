@@ -118,6 +118,13 @@ export interface Session {
   saveAsFile(): Promise<boolean>
   /** Downloads a copy of the project as one project file, wherever it is kept. */
   download(): Promise<void>
+  /** Downloads a file Studio made from the project, such as an export, under its name. */
+  downloadFile(name: string, file: Blob): void
+  /**
+   * The folder the project is kept in, for a tool that writes beside the project's own files, such
+   * as an export. `null` when the project is kept in no folder, or this tab only reads it.
+   */
+  folder(): FileSystemDirectoryHandle | null
   /** Makes this read-only tab the one that writes the project, once the other tab let it go. */
   takeOver(): Promise<boolean>
   /** Takes in a change made outside Studio, with the person's answer for each file both changed. */
@@ -735,6 +742,16 @@ export function createSession(options: SessionOptions): Session {
       await fileStore(null, { download: platform.download }).write(
         toStore(state.project, state.log ?? undefined),
       )
+    },
+
+    downloadFile(name, file) {
+      platform.download(name, file)
+    },
+
+    folder() {
+      const place = open?.place
+      if (place?.kind !== 'folder' || !store.getSnapshot().writable) return null
+      return place.handle
     },
 
     async takeOver() {
