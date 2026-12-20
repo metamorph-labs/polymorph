@@ -146,8 +146,8 @@ function tokensByMode(theme: ResolvedTheme): Record<Mode, Map<string, string>> {
   return { light: merged('light'), dark: merged('dark') }
 }
 
-/** Every token's family, from the registry's colour families and the scale a name begins with. */
-function familyOf(registry: ProjectRegistry): (name: string) => string {
+/** A token's family by its name: the registry's colour family for a colour role, else its scale. */
+export function familyOf(registry: ProjectRegistry): (name: string) => string {
   const colours = new Map<string, string>()
   for (const [family, roles] of Object.entries(registry.theme.colorRoles)) {
     for (const role of roles) colours.set(cssVarName(role), family)
