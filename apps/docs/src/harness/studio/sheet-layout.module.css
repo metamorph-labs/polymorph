@@ -1,0 +1,34 @@
+/* The system sheet's page (`SheetLayout.tsx`). Harness CSS: a region that fills the space under
+   Studio's bar and scrolls by itself, which no member lays out. Every design value is a token. */
+
+/* It fills the space the canvas fills, over it, and scrolls on its own axis. */
+.sheet {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--pm-bg-app);
+}
+
+/* The focus mark is a line on the region's own edge, inside it, because the bar and the panels
+   meet the region at every edge. */
+.sheet:focus-visible {
+  outline: 2px solid var(--pm-border-focus);
+  outline-offset: -2px;
+}
+
+/* The controls stay at the top while the members scroll under them. */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: var(--pm-z-raise);
+  padding-block: var(--pm-space-5);
+  padding-inline: var(--pm-space-6);
+  background: var(--pm-bg-app);
+  border-block-end: 1px solid var(--pm-border-subtle);
+}
+
+.body {
+  padding-block: var(--pm-space-6);
+  padding-inline: var(--pm-space-6);
+}

@@ -69,6 +69,8 @@ const TOOL_HELP: Record<ReadTool | WriteTool, string> = {
     'Draws a screen at phone and desktop width and sends back the pictures, with any layout problems it found.',
   check_project:
     'Checks a Studio design project’s folder after an edit, and says where each problem is.',
+  open_in_studio:
+    'Makes a link that opens a theme in Studio, so a designer can see it on every part and change it.',
   emit_screen: 'Writes a screen from its spec, for your framework, SwiftUI or Compose.',
   install: 'Copies components into your project, the way polymorph add does.',
   save_theme: 'Saves a theme that passed its checks as two JSON files.',

@@ -27,12 +27,37 @@ export const DEVICE_WIDTHS = { phone: 390, tablet: 834, desktop: 1280 } as const
 export const deviceWidth = (device: Device): number =>
   typeof device === 'number' ? device : DEVICE_WIDTHS[device]
 
+/** What the system sheet shows: the members it lists, the modes and state it draws, the one open. */
+export interface SheetView {
+  /** The words a member's name or purpose holds. */
+  query: string
+  /** The category listed, as the registry's tier, or `null` for every category. */
+  category: string | null
+  /** The modes each member is drawn in. */
+  modes: 'both' | 'light' | 'dark'
+  /** The state each member is drawn in: at rest, or hover, focus, pressed, disabled or error. */
+  state: 'rest' | 'hover' | 'focus' | 'pressed' | 'disabled' | 'error'
+  /** The member whose tokens and exceptions are open, by name, or `null`. */
+  member: string | null
+}
+
+/** The sheet as it opens: every member, both modes, at rest. */
+export const SHEET_START: SheetView = {
+  query: '',
+  category: null,
+  modes: 'both',
+  state: 'rest',
+  member: null,
+}
+
 export interface StudioView {
   /** The lasting ids of what is selected: screens, elements, frames. */
   selection: readonly string[]
   canvas: CanvasPlace
   /** Which of Studio's panels are open. */
   panels: { design: boolean; history: boolean }
+  /** What the system sheet shows. */
+  sheet: SheetView
   /** The device the preview draws at. */
   device: Device
   /** The mode the preview shows a screen in. */
@@ -51,6 +76,7 @@ export const START: StudioView = {
   selection: [],
   canvas: { x: 0, y: 0, zoom: 1 },
   panels: { design: true, history: false },
+  sheet: SHEET_START,
   device: 'desktop',
   mode: 'light',
   dir: 'ltr',

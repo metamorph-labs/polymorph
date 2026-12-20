@@ -73,7 +73,8 @@ no write tool. The `polymorph-mcp` bin is the same server.
 The tools read the vocabulary (`get_system_card`, `search_components`, `get_component`,
 `get_install_plan`, `get_theme_axes`), check code and screen specs against the rules (`validate`,
 `fix`), propose a theme (`propose_theme`), draw a screen spec in a browser (`render_screen`), check
-a design project's folder (`check_project`), and write into the project (`emit_screen`, `install`,
+a design project's folder (`check_project`), make a link that opens a theme in Studio
+(`open_in_studio`), and write into the project (`emit_screen`, `install`,
 `save_theme`, `fix_file`, `new_project`).
 
 `render_screen` draws with Playwright's Chromium. Playwright is an optional dependency and its

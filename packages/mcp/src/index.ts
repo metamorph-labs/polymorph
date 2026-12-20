@@ -26,6 +26,10 @@
  * the project core (`@polymorph/project`), and names each fault by its file
  * and JSON path. It writes nothing.
  *
+ * `open_in_studio` turns a system and a palette the theme engine admits into
+ * a link that opens them in Studio, with the theme in the link's fragment. It
+ * writes nothing.
+ *
  * The tools that write each write what a read tool answered: `emit_screen`
  * compiles a validated spec to a TSX file, `install` applies an install plan,
  * `save_theme` saves an admitted pair, `fix_file` applies the fixes to a
@@ -81,6 +85,7 @@ export {
   install,
   newProject,
   NoComponentNamedError,
+  openInStudio,
   ProjectFolderError,
   PROJECTIONS,
   proposeTheme,
@@ -89,6 +94,8 @@ export {
   saveTheme,
   ScreenUnavailableError,
   searchComponents,
+  STUDIO_URL,
+  StudioLinkError,
   SystemCardError,
   UnfinishedInstallError,
   UnknownComponentError,
@@ -120,6 +127,8 @@ export type {
   NamedRung,
   NewProjectAnswer,
   NewProjectArgs,
+  OpenInStudioAnswer,
+  OpenInStudioArgs,
   Projection,
   ProposeAnswer,
   ProposeArgs,

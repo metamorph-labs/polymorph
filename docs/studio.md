@@ -141,7 +141,8 @@ and checks the payload. It then names what arrives and asks before it adds anyth
 becomes a system and a palette of the open project, each under a name the project does not hold
 yet, or a new project when none is open. A screen becomes a screen of the open project, with the
 blocks it places, each with ids of its own. Either is one step that undo takes back. A link that
-does not read is refused with the reason.
+does not read is refused with the reason. The MCP tool `open_in_studio` and the verb
+`polymorph theme link` make a theme's link ([tooling.md](tooling.md#themes-theme-propose-and-theme-link)).
 
 ## Moving around the canvas
 
@@ -157,6 +158,54 @@ reader.
 
 The zoom is shown in the canvas's bottom end corner. A screen reader hears it once the zoom stops
 changing.
+
+## The system sheet
+
+The system sheet (`apps/docs/src/studio/sheet/`) draws every member of the vocabulary in the
+project's pairing: each entry of its states fixture, light and dark side by side. A search field,
+a category and the modes narrow the list. The state control shows every member hovered, focused
+or pressed, or only the entries a fixture names disabled or in error. A member with none of those
+entries says so.
+
+Each specimen is a frame of the site's `frame.html` in look mode (`?look=1`). The sheet sends the
+frame the pairing's emitted CSS, the project's font files and icons and the state to show by
+`postMessage`, and the frame answers with its height once its fonts are ready
+(`apps/docs/src/frame-look.ts`). The sheet renames the system and palette to `studio-sheet`
+before it emits them, so a project's names never meet the house pairings the frame carries. The
+frame shows hover, focus and pressed without a pointer: it copies each stylesheet rule that has
+`:hover`, `:active` or `:focus-visible` with an attribute in its place, and marks the elements
+(`apps/docs/src/frame-states.ts`). A frame is loaded when it nears the view, at most two at once,
+and unloaded when it is far away.
+
+"What it's made of" opens a member's panel: the tokens it reads, from the registry, with their
+values in light and dark and where each comes from, and the member's own changes. A change is one
+of the system's `overrides.exceptions`: a member takes another step of a radius, shadow or inset
+class, with the reason. The panel says how many of the project's screens draw the member before
+the change is made.
+
+## Brand files
+
+The brand panel (`apps/docs/src/studio/assets/`) takes the brand's fonts (WOFF2, WOFF, TTF or OTF,
+up to 2 MB each), icons (SVG, up to 64 KB, cleaned by the project core) and images (PNG, JPEG,
+WebP, GIF, AVIF or SVG, up to 5 MB). A font's family, weight and style are read from its file name,
+and the panel asks whether the font's licence lets the file be shared, because the project and its
+export carry the file. A font family goes in one of the system's font slots. An icon named after a
+house role replaces that role's drawing everywhere, and any other is the brand's own icon. Both
+are read through the icon declaration `polymorph icons` reads. A file a screen uses, or a family a
+font slot names, is not removed.
+
+## Export
+
+Export (`apps/docs/src/studio/export/`) writes what a developer or an agent builds with: each
+system and palette as JSON, the stylesheet the engine emits for the pairing, `tokens.json`, the
+icon declaration with its SVG files, the font files the system's slots name with `fonts.css`, and
+a README. `tokens.json` is the pairing's tokens in the Design Tokens Community Group format's
+2025.10 draft: each token has `$value` and `$type`, the groups follow the dots of its name, a
+token that is another is an alias (`{radius.md}`), and the colours are under `light` and `dark`.
+It is written from the engine's token document. A law reads the file of every house pairing as
+the format reads it (`dtcg.test.ts`). The files download as one ZIP archive or one at a time, or
+are written into the `export/` folder beside a project kept in a folder. Studio never reads
+`export/`, so writing it is no change to the project.
 
 ## How a project is stored
 

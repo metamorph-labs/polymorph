@@ -1,10 +1,20 @@
+import type { ComponentStates } from '@polymorph/react'
+import { defineIcons } from '@polymorph/engine'
 import { DATA_ATTRS } from '@polymorph/theme'
 import { Stack, Text } from '@polymorph/react-ui'
 import { GALLERIES } from '@polymorph/react-ui/galleries'
-import { StrictMode } from 'react'
+import { StrictMode, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { installFonts } from './fonts'
+import { FAMILY_LOADERS, installFonts } from './fonts'
+import {
+  LOOK_PROTOCOL,
+  matchingEntries,
+  readLook,
+  type LookAnswer,
+  type LookMessage,
+} from './frame-look'
+import { holdForced } from './frame-states'
 import { Gallery } from './harness/Gallery'
 import { ensurePairing, installThemes } from './themes'
 
@@ -37,10 +47,22 @@ import { ensurePairing, installThemes } from './themes'
  * loads the active system's families into this document. The parent only sets
  * the `src` URL and mirrors this document's `<html>` attributes
  * (FixtureFrame.tsx).
+ *
+ * An address with `look=1` asks for a look of the page's own instead (`frame-look.ts`): Studio's
+ * system sheet draws a member's gallery under a design project's system, which the site does not
+ * ship. Such a frame installs none of the site's themes and reads nothing the site stored. It
+ * waits for its parent's `look`, wears the theme sheet, fonts, icons and mode the look carries,
+ * and draws the gallery with the entries and in the interaction state it names (`frame-states.ts`).
  */
 
-installThemes()
-installFonts()
+const params = new URLSearchParams(window.location.search)
+/** The frame wears a look its parent sends, and none of the site's. */
+const LOOK = params.get('look') === '1'
+
+if (!LOOK) {
+  installThemes()
+  installFonts()
+}
 
 /**
  * Emits cross-pairing CSS inside the frame. The parent mirrors
@@ -247,7 +269,6 @@ function startAutosize(): void {
   schedule()
 }
 
-const params = new URLSearchParams(window.location.search)
 const componentName = params.get('component') ?? ''
 const rawEntry = params.get('entry')
 const entryIndex = rawEntry === null || rawEntry === '' ? -1 : Number(rawEntry)
@@ -264,7 +285,151 @@ document.title =
       ? 'Fixture — Polymorph'
       : `${componentName} — ${entry.name} — Polymorph`
 
+/* -------------------------------------------------------------------------- */
+/* A look sent by the parent                                                  */
+/* -------------------------------------------------------------------------- */
+
+/** The look the frame wears, and a count that changes when the icons do, so the gallery redraws. */
+let worn: { message: LookMessage; icons: number } | null = null
+const lookListeners = new Set<() => void>()
+const subscribeLook = (listener: () => void) => {
+  lookListeners.add(listener)
+  return () => lookListeners.delete(listener)
+}
+const lookNow = () => worn
+
+let lookSheet: HTMLStyleElement | null = null
+const addedFaces = new Set<string>()
+let iconText = ''
+let definedIcons = new Set<string>()
+
+/** Sends the parent an answer. Only the parent hears it, at this document's own origin. */
+const answer = (message: LookAnswer) => window.parent.postMessage(message, window.location.origin)
+
+/** Loads a look's fonts: a family the site ships by its loader, a project's file from its bytes. */
+function loadLookFonts(message: LookMessage): void {
+  for (const font of message.fonts) {
+    if (font.bytes === undefined) {
+      try {
+        FAMILY_LOADERS[font.family]?.().catch(() => {})
+      } catch {
+        // A loader that cannot start leaves the family's fallback, as a failed load does.
+      }
+      continue
+    }
+    const key = `${font.family}|${font.weight ?? ''}|${font.style ?? ''}|${font.bytes.byteLength}`
+    if (addedFaces.has(key)) continue
+    addedFaces.add(key)
+    const face = new FontFace(font.family, new Uint8Array(font.bytes), {
+      ...(font.weight === undefined ? {} : { weight: font.weight }),
+      ...(font.style === undefined ? {} : { style: font.style }),
+      display: 'swap',
+    })
+    document.fonts.add(face)
+    face.load().catch(() => {})
+  }
+}
+
+/** Wears a look: its theme sheet, its pairing and mode on `<html>`, its fonts and its icons. */
+function wear(message: LookMessage): void {
+  const names = Object.keys(message.icons)
+  // The brand set keeps a drawing once it is defined, so an icon the project no longer holds goes
+  // only with the document. The parent sends the look again once the new document is ready.
+  if ([...definedIcons].some((name) => !names.includes(name))) {
+    window.location.reload()
+    return
+  }
+  const text = JSON.stringify(message.icons)
+  const icons = worn?.icons ?? 0
+  const changed = text !== iconText
+  if (changed) {
+    iconText = text
+    definedIcons = new Set(names)
+    defineIcons(message.icons)
+  }
+  if (lookSheet === null) {
+    lookSheet = document.createElement('style')
+    lookSheet.dataset.look = ''
+    document.head.append(lookSheet)
+  }
+  if (lookSheet.textContent !== message.themeCSS) lookSheet.textContent = message.themeCSS
+  const html = document.documentElement
+  html.setAttribute(DATA_ATTRS.system, message.pairing.system)
+  html.setAttribute(DATA_ATTRS.palette, message.pairing.palette)
+  html.setAttribute(DATA_ATTRS.mode, message.mode)
+  loadLookFonts(message)
+  worn = { message, icons: changed ? icons + 1 : icons }
+  for (const listener of lookListeners) listener()
+}
+
+/** Listens for its parent's looks and says it is ready. A frame with no parent has none to wait for. */
+function listenForLooks(): void {
+  if (window.parent === window) return
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent || event.origin !== window.location.origin) return
+    const read = readLook(event.data)
+    if ('refusal' in read) {
+      answer({ protocol: LOOK_PROTOCOL, kind: 'refused', id: read.id, reason: read.refusal })
+      return
+    }
+    wear(read.message)
+  })
+  answer({ protocol: LOOK_PROTOCOL, kind: 'ready' })
+}
+
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+
+/** The gallery in the look its parent sent, and the answer once the look has settled. */
+function LookHost({ states }: { states: ComponentStates }) {
+  const current = useSyncExternalStore(subscribeLook, lookNow, lookNow)
+  const root = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (current === null || root.current === null) return
+    return holdForced(document, root.current, current.message.force ?? null)
+  }, [current])
+  useEffect(() => {
+    if (current === null) return
+    let live = true
+    void (async () => {
+      await nextFrame()
+      await document.fonts.ready
+      await nextFrame()
+      if (live) {
+        answer({
+          protocol: LOOK_PROTOCOL,
+          kind: 'drawn',
+          id: current.message.id,
+          height: measure(),
+        })
+      }
+    })()
+    return () => {
+      live = false
+    }
+  }, [current])
+  if (current === null) return null
+  const { match } = current.message
+  const only =
+    match === undefined
+      ? undefined
+      : matchingEntries(
+          states.entries.map((entry) => entry.name),
+          match,
+        )
+  return (
+    <div ref={root}>
+      <Gallery
+        key={current.icons}
+        states={states}
+        untitled
+        {...(only === undefined ? {} : { only })}
+      />
+    </div>
+  )
+}
+
 function FrameHost() {
+  if (gallery !== undefined && LOOK) return <LookHost states={gallery} />
   if (gallery !== undefined) return <Gallery states={gallery} />
   if (entry === undefined) {
     return (
@@ -289,7 +454,8 @@ function FrameHost() {
 }
 
 guardEmbeddedFocus()
-watchPairing()
+if (LOOK) listenForLooks()
+else watchPairing()
 startAutosize()
 
 const root = document.getElementById('root')

@@ -74,6 +74,7 @@ export const MCP_READ_TOOLS = [
   'propose_theme',
   'render_screen',
   'check_project',
+  'open_in_studio',
 ] as const
 
 /** The MCP server's tools that write into the project, in the server's order. */
