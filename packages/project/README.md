@@ -32,9 +32,10 @@ systems, palettes and the theme laws.
 ## What it is
 
 - `PROJECT_FORMAT`: the identifier a project's manifest carries, `polymorph-project/1`.
-- `checkProject(input, registry)`: the project, or its faults, each with the file, the path in it
-  and the element's id. `registry` is the vocabulary the screens are checked against: the
-  registry's members and parts.
+- `checkProject(input, registry, { only })`: the project, or its faults, each with the file, the
+  path in it and the element's id. `registry` is the vocabulary the screens are checked against:
+  the registry's members and parts. `only` checks what a change touched (`changedParts(before,
+  after)`) in a project the whole check accepted, with the same faults as the whole check.
 - `toFiles(project)` and `fromFiles(files, registry, { previous })`: the project as the files of
   its folder, as paths and contents. The files are the same bytes on every run. Reading gives a
   screen edited outside the tool the ids it had in `previous`, and upgrades an older format.
@@ -46,9 +47,9 @@ systems, palettes and the theme laws.
   states and blocks, as the text after `#` in a link.
 - `apply(project, op, { registry })` and `applyAll(project, ops, { registry })`: the one way a
   project changes. An operation is a plain JSON object (`element.insert`, `system.set`,
-  `frame.add` and the rest, `OPERATION_TYPES`). A change is checked with `checkProject` and
-  returns the operation that undoes it; a refused change returns the project as it was, with the
-  faults.
+  `frame.add` and the rest, `OPERATION_TYPES`). A change is checked with `checkProject`, in the
+  scope of what it touched when the project is one the checker accepted, and returns the
+  operation that undoes it; a refused change returns the project as it was, with the faults.
 - `perform`, `undo` and `redo` keep the undo and redo stacks; `record`, `toLog`, `fromLog` and
   `nameVersion` keep the history log and named versions in `history/`; `restore` turns one project
   into another by operations, and `compare` lists what differs.

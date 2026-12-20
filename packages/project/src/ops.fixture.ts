@@ -3,6 +3,7 @@ import type { Palette, System } from '@polymorph/theme'
 import { checkProject } from './check'
 import { ID_PREFIXES, type IdKind } from './ids'
 import type { Fault, Project, Screen, ScreenElement } from './model'
+import { applyAll, duplicateScreen, type Operation } from './ops'
 import { equal, isRecord } from './places'
 import { PNG, readJson, registry, ROOT } from './project.fixture'
 import type { SystemRegistry } from './system'
@@ -194,6 +195,34 @@ export function starterProject(): Project {
       },
     ],
   }
+}
+
+/**
+ * The starter project grown to `count` screens: the repository's ticket, inbox and new-ticket
+ * screens added, then each of the first five screens copied in turn, every copy with ids of its
+ * own and a frame where its source has one. Every change goes through `applyAll`, so the project
+ * is one the operations made, as a project in Studio is.
+ */
+export function largeProject(count: number): Project {
+  const make = counterIds(500_000)
+  const ctx = { registry: REGISTRY, newId: make }
+  let project = starterProject()
+  const apply = (ops: Operation[]) => {
+    const result = applyAll(project, ops, ctx)
+    if (!result.ok) throw new Error(JSON.stringify(result.faults))
+    project = result.project
+  }
+  for (const name of ['ticket', 'inbox', 'new-ticket']) {
+    const screen = withIds(readJson(`design/screens/${name}.json`) as Screen, make)
+    apply([{ type: 'screen.add', screen: { ...screen, id: make('screen') } }])
+  }
+  for (let copied = 0; Object.keys(project.screens).length < count; copied += 1) {
+    const source = project.manifest.screens[copied % 5] as string
+    const built = duplicateScreen(project, source, ctx)
+    if (!built.ok) throw new Error(JSON.stringify(built.faults))
+    apply(built.ops)
+  }
+  return project
 }
 
 const checked = new WeakMap<object, Fault[]>()
