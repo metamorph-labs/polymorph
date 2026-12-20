@@ -60,6 +60,16 @@ systems, palettes and the theme laws.
 - `decide(project, screen, element, wish, because, ctx)`: the lowest rung of the exception ladder
   that makes one wish on one element, and the system change that makes it for every element of
   the member. `oneOffs` and `repeated` list the one-offs a project holds.
+- `ProjectStore`: the interface of a place a project is kept, a folder, one project file or a
+  browser's own storage, which reads and writes files by their paths in the project's folder.
+  `toStore(project, log)` and `fromStore(files, registry)` are the project with its history as a
+  store holds them; reading brings the history up to files changed outside the tool (`catchUp`).
+  `diffFiles` and `saver(store)` write only the files that changed, and `isProjectPath` names the
+  files a store reads, so a folder's other files are left alone.
+- `reconcile(base, ours, theirs)`: a change made to the files outside the tool merged with the
+  tool's own. A JSON file merges key by key and its lists of items with ids item by item, a screen
+  or a block by its elements' lasting ids, and a file both changed the same value of is a conflict
+  that names the places.
 - `proposeTheme(catalogue, { intent, pins, name, basedOn })`: a system and a palette from plain
   words and a brand's exact colours, checked by the theme engine's laws. Each word moves one axis
   one step or sets one value; a word it does not have comes back unread, never guessed at.
