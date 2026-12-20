@@ -115,6 +115,7 @@ export {
   head,
   HISTORY_LIMIT,
   historyEntry,
+  HISTORY_IGNORE,
   LOG_FORMAT,
   logSize,
   nameVersion,

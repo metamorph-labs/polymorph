@@ -325,6 +325,7 @@ describe('new_project', () => {
       'design/assets/assets.json',
       'design/canvas.json',
       'design/comments.json',
+      'design/history/.gitignore',
       'design/palettes/neutral.json',
       'design/project.json',
       'design/systems/plain.json',

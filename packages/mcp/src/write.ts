@@ -46,6 +46,7 @@ import {
 } from '@polymorph/spec'
 import {
   fromFiles,
+  HISTORY_IGNORE,
   MANIFEST_FILE as PROJECT_FILE,
   paletteFile,
   PROJECT_FORMAT,
@@ -1352,8 +1353,16 @@ export function newProject(context: WriteContext, args: NewProjectArgs): NewProj
     }
   }
 
+  // `history/` starts with its `.gitignore`, so Studio's history stays out of the repository's git
+  // unless the team deletes it.
+  const ignore: [string, string][] = read.files.has(HISTORY_IGNORE.path)
+    ? []
+    : [[HISTORY_IGNORE.path, HISTORY_IGNORE.contents]]
   // Every destination is checked before any is written, as `save_theme` checks both of its.
-  const writes = adds.map(([path, contents]) => ({ path: there(path), contents: String(contents) }))
+  const writes = [...adds, ...ignore].map(([path, contents]) => ({
+    path: there(path),
+    contents: String(contents),
+  }))
   for (const file of writes) placed(project, file.path, 'a written path')
   for (const file of writes) land(project, file.path, file.contents)
   return {

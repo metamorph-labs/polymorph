@@ -432,6 +432,9 @@ function writtenProject(project: Project): unknown {
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 
+/** The file that keeps `history/` out of git; a team that wants its history in git deletes it. */
+export const HISTORY_IGNORE = { path: 'history/.gitignore', contents: '*\n' } as const
+
 /**
  * The files of `history/`, by path: `.gitignore` (`*`, so the folder stays out of git),
  * `versions.json`, the entries in chunks at `log/<n>.json`, where `n` is the first `seq` the chunk
@@ -441,7 +444,7 @@ const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 export function toLog(log: Log, options: Pick<LogOptions, 'chunk'> = {}): Map<string, string> {
   const { chunk } = { ...DEFAULTS, ...options }
   const files = new Map<string, string>()
-  files.set('history/.gitignore', '*\n')
+  files.set(HISTORY_IGNORE.path, HISTORY_IGNORE.contents)
   files.set('history/versions.json', json({ format: LOG_FORMAT, versions: log.versions }))
   const chunks = new Map<number, LogEntry[]>()
   for (const entry of log.entries) {
