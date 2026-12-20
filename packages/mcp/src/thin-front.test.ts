@@ -246,7 +246,7 @@ describe('the MCP server is a front, not a second source of truth', () => {
     ).toEqual([])
   })
 
-  it('exposes ten tools that read and five that write, and no more', () => {
+  it('exposes eleven tools that read and five that write, and no more', () => {
     expect([...READ_TOOL_NAMES]).toEqual([
       'search_components',
       'get_component',
@@ -265,6 +265,10 @@ describe('the MCP server is a front, not a second source of truth', () => {
       // The only one that reads a folder: a design project's, as Studio reads
       // it. It reads only the files the project's layout names.
       'check_project',
+      // The only one whose answer is an address: a link that carries a theme
+      // to Studio in its fragment. It reads the shipped documents a name
+      // points at.
+      'open_in_studio',
     ])
     // Each writes what its matching read tool answered: a validated spec, an
     // install plan, a proposed pair, a fix, a project the check passes.

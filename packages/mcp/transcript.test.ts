@@ -485,6 +485,17 @@ describe('an agent uses the system', () => {
     expect(answer.unmapped).toEqual([])
   })
 
+  it('10a. hands the proposed theme to a designer as a link that opens it in Studio', async () => {
+    const answer = await callJson<{ url: string; system: string; size: number; limit: number }>(
+      'open_in_studio',
+      { proposal: proposed },
+    )
+    // The theme is in the fragment, which a browser never sends to the site.
+    expect(answer.url.startsWith('https://polymorph.dev/studio#open=v1.theme.')).toBe(true)
+    expect(answer.system).toBe(proposed.system.name)
+    expect(answer.size).toBeLessThanOrEqual(answer.limit)
+  })
+
   it('11. is told which of its words the system does not have', async () => {
     const answer = await callJson<Proposal>('propose_theme', {
       intent: 'something zesty and quixotic',

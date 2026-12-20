@@ -23,6 +23,7 @@ import {
   row,
   savedLines,
   searchLines,
+  studioLinkLines,
   violationLines,
   type AxesReading,
   type CheckProjectReading,
@@ -32,6 +33,7 @@ import {
   type ProposalReading,
   type RenderReading,
   type Reported,
+  type StudioLinkReading,
   type SavedReading,
 } from './readings'
 import { serverFlags, ServerFlagsError } from './server-flags'
@@ -165,6 +167,8 @@ export async function runToolVerb(cli: Cli, verb: Verb, argv: string[]): Promise
         return await checkProject(verb, asked)
       case 'project new':
         return await newProject(verb, asked)
+      case 'theme link':
+        return await studioLink(verb, asked)
       default:
         throw new Error(`polymorph: ${verb.name} names the tools and has no runner`)
     }
@@ -905,6 +909,42 @@ async function propose(verb: Verb, asked: Asked): Promise<Outcome> {
     else for (const line of savedLines(saved)) cli.out(line)
   }
   return { code: proposed.lawful && saved?.saved === true ? 0 : 1 }
+}
+
+/**
+ * `theme link`: `open_in_studio` on a proposal, or on a system and a palette, each a shipped one
+ * by name or the path of a JSON document.
+ */
+async function studioLink(verb: Verb, asked: Asked): Promise<Outcome> {
+  const { cli, args, json, ask } = asked
+  const proposalPath = args.values.get('proposal')
+  const named = (flag: string, value: string): unknown =>
+    value.endsWith('.json') ? readJson(verb, cli, flag, value) : value
+  let sent: Record<string, unknown>
+  if (proposalPath !== undefined) {
+    if (args.positionals.length > 0) {
+      throw new UsageError(verb, 'name a system and palette, or `--proposal`, not both')
+    }
+    sent = { proposal: readJson(verb, cli, 'proposal', proposalPath) }
+  } else {
+    if (args.positionals.length === 0 || args.positionals.length > 2) {
+      throw new UsageError(
+        verb,
+        'name a system, and a palette if not its own, or `--proposal <file>`',
+      )
+    }
+    const [system, palette] = args.positionals as [string, string | undefined]
+    sent = {
+      system: named('system', system),
+      ...(palette === undefined ? {} : { palette: named('palette', palette) }),
+    }
+  }
+  const answer = await ask('open_in_studio', sent)
+  if (answer.isError) return refused(asked, answer)
+  const value = answer.value as StudioLinkReading
+  if (json) printJson(cli, value)
+  else for (const line of studioLinkLines(value)) cli.out(line)
+  return { code: 0 }
 }
 
 /* -------------------------------------------------------------------------- */

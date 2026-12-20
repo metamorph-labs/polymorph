@@ -21,6 +21,7 @@ import type {
   FixAnswer,
   FixFileAnswer,
   NewProjectAnswer,
+  OpenInStudioAnswer,
   ProposeAnswer,
   RenderScreenAnswer,
   SaveThemeAnswer,
@@ -222,6 +223,15 @@ describe('every tool is a verb, and every verb names a tool that exists', () => 
       faults: { file: string; path: string; message: string }[]
       next: string
     }>()
+    expectTypeOf<OpenInStudioAnswer>().toMatchTypeOf<{
+      url: string
+      system: string
+      palette: string
+      size: number
+      limit: number
+      notes: string[]
+      next: string
+    }>()
     expectTypeOf<ValidateAnswer>().toMatchTypeOf<{
       violations?: { climb: { rung: number; name: string }[] }[]
     }>()
@@ -340,6 +350,7 @@ describe('`--json` prints exactly the tool’s answer', () => {
       'propose_theme',
       { intent: 'calm', name: 'Classmates' },
     ],
+    [['theme', 'link', 'journal'], 'open_in_studio', { system: 'journal' }],
   ]
 
   it('for each verb that reads', async () => {
@@ -728,6 +739,42 @@ describe('polymorph theme propose', () => {
     expect(lines).toContain(
       '  not read: geometry=softer — geometry takes sharp, crisp, soft, round',
     )
+  })
+})
+
+describe('polymorph theme link', () => {
+  it('prints the link for a proposal `theme propose --json` printed, on a line of its own', async () => {
+    const root = project()
+    const proposed = await polymorph(root, [
+      'theme',
+      'propose',
+      'calm',
+      '--name',
+      'Harbour',
+      '--json',
+    ])
+    writeFileSync(resolve(root, 'proposal.json'), proposed.out)
+    const { code, out } = await polymorph(root, ['theme', 'link', '--proposal', 'proposal.json'])
+    expect(code).toBe(0)
+    const answer = (await asked(root, 'open_in_studio', {
+      proposal: JSON.parse(proposed.out) as Record<string, unknown>,
+    })) as OpenInStudioAnswer
+    expect(out.split('\n').slice(0, 2)).toEqual(['harbour / harbour in Studio:', answer.url])
+  })
+
+  it('reads a system and a palette by path, and refuses an unlawful pair with exit code 1', async () => {
+    const root = project({
+      'design/systems/plain.json': readFileSync(resolve(ROOT, 'design/systems/plain.json'), 'utf8'),
+      'design/palettes/neutral.json': JSON.stringify({ name: 'neutral', accentHue: 'blue' }),
+    })
+    const { code, out } = await polymorph(root, [
+      'theme',
+      'link',
+      'design/systems/plain.json',
+      'design/palettes/neutral.json',
+    ])
+    expect(code).toBe(1)
+    expect(out).toContain('the theme is not lawful, so no link was made')
   })
 })
 

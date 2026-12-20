@@ -72,8 +72,9 @@ export function themeCommand(cli: ThemeCli, items: string[], flags: ThemeFlags):
     case 'hue':
       return hue(cli, paths, flags)
     case 'propose':
-      // The proposal is the MCP tool's, which answers asynchronously; `main` runs it.
-      cli.out('polymorph theme propose runs through `main`, which waits for the tools')
+    case 'link':
+      // The proposal and the link are the MCP tools', which answer asynchronously; `main` runs them.
+      cli.out(`polymorph theme ${verb} runs through \`main\`, which waits for the tools`)
       return { code: 1 }
     default:
       cli.out(
@@ -83,7 +84,8 @@ export function themeCommand(cli: ThemeCli, items: string[], flags: ThemeFlags):
           '                                                                           --lint writes its values into the lint fragments)\n' +
           '  polymorph theme schema <system|palette>                                  the JSON Schema (--out file.json)\n' +
           '  polymorph theme hue <colour>                                             a colour in OKLCH, and its accentHue (--json)\n' +
-          '  polymorph theme propose "<intent>"                                        a checked pair from plain words (--save)\n\n' +
+          '  polymorph theme propose "<intent>"                                        a checked pair from plain words (--save)\n' +
+          '  polymorph theme link <system> [<palette>]                                a link that opens the pair in Studio (--proposal <file>)\n\n' +
           '  A palette that names a more-contrast partner is admitted with it: <partner.json>,\n' +
           '  or the file named for the partner beside the palette.\n',
       )

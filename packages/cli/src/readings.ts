@@ -720,3 +720,23 @@ export function newProjectLines(answer: NewProjectReading): string[] {
   lines.push(answer.next)
   return lines
 }
+
+export interface StudioLinkReading {
+  url: string
+  system: string
+  palette: string
+  size: number
+  limit: number
+  notes: string[]
+  next: string
+}
+
+/** A Studio link: the link on a line of its own, so it copies whole, then its notes. */
+export function studioLinkLines(answer: StudioLinkReading): string[] {
+  return [
+    `${answer.system} / ${answer.palette} in Studio:`,
+    answer.url,
+    ...answer.notes.map((note) => `  note: ${note}`),
+    answer.next,
+  ]
+}

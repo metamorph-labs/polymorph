@@ -623,6 +623,26 @@ export const VERBS: readonly Verb[] = [
     needs: 'tools',
   },
   {
+    name: 'theme link',
+    group: 'themes',
+    summary:
+      'Print a link that opens a system and a palette in Studio, for a designer to see on every ' +
+      'member and change.',
+    usage: 'polymorph theme link [<system>] [<palette>] [--proposal <file>] [--json]',
+    flags: [
+      {
+        name: 'proposal',
+        value: 'file',
+        summary:
+          'a JSON file `theme propose --json` printed, in place of a system and a palette; each ' +
+          'of those is a shipped one by name or the path of a JSON document',
+      },
+      JSON_FLAG,
+    ],
+    tools: ['open_in_studio'],
+    needs: 'tools',
+  },
+  {
     name: 'theme validate',
     group: 'themes',
     summary: 'Check a system and a palette you wrote against the laws.',

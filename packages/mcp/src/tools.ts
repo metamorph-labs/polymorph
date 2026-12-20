@@ -199,6 +199,8 @@ export type {
  */
 export { checkProjectFolder, ProjectFolderError } from './design-project'
 export type { CheckProjectAnswer, CheckProjectArgs, GivenIds } from './design-project'
+export { openInStudio, STUDIO_URL, StudioLinkError } from './studio-link'
+export type { OpenInStudioAnswer, OpenInStudioArgs } from './studio-link'
 
 /* -------------------------------------------------------------------------- */
 /* validate                                                                   */

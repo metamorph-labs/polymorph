@@ -136,6 +136,7 @@ describe('the help', () => {
     expect(lines.join('\n')).toContain('runs through `main`')
     expect(run(cli, ['theme', 'propose', 'calm']).code).toBe(1)
     expect(run(cli, ['project', 'check', 'design']).code).toBe(1)
+    expect(run(cli, ['theme', 'link', 'plain']).code).toBe(1)
   })
 
   it('lists the verbs of `project` when it is named without one, as a usage error', async () => {
@@ -186,6 +187,10 @@ describe('a command line a verb cannot read', () => {
       [['project', 'check', 'a', 'b'], 'name one folder'],
       [['project', 'check', 'missing'], 'there is no folder missing'],
       [['project', 'new'], 'name one folder'],
+      [['theme', 'link'], 'name a system'],
+      [['theme', 'link', 'a', 'b', 'c'], 'name a system'],
+      [['theme', 'link', 'plain', '--proposal', 'p.json'], 'not both'],
+      [['theme', 'link', '--proposal', 'missing.json'], 'there is no file missing.json'],
     ]
     for (const [argv, said] of cases) {
       const { calls, tools } = recording()

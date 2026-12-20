@@ -30,7 +30,8 @@ import { VIEWPORTS } from './viewports'
  * module the first time it runs: the lookups (`lookups.ts`), the checks
  * (`tools.ts`, which loads the red rules and the spec emitter), the writes
  * (`write.ts`), the theme proposal (`propose.ts`), the browser
- * (`render.ts`) and the design project's check (`design-project.ts`). `thin-front.test.ts` holds this module's imports to that.
+ * (`render.ts`), the design project's check (`design-project.ts`) and the Studio link
+ * (`studio-link.ts`). `thin-front.test.ts` holds this module's imports to that.
  *
  * **Stdio only.** This is a local package a consumer runs against their own
  * repository. It works with every MCP client immediately, with no hosting and
@@ -93,6 +94,7 @@ const writes = () => import('./write')
 const proposals = () => import('./propose')
 const renders = () => import('./render')
 const projects = () => import('./design-project')
+const studio = () => import('./studio-link')
 
 /** An answer, as data. The server writes it as text, and the one-shot caller returns it. */
 const answered = (value: unknown): ToolAnswer => ({ value, images: [], isError: false })
@@ -633,6 +635,30 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   }),
   tool({
+    name: 'open_in_studio',
+    title: 'Open a theme in Studio',
+    description:
+      'A link that opens a system and palette in Studio, polymorph’s design tool, for a ' +
+      'designer to see and change. Pass a `propose_theme` answer as `proposal`, or `system` and ' +
+      '`palette`. The theme rides in the link’s fragment, which no server reads. An unlawful ' +
+      'pair, or one over 32 KB, is refused. Writes nothing.',
+    inputSchema: {
+      system: THEME_DOCUMENT.optional().describe('A shipped system by name, or a document.'),
+      palette: THEME_DOCUMENT.optional().describe('Likewise. Omitted, the system’s.'),
+      proposal: z.record(z.string(), z.unknown()).optional().describe('A `propose_theme` answer.'),
+    },
+    annotations: READS,
+    answer: async (context, args) => {
+      const link = await studio()
+      try {
+        return answered(await link.openInStudio(context, args))
+      } catch (error) {
+        if (error instanceof link.StudioLinkError) return refused(error.message)
+        throw error
+      }
+    },
+  }),
+  tool({
     name: 'emit_screen',
     writes: true,
     title: 'Emit a screen',
@@ -848,6 +874,7 @@ export const READ_TOOL_NAMES = [
   'propose_theme',
   'render_screen',
   'check_project',
+  'open_in_studio',
 ] as const
 
 /**
