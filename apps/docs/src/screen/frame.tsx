@@ -8,6 +8,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { FAMILY_LOADERS } from '../fonts'
 import { assetPath, assetPaths, withAddresses, type AddressedScreen } from './addresses'
 import { drawFault, EVERY_MEMBER, MEMBERS } from './draw'
+import { drawnData, expandScreen, expandTree } from './expand'
 import { elementOf, layoutOf } from './layout'
 import {
   FRAME_PROTOCOL,
@@ -178,11 +179,20 @@ export function startFrame(container: HTMLElement): void {
     const fonts = loadFonts(message.fonts)
     const stale: string[] = []
     const byPath = makeAddresses(message.assets, stale)
+    // The state's data decides each list and each choice before the walk reads the screen, which
+    // draws neither (`expand.ts`).
+    const values = drawnData(message.screen, message.state, message.data)
+    const blocks = Object.fromEntries(
+      Object.entries(message.blocks).map(([block, { root }]) => [
+        block,
+        { root: expandTree(root, values) },
+      ]),
+    )
     const options = {
-      document: message.screen,
+      document: expandScreen(message.screen, values),
       // A block's tree is lowered into the document and walked as the document is, so the walk
       // reads it as it reads anything a document holds, and its shape is not trusted here.
-      blocks: message.blocks as unknown as ScreenOptions['blocks'],
+      blocks: blocks as unknown as ScreenOptions['blocks'],
       assets: assetPaths(Object.keys(message.assets)),
       data: message.data ?? {},
     }
