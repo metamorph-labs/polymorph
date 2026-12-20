@@ -19,8 +19,8 @@ const vocabularyMembers = Object.fromEntries(
  *
  * Nothing is external. The modules of `@polymorph/spec` and
  * `@polymorph/registry` the source imports are their pure subpaths (the
- * validator, the schema, the framework and platform names, the table's
- * expander and the card's renderer), and the build inlines them, as the
+ * validator, the schema, the lowering, the framework and platform names, the
+ * table's expander and the card's renderer), and the build inlines them, as the
  * engine's inlines `@polymorph/theme`. Neither package is published, so the
  * built package has no dependency at all.
  *
