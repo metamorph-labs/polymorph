@@ -55,9 +55,13 @@ export { decodeLink, encodeLink, LINK_LIMIT, LINK_VERSION, MAX_INFLATED } from '
 export type { LinkPayload } from './link'
 export { jsonSchema, SCHEMA_DIR, SCHEMA_DOCUMENTS, schemaFiles } from './schema'
 export {
+  ASSETS_FILE,
   assetFile,
   blockFile,
+  CANVAS_FILE,
+  COMMENTS_FILE,
   kebab,
+  MANIFEST_FILE,
   paletteFile,
   screenFile,
   sortedAssets,
