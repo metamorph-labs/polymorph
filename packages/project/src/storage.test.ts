@@ -32,6 +32,7 @@ import {
   OUTSIDE_CHANGES,
   saver,
   toStore,
+  UnreadableProject,
   withChanges,
   type FileChanges,
   type FileContent,
@@ -199,6 +200,19 @@ function memoryStore(files: StoredFiles = new Map()) {
     },
   }
 }
+
+describe('a project a store cannot read', () => {
+  it('says why, in the checker’s faults', () => {
+    const error = new UnreadableProject([
+      { file: '', path: '$', message: 'this is not a Polymorph project file' },
+      { file: 'project.json', path: '$', message: 'the file is not JSON' },
+    ])
+    expect(error.name).toBe('UnreadableProject')
+    expect(error.message).toBe('this is not a Polymorph project file; the file is not JSON')
+    expect(error.faults).toHaveLength(2)
+    expect(new UnreadableProject([]).message).toBe('the project cannot be read')
+  })
+})
 
 describe('a saver', () => {
   it('writes only what differs from what the store holds', async () => {
@@ -570,6 +584,16 @@ describe('a change made outside, merged with Studio’s', () => {
         { path: WELCOME_FILE, at: ['#n_start000.props.label'], elements: ['n_start000'] },
       ])
       expect(result.files.get(WELCOME_FILE)).toBe(label('Begin').get(WELCOME_FILE))
+    })
+
+    it('is a conflict where both changed a list whose items repeat', () => {
+      const ours = welcome(base, (screen) => {
+        byId(screen, 'n_hello000').children = ['Hi', 'Hi']
+      })
+      const theirs = welcome(base, (screen) => {
+        byId(screen, 'n_hello000').children = ['Hello', 'there']
+      })
+      expect(reconcile(base, ours, theirs).conflicts[0]?.at).toEqual(['#n_hello000.children'])
     })
 
     it('is a conflict where one side removed an element the other changed', () => {
