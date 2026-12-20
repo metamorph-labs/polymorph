@@ -119,6 +119,11 @@ export const WHOLE_PROJECT: readonly WholeEntry[] = [
     ],
     reason: 'a project’s or a package’s build configuration',
   },
+  {
+    match: ['apps/docs/src/screen/serve.ts'],
+    reason:
+      'the plugin that serves the screen page to a sandboxed frame, which the docs app’s server and the docs project’s configuration load',
+  },
 ]
 
 /**

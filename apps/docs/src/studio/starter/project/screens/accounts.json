@@ -1,0 +1,630 @@
+{
+  "spec": "polymorph-screen/1",
+  "id": "scr_accounts",
+  "name": "Accounts",
+  "purpose": "Ledger’s accounts: the pipeline’s numbers, then every company the team is working.",
+  "types": {
+    "@polymorph/react-ui": [
+      "StatProps"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "summary",
+      "type": "StatProps[]"
+    },
+    {
+      "name": "accounts",
+      "type": "{ name: string; stage: string; owner: string; arr: string; lastActivity: string }[]"
+    },
+    {
+      "name": "stages",
+      "type": "{ value: string; label: string }[]"
+    },
+    {
+      "name": "owners",
+      "type": "{ value: string; label: string }[]"
+    },
+    {
+      "name": "isEmpty",
+      "type": "boolean"
+    },
+    {
+      "name": "onNewAccount",
+      "type": "() => void"
+    },
+    {
+      "name": "onClearFilters",
+      "type": "() => void"
+    }
+  ],
+  "states": [
+    {
+      "id": "st_account1",
+      "name": "Default",
+      "data": {
+        "accounts": [
+          {
+            "arr": "$412,000",
+            "lastActivity": "2026-08-18",
+            "name": "Harborline Freight",
+            "owner": "Priya Raman",
+            "stage": "Negotiation"
+          },
+          {
+            "arr": "$268,000",
+            "lastActivity": "2026-08-17",
+            "name": "Cobalt Health Group",
+            "owner": "Dez Okafor",
+            "stage": "Proposal"
+          },
+          {
+            "arr": "$154,000",
+            "lastActivity": "2026-08-15",
+            "name": "Fernlight Studios",
+            "owner": "Tomas Lindqvist",
+            "stage": "Discovery"
+          },
+          {
+            "arr": "$121,000",
+            "lastActivity": "2026-08-12",
+            "name": "Kade Logistics",
+            "owner": "Naomi Beck",
+            "stage": "Closed won"
+          },
+          {
+            "arr": "$96,000",
+            "lastActivity": "2026-08-02",
+            "name": "Brightline Energy",
+            "owner": "Priya Raman",
+            "stage": "Closed lost"
+          }
+        ],
+        "isEmpty": false,
+        "owners": [
+          {
+            "label": "Priya Raman",
+            "value": "Priya Raman"
+          },
+          {
+            "label": "Dez Okafor",
+            "value": "Dez Okafor"
+          },
+          {
+            "label": "Tomas Lindqvist",
+            "value": "Tomas Lindqvist"
+          },
+          {
+            "label": "Naomi Beck",
+            "value": "Naomi Beck"
+          }
+        ],
+        "stages": [
+          {
+            "label": "Discovery",
+            "value": "Discovery"
+          },
+          {
+            "label": "Proposal",
+            "value": "Proposal"
+          },
+          {
+            "label": "Negotiation",
+            "value": "Negotiation"
+          },
+          {
+            "label": "Closed won",
+            "value": "Closed won"
+          },
+          {
+            "label": "Closed lost",
+            "value": "Closed lost"
+          }
+        ],
+        "summary": [
+          {
+            "footer": {
+              "primary": "Six deals still open",
+              "secondary": "Everything not yet closed"
+            },
+            "label": "Pipeline value",
+            "trend": {
+              "direction": "up",
+              "label": "+$186k"
+            },
+            "value": "$1.05M"
+          },
+          {
+            "footer": {
+              "primary": "Two more than in July",
+              "secondary": "Discovery through negotiation"
+            },
+            "label": "Open deals",
+            "trend": {
+              "direction": "up",
+              "label": "+2"
+            },
+            "value": "6"
+          },
+          {
+            "delta": {
+              "direction": "down",
+              "positive": false,
+              "value": "4pts"
+            },
+            "footer": {
+              "primary": "Down since the March repricing",
+              "secondary": "Closed deals, last 90 days"
+            },
+            "label": "Win rate",
+            "value": "38%"
+          },
+          {
+            "delta": {
+              "direction": "down",
+              "positive": true,
+              "value": "6 days"
+            },
+            "footer": {
+              "primary": "Faster than last quarter",
+              "secondary": "First call to signature"
+            },
+            "label": "Days to close",
+            "value": "41"
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_account2",
+      "name": "Empty",
+      "data": {
+        "accounts": [],
+        "isEmpty": true,
+        "owners": [
+          {
+            "label": "Priya Raman",
+            "value": "Priya Raman"
+          },
+          {
+            "label": "Dez Okafor",
+            "value": "Dez Okafor"
+          },
+          {
+            "label": "Tomas Lindqvist",
+            "value": "Tomas Lindqvist"
+          },
+          {
+            "label": "Naomi Beck",
+            "value": "Naomi Beck"
+          }
+        ],
+        "stages": [
+          {
+            "label": "Discovery",
+            "value": "Discovery"
+          },
+          {
+            "label": "Proposal",
+            "value": "Proposal"
+          },
+          {
+            "label": "Negotiation",
+            "value": "Negotiation"
+          },
+          {
+            "label": "Closed won",
+            "value": "Closed won"
+          },
+          {
+            "label": "Closed lost",
+            "value": "Closed lost"
+          }
+        ],
+        "summary": [
+          {
+            "label": "Pipeline value",
+            "value": "0"
+          },
+          {
+            "label": "Open deals",
+            "value": "0"
+          },
+          {
+            "label": "Win rate",
+            "value": "0"
+          },
+          {
+            "label": "Days to close",
+            "value": "0"
+          }
+        ]
+      }
+    }
+  ],
+  "root": {
+    "id": "n_zklyu4ez",
+    "component": "AppShell",
+    "props": {
+      "brand": {
+        "id": "n_yi4dxj2m",
+        "component": "Badge",
+        "props": {
+          "tone": "accent",
+          "variant": "solid"
+        },
+        "children": [
+          "Ledger"
+        ]
+      },
+      "sidebar": [
+        {
+          "id": "n_2v2p2p48",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Pipeline"
+          },
+          "children": [
+            {
+              "id": "n_yb34vkis",
+              "component": "AppShell.NavItem",
+              "props": {
+                "current": true,
+                "icon": "table",
+                "label": "Accounts"
+              }
+            },
+            {
+              "id": "n_8guagwhq",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "tag",
+                "label": "Deals"
+              }
+            },
+            {
+              "id": "n_qxhme31f",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "team",
+                "label": "Contacts"
+              }
+            },
+            {
+              "id": "n_xpuo13rn",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "time",
+                "label": "Activity"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n_f5ls9n0r",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Workspace"
+          },
+          "children": [
+            {
+              "id": "n_k40nr0oy",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "document",
+                "label": "Reports"
+              }
+            },
+            {
+              "id": "n_fi7zs85r",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "settings",
+                "label": "Settings"
+              }
+            }
+          ]
+        }
+      ],
+      "sidebarFooter": {
+        "id": "n_a0ax1ea2",
+        "component": "AppShell.UserCard",
+        "props": {
+          "detail": "priya@ledger.example",
+          "name": "Priya Raman"
+        }
+      },
+      "topbar": {
+        "$object": {
+          "trailing": {
+            "id": "n_q6d1e24p",
+            "component": "Button",
+            "props": {
+              "icon": "download",
+              "label": "Export",
+              "size": "sm",
+              "tone": "neutral",
+              "variant": "outline"
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "id": "n_sdex9www",
+        "component": "ListPage",
+        "props": {
+          "actions": {
+            "id": "n_1o1h6cjm",
+            "component": "Button",
+            "props": {
+              "icon": "add",
+              "label": "New account",
+              "onClick": {
+                "$": "onNewAccount"
+              }
+            }
+          },
+          "description": "Every company the team is working, largest book first.",
+          "empty": {
+            "$": "isEmpty"
+          },
+          "emptyState": {
+            "$object": {
+              "action": {
+                "id": "n_i4tdyzdb",
+                "component": "Button",
+                "props": {
+                  "icon": "add",
+                  "label": "New account",
+                  "onClick": {
+                    "$": "onNewAccount"
+                  },
+                  "variant": "soft"
+                }
+              },
+              "description": "Add the first company your team is working, and it shows up here.",
+              "icon": "inbox",
+              "title": "No accounts yet"
+            }
+          },
+          "filters": {
+            "id": "n_k6utzk4r",
+            "component": "FilterBar",
+            "props": {
+              "isFiltered": false,
+              "onClear": {
+                "$": "onClearFilters"
+              },
+              "search": {
+                "id": "n_7kfyvcc2",
+                "component": "SearchInput",
+                "props": {
+                  "aria-label": "Search accounts",
+                  "placeholder": "Search accounts…",
+                  "size": "sm"
+                }
+              }
+            },
+            "children": [
+              {
+                "id": "n_29s5jnaj",
+                "component": "Select",
+                "props": {
+                  "aria-label": "Stage",
+                  "emptyOption": "All stages",
+                  "options": {
+                    "$": "stages"
+                  },
+                  "size": "sm"
+                }
+              },
+              {
+                "id": "n_57pgreaj",
+                "component": "Select",
+                "props": {
+                  "aria-label": "Owner",
+                  "emptyOption": "All owners",
+                  "options": {
+                    "$": "owners"
+                  },
+                  "size": "sm"
+                }
+              }
+            ]
+          },
+          "summary": {
+            "id": "n_8rdb95a0",
+            "component": "Grid",
+            "props": {
+              "columns": 4,
+              "gap": 6
+            },
+            "children": [
+              {
+                "$each": "summary",
+                "as": "stat",
+                "key": "label",
+                "element": {
+                  "id": "n_rzqowz6m",
+                  "component": "Card",
+                  "children": [
+                    {
+                      "id": "n_bqwk7y1p",
+                      "component": "Stat",
+                      "props": {
+                        "delta": {
+                          "$": "stat.delta"
+                        },
+                        "footer": {
+                          "$": "stat.footer"
+                        },
+                        "label": {
+                          "$": "stat.label"
+                        },
+                        "trend": {
+                          "$": "stat.trend"
+                        },
+                        "value": {
+                          "$": "stat.value"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "title": "Accounts"
+        },
+        "children": [
+          {
+            "id": "n_e8grny12",
+            "component": "Table",
+            "props": {
+              "label": "Accounts"
+            },
+            "children": [
+              {
+                "id": "n_s38owwdv",
+                "component": "Table.Head",
+                "children": [
+                  {
+                    "id": "n_pj9xbxy2",
+                    "component": "Table.Row",
+                    "children": [
+                      {
+                        "id": "n_8kgpp0s6",
+                        "component": "Table.Header",
+                        "children": [
+                          "Account"
+                        ]
+                      },
+                      {
+                        "id": "n_10r1wrn0",
+                        "component": "Table.Header",
+                        "children": [
+                          "Stage"
+                        ]
+                      },
+                      {
+                        "id": "n_oaoaz4p6",
+                        "component": "Table.Header",
+                        "children": [
+                          "Owner"
+                        ]
+                      },
+                      {
+                        "id": "n_200urj3o",
+                        "component": "Table.Header",
+                        "props": {
+                          "numeric": true,
+                          "sortDirection": "desc",
+                          "sortable": true
+                        },
+                        "children": [
+                          "ARR"
+                        ]
+                      },
+                      {
+                        "id": "n_b1fxe1nc",
+                        "component": "Table.Header",
+                        "children": [
+                          "Last activity"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "n_6tvzn885",
+                "component": "Table.Body",
+                "children": [
+                  {
+                    "$each": "accounts",
+                    "as": "account",
+                    "key": "name",
+                    "element": {
+                      "id": "n_dv9mdry4",
+                      "component": "Table.Row",
+                      "props": {
+                        "interactive": true
+                      },
+                      "children": [
+                        {
+                          "id": "n_bzie7u0h",
+                          "component": "Table.Cell",
+                          "children": [
+                            {
+                              "$": "account.name"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "n_muwa3901",
+                          "component": "Table.Cell",
+                          "children": [
+                            {
+                              "id": "n_ngrd92tr",
+                              "component": "Badge",
+                              "props": {
+                                "tone": "neutral"
+                              },
+                              "children": [
+                                {
+                                  "$": "account.stage"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "n_zd02u8hy",
+                          "component": "Table.Cell",
+                          "children": [
+                            {
+                              "$": "account.owner"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "n_h1zq5ouu",
+                          "component": "Table.Cell",
+                          "props": {
+                            "numeric": true
+                          },
+                          "children": [
+                            {
+                              "$": "account.arr"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "n_euapp2c2",
+                          "component": "Table.Cell",
+                          "children": [
+                            {
+                              "id": "n_acjm4b9y",
+                              "component": "RelativeTime",
+                              "props": {
+                                "value": {
+                                  "$": "account.lastActivity"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -9,6 +9,7 @@ import { defineConfig, type Plugin } from 'vite'
 import type * as themeRuntime from '../../packages/theme/src/runtime.ts'
 
 import { llmsPaths, readLlmsFiles } from './src/llms.ts'
+import { sandboxedScreen } from './src/screen/serve.ts'
 
 const src = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 
@@ -198,7 +199,7 @@ function devDemos(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), prepaintTheme(), llmsFiles(), registryCounts(), devDemos()],
+  plugins: [react(), prepaintTheme(), llmsFiles(), registryCounts(), devDemos(), sandboxedScreen()],
   /**
    * Pre-scans the lazy pages and the other two documents. With a cold cache, the optimizer crawls
    * only `index.html`'s static graph, finds a lazy graph's dependencies after the page loads and

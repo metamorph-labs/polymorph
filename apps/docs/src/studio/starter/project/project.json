@@ -1,0 +1,24 @@
+{
+  "format": "polymorph-project/1",
+  "polymorph": "1.0.30",
+  "name": "Starter",
+  "main": {
+    "system": "plain",
+    "palette": "neutral"
+  },
+  "screens": [
+    "scr_inbox000",
+    "scr_ticket00",
+    "scr_settings",
+    "scr_signin00",
+    "scr_onboard0",
+    "scr_overvw00",
+    "scr_billing0",
+    "scr_issue000",
+    "scr_accounts",
+    "scr_assist00"
+  ],
+  "blocks": [
+    "blk_relayacc"
+  ]
+}

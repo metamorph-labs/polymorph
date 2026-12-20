@@ -1,0 +1,397 @@
+{
+  "spec": "polymorph-screen/1",
+  "id": "scr_ticket00",
+  "name": "Ticket",
+  "purpose": "One Relay ticket: the conversation, who has it, and what happened to it.",
+  "types": {
+    "@polymorph/react-ui": [
+      "TimelineEvent"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "subject",
+      "type": "string"
+    },
+    {
+      "name": "status",
+      "type": "'open' | 'pending' | 'solved'"
+    },
+    {
+      "name": "isAssigned",
+      "type": "boolean"
+    },
+    {
+      "name": "assignee",
+      "type": "string"
+    },
+    {
+      "name": "replies",
+      "type": "{ id: string; author: string; body: string; isInternal: boolean }[]"
+    },
+    {
+      "name": "history",
+      "type": "TimelineEvent[]"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onReply",
+      "type": "() => void"
+    }
+  ],
+  "states": [
+    {
+      "id": "st_kv1qskuw",
+      "name": "Default",
+      "data": {
+        "assignee": "Rowan Ellis",
+        "history": [
+          {
+            "icon": "add",
+            "time": "2026-08-18",
+            "title": "Opened by Dana Whitfield",
+            "tone": "info"
+          },
+          {
+            "icon": "user",
+            "time": "2026-08-18",
+            "title": "Assigned to Rowan Ellis"
+          },
+          {
+            "detail": "A second customer reported the same drop.",
+            "icon": "warning",
+            "time": "2026-08-19",
+            "title": "Priority raised to Urgent",
+            "tone": "warning"
+          }
+        ],
+        "isAssigned": true,
+        "replies": [
+          {
+            "author": "Dana Whitfield",
+            "body": "Since Tuesday our endpoint gets one attempt when it answers 503, and then nothing. We lost about forty order events overnight.",
+            "id": "r1",
+            "isInternal": false
+          },
+          {
+            "author": "Rowan Ellis",
+            "body": "Reproduced on staging. The retry queue drops a job when the first answer has no Retry-After header.",
+            "id": "r2",
+            "isInternal": true
+          },
+          {
+            "author": "Rowan Ellis",
+            "body": "Thanks, Dana. We found it, and a fix goes out this afternoon. We will replay the events you missed once it is live.",
+            "id": "r3",
+            "isInternal": false
+          }
+        ],
+        "status": "open",
+        "subject": "Webhook retries stop after the first 5xx"
+      }
+    },
+    {
+      "id": "st_tiker5nb",
+      "name": "Unassigned",
+      "data": {
+        "assignee": "",
+        "history": [
+          {
+            "icon": "add",
+            "time": "2026-08-19",
+            "title": "Opened by Marcus Okafor",
+            "tone": "info"
+          }
+        ],
+        "isAssigned": false,
+        "replies": [
+          {
+            "author": "Marcus Okafor",
+            "body": "After we turned on single sign-on, everyone lands back on the sign-in page after the identity provider says yes.",
+            "id": "r1",
+            "isInternal": false
+          }
+        ],
+        "status": "pending",
+        "subject": "SSO login loops back to the sign-in page"
+      }
+    }
+  ],
+  "root": {
+    "id": "n_fjax6qyg",
+    "component": "AppShell",
+    "props": {
+      "brand": {
+        "id": "n_phkrjbla",
+        "component": "Badge",
+        "props": {
+          "tone": "accent",
+          "variant": "solid"
+        },
+        "children": [
+          "Relay"
+        ]
+      },
+      "sidebar": [
+        {
+          "id": "n_rqlhj0uw",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Work"
+          },
+          "children": [
+            {
+              "id": "n_mv5q99l1",
+              "component": "AppShell.NavItem",
+              "props": {
+                "current": true,
+                "icon": "inbox",
+                "label": "Inbox"
+              }
+            },
+            {
+              "id": "n_9i4775fc",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "add",
+                "label": "New ticket"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n_e8z23bea",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "You"
+          },
+          "children": [
+            {
+              "id": "n_xdnkyv1h",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "settings",
+                "label": "Settings"
+              }
+            }
+          ]
+        }
+      ],
+      "sidebarFooter": {
+        "$block": "blk_relayacc",
+        "id": "n_axyy40db"
+      }
+    },
+    "children": [
+      {
+        "id": "n_8dqeu8lr",
+        "component": "DetailPage",
+        "props": {
+          "actions": {
+            "id": "n_dxmt98q8",
+            "component": "Button",
+            "props": {
+              "icon": "comment",
+              "label": "Reply",
+              "onClick": {
+                "$": "onReply"
+              }
+            }
+          },
+          "aside": {
+            "id": "n_h1dc77u0",
+            "component": "Card",
+            "children": [
+              {
+                "id": "n_k6cqlktc",
+                "component": "Timeline",
+                "props": {
+                  "events": {
+                    "$": "history"
+                  },
+                  "label": "Ticket history"
+                }
+              }
+            ]
+          },
+          "backLabel": "Back to inbox",
+          "meta": [
+            {
+              "$when": "status",
+              "cases": {
+                "open": {
+                  "id": "n_1p724gzh",
+                  "component": "Badge",
+                  "props": {
+                    "tone": "info"
+                  },
+                  "children": [
+                    "Open"
+                  ]
+                },
+                "pending": {
+                  "id": "n_lxu0emjn",
+                  "component": "Badge",
+                  "props": {
+                    "tone": "warning"
+                  },
+                  "children": [
+                    "Waiting on the customer"
+                  ]
+                },
+                "solved": {
+                  "id": "n_l4fl98ex",
+                  "component": "Badge",
+                  "props": {
+                    "tone": "success"
+                  },
+                  "children": [
+                    "Solved"
+                  ]
+                }
+              }
+            },
+            {
+              "$when": "isAssigned",
+              "cases": {
+                "false": {
+                  "id": "n_wec550f6",
+                  "component": "Text",
+                  "props": {
+                    "tone": "secondary"
+                  },
+                  "children": [
+                    "Unassigned"
+                  ]
+                },
+                "true": {
+                  "id": "n_cuhvh9ok",
+                  "component": "Inline",
+                  "props": {
+                    "align": "center",
+                    "gap": 2
+                  },
+                  "children": [
+                    {
+                      "id": "n_1jibmwn5",
+                      "component": "Avatar",
+                      "props": {
+                        "name": {
+                          "$": "assignee"
+                        },
+                        "size": "sm"
+                      }
+                    },
+                    {
+                      "id": "n_3yz5apf4",
+                      "component": "Text",
+                      "children": [
+                        {
+                          "$": "assignee"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "onBack": {
+            "$": "onBack"
+          },
+          "title": {
+            "$": "subject"
+          }
+        },
+        "children": [
+          {
+            "id": "n_31k1mxaw",
+            "component": "Stack",
+            "props": {
+              "gap": 4
+            },
+            "children": [
+              {
+                "$each": "replies",
+                "as": "reply",
+                "key": "id",
+                "element": {
+                  "id": "n_yl9y84p1",
+                  "component": "Card",
+                  "children": [
+                    {
+                      "id": "n_dx4y6m6v",
+                      "component": "Stack",
+                      "props": {
+                        "gap": 3
+                      },
+                      "children": [
+                        {
+                          "id": "n_lxh7cl93",
+                          "component": "Inline",
+                          "props": {
+                            "align": "center",
+                            "gap": 2
+                          },
+                          "children": [
+                            {
+                              "id": "n_7gql5nx8",
+                              "component": "Avatar",
+                              "props": {
+                                "name": {
+                                  "$": "reply.author"
+                                },
+                                "size": "sm"
+                              }
+                            },
+                            {
+                              "id": "n_4r7gl990",
+                              "component": "Text",
+                              "children": [
+                                {
+                                  "$": "reply.author"
+                                }
+                              ]
+                            },
+                            {
+                              "$when": "reply.isInternal",
+                              "cases": {
+                                "true": {
+                                  "id": "n_m57bkt01",
+                                  "component": "Badge",
+                                  "props": {
+                                    "tone": "neutral",
+                                    "variant": "outline"
+                                  },
+                                  "children": [
+                                    "Internal note"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "n_z0v803dr",
+                          "component": "Text",
+                          "children": [
+                            {
+                              "$": "reply.body"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,787 @@
+{
+  "spec": "polymorph-screen/1",
+  "id": "scr_inbox000",
+  "name": "Inbox",
+  "purpose": "Relay’s ticket queue: the day’s numbers, then every ticket in a table you can filter and sort.",
+  "types": {
+    "@polymorph/react-ui": [
+      "DataTableColumn",
+      "DataTableSort",
+      "StatProps"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "tickets",
+      "type": "{ id: string; subject: string; requester: string; status: string; priority: string; updated: string }[]"
+    },
+    {
+      "name": "summary",
+      "type": "{ open: StatProps; urgent: StatProps; response: StatProps; solved: StatProps }"
+    },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<{ id: string; subject: string; requester: string; status: string; priority: string; updated: string }>[]"
+    },
+    {
+      "name": "sort",
+      "type": "DataTableSort"
+    },
+    {
+      "name": "isEmpty",
+      "type": "boolean"
+    },
+    {
+      "name": "isLoading",
+      "type": "boolean"
+    },
+    {
+      "name": "statusOptions",
+      "type": "{ value: string; label: string }[]"
+    },
+    {
+      "name": "priorityOptions",
+      "type": "{ value: string; label: string }[]"
+    },
+    {
+      "name": "onNewTicket",
+      "type": "() => void"
+    },
+    {
+      "name": "onClearFilters",
+      "type": "() => void"
+    },
+    {
+      "name": "onSortChange",
+      "type": "(sort: DataTableSort) => void"
+    },
+    {
+      "name": "getRowId",
+      "type": "(ticket: { id: string; subject: string; requester: string; status: string; priority: string; updated: string }) => string"
+    },
+    {
+      "name": "onRowClick",
+      "type": "(ticket: { id: string; subject: string; requester: string; status: string; priority: string; updated: string }) => void"
+    }
+  ],
+  "states": [
+    {
+      "id": "st_ic97vaku",
+      "name": "Default",
+      "data": {
+        "columns": [
+          {
+            "header": "Ticket",
+            "key": "id"
+          },
+          {
+            "header": "Subject",
+            "key": "subject"
+          },
+          {
+            "header": "Requester",
+            "key": "requester"
+          },
+          {
+            "header": "Status",
+            "key": "status",
+            "sortable": true
+          },
+          {
+            "header": "Priority",
+            "key": "priority",
+            "sortable": true
+          },
+          {
+            "header": "Updated",
+            "key": "updated"
+          }
+        ],
+        "isEmpty": false,
+        "isLoading": false,
+        "priorityOptions": [
+          {
+            "label": "Urgent",
+            "value": "urgent"
+          },
+          {
+            "label": "High",
+            "value": "high"
+          },
+          {
+            "label": "Normal",
+            "value": "normal"
+          },
+          {
+            "label": "Low",
+            "value": "low"
+          }
+        ],
+        "sort": {
+          "direction": "desc",
+          "key": "priority"
+        },
+        "statusOptions": [
+          {
+            "label": "Open",
+            "value": "open"
+          },
+          {
+            "label": "Waiting",
+            "value": "pending"
+          },
+          {
+            "label": "Solved",
+            "value": "solved"
+          }
+        ],
+        "summary": {
+          "open": {
+            "footer": {
+              "primary": "Three more than yesterday",
+              "secondary": "Waiting on your team"
+            },
+            "label": "Open",
+            "trend": {
+              "direction": "up",
+              "label": "+3"
+            },
+            "value": "18"
+          },
+          "response": {
+            "footer": {
+              "primary": "Faster than last week",
+              "secondary": "Median, last 7 days"
+            },
+            "label": "First reply",
+            "trend": {
+              "direction": "down",
+              "label": "−8 min"
+            },
+            "value": "42 min"
+          },
+          "solved": {
+            "footer": {
+              "primary": "Ahead of the daily target",
+              "secondary": "Since midnight"
+            },
+            "label": "Solved today",
+            "trend": {
+              "direction": "up",
+              "label": "+5"
+            },
+            "value": "27"
+          },
+          "urgent": {
+            "footer": {
+              "primary": "One fewer than yesterday",
+              "secondary": "Answer these first"
+            },
+            "label": "Urgent",
+            "trend": {
+              "direction": "down",
+              "label": "−1"
+            },
+            "value": "2"
+          }
+        },
+        "tickets": [
+          {
+            "id": "T-2041",
+            "priority": "Urgent",
+            "requester": "dana@northwind.example",
+            "status": "Open",
+            "subject": "Webhook retries stop after the first 5xx",
+            "updated": "4 min ago"
+          },
+          {
+            "id": "T-2038",
+            "priority": "High",
+            "requester": "m.okafor@lattice.example",
+            "status": "Open",
+            "subject": "SSO login loops back to the sign-in page",
+            "updated": "26 min ago"
+          },
+          {
+            "id": "T-2035",
+            "priority": "Normal",
+            "requester": "support@brightline.example",
+            "status": "Waiting",
+            "subject": "Export produces an empty CSV for archived projects",
+            "updated": "1 hr ago"
+          },
+          {
+            "id": "T-2031",
+            "priority": "Normal",
+            "requester": "j.devries@kade.example",
+            "status": "Open",
+            "subject": "Billing address will not accept a Dutch postcode",
+            "updated": "3 hr ago"
+          },
+          {
+            "id": "T-2027",
+            "priority": "Low",
+            "requester": "ines@fernlight.example",
+            "status": "Solved",
+            "subject": "Dark mode loses the focus ring on the reply box",
+            "updated": "Yesterday"
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_f6xk1iqs",
+      "name": "Empty",
+      "data": {
+        "columns": [
+          {
+            "header": "Ticket",
+            "key": "id"
+          },
+          {
+            "header": "Subject",
+            "key": "subject"
+          },
+          {
+            "header": "Requester",
+            "key": "requester"
+          },
+          {
+            "header": "Status",
+            "key": "status",
+            "sortable": true
+          },
+          {
+            "header": "Priority",
+            "key": "priority",
+            "sortable": true
+          },
+          {
+            "header": "Updated",
+            "key": "updated"
+          }
+        ],
+        "isEmpty": true,
+        "isLoading": false,
+        "priorityOptions": [
+          {
+            "label": "Urgent",
+            "value": "urgent"
+          },
+          {
+            "label": "High",
+            "value": "high"
+          },
+          {
+            "label": "Normal",
+            "value": "normal"
+          },
+          {
+            "label": "Low",
+            "value": "low"
+          }
+        ],
+        "sort": {
+          "direction": "desc",
+          "key": "priority"
+        },
+        "statusOptions": [
+          {
+            "label": "Open",
+            "value": "open"
+          },
+          {
+            "label": "Waiting",
+            "value": "pending"
+          },
+          {
+            "label": "Solved",
+            "value": "solved"
+          }
+        ],
+        "summary": {
+          "open": {
+            "footer": {
+              "primary": "Three more than yesterday",
+              "secondary": "Waiting on your team"
+            },
+            "label": "Open",
+            "value": "0"
+          },
+          "response": {
+            "footer": {
+              "primary": "Faster than last week",
+              "secondary": "Median, last 7 days"
+            },
+            "label": "First reply",
+            "value": "0"
+          },
+          "solved": {
+            "footer": {
+              "primary": "Ahead of the daily target",
+              "secondary": "Since midnight"
+            },
+            "label": "Solved today",
+            "value": "0"
+          },
+          "urgent": {
+            "footer": {
+              "primary": "One fewer than yesterday",
+              "secondary": "Answer these first"
+            },
+            "label": "Urgent",
+            "value": "0"
+          }
+        },
+        "tickets": []
+      }
+    },
+    {
+      "id": "st_jlwffxfz",
+      "name": "Loading",
+      "data": {
+        "columns": [
+          {
+            "header": "Ticket",
+            "key": "id"
+          },
+          {
+            "header": "Subject",
+            "key": "subject"
+          },
+          {
+            "header": "Requester",
+            "key": "requester"
+          },
+          {
+            "header": "Status",
+            "key": "status",
+            "sortable": true
+          },
+          {
+            "header": "Priority",
+            "key": "priority",
+            "sortable": true
+          },
+          {
+            "header": "Updated",
+            "key": "updated"
+          }
+        ],
+        "isEmpty": false,
+        "isLoading": true,
+        "priorityOptions": [
+          {
+            "label": "Urgent",
+            "value": "urgent"
+          },
+          {
+            "label": "High",
+            "value": "high"
+          },
+          {
+            "label": "Normal",
+            "value": "normal"
+          },
+          {
+            "label": "Low",
+            "value": "low"
+          }
+        ],
+        "sort": {
+          "direction": "desc",
+          "key": "priority"
+        },
+        "statusOptions": [
+          {
+            "label": "Open",
+            "value": "open"
+          },
+          {
+            "label": "Waiting",
+            "value": "pending"
+          },
+          {
+            "label": "Solved",
+            "value": "solved"
+          }
+        ],
+        "summary": {
+          "open": {
+            "footer": {
+              "primary": "Three more than yesterday",
+              "secondary": "Waiting on your team"
+            },
+            "label": "Open",
+            "trend": {
+              "direction": "up",
+              "label": "+3"
+            },
+            "value": "18"
+          },
+          "response": {
+            "footer": {
+              "primary": "Faster than last week",
+              "secondary": "Median, last 7 days"
+            },
+            "label": "First reply",
+            "trend": {
+              "direction": "down",
+              "label": "−8 min"
+            },
+            "value": "42 min"
+          },
+          "solved": {
+            "footer": {
+              "primary": "Ahead of the daily target",
+              "secondary": "Since midnight"
+            },
+            "label": "Solved today",
+            "trend": {
+              "direction": "up",
+              "label": "+5"
+            },
+            "value": "27"
+          },
+          "urgent": {
+            "footer": {
+              "primary": "One fewer than yesterday",
+              "secondary": "Answer these first"
+            },
+            "label": "Urgent",
+            "trend": {
+              "direction": "down",
+              "label": "−1"
+            },
+            "value": "2"
+          }
+        },
+        "tickets": []
+      }
+    }
+  ],
+  "root": {
+    "id": "n_8jhu2ga3",
+    "component": "AppShell",
+    "props": {
+      "brand": {
+        "id": "n_v98rcg94",
+        "component": "Badge",
+        "props": {
+          "tone": "accent",
+          "variant": "solid"
+        },
+        "children": [
+          "Relay"
+        ]
+      },
+      "sidebar": [
+        {
+          "id": "n_215hkc0m",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Work"
+          },
+          "children": [
+            {
+              "id": "n_c4n1cp3r",
+              "component": "AppShell.NavItem",
+              "props": {
+                "current": true,
+                "icon": "inbox",
+                "label": "Inbox"
+              }
+            },
+            {
+              "id": "n_gsnslxq7",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "add",
+                "label": "New ticket"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n_5j9x0tso",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "You"
+          },
+          "children": [
+            {
+              "id": "n_fm0vhtu1",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "settings",
+                "label": "Settings"
+              }
+            }
+          ]
+        }
+      ],
+      "sidebarFooter": {
+        "$block": "blk_relayacc",
+        "id": "n_331bivsp"
+      }
+    },
+    "children": [
+      {
+        "id": "n_jbp9cw6j",
+        "component": "ListPage",
+        "props": {
+          "actions": {
+            "id": "n_7ugzikga",
+            "component": "Button",
+            "props": {
+              "icon": "add",
+              "label": "New ticket",
+              "onClick": {
+                "$": "onNewTicket"
+              }
+            }
+          },
+          "description": "Every conversation that needs an answer, newest first.",
+          "empty": {
+            "$": "isEmpty"
+          },
+          "emptyState": {
+            "$object": {
+              "action": {
+                "id": "n_mm8bjsvy",
+                "component": "Button",
+                "props": {
+                  "icon": "add",
+                  "label": "New ticket",
+                  "onClick": {
+                    "$": "onNewTicket"
+                  },
+                  "variant": "soft"
+                }
+              },
+              "description": "When a customer writes in, their ticket shows up here.",
+              "icon": "inbox",
+              "title": "No tickets yet"
+            }
+          },
+          "filters": {
+            "id": "n_cpnrr2gz",
+            "component": "FilterBar",
+            "props": {
+              "isFiltered": false,
+              "onClear": {
+                "$": "onClearFilters"
+              },
+              "search": {
+                "id": "n_ixrv0si7",
+                "component": "SearchInput",
+                "props": {
+                  "aria-label": "Search tickets",
+                  "placeholder": "Search tickets…",
+                  "size": "sm"
+                }
+              }
+            },
+            "children": [
+              {
+                "id": "n_7nxp475r",
+                "component": "Select",
+                "props": {
+                  "aria-label": "Filter by status",
+                  "emptyOption": "Any status",
+                  "options": {
+                    "$": "statusOptions"
+                  },
+                  "size": "sm"
+                }
+              },
+              {
+                "id": "n_sndykl3x",
+                "component": "Select",
+                "props": {
+                  "aria-label": "Filter by priority",
+                  "emptyOption": "Any priority",
+                  "options": {
+                    "$": "priorityOptions"
+                  },
+                  "size": "sm"
+                }
+              }
+            ]
+          },
+          "summary": {
+            "id": "n_uww1show",
+            "component": "Grid",
+            "props": {
+              "columns": 4,
+              "gap": 6
+            },
+            "children": [
+              {
+                "id": "n_s0dxl1iu",
+                "component": "Card",
+                "children": [
+                  {
+                    "id": "n_41ealv92",
+                    "component": "Stat",
+                    "props": {
+                      "footer": {
+                        "$": "summary.open.footer"
+                      },
+                      "label": {
+                        "$": "summary.open.label"
+                      },
+                      "trend": {
+                        "$": "summary.open.trend"
+                      },
+                      "value": {
+                        "$": "summary.open.value"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n_w8p218b3",
+                "component": "Card",
+                "children": [
+                  {
+                    "id": "n_091dv1o6",
+                    "component": "Stat",
+                    "props": {
+                      "footer": {
+                        "$": "summary.urgent.footer"
+                      },
+                      "label": {
+                        "$": "summary.urgent.label"
+                      },
+                      "trend": {
+                        "$": "summary.urgent.trend"
+                      },
+                      "value": {
+                        "$": "summary.urgent.value"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n_k1cmd4ue",
+                "component": "Card",
+                "children": [
+                  {
+                    "id": "n_wxxsx5yq",
+                    "component": "Stat",
+                    "props": {
+                      "footer": {
+                        "$": "summary.response.footer"
+                      },
+                      "label": {
+                        "$": "summary.response.label"
+                      },
+                      "trend": {
+                        "$": "summary.response.trend"
+                      },
+                      "value": {
+                        "$": "summary.response.value"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n_dcxvm2xh",
+                "component": "Card",
+                "children": [
+                  {
+                    "id": "n_07b5al3t",
+                    "component": "Stat",
+                    "props": {
+                      "footer": {
+                        "$": "summary.solved.footer"
+                      },
+                      "label": {
+                        "$": "summary.solved.label"
+                      },
+                      "trend": {
+                        "$": "summary.solved.trend"
+                      },
+                      "value": {
+                        "$": "summary.solved.value"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "title": "Inbox"
+        },
+        "children": [
+          {
+            "id": "n_kpjurrmg",
+            "component": "DensityScope",
+            "props": {
+              "as": "section",
+              "value": "compact"
+            },
+            "children": [
+              {
+                "id": "n_tickettb",
+                "component": "DataTable",
+                "props": {
+                  "columns": {
+                    "$": "columns"
+                  },
+                  "data": {
+                    "$": "tickets"
+                  },
+                  "emptyState": {
+                    "$object": {
+                      "description": "Every conversation is still here. The filters are hiding them.",
+                      "icon": "search",
+                      "secondaryAction": {
+                        "id": "n_4nm300cv",
+                        "component": "Button",
+                        "props": {
+                          "label": "Clear filters",
+                          "onClick": {
+                            "$": "onClearFilters"
+                          },
+                          "tone": "neutral",
+                          "variant": "ghost"
+                        }
+                      },
+                      "title": "No tickets match these filters"
+                    }
+                  },
+                  "getRowId": {
+                    "$": "getRowId"
+                  },
+                  "label": "Tickets",
+                  "loading": {
+                    "$": "isLoading"
+                  },
+                  "onRowClick": {
+                    "$": "onRowClick"
+                  },
+                  "onSortChange": {
+                    "$": "onSortChange"
+                  },
+                  "sort": {
+                    "$": "sort"
+                  },
+                  "stickyHeader": true
+                }
+              }
+            ],
+            "exception": {
+              "rung": 2,
+              "because": "A queue is scanned rather than read, so more rows in the same space are worth more here than the room the rest of the product gets. This is the same theme in its compact density, on one region."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

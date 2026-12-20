@@ -1,0 +1,491 @@
+{
+  "spec": "polymorph-screen/1",
+  "id": "scr_billing0",
+  "name": "Billing",
+  "purpose": "Meter’s billing settings: the plan, the seats, how the workspace pays, and its invoices.",
+  "inputs": [
+    {
+      "name": "seats",
+      "type": "number"
+    },
+    {
+      "name": "billingEmail",
+      "type": "string"
+    },
+    {
+      "name": "receipts",
+      "type": "boolean"
+    },
+    {
+      "name": "invoices",
+      "type": "{ id: string; date: string; amount: string; status: string; isOpen: boolean }[]"
+    },
+    {
+      "name": "onDelete",
+      "type": "() => void"
+    }
+  ],
+  "states": [
+    {
+      "id": "st_billing1",
+      "name": "Default",
+      "data": {
+        "billingEmail": "accounts@meter.example",
+        "invoices": [
+          {
+            "amount": "$2,480.00",
+            "date": "1 August 2026",
+            "id": "MTR-2608",
+            "isOpen": true,
+            "status": "Open"
+          },
+          {
+            "amount": "$2,480.00",
+            "date": "1 July 2026",
+            "id": "MTR-2607",
+            "isOpen": false,
+            "status": "Paid"
+          },
+          {
+            "amount": "$2,145.00",
+            "date": "1 June 2026",
+            "id": "MTR-2606",
+            "isOpen": false,
+            "status": "Paid"
+          },
+          {
+            "amount": "$1,920.00",
+            "date": "1 May 2026",
+            "id": "MTR-2605",
+            "isOpen": false,
+            "status": "Paid"
+          }
+        ],
+        "receipts": true,
+        "seats": 24
+      }
+    }
+  ],
+  "root": {
+    "id": "n_482yk5vk",
+    "component": "AppShell",
+    "props": {
+      "brand": {
+        "id": "n_udeyz0im",
+        "component": "Badge",
+        "props": {
+          "tone": "accent",
+          "variant": "solid"
+        },
+        "children": [
+          "Meter"
+        ]
+      },
+      "sidebar": [
+        {
+          "id": "n_syxkda9v",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Product"
+          },
+          "children": [
+            {
+              "id": "n_7o17lksb",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "home",
+                "label": "Overview"
+              }
+            },
+            {
+              "id": "n_0jek6x4n",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "search",
+                "label": "Events"
+              }
+            },
+            {
+              "id": "n_tctjolhs",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "filter",
+                "label": "Funnels"
+              }
+            },
+            {
+              "id": "n_kcfnmjps",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "refresh",
+                "label": "Retention"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n_gxlfn3gl",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Workspace"
+          },
+          "children": [
+            {
+              "id": "n_6azdzid8",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "team",
+                "label": "Team"
+              }
+            },
+            {
+              "id": "n_7zqhz84j",
+              "component": "AppShell.NavItem",
+              "props": {
+                "current": true,
+                "icon": "document",
+                "label": "Billing"
+              }
+            },
+            {
+              "id": "n_i3jq20jp",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "settings",
+                "label": "Settings"
+              }
+            }
+          ]
+        }
+      ],
+      "sidebarFooter": {
+        "id": "n_0ya1d2q2",
+        "component": "AppShell.UserCard",
+        "props": {
+          "detail": "ana@meter.example",
+          "name": "Ana Duarte"
+        }
+      },
+      "topbar": {
+        "$object": {
+          "trailing": {
+            "id": "n_i9g510cj",
+            "component": "Button",
+            "props": {
+              "icon": "download",
+              "label": "Annual statement",
+              "size": "sm",
+              "tone": "neutral",
+              "variant": "outline"
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "id": "n_vd39xfkq",
+        "component": "SettingsPage",
+        "props": {
+          "description": "Plan, payment and invoices for the Meter workspace. Everything here applies the moment it changes.",
+          "title": "Billing"
+        },
+        "children": [
+          {
+            "id": "n_18kapogg",
+            "component": "SettingsRow.Group",
+            "props": {
+              "title": "Plan"
+            },
+            "children": [
+              {
+                "id": "n_07ddz0tl",
+                "component": "SettingsRow",
+                "props": {
+                  "control": {
+                    "id": "n_1v1fujr3",
+                    "component": "Inline",
+                    "props": {
+                      "gap": 3
+                    },
+                    "children": [
+                      {
+                        "id": "n_omrq0kqq",
+                        "component": "Badge",
+                        "props": {
+                          "tone": "accent"
+                        },
+                        "children": [
+                          "Scale"
+                        ]
+                      },
+                      {
+                        "id": "n_30f5ij7j",
+                        "component": "Button",
+                        "props": {
+                          "label": "Change plan",
+                          "size": "sm",
+                          "tone": "neutral",
+                          "variant": "outline"
+                        }
+                      }
+                    ]
+                  },
+                  "description": "40,000 monthly tracked users included, then $0.04 each. Renews 1 September 2026.",
+                  "label": "Current plan"
+                }
+              },
+              {
+                "id": "n_mf0r1u7i",
+                "component": "SettingsRow",
+                "props": {
+                  "control": {
+                    "id": "n_0x95b183",
+                    "component": "NumberInput",
+                    "props": {
+                      "max": 500,
+                      "min": 1,
+                      "suffix": "seats",
+                      "value": {
+                        "$": "seats"
+                      }
+                    }
+                  },
+                  "description": "Everyone who can sign in to this workspace, billed at $12 each per month.",
+                  "label": "Seats"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_to69t8f0",
+            "component": "SettingsRow.Group",
+            "props": {
+              "title": "Payment"
+            },
+            "children": [
+              {
+                "id": "n_aw0bl1ah",
+                "component": "SettingsRow",
+                "props": {
+                  "control": {
+                    "id": "n_e5jxnbcl",
+                    "component": "Button",
+                    "props": {
+                      "label": "Update card",
+                      "size": "sm",
+                      "tone": "neutral",
+                      "variant": "outline"
+                    }
+                  },
+                  "description": "Visa ending 4242, expires 08/28.",
+                  "label": "Card on file"
+                }
+              },
+              {
+                "id": "n_mw4dxmk2",
+                "component": "SettingsRow",
+                "props": {
+                  "control": {
+                    "id": "n_pdkbzus1",
+                    "component": "Input",
+                    "props": {
+                      "autoComplete": "email",
+                      "type": "email",
+                      "value": {
+                        "$": "billingEmail"
+                      }
+                    }
+                  },
+                  "description": "Where invoices, receipts and renewal notices are sent.",
+                  "label": "Billing email"
+                }
+              },
+              {
+                "id": "n_nqkfqn8j",
+                "component": "SettingsRow",
+                "props": {
+                  "control": {
+                    "id": "n_tmnl2fbx",
+                    "component": "Switch",
+                    "props": {
+                      "checked": {
+                        "$": "receipts"
+                      }
+                    }
+                  },
+                  "description": "On top of the invoice, for whoever files the expenses.",
+                  "label": "Email a receipt every month"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_h5wrtnxu",
+            "component": "SettingsRow.Group",
+            "props": {
+              "title": "Invoices"
+            },
+            "children": [
+              {
+                "id": "n_55dhij2s",
+                "component": "Table",
+                "props": {
+                  "caption": "Meter invoices, most recent first",
+                  "label": "Invoices"
+                },
+                "children": [
+                  {
+                    "id": "n_i07wyf6d",
+                    "component": "Table.Head",
+                    "children": [
+                      {
+                        "id": "n_tvgnfryv",
+                        "component": "Table.Row",
+                        "children": [
+                          {
+                            "id": "n_s3agjvij",
+                            "component": "Table.Header",
+                            "children": [
+                              "Issued"
+                            ]
+                          },
+                          {
+                            "id": "n_kv2oloe9",
+                            "component": "Table.Header",
+                            "props": {
+                              "numeric": true
+                            },
+                            "children": [
+                              "Amount"
+                            ]
+                          },
+                          {
+                            "id": "n_1xe7m8i1",
+                            "component": "Table.Header",
+                            "children": [
+                              "Status"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "n_vmhe9b6w",
+                    "component": "Table.Body",
+                    "children": [
+                      {
+                        "$each": "invoices",
+                        "as": "invoice",
+                        "key": "id",
+                        "element": {
+                          "id": "n_jt4k00uu",
+                          "component": "Table.Row",
+                          "children": [
+                            {
+                              "id": "n_52il9pmg",
+                              "component": "Table.Cell",
+                              "children": [
+                                {
+                                  "$": "invoice.date"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "n_9bw4fpcl",
+                              "component": "Table.Cell",
+                              "props": {
+                                "numeric": true
+                              },
+                              "children": [
+                                {
+                                  "$": "invoice.amount"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "n_xb38x7a4",
+                              "component": "Table.Cell",
+                              "children": [
+                                {
+                                  "$when": "invoice.isOpen",
+                                  "cases": {
+                                    "false": {
+                                      "id": "n_bmmg5ot0",
+                                      "component": "Badge",
+                                      "props": {
+                                        "tone": "success"
+                                      },
+                                      "children": [
+                                        "Paid"
+                                      ]
+                                    },
+                                    "true": {
+                                      "id": "n_aim4e63j",
+                                      "component": "Badge",
+                                      "props": {
+                                        "tone": "warning"
+                                      },
+                                      "children": [
+                                        "Open"
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n_3id2fr3m",
+            "component": "SettingsRow.Group",
+            "props": {
+              "title": "Danger"
+            },
+            "children": [
+              {
+                "id": "n_rd0cul8g",
+                "component": "SettingsRow",
+                "props": {
+                  "control": {
+                    "id": "n_fqvtfn7i",
+                    "component": "ConfirmDialog",
+                    "props": {
+                      "confirmLabel": "Schedule deletion",
+                      "description": "Every dashboard, saved query and invoice is removed after a 30-day grace period. Until then the workspace stays readable and you can call it off.",
+                      "onConfirm": {
+                        "$": "onDelete"
+                      },
+                      "title": "Delete the Meter workspace?",
+                      "tone": "danger",
+                      "trigger": {
+                        "id": "n_akk0hkdq",
+                        "component": "Button",
+                        "props": {
+                          "label": "Delete workspace…",
+                          "size": "sm",
+                          "tone": "danger",
+                          "variant": "outline"
+                        }
+                      }
+                    }
+                  },
+                  "description": "Every dashboard, saved query and invoice goes with it. Nothing else on your account changes.",
+                  "label": "Delete this workspace"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

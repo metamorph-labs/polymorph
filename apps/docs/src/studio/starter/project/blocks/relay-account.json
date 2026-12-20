@@ -1,0 +1,13 @@
+{
+  "id": "blk_relayacc",
+  "name": "RelayAccount",
+  "purpose": "Who is signed in to Relay, at the foot of its sidebar.",
+  "root": {
+    "id": "n_p0xmhxj2",
+    "component": "AppShell.UserCard",
+    "props": {
+      "detail": "rowan@relay.example",
+      "name": "Rowan Ellis"
+    }
+  }
+}

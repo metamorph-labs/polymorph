@@ -1,0 +1,239 @@
+{
+  "spec": "polymorph-screen/1",
+  "id": "scr_settings",
+  "name": "Settings",
+  "purpose": "Relay’s settings: how the product looks for you, and what it sends you.",
+  "inputs": [
+    {
+      "name": "density",
+      "type": "string | null"
+    },
+    {
+      "name": "densityOptions",
+      "type": "{ value: string; label: string }[]"
+    },
+    {
+      "name": "mode",
+      "type": "string"
+    },
+    {
+      "name": "modeOptions",
+      "type": "{ value: string; label: string }[]"
+    },
+    {
+      "name": "digest",
+      "type": "boolean"
+    },
+    {
+      "name": "signature",
+      "type": "boolean"
+    }
+  ],
+  "states": [
+    {
+      "id": "st_settin01",
+      "name": "Default",
+      "data": {
+        "density": null,
+        "densityOptions": [
+          {
+            "label": "Compact",
+            "value": "compact"
+          },
+          {
+            "label": "Comfortable",
+            "value": "comfortable"
+          }
+        ],
+        "digest": true,
+        "mode": "system",
+        "modeOptions": [
+          {
+            "label": "Same as my computer",
+            "value": "system"
+          },
+          {
+            "label": "Light",
+            "value": "light"
+          },
+          {
+            "label": "Dark",
+            "value": "dark"
+          }
+        ],
+        "signature": false
+      }
+    }
+  ],
+  "root": {
+    "id": "n_7ehw9fog",
+    "component": "AppShell",
+    "props": {
+      "brand": {
+        "id": "n_ekdoninx",
+        "component": "Badge",
+        "props": {
+          "tone": "accent",
+          "variant": "solid"
+        },
+        "children": [
+          "Relay"
+        ]
+      },
+      "sidebar": [
+        {
+          "id": "n_8dvb5im8",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "Work"
+          },
+          "children": [
+            {
+              "id": "n_8am2n26k",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "inbox",
+                "label": "Inbox"
+              }
+            },
+            {
+              "id": "n_jqeubtcy",
+              "component": "AppShell.NavItem",
+              "props": {
+                "icon": "add",
+                "label": "New ticket"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n_sm14n898",
+          "component": "AppShell.NavGroup",
+          "props": {
+            "label": "You"
+          },
+          "children": [
+            {
+              "id": "n_b20rupwl",
+              "component": "AppShell.NavItem",
+              "props": {
+                "current": true,
+                "icon": "settings",
+                "label": "Settings"
+              }
+            }
+          ]
+        }
+      ],
+      "sidebarFooter": {
+        "$block": "blk_relayacc",
+        "id": "n_gld1bzfy"
+      }
+    },
+    "children": [
+      {
+        "id": "n_we6412c0",
+        "component": "SettingsPage",
+        "props": {
+          "description": "Changes here apply to every screen in Relay the moment you make them.",
+          "title": "Settings"
+        },
+        "children": [
+          {
+            "id": "n_kkeo2sqc",
+            "component": "SettingsRow.Group",
+            "props": {
+              "title": "Appearance"
+            },
+            "children": [
+              {
+                "id": "n_1v6yrhbn",
+                "component": "SettingsRow",
+                "props": {
+                  "control": {
+                    "id": "n_d1pz0rge",
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "modeOptions"
+                      },
+                      "value": {
+                        "$": "mode"
+                      }
+                    }
+                  },
+                  "description": "Follow your computer, or keep one.",
+                  "label": "Mode"
+                }
+              },
+              {
+                "id": "n_mg1hcmzr",
+                "component": "SettingsRow",
+                "props": {
+                  "control": {
+                    "id": "n_u0380b6f",
+                    "component": "Select",
+                    "props": {
+                      "emptyOption": "Theme default",
+                      "options": {
+                        "$": "densityOptions"
+                      },
+                      "value": {
+                        "$": "density"
+                      }
+                    }
+                  },
+                  "description": "Space and control sizes. The text stays the same size.",
+                  "label": "Density"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_qxlufjm3",
+            "component": "SettingsRow.Group",
+            "props": {
+              "title": "Notifications"
+            },
+            "children": [
+              {
+                "id": "n_i3ga2afj",
+                "component": "SettingsRow",
+                "props": {
+                  "control": {
+                    "id": "n_xnzrs9ch",
+                    "component": "Switch",
+                    "props": {
+                      "checked": {
+                        "$": "digest"
+                      }
+                    }
+                  },
+                  "description": "One summary each morning instead of a notification for every reply.",
+                  "label": "Daily digest"
+                }
+              },
+              {
+                "id": "n_neqfrzre",
+                "component": "SettingsRow",
+                "props": {
+                  "control": {
+                    "id": "n_eopkbes8",
+                    "component": "Checkbox",
+                    "props": {
+                      "checked": {
+                        "$": "signature"
+                      }
+                    }
+                  },
+                  "description": "Added to the end of every reply you send.",
+                  "label": "Add my signature"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
