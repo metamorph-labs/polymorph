@@ -166,6 +166,15 @@ describe('check_project', () => {
     const answer = checkProjectFolder(context(root), { path: 'design' })
     expect(answer.faults).toEqual([])
     expect(answer.holds?.systems).toBe(1)
+
+    // A folder of the layout that is a link is not read: its file would be a fault.
+    newProject(context(root), { path: 'linked' })
+    put(root, 'elsewhere', [['screens/broken.json', 'not JSON']])
+    symlinkSync(resolve(root, 'elsewhere/screens'), resolve(root, 'linked/screens'))
+    expect(checkProjectFolder(context(root), { path: 'linked' }).ok).toBe(true)
+    expect(checkProjectFolder(context(root), { path: 'elsewhere' }).faults).toContainEqual(
+      expect.objectContaining({ file: 'elsewhere/screens/broken.json' }),
+    )
   })
 
   it('lists the parts with no id, and the ids they keep from `previous`', () => {

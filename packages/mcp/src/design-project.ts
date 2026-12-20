@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 
 import {
@@ -111,7 +111,9 @@ export function readFolder(
   const found: { path: string; full: string; size: number }[] = []
   for (const at of PROJECT_FOLDERS) {
     const directory = resolve(folder.full, at)
-    if (!existsSync(directory) || !statSync(directory).isDirectory()) continue
+    // The folder itself may be a link a person named; a folder inside it is read only as itself.
+    if (!existsSync(directory)) continue
+    if (!(at === '' ? statSync(directory) : lstatSync(directory)).isDirectory()) continue
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       if (!entry.isFile()) continue
       const path = at === '' ? entry.name : `${at}/${entry.name}`
