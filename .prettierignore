@@ -21,6 +21,9 @@ apps/*/src/fonts.gen.ts
 packages/screen/src/vocabulary.gen.ts
 # Each native member package as data, one JSON value on a line (`pnpm native:contracts`).
 packages/spec/src/native/*.gen.ts
+# The project format's JSON Schemas, written as the project's own files are: two-space JSON
+# (`pnpm project:schema`).
+packages/project/schema/*.schema.json
 # The chart vectors are the engine's output, compared byte for byte with what it writes now.
 platforms/android/ui/src/test/fixtures/chart-vectors.json
 # An example app's bundled files are the product's own, kept byte for byte as the app reads them.

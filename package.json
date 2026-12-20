@@ -62,6 +62,7 @@
     "emit:ios-statics": "node platforms/ios/Tests/fixtures/token-documents.mjs --write-statics",
     "emit:examples": "node scripts/emit-examples.mjs",
     "spec:reference": "node scripts/spec-reference.mjs",
+    "project:schema": "node scripts/project-schema.mjs",
     "native:contracts": "node packages/native/bin/contracts.js",
     "native:version": "node packages/native/bin/version.js",
     "native:lint": "node packages/native/bin/lint.js",

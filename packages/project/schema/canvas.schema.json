@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by `pnpm project:schema` from packages/project/src/shape.ts. Do not edit.",
+  "title": "A Polymorph project’s canvas, `canvas.json`",
+  "type": "object",
+  "description": "Where each screen is drawn, and the groups, arrows and notes beside them.",
+  "properties": {
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "One drawing of a screen on the canvas, at a width, in a state and a pairing.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^frm_[a-z0-9]{8}$"
+          },
+          "screen": {
+            "type": "string",
+            "pattern": "^scr_[a-z0-9]{8}$"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "description": "CSS pixels of the frame’s window: 390 phone, 834 tablet, 1280 desktop."
+          },
+          "height": {
+            "type": "number"
+          },
+          "state": {
+            "type": "string",
+            "description": "The state shown. Left out: the screen’s first.",
+            "pattern": "^st_[a-z0-9]{8}$"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "dir": {
+            "type": "string",
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "theme": {
+            "type": "object",
+            "description": "A system and a palette, each by its name.",
+            "properties": {
+              "system": {
+                "type": "string",
+                "description": "A system the project holds, by name.",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+              },
+              "palette": {
+                "type": "string",
+                "description": "A palette the project holds, by name.",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "system",
+              "palette"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "screen",
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^grp_[a-z0-9]{8}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "frames": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^frm_[a-z0-9]{8}$"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "frames"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "arrows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "A flow: from an element on a screen to the screen it opens.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^arw_[a-z0-9]{8}$"
+          },
+          "from": {
+            "type": "object",
+            "properties": {
+              "screen": {
+                "type": "string",
+                "pattern": "^scr_[a-z0-9]{8}$"
+              },
+              "element": {
+                "type": "string",
+                "pattern": "^n_[a-z0-9]{8}$"
+              }
+            },
+            "required": [
+              "screen",
+              "element"
+            ],
+            "additionalProperties": false
+          },
+          "to": {
+            "type": "object",
+            "properties": {
+              "screen": {
+                "type": "string",
+                "pattern": "^scr_[a-z0-9]{8}$"
+              },
+              "state": {
+                "type": "string",
+                "pattern": "^st_[a-z0-9]{8}$"
+              }
+            },
+            "required": [
+              "screen"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^nte_[a-z0-9]{8}$"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note",
+              "label"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "x",
+          "y",
+          "width",
+          "text",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "frames",
+    "groups",
+    "arrows",
+    "notes"
+  ],
+  "additionalProperties": false
+}
