@@ -1,0 +1,8 @@
+{
+  "studio": {
+    "js": 18,
+    "css": 5,
+    "requests": 11,
+    "reason": "The empty Studio page: its bar, canvas and design panel, and the members only it loads, Toolbar with its overflow menu, PageHeader and Heading"
+  }
+}

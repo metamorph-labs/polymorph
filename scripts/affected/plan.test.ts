@@ -446,6 +446,15 @@ describe('tests, fixtures and pages', () => {
     )
     expect(result.stages.buildPackages).not.toContain('@polymorph/react-ui')
   })
+
+  it('the routes’ budget is the site check’s, and no size fixture’s', () => {
+    for (const path of ['scripts/site/route-budget.mjs', 'scripts/size/routes.json']) {
+      const result = plan(modified(path), facts)
+      expect(ruleOf({ path, status: 'M' }, facts).rule, path).toBe('the site check')
+      expect(result.stages.site, path).toBe(true)
+      expect(result.stages.size, path).toEqual([])
+    }
+  })
 })
 
 // Each of these plans or classifies every tracked file, which takes seconds on a loaded machine.

@@ -473,7 +473,9 @@ pnpm performance                   # on-demand paint, update, scroll and heap me
 Vite would: against the published builds in each package's `dist/`, minified for production, with
 the theme compiled at build time by `@polymorph/engine/vite`. It reports the gzipped JavaScript and
 CSS of each, the incremental bytes above its framework floor and the number of files requested at
-load. It fails when one is over any ceiling in `scripts/size/budgets.json`. It also fails
+load. It fails when one is over any ceiling in `scripts/size/budgets.json`. The docs site's routes
+that are tools with code of their own, Studio among them, have ceilings in
+`scripts/size/routes.json`, which the site check holds ([The site check](#the-site-check)). It also fails
 when a fixture ships the agent bridge without importing `@polymorph/engine/agent`, when a
 fixture's stylesheet states a rule twice, when its JavaScript holds the prose that describes a
 motion pattern, and when a fixture that draws nothing that animates ships the motion engine.
@@ -661,6 +663,23 @@ It fails on:
 - a crawl in which no page held the themes' stylesheet, which would leave every saved page
   unthemed;
 - a `dist` the step has already written, which no longer holds the application's own document.
+
+Before it opens a page, it checks the routes that are tools with code of their own, Studio among
+them (`scripts/site/route-budget.mjs`). It reads the build's manifest, `dist/.vite/manifest.json`,
+which the site's build writes (`vite build --manifest`), and fails when:
+
+- the home page, which is the application's document and the landing page, loads the route's page
+  or a chunk from the route's folders, or the route's page is not a chunk of its own. The manifest
+  names chunks and not the modules in each, so `apps/docs/src/studio-split.test.ts` holds the same
+  split over the sources: no module outside Studio's folders imports them, and `src/pages.ts`
+  loads the page with a dynamic import;
+- the files the route loads beyond the application's document pass a ceiling in
+  `scripts/size/routes.json`: their JavaScript gzipped, their CSS gzipped, or their number. A
+  ceiling carries the headroom of every size budget ([Size budgets](#size-budgets)).
+
+`pnpm site --rebase [route…] --reason "<why>"` writes the ceilings from the measurement by the rule
+of `pnpm size --rebase` and goes on with the check. The step removes the manifest once the pages
+are written, because no page reads it.
 
 Once the crawl finds nothing, it opens every page it reached a second time, at 375px wide on a
 device set to dark, with reduced motion, where a page's layout for a phone and the dark tokens are

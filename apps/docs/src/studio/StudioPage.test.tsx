@@ -62,11 +62,11 @@ describe('the Studio page', () => {
     expect(page.textContent).toContain('Beta')
     const toolbar = page.querySelector('[role="toolbar"]')!
     expect(toolbar.getAttribute('aria-label')).toBe('Project')
-    const commands = [...toolbar.querySelectorAll('button')].filter(
+    const buttons = [...toolbar.querySelectorAll('button')].filter(
       (button) => button.closest('[data-overflowed]') === null,
     )
-    expect(commands.map((button) => button.textContent)).toEqual(['New', 'Open', 'Save'])
-    for (const command of commands) expect(command.disabled, command.textContent).toBe(true)
+    expect(buttons.map((button) => button.textContent)).toEqual(['New', 'Open', 'Save'])
+    for (const button of buttons) expect(button.disabled, button.textContent).toBe(true)
   })
 
   it('draws an empty canvas and the design panel, which says what it will hold', () => {
