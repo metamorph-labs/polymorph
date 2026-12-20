@@ -6,8 +6,8 @@ import type { ReactNode } from 'react'
  * Every component has one, derived directly from its spec's States table
  * (`design/components/README.md`, fixture derivation). It has three consumers:
  *
- *  - the workbench's gallery harness renders `entries` as a grid, so a designer
- *    sees every state at once under any theme × mode × density × temperament
+ *  - the docs site's galleries render `entries` in order, so a reader sees every
+ *    state at once under any theme × mode × density × temperament
  *  - the completeness law (`packages/react-ui/src/laws.test.tsx`) renders each entry
  *    in a real browser and asserts its `expect` attributes
  *  - a source test (`packages/react-ui/src/selectors.test.ts`) greps the component's

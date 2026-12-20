@@ -998,8 +998,8 @@ theme engine's derivation code (no zod, no culori). See [consuming.md](consuming
 
 This path ships the theme engine to the browser: `zod`, `culori` and the derivation code. The
 `runtime-engine` size fixture holds that cost under 54 kB of gzipped JavaScript (`pnpm size`,
-[verification.md](verification.md#size-budgets)). The workbench and docs apps use it. The workbench
-needs it because its studio re-derives a pairing while it is edited. Both apps install the eager
+[verification.md](verification.md#size-budgets)). The workbench and docs apps use it. The docs site
+needs it because Studio re-derives a pairing while it is edited. Both apps install the eager
 sheet (`emitThemesCSS`) before React mounts and append a cross-pairing through an app-level
 `ensurePairing`. `apps/workbench/src/themes.ts` and `apps/docs/src/themes.ts` find every file in
 `design/systems/` and `design/palettes/` by glob, so a new file needs no code.
@@ -1797,6 +1797,6 @@ These laws check the new file. All of them read the directories rather than a li
 pnpm exec vitest run packages/theme/src/laws.test.ts packages/theme/src/chart-laws.test.ts
 ```
 
-The workbench studio (`pnpm dev`) edits axes, seeds and overrides live through the same engine, shows
-the laws' messages beside the control that caused them, and saves to these same files. See
-[tooling.md](tooling.md).
+Studio, on the docs site at `/studio` (`pnpm dev:docs`), edits a system and a palette live
+through the same engine. A project keeps each one as a file in the format of these same files
+([studio.md](studio.md)).

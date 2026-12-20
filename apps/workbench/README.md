@@ -1,9 +1,12 @@
 # @polymorph/workbench
 
-The designer's app, a React app. Designers use it to make systems and palettes, compose screens,
-and inspect the whole vocabulary under any pairing, in its React rendering `@polymorph/react-ui`.
-The vocabulary is the closed set of components, and each one is a _member_. A pairing is a system
-plus a palette. The app also hosts Relay, the demo product.
+The development app, a React app. It composes screens and shows the vocabulary across whole
+products under any pairing, in its React rendering `@polymorph/react-ui`. The vocabulary is the
+closed set of components, and each one is a _member_. A pairing is a system plus a palette. The
+app also hosts Relay, the demo product.
+
+Studio, where a designer makes a product's own system, and every member's gallery are pages of
+the docs site (`apps/docs`, `pnpm dev:docs`), at `/studio` and `/components`.
 
 ## Running it
 
@@ -19,21 +22,18 @@ pnpm dev:docs     # the docs site, apps/docs, if you want both
 gitignored). Vite prints the local URL.
 
 A toolbar at the top of every page selects the system, palette, mode, density and motion
-temperament, and persists them in `localStorage`. Every page renders under that selection. The
-toolbar can also apply an unsaved studio draft like any shipped pairing.
+temperament, and persists them in `localStorage`. Every page renders under that selection.
 
 ## Areas
 
 | Route | Area | Code |
 | --- | --- | --- |
-| `/` (also `/studio`) | Theme studio | `src/studio/` |
+| `/` | Overview | `src/harness/HomePage.tsx` |
 | `/composer` | Screen composer | `src/composer/` |
-| `/components`, `/components/<slug>` | Component browser | `src/harness/ComponentsPage.tsx`, `ComponentDetailPage.tsx` |
-| `/gallery/<slug>` | One member's states, bare | `src/harness/GalleryPage.tsx`, `gallery.ts`, `galleries.ts` |
 | `/pages`, `/pages/<slug>` | Sample products, one for each page archetype except `AppShell` | `src/harness/PagesIndex.tsx`, `src/pages/` |
 | `/moodboard` | The current system at a glance | `src/harness/MoodboardPage.tsx` |
 | `/tokens` | Everything the engine derives | `src/harness/TokensPage.tsx` |
-| `/overview` | Overview and gallery index | `src/harness/HomePage.tsx` |
+| `/hosted` | Two components from other libraries, inside their declared boundaries | `src/hosted/` |
 | `/relay/…` | Relay, the demo product | `src/relay/` |
 
 Routing is in `src/App.tsx`. Every area is a lazy chunk. Relay and the sample pages replace the
@@ -52,28 +52,22 @@ It reads, from the repository:
   catalogue. `src/themes.ts` finds these files by glob, so a new file needs no code change.
 - `design/systems/*.md`: each system's direction paragraph, which the mood board quotes.
 - `design/screens/*.json`: the screen specs the composer opens.
-- `registry/registry.json`: the generated registry, used by the component browser, the
-  composer's palette and the studio's exception audit.
+- `registry/registry.json`: the generated registry, used by the composer's palette and its
+  inspector.
 - `packages/screen/src/vocabulary.gen.ts`: the run-time core's vocabulary table, which
   `pnpm registry` writes beside the registry. The composer draws with it.
 
-It writes through two dev-server endpoints, registered in `vite.config.ts`. Both exist only under
-`vite dev` (`apply: 'serve'` plus `configureServer`). Both accept same-origin requests only,
-validate before writing, and ask before overwriting an existing file:
-
-| Endpoint | Code | Writes |
-| --- | --- | --- |
-| `POST /__studio/save` | `src/studio/save-endpoint.ts` | `design/systems/<name>.json` and `design/palettes/<name>.json` |
-| `POST /__composer/save` | `src/composer/save-endpoint.ts` | `design/screens/<name>.json` |
-
-The app writes nothing else. It runs no git commands and no build. Run `pnpm registry` (or
-restart `pnpm dev`) to see a newly saved pair in the registry.
+It writes through one dev-server endpoint, registered in `vite.config.ts`: `POST /__composer/save`
+(`src/composer/save-endpoint.ts`), which writes `design/screens/<name>.json`. It exists only under
+`vite dev` (`apply: 'serve'` plus `configureServer`), accepts same-origin requests only,
+validates before writing, and asks before overwriting an existing file. The app writes nothing
+else. It runs no git commands and no build.
 
 ## Red rules and the harness exemption
 
 The red rules are the ESLint and Stylelint rules that fail `pnpm lint`. They treat this app as
 application code: no stylesheets, no `style` or `className`, no raw interactive elements. They
-apply to the studio, composer, sample pages and Relay. `src/harness/` is the only declared
+apply to the composer, sample pages and Relay. `src/harness/` is the only declared
 exemption (the `HARNESS` glob in the root `eslint.config.ts`). Harness chrome such as the toolbar
 and the token swatches may use CSS, but it still reads only `--pm-*` tokens.
 [src/harness/README.md](src/harness/README.md) explains why, and

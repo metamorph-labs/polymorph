@@ -79,7 +79,10 @@ root, and a fixed-position element sits over the page. When any entry does one o
 moves every entry into its own iframe. `frame.html` is a second Vite entry, booted by
 `src/frame.tsx`. `src/FixtureFrame.tsx` is the iframe. It mirrors the page's theme attributes
 into the frame, and it loads a frame only when it is near the screen, two at a time, because a
-page of frames loaded at once exhausts the browser's connections.
+page of frames loaded at once exhausts the browser's connections. An address that names a member
+and no entry, `/frame.html?component=<member>`, draws the member's whole gallery in the frame
+document alone (`src/harness/Gallery.tsx`). The layout scan (`pnpm layout`) and `pnpm proof` open
+every gallery they measure or shoot there.
 
 `src/components/` holds what the two component pages share: the catalogue the index lists and
 filters (`catalogue.ts`), the words the site uses for each tier and each component (`tiers.ts`,
@@ -137,8 +140,8 @@ It reads:
 - `registry/system-card.md`: the system card among the files for agents, below.
 - `docs/*.md`: the guides, and each guide's markdown file among the files for agents.
 
-It writes nothing to the repository. There are no save endpoints here. `design/` is edited in the
-workbench.
+It writes nothing to the repository, and there are no save endpoints here. Studio writes a project
+to a folder or a file the person picks, through the browser ([studio.md](../../docs/studio.md)).
 
 ## Files for agents
 

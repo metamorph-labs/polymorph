@@ -47,8 +47,8 @@ export interface ListedTier {
 
 /**
  * Reads `searchRegistry`'s `matched` string (`prop \`title\``) back into its
- * parts. The workbench and the MCP server rank with the same function, so a
- * query finds the same members on every front.
+ * parts. The MCP server ranks with the same function, so a query finds the
+ * same members on every front.
  */
 function readMatched(matched: string): ListedMember['matched'] {
   const found = /^(prop|variant) `([^`]+)`$/.exec(matched)

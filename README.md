@@ -196,11 +196,12 @@ pickers, native gestures. They're styled by the same theme as your web app, not 
 
 - **Your decisions live in plain files**, in `design/`: the systems and palettes, the motion
   values, the icon roles, and one written spec per component that the code is tested against.
-- **See everything in the workbench.** `pnpm dev` opens it: every component in every state, and
-  your theme applied live, so you can try a change and see it everywhere at once.
+- **See your system on real screens in Studio.** Studio, the design tool on the website
+  (`/studio`, in beta), shows your screens under your system as you change it. Each component's
+  page on the website shows that component in every state.
 - **Light and dark come from one palette.** You don't design every colour twice.
 - **About Figma:** Polymorph doesn't sync with Figma. The theme files are the source of truth, and
-  the workbench is where you see them.
+  Studio is where you see them.
 
 ## Built for AI coding agents
 

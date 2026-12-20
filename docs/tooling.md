@@ -7,7 +7,7 @@
 - The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Writing: `prerender`; Themes: `theme propose`; Design projects: `project check` and `project new`; Agents: `mcp` and `agents`
 - The MCP server: The tools that read; Code checked against the registry; Seeing a screen: `render_screen`; The tools that write; The project; Registering it with a client
 - The screen spec: The format: `polymorph-screen/1`; Validation; Emitting TSX; Emitting SwiftUI and Compose; Where screens live; The agent loop
-- The workbench: Studio; Composer; Component browser and galleries; Sample pages, mood board, tokens; Relay
+- The workbench: Composer; Sample pages, mood board, tokens; Relay
 - The docs site
 - Adding members and auditing exceptions
 -->
@@ -29,7 +29,7 @@ A few terms used throughout:
   vocabulary. [rules.md](rules.md) covers all three.
 - A **states fixture** is a member's `*.states.tsx` (`*.states.ts` in Vue and Angular,
   `*.states.svelte` in Svelte): every state it can be in. The completeness law renders it in each
-  framework, and the workbench galleries render React's.
+  framework, and the docs site's galleries render React's.
 
 ## At a glance
 
@@ -42,8 +42,8 @@ A few terms used throughout:
 | `pnpm emit <spec.json> [out.tsx \| out.vue \| out.svelte \| out.ts \| out.swift \| out.kt]` | Validates a screen spec and emits TSX (Solid's with `--framework solid`), a Vue or Svelte single-file component, an Angular standalone component, SwiftUI for a spec for `ios`, or Jetpack Compose for a spec for `android` | `packages/spec` |
 | `pnpm agents` | Writes the plugin for coding agents (`plugins/polymorph/`), its marketplaces and `packages/tools/server.json`; `--check` compares, `--icons` draws the icons | `scripts/agents.mjs` |
 | `pnpm emit:theme <system> <palette> [out.css]` | Emits one pairing's stylesheet, for inspection | `scripts/emit-theme.mjs` |
-| `pnpm dev` | The workbench: studio, composer, components, pages, mood board, Relay | `apps/workbench` |
-| `pnpm dev:docs` | The docs site | `apps/docs` |
+| `pnpm dev` | The workbench: composer, sample pages, mood board, tokens, Relay | `apps/workbench` |
+| `pnpm dev:docs` | The docs site, with Studio at `/studio` and every member's gallery | `apps/docs` |
 | `pnpm site` | Builds the docs site and writes every page as static HTML, for a static host | `scripts/site.mjs` |
 | `pnpm new:member <Name>` | Scaffolds a new member and wires it in | `packages/react-ui/bin/new-member.mjs` |
 | `pnpm inventory` | Lists every declared exception; fails on an undeclared one | `packages/rules/bin/inventory.js` |
@@ -55,8 +55,8 @@ its files, the theme catalogue, the red rules and the exception ladder. It is ge
 source, so it cannot disagree with the code.
 
 The tools on this page get the vocabulary from the registry and nowhere else. The CLI, the MCP
-server, the spec validator, the docs site and the workbench's component browser and composer only
-reformat what the registry says. None of them derives a fact about a member itself, because that
+server, the spec validator, the docs site and the workbench's composer only reformat what the
+registry says. None of them derives a fact about a member itself, because that
 would create a second source of truth. `thin-front.test.ts` in `packages/cli/src/` and
 `packages/mcp/src/` enforces this: neither package may read `design/`, open the vocabulary's
 source, or load the TypeScript compiler.
@@ -185,7 +185,7 @@ outline:
   runs under ESLint or Stylelint, a one-line summary, and the ladder rungs to climb.
 
 The package also exports, as subpaths: `@polymorph/registry/search` (the ranking both the MCP
-server and the workbench's Components page search with, browser-safe), `@polymorph/registry/shape`
+server and the docs site's components page search with, browser-safe), `@polymorph/registry/shape`
 (the small schema language the registry and the spec format are written in; it validates
 documents and prints JSON Schema), `@polymorph/registry/platforms` (the platform names, the
 platform file's shape and its law, browser-safe), `@polymorph/registry/frameworks` (the framework
@@ -1485,7 +1485,7 @@ bin, or from the published package. It writes into the **project**: the director
 - `install` refuses when the project is a checkout of polymorph (this one, or another clone or
   worktree) or a directory inside one, because it would vendor the vocabulary into its own source.
   `emit_screen` and `save_theme` work there. A screen is written into an app, and a theme saved to
-  `design/` joins the catalogue, as it does from the studio. Run `pnpm registry` afterwards.
+  `design/` joins the catalogue. Run `pnpm registry` afterwards.
 - `--read-only` starts the server with no project. It registers the read tools and no write
   tool.
 - Flags are parsed strictly. An unknown flag stops the server with a usage line, so a mistyped
@@ -1869,24 +1869,22 @@ agent corrects what the picture and the measured faults show.
 
 ## The workbench
 
-`apps/workbench` — `pnpm dev`. The designer's app. It is where systems and palettes are created,
-screens are composed, and the whole vocabulary is inspected under any pairing.
+`apps/workbench` — `pnpm dev`. The development app. It is where screens are composed and where
+the vocabulary is seen across whole products under any pairing. Studio, where a designer makes a
+product's system, and every member's gallery are pages of the docs site ([below](#the-docs-site)).
 
 The **toolbar** at the top of every page selects the system, palette, mode, density and motion
-temperament, persisted in `localStorage`. Every surface renders under the toolbar's selection,
-including a studio draft. Switching the system and then visiting each page shows the effect of one
-decision everywhere.
+temperament, persisted in `localStorage`. Every surface renders under the toolbar's selection.
+Switching the system and then visiting each page shows the effect of one decision everywhere.
 
 | Route | Area | Code |
 | --- | --- | --- |
-| `/` (also `/studio`) | Studio | `apps/workbench/src/studio/` |
+| `/` | Overview | `apps/workbench/src/harness/HomePage.tsx` |
 | `/composer` | Composer | `apps/workbench/src/composer/` |
-| `/components`, `/components/<slug>` | Component browser | `apps/workbench/src/harness/ComponentsPage.tsx`, `ComponentDetailPage.tsx` |
-| `/gallery/<slug>` | One member's gallery | `apps/workbench/src/harness/GalleryPage.tsx`, `gallery.ts` |
 | `/pages`, `/pages/<slug>` | Sample pages | `apps/workbench/src/harness/PagesIndex.tsx`, `apps/workbench/src/pages/` |
 | `/moodboard` | Mood board | `apps/workbench/src/harness/MoodboardPage.tsx` |
 | `/tokens` | Token gallery | `apps/workbench/src/harness/TokensPage.tsx` |
-| `/overview` | Overview and gallery index | `apps/workbench/src/harness/HomePage.tsx` |
+| `/hosted` | Two components from other libraries | `apps/workbench/src/hosted/` |
 | `/relay/…` | Relay, the demo product | `apps/workbench/src/relay/` |
 
 The page the MCP tool `render_screen` draws a screen spec in
@@ -1894,44 +1892,10 @@ The page the MCP tool `render_screen` draws a screen spec in
 and its code is in `apps/docs/src/screen/`. The composer draws with the same options from its own
 module (`src/composer/draw.tsx`).
 
-The studio, composer, sample pages and Relay are application code and follow every red rule: no
+The composer, sample pages and Relay are application code and follow every red rule: no
 stylesheets, no `style` or `className`, vocabulary only. `apps/*/src/harness/` is the one
 declared exemption. Workbench tooling such as the toolbar and the token swatches may have CSS,
 which still reads only `--pm-*` tokens. [rules.md](rules.md) has the details.
-
-### Studio
-
-The studio creates or edits a system and a palette and saves them to `design/`.
-
-- **Controls.** *Axes* — the eight axes as selects. *Scale* — exact values for corners, spacing,
-  control heights, shadows, the focus ring and the type scale, and which steps each class of
-  component uses; saved as the system's `overrides`, and only what you change is recorded.
-  *Exceptions* — one member re-pointed to one step, with a required reason. *Seeds* — accent
-  hue, gradient hue, neutral tint, chroma budget. *Type* — the body, display and mono families.
-  [theming.md](theming.md) explains what each one decides.
-- **Live derivation.** Every change composes and resolves the draft through the real theme
-  engine and installs it under a reserved pairing, `pm-draft`. The preview shows real screens in
-  both modes. The draft persists across reloads, and every other workbench page can render under
-  it.
-- **Law faults are shown inline.** Coherence and contrast faults appear beside the control that
-  caused them, in the laws' own messages. An unlawful draft still previews where it can, but
-  cannot be saved.
-- **Save.** Writes `design/systems/<name>.json` and `design/palettes/<name>.json` through a
-  dev-server endpoint (`POST /__studio/save`, `apps/workbench/src/studio/save-endpoint.ts`). The
-  endpoint exists only under `vite dev`, accepts same-origin requests only, validates with the
-  same parsers the engine loads shipped files with, and asks before amending an existing file.
-  It writes those two files and nothing else: no git, no build. Run `pnpm registry` (or restart
-  `pnpm dev`) to see the new pair in the registry.
-- **Import a proposal.** Paste what the MCP tool `propose_theme` returned, or a copied pair, and
-  the controls load it. This is how an agent's proposal reaches a designer. An agent that saves
-  one itself calls the MCP tool `save_theme`, which writes the same two files.
-- **Share.** Downloads `<system>-<palette>-handoff.md` (every decision with its reason, the
-  `polymorph add theme:… palette:…` command, and the MCP loop for an agent), the pair as one JSON
-  file, and the emitted stylesheet. The stylesheet is for inspection, never for pasting into a
-  codebase. `pnpm emit:theme <system> <palette> [out.css]` emits the same stylesheet for any
-  pairing in `design/`, headlessly.
-
-The studio does not create *members*. That is `pnpm new:member` (below).
 
 ### Composer
 
@@ -1957,21 +1921,11 @@ documents. This is the same format an agent writes and `pnpm emit` compiles.
 - Undo and redo; a working draft kept in `localStorage`; start from a blank `Stack` or an
   archetype skeleton, or open any screen in `design/screens/`.
 - **Save** writes `design/screens/<kebab-name>.json` through `POST /__composer/save`
-  (`apps/workbench/src/composer/save-endpoint.ts`; dev-only and same-origin like the studio's).
+  (`apps/workbench/src/composer/save-endpoint.ts`; it exists only under `vite dev` and accepts a
+  same-origin request only).
   It refuses an unlawful document, and refuses everything if the generated registry is missing.
   **Download spec** saves the JSON; **Copy emit command** copies
   `pnpm emit design/screens/<name>.json` for a developer.
-
-### Component browser and galleries
-
-- `/components` searches the vocabulary with the same ranking as the MCP tool
-  `search_components`, plus a *wears* filter: the members whose own stylesheet reads a given
-  `--pm-*` token, which shows what changes when that token changes.
-- `/components/<slug>` is one member under the current pairing: its purpose, the decisions it
-  uses, every token it reads, its props, and its states fixture rendered live.
-- `/gallery/<slug>` is the bare gallery: every entry of the states fixture, in order, under whatever
-  the toolbar selects. Any member listed in `packages/react-ui/src/galleries.ts` gets one.
-  `pnpm proof` screenshots these routes ([verification.md](verification.md)).
 
 ### Sample pages, mood board, tokens
 
@@ -2005,6 +1959,7 @@ visitor chooses from its top bar, and it publishes every file in `docs/` as a gu
 | `/install` | Getting started: the CLI, each framework and platform, vendoring, bringing your own system, the MCP server |
 | `/guides`, `/guides/<slug>` | The files in `docs/`, grouped, each with its table of contents |
 | `/components`, `/components/<slug>` | Every member, with its states fixture rendered live |
+| `/studio` | Studio, the design tool, in beta: a product's own system and its screens ([studio.md](studio.md)) |
 | `/systems` | Every house system: its axes, fonts, default palette, and a live specimen |
 | `/tokens` | Colour roles and scales, painted with the live pairing's own properties |
 | `/motion` | Every motion pattern, re-triggerable, at each temperament ([motion.md](motion.md)) |
@@ -2026,8 +1981,9 @@ The step builds every demo application too, into `dist/demos/<app>/`, and the la
 the chosen one running in a frame (`--no-demos` leaves them out).
 [apps/docs/README.md](../apps/docs/README.md) describes the step and what a host must serve.
 
-The workbench and the docs site both browse components, on purpose. The docs site is the
-reference. The workbench is the tool that previews a member under a draft theme.
+A member's whole gallery, every entry of its states fixture in order, is drawn by the specimen
+document on its own at `/frame.html?component=<member>`. The layout scan (`pnpm layout`) and
+`pnpm proof` open the galleries there.
 
 ## Adding members and auditing exceptions
 

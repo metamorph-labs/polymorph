@@ -297,9 +297,11 @@ missing an entry. The full reasoning is at the top of `packages/react-ui/src/gal
 
 ## Adding a system or palette
 
-Use the studio in the workbench (`pnpm dev`) to design one and save it to `design/`, or write
-the JSON by hand. The theme laws check it when the suite runs: schema, coherence, contrast for
-every lawful pairing, and the catalogue laws that keep the house systems distinct.
+Design one in Studio (`pnpm dev:docs`, then `/studio`), whose project keeps each system and
+palette as a file in the same format, and copy the two files into `design/systems/` and
+`design/palettes/`. Or write the JSON by hand, or have an agent call the MCP tool `save_theme`.
+The theme laws check it when the suite runs: schema, coherence, contrast for every lawful
+pairing, and the catalogue laws that keep the house systems distinct.
 [docs/theming.md](docs/theming.md) explains each.
 
 ## Changing a red rule

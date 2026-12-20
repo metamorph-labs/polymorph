@@ -456,8 +456,9 @@ too wide for it, so the fault is fixed in the member that holds the figure.
 
 **The phone lane** of `pnpm proof` ([`proof/run.mjs`](../proof/run.mjs), `PHONE_SCENES`)
 renders scenes at 375×812 and saves them as `proof/shots/phone-*.png`. The scenes are
-gallery pages for a control, the table members, `Hero`, `FormPage`, `ListPage`, `Dashboard`,
-`AuthPage`, `ConversationPage` and `MasterDetailPage`, and screens of *Relay* (the demo product in the
+the galleries, drawn by the docs site's specimen document, of a control, the table members, `Hero`,
+`FormPage`, `ListPage`, `Dashboard`, `AuthPage`, `ConversationPage` and `MasterDetailPage`, and
+screens of *Relay* (the demo product in the
 workbench): two plain screens plus an open dialog, menu sheet, select sheet, date-picker
 sheet and toast. Relay covers the behaviour
 that depends on the shell. A page's padding step responds to `AppShell`'s content region,

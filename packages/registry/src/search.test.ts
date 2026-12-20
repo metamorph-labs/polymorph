@@ -10,9 +10,8 @@ import { searchRegistry } from './search'
  * Both fronts use one ranking. The MCP transcript test checks
  * `search_components` against this behaviour over a real transport. This file
  * pins the registry-level behaviour that both fronts share. That includes the
- * `wears` filter that the workbench's Components page adds. It lists the
- * members affected when a class token is re-pointed, read directly from the
- * per-component token lists.
+ * `wears` filter, which lists the members affected when a class token is
+ * re-pointed, read directly from the per-component token lists.
  */
 
 const registry = loadRegistry(resolve(import.meta.dirname, '../../..'))

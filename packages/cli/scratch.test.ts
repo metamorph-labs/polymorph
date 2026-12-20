@@ -596,7 +596,7 @@ describe('the built page passes the accessibility gate', () => {
 /**
  * "No horizontal viewport scroll, no clipped control", measured instead of
  * checked by eye. This is the proof lane's `fitsThePhone` (proof/run.mjs),
- * pointed at the built scratch app instead of the workbench.
+ * pointed at the built scratch app instead of the proof's scenes.
  *
  * Three measurements. The document does not scroll sideways. No visible
  * element runs past either edge. An element that *pans* (a Table, which the
@@ -674,11 +674,11 @@ describe('the built page fits a phone', () => {
   /**
    * 375×812, the proof lane's viewport, on the app a consumer would ship.
    *
-   * Upstream, the vocabulary is measured at this width over the workbench's
+   * Upstream, the vocabulary is measured at this width over the proof's
    * scenes. This test checks something different, which only the installer can
    * answer: that everything the *install* brings (the base layer, the theme's
    * type scale, the vendored components' own CSS) still produces a page that
-   * fits, in a repository without any of the workbench's CSS.
+   * fits, in a repository without any of this repository's harness CSS.
    */
   it('puts nothing over an edge, closed or with the modal open', async () => {
     await openBuiltPage(

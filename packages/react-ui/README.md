@@ -82,7 +82,7 @@ From `exports` in [`package.json`](package.json):
 | Import | File | For |
 | --- | --- | --- |
 | `@polymorph/react-ui` | `src/index.ts` | Every member, its props types, and the shared helpers (`dataAttrs`, `assertGoverned`, `gallerySlug`, the icon roles). In source, importing it also loads the base layer. In the build each member brings the base layer, and the entry only re-exports. |
-| `@polymorph/react-ui/galleries` | `src/galleries.ts` | `GALLERIES` — every states fixture, in gallery order — and `FixtureBox`. For harnesses (the workbench, the docs site) and the laws; kept out of the root so an application never bundles fixtures. |
+| `@polymorph/react-ui/galleries` | `src/galleries.ts` | `GALLERIES` — every states fixture, in gallery order — and `FixtureBox`. For the docs site's galleries and the laws; kept out of the root so an application never bundles fixtures. |
 | `@polymorph/react-ui/identity` | `src/identity.ts` | The small set an authentication surface needs (`AuthPage`, `Button`, `Input`, `PasswordInput`, `FormField`, `Toaster`, …), so an auth bundle does not pull in the rest. |
 | `@polymorph/react-ui/identity-signup` | `src/identity-signup.ts` | The heavier controls a signup flow adds (`ColorInput`, `ImageEditor`, `Select`). |
 | `@polymorph/react-ui/screen` | generated `src/screen.gen.ts` | Tree-shakeable run-time-screen definitions. Each named export pairs one component with only its generated vocabulary fragment for `createScreenMembers`. |
@@ -185,7 +185,7 @@ A member is a handful of files with the same stem. `Timeline` is a small, comple
 | `src/structure/Timeline.tsx` | The component. Closed props, a `data-member` attribute on its root, and `'use client'` only if it needs a browser. |
 | `src/structure/timeline-parts.tsx` | The parts that need a browser, in a module of their own with `'use client'`, so the member stays a server component where it needs none: an interactive event's link or button, and the list that registers with the agent bridge. |
 | [`packages/recipes/src/structure/timeline.module.css`](../recipes/src/structure/timeline.module.css) | The **recipe**: its styling, in `--pm-*` tokens only, imported as `@polymorph/recipes/structure/timeline.module.css`. Shared conventions arrive through `composes:`. It is in [`@polymorph/recipes`](../recipes/README.md), at the member's path, because it has no framework code. |
-| `src/structure/timeline.states.tsx` | The **states fixture**: one entry per state the member promises, with the attributes each one must render. The laws render it; the workbench draws it. |
+| `src/structure/timeline.states.tsx` | The **states fixture**: one entry per state the member promises, with the attributes each one must render. The laws render it; the docs site's gallery draws it. |
 | `src/structure/timeline.test.tsx` | Claims that need a real browser — geometry against a token, focus order, keyboard behaviour. Some families share one file (`layout.test.tsx`, `text-tier.test.tsx`). |
 | [`design/components/timeline.md`](../../design/components/timeline.md) | The **spec**: what it is and is not, anatomy, API, exact tokens, states, motion, accessibility. Archetypes keep theirs in [`design/archetypes/`](../../design/archetypes). |
 

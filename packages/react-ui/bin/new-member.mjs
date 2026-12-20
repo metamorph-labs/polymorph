@@ -223,7 +223,7 @@ export const states: ComponentStates = {
   /*
    * DECIDE: one entry per row of the spec's States table. Every entry is
    * rendered by \`laws.test.tsx\` — which asserts each \`expect\` attribute it
-   * promises and runs axe over the result — and drawn by the workbench gallery.
+   * promises and runs axe over the result — and drawn by the docs site's gallery.
    * An entry that renders nothing says so with \`rendersNothing: true\`, and is
    * held to that in both directions.
    */

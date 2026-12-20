@@ -39,7 +39,7 @@ app's `predev` and `prebuild`, and by hand after you change a member, a theme or
 | Import | What it is |
 | --- | --- |
 | `@polymorph/registry` | `buildRegistry(root)`, `loadRegistry(root)` (the same registry, from the cache of the last build when nothing it read has changed: [docs/tooling.md](../../docs/tooling.md)), `renderRegistry`, `renderSystemCard`, the schema (`REGISTRY_SHAPE`, `SCHEMA_ID`), the install helpers (`fileClosure`, `fontsFor`, `fontPackage`), search and the types (`Registry`, `RegistryComponent`, `RegistryLaw`, …) |
-| `@polymorph/registry/search` | `searchRegistry`, the ranking shared by the MCP server's `search_components` and the workbench's Components page. Browser-safe. |
+| `@polymorph/registry/search` | `searchRegistry`, the ranking shared by the MCP server's `search_components` and the docs site's components page. Browser-safe. |
 | `@polymorph/registry/shape` | The small schema language the registry and the screen spec are written in: build a shape, `validate` a value against it, print it as JSON Schema. Browser-safe. |
 | `@polymorph/registry/platforms` | The platform map's names (`PLATFORMS`), the shape of a `design/platforms/*.json` file and its law (`platformFaults`). Browser-safe. |
 | `@polymorph/registry/frameworks` | The framework names (`FRAMEWORKS`), each framework's vocabulary and foundation package, the shape of a `design/frameworks/*.json` file and its law (`frameworkFaults`), and `vueBinding`, the reading of a React prop that the Vue, Svelte and Solid shells use. Browser-safe. |

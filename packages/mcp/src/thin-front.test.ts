@@ -132,8 +132,8 @@ describe('the MCP server is a front, not a second source of truth', () => {
      * `render_screen` answers with a picture of a screen, and a picture needs a
      * browser. The browser is optional and not a dependency: a server installed
      * without it starts and answers every other tool. The tool derives nothing
-     * with it. The page it opens is drawn by the vocabulary, in the workbench,
-     * and the browser only shows it.
+     * with it. The page it opens is drawn by the vocabulary, in the docs site's
+     * screen page, and the browser only shows it.
      */
     expect(Object.keys(manifest.optionalDependencies)).toEqual(['playwright'])
   })
