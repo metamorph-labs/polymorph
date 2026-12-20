@@ -370,26 +370,23 @@ export function tokenEditor(name: string): TokenEditor | undefined {
 
 /** The setting a token follows, for a token no override sets, in the panel's words. */
 const FOLLOWS: readonly [RegExp, string][] = [
-  [/^axis-/, 'the look settings: Corners, Depth and Texture'],
-  [/^(font-|text-.*-family|display-.*-family)/, 'the fonts under Type'],
-  [/^(text-|display-)/, 'Type: the style, the text size and the scale'],
+  [/^axis-/, 'Corners, Depth and Texture'],
+  [/^(font-|text-.*-family|display-.*-family)/, 'the fonts'],
+  [/^(text-|display-)/, 'Type'],
   [/^motion-/, 'Motion'],
-  [/^(shadow-|material-|glow-)/, 'Depth and the shadow reach'],
+  [/^(shadow-|material-|glow-)/, 'Depth'],
   [/^(radius-)/, 'Corners'],
   [/^(space-|inset-)/, 'Spacing'],
-  [/^(chart-|status-)/, 'the accent colour, its strength and Contrast'],
-  [
-    /^(accent-|selection-|gradient-|bg-|border-|neutral-|text-)/,
-    'the palette: the accent, the greys and Contrast',
-  ],
-  [/^(icon-|hit-|z-|texture-)/, 'the system as a whole, and no setting changes it'],
+  [/^(chart-|status-)/, 'the accent, its strength and Contrast'],
+  [/^(accent-|selection-|gradient-|bg-|border-|neutral-|text-)/, 'the palette and Contrast'],
+  [/^(icon-|hit-|z-|texture-)/, 'the system as a whole'],
 ]
 
 /** Why a token cannot be edited in the table: the setting it follows. */
 export function tokenFollows(name: string): string {
   const token = bare(name)
   const found = FOLLOWS.find(([pattern]) => pattern.test(token))?.[1] ?? 'the system as a whole'
-  return `No override sets this token by itself. It follows ${found}.`
+  return `Follows ${found}. No override sets it.`
 }
 
 /** Where a row's value comes from, in the panel's words. */

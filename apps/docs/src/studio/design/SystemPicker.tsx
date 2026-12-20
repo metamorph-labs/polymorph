@@ -43,7 +43,10 @@ export function wornWords(project: Project, system: string): string {
 export function deleteRefusal(project: Project, system: string): string | undefined {
   const tried = applyAll(project, [{ type: 'system.remove', name: system }], { registry: REGISTRY })
   if (tried.ok) return undefined
-  return `You can delete it once nothing wears it: ${tried.faults.map((fault) => fault.message).join(' ')}`
+  const users = tried.faults
+    .map((fault) => fault.message.replace(/^the system is still worn by /, ''))
+    .join(' ')
+  return `You can delete a system once nothing wears it. This one is worn by ${users}.`
 }
 
 /** A name as a system file takes it: lower case words joined by hyphens. */

@@ -87,22 +87,21 @@ function FamilyTable({ family, rows, mode }: { family: string; rows: TokenRow[];
         <Table.Row>
           <Table.Header>Token</Table.Header>
           <Table.Header>Value</Table.Header>
-          <Table.Header>From</Table.Header>
         </Table.Row>
       </Table.Head>
       <Table.Body>
         {rows.map((row) => (
           <Table.Row key={row.name}>
             <Table.Cell>
-              <Code>{row.name}</Code>
+              <Stack gap={1} align="start">
+                <Code>{row.name}</Code>
+                <Badge tone={SOURCE_TONE[row.source]} variant="soft">
+                  {SOURCE_WORDS[row.source]}
+                </Badge>
+              </Stack>
             </Table.Cell>
             <Table.Cell>
               <TokenValue row={row} mode={mode} />
-            </Table.Cell>
-            <Table.Cell>
-              <Badge tone={SOURCE_TONE[row.source]} variant="soft">
-                {SOURCE_WORDS[row.source]}
-              </Badge>
             </Table.Cell>
           </Table.Row>
         ))}
@@ -120,7 +119,8 @@ function TokenValue({ row, mode }: { row: TokenRow; mode: Mode }) {
   if (editor === undefined || table === null) {
     return (
       <Stack gap={1}>
-        <Code>{row.value}</Code>
+        {/* Plain text, like an editable value, so a long value wraps in a narrow panel. */}
+        <Text size="sm">{row.value}</Text>
         <Text size="sm" tone="secondary">
           {tokenFollows(row.name)}
         </Text>

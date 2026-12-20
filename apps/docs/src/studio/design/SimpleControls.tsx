@@ -146,7 +146,11 @@ export function SimpleControls() {
         <SliderField
           spot="accent"
           label="Accent colour"
-          description="The colour of the main buttons, links and focus."
+          description={
+            palette.chromaBudget === 'none'
+              ? 'Colour strength is None under More controls, so the accent is drawn as ink. Raise it to see this hue.'
+              : 'The colour of the main buttons, links and focus.'
+          }
           value={palette.accentHue}
           min={0}
           max={359}

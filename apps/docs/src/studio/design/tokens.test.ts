@@ -201,7 +201,7 @@ describe('editing a token', () => {
 
   it('says which setting a token follows when no override sets it', () => {
     expect(tokenEditor('--pm-motion-duration-fast')).toBeUndefined()
-    expect(tokenFollows('--pm-motion-duration-fast')).toMatch(/It follows Motion\.$/)
+    expect(tokenFollows('--pm-motion-duration-fast')).toBe('Follows Motion. No override sets it.')
     expect(tokenEditor('--pm-bg-scrim')).toBeUndefined()
     expect(tokenFollows('--pm-bg-scrim')).toMatch(/the palette/)
   })

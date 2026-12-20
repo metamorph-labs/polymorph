@@ -231,6 +231,7 @@ describe('a fault the pairing has', () => {
     draw(faulty())
     const alert = host!.querySelector('[role="alert"], [role="status"]')
     expect(alert?.textContent).toMatch(/\d+ things? to fix/)
+    expect(alert?.textContent).toMatch(/under More controls\.$/)
     const more = page.getByRole('button', { name: /^More controls \(\d+ to fix\)$/ })
     await userEvent.click(more)
     await userEvent.click(page.getByRole('button', { name: /^Colour \(\d+ to fix\)$/ }))
@@ -240,6 +241,8 @@ describe('a fault the pairing has', () => {
       .element()
     const field = pin.closest('[data-member="form-field"]') ?? pin.parentElement!
     await vi.waitFor(() => expect(field.textContent).toMatch(/Hard to read in light mode: /))
+    // One pinned colour fails on several backgrounds: the first is in full, the rest counted.
+    expect(field.textContent).toMatch(/And \d+ more like it\./)
   })
 })
 
@@ -340,9 +343,7 @@ describe('the token table', () => {
     await userEvent.click(page.getByRole('tab', { name: 'Tokens' }))
     await userEvent.fill(page.getByRole('searchbox', { name: 'Search the tokens' }), 'bg-scrim')
     await vi.waitFor(() =>
-      expect(host!.textContent).toMatch(
-        /No override sets this token by itself\. It follows the palette/,
-      ),
+      expect(host!.textContent).toMatch(/Follows the palette and Contrast\. No override sets it\./),
     )
   })
 })
@@ -354,6 +355,9 @@ describe('the systems', () => {
     expect(under(system)).toBe('1 screen wears it. It is the project’s main system')
     expect(page.getByRole('button', { name: 'Delete' }).element().hasAttribute('disabled')).toBe(
       true,
+    )
+    expect(host!.textContent).toMatch(
+      /You can delete a system once nothing wears it\. This one is worn by the project’s main pairing\./,
     )
 
     await userEvent.click(page.getByRole('button', { name: 'Duplicate' }))
@@ -415,6 +419,37 @@ describe('the mood words', () => {
     await vi.waitFor(() => expect(host!.textContent).toMatch(/In use/))
 
     expect(await accessibilityFaults(host!, { skip: SKIP })).toEqual([])
+  }, 60_000)
+
+  it('keeps the colours the palette pins unless the designer lets them go', async () => {
+    const asked: unknown[] = []
+    const recording: Proposer = {
+      propose: (words, pins, basedOn) => {
+        asked.push(pins)
+        return engine.propose(words, pins, basedOn)
+      },
+    }
+    const project = smallProject()
+    const accent = light(project, '--pm-accent-bg')
+    const pinned = {
+      ...project,
+      palettes: {
+        neutral: { ...project.palettes.neutral!, pins: { light: { 'accent.bg': accent } } },
+      },
+    }
+    draw(pinned, recording)
+    await userEvent.click(page.getByRole('tab', { name: 'Mood words' }))
+    await userEvent.fill(page.getByRole('textbox', { name: 'Describe the look' }), 'calm')
+    const keep = page.getByRole('switch', { name: 'Keep the colours you pinned' })
+    expect(keep.element().getAttribute('aria-checked')).toBe('true')
+    await userEvent.click(page.getByRole('button', { name: 'Show three looks' }))
+    await vi.waitFor(() => expect(asked).toHaveLength(3))
+    expect(asked.every((pins) => JSON.stringify(pins).includes(accent))).toBe(true)
+
+    await userEvent.click(keep)
+    await userEvent.click(page.getByRole('button', { name: 'Show three looks' }))
+    await vi.waitFor(() => expect(asked).toHaveLength(6))
+    expect(asked.slice(3)).toEqual([undefined, undefined, undefined])
   }, 60_000)
 })
 

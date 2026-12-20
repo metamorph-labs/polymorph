@@ -265,7 +265,11 @@ function HueSwitch({
         checked={value !== undefined}
         onCheckedChange={(on) => onSet(on ? start : undefined, `${label}: ${on ? 'on' : 'off'}`)}
       />
-      {error === undefined ? null : <Text tone="secondary">{error}</Text>}
+      {error === undefined ? null : (
+        <Text size="sm" tone="secondary">
+          {error}
+        </Text>
+      )}
       {value === undefined ? null : (
         <SliderField
           spot={spot}
@@ -311,7 +315,7 @@ function Pins() {
   const newError = errorAt('pin-new')
   return (
     <Stack gap={4}>
-      <Text tone="secondary">
+      <Text size="sm" tone="secondary">
         A pinned colour is used exactly as you set it, in one mode. The contrast rules still check
         it.
       </Text>
@@ -390,7 +394,11 @@ function Pins() {
           </FormField>
           <Button label="Pin" variant="soft" onClick={pin} />
         </Inline>
-        {newError === undefined ? null : <Text tone="secondary">{newError}</Text>}
+        {newError === undefined ? null : (
+          <Text size="sm" tone="secondary">
+            {newError}
+          </Text>
+        )}
       </Stack>
     </Stack>
   )
@@ -436,7 +444,7 @@ function SpacingMore() {
   const { system, token } = useDesign()
   return (
     <Stack gap={4}>
-      <Text tone="secondary">
+      <Text size="sm" tone="secondary">
         Steps are set at standard spacing. Compact and roomy spacing scale them.
       </Text>
       {SPACE_STEPS.filter((step) => step > 0).map((step) => {
@@ -831,7 +839,7 @@ function ExceptionsMore() {
   const error = errorAt('exception-new')
   return (
     <Stack gap={4}>
-      <Text tone="secondary">
+      <Text size="sm" tone="secondary">
         An exception gives one member its own step for one decision, across the whole system. Say
         why, so the next person knows it was meant.
       </Text>

@@ -124,3 +124,13 @@ export function tryChange(
 export function builtReasons(built: Built): string[] {
   return built.ok ? [] : built.faults.map(operationWords)
 }
+
+/**
+ * Reasons as the panel shows them beside a control: the first in full and how many more there
+ * are, because one pinned colour can fail on every background it is drawn on.
+ */
+export function compact(reasons: readonly string[]): string {
+  const [first = '', ...rest] = reasons
+  if (rest.length === 0) return first
+  return `${first} And ${String(rest.length)} more like it.`
+}

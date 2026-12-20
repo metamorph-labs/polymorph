@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 
 import { REGISTRY } from '../../registry'
 import { smallProject } from '../storage/project.fixture'
-import { faultKey, faultWords, followed, tryChange } from './edit'
+import { compact, faultKey, faultWords, followed, tryChange } from './edit'
 
 /**
  * How the design panel tries a change before it hands it to the store: the checker's refusal,
@@ -138,5 +138,12 @@ describe('a fault across two versions of a pairing', () => {
     expect(faultWords({ kind: 'coherence', message: 'm', controls: [] })).toBe(
       'These settings do not go together: m',
     )
+  })
+})
+
+describe('reasons beside a control', () => {
+  it('shows the first reason in full and counts the rest', () => {
+    expect(compact(['One.'])).toBe('One.')
+    expect(compact(['One.', 'Two.', 'Three.'])).toBe('One. And 2 more like it.')
   })
 })

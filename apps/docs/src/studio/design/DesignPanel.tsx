@@ -12,7 +12,7 @@ import { useMemo, useState } from 'react'
 
 import { REGISTRY } from '../../registry'
 import { DesignContext, type Design } from './context'
-import { builtReasons, faultWords, operationWords, tryChange, type Dispatch } from './edit'
+import { builtReasons, compact, faultWords, operationWords, tryChange, type Dispatch } from './edit'
 import type { Proposer } from './looks'
 import { MoodWords } from './MoodWords'
 import { MoreControls } from './MoreControls'
@@ -108,8 +108,10 @@ export function DesignPanel({
 
   const errorAt: Design['errorAt'] = (spot) => {
     const reasons = [
-      ...(refusal?.spot === spot ? refusal.reasons : []),
-      ...(placed.bySpot.get(spot) ?? []).map(faultWords),
+      ...(refusal?.spot === spot ? [compact(refusal.reasons)] : []),
+      ...((placed.bySpot.get(spot)?.length ?? 0) === 0
+        ? []
+        : [compact((placed.bySpot.get(spot) ?? []).map(faultWords))]),
     ]
     return reasons.length === 0 ? undefined : reasons.join(' ')
   }
@@ -140,9 +142,11 @@ export function DesignPanel({
             tone="warning"
             title={count === 1 ? '1 thing to fix' : `${String(count)} things to fix`}
           >
-            {placed.unplaced.length === 0
-              ? 'Each one is shown beside the setting that causes it.'
-              : placed.unplaced.map(faultWords).join(' ')}
+            {placed.unplaced.length > 0
+              ? compact(placed.unplaced.map(faultWords))
+              : SIMPLE_SPOTS.some((spot) => placed.bySpot.has(spot.id))
+                ? 'Each one is shown beside the setting that causes it.'
+                : 'Each one is shown beside the setting that causes it, under More controls.'}
           </Alert>
         )}
         <Tabs tabs={TABS} value={tab} onChange={setTab} keepMounted>

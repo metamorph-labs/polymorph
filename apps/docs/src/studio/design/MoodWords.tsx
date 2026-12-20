@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react'
 import { REGISTRY } from '../../registry'
 import { startStudioEngine, type Pins, type StudioEngine } from '../engine/client'
 import { useDesign } from './context'
+import { compact } from './edit'
 import { contrasting, lookOps, lookWords, type Look, type Proposer } from './looks'
 import { LookSample } from './Samples'
 
@@ -64,6 +65,11 @@ export function MoodWords({ engine }: { engine?: Proposer }) {
   const [failure, setFailure] = useState<string | undefined>(undefined)
   const [dark, setDark] = useState(false)
   const [used, setUsed] = useState<number | null>(null)
+  // A brand's exact colours carry into the looks unless the designer lets them go.
+  const [keepPins, setKeepPins] = useState(true)
+  const pinned = Object.values(palette.pins ?? {}).some(
+    (mode) => mode !== undefined && Object.keys(mode).length > 0,
+  )
   // The engine the page passes, or one the panel starts on first use and stops when it goes.
   const own = useRef<StudioEngine | null>(null)
   useEffect(
@@ -86,7 +92,7 @@ export function MoodWords({ engine }: { engine?: Proposer }) {
     setFailure(undefined)
     setUsed(null)
     try {
-      const pins = palette.pins as Pins | undefined
+      const pins = pinned && keepPins ? (palette.pins as Pins) : undefined
       const first = await proposer().propose(text, pins)
       const rest = await Promise.all(
         contrasting(first.basedOn.system).map((base) =>
@@ -128,6 +134,13 @@ export function MoodWords({ engine }: { engine?: Proposer }) {
         <Textarea rows={2} value={words} onChange={(text) => setWords(text)} />
       </FormField>
       {looks === null ? null : <WordsRead words={looks[0]?.answer.words ?? []} />}
+      {pinned ? (
+        <Switch
+          label="Keep the colours you pinned"
+          checked={keepPins}
+          onCheckedChange={setKeepPins}
+        />
+      ) : null}
       <Inline gap={3} wrap align="center">
         <Button
           label="Show three looks"
@@ -140,7 +153,7 @@ export function MoodWords({ engine }: { engine?: Proposer }) {
         )}
       </Inline>
       {looks === null ? null : (
-        <Grid columns={3} gap={3}>
+        <Grid columns={3} minColumns={3} gap={3}>
           {looks.map((look, index) => {
             const spot = `look-${String(index)}`
             const error = errorAt(spot)
@@ -162,7 +175,9 @@ export function MoodWords({ engine }: { engine?: Proposer }) {
                     {lookWords(look)}
                   </Text>
                   {look.answer.lawful ? null : (
-                    <Text size="sm">{`This look breaks a rule: ${look.answer.faults.join(' ')}`}</Text>
+                    <Text size="sm">
+                      {`This look breaks a rule: ${compact(look.answer.faults)}${pinned && keepPins ? ' Try it without the colours you pinned.' : ''}`}
+                    </Text>
                   )}
                   {error === undefined ? null : <Text size="sm">{error}</Text>}
                   <Inline gap={2} align="center">
