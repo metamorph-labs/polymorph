@@ -26,7 +26,8 @@
                   },
                   "element": {
                     "type": "string",
-                    "pattern": "^n_[a-z0-9]{8}$"
+                    "description": "An element of the screen: its id, or inside a placed block `<placement id>/<element id>`.",
+                    "pattern": "^n_[a-z0-9]{8}(/n_[a-z0-9]{8})*$"
                   },
                   "state": {
                     "type": "string",

@@ -339,12 +339,26 @@ describe('what the checker refuses, by where it is', () => {
     ])
   })
 
-  it('lets an arrow leave from an element inside a placed block', () => {
+  it('lets an arrow leave from an element inside a placed block, named through its placement', () => {
+    expect(
+      checked((project) => {
+        project.canvas.arrows[0]!.from.element = 'n_helpat00/n_helptext'
+      }),
+    ).toEqual([])
+  })
+
+  it('refuses the bare id of an element inside a placed block, which a second placement would repeat', () => {
     expect(
       checked((project) => {
         project.canvas.arrows[0]!.from.element = 'n_helptext'
       }),
-    ).toEqual([])
+    ).toEqual([
+      {
+        file: 'canvas.json',
+        path: '$.arrows[0].from.element',
+        message: '`n_helptext` is no element of the screen',
+      },
+    ])
   })
 
   it('keeps a thread whose element or state is gone, and lists it as lost', () => {

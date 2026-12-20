@@ -181,6 +181,10 @@ function readTree(
   }
   /** The blocks being inlined, outermost first. Inside one, its own faults are its file's. */
   const inside: string[] = []
+  // The placements the walk is inside, outermost first. An element inside a placed block is
+  // reached as `<placement id>/<element id>`, as the spec's lowering names it, because a block
+  // placed twice holds the same element ids twice.
+  const placedAt: string[] = []
   const fault = (path: string, message: string, id?: string) => {
     if (inside.length > 0) return
     read.faults.push({ file, path, message, ...(id === undefined ? {} : { id }) })
@@ -196,7 +200,7 @@ function readTree(
       return
     }
     read.ids.set(path, id)
-    read.reachable.add(id)
+    read.reachable.add([...placedAt, id].join('/'))
     if (inside.length === 0) read.own.push({ id, path: `${path}.id` })
   }
 
@@ -233,7 +237,10 @@ function readTree(
       if (inside.includes(id)) return null
       read.placements.push({ path, block: id })
       inside.push(id)
+      const placement = value['id']
+      if (typeof placement === 'string') placedAt.push(placement)
       const lowered = walk(isRecord(block) ? block['root'] : undefined, path)
+      if (typeof placement === 'string') placedAt.pop()
       inside.pop()
       return lowered
     }
