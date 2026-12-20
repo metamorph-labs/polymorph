@@ -31,6 +31,8 @@ const INLINED: Record<string, string> = {
   '@polymorph/spec/validate': 'packages/spec/src/validate.ts',
   '@polymorph/spec/action-type': 'packages/spec/src/action-type.ts',
   '@polymorph/registry/shape': 'packages/registry/src/shape.ts',
+  // The exception audit and member slugs, which the operations and the system work read.
+  '@polymorph/registry/exceptions': 'packages/registry/src/exceptions.ts',
   '@polymorph/registry/platforms': 'packages/registry/src/platforms.ts',
   '@polymorph/registry/frameworks': 'packages/registry/src/frameworks.ts',
   '@polymorph/registry/runtime-members': 'packages/registry/src/runtime-members.ts',
@@ -116,6 +118,10 @@ describe('the project core runs in a page', () => {
 
   it('walks into the screen spec’s validator, which the checker runs', () => {
     expect(reach('index.ts').files.has('packages/spec/src/validate.ts')).toBe(true)
+  })
+
+  it('walks into the exception audit, which the operations and the system work read', () => {
+    expect(reach('index.ts').files.has('packages/registry/src/exceptions.ts')).toBe(true)
   })
 
   it('would fail on the spec emitter, which loads Prettier and TypeScript', () => {

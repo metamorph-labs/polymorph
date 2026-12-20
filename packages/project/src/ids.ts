@@ -23,6 +23,8 @@ export const ID_PREFIXES = {
   thread: 'thr',
   comment: 'cmt',
   version: 'ver',
+  /** A step of history (`history.ts`), which the log keeps beside the project. */
+  history: 'hst',
 } as const
 
 export type IdKind = keyof typeof ID_PREFIXES

@@ -1,7 +1,7 @@
 {
   "name": "@polymorph/project",
   "version": "1.0.30",
-  "description": "The Polymorph UI library's design project core: the project format, its checker, lasting ids, a project as files and as one file, links, and the theme proposer that turns plain words into a checked system and palette. Framework-free and browser-safe, for a design tool, an MCP server and a command line alike.",
+  "description": "The Polymorph UI library's design project core: the project format, its checker, lasting ids, a project as files and as one file, links, the operations that change a project with undo and history, the system's tokens and decisions, and the theme proposer that turns plain words into a checked system and palette. Framework-free and browser-safe, for a design tool, an MCP server and a command line alike.",
   "homepage": "https://polymorph.dev",
   "keywords": [
     "polymorph",

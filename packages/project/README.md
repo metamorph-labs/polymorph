@@ -1,6 +1,7 @@
 # @metamorph-labs/polymorph-project
 
-The core of a design project made with the Polymorph UI library: the project format and the theme
+The core of a design project made with the Polymorph UI library: the project format, the
+operations that change a project, its history, the system's tokens and decisions, and the theme
 proposer. It is framework-free and runs in a page, a worker and a server alike, so a design tool,
 the MCP server and the command line give the same answer to the same request.
 
@@ -43,6 +44,22 @@ systems, palettes and the theme laws.
   kept.
 - `encodeLink(payload)` and `decodeLink(text, registry)`: one theme, or one screen with its
   states and blocks, as the text after `#` in a link.
+- `apply(project, op, { registry })` and `applyAll(project, ops, { registry })`: the one way a
+  project changes. An operation is a plain JSON object (`element.insert`, `system.set`,
+  `frame.add` and the rest, `OPERATION_TYPES`). A change is checked with `checkProject` and
+  returns the operation that undoes it; a refused change returns the project as it was, with the
+  faults.
+- `perform`, `undo` and `redo` keep the undo and redo stacks; `record`, `toLog`, `fromLog` and
+  `nameVersion` keep the history log and named versions in `history/`; `restore` turns one project
+  into another by operations, and `compare` lists what differs.
+- `tokenTable(project, pairing, registry)`, `readability(project, pairing, registry)`,
+  `setOverride`, `setMemberException` and `setPin`: the tokens a pairing resolves to and where each
+  comes from, the theme laws' verdict with the field behind each fault, and the operations that
+  change a system or a palette. `impact` names the members, screens and blocks a system change
+  reaches.
+- `decide(project, screen, element, wish, because, ctx)`: the lowest rung of the exception ladder
+  that makes one wish on one element, and the system change that makes it for every element of
+  the member. `oneOffs` and `repeated` list the one-offs a project holds.
 - `proposeTheme(catalogue, { intent, pins, name, basedOn })`: a system and a palette from plain
   words and a brand's exact colours, checked by the theme engine's laws. Each word moves one axis
   one step or sets one value; a word it does not have comes back unread, never guessed at.
