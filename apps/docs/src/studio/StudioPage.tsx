@@ -1,5 +1,5 @@
 import type { ThreadTarget } from '@polymorph/project'
-import { toast, Toaster } from '@polymorph/react-ui'
+import { toast, Toaster, Tour } from '@polymorph/react-ui'
 import { useEffect, useRef, useState } from 'react'
 
 import { loadSystemFonts } from '../fonts'
@@ -9,6 +9,9 @@ import { useMeta } from '../meta'
 import { REGISTRY } from '../registry'
 import { DEFAULT_SYSTEM, findSystem } from '../themes'
 import { CanvasArea } from './canvas/CanvasArea'
+import { CommandSearch } from './commands/CommandSearch'
+import { StudioTour } from './commands/StudioTour'
+import { TOUR_TARGETS } from './commands/tour'
 import { LazyCommentsPanel } from './comments/LazyCommentsPanel'
 import { closeComments, resetCommentsView, useCommentsView } from './comments/view'
 import { FollowArrowsHost } from './flows/FollowArrows'
@@ -102,9 +105,15 @@ export interface StudioPageProps {
   preview?: PreviewSlot
   /** The session, for a test that hands in its own storage; a new one with the browser's own unless given. */
   session?: Session
+  /**
+   * Whether the first-time tour shows by itself the first time a project is on show in this
+   * browser (`commands/tour.ts`). On for the page with a session of its own, as the route draws
+   * it; a test that hands in a session says.
+   */
+  tour?: boolean
 }
 
-export function StudioPage({ design, canvas, preview, session: given }: StudioPageProps) {
+export function StudioPage({ design, canvas, preview, session: given, tour }: StudioPageProps) {
   useMeta({
     title: 'Studio',
     description:
@@ -133,6 +142,7 @@ export function StudioPage({ design, canvas, preview, session: given }: StudioPa
           design={design ?? StudioDesign}
           canvas={canvas ?? CanvasArea}
           preview={preview ?? StudioPreview}
+          tour={tour ?? given === undefined}
         />
       </PlayHost>
       <Toaster />
@@ -145,10 +155,12 @@ function Studio({
   design: Design,
   canvas: CanvasShown,
   preview: Preview,
+  tour,
 }: {
   design: DesignSlot
   canvas: CanvasSlot
   preview: PreviewSlot
+  tour: boolean
 }) {
   const session = useSession()
   const state = useProjectState()
@@ -291,7 +303,9 @@ function Studio({
         ) : (
           <>
             {slot.view.area === 'canvas' ? (
-              <CanvasShown {...slot} />
+              <Tour.Target name={TOUR_TARGETS.canvas}>
+                <CanvasShown {...slot} />
+              </Tour.Target>
             ) : slot.view.area === 'sheet' ? (
               <SystemSheet {...slot} />
             ) : (
@@ -311,6 +325,15 @@ function Studio({
       <ConnectAgentDialog />
       <OutsideChangesNotice />
       <LinkDialog />
+      <CommandSearch
+        slot={slot}
+        onNew={show('new')}
+        onOpen={show('open')}
+        onExport={show('export')}
+        onKeys={show('keys')}
+        onBrowserSupport={show('browsers')}
+      />
+      <StudioTour firstOpen={tour} />
       <FollowArrowsHost
         onShow={(id) => {
           const frame = state.project?.canvas.frames.find((each) => each.id === id)
@@ -402,33 +425,37 @@ function Panels({ slot, design: Design }: { slot: StudioSlotProps; design: Desig
 
   return (
     <>
-      <OverlayPanel
-        title="Design"
-        collapseLabel="Hide the design panel"
-        expandLabel="Show the design panel"
-        resizeLabel="Resize the design panel"
-        hidden={!designShown(panels, onePanel)}
-        collapsed={!panels.design}
-        onCollapsedChange={(collapsed) =>
-          session.view.set({ panels: withPanel(panels, 'design', !collapsed, onePanel) })
-        }
-      >
-        <StartPanel {...slot} design={Design} inspector={onePanel} />
-      </OverlayPanel>
-      <OverlayPanel
-        edge="end"
-        title="Inspector"
-        collapseLabel="Hide the inspector"
-        expandLabel="Show the inspector"
-        resizeLabel="Resize the inspector"
-        hidden={endTaken || !inspectorShown(panels, onePanel, view.area)}
-        collapsed={!panels.inspector}
-        onCollapsedChange={(collapsed) =>
-          session.view.set({ panels: withPanel(panels, 'inspector', !collapsed, onePanel) })
-        }
-      >
-        {view.area === 'canvas' ? <CanvasInspector {...slot} /> : <Inspector {...slot} />}
-      </OverlayPanel>
+      <Tour.Target name={TOUR_TARGETS.design}>
+        <OverlayPanel
+          title="Design"
+          collapseLabel="Hide the design panel"
+          expandLabel="Show the design panel"
+          resizeLabel="Resize the design panel"
+          hidden={!designShown(panels, onePanel)}
+          collapsed={!panels.design}
+          onCollapsedChange={(collapsed) =>
+            session.view.set({ panels: withPanel(panels, 'design', !collapsed, onePanel) })
+          }
+        >
+          <StartPanel {...slot} design={Design} inspector={onePanel} />
+        </OverlayPanel>
+      </Tour.Target>
+      <Tour.Target name={TOUR_TARGETS.inspector}>
+        <OverlayPanel
+          edge="end"
+          title="Inspector"
+          collapseLabel="Hide the inspector"
+          expandLabel="Show the inspector"
+          resizeLabel="Resize the inspector"
+          hidden={endTaken || !inspectorShown(panels, onePanel, view.area)}
+          collapsed={!panels.inspector}
+          onCollapsedChange={(collapsed) =>
+            session.view.set({ panels: withPanel(panels, 'inspector', !collapsed, onePanel) })
+          }
+        >
+          {view.area === 'canvas' ? <CanvasInspector {...slot} /> : <Inspector {...slot} />}
+        </OverlayPanel>
+      </Tour.Target>
       <OverlayPanel
         edge="end"
         title="History"
