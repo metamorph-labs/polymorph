@@ -27,12 +27,26 @@ export const KNOWN_GAPS = {
   'screen-data': {
     what: 'Give a screen its own data and actions',
     why: 'Studio has no place to add a piece of data with its type, such as the email a field shows, or an action a control runs, such as signing in. A screen gets data only as samples when a member needs it.',
-    on: { 'sign-in': BOTH, onboarding: BOTH, settings: BOTH, ticket: BOTH },
+    on: {
+      'sign-in': BOTH,
+      onboarding: BOTH,
+      settings: BOTH,
+      ticket: BOTH,
+      inbox: BOTH,
+      overview: BOTH,
+    },
   },
   bind: {
     what: 'Show the screen’s data in a prop, or run one of its actions',
     why: 'The inspector shows a prop bound to the screen’s data but cannot bind one: a field’s value cannot be set to the email the screen holds, and a form’s submit cannot be set to its sign-in action.',
-    on: { 'sign-in': BOTH, onboarding: BOTH, settings: BOTH, ticket: BOTH },
+    on: {
+      'sign-in': BOTH,
+      onboarding: BOTH,
+      settings: BOTH,
+      ticket: BOTH,
+      inbox: BOTH,
+      overview: BOTH,
+    },
   },
   'words-in-place': {
     what: 'Write words in a place that holds elements',
@@ -42,17 +56,17 @@ export const KNOWN_GAPS = {
   'no-control': {
     what: 'Set a prop the inspector has no control for',
     why: 'The inspector offers a control only where a prop’s type names its values.',
-    on: {},
+    on: { inbox: BOTH },
   },
   'object-with-elements': {
     what: 'Fill a prop that holds a group of fields with elements in it',
     why: 'A top bar’s trailing button or an empty state’s action sits in a group of fields. The layers show the elements inside, but nothing can be put there.',
-    on: { onboarding: BOTH },
+    on: { onboarding: BOTH, inbox: BOTH, overview: BOTH },
   },
   'structured-data': {
-    what: 'Fill a prop that holds a group of fields',
-    why: 'The Data section edits a group of fields only once the element holds one.',
-    on: {},
+    what: 'Give an element data of its own, such as a chart’s series',
+    why: 'The Data section edits data an element holds itself only once it holds some. A new chart’s series come as sample data the screen holds, and nothing turns them into the chart’s own.',
+    on: { overview: BOTH },
   },
   'text-beside-elements': {
     what: 'Write words beside elements in one place',
@@ -77,7 +91,7 @@ export const KNOWN_GAPS = {
   'data-cell': {
     what: 'Type a value inside a row that holds a list or a group of fields',
     why: 'The rows editor shows such a cell as a count, such as “2 items”, and has no way into it, such as the change a stat shows under its number.',
-    on: {},
+    on: { overview: BOTH },
   },
   'data-column': {
     what: 'Fill a column that no row holds yet',
@@ -97,7 +111,7 @@ export const KNOWN_GAPS = {
   'sample-data-left': {
     what: 'Take out sample data the screen no longer shows',
     why: 'A member that needs data brings a sample of its own. Once the member shows the screen’s own data, the sample stays, and Studio has no way to take it out.',
-    on: { onboarding: BOTH, settings: BOTH, ticket: BOTH },
+    on: { onboarding: BOTH, settings: BOTH, ticket: BOTH, inbox: BOTH, overview: BOTH },
   },
 } as const satisfies Record<string, KnownGap>
 

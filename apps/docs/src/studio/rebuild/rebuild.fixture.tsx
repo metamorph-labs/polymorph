@@ -27,8 +27,10 @@ import { carryBlock, carryMember, firstSpotAfter, stops } from '../drag/carry'
 import { holdsContent, stageModel } from '../drag/model'
 import { layerSpotAt, zoneOf } from '../drag/layers'
 import { slotDragStore, type Carry } from '../drag/store'
+import { fromWritten } from '../inspector/data/sources'
 import { memberFields, memberOf, valueWords, type PropField } from '../inspector/fields'
 import { isPlaceId, placeId, placesById } from '../screen/layers'
+import { capitalised } from '../oneoff/words'
 import { screenTitle } from '../screen/names'
 import type { StudioSlotProps } from '../shell/slots'
 import type { Session } from '../state/session'
@@ -360,20 +362,30 @@ class Hands {
     await userEvent.keyboard('{Enter}')
   }
 
-  /** Chooses a radio button of a group by its name. */
+  /**
+   * Chooses a radio button of a group by its name, or by the first words of a choice that says
+   * more under its name, as a choice card does.
+   */
   async radio(group: HTMLElement, name: string) {
     const radios = [...group.querySelectorAll<HTMLElement>('[role="radio"]')]
-    const target = radios.find((each) => accessibleText(each) === name)
+    const named = (each: HTMLElement) => accessibleText(each) === name
+    const opens = (each: HTMLElement) => accessibleText(each).startsWith(name)
+    const matches = radios.some(named) ? named : opens
+    const target = radios.find(matches)
     if (target === undefined) throw new Error(`The group has no choice “${name}”.`)
     if (this.run === 'mouse') {
-      await userEvent.click(target)
+      // A choice card draws its words over its radio, so the words are what a person clicks.
+      const words = target.getAttribute('aria-labelledby')?.split(/\s+/)[0]
+      const label = words === undefined ? null : document.getElementById(words)
+      await userEvent.click(label !== null && target.contains(label) === false ? label : target)
+      await vi.waitFor(() => expect(target.getAttribute('aria-checked')).toBe('true'))
       return
     }
     // The group's Tab stop is its checked radio, or the group itself, which hands focus on.
     await tabTo(group)
     const all = () => [...group.querySelectorAll<HTMLElement>('[role="radio"]')]
     const focused = () => all().indexOf(document.activeElement as HTMLElement)
-    const to = () => all().findIndex((each) => accessibleText(each) === name)
+    const to = () => all().findIndex(matches)
     // One arrow at a time, each once focus has moved, which also checks the radio it reaches.
     for (let step = 0; step < radios.length + 2; step += 1) {
       const at = await vi.waitFor(() => {
@@ -385,10 +397,38 @@ class Hands {
       await userEvent.keyboard(to() > at ? '{ArrowRight}' : '{ArrowLeft}')
       await vi.waitFor(() => expect(focused()).not.toBe(at))
     }
+    // Tab onto a group with no choice yet focuses its first radio without choosing it.
+    if (all()[to()]?.getAttribute('aria-checked') !== 'true') await userEvent.keyboard(' ')
     await vi.waitFor(() =>
       expect(all()[to()]?.getAttribute('aria-checked'), `the choice “${name}”`).toBe('true'),
     )
   }
+}
+
+/** Whether `scope` holds an editor of a value labelled `label`, of any kind `enterValue` types. */
+function hasEditor(scope: HTMLElement, label: string): boolean {
+  const named = CSS.escape(label)
+  if (
+    scope.querySelector(
+      `input[aria-label="${named}"], [role="switch"][aria-label="${named}"], [role="combobox"][aria-label="${named}"]`,
+    ) !== null
+  ) {
+    return true
+  }
+  const buttons = [...scope.querySelectorAll<HTMLElement>('button')]
+  if (
+    buttons.some(
+      (each) =>
+        accessibleText(each) === `Add an item to ${label}` ||
+        accessibleText(each) === `Edit the rows of ${label}` ||
+        (each.hasAttribute('aria-expanded') && accessibleText(each) === label),
+    )
+  ) {
+    return true
+  }
+  return [...scope.querySelectorAll<HTMLElement>('textarea')].some(
+    (each) => labelOf(each) === label,
+  )
 }
 
 /** The words a control is named by: its label, or its text. */
@@ -457,6 +497,23 @@ function formGap(value: unknown): GapId {
   if (forms.some((form) => typeof form['$each'] === 'string')) return 'repeat'
   if (forms.some((form) => typeof form['$when'] === 'string')) return 'choose'
   return holdsNode(value) ? 'object-with-elements' : 'structured-data'
+}
+
+type Adjustment = { kind: 'density'; value: string } | { kind: 'tone' }
+
+/**
+ * The look a one-off scope gives the one element inside it, which the inspector's Adjust asks
+ * for: a density, or the opposite tone. `null` for any other element.
+ */
+function adjustment(element: ScreenElement): Adjustment | null {
+  if (element.exception?.rung !== 2) return null
+  if ((element.children ?? []).filter(isNode).length !== 1) return null
+  const value = element.props?.['value']
+  if (element.component === 'DensityScope' && typeof value === 'string') {
+    return { kind: 'density', value }
+  }
+  if (element.component === 'ToneScope') return { kind: 'tone' }
+  return null
 }
 
 /** Whether a value holds a node anywhere inside it. */
@@ -812,6 +869,14 @@ class Rebuild {
       if (want === '') return 'data-nothing'
       return this.enterPlain(plain, want)
     }
+    // An empty list on purpose: the sample the canvas shows is written, then its rows taken out.
+    const start = [...scope.querySelectorAll<HTMLElement>('button')].find(
+      (each) => accessibleText(each) === `Start ${label} from a sample`,
+    )
+    if (Array.isArray(want) && want.length === 0 && read() === undefined && start !== undefined) {
+      await this.hands.press(start)
+      await vi.waitFor(() => expect(read()).toBeDefined())
+    }
     const buttons = [...scope.querySelectorAll<HTMLElement>('button')]
     const addItem = buttons.find((each) => accessibleText(each) === `Add an item to ${label}`)
     if (addItem !== undefined) return this.enterItems(scope, label, want, read)
@@ -977,6 +1042,12 @@ class Rebuild {
         )
         if (cell instanceof HTMLInputElement && cell.value !== '') {
           await this.hands.write(cell, '')
+        } else if (
+          cell?.getAttribute('role') === 'combobox' &&
+          !['', 'Not set'].includes(cell.textContent?.trim() ?? '')
+        ) {
+          // A choice the row may leave out is set back to "Not set".
+          await this.hands.choose(cell, 'Not set')
         }
       }
     }
@@ -1012,7 +1083,13 @@ class Rebuild {
         const add = [...region.querySelectorAll<HTMLElement>('button')].find(
           (each) => accessibleText(each) === `Add a field to ${label}`,
         )
-        if (add !== undefined) await this.hands.menu(add, field)
+        if (add !== undefined) {
+          await this.hands.menu(add, field)
+          await vi.waitFor(() => {
+            const held = read()
+            expect(isRecord(held) && field in held).toBe(true)
+          })
+        }
       }
       const stopped = await this.enterValue(region, field, value as Json, () => {
         const held = read()
@@ -1117,7 +1194,11 @@ class Rebuild {
         continue
       }
       if (isForm(value) || (Array.isArray(value) && value.some(isForm))) {
-        this.standIn(formGap(value), step, [this.setProp(id, name, value)])
+        const data = holdsNode(value) ? undefined : fromWritten(value as ScreenValue)
+        const typed = data === undefined ? 'unread' : await this.propData(id, name, data)
+        if (typed !== null) {
+          this.standIn(formGap(value), `${step} (${typed})`, [this.setProp(id, name, value)])
+        }
         continue
       }
       const field = fields.find((each) => each.name === name)
@@ -1136,6 +1217,26 @@ class Rebuild {
       await this.field(field, value)
       await vi.waitFor(() => expect(current()).toEqual(value), { timeout: 4000 })
     }
+  }
+
+  /**
+   * Data an element holds itself, such as a chart's series, typed in the Data section's editor for
+   * the prop. The section lists such a prop once the element holds a value for it, as a new
+   * element holds its sample. Returns `null` once typed, or why not.
+   */
+  async propData(id: string, name: string, want: Json): Promise<string | null> {
+    const held = (placesById(this.screen).get(id)?.node as ScreenElement).props?.[name]
+    // A prop bound to sample data is edited as the screen's data, not as the element's own.
+    if (isBinding(held)) return 'shows sample data'
+    await this.select(id)
+    const scope = this.region('Inspector')
+    const label = screenTitle(name)
+    if (!hasEditor(scope, label)) return 'no editor'
+    const read = () =>
+      fromWritten((placesById(this.screen).get(id)?.node as ScreenElement).props?.[name])
+    const stopped = await this.enterValue(scope, label, want, read)
+    if (stopped !== null) return stopped
+    return same(read(), want) ? null : 'differs'
   }
 
   /** Which gap a prop with no control is: words in a place for elements, or another value. */
@@ -1257,6 +1358,11 @@ class Rebuild {
       }
       if (isNode(item) && 'component' in item) {
         const element = item as ScreenElement
+        const wish = adjustment(element)
+        if (wish !== null) {
+          await this.adjusted(element, spot, wish)
+          continue
+        }
         const id = await this.insert(element.component, spot, element)
         this.ids.set(element.id, id)
         await this.build(element)
@@ -1267,6 +1373,69 @@ class Rebuild {
       }
       // Words and forms beside the nodes are put in by `dropSeeds`, once the nodes are in.
     }
+  }
+
+  /**
+   * A one-off scope around one element, made as a designer makes it: the element is built in its
+   * place, then the inspector's Adjust asks for the look, and the one-off question puts it just
+   * here with the target's reason. The scope's other props are set after.
+   */
+  async adjusted(target: ScreenElement, spot: DropSpot, wish: Adjustment) {
+    const inner = found(
+      () => (target.children ?? []).find((child): child is ScreenElement => isNode(child)),
+      `the element inside ${target.component}`,
+    )
+    const id = await this.insert(inner.component, spot, inner)
+    this.ids.set(inner.id, id)
+    await this.build(inner)
+    await this.select(id)
+    const count = this.labels().length
+    if (wish.kind === 'density') {
+      const choice = await this.inInspector(
+        (inspector) => labelled(inspector, 'Density', '[role="combobox"]'),
+        'the Density choice of Adjust',
+      )
+      await this.hands.choose(choice, capitalised(wish.value))
+    } else {
+      const button = await this.inInspector(
+        (inspector) =>
+          [...inspector.querySelectorAll<HTMLElement>('button')].find(
+            (each) => accessibleText(each) === 'Show in the opposite tone',
+          ) ?? null,
+        'Show in the opposite tone',
+      )
+      await this.hands.press(button)
+    }
+    const dialog = await vi.waitFor(() => found(modal, 'the one-off question'))
+    const where = found(
+      () => dialog.querySelector<HTMLElement>('[role="radiogroup"]'),
+      'Where the change goes',
+    )
+    await this.hands.radio(where, 'Just here')
+    const why = found(
+      () =>
+        [...dialog.querySelectorAll<HTMLElement>('textarea')].find((each) =>
+          labelOf(each)?.startsWith('Why'),
+        ),
+      'the field Why',
+    )
+    await this.hands.write(why, target.exception?.because ?? '')
+    const make = found(
+      () =>
+        [...dialog.querySelectorAll<HTMLElement>('button')].find(
+          (each) => accessibleText(each) === 'Make the change',
+        ),
+      'Make the change',
+    )
+    await this.hands.press(make)
+    await vi.waitFor(() => expect(this.labels().length).toBe(count + 1))
+    const scope = found(
+      () => placesById(this.screen).get(id)?.parent,
+      `the ${target.component} around ${inner.component}`,
+    )
+    expect(scope.component).toBe(target.component)
+    this.ids.set(target.id, scope.id as string)
+    await this.props(target)
   }
 
   /**
