@@ -18,6 +18,7 @@ import { MissingRegistryError } from './emit-vue'
 import { inputTypeFault } from './input-type'
 import { lower, LoweringError } from './lower'
 import type { ScreenSpec } from './schema'
+import { checkStateData } from './state-data'
 import {
   validateSpec as validateComposition,
   type SpecFault,
@@ -61,7 +62,7 @@ export function validateSpec(
     typeof document === 'object' && document !== null
       ? (document as { platform?: unknown }).platform
       : undefined
-  const judges: SpecJudges = { inputType: inputTypeFault }
+  const judges: SpecJudges = { inputType: inputTypeFault, stateData: checkStateData }
   if (platform === 'ios' || platform === 'android') {
     if (options.native !== undefined && options.native.platform !== platform) {
       throw new MissingContractError(platform, options.native.platform)

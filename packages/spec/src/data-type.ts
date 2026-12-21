@@ -435,7 +435,7 @@ function parse(list: Token[]): Written {
 /* -------------------------------------------------------------------------- */
 
 /** Each vocabulary's data types by name, and what each printed type has been read as. */
-const TABLES = new WeakMap<
+const TABLES = /* @__PURE__ */ new WeakMap<
   readonly SpecDataType[],
   { byName: Map<string, SpecDataType>; read: Map<string, DataShape> }
 >()

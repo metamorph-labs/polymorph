@@ -1,5 +1,5 @@
 import { validate as validateShape, type Shape } from '@polymorph/registry/shape'
-import { validateSpec } from '@polymorph/spec/validate'
+import { checkStateData, validateSpec } from '@polymorph/spec/validate'
 import { paletteSchema, systemSchema, type Palette, type System } from '@polymorph/theme'
 
 import { isId } from './ids'
@@ -509,7 +509,7 @@ function checkScreenDocument(
     return best
   }
   const said = new Set(result.faults.map((fault) => fault.path))
-  for (const reported of validateSpec(registry, lowered).faults) {
+  for (const reported of validateSpec(registry, lowered, { stateData: checkStateData }).faults) {
     // The validator knows no asset: what it says of the path an asset stood at is about the path.
     if (tree.assetPaths.has(reported.path)) continue
     if (reported.path.startsWith('$.states[') && said.has(reported.path)) continue

@@ -12,6 +12,10 @@ satisfies the props it is typed by. Named data types are read from the vocabular
 A structured object (`$object`) written where a prop takes something drawn, such as ChatThread's
 `empty`, is refused with the element to write in its place.
 
+The root entry's `validateSpec` and `checkSpec` read state data. `validateSpec` from
+`@polymorph/spec/validate` reads it when the caller passes `checkStateData` as the `stateData`
+judge, so a page that checks only what a model writes does not load the type reader.
+
 `@polymorph/spec/validate` exports the reader the check uses: `readDataType(type, dataTypes)`
 reads a printed type as the JSON values it takes (`DataShape`), `dataMisfit` says where a value
 does not fit one, `absentNulls` leaves out the nulls that stand for a field left out, and
