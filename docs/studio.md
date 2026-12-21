@@ -296,6 +296,7 @@ is listed first, as the sign to fold it.
 | Enter | Edit its text where the screen draws it |
 | Command or Control with C, X or V | Copy, cut or paste what is selected; a paste goes after the selection |
 | Command or Control with Alt and K | Save what is selected as a block |
+| Shift with D | Open or close the Handoff panel |
 | Space | Pick up what is selected, to move it by keys |
 | The arrow keys, Home and End | With something picked up: choose the place it goes |
 | Enter or Space | With something picked up: put it there |
@@ -449,6 +450,74 @@ It is written from the engine's token document. A law reads the file of every ho
 the format reads it (`dtcg.test.ts`). The files download as one ZIP archive or one at a time, or
 are written into the `export/` folder beside a project kept in a folder. Studio never reads
 `export/`, so writing it is no change to the project.
+
+## Handoff
+
+The Handoff panel (`apps/docs/src/studio/handoff/`) holds what a developer needs from a design. It
+opens at the end edge from the bar's Handoff command or Shift with D. Opening it folds the history
+and closes the comments, which are drawn at the same edge. Its tabs are Code, Health and Guide.
+
+**Code.** The tab shows the screens of the frames selected on the canvas, a group's frames
+included, or else the screen on show. For a screen it names the system and palette the screen
+wears and how each platform installs them, and it shows the screen's code in the framework the
+developer picks: React, Vue, Svelte, Solid, Angular, SwiftUI or Compose. The browser keeps the
+choice. The code is written in Studio's engine worker by the emitters `polymorph emit` runs. The
+web code exports each state's data as `<Name>States`, and the tab lists each state's data too.
+
+- The panel's module loads the first time the panel opens. The first code it shows starts the
+  worker, which loads Prettier and its plugins. Angular, and SwiftUI or Compose for a screen with
+  inputs, also load TypeScript, and SwiftUI and Compose each load their members as data. The tab
+  says what the framework picked loads while it does.
+- A SwiftUI or Compose screen is held to the native screen contract
+  (`design/native/screen-contract.md`) before it is emitted. A screen the contract refuses, such
+  as one whose root is not a page archetype, shows the contract's reason, and its handoff asks the
+  developer's agent to build it from its design.
+- A page with no build has no emitter, because such a page sets a screen's actions and lists from
+  a script beside its markup (`ELEMENTS_UNEMITTED` in `packages/spec`). The tab gives the page's
+  head, and its handoff asks the agent to write each page with the elements.
+
+| Way out | What it gives |
+| --- | --- |
+| Copy | The code, a state's data or the prompt, from the copy control of its block. |
+| Download | The file on show, the framework's handoff as `<project>-handoff-<framework>.zip`, or every framework's as `<project>-handoff.zip`. |
+| Save into a folder | The framework's handoff, written under `handoff/` in a folder the designer picks, such as the developer's repository. A file of the same name is replaced after the designer agrees, and nothing else in the folder changes. Chrome and Edge only. |
+| Prompt | A prompt for the developer's coding agent. It names the handoff's files, the system, the steps that install it and the commands that check the work: `polymorph validate`, `polymorph check` and `polymorph project check`. |
+
+A handoff holds these files:
+
+- `README.md`, which lists each framework's screens and files, the system, how each platform
+  installs it and the commands that check the work; and `PROMPT.md`, the prompt.
+- Each screen's code, in the framework's folder: `react/SignIn.tsx`, `vue/SignIn.vue`,
+  `svelte/SignIn.svelte`, `solid/SignIn.tsx`, `angular/sign-in.ts`, `ios/SignInView.swift` and
+  `android/SignInScreen.kt`.
+- The system for each platform: `html/<system>-<palette>.css` for a page with no build,
+  `ios/<system>-<palette>.json`, the token document an iOS app reads, and
+  `android/<System>_<Palette>.kt`, the theme a Compose app passes to `ProvidePMTheme`. The Kotlin
+  file declares no package, so the developer gives it the package of the folder it goes in.
+- `icons.json`, when the project draws icons of its own, for `polymorph icons`.
+- `design/`, the project's files without its comments, which `polymorph project check` reads.
+
+**Health.** The report's sections are these, and each line selects what it names:
+
+- Problems: the faults the project's check finds in a screen, a block or a system.
+- Readability: each system in use whose text or controls fail their contrast.
+- One-offs: each scope a screen sets where the system does not, with its reason.
+- Outside the system: each patch and each zone drawn by hand, with its reason.
+- States with no data: a screen with inputs and no state, and a state that gives no data for an
+  input the screen shows.
+- Flows: once a project has two screens, a screen no arrow leads to or from. The first screen
+  needs no arrow into it.
+
+A line about a screen shows the screen, the state and the element, and selects its frame on the
+canvas. A line about a system opens the design panel on it. A comment that lost its place opens
+its thread. The tab's count is the number of lines.
+
+**Guide.** The system guide is written in the browser from the project. It has each system's
+choices, fonts and member exceptions, each palette's colours and the colours it pins, every token
+of each pairing in use in light and dark mode by family, the members the screens draw and how
+often, every one-off with its reason, and the screens. It previews in a dialog and downloads as
+Markdown and as an HTML page. The page wears the project's main pairing: its stylesheet is the one
+the engine emits for the pairing, and its own styles read only the theme's tokens.
 
 ## How a project is stored
 
