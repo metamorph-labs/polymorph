@@ -55,6 +55,7 @@ import {
   objectName,
   takesElement,
   takesNode,
+  takesNull,
   undeclaredField,
   unreceivedCallback,
   withoutElements,
@@ -1121,6 +1122,11 @@ export function createScreen(options: ScreenOptions): Screen {
       const target = valueAt(binding, inputValues)
       if (typeof target === 'function') {
         return faulted({ path, message: functionInData(binding) }, drawn)
+      }
+      // A null in the data where an optional prop or field takes none is read as no value, as
+      // JSON writes a field left out: the member draws its default rather than reading the null.
+      if (target === null && optional && !drawn && !takesNull(vocabulary, receiver)) {
+        return { kind: 'value', value: undefined, from: 'data' }
       }
       if (drawn) return { kind: 'binding', path: binding, value: target }
       return { kind: 'value', value: target, from: 'data' }

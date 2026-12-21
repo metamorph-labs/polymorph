@@ -2051,7 +2051,7 @@ function stringSeed(name: string, member: string): string {
  * A first value for a required prop, or a sentence that says why none can be written: a handler
  * or data shaped for code.
  */
-function seedFor(
+export function seedFor(
   prop: { name: string; type: string },
   member: string,
   registry: ProjectRegistry,

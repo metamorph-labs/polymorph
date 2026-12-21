@@ -106,6 +106,8 @@ export type {
   OperationType,
   ScreenField,
 } from './ops'
+export { newElementWithData, SAMPLE_ROW_TYPE, sampleData, TYPES_MODULE } from './samples'
+export type { DataElementResult, SampleHint } from './samples'
 export {
   commit,
   compact,

@@ -30,6 +30,8 @@ import {
 } from '@polymorph/rules/usage'
 
 import { isActionType } from './action-type'
+import type { SpecDataType } from './data-type'
+import type { Bound, StateDataJudge } from './state-data'
 import { nearest as nearestNames } from './near'
 import {
   BINDING_PATH,
@@ -58,6 +60,26 @@ import {
 // Whether a printed type is a callback is read by the emitters and the run-time walk too, from a
 // module that holds nothing else.
 export { EVENT_HANDLER_ALIAS, isActionType } from './action-type'
+// The check of a state's data against the types it fills, which a caller passes in as a judge
+// (`SpecJudges.stateData`), so a page that checks only what a model writes does not load the type
+// reader.
+export { checkStateData } from './state-data'
+export type { Bound, StateDataJudge } from './state-data'
+// A printed type read as the JSON values it takes, which a page reads to check, sample and edit a
+// state's data.
+export {
+  absentNulls,
+  admitsNull,
+  dataMisfit,
+  describeShape,
+  MAX_TYPE_DEPTH,
+  readDataType,
+  typeAdmitsNull,
+  type DataField,
+  type DataMisfit,
+  type DataShape,
+  type SpecDataType,
+} from './data-type'
 
 /**
  * Checks whether a spec is lawful.
@@ -166,6 +188,12 @@ export interface SpecVocabulary {
      */
     readonly trailing?: readonly string[]
   }
+  /**
+   * The named data types the members' props take (`SelectOption`, `StatTrend`), which a state's
+   * data is checked against. A vocabulary without them checks a state's data only where its type
+   * is written out.
+   */
+  readonly dataTypes?: readonly SpecDataType[]
 }
 
 export interface SpecValidation {
@@ -232,6 +260,12 @@ export interface SpecJudges {
    * hand, as in the browser.
    */
   renders?: (component: string) => boolean
+  /**
+   * Reads each state's data against the types it fills (`checkStateData`). The root entry
+   * (`lawful.ts`) and the design project's check pass it; a page that checks only what a model
+   * writes, which declares no states, leaves it out and does not load the type reader.
+   */
+  stateData?: StateDataJudge
 }
 
 /** How a spec is checked, beyond the document itself. */
@@ -384,6 +418,8 @@ export function validateSpec(
     spec.inputs.filter((input) => isActionType(input.type)).map((input) => input.name),
   )
   const typeOf = new Map(spec.inputs.map((input) => [input.name, input.type]))
+  /** Each prop bound to data, for the states' data to be read against its type. */
+  const bound: Bound[] = []
 
   /** A binding's head, checked: an input, or the item of an enclosing `$each`. */
   const checkHead = (written: string, path: string, scope: Scope, what = 'binds to'): void => {
@@ -443,6 +479,11 @@ export function validateSpec(
             'a structured object is data, and this is a place where things are drawn — a child, ' +
             'or a list that holds an element. Pass it to the prop that takes it',
         })
+        return
+      }
+      if (place === 'drawn') {
+        // A prop whose type takes a node draws what it holds, and a member draws no object.
+        faults.push({ path, message: objectInSlot(path, value.$object, registry.components) })
         return
       }
       // A structured prop can also hold an icon role. `emptyState` takes one, as
@@ -681,7 +722,11 @@ export function validateSpec(
         isNativePlatform(platform) && known.part === undefined && known.component?.grid != null
       for (const [name, value] of Object.entries(props)) {
         const declared = known.types.get(name)
-        if (declared === undefined || (cell && (name === 'variant' || name === 'tone'))) continue
+        if (declared === undefined) continue
+        if (isBinding(value)) {
+          bound.push({ component: element.component, prop: declared, binding: value.$, scope })
+        }
+        if (cell && (name === 'variant' || name === 'tone')) continue
         checkBinding(element.component, name, declared, value, `${path}.props.${name}`, scope)
         if (isAsset(value) && !takesText(declared.type)) {
           faults.push({
@@ -723,6 +768,7 @@ export function validateSpec(
   }
 
   walkElement(spec.root, '$.root', new Map(), null, 'root')
+  judges.stateData?.(spec, bound, registry.dataTypes ?? [], faults)
   checkUsage(spec.root, registry.icons.trailing, faults)
   checkScreenName(spec, screenImports(used, composed, framework), faults)
   if (isNativePlatform(platform)) {
@@ -884,6 +930,36 @@ function checkElementStates(
       })
     }
   })
+}
+
+/**
+ * A structured object written where a prop takes something drawn, and the element to write
+ * instead: the member whose props hold every key the object has, EmptyState first, as an empty
+ * slot most often holds one.
+ */
+function objectInSlot(
+  path: string,
+  fields: Readonly<Record<string, unknown>>,
+  components: readonly SpecMember[],
+): string {
+  const prop = /\.props\.([^.[\]]+)(?:\[\d+\])*$/.exec(path)?.[1] ?? 'this prop'
+  const keys = Object.keys(fields)
+  const fitting =
+    keys.length === 0
+      ? []
+      : components.filter((member) =>
+          keys.every((key) => member.props.some((each) => each.name === key)),
+        )
+  const member =
+    fitting.find((each) => each.name === 'EmptyState') ?? (fitting.length === 1 ? fitting[0] : null)
+  const element =
+    member === null || member === undefined
+      ? '`{ "component": "…", "props": { … } }`'
+      : `\`{ "component": "${member.name}", "props": { … } }\` with these fields as its props`
+  return (
+    `\`${prop}\` takes something drawn, and a structured object is data, which no member draws — ` +
+    `write the element it shows in its place: ${element}`
+  )
 }
 
 /** Where a placed block was written in a place no element is drawn. */

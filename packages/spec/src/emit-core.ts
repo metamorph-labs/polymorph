@@ -3,6 +3,7 @@ import type { Registry } from '@polymorph/registry'
 import type { Options as FormatOptions } from 'prettier'
 
 import { restParameters } from './action-type'
+import { absentNulls, admitsNull, readDataType, type SpecDataType } from './data-type'
 import { angularScreen } from './emit-angular'
 import { kotlinPackageOf, kotlinScreen } from './emit-kotlin'
 import { MissingContractError } from './emit-native'
@@ -225,7 +226,10 @@ export async function emitWith(
     ...(options.blocks === undefined ? {} : { blocks: options.blocks }),
     ...(options.assets === undefined ? {} : { assets: options.assets }),
   })
-  const around: Around = { theme: written.theme, states: statesOf(written, spec) }
+  const around: Around = {
+    theme: written.theme,
+    states: statesOf(written, spec, options.registry?.dataTypes),
+  }
   // Only the Angular, Swift and Kotlin emitters read an input's type, and only when there is one.
   const typescript = async () => (spec.inputs.length === 0 ? null : tools.typescript())
 
@@ -297,13 +301,29 @@ interface Around {
 
 /**
  * Each state's data, keyed by its literal (`stateLiteral`). When the lowered screen decides by
- * `screenState`, each state's entry names it first, so spreading an entry draws that state.
+ * `screenState`, each state's entry names it first, so spreading an entry draws that state. A
+ * `null` that stands for a field left out (`absentNulls`) is left out, as the picture draws it, so
+ * the constant satisfies the props it is typed by. The vocabulary's data types say which fields
+ * of a named type may be left out; without them, only a type written out is read.
  */
-function statesOf(written: ScreenSpec, lowered: ScreenSpec): Around['states'] {
+function statesOf(
+  written: ScreenSpec,
+  lowered: ScreenSpec,
+  dataTypes: readonly SpecDataType[] = [],
+): Around['states'] {
   const decides = lowered.inputs.some((input) => input.name === SCREEN_STATE_INPUT)
+  const types = new Map(written.inputs.map((input) => [input.name, input.type]))
   return (written.states ?? []).map((state) => {
     const literal = stateLiteral(state)
-    return [literal, decides ? { [SCREEN_STATE_INPUT]: literal, ...state.data } : state.data]
+    const data: Record<string, unknown> = {}
+    for (const [name, value] of Object.entries(state.data)) {
+      const type = types.get(name)
+      const shape = type === undefined ? null : readDataType(type, dataTypes)
+      // A null for a whole input whose type takes none leaves the input out of the state.
+      if (value === null && shape !== null && !admitsNull(shape)) continue
+      data[name] = shape === null ? value : absentNulls(value, shape)
+    }
+    return [literal, decides ? { [SCREEN_STATE_INPUT]: literal, ...data } : data]
   })
 }
 

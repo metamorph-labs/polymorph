@@ -3,6 +3,11 @@ import type { ComponentType } from 'react'
 
 import type { Inspected } from '../screen/layers'
 import type { StudioSlotProps } from '../shell/slots'
+import { DataSection } from './data/DataSection'
+import { mayShowData } from './data/sources'
+import { ShowInSection } from './states/ShowInSection'
+import { StatesSection } from './states/StatesSection'
+import { selectedElement } from './target'
 
 /**
  * The sections the inspector draws after its own fields: the places other parts of Studio fill.
@@ -34,7 +39,36 @@ export interface InspectorSection {
 }
 
 /**
- * The sections, in the order they are drawn. The screen's system and its states, and an
- * element's sample data and the states it shows in, are added here as their parts are joined.
+ * The sections, in the order they are drawn: the screen's states while the screen is inspected,
+ * and for one element the states it shows in and the data it shows.
  */
-export const INSPECTOR_SECTIONS: InspectorSection[] = []
+export const INSPECTOR_SECTIONS: InspectorSection[] = [
+  {
+    id: 'states',
+    when: (selection) => selection.ids.length === 0,
+    Section: StatesSection,
+  },
+  {
+    id: 'show-in',
+    // An element in a place that draws, on a screen with more than one state.
+    when: (selection) => {
+      const selected = selectedElement(selection)
+      return (
+        selected !== undefined &&
+        selected.place.seat.kind !== 'root' &&
+        selected.place.seat.kind !== 'nested' &&
+        (selected.screen.states?.length ?? 0) > 1
+      )
+    },
+    Section: ShowInSection,
+  },
+  {
+    id: 'data',
+    // An element that shows data: bound to the screen's, or structured data it holds itself.
+    when: (selection) => {
+      const selected = selectedElement(selection)
+      return selected !== undefined && mayShowData(selected.screen, selected.element)
+    },
+    Section: DataSection,
+  },
+]

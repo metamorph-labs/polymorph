@@ -18,6 +18,12 @@
  * The first copy of an `$each` keeps the element ids its template has, and the later copies have
  * none, so each lasting id still names one drawn element and the template's place is the first
  * item's place. A list or a value the data does not hold draws nothing.
+ *
+ * The expansion is the screen page's and not an option of the run-time walk. No run-time host
+ * draws these forms, so an option would add a drawing mode to the walk's published contract, with
+ * keys, streaming and an item's `with` to settle, and bytes to every page that loads the walk. The
+ * screen page is the one place a design project's screen is drawn: in Studio's frame, and by
+ * `render_screen`, which loads `screen.html`.
  */
 
 type Json = unknown

@@ -271,6 +271,25 @@ export function takesNode(vocabulary: ScreenVocabulary, type: Receiver): boolean
 }
 
 /**
+ * Whether a value received at `type` may be `null`: a type that names `null`, a node, or a part
+ * the vocabulary does not describe (a host's own type, `unknown`), which may. Text, numbers,
+ * booleans, their literals, lists, functions, object types written out and the vocabulary's data
+ * types take no `null`.
+ */
+export function takesNull(vocabulary: ScreenVocabulary, type: Receiver): boolean {
+  if (type === null) return true
+  return remembered(vocabulary, 'null', type, () => {
+    if (unionParts(type).some((part) => bare(part) === 'null')) return true
+    return partsOf(type).some((part) => {
+      if (NODE.test(part)) return true
+      if (SCALAR.test(part) || listItem(part) !== null || part.startsWith('{')) return false
+      if (part.includes('=>')) return false
+      return objectOf(vocabulary, part) === null
+    })
+  })
+}
+
+/**
  * Whether a prop takes exactly one element, which its member reads (a
  * SettingsRow's control, a Dialog's trigger, each cloned with props of its
  * own), rather than any node. Such a member cannot take a fault in its place.

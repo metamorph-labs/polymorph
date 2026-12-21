@@ -284,6 +284,15 @@ const REFUSALS: readonly { group: string; what: string; document: unknown }[] = 
     document: holding({ component: 'Stack', children: [{ $object: { title: 'x' } }] }),
   },
   {
+    group: 'Members and props',
+    what: 'a structured object in a prop that takes something drawn',
+    document: holding({
+      component: 'Card',
+      props: { media: { $object: { title: 'No messages yet' } } },
+      children: [],
+    }),
+  },
+  {
     group: 'Bindings',
     what: 'a binding to an input the screen does not declare',
     document: holding({ component: 'Text', children: [{ $: 'subtitle' }] }),
@@ -409,6 +418,14 @@ const REFUSALS: readonly { group: string; what: string; document: unknown }[] = 
     group: 'What a design project adds',
     what: 'state data for an input the screen does not declare',
     document: probe({ states: [{ id: 'st_saved001', name: 'Saved', data: { count: 3 } }] }),
+  },
+  {
+    group: 'What a design project adds',
+    what: 'state data that does not fit its input’s type',
+    document: probe({
+      inputs: [{ name: 'count', type: 'number' }],
+      states: [{ id: 'st_saved001', name: 'Saved', data: { count: 'three' } }],
+    }),
   },
   {
     group: 'What a design project adds',
