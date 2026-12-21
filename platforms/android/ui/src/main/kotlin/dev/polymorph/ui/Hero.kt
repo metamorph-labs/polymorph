@@ -206,8 +206,8 @@ object HeroStates : PMStates {
             },
         )
 
-    private const val picture = "https://example.com/workbench.png"
-    private const val alt = "The workbench, with a Button's states side by side"
+    private const val picture = "https://example.com/studio.png"
+    private const val alt = "Studio, with a Button's states side by side"
     private const val WIDE = 16.0 / 9.0
     private const val FOUR_BY_THREE = 4.0 / 3.0
 

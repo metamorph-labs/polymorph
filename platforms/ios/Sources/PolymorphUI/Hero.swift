@@ -257,7 +257,7 @@ public struct HeroStates: PMStates {
     AnyView(
       PMImage(
         props: PMImageProps(
-          src: photograph, alt: "The workbench showing one screen in three themes",
+          src: photograph, alt: "Studio showing one screen in three themes",
           aspectRatio: ratio, fit: .cover)))
   }
 }

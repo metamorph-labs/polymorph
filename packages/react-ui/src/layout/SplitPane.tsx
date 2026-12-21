@@ -16,7 +16,7 @@ import styles from '@polymorph/recipes/layout/split-pane.module.css'
 
 /**
  * Two regions on one axis, resized by a draggable or keyboard-stepped divider
- * (`design/components/split-pane.md`). It is the workbench layout: navigator
+ * (`design/components/split-pane.md`). It is the tool layout: navigator
  * beside canvas, request above response.
  *
  * SplitPane shows both regions at once. Drawer shows one region that opens and

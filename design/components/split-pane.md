@@ -1,7 +1,7 @@
 # SplitPane
 
 Two panes side by side or stacked, with a divider the reader can drag or move by keyboard
-to change their sizes. It is used for workbench layouts, such as a navigator beside a
+to change their sizes. It is used for tool layouts, such as a navigator beside a
 canvas or a request above a response.
 
 It has no substrate. It is a grid, a separator and the WAI window-splitter keyboard

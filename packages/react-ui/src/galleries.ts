@@ -175,7 +175,7 @@ export const GALLERIES: readonly ComponentStates[] = [
   stack,
   inline,
   grid,
-  // the workbench layout, beside the layout primitives it divides space between
+  // the tool layout, beside the layout primitives it divides space between
   splitPane,
   // a wrapper that eases its height, after the layout primitives it sits among
   autoHeight,

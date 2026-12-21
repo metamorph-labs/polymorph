@@ -287,7 +287,7 @@
     /// 48rem that opens at the start it is beside the text; a centred Hero
     /// stacks at every width. It is read after the actions (`hero.md`, The media).
     func testAHerosPictureIsUnderTheActionsOnAPhoneAndBesideTheTextOnAWideHero() throws {
-      let alt = "The workbench showing one screen in three themes"
+      let alt = "Studio showing one screen in three themes"
       func hero(_ align: PMHeroAlign) -> some View {
         PMHero(
           props: PMHeroProps(
