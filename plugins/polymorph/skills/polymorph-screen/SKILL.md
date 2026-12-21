@@ -1,6 +1,6 @@
 ---
 name: polymorph-screen
-description: Build or change a screen, page, form, dialog or layout in an app that uses the polymorph UI library, in React, Vue, Svelte, Solid, Angular or an HTML page. Use for any UI work in a repository whose package.json depends on a @polymorph/* or @metamorph-labs/polymorph-* package, or that has a polymorph.json or polymorph/system-card.md. Covers reading the system card, choosing members, writing a screen spec or framework code, validating it against the red rules, fixing violations, emitting a spec, rendering it at phone and desktop width to read its layout faults, and editing a Studio design project’s folder and checking it. Its references cover a screen written in code and its container, an AI chat or assistant screen, charts and dashboards, and rich text with mentions and comments.
+description: Build or change a screen, page, form, dialog or layout in an app that uses the polymorph UI library, in React, Vue, Svelte, Solid, Angular or an HTML page. Use for any UI work in a repository whose package.json depends on a @polymorph/* or @metamorph-labs/polymorph-* package, or that has a polymorph.json or polymorph/system-card.md. Covers reading the system card, choosing members, writing a screen spec or framework code, validating it against the red rules, fixing violations, emitting a spec, rendering it at phone and desktop width to read its layout faults, editing a Studio design project’s folder and checking it, and working live in the project a designer has open in Studio. Its references cover a screen written in code and its container, an AI chat or assistant screen, charts and dashboards, and rich text with mentions and comments.
 ---
 
 # Build a screen with polymorph
@@ -307,6 +307,13 @@ npx -y @metamorph-labs/polymorph@1.0.30 screen link design/screens/checkout.json
 
 The screen rides in the link's fragment, which no server reads. A link carries no images or icons,
 so a screen that names one is refused: open the design project in Studio instead.
+
+A designer can also let you work in the project they have open in Studio while they watch. Call
+`connect_studio` and give them the code it answers, which they type into Studio. Then
+`get_studio_selection` reads what they select, `get_studio_project` the project, and
+`apply_in_studio` sends operations Studio checks and applies as steps they can undo. Studio is
+the only writer then: change the project through it, not its folder.
+[references/studio-live.md](references/studio-live.md) has the operations.
 
 ## What application code may not contain
 

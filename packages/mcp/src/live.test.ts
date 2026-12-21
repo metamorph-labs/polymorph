@@ -5,6 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import {
   createHistory,
+  OPERATION_TYPES,
   perform,
   readConnectionCode,
   toFiles,
@@ -15,6 +16,7 @@ import {
   type Operation,
   type Project,
 } from '@polymorph/project'
+import { pluginFiles } from '@polymorph/cli'
 import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
@@ -468,5 +470,18 @@ describe('ending', () => {
     await closeLive(context)
     const port = readConnectionCode(code)?.port ?? 0
     await expect(post(port, '/hello', {})).rejects.toThrow()
+  })
+})
+
+describe('what the skill tells an agent', () => {
+  it('lists every operation Studio takes, each once, and no other', () => {
+    const reference = pluginFiles(registry).find((file) =>
+      file.path.endsWith('/polymorph-screen/references/studio-live.md'),
+    )
+    expect(reference).toBeDefined()
+    const listed = [...(reference?.contents ?? '').matchAll(/^\| `([a-z]+\.[a-zA-Z]+)` \|/gm)].map(
+      ([, type]) => type,
+    )
+    expect([...listed].sort()).toEqual([...OPERATION_TYPES].sort())
   })
 })

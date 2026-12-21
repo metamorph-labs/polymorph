@@ -23,7 +23,9 @@ import { SKILL_NAMES, SKILL_USES, skillFiles } from './skills'
  *   the skills of one release name that release's verbs.
  * - **The plugin's MCP server reads only** (`--read-only`). A plugin's server
  *   is not started in a known project, so it offers no write tool; the skills
- *   write through the CLI, which runs in the shell's project.
+ *   write through the CLI, which runs in the shell's project. It has the live
+ *   tools, which write no file: they change a designer's project through
+ *   Studio, once the designer has typed the code they give.
  *
  * The plugin has no lifecycle hooks: a Codex plugin with hooks cannot be
  * listed in OpenAI's directory, and the project's own lint runs the red rules.
@@ -436,7 +438,8 @@ The first run downloads the package and its dependencies from npmjs.com with \`n
 the first command once with \`--help\` to have the package ready, since both commands use the same
 copy; Claude Code also waits longer when \`MCP_TIMEOUT\` is set, in milliseconds. A client on native Windows that cannot start \`npx\` runs it as \`cmd /c npx\` with
 the same arguments. The server starts with \`--read-only\`: it reads the vocabulary, validates code and screen specs, draws
-screens and proposes themes, and writes no file. The skills write through the CLI, in the project
+screens and proposes themes, and writes no file. It joins a designer's Studio only when they type
+the code it gives, and changes their project there through Studio, which checks each change. The skills write through the CLI, in the project
 the shell is in. Drawing a screen needs a Chromium that Playwright downloads; when it is missing,
 the tools answer with the command that downloads it, and download nothing themselves.
 
