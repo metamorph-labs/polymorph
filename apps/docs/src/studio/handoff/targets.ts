@@ -1,6 +1,8 @@
 import { kebab } from '@polymorph/project'
 import { nativeDeclarations } from '@polymorph/spec/validate'
 
+import type { HandoffTarget } from './ids'
+
 /**
  * What a screen is handed off as: the code of one of the web frameworks, a page with no build
  * (the elements), SwiftUI for iOS or Compose for Android. Each has the words a developer knows it
@@ -14,8 +16,7 @@ import { nativeDeclarations } from '@polymorph/spec/validate'
  * `SignInScreen.kt`).
  */
 
-export type HandoffTarget =
-  'react' | 'vue' | 'svelte' | 'solid' | 'angular' | 'elements' | 'ios' | 'android'
+export { isTarget, type HandoffTarget } from './ids'
 
 /** Where a target's code runs. */
 export type TargetGroup = 'web' | 'phones'
@@ -97,10 +98,6 @@ const BY_ID = new Map(TARGETS.map((target) => [target.id, target]))
 export function targetInfo(target: HandoffTarget): TargetInfo {
   return BY_ID.get(target) as TargetInfo
 }
-
-/** Whether a value names a target, as a stored choice must before it is used. */
-export const isTarget = (value: unknown): value is HandoffTarget =>
-  typeof value === 'string' && BY_ID.has(value as HandoffTarget)
 
 /** The file a screen is written to for a target, by its name alone (`SignIn.tsx`). */
 export function fileName(target: HandoffTarget, name: string): string {

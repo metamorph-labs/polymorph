@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-import { isTarget, type HandoffTarget } from './targets'
+import { isTarget, type HandoffTarget } from './ids'
 
 /**
  * What a person is doing with the handoff, apart from the project: whether the Handoff panel is
