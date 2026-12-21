@@ -1,6 +1,17 @@
-import { DescriptionList, Dialog, Stack, Text } from '@polymorph/react-ui'
+import {
+  DescriptionList,
+  Dialog,
+  Heading,
+  Kbd,
+  SearchInput,
+  Stack,
+  Table,
+  Text,
+} from '@polymorph/react-ui'
+import { Fragment, useState } from 'react'
 
-import { modifier } from './keys'
+import { keysFor } from '../commands/catalogue'
+import { chordText, keycaps, onMac, type Chord, type KeyUse } from './keys'
 
 /** What each browser does with a project, as the Help menu's "Browser support" says it. */
 export function BrowserSupportDialog({
@@ -46,7 +57,36 @@ export function BrowserSupportDialog({
   )
 }
 
-/** The keys Studio answers to, as the Help menu's "Keyboard keys" lists them. */
+/** One key, drawn as keycaps: ⇧ ⌘ E on a Mac, Ctrl + Shift + E elsewhere. */
+function Keycaps({ chord, mac }: { chord: Chord; mac: boolean }) {
+  const caps = keycaps(chord, mac)
+  return caps.map((cap, index) => (
+    <Fragment key={`${String(index)}${cap}`}>
+      {index > 0 && !mac ? ' + ' : index > 0 ? ' ' : ''}
+      <Kbd>{cap}</Kbd>
+    </Fragment>
+  ))
+}
+
+/** Every key of a use, with "or" between them. */
+function UseKeys({ use, mac }: { use: KeyUse; mac: boolean }) {
+  return (
+    <Text size="sm">
+      {use.keys.map((chord, index) => (
+        <Fragment key={chordText(chord, mac)}>
+          {index > 0 ? ' or ' : ''}
+          <Keycaps chord={chord} mac={mac} />
+        </Fragment>
+      ))}
+    </Text>
+  )
+}
+
+/**
+ * The keys Studio answers to, as the Help menu's "Keyboard keys" and `?` show them: every key of
+ * the catalogue (`commands/catalogue.ts`), under where it works, with a search that narrows them
+ * by what they do, where, or the keys themselves.
+ */
 export function KeysDialog({
   open,
   onOpenChange,
@@ -54,27 +94,61 @@ export function KeysDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const mod = modifier()
+  const [query, setQuery] = useState('')
+  const mac = onMac()
+  const groups = keysFor(query)
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="Keyboard keys">
-      <DescriptionList
-        items={[
-          { term: 'Undo', detail: `${mod}Z` },
-          { term: 'Redo', detail: `${mod}Shift+Z` },
-          { term: 'Save', detail: `${mod}S` },
-          { term: 'Select more on the screen', detail: 'Shift and click' },
-          { term: 'Edit text where it is', detail: 'Double-click, or Enter' },
-          { term: 'Remove what is selected', detail: 'Delete' },
-          { term: 'Duplicate it', detail: `${mod}D` },
-          {
-            term: 'Move it up or down in its place',
-            detail: 'Option or Alt with an up or down arrow',
-          },
-          { term: 'Select what holds it', detail: 'Escape' },
-          { term: 'Move around the canvas', detail: 'Arrow keys' },
-          { term: 'Zoom in and out', detail: 'Plus and minus; zero for 100%' },
-        ]}
-      />
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) setQuery('')
+        onOpenChange(next)
+      }}
+      size="lg"
+      title="Keyboard keys"
+      description={
+        mac
+          ? 'Every key Studio answers to, by where it works. ⌘ is Command, ⌥ is Option and ⇧ is Shift.'
+          : 'Every key Studio answers to, by where it works.'
+      }
+    >
+      <Stack gap={5}>
+        <SearchInput
+          aria-label="Find a key"
+          placeholder="Find a key"
+          value={query}
+          onChange={setQuery}
+        />
+        {groups.length === 0 ? (
+          <Text tone="secondary">{`No key matches “${query.trim()}”.`}</Text>
+        ) : (
+          groups.map((group) => (
+            <Stack key={group.place} gap={2}>
+              <Heading level={3} size="md">
+                {group.title}
+              </Heading>
+              <Table caption={group.title}>
+                <Table.Head>
+                  <Table.Row>
+                    <Table.Header>What it does</Table.Header>
+                    <Table.Header>Keys</Table.Header>
+                  </Table.Row>
+                </Table.Head>
+                <Table.Body>
+                  {group.uses.map((use) => (
+                    <Table.Row key={use.id}>
+                      <Table.Cell>{use.label}</Table.Cell>
+                      <Table.Cell>
+                        <UseKeys use={use} mac={mac} />
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table>
+            </Stack>
+          ))
+        )}
+      </Stack>
     </Dialog>
   )
 }

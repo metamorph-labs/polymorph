@@ -20,7 +20,8 @@ browser keeps a copy of. Once a project is open, the page has four parts.
 - **The bar** across the top is one row: Studio's name and the "Beta" badge, the project's name,
   which the person edits in place, the save mark, which says where the project is saved, the
   project commands (New, Open, Save, Download, Undo, Redo and History), the three areas (Canvas,
-  Screen and System sheet) and the Help menu. The row never wraps. Where it is too narrow for
+  Screen and System sheet) and the Help menu, which holds "Find a command…", "Keyboard keys",
+  "Show the tour" and "Browser support". The row never wraps. Where it is too narrow for
   every command, the commands that do not fit are in the menu of the toolbar's more control, and
   the save mark gives up its room before the commands do.
 - **The area** fills the space under the bar. A project opens on the Canvas, every screen of the
@@ -50,6 +51,14 @@ set. In a window too narrow for both panels side by side at their first width, o
 at a time: opening the history closes the design panel and hides it, and opening the design panel
 closes the history. There the inspector is drawn in the design panel's Screen view, under the
 layers.
+
+The first time a project is open in a browser, a short tour points at the design panel, the
+canvas, the inspector, the bar's commands with Play among them, and the Help menu, one step at a
+time. Next and Back move between the steps, and "Skip the tour" and Escape end it from any step.
+The browser remembers that the tour was shown, under `polymorph-studio:tour` in its local
+storage, as soon as it shows, so it does not show again by itself, whether it was finished,
+skipped or left open when the tab closed. "Show the tour" in the Help menu shows it again from its
+first step. It waits for a dialog open over the page, such as New's, to close first.
 
 Studio's own interface keeps one look, the site's default system with its default palette, whatever
 system the site's switcher shows. It follows the reader's light or dark mode. The screens of a
@@ -364,30 +373,155 @@ and give the words back when the view is off.
 
 ## Keys
 
+Command or Control with K opens the command search, and so does "Find a command…" in the Help
+menu. It lists Studio's commands: the bar's, the canvas's, those of a selected frame's menu, the
+screen's, the inspector's, the preview's switches, the views of a screen, the project's screens,
+Play and the live agent. A command is found by the starts of the words a designer uses for it, in any order: "dup"
+finds "Duplicate the selected frames", and "dark" finds "Show it in dark". Each shows its key
+where it has one. While nothing is typed, the search lists what can be done in the area on show.
+Once a person types, it lists the matching commands of the other areas too, and those cannot be
+chosen until their area is on show. A command runs once the search has closed and given focus
+back, so focus goes where the command puts it.
+
+? opens the Keys dialog, and so does "Keyboard keys" in the Help menu. It lists every key below,
+under where it works, with a field that narrows them by what they do, where they work or the keys
+themselves. On a Mac it draws the keys as the Mac's menus do (⇧⌘E), and elsewhere with their
+names (Ctrl+Shift+E).
+
+The tables below, the Keys dialog and the command search's keys are made from the same lists
+(`apps/docs/src/studio/commands/catalogue.ts`). The page passes a list's command only the keys
+the list describes, and a law holds this guide's tables to the lists, so every key the page takes
+is written here.
+
+### Anywhere
+
 | Key | What it does |
 | --- | --- |
 | Command or Control with Z | Undo |
 | Command or Control with Shift and Z, or with Y | Redo |
 | Command or Control with S | Save |
-| Delete or Backspace | Remove what is selected on the screen |
-| Command or Control with D | Duplicate it |
-| Command or Control with Shift and G | Ungroup it: take it out and keep what it holds in its place |
-| Option or Alt with the up or down arrow | Move it among its siblings |
-| Escape | Select what holds it |
-| Enter | Edit its text where the screen draws it |
-| Command or Control with C, X or V | Copy, cut or paste what is selected; a paste goes after the selection |
-| Command or Control with Alt and K | Save what is selected as a block |
-| Shift with D | Open or close the Handoff panel |
+| Command or Control with K | Find a command |
+| ? | See every key |
+| Shift with D | Open or close the handoff |
 | Shift with V | Show the screens with the next colour vision, and after the last as they are |
 | Shift with L | Show the screens in longer text, then in Thai, then as written |
-| C | Comment on what is selected |
-| Space | Pick up what is selected, to move it by keys |
-| The arrow keys, Home and End | With something picked up: choose the place it goes |
-| Enter or Space | With something picked up: put it there |
-| Escape or Tab | With something picked up: put it back |
 
-On the Canvas, the selection's keys are the canvas's own: the table in
-[Selecting and arranging](#selecting-and-arranging) lists them.
+### On the canvas
+
+| Key | What it does |
+| --- | --- |
+| The arrow keys | Move between frames, in reading order |
+| Shift with the arrow keys | Select more frames |
+| Home | Go to the first frame |
+| End | Go to the last frame |
+| Enter | Open the frame’s screen |
+| Shift with 1 | See every frame |
+| Shift with 2 | Zoom to what is selected |
+| The context menu key, or Shift with F10 | Open the frame’s menu |
+| + or = | Zoom in |
+| - | Zoom out |
+| 0 | Zoom to 100% |
+| Delete or Backspace | Take what is selected off the canvas |
+| Command or Control with D | Duplicate the selected frames |
+| Command or Control with G | Group the selected frames |
+| Command or Control with Shift and G | Ungroup the selected frames |
+| Command or Control with A | Select every frame |
+| Option or Alt with the arrow keys | Move the selected frames a grid step |
+| Option or Alt with Shift and the arrow keys | Move them eight grid steps |
+| Escape | Select nothing |
+| N | Add a note |
+| T | Add a label |
+| C | Comment on what is selected |
+| Command or Control with Shift and E | Save the selected frames as a picture, or several as a PDF |
+| F | List the arrows that leave the selected frame |
+| Shift with F | List the arrows that arrive at the selected frame |
+
+### On a note
+
+| Key | What it does |
+| --- | --- |
+| The arrow keys | Move it |
+| Shift with the arrow keys | Move it further |
+| Option or Alt with the left or right arrow, or with Shift and the left or right arrow | Change its width |
+| Enter or F2 | Edit its text |
+| Space | Select it |
+| Shift with Space | Add it to the selection, or take it out |
+| Command or Control with D | Duplicate it |
+| Delete or Backspace | Delete it, with the comments on it |
+| Escape | Select no note |
+
+### On a screen
+
+| Key | What it does |
+| --- | --- |
+| Delete or Backspace | Remove what is selected |
+| Command or Control with D | Duplicate what is selected |
+| Command or Control with Shift and G | Ungroup it, keeping what it holds in its place |
+| Option or Alt with the up arrow | Move it up among what is beside it |
+| Option or Alt with the down arrow | Move it down among what is beside it |
+| Escape | Select what holds it |
+| Enter | Edit its text where it is |
+| Space | Pick it up, to move it by keys |
+| Command or Control with C | Copy what is selected |
+| Command or Control with X | Cut what is selected |
+| Command or Control with V | Paste after what is selected |
+| Command or Control with Option or Alt and K | Save what is selected as a block |
+| C | Comment on what is selected |
+
+### In the layers
+
+| Key | What it does |
+| --- | --- |
+| The up or down arrow | Move to the row above or below, and select it |
+| Shift with the up or down arrow | Select the rows above or below as well |
+| Command or Control with the up or down arrow | Move without selecting |
+| Space | Select only this row, or pick up what is selected |
+| Command or Control with Space | Add the row to the selection, or take it out |
+| Home or End | Go to the first row, or the last |
+| The left or right arrow | Open a row’s branch or go into it, and close it or go to what holds it |
+| Letters | Go to the row a name starts with, as you type it |
+| Enter | Edit the row’s text where the screen draws it |
+
+### Moving something by keys
+
+| Key | What it does |
+| --- | --- |
+| The arrow keys | Choose the place it goes |
+| Home or End | Choose the first place, or the last |
+| Enter or Space | Put it there |
+| Escape or Tab | Put it back where it was |
+
+### Editing text on a screen
+
+| Key | What it does |
+| --- | --- |
+| Enter | Keep the text |
+| Shift with Enter | Start a new line, where the member keeps line breaks |
+| Escape | Put the text back as it was |
+
+### Writing a comment
+
+| Key | What it does |
+| --- | --- |
+| Command or Control with Enter | Send it |
+
+### In Play
+
+| Key | What it does |
+| --- | --- |
+| Backspace | Go back a screen |
+| R | Start again |
+| H | Show where a press goes |
+| Escape | Close Play |
+
+### On a panel’s edge
+
+| Key | What it does |
+| --- | --- |
+| The left or right arrow | Make the panel wider or narrower |
+| Shift with the left or right arrow | Make it wider or narrower in larger steps |
+| Home or End | Give it the least width, or the most |
+| Enter | Fold the panel to its header |
 
 In a text field, Z and Y undo and redo the typing, as in any field, and the selection's keys are
 the field's. In a dialog, only Save is Studio's. A key a control has a use for keeps it: Enter on a
@@ -529,19 +663,7 @@ group, or Command or Control with Shift and E for the frames selected, saves the
 page for each frame in reading order, with the screen's name above each. Both are made in your
 browser and nothing is sent anywhere.
 
-| Key | What it does |
-| --- | --- |
-| N | Add a note on the Canvas |
-| T | Add a label on the Canvas |
-| C | Comment on what is selected |
-| F, or Shift with F | List the arrows that leave the selected frame, or that arrive at it |
-| Shift with V, or Shift with L | Show the frames with the next colour vision, or in the next language ([Views of a screen](#views-of-a-screen)) |
-| Command or Control with Shift and E | Save the selected frames as a picture, or several as a PDF |
-| On a note: the arrow keys, with Shift further | Move it |
-| On a note: Option or Alt with the left or right arrow | Change its width |
-| On a note: Enter or F2 | Edit its text |
-| On a note: Command or Control with D | Duplicate it |
-| In a comment's field: Command or Control with Enter | Send it |
+The keys for notes, labels, comments and pictures are in [Keys](#keys).
 
 ## The system sheet
 
@@ -851,6 +973,15 @@ the rules it keeps.
   parts of Studio fill three lists the same way: the parts after the layers and after the system's
   controls (`shell/start-parts.ts`), and the inspector's sections (`inspector/sections.ts`). The
   page's keys are a list too (`shell/commands.ts`). The Canvas area is the page's `canvas` slot.
+- **Its keys and commands.** Each command of the page's keys is listed with the keys it answers to
+  (`KeyUse` in `shell/keys.ts`), and `described` in `shell/commands.ts` passes it only those, so a
+  key that no use names does nothing. The Keys dialog, the command search and the guide's tables
+  read the uses through `commands/catalogue.ts`, with the keys a part takes while it has focus
+  (`commands/part-keys.ts`). A part with keys of its own adds its uses there. The bar's commands
+  are one list the bar and the search both read (`commands/bar.ts`). The search's other commands
+  come from `COMMAND_SOURCES` in `commands/sources.ts`: a part with commands that have no key adds
+  a function there, from the open project and the view to its commands. The tour's steps are in
+  `commands/tour.ts`, and each points at a `Tour.Target` the page puts round its part.
 - **The canvas's places.** Other parts of Studio add to the canvas through lists in
   `canvas/`. `layers.ts` holds what is drawn over the frames, such as notes and arrows: each layer
   fills the canvas, outside its zoom, and is handed the zoom, the canvas's origin, every frame's

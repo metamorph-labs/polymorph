@@ -7,26 +7,24 @@ import {
   Stack,
   Text,
   Toolbar,
-  type ToolbarItem,
+  Tour,
 } from '@polymorph/react-ui'
 
-import { closeComments, openComments, useCommentsView } from '../comments/view'
-import { usePlayCommand } from '../flows/PlayHost'
-import { useHandoffCommand } from '../handoff/command'
-import { closeHandoff } from '../handoff/view'
+import { toolbarItems, useBarSections } from '../commands/bar'
+import { SEARCH_USES } from '../commands/catalogue'
+import { openSearch } from '../commands/search-store'
+import { showTour, TOUR_TARGETS } from '../commands/tour'
 import { BarRow } from '../../harness/studio/BarRow'
-import { useOnePanelAtATime } from '../../harness/studio/StudioLayout'
-import { useDispatch, useProjectState, useSession, useView } from '../state/context'
+import { useDispatch, useProjectState, useSession } from '../state/context'
 import { saveMark, type ProjectState } from '../state/project-store'
-import { withPanel } from './panels'
-import { useAgentCommand } from '../live/command'
-import { useViewsCommand } from '../views/bar'
+import { chordText } from './keys'
 
 /**
  * Studio's bar, one row: its name and the Beta badge, the open project's name, which a person
  * edits in place, the mark that says where the project is saved, the project commands and the
- * help menu. The commands that do not fit fold into the Toolbar's more control, so the row never
- * wraps (`BarRow`). Under the row, while another tab writes the project, the banner that says
+ * help menu. The project commands are a list of their own, which the command search offers too
+ * (`commands/bar.ts`). The commands that do not fit fold into the Toolbar's more control, so the
+ * row never wraps (`BarRow`). Under the row, while another tab writes the project, the banner that says
  * this tab only reads it.
  */
 
@@ -51,102 +49,11 @@ export interface StudioBarProps {
 export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }: StudioBarProps) {
   const session = useSession()
   const state = useProjectState()
-  const view = useView()
-  const onePanel = useOnePanelAtATime()
   const dispatch = useDispatch()
-  const { project, history, writable } = state
+  const { project, writable } = state
   const editable = project !== null && writable
-  // The bar's commands are words, so Play reads as a word too.
-  const { icon: _icon, ...play } = usePlayCommand()
-  const { icon: _agentIcon, ...agent } = useAgentCommand()
-  const views = useViewsCommand()
-  const handoff = useHandoffCommand()
-  const comments = useCommentsView()
-
-  const commands: ToolbarItem[] = [
-    { id: 'new', label: 'New', onSelect: onNew },
-    { id: 'open', label: 'Open', onSelect: onOpen },
-    { id: 'save', label: 'Save', disabled: !editable, onSelect: () => void session.save() },
-    {
-      id: 'download',
-      label: 'Download',
-      disabled: project === null,
-      onSelect: () => void session.download(),
-    },
-    { id: 'export', label: 'Export', disabled: project === null, onSelect: onExport },
-    { kind: 'separator' },
-    {
-      id: 'canvas',
-      label: 'Canvas',
-      pressed: view.area === 'canvas',
-      disabled: project === null,
-      onSelect: () => session.view.set({ area: 'canvas' }),
-    },
-    {
-      id: 'screens',
-      label: 'Screen',
-      pressed: view.area === 'screens',
-      disabled: project === null,
-      onSelect: () => session.view.set({ area: 'screens' }),
-    },
-    {
-      id: 'sheet',
-      label: 'System sheet',
-      pressed: view.area === 'sheet',
-      disabled: project === null,
-      onSelect: () => session.view.set({ area: 'sheet' }),
-    },
-    { kind: 'separator' },
-    {
-      id: 'undo',
-      label: 'Undo',
-      disabled: !editable || history.past.length === 0,
-      onSelect: () => session.store.undo(),
-    },
-    {
-      id: 'redo',
-      label: 'Redo',
-      disabled: !editable || history.future.length === 0,
-      onSelect: () => session.store.redo(),
-    },
-    {
-      id: 'history',
-      label: 'History',
-      pressed: view.panels.history,
-      disabled: project === null,
-      onSelect: () => {
-        if (!view.panels.history) {
-          closeComments()
-          closeHandoff()
-        }
-        session.view.set({
-          panels: withPanel(view.panels, 'history', !view.panels.history, onePanel),
-        })
-      },
-    },
-    { kind: 'separator' },
-    // Comments, Handoff and History share the end edge: opening one closes the others.
-    {
-      id: 'comments',
-      label: 'Comments',
-      pressed: comments.open,
-      disabled: project === null,
-      onSelect: () => {
-        if (comments.open) {
-          closeComments()
-          return
-        }
-        closeHandoff()
-        openComments()
-        if (view.panels.history) session.view.set({ panels: { ...view.panels, history: false } })
-      },
-    },
-    play,
-    handoff,
-    agent,
-    // Shown only while a view of the screen is on; a press turns every view off.
-    ...(views === null ? [] : [views]),
-  ]
+  // The commands are one list with the command search's (`commands/bar.ts`).
+  const commands = toolbarItems(useBarSections({ onNew, onOpen, onExport }))
 
   return (
     <Stack gap={3}>
@@ -182,24 +89,45 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
               ),
             })}
         commands={
-          <Toolbar
-            label="Project"
-            size="sm"
-            items={commands}
-            overflowLabel="More project commands"
-          />
+          <Tour.Target name={TOUR_TARGETS.commands}>
+            <Toolbar
+              label="Project"
+              size="sm"
+              items={commands}
+              overflowLabel="More project commands"
+            />
+          </Tour.Target>
         }
         end={
-          <Menu
-            align="end"
-            trigger={
-              <Button variant="ghost" tone="neutral" size="sm" iconOnly icon="help" label="Help" />
-            }
-            items={[
-              { label: 'Browser support', onSelect: onBrowserSupport },
-              { label: 'Keyboard keys', onSelect: onKeys },
-            ]}
-          />
+          <Tour.Target name={TOUR_TARGETS.help}>
+            <Menu
+              align="end"
+              trigger={
+                <Button
+                  variant="ghost"
+                  tone="neutral"
+                  size="sm"
+                  iconOnly
+                  icon="help"
+                  label="Help"
+                />
+              }
+              items={[
+                {
+                  label: 'Find a command…',
+                  kbd: chordText(SEARCH_USES.find.keys[0]),
+                  onSelect: openSearch,
+                },
+                {
+                  label: 'Keyboard keys',
+                  kbd: chordText(SEARCH_USES.keys.keys[0]),
+                  onSelect: onKeys,
+                },
+                { label: 'Show the tour', onSelect: showTour },
+                { label: 'Browser support', onSelect: onBrowserSupport },
+              ]}
+            />
+          </Tour.Target>
         }
       />
       {project !== null && !writable ? (
