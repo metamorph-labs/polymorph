@@ -1,4 +1,4 @@
-import type { PointerEvent } from 'react'
+import type { CSSProperties, PointerEvent } from 'react'
 
 import { arrowhead, roundedPath, type Point } from '../route'
 import styles from './arrow-lines.module.css'
@@ -6,8 +6,8 @@ import styles from './arrow-lines.module.css'
 /**
  * The flow arrows on the canvas: each a line from where it starts to the frame it ends at, with a
  * dot where it starts and a head where it ends, in the info tone. The lines are drawn in canvas
- * units, inside the canvas's transform, and keep their width on screen at every zoom; the dot and
- * the head are sized by `zoom` to do the same.
+ * units, inside the canvas's transform, and every width and size is divided by `zoom`, so each
+ * keeps its size on screen at every zoom.
  *
  * A press on a line selects its arrow, and with Shift adds it to what is selected or takes it
  * out. The press stops here, so the canvas does not pan or clear its selection. The lines are for
@@ -60,7 +60,7 @@ export function ArrowLines({ zoom, lines, onPress }: ArrowLinesProps) {
   return (
     <svg
       className={styles.lines}
-      style={{ left, top, width, height }}
+      style={{ left, top, width, height, '--pm-arrow-scale': String(1 / zoom) } as CSSProperties}
       viewBox={`${String(left)} ${String(top)} ${String(width)} ${String(height)}`}
       aria-hidden="true"
       data-arrows=""
