@@ -146,6 +146,24 @@ export function LayerTree({
   // Whether focus is on a row. A row removed with focus on it takes the focus with it, and the
   // browser tells no one, so focus goes to the row that now has the tab stop.
   const holding = useRef(false)
+
+  // Whether the tree made the last change of selection itself. A selection made elsewhere while
+  // focus is in the tree, as by a key its owner took to duplicate a row, takes focus to the row
+  // last selected, so the keys act where the selection is.
+  const own = useRef(false)
+  useEffect(() => {
+    const mine = own.current
+    own.current = false
+    const element = tree.current
+    if (mine || !holding.current || last === undefined || element === null) return
+    const focused = document.activeElement
+    const on = focused instanceof HTMLElement ? focused.dataset['layer'] : undefined
+    if (on !== undefined && chosen.has(on)) return
+    // The row's focus handler makes it the row with the tab stop.
+    const target = rowElement(element, last)
+    if (target !== null) target.focus()
+    else requestAnimationFrame(() => rowElement(tree.current, last)?.focus())
+  }, [chosen, last])
   useEffect(() => {
     const element = tree.current
     if (!holding.current || element === null || current === null) return
@@ -174,16 +192,22 @@ export function LayerTree({
       .map((row) => row.item.id)
   }
 
+  /** Hands the owner a selection the tree made. */
+  const choose = (ids: string[]) => {
+    own.current = true
+    onSelect(ids)
+  }
+
   /** Selects one row alone, unless it is a place. */
   const selectOnly = (row: Row) => {
     if (!selectable(row)) return
     anchor.current = row.item.id
-    onSelect([row.item.id])
+    choose([row.item.id])
   }
 
   const toggle = (id: string) => {
     anchor.current = id
-    onSelect(chosen.has(id) ? selected.filter((each) => each !== id) : [...selected, id])
+    choose(chosen.has(id) ? selected.filter((each) => each !== id) : [...selected, id])
   }
 
   const setOpen = (id: string, open: boolean) => {
@@ -198,7 +222,7 @@ export function LayerTree({
     if (row === undefined) return
     focusRow(row.item.id)
     if (event.metaKey || event.ctrlKey) return
-    if (event.shiftKey) onSelect(range(row.item.id))
+    if (event.shiftKey) choose(range(row.item.id))
     else selectOnly(row)
   }
 
@@ -213,6 +237,8 @@ export function LayerTree({
     const row = rows[index]
     if (row === undefined) return
     const plain = !event.altKey
+    // Any other key ends the letters typed to find a row.
+    if (event.key.length !== 1 || event.key === ' ') typed.current = { letters: '', at: 0 }
     switch (event.key) {
       case 'ArrowDown':
         if (!plain) return
@@ -259,12 +285,15 @@ export function LayerTree({
             ? event.key.toLowerCase()
             : typed.current.letters + event.key.toLowerCase()
         typed.current = { letters, at: now }
-        // The search starts at the row after this one for a first letter, and at this one as more
-        // letters narrow it, so typing a name goes no further than the row it names.
-        const start = letters.length === 1 ? index + 1 : index
+        // One letter typed again goes on to the next row it starts. The search starts at the row
+        // after this one for a first letter, and at this one as more letters narrow it, so typing
+        // a name goes no further than the row it names.
+        const again = [...letters].every((letter) => letter === letters[0])
+        const sought = again ? letters.charAt(0) : letters
+        const start = sought.length === 1 ? index + 1 : index
         const ordered = [...rows.slice(start), ...rows.slice(0, start)]
         const match = ordered.find((each) =>
-          `${each.item.label} ${each.item.detail ?? ''}`.toLowerCase().startsWith(letters),
+          `${each.item.label} ${each.item.detail ?? ''}`.toLowerCase().startsWith(sought),
         )
         if (match === undefined) return
         focusRow(match.item.id)
@@ -278,7 +307,7 @@ export function LayerTree({
     const id = row.item.id
     setFocus(id)
     if (!selectable(row)) return
-    if (event.shiftKey) onSelect(range(id))
+    if (event.shiftKey) choose(range(id))
     else if (event.metaKey || event.ctrlKey) toggle(id)
     else selectOnly(row)
   }

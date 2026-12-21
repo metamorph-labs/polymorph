@@ -244,7 +244,7 @@ describe('the screen frame', () => {
     )
     frame()!.contentWindow!.postMessage({ protocol: FRAME_PROTOCOL, kind: 'eval', id: 70 }, '*')
     await vi.waitFor(() =>
-      expect(refused).toEqual(['a frame takes draw, patch, snapshot and read, and not eval']),
+      expect(refused).toEqual(['a frame takes draw, patch, snapshot, read and edit, and not eval']),
     )
     expect(drawn).toHaveLength(1)
   })

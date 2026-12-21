@@ -86,6 +86,7 @@ export function StageMarks({
   return (
     <div
       className={styles.marks}
+      data-mark-layer=""
       data-active={active ? '' : undefined}
       aria-hidden="true"
       onPointerMove={(event) => {
@@ -110,11 +111,14 @@ export function StageMarks({
         if (id !== null) onOpen(id)
       }}
     >
-      {hovered === null ? null : <div className={styles.hover} style={placed(hovered, scale)} />}
+      {hovered === null ? null : (
+        <div className={styles.hover} data-mark="hover" style={placed(hovered, scale)} />
+      )}
       {selected.map((mark) => (
         <div
           key={mark.id}
           className={styles.selected}
+          data-mark={mark.id}
           data-near-top={mark.rect.y * scale < NAME_ROOM ? '' : undefined}
           style={placed(mark.rect, scale)}
         >
