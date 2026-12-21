@@ -55,3 +55,12 @@ export const SCROLLBARS_ARE_HIDDEN = ENGINE === 'firefox'
  * emulation skips on the other engines.
  */
 export const NO_MEDIA_EMULATION = ENGINE !== 'chromium'
+
+/**
+ * The engine reports no long tasks.
+ *
+ * A speed law hears each task over 50 ms through a `PerformanceObserver` of the
+ * `longtask` entry type, which only Chromium reports. Gecko and WebKit list no
+ * such entry type, so a test that reads long tasks skips on the other engines.
+ */
+export const NO_LONG_TASKS = ENGINE !== 'chromium'
