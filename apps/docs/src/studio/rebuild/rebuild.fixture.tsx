@@ -1,0 +1,1373 @@
+import {
+  applyAll,
+  isNode,
+  places,
+  removeScreen,
+  sameSpot,
+  toFiles,
+  type DropSpot,
+  type Json,
+  type Operation,
+  type Project,
+  type ProjectRegistry,
+  type Screen,
+  type ScreenElement,
+  type ScreenState,
+  type ScreenValue,
+  type SpotReading,
+} from '@polymorph/project'
+import { toast } from '@polymorph/react-ui'
+import { flushSync } from 'react-dom'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { page as browser, userEvent } from 'vitest/browser'
+
+import { REGISTRY } from '../../registry'
+import { installThemes } from '../../themes'
+import { carryBlock, carryMember, firstSpotAfter, stops } from '../drag/carry'
+import { holdsContent, stageModel } from '../drag/model'
+import { layerSpotAt, zoneOf } from '../drag/layers'
+import { slotDragStore, type Carry } from '../drag/store'
+import { memberFields, memberOf, valueWords, type PropField } from '../inspector/fields'
+import { isPlaceId, placeId, placesById } from '../screen/layers'
+import { screenTitle } from '../screen/names'
+import type { StudioSlotProps } from '../shell/slots'
+import type { Session } from '../state/session'
+import { cleanUp, testSession } from '../state/session.fixture'
+import { loadStarter as starterFiles } from '../state/starter'
+import { loadStarter } from '../starter/starter'
+import { StudioPage } from '../StudioPage'
+import { differences, positional } from './compare'
+import { KNOWN_GAPS, type GapId, type Run } from './known-gaps'
+
+/**
+ * The rebuild law's driver: it rebuilds one of the starter project's screens from an empty screen
+ * through Studio's page, the way a designer does, and hands back what the page built.
+ *
+ * The project is the starter without that screen, so its name is free and its blocks are there.
+ * The empty screen is made with New screen, from Empty. From there every step is a press, a drag
+ * or a key on the page's own controls: Insert and the layers put members in, the inspector sets
+ * their props and text, the States section adds the states and their data, and Shows in picks the
+ * states an element shows in. Nothing is dispatched to the project directly, except by a stand-in:
+ * where the page has no way to take a step, the step is made for it with the operations it needs,
+ * and the gap is named (`known-gaps.ts`), so the rest of the screen is still built and compared.
+ *
+ * In the `mouse` run the pointer presses, drags and chooses, and the keyboard only types words. In
+ * the `keys` run nothing touches the pointer: focus moves with Tab and the arrows, as a person
+ * with a keyboard alone moves it.
+ */
+
+export type { Run }
+
+/** A gap the run met: which, on which screen, and the step it stood in for. */
+export interface GapMet {
+  gap: GapId
+  step: string
+}
+
+export interface Rebuilt {
+  /** The starter's screen. */
+  target: Screen
+  /** The screen the page built. */
+  built: Screen
+  met: GapMet[]
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** What `find` finds, once it finds it. */
+function found<T>(find: () => T | null | undefined, what: string): T {
+  const thing = find()
+  if (thing === null || thing === undefined) throw new Error(`There is no ${what} yet.`)
+  return thing
+}
+
+const settle = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+
+/* -------------------------------------------------------------------------- */
+/* The page                                                                   */
+/* -------------------------------------------------------------------------- */
+
+let mounted: { root: Root; host: HTMLElement } | null = null
+
+/** Takes the page down and lets go of its session. Call it after each test. */
+export async function closePage() {
+  mounted?.root.unmount()
+  mounted?.host.remove()
+  mounted = null
+  toast.dismiss()
+  await cleanUp()
+}
+
+/** The starter project with one screen taken out, as the files a project folder holds. */
+function starterWithout(project: Project, screen: string) {
+  const removed = removeScreen(project, screen)
+  if (!removed.ok) throw new Error(`The starter's screen ${screen} cannot be taken out.`)
+  const done = applyAll(project, removed.ops, { registry: REGISTRY as unknown as ProjectRegistry })
+  if (!done.ok) throw new Error(done.faults.map((fault) => fault.message).join('; '))
+  return toFiles(done.project)
+}
+
+/** The page over the starter project without the screen `id`, and the screen as the starter has it. */
+async function openWithout(id: string): Promise<{ session: Session; target: Screen }> {
+  const starter = await loadStarter()
+  const target = starter.screens[id]
+  if (target === undefined) throw new Error(`The starter has no screen ${id}.`)
+  // The session reads the starter's files through the same door it always does.
+  await starterFiles()
+  const files = starterWithout(starter, id)
+  const { session } = testSession({ loadStarter: async () => new Map(files) })
+  expect(await session.newProject({ kind: 'starter', name: starter.manifest.name })).toBe(true)
+  const host = document.createElement('main')
+  document.body.append(host)
+  const root = createRoot(host)
+  mounted = { root, host }
+  flushSync(() => root.render(<StudioPage session={session} />))
+  return { session, target }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Focus by the keys                                                          */
+/* -------------------------------------------------------------------------- */
+
+const FOCUSABLE =
+  'a[href], button, input, select, textarea, iframe, summary, [tabindex], [contenteditable="true"], [contenteditable="plaintext-only"]'
+
+/** The open modal dialog that holds Tab, if any: the last one drawn. */
+function modal(): HTMLElement | null {
+  const open = [
+    ...document.querySelectorAll<HTMLElement>(
+      'dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"]',
+    ),
+  ].filter((each) => each.checkVisibility())
+  return open.at(-1) ?? null
+}
+
+/** The elements Tab stops at, in order, within the open dialog if one is open. */
+function tabStops(): HTMLElement[] {
+  const scope = modal() ?? document.body
+  const radios = new Map<string, HTMLInputElement[]>()
+  const stops = [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((element) => {
+    if (element.tabIndex < 0) return false
+    if ((element as HTMLButtonElement).disabled === true) return false
+    if (element.closest('[inert]') !== null) return false
+    if (!element.checkVisibility({ checkVisibilityCSS: true })) return false
+    if (element instanceof HTMLInputElement && element.type === 'radio' && element.name !== '') {
+      const group = radios.get(element.name) ?? []
+      group.push(element)
+      radios.set(element.name, group)
+    }
+    return true
+  })
+  // A group that holds a stop of its own, such as a set of radio buttons whose focus roves, hands
+  // focus to it: the two are one stop.
+  const grouped = stops.filter(
+    (element) =>
+      !(element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
+      stops.some((other) => other !== element && element.contains(other)),
+  )
+  // Of a group of radio buttons, Tab stops at the checked one, or the first.
+  return stops.filter((element) => {
+    if (grouped.includes(element)) return false
+    if (!(element instanceof HTMLInputElement) || element.type !== 'radio') return true
+    const group = radios.get(element.name) ?? [element]
+    const checked = group.find((radio) => radio.checked)
+    return element === (checked ?? group[0])
+  })
+}
+
+/** What an element is, for a failure's message. */
+function described(element: Element): string {
+  const name =
+    element.getAttribute('aria-label') ??
+    element.textContent?.trim().slice(0, 40) ??
+    element.getAttribute('name') ??
+    ''
+  return `${element.tagName.toLowerCase()}${element.getAttribute('role') === null ? '' : `[role=${element.getAttribute('role')}]`} “${name}”`
+}
+
+/**
+ * Moves focus to `target` with Tab or Shift and Tab, as many times as its place in the order asks,
+ * in one run of keys. Through the screen's frame, whose stops are its own, it goes one key at a
+ * time until focus is out.
+ */
+async function tabTo(target: HTMLElement): Promise<void> {
+  for (let round = 0; round < 400; round += 1) {
+    const active = document.activeElement
+    // A group, such as a set of radio buttons, hands focus to one of its own.
+    if (active === target || (active !== null && target.contains(active))) return
+    const order = tabStops()
+    // The stop is the target, or for a group the one of its own that takes focus, or the group
+    // that holds the target and hands focus on.
+    const to = order.findIndex(
+      (stop) => stop === target || target.contains(stop) || stop.contains(target),
+    )
+    if (to === -1) {
+      throw new Error(
+        `${described(target)} is not a stop of Tab: tabindex ${target.tabIndex}, ${target.checkVisibility({ checkVisibilityCSS: true }) ? 'visible' : 'hidden'}, ${target.closest('[inert]') === null ? '' : 'inert, '}${modal() === null ? 'no dialog' : `in ${described(modal() as HTMLElement)}`}, ${order.length} stops`,
+      )
+    }
+    const from = active instanceof HTMLElement ? order.indexOf(active) : -1
+    if (active instanceof HTMLIFrameElement) {
+      await userEvent.keyboard(to > order.indexOf(active) ? '{Tab}' : '{Shift>}{Tab}{/Shift}')
+      continue
+    }
+    if (from === -1) {
+      await userEvent.keyboard('{Tab}')
+      continue
+    }
+    const forward = to > from
+    const path = forward ? order.slice(from + 1, to + 1) : order.slice(to, from).reverse()
+    const frame = path.findIndex((element) => element instanceof HTMLIFrameElement)
+    const count = frame === -1 ? path.length : frame + 1
+    await userEvent.keyboard((forward ? '{Tab}' : '{Shift>}{Tab}{/Shift}').repeat(count))
+  }
+  throw new Error(`Tab never reached ${described(target)}.`)
+}
+
+/* -------------------------------------------------------------------------- */
+/* The two ways of working                                                     */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * What a person does with a control: the pointer's way in the `mouse` run, the keys' way in the
+ * `keys` run. Words are typed in both: a field is reached by a press or by Tab, then filled.
+ */
+class Hands {
+  constructor(readonly run: Run) {}
+
+  /** Puts focus on a control: a press, or Tab to it. */
+  async reach(element: HTMLElement) {
+    if (this.run === 'mouse') await userEvent.click(element)
+    else await tabTo(element)
+  }
+
+  /** Presses a button or a row: a click, or Tab to it and Enter. */
+  async press(element: HTMLElement) {
+    if (this.run === 'mouse') {
+      await userEvent.click(element)
+      return
+    }
+    await tabTo(element)
+    await userEvent.keyboard('{Enter}')
+  }
+
+  /** Turns a switch or a checkbox: a click, or Tab to it and Space. */
+  async toggle(element: HTMLElement) {
+    if (this.run === 'mouse') {
+      await userEvent.click(element)
+      return
+    }
+    await tabTo(element)
+    await userEvent.keyboard(' ')
+  }
+
+  /** Writes words in a field, in place of what it holds. */
+  async write(field: HTMLElement, text: string) {
+    await this.reach(field)
+    await userEvent.fill(field, text)
+  }
+
+  /** Chooses an option of a select by its name. */
+  async choose(trigger: HTMLElement, option: string) {
+    if (this.run === 'mouse') {
+      await userEvent.click(trigger)
+      const item = await vi.waitFor(() =>
+        found(() => optionNamed(option), `an option “${option}” in the list`),
+      )
+      await userEvent.click(item)
+      return
+    }
+    await tabTo(trigger)
+    await userEvent.keyboard('{Enter}')
+    const list = await vi.waitFor(() => found(openList, 'an open list of options'))
+    const options = () => [...list.querySelectorAll<HTMLElement>('[role="option"]')]
+    const to = options().findIndex((each) => accessibleText(each) === option)
+    if (to === -1) throw new Error(`The list has no option “${option}”.`)
+    const highlighted = () =>
+      options().findIndex(
+        (each) => each === document.activeElement || each.hasAttribute('data-highlighted'),
+      )
+    // One arrow at a time, each once the list has moved its highlight.
+    for (let step = 0; step < options().length + 2; step += 1) {
+      const at = await vi.waitFor(() => {
+        const index = highlighted()
+        if (index === -1) throw new Error('No option has focus yet.')
+        return index
+      })
+      if (at === to) break
+      await userEvent.keyboard(to > at ? '{ArrowDown}' : '{ArrowUp}')
+      await vi.waitFor(() => expect(highlighted()).not.toBe(at))
+    }
+    expect(accessibleText(options()[highlighted()] as HTMLElement)).toBe(option)
+    await userEvent.keyboard('{Enter}')
+  }
+
+  /** Chooses a radio button of a group by its name. */
+  async radio(group: HTMLElement, name: string) {
+    const radios = [...group.querySelectorAll<HTMLElement>('[role="radio"]')]
+    const target = radios.find((each) => accessibleText(each) === name)
+    if (target === undefined) throw new Error(`The group has no choice “${name}”.`)
+    if (this.run === 'mouse') {
+      await userEvent.click(target)
+      return
+    }
+    // The group's Tab stop is its checked radio, or the group itself, which hands focus on.
+    await tabTo(group)
+    const all = () => [...group.querySelectorAll<HTMLElement>('[role="radio"]')]
+    const focused = () => all().indexOf(document.activeElement as HTMLElement)
+    const to = () => all().findIndex((each) => accessibleText(each) === name)
+    // One arrow at a time, each once focus has moved, which also checks the radio it reaches.
+    for (let step = 0; step < radios.length + 2; step += 1) {
+      const at = await vi.waitFor(() => {
+        const index = focused()
+        if (index === -1) throw new Error('No radio has focus yet.')
+        return index
+      })
+      if (at === to()) break
+      await userEvent.keyboard(to() > at ? '{ArrowRight}' : '{ArrowLeft}')
+      await vi.waitFor(() => expect(focused()).not.toBe(at))
+    }
+    await vi.waitFor(() =>
+      expect(all()[to()]?.getAttribute('aria-checked'), `the choice “${name}”`).toBe('true'),
+    )
+  }
+}
+
+/** The words a control is named by: its label, or its text. */
+function accessibleText(element: Element): string {
+  const labelled = element.getAttribute('aria-labelledby')
+  if (labelled !== null) {
+    return labelled
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? '')
+      .join(' ')
+      .trim()
+  }
+  return (element.getAttribute('aria-label') ?? element.textContent ?? '').trim()
+}
+
+const openList = () =>
+  [...document.querySelectorAll<HTMLElement>('[role="listbox"]')].find((each) =>
+    each.checkVisibility(),
+  ) ?? null
+
+const optionNamed = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+    (each) => accessibleText(each) === name && each.checkVisibility(),
+  ) ?? null
+
+/* -------------------------------------------------------------------------- */
+/* What a target's prop holds                                                 */
+/* -------------------------------------------------------------------------- */
+
+const isBinding = (value: unknown): value is { $: string } =>
+  isRecord(value) && typeof value['$'] === 'string' && Object.keys(value).length === 1
+
+const isForm = (value: unknown) =>
+  isRecord(value) &&
+  (typeof value['$each'] === 'string' ||
+    typeof value['$when'] === 'string' ||
+    isRecord(value['$object']))
+
+/** Whether a value holds a node anywhere inside it. */
+function holdsNode(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(holdsNode)
+  if (!isRecord(value)) return false
+  if (isNode(value)) return true
+  return Object.values(value).some(holdsNode)
+}
+
+/** The items of a list at a seat as an element holds it: its children, a prop's list or one value. */
+function itemsAt(element: ScreenElement, slot: string | undefined): readonly unknown[] {
+  if (slot === undefined) return element.children ?? []
+  const held = element.props?.[slot]
+  if (held === undefined) return []
+  return Array.isArray(held) ? held : [held]
+}
+
+/** The ids of the nodes in a list. */
+const nodeIds = (items: readonly unknown[]) =>
+  items.flatMap((item) => (isNode(item) && typeof item.id === 'string' ? [item.id] : []))
+
+/* -------------------------------------------------------------------------- */
+/* The run                                                                    */
+/* -------------------------------------------------------------------------- */
+
+/** Rebuilds the starter's screen `id` through the page, in the run `run`. */
+export async function rebuild(file: string, id: string, run: Run): Promise<Rebuilt> {
+  const { session, target } = await openWithout(id)
+  const work = new Rebuild(session, new Hands(run), target, file)
+  await work.all()
+  return { target, built: work.screen, met: work.met }
+}
+
+class Rebuild {
+  /** Each node of the target by the id the page gave its copy. */
+  readonly ids = new Map<string, string>()
+  /** Each state of the target by the id the page gave its copy. */
+  readonly states = new Map<string, string>()
+  readonly met: GapMet[] = []
+  private screenId = ''
+
+  constructor(
+    readonly session: Session,
+    readonly hands: Hands,
+    readonly target: Screen,
+    readonly file: string,
+  ) {}
+
+  get project(): Project {
+    return found(() => this.session.store.getSnapshot().project, 'project')
+  }
+
+  get screen(): Screen {
+    return found(() => this.project.screens[this.screenId], 'built screen')
+  }
+
+  get title() {
+    return screenTitle(this.target.name)
+  }
+
+  /** The slot every part of the page is handed, for reading what the page reads. */
+  get slot(): StudioSlotProps {
+    return {
+      project: this.project,
+      writable: true,
+      dispatch: this.session.store.dispatch,
+      view: this.session.view.getSnapshot(),
+      setView: this.session.view.set,
+      registry: REGISTRY,
+    }
+  }
+
+  /** The built element that stands for a target's node. */
+  built(targetId: string): ScreenElement {
+    const id = found(() => this.ids.get(targetId), `copy of ${targetId}`)
+    const place = placesById(this.screen).get(id)
+    return found(() => place?.node as ScreenElement | undefined, `element ${id}`)
+  }
+
+  /** The history's labels, newest last. */
+  labels() {
+    return this.session.store.getSnapshot().history.past.map((entry) => entry.label)
+  }
+
+  async all() {
+    await this.newScreen()
+    await this.purpose()
+    this.data()
+    await this.addStates()
+    await this.tree()
+    await this.showIn()
+    this.dropSamples()
+    await this.stateData()
+  }
+
+  /* ------------------------------- stand-ins ------------------------------- */
+
+  /** Names a gap, and makes its step with `ops` so the rest of the screen can be built. */
+  standIn(gap: GapId, step: string, ops: Operation[]) {
+    this.met.push({ gap, step })
+    if (ops.length === 0) return
+    const done = this.session.store.dispatch(ops, { label: `Stand-in: ${step}` })
+    if (!done.ok) {
+      throw new Error(
+        `The stand-in for “${step}” is refused: ${done.faults.map((fault) => fault.message).join('; ')}`,
+      )
+    }
+  }
+
+  /* --------------------------------- page ---------------------------------- */
+
+  region(name: string): HTMLElement {
+    return browser.getByRole('region', { name }).element() as HTMLElement
+  }
+
+  async inInspector<T extends HTMLElement>(
+    find: (inspector: HTMLElement) => T | null,
+    what: string,
+  ) {
+    return vi.waitFor(() => found(() => find(this.region('Inspector')), what), { timeout: 4000 })
+  }
+
+  /** The layers' row of a built node. */
+  async row(id: string): Promise<HTMLElement> {
+    return vi.waitFor(() =>
+      found(() => document.querySelector<HTMLElement>(`[data-layer="${id}"]`), `layer ${id}`),
+    )
+  }
+
+  /** Selects one built node, from the layers. */
+  async select(id: string) {
+    const selected = () => this.session.view.getSnapshot().selection
+    if (selected().length === 1 && selected()[0] === id) return
+    const row = await this.row(id)
+    if (this.hands.run === 'mouse') {
+      await userEvent.click(row)
+    } else {
+      const tree = found(() => row.closest<HTMLElement>('[role="tree"]'), 'the layers')
+      if (!tree.contains(document.activeElement)) {
+        const stop = found(
+          () => tree.querySelector<HTMLElement>('[data-layer][tabindex="0"]'),
+          'the layers’ tab stop',
+        )
+        await tabTo(stop)
+      }
+      // The rows change as the selection follows focus, since a selected element shows its
+      // empty places, so the arrows go in runs until focus is on the row.
+      for (let round = 0; round < 20; round += 1) {
+        const rows = [...tree.querySelectorAll<HTMLElement>('[data-layer]')]
+        const at = rows.indexOf(document.activeElement as HTMLElement)
+        const to = rows.findIndex((each) => each.dataset['layer'] === id)
+        if (to === at) break
+        await userEvent.keyboard((to > at ? '{ArrowDown}' : '{ArrowUp}').repeat(Math.abs(to - at)))
+        await settle()
+      }
+      expect(document.activeElement?.getAttribute('data-layer')).toBe(id)
+      // A key on a row that is focused but not selected selects it.
+      if (!(selected().length === 1 && selected()[0] === id)) await userEvent.keyboard(' ')
+    }
+    await vi.waitFor(() => expect(selected()).toEqual([id]))
+  }
+
+  /** Selects nothing, so the inspector shows the screen itself. */
+  async selectScreen() {
+    if (this.session.view.getSnapshot().selection.length === 0) return
+    const root = this.screen.root.id
+    await this.select(root)
+    // Escape at the outermost element selects the screen.
+    if (this.hands.run === 'mouse') {
+      await userEvent.click(await this.row(root))
+      await userEvent.keyboard('{Escape}')
+    } else {
+      await userEvent.keyboard('{Escape}')
+    }
+    await vi.waitFor(() => expect(this.session.view.getSnapshot().selection).toEqual([]))
+  }
+
+  /* ------------------------------ the screen ------------------------------- */
+
+  async newScreen() {
+    const before = new Set(Object.keys(this.project.screens))
+    const button = await vi.waitFor(
+      () =>
+        browser.getByRole('button', { name: 'New screen', exact: true }).element() as HTMLElement,
+    )
+    await this.hands.press(button)
+    const dialog = await vi.waitFor(
+      () => browser.getByRole('dialog', { name: 'New screen' }).element() as HTMLElement,
+    )
+    const name = dialog.querySelector<HTMLInputElement>('input[maxlength="80"]')
+    await this.hands.write(
+      found(() => name, 'the new screen’s name'),
+      this.title,
+    )
+    const add = browser.getByRole('button', { name: 'Add screen' }).element() as HTMLElement
+    await this.hands.press(add)
+    const id = await vi.waitFor(() =>
+      found(
+        () => Object.keys(this.project.screens).find((each) => !before.has(each)),
+        'new screen',
+      ),
+    )
+    this.screenId = id
+    expect(this.screen.name).toBe(this.target.name)
+    await vi.waitFor(() => expect(this.session.view.getSnapshot().screen).toBe(id))
+  }
+
+  async purpose() {
+    if (this.target.purpose === this.screen.purpose) return
+    await this.selectScreen()
+    const field = await this.inInspector(
+      (inspector) =>
+        [...inspector.querySelectorAll<HTMLElement>('textarea')].find(
+          (each) => labelOf(each) === 'What it’s for',
+        ) ?? null,
+      'the screen’s purpose field',
+    )
+    await this.hands.write(field, this.target.purpose)
+    await vi.waitFor(() => expect(this.screen.purpose).toBe(this.target.purpose))
+  }
+
+  /** The screen's inputs and named types: no part of the page adds them. */
+  data() {
+    const ops: Operation[] = []
+    if (this.target.inputs.length > 0) {
+      ops.push({
+        type: 'screen.set',
+        id: this.screenId,
+        field: 'inputs',
+        value: this.target.inputs,
+      })
+    }
+    if (this.target.types !== undefined) {
+      ops.push({ type: 'screen.set', id: this.screenId, field: 'types', value: this.target.types })
+    }
+    if (ops.length > 0) this.standIn('screen-data', 'Give the screen its data and actions', ops)
+  }
+
+  /* -------------------------------- states --------------------------------- */
+
+  async addStates() {
+    for (const state of this.target.states ?? []) {
+      await this.selectScreen()
+      const add = await this.inInspector(
+        (inspector) =>
+          [...inspector.querySelectorAll<HTMLElement>('button')].find(
+            (each) => accessibleText(each) === 'Add a state',
+          ) ?? null,
+        'Add a state',
+      )
+      await this.hands.press(add)
+      const dialog = await vi.waitFor(
+        () => browser.getByRole('dialog', { name: 'Add a state' }).element() as HTMLElement,
+      )
+      const name = found(() => dialog.querySelector<HTMLInputElement>('input'), 'the state’s name')
+      await this.hands.write(name, state.name)
+      const start = dialog.querySelector<HTMLElement>('[role="combobox"]')
+      if (start !== null) await this.hands.choose(start, 'No state: sample data')
+      const before = new Set((this.screen.states ?? []).map((each) => each.id))
+      const button = [...dialog.querySelectorAll<HTMLElement>('button')].find(
+        (each) => accessibleText(each) === 'Add',
+      )
+      await this.hands.press(found(() => button, 'the dialog’s Add'))
+      const added = await vi.waitFor(() =>
+        found(
+          () => (this.screen.states ?? []).find((each) => !before.has(each.id)),
+          `the state “${state.name}”`,
+        ),
+      )
+      expect(added.name).toBe(state.name)
+      this.states.set(state.id, added.id)
+    }
+  }
+
+  /** The data of each state, typed in the States section's editors. */
+  async stateData() {
+    for (const state of this.target.states ?? []) {
+      const id = found(() => this.states.get(state.id), `copy of the state ${state.name}`)
+      const built = (this.screen.states ?? []).find((each) => each.id === id) as ScreenState
+      for (const [name, value] of Object.entries(state.data)) {
+        if (JSON.stringify(built.data[name]) === JSON.stringify(value)) continue
+        await this.stateValue(state, id, name, value)
+      }
+    }
+  }
+
+  /** One value of one state, typed in its editor. */
+  async stateValue(state: ScreenState, id: string, name: string, value: Json) {
+    await this.selectScreen()
+    await this.showState(state.name, id)
+    const read = () =>
+      (this.screen.states ?? []).find((each) => each.id === id)?.data[name] as Json | undefined
+    if (typeof value === 'string') {
+      const field = await this.inInspector(
+        (inspector) =>
+          inspector.querySelector<HTMLElement>(
+            `input[aria-label="${CSS.escape(screenTitle(name))}"]`,
+          ),
+        `the field for ${name}`,
+      )
+      await this.hands.write(field, value)
+      await vi.waitFor(() => expect(read()).toEqual(value))
+      return
+    }
+    this.standIn('state-data', `${state.name}: ${name}`, [
+      {
+        type: 'state.set',
+        screen: this.screenId,
+        id,
+        data: {
+          ...(this.screen.states ?? []).find((each) => each.id === id)?.data,
+          [name]: value,
+        },
+      },
+    ])
+  }
+
+  /** Shows a state, from the States section's list. */
+  async showState(name: string, id: string) {
+    if (this.session.view.getSnapshot().state === id) return
+    const states = this.screen.states ?? []
+    if (states[0]?.id === id && this.session.view.getSnapshot().state === null) return
+    const list = await this.inInspector(
+      (inspector) =>
+        inspector.querySelector<HTMLElement>(`[aria-label="States of ${CSS.escape(this.title)}"]`),
+      'the list of states',
+    )
+    const row = [...list.querySelectorAll<HTMLElement>('li')].find(
+      (each) => each.querySelector('button')?.textContent?.startsWith(name) === true,
+    )
+    await this.hands.press(found(() => row?.querySelector('button'), `the state ${name}`))
+    await vi.waitFor(() => expect(this.session.view.getSnapshot().state).toBe(id))
+  }
+
+  /* ------------------------------ the elements ----------------------------- */
+
+  async tree() {
+    const root = this.target.root
+    const stack = this.screen.root
+    if (root.component === stack.component) {
+      this.ids.set(root.id, stack.id)
+    } else {
+      const id = await this.insert(root.component, { parent: stack.id, index: 0 }, root)
+      await this.ungroup(stack.id)
+      this.ids.set(root.id, id)
+    }
+    await this.build(root)
+  }
+
+  /** Takes an element out and keeps what it holds in its place. */
+  async ungroup(id: string) {
+    await this.select(id)
+    const count = this.labels().length
+    if (this.hands.run === 'mouse') {
+      const button = await this.inInspector(
+        (inspector) =>
+          [...inspector.querySelectorAll<HTMLElement>('button')].find(
+            (each) => accessibleText(each) === 'Ungroup',
+          ) ?? null,
+        'Ungroup',
+      )
+      await userEvent.click(button)
+    } else {
+      await userEvent.keyboard('{ControlOrMeta>}{Shift>}g{/Shift}{/ControlOrMeta}')
+    }
+    await vi.waitFor(() => expect(this.labels().length).toBe(count + 1))
+  }
+
+  /** Builds a target element's props, text and content on its copy, then each element inside. */
+  async build(target: ScreenElement) {
+    const id = found(() => this.ids.get(target.id), `copy of ${target.id}`)
+    await this.props(target)
+    await this.text(target)
+    for (const slot of this.slotsOf(target)) {
+      await this.place(target, slot)
+    }
+    await this.dropSeeds(target)
+    if (this.ids.get(target.id) !== id) throw new Error(`${target.id} lost its copy.`)
+  }
+
+  /** The node-holding places a target element fills: its props that hold nodes, then children. */
+  slotsOf(target: ScreenElement): (string | undefined)[] {
+    const slots: (string | undefined)[] = []
+    for (const [name, value] of Object.entries(target.props ?? {})) {
+      if (this.holdsPlaceItems(target.component, name, value)) slots.push(name)
+    }
+    if ((target.children ?? []).some((child) => typeof child !== 'string')) slots.push(undefined)
+    return slots
+  }
+
+  /** Whether a prop's value is items of a place: a node, or a list that holds one. */
+  holdsPlaceItems(_member: string, _name: string, value: unknown): boolean {
+    if (isNode(value)) return true
+    return Array.isArray(value) && value.some((item) => isNode(item))
+  }
+
+  /** The props of a target element, set on its copy through the inspector. */
+  async props(target: ScreenElement) {
+    const id = this.ids.get(target.id) as string
+    const member = memberOf(REGISTRY as unknown as ProjectRegistry, target.component)
+    const fields = member === undefined ? [] : memberFields(member).fields
+    for (const [name, value] of Object.entries(target.props ?? {})) {
+      if (this.holdsPlaceItems(target.component, name, value)) continue
+      const step = `${target.component} ${name}`
+      const current = () => this.built(target.id).props?.[name]
+      if (JSON.stringify(current()) === JSON.stringify(value)) continue
+      if (isBinding(value)) {
+        this.standIn('bind', `${step}: bind to ${value.$}`, [this.setProp(id, name, value)])
+        continue
+      }
+      if (isForm(value) || (Array.isArray(value) && value.some(isForm))) {
+        this.standIn(holdsNode(value) ? 'object-with-elements' : 'structured-data', step, [
+          this.setProp(id, name, value),
+        ])
+        continue
+      }
+      const field = fields.find((each) => each.name === name)
+      if (
+        field === undefined ||
+        !(typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+      ) {
+        this.standIn(
+          this.noControlGap(target.component, name, value),
+          `${step}: ${JSON.stringify(value)}`,
+          [this.setProp(id, name, value)],
+        )
+        continue
+      }
+      await this.select(id)
+      await this.field(field, value)
+      await vi.waitFor(() => expect(current()).toEqual(value), { timeout: 4000 })
+    }
+  }
+
+  /** Which gap a prop with no control is: words in a place for elements, or another value. */
+  noControlGap(member: string, name: string, value: unknown): GapId {
+    const fields = memberOf(REGISTRY as unknown as ProjectRegistry, member)
+    const place =
+      fields === undefined
+        ? undefined
+        : memberFields(fields).places.find((each) => each.name === name)
+    if (place !== undefined && typeof value === 'string') return 'words-in-place'
+    return 'no-control'
+  }
+
+  setProp(id: string, name: string, value: unknown): Operation {
+    return {
+      type: 'element.setProp',
+      screen: this.screenId,
+      id,
+      name,
+      value: value as ScreenValue,
+    }
+  }
+
+  /** Sets one prop with its control in the inspector. */
+  async field(field: PropField, value: string | number | boolean) {
+    if (field.group === 'behaviour' || field.group === 'accessibility') await this.openMore()
+    const control = field.control
+    const words = field.words
+    if (control.kind === 'text' || control.kind === 'number') {
+      const input = await this.inInspector(
+        (inspector) => labelled(inspector, words, 'input'),
+        `the field ${words}`,
+      )
+      await this.hands.write(input, String(value))
+      return
+    }
+    if (control.kind === 'switch') {
+      const toggle = await this.inInspector(
+        (inspector) =>
+          [...inspector.querySelectorAll<HTMLElement>('[role="switch"]')].find(
+            (each) => accessibleText(each) === words || labelOf(each) === words,
+          ) ?? null,
+        `the switch ${words}`,
+      )
+      if ((toggle.getAttribute('aria-checked') === 'true') !== value)
+        await this.hands.toggle(toggle)
+      return
+    }
+    if (control.kind === 'search') {
+      throw new Error(`No way yet to choose ${words}.`)
+    }
+    const group = await this.inInspector(
+      (inspector) =>
+        [...inspector.querySelectorAll<HTMLElement>('[role="radiogroup"]')].find(
+          (each) => accessibleText(each) === words,
+        ) ?? labelled(inspector, words, '[role="combobox"]'),
+      `the choice ${words}`,
+    )
+    if (group.getAttribute('role') === 'radiogroup') {
+      await this.hands.radio(group, valueWords(value))
+    } else {
+      await this.hands.choose(group, valueWords(value))
+    }
+  }
+
+  /** Opens the inspector's "More", where the props for what a member does are. */
+  async openMore() {
+    const more = await this.inInspector(
+      (inspector) =>
+        [...inspector.querySelectorAll<HTMLElement>('button[aria-expanded]')].find((each) =>
+          /^More\b/.test(accessibleText(each)),
+        ) ?? null,
+      'More',
+    )
+    if (more.getAttribute('aria-expanded') !== 'true') await this.hands.press(more)
+  }
+
+  /** The text a target element holds as its children, typed in the inspector's Text field. */
+  async text(target: ScreenElement) {
+    const words = (target.children ?? []).filter(
+      (child): child is string => typeof child === 'string',
+    )
+    if (words.length === 0) return
+    const id = this.ids.get(target.id) as string
+    const children = target.children ?? []
+    if (words.length > 1 || children.length > 1) {
+      // Text beside elements: built once the elements are in (`dropSeeds`).
+      return
+    }
+    const text = words[0] as string
+    const current = () => this.built(target.id).children ?? []
+    if (JSON.stringify(current()) === JSON.stringify([text])) return
+    await this.select(id)
+    const field = await this.inInspector(
+      (inspector) =>
+        [...inspector.querySelectorAll<HTMLElement>('textarea')].find(
+          (each) => labelOf(each) === 'Text',
+        ) ?? null,
+      `the Text field of ${target.component}`,
+    )
+    await this.hands.write(field, text)
+    await vi.waitFor(() => expect(current()).toEqual([text]))
+  }
+
+  /** The items of one place of a target element, each put in its copy in order. */
+  async place(target: ScreenElement, slot: string | undefined) {
+    const items = itemsAt(target, slot)
+    for (const item of items) {
+      const parent = this.built(target.id)
+      const spot: DropSpot = {
+        parent: parent.id,
+        ...(slot === undefined ? {} : { slot }),
+        index: itemsAt(parent, slot).length,
+      }
+      if (isNode(item) && 'component' in item) {
+        const element = item as ScreenElement
+        const id = await this.insert(element.component, spot, element)
+        this.ids.set(element.id, id)
+        await this.build(element)
+      } else if (isNode(item)) {
+        const placed = item as { $block: string; id: string }
+        const id = await this.placeBlock(placed.$block, spot)
+        this.ids.set(placed.id, id)
+      }
+      // Words and forms beside the nodes are put in by `dropSeeds`, once the nodes are in.
+    }
+  }
+
+  /**
+   * What the page put in an element that the target does not hold, taken out: a member's first
+   * words or a stand-in element it starts with. Words and forms the target holds beside elements,
+   * which no control puts there, are written by a stand-in.
+   */
+  async dropSeeds(target: ScreenElement) {
+    const kept = new Set(this.ids.values())
+    for (const slot of [...this.slotsOf(target), undefined]) {
+      const built = this.built(target.id)
+      const seeds = nodeIds(itemsAt(built, slot)).filter((id) => !kept.has(id))
+      for (const seed of seeds) await this.remove(seed)
+    }
+    // Text children the target does not hold, such as a member's name it starts with.
+    const want = target.children ?? []
+    const wantsWords = want.some((child) => typeof child === 'string')
+    let built = this.built(target.id)
+    if (!wantsWords) {
+      while ((built.children ?? []).some((child) => typeof child === 'string')) {
+        await this.clearText(target)
+        built = this.built(target.id)
+      }
+    }
+    // Words or value forms beside elements: every list the target holds, as it holds it.
+    const id = built.id
+    for (const slot of this.slotsOf(target)) {
+      const items = itemsAt(target, slot)
+      if (!items.some((item) => !isNode(item))) continue
+      const mapped = this.mapped(items)
+      const ops: Operation[] = []
+      if (slot === undefined) {
+        ops.push({
+          type: 'screen.replace',
+          id: this.screenId,
+          screen: withChildren(this.screen, id, mapped),
+        })
+      } else {
+        ops.push(this.setProp(id, slot, Array.isArray(target.props?.[slot]) ? mapped : mapped[0]))
+      }
+      const kinds = items.filter((item) => !isNode(item))
+      const gap: GapId = kinds.some((item) => typeof item === 'string')
+        ? 'text-beside-elements'
+        : kinds.some((item) => isRecord(item) && typeof item['$each'] === 'string')
+          ? 'repeat'
+          : 'choose'
+      this.standIn(gap, `${target.component} ${slot ?? 'children'}`, ops)
+    }
+  }
+
+  /** A target's list with each node replaced by its built copy, as the screen holds it now. */
+  mapped(items: readonly unknown[]): unknown[] {
+    const held = placesById(this.screen)
+    return items.map((item) => {
+      if (!isNode(item)) return item
+      const id = found(() => this.ids.get(item.id as string), `copy of ${String(item.id)}`)
+      return found(() => held.get(id)?.node, `node ${id}`)
+    })
+  }
+
+  /** Clears the first text child of a target element's copy, in the inspector's Text field. */
+  async clearText(target: ScreenElement) {
+    const id = this.ids.get(target.id) as string
+    await this.select(id)
+    const field = await this.inInspector(
+      (inspector) =>
+        [...inspector.querySelectorAll<HTMLElement>('textarea')].find(
+          (each) => labelOf(each) === 'Text',
+        ) ?? null,
+      `the Text field of ${target.component}`,
+    )
+    const before = JSON.stringify(this.built(target.id).children ?? [])
+    await this.hands.write(field, '')
+    await vi.waitFor(() =>
+      expect(JSON.stringify(this.built(target.id).children ?? [])).not.toBe(before),
+    )
+  }
+
+  /** Removes a built node: Delete in the keys run, the inspector's Remove with the pointer. */
+  async remove(id: string) {
+    await this.select(id)
+    const count = this.labels().length
+    if (this.hands.run === 'mouse') {
+      const button = await this.inInspector(
+        (inspector) =>
+          [...inspector.querySelectorAll<HTMLElement>('button')].find(
+            (each) => accessibleText(each) === 'Remove',
+          ) ?? null,
+        'Remove',
+      )
+      await userEvent.click(button)
+    } else {
+      await userEvent.keyboard('{Delete}')
+    }
+    await vi.waitFor(() => expect(this.labels().length).toBe(count + 1))
+    expect(placesById(this.screen).has(id)).toBe(false)
+  }
+
+  /* ------------------------------ putting in ------------------------------- */
+
+  /** Puts a new element of `member` at `spot`, from Insert, and returns its id. */
+  async insert(member: string, spot: DropSpot, target: ScreenElement): Promise<string> {
+    const picked = carryMember(this.slot, member)
+    if (!picked.ok) throw new Error(`${member} cannot be picked up: ${picked.reason}`)
+    const reading = picked.carry.readings.find((each) => sameSpot(each.spot, spot))
+    if (reading?.verdict !== 'lawful') {
+      throw new Error(
+        `${member} cannot go at ${JSON.stringify(spot)}: ${reading?.reason ?? 'no such place'}`,
+      )
+    }
+    const row = await this.insertRow(member)
+    return this.drop(row, member, spot, picked.carry, 'Insert', target.id)
+  }
+
+  /** Places the block `block` at `spot`, from the Blocks list, and returns the placement's id. */
+  async placeBlock(block: string, spot: DropSpot): Promise<string> {
+    const picked = carryBlock(this.slot, block)
+    if (!picked.ok) throw new Error(`The block cannot be picked up: ${picked.reason}`)
+    const name = this.project.blocks[block]?.name ?? block
+    const list = await vi.waitFor(() =>
+      found(
+        () =>
+          [...this.region('Design').querySelectorAll<HTMLElement>('li')].find(
+            (each) => each.querySelector('button')?.textContent?.startsWith(name) === true,
+          ),
+        `the block ${name} in the list`,
+      ),
+    )
+    return this.drop(list, name, spot, picked.carry, 'Place', block)
+  }
+
+  /** Insert's row for a member, found by its name. */
+  async insertRow(member: string): Promise<HTMLElement> {
+    const search = await vi.waitFor(() =>
+      found(
+        () => this.region('Design').querySelector<HTMLElement>('input[aria-label="Find a member"]'),
+        'Insert’s search',
+      ),
+    )
+    if ((search as HTMLInputElement).value !== member) await this.hands.write(search, member)
+    return vi.waitFor(() =>
+      found(
+        () =>
+          [...document.querySelectorAll<HTMLElement>('[aria-label="Members found"] li')].find(
+            (item) => {
+              const button = item.querySelector('button')
+              return button !== null && firstLine(button) === member
+            },
+          ),
+        `Insert’s row for ${member}`,
+      ),
+    )
+  }
+
+  /**
+   * Puts what a row of Insert or the Blocks list offers at `spot`. With the pointer: a press when
+   * the place just after the selection is the spot, else a drag onto the layers. With the keys:
+   * Enter on the row picks it up at the place after the selection, and the arrows walk to the spot.
+   */
+  async drop(
+    row: HTMLElement,
+    name: string,
+    spot: DropSpot,
+    carry: Carry,
+    verb: 'Insert' | 'Place',
+    what: string,
+  ): Promise<string> {
+    const count = this.labels().length
+    const button = found(() => row.querySelector<HTMLElement>('button'), `${name}’s button`)
+    if (this.hands.run === 'keys') {
+      await this.walkTo(button, spot, carry.readings)
+    } else {
+      await this.pointerDrop(button, spot, carry)
+    }
+    await vi.waitFor(() => expect(this.labels().length).toBe(count + 1))
+    expect(this.labels().at(-1)).toMatch(new RegExp(`^${verb} `))
+    const selection = this.session.view.getSnapshot().selection
+    expect(selection).toHaveLength(1)
+    const id = selection[0] as string
+    const place = placesById(this.screen).get(id)
+    expect(place, `${what} at ${JSON.stringify(spot)}`).toBeDefined()
+    return id
+  }
+
+  /** Picks up with Enter and walks the places with the arrows to `spot`, then drops with Enter. */
+  async walkTo(button: HTMLElement, spot: DropSpot, readings: readonly SpotReading[]) {
+    const walk = stops(readings)
+    const to = walk.findIndex((reading) => sameSpot(reading.spot, spot))
+    if (to === -1) throw new Error(`The walk has no stop at ${JSON.stringify(spot)}.`)
+    await tabTo(button)
+    await userEvent.keyboard('{Enter}')
+    const store = slotDragStore(this.slot)
+    const at = await vi.waitFor(() => {
+      const carry = found(() => store.carry.get(), 'something picked up')
+      const index = walk.findIndex(
+        (reading) => carry.spot !== null && sameSpot(reading.spot, carry.spot),
+      )
+      if (index === -1) throw new Error('The walk is at no stop.')
+      return index
+    })
+    if (to !== at) {
+      await userEvent.keyboard((to > at ? '{ArrowDown}' : '{ArrowUp}').repeat(Math.abs(to - at)))
+    }
+    await vi.waitFor(() => expect(store.carry.get()?.spot).toEqual(spot))
+    await userEvent.keyboard('{Enter}')
+  }
+
+  /**
+   * With the pointer: a press on the row when the first place after the selection is the spot,
+   * else a drag onto the row of the layers whose part takes it there.
+   */
+  async pointerDrop(button: HTMLElement, spot: DropSpot, carry: Carry) {
+    const screen = this.screen
+    const readings = carry.readings
+    const lands = (selection: string[]) => {
+      const first = firstSpotAfter(screen, readings, selection)
+      return first !== null && sameSpot(first, spot)
+    }
+    // After the element before it: select that element, and press the member in Insert.
+    const before = this.beforeInList(spot)
+    if (before !== null && lands([before])) {
+      await this.select(before)
+      await userEvent.click(button)
+      return
+    }
+    // Else a drag onto the layers; the element it goes in is selected first, so the layers show
+    // its places that hold nothing yet.
+    let target = this.layerTarget(spot, carry)
+    if (target === null) {
+      await this.select(spot.parent)
+      await settle()
+      target = this.layerTarget(spot, carry)
+    }
+    if (target !== null) {
+      await this.dragTo(button, target.row, target.share)
+      return
+    }
+    // Else a press with any element selected whose first place after it is the spot.
+    const other = [...placesById(screen).keys()].find((id) => lands([id]))
+    if (other !== undefined) {
+      await this.select(other)
+      await userEvent.click(button)
+      return
+    }
+    throw new Error(`No way with the pointer puts it at ${JSON.stringify(spot)}.`)
+  }
+
+  /** The node just before a spot in its list, or `null`. */
+  beforeInList(spot: DropSpot): string | null {
+    const parent = placesById(this.screen).get(spot.parent)?.node as ScreenElement | undefined
+    if (parent === undefined) return null
+    const items = itemsAt(parent, spot.slot).slice(0, spot.index)
+    return nodeIds(items).at(-1) ?? null
+  }
+
+  /** The layers' row, and the share down it, where a drop lands at `spot`; `null` for none. */
+  layerTarget(spot: DropSpot, carry: Carry): { row: string; share: number } | null {
+    const registry = REGISTRY as unknown as ProjectRegistry
+    const model = stageModel(this.screen, new Map(), carry, registry)
+    const rows = [...document.querySelectorAll<HTMLElement>('[role="tree"] [data-layer]')]
+    for (const row of rows) {
+      const id = row.dataset['layer'] as string
+      const node = model.places.get(id)?.node
+      const holds =
+        isPlaceId(id) ||
+        (node !== undefined && 'component' in node && holdsContent(node as ScreenElement, registry))
+      const branch = row.getAttribute('aria-expanded') === 'true'
+      for (const share of [0.1, 0.5, 0.9]) {
+        const landed = layerSpotAt(model, id, zoneOf(share, holds, branch)).spot
+        if (landed !== null && sameSpot(landed, spot)) return { row: id, share }
+      }
+    }
+    return null
+  }
+
+  /** Drags from a row of Insert or the Blocks list to a share down a row of the layers. */
+  async dragTo(button: HTMLElement, rowId: string, share: number) {
+    const row = await this.row(rowId)
+    row.scrollIntoView({ block: 'center' })
+    await settle()
+    const from = button.getBoundingClientRect()
+    const to = row.getBoundingClientRect()
+    const start = { x: 12, y: from.height / 2 }
+    const end = { x: to.width / 2, y: to.height * share }
+    const distance = Math.hypot(
+      to.left + end.x - (from.left + start.x),
+      to.top + end.y - (from.top + start.y),
+    )
+    await userEvent.dragAndDrop(button, row, {
+      sourcePosition: start,
+      targetPosition: end,
+      // A person's pointer moves a little at a time: the first move starts the drag on the row.
+      steps: Math.max(2, Math.ceil(distance / 6)),
+    } as Parameters<typeof userEvent.dragAndDrop>[2])
+  }
+
+  /* ------------------------------ shows in --------------------------------- */
+
+  async showIn() {
+    for (const place of places(this.target.root)) {
+      const node = place.node as ScreenElement
+      if (node.states === undefined || !('component' in node)) continue
+      const id = this.ids.get(node.id)
+      if (id === undefined) continue
+      const want = node.states.map((state) => this.states.get(state) as string)
+      const current = () =>
+        this.built(node.id).states ?? (this.screen.states ?? []).map((each) => each.id)
+      await this.select(id)
+      for (const state of this.screen.states ?? []) {
+        const on = current().includes(state.id)
+        if (on === want.includes(state.id)) continue
+        const box = await this.inInspector(
+          (inspector) =>
+            [...inspector.querySelectorAll<HTMLElement>('[role="checkbox"]')].find(
+              (each) => labelOf(each) === state.name || accessibleText(each) === state.name,
+            ) ?? null,
+          `Shows in “${state.name}”`,
+        )
+        await this.hands.toggle(box)
+        await vi.waitFor(() => expect(current().includes(state.id)).toBe(!on))
+      }
+    }
+  }
+
+  /**
+   * The sample data a member that needs data brings, which stays once its prop is bound to the
+   * screen's own: inputs the target does not have, and their values in each state.
+   */
+  dropSamples() {
+    const screen = this.screen
+    const names = new Set(this.target.inputs.map((input) => input.name))
+    const extra = screen.inputs.filter((input) => !names.has(input.name))
+    const typesDiffer = JSON.stringify(screen.types) !== JSON.stringify(this.target.types)
+    if (extra.length === 0 && !typesDiffer) return
+    const ops: Operation[] = [
+      { type: 'screen.set', id: this.screenId, field: 'inputs', value: this.target.inputs },
+      this.target.types === undefined
+        ? { type: 'screen.set', id: this.screenId, field: 'types' }
+        : { type: 'screen.set', id: this.screenId, field: 'types', value: this.target.types },
+      ...(screen.states ?? []).map((state): Operation => ({
+        type: 'state.set',
+        screen: this.screenId,
+        id: state.id,
+        data: Object.fromEntries(Object.entries(state.data).filter(([key]) => names.has(key))),
+      })),
+    ]
+    this.standIn(
+      'sample-data-left',
+      `Take out the sample data of ${extra.map((input) => input.name).join(', ')}`,
+      ops,
+    )
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reading the page                                                           */
+/* -------------------------------------------------------------------------- */
+
+/** The label a field's FormField gives it, by `for` or `aria-labelledby`. */
+function labelOf(control: HTMLElement): string | null {
+  const labelled = control.getAttribute('aria-labelledby')
+  if (labelled !== null) return accessibleText(control)
+  if (control.id !== '') {
+    const label = document.querySelector(`label[for="${CSS.escape(control.id)}"]`)
+    if (label !== null) return label.textContent?.trim() ?? null
+  }
+  return control.getAttribute('aria-label') ?? control.closest('label')?.textContent?.trim() ?? null
+}
+
+/** The control matching `selector` whose label is `words`, inside `scope`. */
+function labelled(scope: HTMLElement, words: string, selector: string): HTMLElement | null {
+  return (
+    [...scope.querySelectorAll<HTMLElement>(selector)].find(
+      (each) => labelOf(each)?.replace(/\s*\*$/, '') === words,
+    ) ?? null
+  )
+}
+
+/** A row's first line: its title, without the description under it. */
+function firstLine(button: HTMLElement): string {
+  const title = button.querySelector('[data-list-part="title"]')
+  return (title?.textContent ?? button.textContent ?? '').trim()
+}
+
+/** A screen with an element's children replaced. */
+function withChildren(screen: Screen, id: string, children: unknown[]): Screen {
+  const walk = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(walk)
+    if (!isRecord(value)) return value
+    if (isNode(value) && value.id === id) return { ...value, children }
+    return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, walk(field)]))
+  }
+  return { ...screen, root: walk(screen.root) as ScreenElement }
+}
+
+/** Whether the table names a gap for a screen and run. */
+export function named(gap: GapId, file: string, run: Run): boolean {
+  const on: Readonly<Record<string, readonly Run[]>> = KNOWN_GAPS[gap].on
+  return on[file]?.includes(run) === true
+}
+
+export { placeId }
+
+/**
+ * The law over one rebuild: the screen the page built is the starter's, ids aside; every gap the
+ * run met is one the table names for this screen and run; and every gap the table names for them
+ * was met, so the table never names a gap the page has closed.
+ */
+export function expectRebuilt(result: Rebuilt, file: string, run: Run) {
+  const unnamed = result.met.filter((each) => !named(each.gap, file, run))
+  expect.soft(unnamed, 'gaps the table does not name').toEqual([])
+  const metGaps = new Set(result.met.map((each) => each.gap))
+  const stale = (Object.keys(KNOWN_GAPS) as GapId[]).filter(
+    (gap) => named(gap, file, run) && !metGaps.has(gap),
+  )
+  expect.soft(stale, 'gaps the table names that this run did not meet').toEqual([])
+  expect
+    .soft(differences(positional(result.target), positional(result.built)), 'differences')
+    .toEqual([])
+}
+
+/**
+ * The law for one starter screen, by its file name and id: rebuilt with the pointer, then with the
+ * keys alone, each from a page of its own.
+ */
+export function rebuildLaw(file: string, id: string) {
+  beforeAll(async () => {
+    await browser.viewport(1440, 900)
+    installThemes()
+  })
+
+  afterEach(closePage)
+
+  describe(`rebuilding the starter’s ${file} screen`, () => {
+    for (const run of ['mouse', 'keys'] as const) {
+      it(`with the ${run === 'mouse' ? 'pointer' : 'keys alone'}`, async () => {
+        const result = await rebuild(file, id, run)
+        for (const each of result.met) console.info(`gap ${each.gap}: ${each.step}`)
+        expectRebuilt(result, file, run)
+      }, 300_000)
+    }
+  })
+}
