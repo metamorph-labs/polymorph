@@ -358,7 +358,7 @@ describe('a link', () => {
     await session.start()
     expect(state(session).offer).toEqual({
       kind: 'screen',
-      arrives: 'the screen “WelcomeView”, in the system “brew” and the palette “crema”',
+      arrives: 'the screen “Welcome view”, in the system “brew” and the palette “crema”',
     })
     await session.acceptLink()
     const project = state(session).project!

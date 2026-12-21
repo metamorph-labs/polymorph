@@ -321,7 +321,7 @@ describe('a link', () => {
     const own = { ...palette, name: 'dusk', accentHue: (palette.accentHue + 90) % 360 }
     const payload = { kind: 'screen' as const, screen, blocks, theme: { system, palette: own } }
     expect(arrives(payload)).toBe(
-      'the screen “WelcomeView” and the block it places, in the system “plain” and the palette “dusk”',
+      'the screen “Welcome view” and the block it places, in the system “plain” and the palette “dusk”',
     )
     const applied = applyAll(project, linkOps(project, payload), ctx)
     if (!applied.ok) throw new Error(applied.faults[0]?.message)
