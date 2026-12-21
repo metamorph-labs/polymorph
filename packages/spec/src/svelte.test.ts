@@ -33,7 +33,7 @@ const screen = (name: string): ScreenSpec =>
   JSON.parse(readFileSync(resolve(ROOT, `design/screens/${name}.json`), 'utf8')) as ScreenSpec
 
 /** Where an emitted Svelte screen would live in this repository, for its Prettier config. */
-const sveltePath = (name: string) => resolve(ROOT, `apps/workbench/src/relay/${name}.view.svelte`)
+const sveltePath = (name: string) => resolve(ROOT, `apps/samples/src/relay/${name}.view.svelte`)
 
 const emitSvelte = (spec: ScreenSpec, name = 'probe', using: Registry = registry) =>
   emitScreen(spec, { framework: 'svelte', registry: using, filepath: sveltePath(name) })

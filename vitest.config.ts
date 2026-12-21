@@ -34,8 +34,6 @@ const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url))
  *    foundation's Zag adapter (`@polymorph/angular-ui`, `@polymorph/angular`).
  *  - `elements` — the same chromium, for the custom elements' laws and the
  *    bridge's tests (`@polymorph/elements-ui`, over `@polymorph/elements`).
- *  - `hosted` — the same chromium, for the workbench's two components from
- *    other libraries (`apps/workbench/src/hosted`).
  *  - `docs` — the same chromium, for Studio on the docs site: its interface, the
  *    harness pieces it draws with (`apps/docs/src/studio`, `apps/docs/src/harness/studio`)
  *    and its engine worker (`<name>.browser.test.ts`).
@@ -63,9 +61,6 @@ const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 type Engine = 'chromium' | 'firefox' | 'webkit'
 
 const MATRIX_ENGINES: Engine[] = ['firefox', 'webkit']
-
-/** The workbench's browser tests, which the `hosted` project runs and `logic` leaves alone. */
-const HOSTED_TESTS = 'src/hosted/**/*.test.tsx'
 
 /** The chromium project keeps its bare name. A matrix engine's project adds the engine name. */
 const named = (base: string, engine: Engine) => (engine === 'chromium' ? base : `${base}-${engine}`)
@@ -116,40 +111,6 @@ const browser = (engine: Engine) => ({
  */
 const serialOffChromium = (engine: Engine) =>
   engine === 'chromium' ? {} : { fileParallelism: false }
-
-/*
- * The workbench's hosted components (`apps/workbench/src/hosted`): a map and a
- * rich-text editor another library draws, each inside a `<ThirdParty>`
- * boundary. Their tests need a real browser, because the map is drawn from
- * computed custom properties and the editor is a contenteditable. The project
- * is rooted at the app, which is the only package that installs the two
- * libraries, so none of them is a dependency of a polymorph package. The
- * libraries are listed up front for the reason the `ui` project lists its own.
- */
-const hostedProject = (engine: Engine) => ({
-  root: dir('./apps/workbench'),
-  define: { __PM_ENGINE__: JSON.stringify(engine) },
-  plugins: [react()],
-  resolve: { dedupe: ['react', 'react-dom'] },
-  optimizeDeps: {
-    include: [
-      'leaflet',
-      '@tiptap/core',
-      '@tiptap/starter-kit',
-      '@testing-library/react',
-      'axe-core',
-      // The members beside the hosted components bring these.
-      '@polymorph/react-ui > react-aria',
-      '@polymorph/react-ui > react-stately',
-    ],
-  },
-  test: {
-    name: named('hosted', engine),
-    include: [HOSTED_TESTS],
-    ...serialOffChromium(engine),
-    browser: browser(engine),
-  },
-})
 
 /**
  * The docs site's tests that need a browser: the render tests of Studio (`apps/docs/src/studio`)
@@ -225,11 +186,10 @@ const docsProject = (engine: Engine) => ({
 })
 
 /**
- * The repository's own apps, which have projects of their own above: the workbench and the docs
- * site. Every other folder in `apps/` with a `package.json` is a product app built from the
- * members.
+ * The repository's own app, which has a project of its own above: the docs site. Every other
+ * folder in `apps/` with a `package.json` is a product app built from the members.
  */
-const TOOL_APPS = new Set(['workbench', 'docs'])
+const TOOL_APPS = new Set(['docs'])
 
 const PRODUCT_APPS = readdirSync(dir('./apps'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && !TOOL_APPS.has(entry.name))
@@ -254,7 +214,9 @@ function appDependencies(name: string): Set<string> {
 
 /**
  * The libraries a React app's render tests load, listed up front for the reason the `ui` project
- * lists its own. Each is listed when the app installs it.
+ * lists its own. Each is listed when the app installs it. The map and the rich-text editor are the
+ * two libraries the samples app hosts inside `<ThirdParty>` boundaries (`apps/samples/src/hosted`),
+ * which no polymorph package depends on.
  */
 const APP_OPTIMIZED: readonly [string, string][] = [
   ['@testing-library/react', '@testing-library/react'],
@@ -263,6 +225,9 @@ const APP_OPTIMIZED: readonly [string, string][] = [
   ['react-dom', 'react-dom/client'],
   ['@polymorph/react-ui', '@polymorph/react-ui > react-aria'],
   ['@polymorph/react-ui', '@polymorph/react-ui > react-stately'],
+  ['leaflet', 'leaflet'],
+  ['@tiptap/core', '@tiptap/core'],
+  ['@tiptap/starter-kit', '@tiptap/starter-kit'],
 ]
 
 /*
@@ -637,7 +602,6 @@ const browserProjects = (engine: Engine) => [
   svelteProject(engine),
   angularProject(engine),
   elementsProject(engine),
-  hostedProject(engine),
   docsProject(engine),
   ...PRODUCT_APPS.map((name) => appProject(name, engine)),
 ]
@@ -720,7 +684,7 @@ export default defineConfig({
            * than the whole `ui` project's wall time.
            *
            * Only a handful of files read a DOM (the theme's browser half,
-           * `packages/theme/src/runtime.test.ts`, and some workbench tests),
+           * `packages/theme/src/runtime.test.ts`, and a few docs site tests),
            * and each asks for jsdom by docblock. An audit of the rest supports
            * this choice. Every other apparent DOM user contains DOM text, not
            * DOM calls: source written into a fixture file, a `code:` string
@@ -756,9 +720,6 @@ export default defineConfig({
            */
           ...logicPatterns(
             logicHalf(process.env.PM_LOGIC_HALF),
-            // Relay's own logic is included too. The screens are vocabulary and
-            // are covered by the law tests, but which tickets a filter keeps is
-            // application logic, and it can be wrong like any other.
             [
               'packages/{theme,rules,registry,cli,mcp,spec,screen,project}/src/**/*.test.ts',
               // The packaging laws and the scratch-app acceptance test: node tests
@@ -769,12 +730,14 @@ export default defineConfig({
               'packages/{engine,react,rules,cli,mcp,spec,screen,project,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts',
               // The member descriptions and the generators that write the shells from them.
               'packages/shells/src/**/*.test.ts',
-              // `.tsx` for the composer's renderer law. A test of React output is
-              // written in JSX, and asks for jsdom by docblock like every
-              // DOM-touching file in this project.
-              'apps/workbench/src/**/*.test.{ts,tsx}',
+              // `.tsx` for the docs site's laws over React output, such as the
+              // screen page's drawing law. A test of React output is written in
+              // JSX, and asks for jsdom by docblock like every DOM-touching file
+              // in this project.
               'apps/docs/src/**/*.test.{ts,tsx}',
-              // Each product app's logic. Its screens' render tests are its own
+              // Each product app's logic, Relay's among them (`apps/samples`):
+              // which tickets a filter keeps is application logic, and it can be
+              // wrong like any other. Its screens' render tests are its own
               // project's (`appProject`).
               ...PRODUCT_APPS.map((name) => `apps/${name}/src/**/*.test.ts`),
               // The agent eval's harness, run against its scripted model.
@@ -786,11 +749,9 @@ export default defineConfig({
               // read the registry and Swift sources as text; `swift test` renders.
               'packages/native/src/**/*.test.ts',
             ],
-            // The hosted components' tests need a browser, and the `hosted` project runs them.
-            // So do Studio's, which the `docs` project runs.
+            // Studio's tests need a browser, and the `docs` project runs them.
             [
               ...configDefaults.exclude,
-              `apps/workbench/${HOSTED_TESTS}`,
               ...DOCS_BROWSER_TESTS.map((pattern) => `apps/docs/${pattern}`),
             ],
           ),

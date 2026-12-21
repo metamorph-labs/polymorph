@@ -41,7 +41,7 @@ const screen = (name: string): ScreenSpec =>
   JSON.parse(readFileSync(resolve(ROOT, `design/screens/${name}.json`), 'utf8')) as ScreenSpec
 
 /** Where an emitted Angular screen would live in this repository, for its Prettier config. */
-const angularPath = (name: string) => resolve(ROOT, `apps/workbench/src/relay/${name}.view.ts`)
+const angularPath = (name: string) => resolve(ROOT, `apps/samples/src/relay/${name}.view.ts`)
 
 const emitAngular = (spec: ScreenSpec, name = 'probe', using: Registry = registry) =>
   emitScreen(spec, { framework: 'angular', registry: using, filepath: angularPath(name) })

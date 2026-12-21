@@ -67,7 +67,7 @@ const always = (project: string) =>
   (facts.alwaysInProject[project] ?? []).map((entry) => entry.file)
 const productApps = () =>
   facts.vitest
-    .filter((project) => project.engine === 'chromium' && /^apps\/(?!workbench)/.test(project.root))
+    .filter((project) => project.engine === 'chromium' && /^apps\//.test(project.root))
     .map((project) => project.name)
 const twins = (result: Plan) =>
   result.engines.flatMap((entry) => entry.projects.map((run) => run.project)).sort()
@@ -115,13 +115,11 @@ describe('the plan for one change', () => {
 
   it('a file the galleries are drawn with: the layout scan, and both builds it reads', () => {
     const result = plan(modified('apps/docs/src/harness/Gallery.tsx'), facts)
-    expect(result.builds).toEqual(['@polymorph/docs', '@polymorph/workbench'])
+    expect(result.builds).toEqual(['@polymorph/docs', '@polymorph/samples'])
     expect(result.stages.site).toBe(true)
     expect(result.stages.layout).toBe(true)
     expect(result.reasons['stage:layout']).toContain('the members’ galleries are drawn with')
-    expect(result.reasons['build:@polymorph/workbench']).toBe(
-      'runs: the layout scan reads its build',
-    )
+    expect(result.reasons['build:@polymorph/samples']).toBe('runs: the layout scan reads its build')
   })
 
   it('one screen of an app: that app is checked, tested and built, and nothing else', () => {
@@ -162,9 +160,7 @@ describe('the plan for one change', () => {
     })
     expect(projects(result)).toEqual(
       expect.arrayContaining(
-        ['ui', 'vue', 'svelte', 'solid', 'angular', 'elements', 'hosted'].map(
-          (name) => `${name}:related`,
-        ),
+        ['ui', 'vue', 'svelte', 'solid', 'angular', 'elements'].map((name) => `${name}:related`),
       ),
     )
     expect(projects(result)).toEqual(
@@ -197,7 +193,7 @@ describe('the plan for one change', () => {
       facts,
     )
     expect(projects(result)).toEqual(
-      expect.arrayContaining(['logic:files', 'ui:related', 'hosted:related']),
+      expect.arrayContaining(['logic:files', 'ui:related', 'samples:related']),
     )
     expect(projects(result)).toEqual(
       expect.arrayContaining(productApps().map((name) => `${name}:related`)),
@@ -304,26 +300,15 @@ describe('the plan for one change', () => {
     expect(result.inventory).toBe(false)
   })
 
-  it('a spec: every renderer the conformance law runs in, the site and the workbench', () => {
+  it('a spec: every renderer the conformance law runs in, the site and the layout scan', () => {
     const result = plan([{ path: 'design/components/x.md', status: 'A' }], facts)
     // A spec is data the registry reads, which vitest cannot follow, so each project runs whole.
     expect(projects(result).sort()).toEqual(
-      [
-        'angular',
-        'core',
-        'docs',
-        'elements',
-        'hosted',
-        'logic:files',
-        'solid',
-        'svelte',
-        'ui',
-        'vue',
-      ].sort(),
+      ['angular', 'core', 'docs', 'elements', 'logic:files', 'solid', 'svelte', 'ui', 'vue'].sort(),
     )
     expect(heavyRun(result)).toContain('packages/registry/src/registry.test.ts')
     expect(result.coverage).toBe(false)
-    expect(result.builds).toEqual(['@polymorph/docs', '@polymorph/workbench'])
+    expect(result.builds).toEqual(['@polymorph/docs', '@polymorph/samples'])
     expect(result.stages.site).toBe(true)
     expect(result.stages.layout).toBe(true)
     expect(result.stages.size).toEqual([])

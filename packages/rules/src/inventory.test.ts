@@ -166,25 +166,25 @@ describe('what the inventory looks at', () => {
    * vocabulary is missing a member, which is the signal this mechanism exists
    * to give.
    *
-   * The workbench also hosts two components from other libraries
-   * (`apps/workbench/src/hosted`), each inside a boundary that names its
+   * The samples app also hosts two components from other libraries
+   * (`apps/samples/src/hosted`), each inside a boundary that names its
    * library. They are the worked examples of that route, not Relay's.
    */
-  it('reports exactly the exceptions the workbench declares, and no others', () => {
+  it('reports exactly the exceptions the samples app declares, and no others', () => {
     const found = collectExceptions(ROOT)
 
     expect(
       found.map((exception) => `${exception.rung} ${exception.kind} ${exception.file}`),
     ).toEqual([
-      '4 ThirdParty apps/workbench/src/hosted/DepotMap.tsx',
-      '4 ThirdParty apps/workbench/src/hosted/NoteEditor.tsx',
-      '2 DensityScope apps/workbench/src/relay/InboxPage.tsx',
-      '4 Bespoke apps/workbench/src/relay/WhatsNew.tsx',
+      '4 ThirdParty apps/samples/src/hosted/DepotMap.tsx',
+      '4 ThirdParty apps/samples/src/hosted/NoteEditor.tsx',
+      '2 DensityScope apps/samples/src/relay/InboxPage.tsx',
+      '4 Bespoke apps/samples/src/relay/WhatsNew.tsx',
     ])
   })
 
-  it('names the two libraries the workbench hosts', () => {
-    // The hosted examples (`apps/workbench/src/hosted`): a map and a rich-text editor.
+  it('names the two libraries the samples app hosts', () => {
+    // The hosted examples (`apps/samples/src/hosted`): a map and a rich-text editor.
     expect(hostedLibraries(collectExceptions(ROOT))).toEqual(['@tiptap/core', 'leaflet'])
   })
 

@@ -42,8 +42,8 @@ anyway: versions and changelogs update, and changesets creates no tags. The rele
 `v<version>`, is made on the release commit (CONTRIBUTING.md). `pnpm publish:packages` prints the
 command with the version filled in, so the tag's number is never typed from memory.
 
-`@polymorph/workbench` and `@polymorph/docs` are ignored because they are apps, not packages
-anyone installs.
+Every app under `apps/` is ignored, because an app is not a package anyone installs
+(`packages/registry/src/install.test.ts` holds the list to the folder).
 
 **The native packages are not npm packages**, and not workspace packages, so changesets does
 not version them itself. They ship at the release's tag. An iOS app adds the Swift package by

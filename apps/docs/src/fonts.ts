@@ -3,10 +3,11 @@ import { DATA_ATTRS, FONT_ROLES, fontSlot } from '@polymorph/theme'
 import { DEFAULT_SYSTEM, SYSTEMS } from './themes'
 
 /**
- * Per-system webfont loading. This is the workbench's module with the docs
- * site's imports. It is duplicated rather than shared for the same reason as
- * `themes.ts`: apps load fonts and the library never bundles them, so the
- * mechanism lives in each app that has one.
+ * Per-system webfont loading. This is the samples app's module
+ * (`apps/samples/src/fonts.ts`) with the docs site's imports. It is duplicated
+ * rather than shared for the same reason as `themes.ts`: apps load fonts and
+ * the library never bundles them, so the mechanism lives in each app that has
+ * one.
  *
  * Loaders are keyed by **family**, because systems share families and the
  * system files declare them. The families a system needs are read from the

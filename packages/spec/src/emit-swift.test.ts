@@ -140,7 +140,7 @@ describe('Relay’s screens, emitted for iOS', () => {
     })
 
     it(`${name} leaves the web’s TSX and Vue emissions as they were`, async () => {
-      const filepath = resolve(ROOT, `apps/workbench/src/relay/${name}.view.tsx`)
+      const filepath = resolve(ROOT, `apps/samples/src/relay/${name}.view.tsx`)
       await expect(await emitScreen(web(name), { filepath })).toMatchFileSnapshot(
         `./__snapshots__/${name}.view.tsx.snap`,
       )

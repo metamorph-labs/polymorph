@@ -1,0 +1,1 @@
+export { PagesApp } from './PagesApp'

@@ -32,7 +32,7 @@ const screen = (name: string): ScreenSpec =>
   JSON.parse(readFileSync(resolve(ROOT, `design/screens/${name}.json`), 'utf8')) as ScreenSpec
 
 /** Where an emitted Solid screen would live in this repository, for its Prettier config. */
-const solidPath = (name: string) => resolve(ROOT, `apps/workbench/src/relay/${name}.view.tsx`)
+const solidPath = (name: string) => resolve(ROOT, `apps/samples/src/relay/${name}.view.tsx`)
 
 const emitSolid = (spec: ScreenSpec, name = 'probe') =>
   emitScreen(spec, { framework: 'solid', filepath: solidPath(name) })

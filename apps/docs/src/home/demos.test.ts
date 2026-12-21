@@ -7,8 +7,8 @@ import { DEMOS } from './demos'
 
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
 
-/** The apps that are not demos: this site, and the workbench that develops the members. */
-const NOT_DEMOS = ['docs', 'workbench']
+/** The app that is not a demo: this site. */
+const NOT_DEMOS = ['docs']
 
 describe('the landing page’s demo list', () => {
   it('names every demo app, and only apps that exist', () => {

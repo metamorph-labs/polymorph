@@ -14,8 +14,8 @@ import { chromium } from 'playwright'
  *
  * It shoots the **built** apps rather than the dev servers. `vite preview` serves
  * what ships, and a proof taken against a dev bundle would only prove something
- * about the dev bundle. Two apps are served: the workbench draws Relay and the
- * sample pages, and the docs site's specimen document draws each member's
+ * about the dev bundle. Two apps are served: the samples app draws Relay and
+ * the sample pages, and the docs site's specimen document draws each member's
  * gallery (`/frame.html?component=<member>`). A scene names the docs site with
  * `site: 'docs'`.
  *
@@ -31,7 +31,7 @@ export const PORT = 4173
 
 /** The app each scene is drawn in, by the `site` it names, and the port it is served on. */
 const SITES = {
-  workbench: { filter: '@polymorph/workbench', port: PORT },
+  samples: { filter: '@polymorph/samples', port: PORT },
   docs: { filter: '@polymorph/docs', port: PORT + 1 },
 }
 
@@ -155,7 +155,7 @@ export async function openStudio({ viewport = DESKTOP } = {}) {
      */
     async shot(directory, name, scene) {
       mkdirSync(directory, { recursive: true })
-      await page.goto(`${originOf(scene.site ?? 'workbench')}${scene.route}`, {
+      await page.goto(`${originOf(scene.site ?? 'samples')}${scene.route}`, {
         waitUntil: 'networkidle',
       })
       await page.evaluate((attributes) => {

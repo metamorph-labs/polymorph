@@ -699,11 +699,11 @@ describe('add and update refuse a checkout of polymorph', () => {
   })
 
   it('refuses a directory inside another clone, as init does', () => {
-    // `apps/workbench` in a second clone: the base layer is two levels up.
+    // `apps/samples` in a second clone: the base layer is two levels up.
     const clone = temporary('clone')
     write(clone, registry.vendor.base, 'html {}\n')
-    write(clone, 'apps/workbench/package.json', '{}\n')
-    const nested = resolve(clone, 'apps/workbench')
+    write(clone, 'apps/samples/package.json', '{}\n')
+    const nested = resolve(clone, 'apps/samples')
     for (const argv of [['add', 'button'], ['update']]) {
       expect(polymorph(nested, source, argv).code, argv[0]).toBe(1)
       expect(lines.join('\n')).toContain(`is in a checkout of polymorph (${realpathSync(clone)})`)

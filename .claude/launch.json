@@ -16,6 +16,20 @@
       "port": 5273
     },
     {
+      "name": "samples",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/samples",
+        "exec",
+        "vite",
+        "--port",
+        "5290",
+        "--strictPort"
+      ],
+      "port": 5290
+    },
+    {
       "name": "trips",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [

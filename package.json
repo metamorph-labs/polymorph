@@ -9,8 +9,9 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @polymorph/workbench dev",
+    "dev": "pnpm --filter @polymorph/docs dev",
     "dev:docs": "pnpm --filter @polymorph/docs dev",
+    "dev:samples": "pnpm --filter @polymorph/samples dev",
     "dev:trips": "pnpm --filter @polymorph/trips dev",
     "dev:tracker": "pnpm --filter @polymorph/tracker dev",
     "dev:ops": "pnpm --filter @polymorph/ops dev",

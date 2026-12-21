@@ -543,7 +543,7 @@ function refuse(cli: Cli, unreadable: Unreadable): Outcome {
  * Why `add` or `update` may not write into the directory it runs in, or `null`.
  *
  * Both install into the current directory. In a checkout of polymorph, or a
- * directory inside one such as `apps/workbench`, they would vendor the
+ * directory inside one such as `apps/samples`, they would vendor the
  * vocabulary into its own source and splice the consumer's lint config into
  * the repository's own. A checkout is recognised by `checkoutHolding`, as
  * `init` and the MCP tool `install` recognise one.

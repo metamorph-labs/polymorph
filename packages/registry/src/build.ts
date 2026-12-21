@@ -112,7 +112,7 @@ export interface Registry {
   /**
    * The range a consumer installs each package at: the installed packages,
    * what React's vendored members and the ladder's primitives import, and the
-   * systems' webfonts, read from the React manifests and the workbench.
+   * systems' webfonts, read from the React manifests and the docs site's.
    * Another framework's packages are ranged in `vendor.frameworks`.
    */
   packages: Record<string, string>

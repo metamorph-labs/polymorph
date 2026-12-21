@@ -1607,7 +1607,7 @@ describe('nothing a spec carries can become code', () => {
 })
 
 function emittedPath(name: string): string {
-  return resolve(ROOT, `apps/workbench/src/relay/${name}.view.tsx`)
+  return resolve(ROOT, `apps/samples/src/relay/${name}.view.tsx`)
 }
 
 describe('a native screen is emitted against its member package', () => {
