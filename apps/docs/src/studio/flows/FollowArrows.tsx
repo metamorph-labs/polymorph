@@ -1,9 +1,14 @@
 import type { Project } from '@polymorph/project'
 import { Command, type CommandItem } from '@polymorph/react-ui'
+import { useSyncExternalStore } from 'react'
 
+import { screenTitle } from '../screen/names'
+import type { KeyCommand } from '../shell/commands'
 import type { Keys } from '../shell/keys'
 import { typingIn } from '../shell/keys'
-import { screenTitle } from '../screen/names'
+import { useProject, useSetView, useView } from '../state/context'
+import type { StudioView } from '../state/view-store'
+import { canvasSelection, selectOnCanvas } from './canvas-selection'
 import { arrowsFromFrame, arrowsIntoFrame, elementOf, elementWords, placeWords } from './flows'
 
 /**
@@ -88,6 +93,74 @@ export function FollowArrows({ project, frame, way, onClose, onFollow }: FollowA
         way === 'arrive' ? 'No arrow arrives at this frame.' : 'No arrow leaves this frame.'
       }
       items={items}
+    />
+  )
+}
+
+/** The frame selected on the canvas that arrows are followed from: the first frame selected. */
+export const followedFrame = (view: StudioView): string | null =>
+  canvasSelection(view).find((id) => id.startsWith('frm_')) ?? null
+
+/** Which list is open, held apart from the view: what a key opens and the list closes. */
+interface Following {
+  way: 'leave' | 'arrive' | null
+  listeners: Set<() => void>
+}
+
+const following: Following = { way: null, listeners: new Set() }
+
+function follow(way: 'leave' | 'arrive' | null) {
+  if (following.way === way) return
+  following.way = way
+  for (const listener of following.listeners) listener()
+}
+
+const subscribe = (listener: () => void) => {
+  following.listeners.add(listener)
+  return () => following.listeners.delete(listener)
+}
+
+/**
+ * F and Shift with F on the canvas: opens the list of the arrows that leave the selected frame,
+ * or that arrive at it. It leaves the key alone while the person types, while the system sheet is
+ * on show, and while no frame is selected on the canvas.
+ */
+export const FOLLOW_KEYS: KeyCommand = {
+  id: 'follow-arrows',
+  run(keys, target, slot) {
+    const way = followKeyOf(keys, target)
+    if (way === null || slot.view.area !== 'screens') return false
+    if (followedFrame(slot.view) === null) return false
+    follow(way)
+    return true
+  },
+}
+
+export interface FollowArrowsHostProps {
+  /** Brings a frame into view on the canvas once it is selected, where the canvas offers it. */
+  onShow?: (frame: string) => void
+}
+
+/**
+ * The list `FOLLOW_KEYS` opens, drawn once on the page inside Studio's provider. Choosing an
+ * arrow selects the frame at its other end on the canvas and asks the canvas to show it.
+ */
+export function FollowArrowsHost({ onShow }: FollowArrowsHostProps) {
+  const project = useProject()
+  const view = useView()
+  const setView = useSetView()
+  const way = useSyncExternalStore(subscribe, () => following.way)
+  if (project === null) return null
+  return (
+    <FollowArrows
+      project={project}
+      frame={followedFrame(view)}
+      way={way}
+      onClose={() => follow(null)}
+      onFollow={(frame) => {
+        setView(selectOnCanvas([frame]))
+        onShow?.(frame)
+      }}
     />
   )
 }
