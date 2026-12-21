@@ -9,6 +9,7 @@ import solid from 'vite-plugin-solid'
 import { configDefaults, defineConfig } from 'vitest/config'
 
 import { sandboxedScreen } from './apps/docs/src/screen/serve.ts'
+import { liveBridgeCommands } from './apps/docs/src/studio/live/bridge.commands.ts'
 import { angularPlugins } from './packages/angular-ui/vitest.plugins.ts'
 import { ANGULAR_HOST, reachThroughPlugin } from './packages/elements-ui/reach-through.ts'
 import { logicHalf, logicPatterns } from './scripts/logic-halves/unmeasured.ts'
@@ -151,7 +152,8 @@ const screenPageRunner = () => ({
  * its own. Studio's engine is a module worker, which only a browser starts. Prettier's standalone
  * build, its plugins and TypeScript are listed up front, because the worker imports each on first
  * use, and a dependency the optimizer finds in the middle of a run reloads the page. The worker
- * is built as a module.
+ * is built as a module. Studio's live connection test starts the MCP server's bridge on the
+ * loopback address through browser commands (`src/studio/live/bridge.commands.ts`).
  */
 const docsProject = (engine: Engine) => ({
   root: dir('./apps/docs'),
@@ -181,7 +183,7 @@ const docsProject = (engine: Engine) => ({
     name: named('docs', engine),
     include: DOCS_BROWSER_TESTS,
     ...serialOffChromium(engine),
-    browser: browser(engine),
+    browser: { ...browser(engine), commands: liveBridgeCommands },
   },
 })
 
