@@ -304,6 +304,54 @@ system say what the one-off says, and undoes the one-offs that say the same on s
 system; the question before it names what the change reaches. A one-off repeated in several places
 is listed first, as the sign to fold it.
 
+## Views of a screen
+
+Under "More ways to look", above the preview, a designer sees the project's screens as other people
+see them: with colour blindness, with larger text, with less motion, in a high-contrast theme, and
+in a longer language or another script. A view changes only how Studio shows the screens. The
+project, its files and its history stay as they are, in a project open to read only as in any
+other. The views apply to the preview, to the frames on the Canvas and their still pictures, and
+to Play, and they stay on when another project is opened.
+
+While a view is on, a notice above the preview says which, what each shows and what it cannot,
+and "Turn the view off" turns every view off. Wherever Studio is, the bar says which views are on,
+and a press on it turns them off.
+
+| View | What it shows | What it cannot show |
+| --- | --- | --- |
+| Colour vision: red-blind, green-blind, blue-blind or no colour | The screen's colours as a person without red, green or blue cones sees them, or in grey alone, so a state told by colour alone shows. Red and green look alike in the first two, the colour blindness most common in men. | Each is the condition at its strongest, and most colour-blind people see more colour than this. No simulation shows exactly how one person sees, and it works on the colours of the designer's own display. |
+| Text size 200% | Text at twice its size, as when a person sets a larger text size in their browser. Space, controls and icons keep their size, so the screen shows where text no longer fits. | Zooming the whole page makes everything larger, which is the same as a narrower screen: the Tablet and Phone devices show that. A phone's own text size reaches native apps only. |
+| Reduced motion | The screen as a person who asks for less motion gets it: what the system moves fades or appears at once. Motion happens when something opens or changes, so it shows when the screen is tried or played. | Motion the system does not define, such as a video or an animated picture, plays as it would. |
+| Forced colours | A high-contrast theme such as Windows' contrast themes: a few system colours in place of the screen's, no shadows, and every border drawn, so it shows whether edges, states and focus still show. | A page cannot turn the real setting on, so Studio imitates it. The real setting uses the person's own colours, and the browser applies it, which differs in details such as how pictures are drawn. |
+| Language: longer text | Every text about 40% longer, as English grows in German, French or Finnish, with accents and a bracket at each end. A text missing its closing bracket has been cut. | It is not a translation: languages grow by different amounts, and a short label can double. What a person types, and code, stay as they are. |
+| Language: Thai script | Every text in Thai, which has marks above and below its letters and no spaces between words. The system's fonts have no Thai letters, so the device's own Thai font draws them, as it would for a person reading the product in Thai. | The words stand in for a translation and do not mean what the screen's words mean. The Thai font differs from one device to the next, and a line breaks where the browser finds the end of a word. |
+
+Right to left is the reading direction under the same heading. The project ships no translations:
+[Localisation](localisation.md) says how a product puts its words in another language.
+
+### Text that does not fit
+
+While text is at 200% or the language is longer text or Thai, the screen's frame measures every
+text as the browser draws it and lists the text that does not fit: text its box cuts off, text
+that runs out of its box, a word that breaks across lines, a screen that scrolls sideways, and
+text an ellipsis shortens. Text an ellipsis shortens is listed after the faults, because its member
+shortens it on purpose, but a person loses the words it hides. Each is named by its member and its
+words and numbered, and the same number marks it over the screen. Choosing one selects its
+element. The measure covers what the screen draws in its state and at its width.
+
+### How the views are drawn
+
+Each view is drawn inside the screen's frame, by the screen page, so Studio's own interface is not
+seen through it. Colour vision is an SVG colour matrix on the page in linear light, after the
+model of Machado, Oliveira and Fernandes, and greys by the Rec. 709 weights. Text at 200% doubles
+the page's root font size, which every text size of a system is measured from. Reduced motion and
+forced colours answer the page's `@media` rules and its `matchMedia` as the browser would with
+the setting on, so the members' own rules for them apply, and the motion engine reads reduced
+motion so. Forced colours also give every colour token of the theme sheet a system colour by its
+role and take every shadow away. Longer text and Thai write every text node of the page again,
+leaving fields, code and anything marked `translate="no"`, and give the words back when the view
+is off.
+
 ## Keys
 
 | Key | What it does |
@@ -319,6 +367,8 @@ is listed first, as the sign to fold it.
 | Command or Control with C, X or V | Copy, cut or paste what is selected; a paste goes after the selection |
 | Command or Control with Alt and K | Save what is selected as a block |
 | Shift with D | Open or close the Handoff panel |
+| Shift with V | Show the screens with the next colour vision, and after the last as they are |
+| Shift with L | Show the screens in longer text, then in Thai, then as written |
 | C | Comment on what is selected |
 | Space | Pick up what is selected, to move it by keys |
 | The arrow keys, Home and End | With something picked up: choose the place it goes |
@@ -473,6 +523,7 @@ browser and nothing is sent anywhere.
 | T | Add a label on the Canvas |
 | C | Comment on what is selected |
 | F, or Shift with F | List the arrows that leave the selected frame, or that arrive at it |
+| Shift with V, or Shift with L | Show the frames with the next colour vision, or in the next language ([Views of a screen](#views-of-a-screen)) |
 | Command or Control with Shift and E | Save the selected frames as a picture, or several as a PDF |
 | On a note: the arrow keys, with Shift further | Move it |
 | On a note: Option or Alt with the left or right arrow | Change its width |
