@@ -2,6 +2,8 @@ import type { Project } from '@polymorph/project'
 import { Heading, SegmentedControl, Separator, Stack } from '@polymorph/react-ui'
 import { Fragment } from 'react'
 
+import { CanvasInspector } from '../canvas/CanvasInspector'
+import { CanvasList } from '../canvas/CanvasList'
 import { ScreenView } from '../screen/ScreenView'
 import type { StartView, StudioView } from '../state/view-store'
 import type { DesignSlot, StudioSlotProps } from './slots'
@@ -18,9 +20,16 @@ const VIEWS = [
   { value: 'system', label: 'System' },
 ]
 
+const CANVAS_VIEWS = [
+  { value: 'screen', label: 'Canvas' },
+  { value: 'system', label: 'System' },
+]
+
 /**
- * What the design panel holds: a switch between the screen on show (its layers, and what is
- * inserted into it) and the system every screen wears (its controls).
+ * What the design panel holds: a switch between the system every screen wears (its controls) and,
+ * on the canvas, the screens and groups on it, or, on one screen, that screen (its layers, and
+ * what is inserted into it). Where one panel fits at a time, the canvas's inspector follows its
+ * list, as a screen's follows its layers.
  */
 export function StartPanel({
   design: Design,
@@ -38,10 +47,20 @@ export function StartPanel({
         label="What the panel shows"
         size="sm"
         value={shown}
-        options={VIEWS}
+        options={slot.view.area === 'canvas' ? CANVAS_VIEWS : VIEWS}
         onChange={(value) => slot.setView({ start: value === 'screen' ? 'screen' : 'system' })}
       />
-      {shown === 'screen' ? (
+      {shown === 'screen' && slot.view.area === 'canvas' ? (
+        <Stack gap={5}>
+          <CanvasList {...slot} />
+          {inspector ? (
+            <>
+              <Separator />
+              <CanvasInspector {...slot} />
+            </>
+          ) : null}
+        </Stack>
+      ) : shown === 'screen' ? (
         <ScreenView {...slot} inspector={inspector} />
       ) : (
         <Stack gap={5}>

@@ -7,8 +7,8 @@ import type { Dispatch } from '../state/context'
 import type { StudioView } from '../state/view-store'
 
 /**
- * The two places on Studio's page whose contents are drawn by parts of their own: the body of the
- * design panel and the preview area under it. The page hands each the open project and the means
+ * The places on Studio's page whose contents are drawn by parts of their own: the body of the
+ * design panel, and the Canvas and Screen areas under the bar. The page hands each the open project and the means
  * to change it, and draws them only while a project is open.
  *
  * Each also reads the same through the hooks in `state/context.tsx` (`useProject`, `useView`,
@@ -34,7 +34,10 @@ export interface StudioSlotProps {
 /** What the design panel holds: the system's controls. */
 export type DesignSlot = ComponentType<StudioSlotProps>
 
-/** What the area under the bar shows: the preview of the project's screens. */
+/** What the Canvas area shows: every frame of the project's canvas. */
+export type CanvasSlot = ComponentType<StudioSlotProps>
+
+/** What the Screen area shows: the preview of one of the project's screens. */
 export type PreviewSlot = ComponentType<StudioSlotProps>
 
 /** The design panel's body until the system's controls are joined to it. */
