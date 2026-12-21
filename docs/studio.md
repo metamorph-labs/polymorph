@@ -22,14 +22,18 @@ browser keeps a copy of. Once a project is open, the page has four parts.
   project commands (New, Open, Save, Download, Undo, Redo and History) and the Help menu. The row
   never wraps. Where it is too narrow for every command, the commands that do not fit are in the
   menu of the toolbar's more control, and the save mark gives up its room before the commands do.
-- **The preview** fills the space under the bar. It shows the project's screens under the
-  project's system.
+- **The preview** fills the space under the bar. It shows one of the project's screens under the
+  project's system, as tall as its page, with marks over it for what is selected.
 - **The design panel** floats over the preview at the start edge, which is the left in a
-  left-to-right language. It holds the project's design system: its colours, type, corners and
-  spacing, with the simple choices first.
-- **The history panel** floats at the end edge while it is open. The History command opens and
-  closes it, and so does the fold control in its header. Closed, it draws nothing, and focus goes
-  to the History command, or to the more control while History is in its menu.
+  left-to-right language. A switch at its top shows the screen or the system. The Screen view
+  holds the layers of the screen on show; the System view holds the project's design system: its
+  colours, type, corners and spacing, with the simple choices first. A project with a screen opens
+  on the Screen view.
+- **The inspector** floats at the end edge. It shows what is selected and what can be set on it.
+  It folds to its header as the design panel does.
+- **The history panel** opens in the inspector's place while it is open. The History command
+  opens and closes it, and so does the fold control in its header. Closed, it draws nothing, and
+  focus goes to the History command, or to the more control while History is in its menu.
 
 Each panel keeps its size at every zoom of the canvas. The design panel's fold control, at the end
 of its header, folds it to its header and opens it again. The edge a panel faces the preview with
@@ -38,7 +42,8 @@ Shift for larger steps. Home and End give the least and the most width, and Ente
 In a window too narrow for a panel beside the preview, the panel spans it and its width is not
 set. In a window too narrow for both panels side by side at their first width, one panel is shown
 at a time: opening the history closes the design panel and hides it, and opening the design panel
-closes the history.
+closes the history. There the inspector is drawn in the design panel's Screen view, under the
+layers.
 
 Studio's own interface keeps one look, the site's default system with its default palette, whatever
 system the site's switcher shows. It follows the reader's light or dark mode. The screens of a
@@ -63,6 +68,45 @@ says both changes.
 Spacing, with the custom properties each holds under it, such as `--pm-bg-*`, and how many tokens
 it has. A family opens in the list's place, with a way back. A search matches a token's name and
 value and a family's words or its key, and shows each family that has a match.
+
+## Selecting on a screen
+
+The stage, the layers and the inspector share one selection: elements and placed blocks of the
+screen on show, by lasting id. It is the view's, so it is no change to save or undo.
+
+- **On the stage**, a press selects the element under the pointer, the deepest one there. Shift
+  and a press adds an element or takes it out. A press beside the screen selects the screen
+  itself. What the pointer is over is outlined, and each selected element is outlined with its
+  member's name. "Try the screen" lets presses reach the screen instead, to use it as a person
+  would. The marks are drawn over the frame, at its scale; nothing enters the frame, which says
+  where each element is each time it draws and each time its drawing moves.
+- **The layers** list the screen's elements as a tree: each member's name and the text it shows,
+  a block by the block's name, and a prop that holds other elements, such as a card's footer, as
+  a place among its rows. What the state on show does not draw is named so. The tree follows the
+  tree pattern with several rows selected: the arrow keys, Home and End move and select, Shift
+  extends, Control or Command moves without selecting and Space adds a row, Right and Left open
+  and close a branch, and typing a name's first letters moves to it.
+- **The inspector** shows the props of the selected element's member, from the registry: a choice
+  of words or steps as a segmented control or a list, `true` and `false` as a switch, a text as a
+  field. A design value is a choice of the system's own steps, never a length typed in. Each
+  choice shows its default, which is read from the member's spec, and choosing the default takes
+  the prop off. A needed prop is marked. Behaviour and accessibility props are under "More". A
+  prop that holds other elements is listed with what it holds, and the layers select them. Each
+  change is one step named in a designer's words, such as "Button: variant Soft"; typing in one
+  field is one step. With several elements selected, it shows the props they share. With nothing
+  selected, it shows the screen's name and what it is for.
+- **Text in place.** A double press on the stage, or Enter on a selected row or with nothing
+  focused, edits an element's text where the screen draws it. Enter keeps it and Escape puts it
+  back; Shift and Enter starts a new line in a member that keeps line breaks. The edit is one step.
+- **Through undo and redo**, the selection stays on every element the screen still holds. One an
+  undo, a redo or a change made outside Studio removed leaves the selection, with nothing said.
+
+**A screen's name** is shown in words wherever Studio names a screen ("Sign in"). The screen spec
+has one name, in PascalCase (`SignIn`), which the emitters and the screen's file are named from.
+Studio derives the words from it and writes the words a designer types back as PascalCase, so the
+name in Studio and the name in code cannot drift apart and the format gains no field. The inspector
+shows the code name under the name, and refuses words that start with no letter or that name
+another screen's file.
 
 ## Starting, opening and saving a project
 
@@ -128,9 +172,15 @@ block.
 | Command or Control with Z | Undo |
 | Command or Control with Shift and Z, or with Y | Redo |
 | Command or Control with S | Save |
+| Delete or Backspace | Remove what is selected on the screen |
+| Command or Control with D | Duplicate it |
+| Option or Alt with the up or down arrow | Move it among its siblings |
+| Escape | Select what holds it |
+| Enter | Edit its text where the screen draws it |
 
-In a text field, Z and Y undo and redo the typing, as in any field. In a dialog, only Save is
-Studio's. When a project opens and the control that opened it is gone, focus goes to the first
+In a text field, Z and Y undo and redo the typing, as in any field, and the selection's keys are
+the field's. In a dialog, only Save is Studio's. A key a control has a use for keeps it: Enter on a
+button presses it, and Escape closes an open list. When a project opens and the control that opened it is gone, focus goes to the first
 project command.
 
 ## Opening a link
@@ -328,11 +378,15 @@ the rules it keeps.
 - **Its state.** `apps/docs/src/studio/state/` holds the project store, one external store of the
   open project, its undo history, its log and where it is kept, which every change goes through as
   a labelled group of operations; the view store, which holds what a person looks at (the
-  selection by lasting id, the canvas, the open panels, the device, mode, direction and state on
-  show) and never reaches the project's files; and the session, which joins them to the stores in
+  selection by lasting id, what is under the pointer, the text edited in place, the canvas, the
+  open panels and the design panel's view, whether presses select or try the screen, the device,
+  mode, direction and state on show) and never reaches the project's files; and the session, which joins them to the stores in
   `storage/`. Parts of the page read them through the hooks in `state/context.tsx`.
-- **Its slots.** The design panel's body and the preview are parts of their own, which the page
-  hands the open project, the means to change it and the view (`shell/slots.tsx`).
+- **Its slots.** The design panel's System view and the preview are parts of their own, which the
+  page hands the open project, the means to change it and the view (`shell/slots.tsx`). Other
+  parts of Studio fill three lists the same way: the parts after the layers and after the system's
+  controls (`shell/start-parts.ts`), and the inspector's sections (`inspector/sections.ts`). The
+  page's keys are a list too (`shell/commands.ts`).
 - **Its tests.** The render tests of the page and of the harness pieces run in the `docs` browser
   project ([verification.md](verification.md#test-projects)): a `.test.tsx` in Studio's folders
   runs in Chromium, and a `.test.ts` runs in `logic`.

@@ -25,6 +25,7 @@ import { useMemo, useState } from 'react'
 
 import { Swatch } from '../../harness/studio/Swatch'
 import { REGISTRY } from '../../registry'
+import { screenTitle } from '../screen/names'
 import type { Dispatch } from '../state/context'
 import {
   decisionKey,
@@ -242,7 +243,7 @@ export function MemberPanel({
               <Text size="sm" tone="secondary">
                 {reach.screens.length === 0
                   ? impactWords(member.name, reach.screens, reach.wearing.length)
-                  : `This changes ${impactWords(member.name, reach.screens, reach.wearing.length)}: ${reach.screens.map((screen) => screen.name).join(', ')}.`}
+                  : `This changes ${impactWords(member.name, reach.screens, reach.wearing.length)}: ${reach.screens.map((screen) => screenTitle(screen.name)).join(', ')}.`}
               </Text>
             )}
             <Inline>

@@ -305,7 +305,7 @@ describe('a link', () => {
     const project = smallProject()
     const { screen, blocks } = linkedScreen()
     const payload = { kind: 'screen' as const, screen, blocks }
-    expect(arrives(payload)).toBe('the screen “WelcomeView” and the block it places')
+    expect(arrives(payload)).toBe('the screen “Welcome view” and the block it places')
     const ops = linkOps(project, payload)
     const applied = applyAll(project, ops, ctx)
     if (!applied.ok) throw new Error(applied.faults[0]?.message)
@@ -343,7 +343,7 @@ describe('a comparison', () => {
     const lines = describeComparison(compare(before, changed.project), before, changed.project)
     expect(lines).toEqual([
       'Renamed the project',
-      'Changed the screen “WelcomeView” (1 element)',
+      'Changed the screen “Welcome view” (1 element)',
       'Removed 1 note on the canvas',
     ])
     expect(describeComparison(compare(before, before), before, before)).toEqual([])

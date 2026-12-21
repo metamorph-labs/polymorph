@@ -1,5 +1,7 @@
 import type { Changes, Comparison, Project } from '@polymorph/project'
 
+import { screenTitle } from '../screen/names'
+
 /**
  * What changed between a named version and the project now, as lines a person reads: the core's
  * `compare` gives the ids of what changed, and these lines name each part by its name.
@@ -62,7 +64,10 @@ export function describeComparison(
     ...named(
       comparison.screens,
       'screen',
-      (p, id) => p.screens[id]?.name,
+      (p, id) => {
+        const name = p.screens[id]?.name
+        return name === undefined ? undefined : screenTitle(name)
+      },
       before,
       after,
       elements(comparison.screens.elements),

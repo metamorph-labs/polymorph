@@ -62,6 +62,15 @@ export function KeysDialog({
           { term: 'Undo', detail: `${mod}Z` },
           { term: 'Redo', detail: `${mod}Shift+Z` },
           { term: 'Save', detail: `${mod}S` },
+          { term: 'Select more on the screen', detail: 'Shift and click' },
+          { term: 'Edit text where it is', detail: 'Double-click, or Enter' },
+          { term: 'Remove what is selected', detail: 'Delete' },
+          { term: 'Duplicate it', detail: `${mod}D` },
+          {
+            term: 'Move it up or down in its place',
+            detail: 'Option or Alt with an up or down arrow',
+          },
+          { term: 'Select what holds it', detail: 'Escape' },
           { term: 'Move around the canvas', detail: 'Arrow keys' },
           { term: 'Zoom in and out', detail: 'Plus and minus; zero for 100%' },
         ]}
