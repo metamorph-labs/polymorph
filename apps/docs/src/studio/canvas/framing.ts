@@ -40,7 +40,7 @@ function nextSpot(
 
 /**
  * The operations with a `frame.add` after each `screen.add` whose screen they give no frame, in a
- * row after the frames the canvas holds. The same array when no screen is added.
+ * row after the frames the canvas holds. The same array when they add no frame.
  */
 export function withFrames(
   project: Project,
@@ -65,7 +65,7 @@ export function withFrames(
     frames.push(frame)
     out.push({ type: 'frame.add', frame })
   }
-  return out
+  return out.length === ops.length ? ops : out
 }
 
 /** Puts every screen with no frame on the canvas, in a row after the frames it holds. */

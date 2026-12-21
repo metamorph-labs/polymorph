@@ -26,6 +26,8 @@ describe('the panels', () => {
   it('show the inspector at the end edge while the history is closed and two panels fit', () => {
     const start = { design: true, history: false, inspector: true }
     expect(inspectorShown(start, false, 'screens')).toBe(true)
+    // The canvas has an inspector of its own, of what is selected on it.
+    expect(inspectorShown(start, false, 'canvas')).toBe(true)
     expect(endOpen(start, false, 'screens')).toBe(true)
     // The history takes the inspector's place.
     expect(inspectorShown({ ...start, history: true }, false, 'screens')).toBe(false)
