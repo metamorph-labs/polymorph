@@ -16,6 +16,7 @@ import { startPointerDrag } from '../drag/pointer'
 import { locate, markOf } from '../drag/stage'
 import { useCarry, slotDragStore, type DropSurface } from '../drag/store'
 import { multiline, textEdit } from '../screen/commands'
+import { CommentPinsOverlay } from '../comments/CommentPins'
 import { boxesOf, nodeAt, reachable, type Rect } from '../screen/hit'
 import {
   addressedPlace,
@@ -221,63 +222,77 @@ export function StudioPreview(slot: StudioSlotProps) {
               onCheckedChange={(on) => setView({ pointer: on ? 'try' : 'select', hover: null })}
             />
           }
-          overlay={({ scale }) => {
+          overlay={({ scale, width }) => {
             scaleNow.current = scale
             return (
-              <StageMarks
-                ref={marksLayer}
-                scale={scale}
-                drop={drop}
-                active={selecting}
-                hovered={selecting ? hovered : null}
-                selected={view.pointer === 'select' ? selected : []}
-                nodeAt={(x, y) => nodeAt(boxes, depth, x, y)}
-                // Hover names a node of the screen's own; inside a block it is the placement.
-                onHover={(id) => setView({ hover: id === null ? null : (id.split('/')[0] ?? id) })}
-                onPress={(id, extend) => {
-                  // A press on the screen takes focus from the control that had it, as a press on
-                  // the page would, so the page's keys act on what it selects: Space picks it up
-                  // rather than pressing a button pressed before.
-                  if (
-                    document.activeElement instanceof HTMLElement &&
-                    document.activeElement !== document.body
-                  ) {
-                    document.activeElement.blur()
+              <>
+                <StageMarks
+                  ref={marksLayer}
+                  scale={scale}
+                  drop={drop}
+                  active={selecting}
+                  hovered={selecting ? hovered : null}
+                  selected={view.pointer === 'select' ? selected : []}
+                  nodeAt={(x, y) => nodeAt(boxes, depth, x, y)}
+                  // Hover names a node of the screen's own; inside a block it is the placement.
+                  onHover={(id) =>
+                    setView({ hover: id === null ? null : (id.split('/')[0] ?? id) })
                   }
-                  if (id === null) {
-                    if (!extend) setView({ selection: [] })
-                    return
-                  }
-                  if (!extend) setView({ selection: [id] })
-                  else if (view.selection.includes(id)) {
-                    setView({ selection: view.selection.filter((each) => each !== id) })
-                  } else setView({ selection: [...view.selection, id] })
-                }}
-                onOpen={(id) => setView({ selection: [id], editing: id })}
-                onDragStart={(id, event) => {
-                  if (!writable) return
-                  const ids = view.selection.includes(id) ? view.selection : [id]
-                  const picked = carryNodes(slot, ids)
-                  if (!picked.ok) {
-                    toast({ tone: 'info', title: picked.reason })
-                    return
-                  }
-                  startPointerDrag(
-                    store,
-                    picked.carry,
-                    {
-                      pointerId: event.pointerId,
-                      clientX: event.clientX,
-                      clientY: event.clientY,
-                      target: event.currentTarget,
-                    },
-                    {
-                      onDrop: (dropped) => finishDrop(latest.current.slot, store, dropped),
-                      onCancel: (dropped) => cancelDrop(store, dropped),
-                    },
-                  )
-                }}
-              />
+                  onPress={(id, extend) => {
+                    // A press on the screen takes focus from the control that had it, as a press on
+                    // the page would, so the page's keys act on what it selects: Space picks it up
+                    // rather than pressing a button pressed before.
+                    if (
+                      document.activeElement instanceof HTMLElement &&
+                      document.activeElement !== document.body
+                    ) {
+                      document.activeElement.blur()
+                    }
+                    if (id === null) {
+                      if (!extend) setView({ selection: [] })
+                      return
+                    }
+                    if (!extend) setView({ selection: [id] })
+                    else if (view.selection.includes(id)) {
+                      setView({ selection: view.selection.filter((each) => each !== id) })
+                    } else setView({ selection: [...view.selection, id] })
+                  }}
+                  onOpen={(id) => setView({ selection: [id], editing: id })}
+                  onDragStart={(id, event) => {
+                    if (!writable) return
+                    const ids = view.selection.includes(id) ? view.selection : [id]
+                    const picked = carryNodes(slot, ids)
+                    if (!picked.ok) {
+                      toast({ tone: 'info', title: picked.reason })
+                      return
+                    }
+                    startPointerDrag(
+                      store,
+                      picked.carry,
+                      {
+                        pointerId: event.pointerId,
+                        clientX: event.clientX,
+                        clientY: event.clientY,
+                        target: event.currentTarget,
+                      },
+                      {
+                        onDrop: (dropped) => finishDrop(latest.current.slot, store, dropped),
+                        onCancel: (dropped) => cancelDrop(store, dropped),
+                      },
+                    )
+                  }}
+                />
+                {screen === null ? null : (
+                  <CommentPinsOverlay
+                    project={project}
+                    screen={screen.id}
+                    state={view.state}
+                    scale={scale}
+                    width={width}
+                    boxes={boxes}
+                  />
+                )}
+              </>
             )
           }}
         />

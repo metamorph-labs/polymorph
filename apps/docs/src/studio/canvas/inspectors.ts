@@ -2,6 +2,8 @@ import type { Project } from '@polymorph/project'
 import type { ComponentType } from 'react'
 
 import type { StudioSlotProps } from '../shell/slots'
+import { ArrowInspector } from '../flows/ArrowInspector'
+import { NoteInspector } from '../notes/NoteInspector'
 import { ArrangeSection, showsArrange } from './ArrangeSection'
 import { FrameInspector } from './FrameInspector'
 import { GroupInspector } from './GroupInspector'
@@ -35,6 +37,8 @@ export interface CanvasInspectors {
 export const CANVAS_INSPECTORS: CanvasInspectors = {
   frame: FrameInspector,
   group: GroupInspector,
+  note: NoteInspector,
+  arrow: ArrowInspector,
 }
 
 /** What a canvas section is drawn with: what every slot is handed, and what is selected. */

@@ -1,5 +1,5 @@
 import type { ToolbarCommand } from '@polymorph/react-ui'
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 
 import { useProject, useView } from '../state/context'
 import { playStartOf, viewLook, type PlayStart } from './play'
@@ -19,6 +19,16 @@ const PlayContext = createContext<Play | null>(null)
 /** Opens Play, or `null` outside a `PlayHost`. */
 export const usePlay = (): Play | null => useContext(PlayContext)
 
+/** The Play of the `PlayHost` on the page, for a command that runs outside React: a frame's menu. */
+let hosted: Play | null = null
+
+/** Plays from `start` in the page's `PlayHost`; false when no host is on the page. */
+export function playNow(start: PlayStart): boolean {
+  if (hosted === null) return false
+  hosted(start)
+  return true
+}
+
 export interface PlayHostProps {
   /** The system and palette Studio's interface wears, which the player wears too. */
   pairing: { system: string; palette: string }
@@ -33,6 +43,12 @@ export function PlayHost({ pairing, children, src }: PlayHostProps) {
   const view = useView()
   const [start, setStart] = useState<PlayStart | null>(null)
   const play = useCallback<Play>((from) => setStart({ ...from }), [])
+  useEffect(() => {
+    hosted = play
+    return () => {
+      if (hosted === play) hosted = null
+    }
+  }, [play])
   return (
     <PlayContext value={play}>
       {children}

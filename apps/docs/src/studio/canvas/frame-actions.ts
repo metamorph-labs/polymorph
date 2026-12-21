@@ -1,5 +1,7 @@
 import type { Frame, Project } from '@polymorph/project'
 
+import { playNow } from '../flows/PlayHost'
+import { savePicture } from '../pictures/store'
 import type { StudioSlotProps } from '../shell/slots'
 
 /**
@@ -20,4 +22,17 @@ export interface FrameAction {
   run: (frame: Frame, slot: StudioSlotProps) => void
 }
 
-export const FRAME_ACTIONS: FrameAction[] = []
+export const FRAME_ACTIONS: FrameAction[] = [
+  {
+    id: 'play',
+    label: 'Play from here',
+    run: (frame) => {
+      playNow({
+        screen: frame.screen,
+        frame: frame.id,
+        ...(frame.state === undefined ? {} : { state: frame.state }),
+      })
+    },
+  },
+  { id: 'picture', label: 'Save as picture…', run: (frame) => savePicture(frame.id) },
+]

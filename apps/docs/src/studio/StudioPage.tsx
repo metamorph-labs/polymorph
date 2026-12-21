@@ -1,3 +1,4 @@
+import type { ThreadTarget } from '@polymorph/project'
 import { toast, Toaster } from '@polymorph/react-ui'
 import { useEffect, useRef, useState } from 'react'
 
@@ -8,12 +9,21 @@ import { useMeta } from '../meta'
 import { REGISTRY } from '../registry'
 import { DEFAULT_SYSTEM, findSystem } from '../themes'
 import { CanvasArea } from './canvas/CanvasArea'
+import { LazyCommentsPanel } from './comments/LazyCommentsPanel'
+import { closeComments, resetCommentsView, useCommentsView } from './comments/view'
+import { FollowArrowsHost } from './flows/FollowArrows'
+import { PlayHost } from './flows/PlayHost'
+import { LazyHandoffPanel } from './handoff/LazyHandoffPanel'
+import { closeHandoff, resetHandoffView, useHandoffView } from './handoff/view'
+import { resetNotesView, selectNotes, useNotesView } from './notes/view'
+import { Pictures } from './pictures/Pictures'
+import { closePictures } from './pictures/store'
 import { CanvasInspector } from './canvas/CanvasInspector'
 import { CANVAS_COMMANDS } from './canvas/commands'
 import { withFrames } from './canvas/framing'
 import { frameBox } from './canvas/geometry'
 import { showOnCanvas } from './canvas/run'
-import { liveCanvasSelection } from './canvas/selection'
+import { kindOf, liveCanvasSelection, only } from './canvas/selection'
 import { canvasSpace } from './canvas/space'
 import { StudioDesign } from './design/StudioDesign'
 import { StudioExport } from './export/StudioExport'
@@ -115,11 +125,13 @@ export function StudioPage({ design, canvas, preview, session: given }: StudioPa
 
   return (
     <StudioProvider session={session} registry={REGISTRY}>
-      <Studio
-        design={design ?? StudioDesign}
-        canvas={canvas ?? CanvasArea}
-        preview={preview ?? StudioPreview}
-      />
+      <PlayHost pairing={STUDIO_PAIRING}>
+        <Studio
+          design={design ?? StudioDesign}
+          canvas={canvas ?? CanvasArea}
+          preview={preview ?? StudioPreview}
+        />
+      </PlayHost>
       <Toaster />
     </StudioProvider>
   )
@@ -225,6 +237,36 @@ function Studio({
     return () => window.clearTimeout(timer)
   }, [hasProject])
 
+  // The panels' own stores hold what was open in the project before; a project that opens starts
+  // them afresh. A project holds no change yet when it opens (`revision` counts them).
+  const opened = state.revision === 0 ? state.project : null
+  useEffect(() => {
+    if (opened === null) return
+    resetNotesView()
+    resetCommentsView()
+    resetHandoffView()
+    closePictures()
+  }, [opened])
+
+  // The notes keep their own selection (`notes/view.ts`), which mirrors the notes in the canvas's
+  // selection, so the canvas inspector and the notes layer agree on what is selected.
+  const notes = useNotesView()
+  const canvasNotes = view.canvasSelection.filter((id) => kindOf(id) === 'note')
+  const notesKey = notes.selected.join(' ')
+  const canvasNotesKey = canvasNotes.join(' ')
+  const mirrored = useRef({ notes: notesKey, canvas: canvasNotesKey })
+  useEffect(() => {
+    const last = mirrored.current
+    mirrored.current = { notes: notesKey, canvas: canvasNotesKey }
+    if (notesKey === canvasNotesKey) return
+    if (notesKey !== last.notes) {
+      // The notes layer selected: the canvas's selection becomes those notes.
+      session.view.set({ canvasSelection: notesKey === '' ? [] : notesKey.split(' ') })
+    } else if (canvasNotesKey !== last.canvas) {
+      selectNotes(canvasNotesKey === '' ? [] : canvasNotesKey.split(' '))
+    }
+  }, [notesKey, canvasNotesKey, session])
+
   return (
     <>
       <StudioLayout
@@ -251,6 +293,7 @@ function Studio({
               <Preview {...slot} />
             )}
             <Panels slot={slot} design={Design} />
+            <Pictures {...slot} />
           </>
         )}
       </StudioLayout>
@@ -261,6 +304,12 @@ function Studio({
       <KeysDialog open={dialog === 'keys'} onOpenChange={shown('keys')} />
       <OutsideChangesDialog />
       <LinkDialog />
+      <FollowArrowsHost
+        onShow={(id) => {
+          const frame = state.project?.canvas.frames.find((each) => each.id === id)
+          if (frame !== undefined) showOnCanvas({ setView: session.view.set }, [frameBox(frame)])
+        }}
+      />
     </>
   )
 }
@@ -326,6 +375,10 @@ function Panels({ slot, design: Design }: { slot: StudioSlotProps; design: Desig
   const view = useView()
   const onePanel = useOnePanelAtATime()
   const { panels } = view
+  const comments = useCommentsView()
+  const handoff = useHandoffView()
+  // Comments and Handoff open in the inspector's place, as History does.
+  const endTaken = comments.open || handoff.open
 
   // Closing the history from inside it hides the control that closed it, so focus goes to the
   // command that opens it again.
@@ -361,7 +414,7 @@ function Panels({ slot, design: Design }: { slot: StudioSlotProps; design: Desig
         collapseLabel="Hide the inspector"
         expandLabel="Show the inspector"
         resizeLabel="Resize the inspector"
-        hidden={!inspectorShown(panels, onePanel, view.area)}
+        hidden={endTaken || !inspectorShown(panels, onePanel, view.area)}
         collapsed={!panels.inspector}
         onCollapsedChange={(collapsed) =>
           session.view.set({ panels: withPanel(panels, 'inspector', !collapsed, onePanel) })
@@ -383,6 +436,71 @@ function Panels({ slot, design: Design }: { slot: StudioSlotProps; design: Desig
       >
         <HistoryPanel />
       </OverlayPanel>
+      <OverlayPanel
+        edge="end"
+        title="Comments"
+        collapseLabel="Close the comments"
+        expandLabel="Show the comments"
+        resizeLabel="Resize the comments panel"
+        hidden={!comments.open}
+        collapsed={false}
+        onCollapsedChange={(collapsed) => {
+          if (collapsed) closeComments()
+        }}
+      >
+        <LazyCommentsPanel
+          {...slot}
+          {...(view.area === 'canvas' ? { target: canvasCommentTarget(slot) } : {})}
+          onShow={(on) => showComment(slot, on)}
+        />
+      </OverlayPanel>
+      <OverlayPanel
+        edge="end"
+        title="Handoff"
+        collapseLabel="Close the handoff"
+        expandLabel="Show the handoff"
+        resizeLabel="Resize the handoff panel"
+        hidden={!handoff.open}
+        collapsed={false}
+        onCollapsedChange={(collapsed) => {
+          if (collapsed) closeHandoff()
+        }}
+      >
+        <LazyHandoffPanel {...slot} startIn={session.folder()} />
+      </OverlayPanel>
     </>
   )
+}
+
+/** What a comment written on the canvas is pinned to: one selected note, or one frame's screen. */
+function canvasCommentTarget(slot: StudioSlotProps): ThreadTarget | null {
+  const { project, view } = slot
+  const note = only(view.canvasSelection, 'note')
+  if (note !== null) return { note }
+  const id = only(view.canvasSelection, 'frame')
+  const frame = project.canvas.frames.find((each) => each.id === id)
+  if (frame === undefined) return null
+  return { screen: frame.screen, ...(frame.state === undefined ? {} : { state: frame.state }) }
+}
+
+/**
+ * Shows what a comment is pinned to: a note on the canvas, or the screen in the Screen area with
+ * the element selected.
+ */
+function showComment(slot: StudioSlotProps, on: ThreadTarget) {
+  const { project, setView } = slot
+  if ('note' in on) {
+    const note = project.canvas.notes.find((each) => each.id === on.note)
+    setView({ area: 'canvas', canvasSelection: [on.note] })
+    if (note !== undefined) {
+      showOnCanvas({ setView }, [{ x: note.x, y: note.y, width: note.width, height: note.width }])
+    }
+    return
+  }
+  setView({
+    area: 'screens',
+    screen: on.screen,
+    ...(on.state === undefined ? {} : { state: on.state }),
+    selection: on.element === undefined ? [] : [on.element],
+  })
 }

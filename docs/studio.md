@@ -297,6 +297,7 @@ is listed first, as the sign to fold it.
 | Command or Control with C, X or V | Copy, cut or paste what is selected; a paste goes after the selection |
 | Command or Control with Alt and K | Save what is selected as a block |
 | Shift with D | Open or close the Handoff panel |
+| C | Comment on what is selected |
 | Space | Pick up what is selected, to move it by keys |
 | The arrow keys, Home and End | With something picked up: choose the place it goes |
 | Enter or Space | With something picked up: put it there |
@@ -402,6 +403,60 @@ Opening a frame shows its screen in the Screen area, at the frame's device, stat
 direction. "Back to canvas", at the start of the switches above the preview, returns to the
 Canvas at the zoom and place it was left, with the frame still selected and focus on the canvas.
 The Canvas command in the bar does the same.
+
+### Flows and Play
+
+An element a person can press, such as a button, a link, a card, a row or a navigation item, can
+lead to another screen. Select it, and choose the screen under "When pressed" in the inspector,
+and the state it opens in when that screen has several. Each element leads to one place. On the
+Canvas, an arrow runs from the element to the nearest frame of the screen it opens. Selecting an
+arrow shows where it starts and ends, and Delete removes it.
+
+When the screen itself is selected, its Flow section lists where it leads and what arrives at it.
+With a frame selected on the Canvas, F lists the arrows that leave it and Shift with F those that
+arrive, and choosing one selects the frame it reaches.
+
+Play, in the bar, shows the screens as a person would use them: from the frame selected on the
+Canvas, the screen on show, or the first screen. A press on an element that leads somewhere shows
+the next screen, with the screen system's own motion. "Where this screen leads", beside the screen,
+does the same from the keyboard. Backspace goes back, R starts again, H shows where a press goes,
+and Escape closes Play. "Play from here" in a frame's menu starts from that frame.
+
+### Notes, labels and comments
+
+A note is a short text on a card on the Canvas. A label is larger text with no card, to name a part
+of the Canvas. N adds a note and T adds a label in the middle of the Canvas, ready to type. Escape
+or a press elsewhere ends the edit; on a label, Enter ends it too. A note moves with a drag or the
+arrow keys, and its end edge sets its width. Delete removes it with the comments on it, and undo
+brings them back.
+
+A comment is pinned to a screen, to an element of it in the state on show, or to a note. C starts
+one on what is selected, and Comments in the bar opens the list. It opens at the end edge in the
+inspector's place and lists open and resolved comments, latest first. A comment can be answered,
+resolved and opened again, and "Show where it is" selects its place. A pin with the writer's
+initials marks each open comment on the Canvas and on the screen. A comment whose element is gone
+stays in the list as "Lost its place", and "Pin it to the screen" moves it to its screen. Studio
+asks for your name before your first comment and keeps it in this browser, not in the project.
+
+### Pictures and PDFs
+
+"Save as picture…" in a frame's menu saves the frame as a PNG at 1× or 2×. "Save as PDF…" for a
+group, or Command or Control with Shift and E for the frames selected, saves them as one PDF: one
+page for each frame in reading order, with the screen's name above each. Both are made in your
+browser and nothing is sent anywhere.
+
+| Key | What it does |
+| --- | --- |
+| N | Add a note on the Canvas |
+| T | Add a label on the Canvas |
+| C | Comment on what is selected |
+| F, or Shift with F | List the arrows that leave the selected frame, or that arrive at it |
+| Command or Control with Shift and E | Save the selected frames as a picture, or several as a PDF |
+| On a note: the arrow keys, with Shift further | Move it |
+| On a note: Option or Alt with the left or right arrow | Change its width |
+| On a note: Enter or F2 | Edit its text |
+| On a note: Command or Control with D | Duplicate it |
+| In a comment's field: Command or Control with Enter | Send it |
 
 ## The system sheet
 

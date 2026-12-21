@@ -8,6 +8,7 @@ import {
   type Project,
 } from '@polymorph/project'
 
+import { removeNotes } from '../notes/notes'
 import type { Rect } from '../screen/hit'
 import { bounds, frameBox, overlaps, type Point } from './geometry'
 import { readingOrder } from './order'
@@ -409,7 +410,9 @@ export function removeFromCanvas(project: Project, selection: readonly string[])
   const arrows = selection.filter(
     (id) => kindOf(id) === 'arrow' && project.canvas.arrows.some((arrow) => arrow.id === id),
   )
+  const notes = removeNotes(project, selection)
   if (frames.length === 0 && groups.length === 0 && arrows.length === 0) {
+    if (notes.ops.length > 0) return { ok: true, ops: notes.ops, label: notes.label, select: [] }
     return none('Select a frame to take it off the canvas.')
   }
   const ids = new Set(frames.map((frame) => frame.id))
@@ -419,6 +422,7 @@ export function removeFromCanvas(project: Project, selection: readonly string[])
     ...leaving(project, ids, gone),
     ...arrows.map((arrow) => ({ type: 'arrow.remove', id: arrow }) as const),
     ...frames.map((frame) => ({ type: 'frame.remove', id: frame.id }) as const),
+    ...notes.ops,
   ]
   const words =
     frames.length > 0

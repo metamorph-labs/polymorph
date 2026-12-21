@@ -240,6 +240,14 @@ describe('the Canvas area', () => {
       project(session).canvas.groups.find((group) => group.frames.includes(SIGN_IN))?.frames,
     ).toContain(added)
 
+    // The menu hands focus back to its button once it has closed, which may come after a focus
+    // moved now; the keys go to the canvas once that has happened.
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="menu"]')).toBeNull()
+      canvas().focus()
+      expect(document.activeElement).toBe(canvas())
+    })
+    await new Promise((settle) => requestAnimationFrame(() => requestAnimationFrame(settle)))
     canvas().focus()
     await userEvent.keyboard('{Alt>}{ArrowRight}{ArrowRight}{/Alt}')
     await vi.waitFor(() => expect(labels(session)).toHaveLength(2))

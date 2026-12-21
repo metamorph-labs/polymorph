@@ -1,4 +1,5 @@
 import { Button, FormField, Heading, Inline, Input, List, Stack, Text } from '@polymorph/react-ui'
+import { saveGroupPdf } from '../pictures/store'
 import { useState } from 'react'
 
 import type { StudioSlotProps } from '../shell/slots'
@@ -66,6 +67,13 @@ export function GroupInspector({ group: id, ...slot }: StudioSlotProps & { group
           label="Ungroup"
           disabled={!writable}
           onClick={() => arrange(slot, ungroupFrames(project, [group.id]))}
+        />
+        <Button
+          variant="outline"
+          tone="neutral"
+          size="sm"
+          label="Save as PDF…"
+          onClick={() => saveGroupPdf(project, group.id)}
         />
         <Button
           variant="ghost"

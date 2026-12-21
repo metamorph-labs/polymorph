@@ -129,7 +129,7 @@ export const FOLLOW_KEYS: KeyCommand = {
   id: 'follow-arrows',
   run(keys, target, slot) {
     const way = followKeyOf(keys, target)
-    if (way === null || slot.view.area !== 'screens') return false
+    if (way === null || slot.view.area === 'sheet') return false
     if (followedFrame(slot.view) === null) return false
     follow(way)
     return true

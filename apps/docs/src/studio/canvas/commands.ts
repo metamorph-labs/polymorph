@@ -1,3 +1,11 @@
+import type { ThreadTarget } from '@polymorph/project'
+
+import { commentKeys } from '../comments/commands'
+import { FOLLOW_KEYS } from '../flows/FollowArrows'
+import { HANDOFF_KEYS } from '../handoff/command'
+import { NOTE_KEYS } from '../notes/commands'
+import { pictureKeys } from '../pictures/commands'
+import type { StudioSlotProps } from '../shell/slots'
 import type { KeyCommand } from '../shell/commands'
 import { typingIn } from '../shell/keys'
 import {
@@ -8,6 +16,7 @@ import {
   ungroupFrames,
 } from './arrange'
 import { arrange, sayOnCanvas } from './run'
+import { only, selectedFrames } from './selection'
 import { canvasSpace } from './space'
 import { count } from './words'
 
@@ -120,9 +129,27 @@ export const CLEAR_KEYS: KeyCommand = {
   },
 }
 
+/** What a comment started on the canvas is pinned to: one note, or one frame's screen in its state. */
+function canvasTarget(slot: StudioSlotProps): ThreadTarget | null {
+  const { project, view } = slot
+  const note = only(view.canvasSelection, 'note')
+  if (note !== null) return { note }
+  const id = only(view.canvasSelection, 'frame')
+  const frame = project.canvas.frames.find((each) => each.id === id)
+  if (frame === undefined) return null
+  return { screen: frame.screen, ...(frame.state === undefined ? {} : { state: frame.state }) }
+}
+
 export const CANVAS_COMMANDS: readonly KeyCommand[] = [
   REMOVE_KEYS,
   SELECTION_KEYS,
   NUDGE_KEYS,
   CLEAR_KEYS,
+  NOTE_KEYS,
+  commentKeys(canvasTarget),
+  pictureKeys((slot) =>
+    selectedFrames(slot.project, slot.view.canvasSelection).map((frame) => frame.id),
+  ),
+  FOLLOW_KEYS,
+  HANDOFF_KEYS,
 ]

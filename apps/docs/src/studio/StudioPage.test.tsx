@@ -186,6 +186,9 @@ describe('the Studio page', () => {
       'Undo',
       'Redo',
       'History',
+      'Comments',
+      'Play',
+      'Handoff',
     ])
     expect(shown.get('New')?.disabled).toBe(false)
     expect(shown.get('Open')?.disabled).toBe(false)
@@ -199,6 +202,9 @@ describe('the Studio page', () => {
       'Undo',
       'Redo',
       'History',
+      'Comments',
+      'Play',
+      'Handoff',
     ]) {
       expect(shown.get(name)?.disabled, name).toBe(true)
     }

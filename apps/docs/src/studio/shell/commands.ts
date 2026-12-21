@@ -1,4 +1,6 @@
 import { BLOCK_KEYS } from '../blocks/commands'
+import { COMMENT_KEYS } from '../comments/commands'
+import { HANDOFF_KEYS } from '../handoff/command'
 import { CLIPBOARD_KEYS } from '../clipboard/commands'
 import { CARRY_KEYS } from '../drag/pickup'
 import { runSelectionCommand, selectionCommandFor } from '../screen/keys'
@@ -46,4 +48,6 @@ export const PAGE_COMMANDS: readonly KeyCommand[] = [
   CARRY_KEYS,
   ...CLIPBOARD_KEYS,
   ...BLOCK_KEYS,
+  COMMENT_KEYS,
+  HANDOFF_KEYS,
 ]

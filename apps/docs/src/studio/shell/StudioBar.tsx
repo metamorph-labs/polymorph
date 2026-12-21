@@ -10,6 +10,10 @@ import {
   type ToolbarItem,
 } from '@polymorph/react-ui'
 
+import { closeComments, openComments, useCommentsView } from '../comments/view'
+import { usePlayCommand } from '../flows/PlayHost'
+import { useHandoffCommand } from '../handoff/command'
+import { closeHandoff } from '../handoff/view'
 import { BarRow } from '../../harness/studio/BarRow'
 import { useOnePanelAtATime } from '../../harness/studio/StudioLayout'
 import { useDispatch, useProjectState, useSession, useView } from '../state/context'
@@ -50,6 +54,10 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
   const dispatch = useDispatch()
   const { project, history, writable } = state
   const editable = project !== null && writable
+  // The bar's commands are words, so Play reads as a word too.
+  const { icon: _icon, ...play } = usePlayCommand()
+  const handoff = useHandoffCommand()
+  const comments = useCommentsView()
 
   const commands: ToolbarItem[] = [
     { id: 'new', label: 'New', onSelect: onNew },
@@ -102,11 +110,35 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
       label: 'History',
       pressed: view.panels.history,
       disabled: project === null,
-      onSelect: () =>
+      onSelect: () => {
+        if (!view.panels.history) {
+          closeComments()
+          closeHandoff()
+        }
         session.view.set({
           panels: withPanel(view.panels, 'history', !view.panels.history, onePanel),
-        }),
+        })
+      },
     },
+    { kind: 'separator' },
+    // Comments, Handoff and History share the end edge: opening one closes the others.
+    {
+      id: 'comments',
+      label: 'Comments',
+      pressed: comments.open,
+      disabled: project === null,
+      onSelect: () => {
+        if (comments.open) {
+          closeComments()
+          return
+        }
+        closeHandoff()
+        openComments()
+        if (view.panels.history) session.view.set({ panels: { ...view.panels, history: false } })
+      },
+    },
+    play,
+    handoff,
   ]
 
   return (
