@@ -491,13 +491,7 @@ function DeleteStateDialog({
  * What a value the state leaves out shows, and a press that writes that sample into the state, so
  * the sample's rows and fields can be changed and taken out one by one, down to an empty list.
  */
-function SampleStart({
-  source,
-  onStart,
-}: {
-  source: StateSource
-  onStart: (value: Json) => void
-}) {
+function SampleStart({ source, onStart }: { source: StateSource; onStart: (value: Json) => void }) {
   return (
     <Inline gap={2} align="center">
       <Text size="sm" tone="secondary">
