@@ -175,7 +175,7 @@ export type {
 } from './system'
 export { impact, memberOf, pairingOf, wearing } from './impact'
 export type { Change, Impact, ScreenImpact } from './impact'
-export { decide, DENSITIES, oneOffs, RADIUS_STEPS, repeated } from './decide'
+export { decide, DENSITIES, oneOffs, RADIUS_STEPS, repeated, systemWay } from './decide'
 export type {
   DecideContext,
   Decision,
@@ -245,3 +245,36 @@ export type {
   UnreadEntry,
   WordReading,
 } from './propose'
+
+export {
+  blockEdit,
+  blockReach,
+  blocksPlacedBy,
+  detachPlacement,
+  freeBlockName,
+  isBlockAddress,
+  nearCopies,
+  outermost,
+  placeBlock,
+  placementsOf,
+  readAddress,
+  saveAsBlock,
+  spotAfter,
+  throughBlocks,
+} from './blocks'
+export type {
+  BlockAddress,
+  BlockReach,
+  Detached,
+  NearCopy,
+  Placed,
+  PlacementPlace,
+  Saved,
+  Spot,
+  TextVocabulary,
+  ThroughBlocks,
+} from './blocks'
+export { copyNodes, isFragment, pasteNodes } from './copies'
+export type { Fragment, Pasted } from './copies'
+export { foldOneOffs, undoOneOff, wishesOf } from './fold'
+export type { Folded, OneOffWishes } from './fold'

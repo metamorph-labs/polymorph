@@ -4,7 +4,7 @@
 - At a glance
 - One registry, thin fronts
 - The registry and the system card: Generating it; Where its facts come from; What the registry contains; The system card
-- The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Writing: `prerender`; Themes: `theme propose` and `theme link`; Design projects: `project check` and `project new`; Agents: `mcp` and `agents`
+- The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Writing: `prerender`; Themes: `theme propose` and `theme link`; Screens: `screen link`; Design projects: `project check` and `project new`; Agents: `mcp` and `agents`
 - The MCP server: The tools that read; Code checked against the registry; Seeing a screen: `render_screen`; The tools that write; The project; Registering it with a client
 - The screen spec: The format: `polymorph-screen/1`; Validation; Emitting TSX; Emitting SwiftUI and Compose; Where screens live; The agent loop
 - The workbench: Composer; Sample pages, mood board, tokens; Relay
@@ -36,7 +36,7 @@ A few terms used throughout:
 | Command | What it does | Code |
 | --- | --- | --- |
 | `pnpm registry` | Builds `registry/registry.json`, its JSON Schema and the system card | `packages/registry/bin/registry.js` |
-| `pnpm polymorph <command>` | The CLI: `init`, `add`, `diff`, `update`, `theme`, `check`, and a verb for each MCP tool (`card`, `search`, `component`, `axes`, `plan`, `validate`, `fix`, `emit`, `render`, `theme propose`, `theme link`, `project check`, `project new`) and `mcp`, the server | `packages/cli` |
+| `pnpm polymorph <command>` | The CLI: `init`, `add`, `diff`, `update`, `theme`, `check`, and a verb for each MCP tool (`card`, `search`, `component`, `axes`, `plan`, `validate`, `fix`, `emit`, `render`, `theme propose`, `theme link`, `screen link`, `project check`, `project new`) and `mcp`, the server | `packages/cli` |
 | `pnpm mcp` | The MCP server, over stdio | `packages/mcp` |
 | `npx -y @metamorph-labs/polymorph@<range> <command>` | The CLI and the MCP server (`mcp`) from the published package, in any repository, with no checkout | `packages/tools` |
 | `pnpm emit <spec.json> [out.tsx \| out.vue \| out.svelte \| out.ts \| out.swift \| out.kt]` | Validates a screen spec and emits TSX (Solid's with `--framework solid`), a Vue or Svelte single-file component, an Angular standalone component, SwiftUI for a spec for `ios`, or Jetpack Compose for a spec for `android` | `packages/spec` |
@@ -288,7 +288,7 @@ polymorph. The other is installing the packages, which `init` sets up.
 Every tool of the [MCP server](#the-mcp-server) is also a verb: `card`, `search`, `component`,
 `axes` and `plan` look things up, `validate` and `render` check code and screens, `fix` and `emit`
 write, `theme propose` proposes a theme and saves it, `theme link` makes a link that opens a theme
-in Studio, and `project check` and `project new` check and start a design project's folder. Each verb is the MCP tool of the same
+in Studio and `screen link` one that opens a screen, and `project check` and `project new` check and start a design project's folder. Each verb is the MCP tool of the same
 job and returns the same answer, so a harness with a shell and no MCP client, or a skill that runs
 a command, can do all an agent with the server can. `mcp` starts the server itself.
 [The verbs that ask the MCP tools](#the-verbs-that-ask-the-mcp-tools) covers them.
@@ -359,6 +359,7 @@ Write
 Themes
   polymorph theme propose "<intent>"  Turn plain words into a checked system and palette, and save them with `--save`.
   polymorph theme link [<system>] [<palette>]
+  polymorph screen link <spec.json>   Print a link that opens one screen, with its blocks, in Studio, in the system and palette it is drawn in.
   polymorph theme validate <system.json> <palette.json> [partner.json]
   polymorph theme emit <system.json> <palette.json> [partner.json]
   polymorph theme schema <system|palette>
@@ -927,7 +928,7 @@ below each directory it is named, as application code, through `verify` from `@p
 ### The verbs that ask the MCP tools
 
 `card`, `search`, `component`, `axes`, `plan`, `validate`, `fix`, `emit`, `render`,
-`theme propose`, `theme link`, `project check` and `project new` each call an
+`theme propose`, `theme link`, `screen link`, `project check` and `project new` each call an
 [MCP tool](#the-mcp-server) and
 print its answer. A verb is the tool
 of the same job and gives the same answer: the CLI turns the flags into the tool's arguments, and
@@ -948,6 +949,7 @@ tools' project.
 | `emit` | `emit_screen` |
 | `theme propose` | `propose_theme`; with `--save`, then `save_theme` |
 | `theme link` | `open_in_studio` |
+| `screen link` | `open_in_studio`, with `screen` |
 | `project check` | `check_project` |
 | `project new` | `new_project` |
 | `add` | the CLI's own installer, which the tool `install` also runs |
@@ -1128,6 +1130,25 @@ default palette when the palette is left out. `--proposal` takes what `theme pro
 printed in their place. It exits 1 when the tool refuses the theme: an unlawful pair, or one too
 large for a link.
 
+### Screens: `screen link`
+
+```sh
+polymorph screen link design/screens/checkout.json
+polymorph screen link screens/inbox.json --system journal --blocks screens/inbox-blocks.json
+polymorph screen link screens/inbox.json --proposal proposal.json
+```
+
+`screen link` calls `open_in_studio` with `screen` and prints a link that opens one screen in
+[Studio](studio.md#opening-a-link), with the blocks it places and the system and palette it is
+drawn in. The system and palette are those `--system` and `--palette` name, as `render` takes them, or
+those of a proposal `--proposal` names.
+Without either, a screen of a design project wears the pairing it wears there, and any other
+screen the project's own, as `render` finds it. A screen of a design project brings its own
+blocks. Another spec that places blocks names them with `--blocks`, a JSON file that holds them as
+a list. The tool reads the screen back as Studio reads it before it answers. It exits 1 when the
+tool refuses: a screen Studio would refuse, a screen that names an image or an icon (a link
+carries no files), an unlawful pair, or a link over 32 KB.
+
 ### Design projects: `project check` and `project new`
 
 ```sh
@@ -1214,7 +1235,7 @@ Marked `readOnlyHint`. None writes a file.
 | `fix` | Submit `code` (TSX, a Vue or Svelte component, an Angular module or template, or CSS, with the same optional `filename`, `surface` and `framework` as `validate`, read the same way) and get it back with every violation that has exactly one lawful rewrite already rewritten. A fault against the registry is a choice between near answers, so it is reported and never rewritten. Without `framework`, TSX is Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise. These are the rules' own fixes, the ones `eslint --fix` applies ([rules.md](rules.md#what-the-rules-fix) lists them). Whether the `<button>` fix applies is decided by the project rather than by a lint config (below). The answer contains the fixed `code`, `changed`, `fixed` (rule → how many of its reports the fixes resolved) and the remaining `violations`, which need a decision, each with its ladder rungs. A stylesheet comes back unchanged, because no CSS rule has a fix. Writes nothing. |
 | `propose_theme` | Turns an `intent` in plain words ("calmer, more editorial, warmer paper") into a complete candidate system and palette, resolved through the real engine, with a verdict (`lawful`, `faults`), its `warnings` (what a field left unset does, such as greys that take the accent's hue), a `rationale` per recognised word, the words that moved nothing in `unmapped`, and `words`: every piece of the intent in the order written, with its place and what the proposal made of it (`read`, `unread`, `unknown`, `ignored`, or `name` for the product's name). A word of the form `<axis>=<value>` sets an axis to one of the values `get_theme_axes` lists. A word of degree (slightly, very, less), which no move expresses, and an `<axis>=<value>` the catalogue does not have are in `unmapped` too, each with why in `unread`. Optional `basedOn: { system, palette }`. Optional `pins: { light, dark }` is a brand's exact colours per role ([theming.md](theming.md#pins)): the palette carries them as given, and the accent hue and the neutral hue and tint are read from the pinned fill and page. The recognised words are listed in the tool's description. The proposer is `proposeTheme` in `@polymorph/project/propose` (`packages/project/src/propose.ts`), which takes the house systems and palettes as an argument and runs in a page as on a server. |
 | `render_screen` | Draws a screen `spec` in a real browser under a `system` (and optional `palette` and `mode`; omitted, the project's pairing), or a page the project's dev server serves at `url`, light and dark, at a phone and a desktop width, and returns the layout faults measured in the page as data, followed by one PNG for each view. `data` and `empty` fill the spec's inputs. Needs Playwright's Chromium. Writes nothing. [Seeing a screen](#seeing-a-screen-render_screen) covers it. |
-| `open_in_studio` | A link that opens a system and a palette in [Studio](studio.md#opening-a-link): `https://polymorph.dev/studio#open=v1.theme.<payload>`. Takes `proposal`, an answer of `propose_theme`, or `system` and `palette`, each a shipped one by name or a document; an omitted palette is the system's default. The theme engine admits the pair first, and the project core's `encodeLink` writes it, so Studio reads back the same two documents. The answer is `url`, the two names, `size` and `limit` (the payload's characters and the most it may have, `LINK_LIMIT`), `notes` and `next`. A palette's `moreContrast` is left out, with a note, because Studio opens a linked palette without its partner. The theme is in the link's fragment, which a browser never sends to the site. An unlawful pair, a name the catalogue lacks and a payload over the limit are refused. The address is the published packages' `homepage` with `/studio` (`STUDIO_URL` in `packages/mcp/src/studio-link.ts`). Writes nothing. |
+| `open_in_studio` | A link that opens a system and a palette in [Studio](studio.md#opening-a-link): `https://polymorph.dev/studio#open=v1.theme.<payload>`. Takes `proposal`, an answer of `propose_theme`, or `system` and `palette`, each a shipped one by name or a document; an omitted palette is the system's default. The theme engine admits the pair first, and the project core's `encodeLink` writes it, so Studio reads back the same two documents. The answer is `url`, the two names, `size` and `limit` (the payload's characters and the most it may have, `LINK_LIMIT`), `notes` and `next`. A palette's `moreContrast` is left out, with a note, because Studio opens a linked palette without its partner. The theme is in the link's fragment, which a browser never sends to the site. An unlawful pair, a name the catalogue lacks and a payload over the limit are refused. The address is the published packages' `homepage` with `/studio` (`STUDIO_URL` in `packages/mcp/src/studio-link.ts`). With `screen`, a screen spec as an object or its JSON text, or the path of its file, the link opens that screen, `v1.screen.<payload>`, with the blocks it places and the pair it is drawn in, and the answer adds `screen` and `blocks`, the screen's name and how many blocks it brings. A file in a design project's `screens/` brings the blocks it places and, when no pair is named, the pairing it wears there; another spec names its blocks in `blocks` and wears the pair named or the project's own, as `render_screen` finds it. The tool reads the screen back as Studio reads it first, and refuses one Studio would refuse and one that names an image or an icon, since a link carries no files. Writes nothing. |
 | `check_project` | Takes `path`, a design project's folder (relative to the project, or absolute; a server with no project takes only an absolute one), and an optional `previous`, the folder of the version before. Reads the files the project's layout names (`isProjectPath` in `@polymorph/project`) and no other, follows no link, and checks them with the project core's `fromFiles`, as Studio reads a folder. The answer is `ok`, `holds` (how many screens, blocks, systems, palettes, assets, frames and comment threads), each fault with its `file` (as the folder holds it), its JSON `path` and the element's `id` when the file holds one, `warnings` (a comment thread whose element is gone), `ids` (for each file, how many parts have no id and take a new one, how many keep the one they had in `previous`, and the paths of the new parts of a file that holds ids) and `notes` (an older format, a screen in a file its name does not give, a screen `project.json` does not list). Writes nothing. |
 
 `validate`, `fix` and `fix_file` return a rule the groups report as a warning (the usage rules,

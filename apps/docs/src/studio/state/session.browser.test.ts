@@ -331,6 +331,58 @@ describe('a link', () => {
     expect(state(session).project).toBeNull()
   })
 
+  /** A link to the welcome screen without its image, in a theme of its own. */
+  async function screenLink(): Promise<string> {
+    const project = smallProject()
+    const screen = structuredClone(project.screens['scr_welcome0']!)
+    screen.root.children = screen.root.children?.slice(1)
+    screen.theme = { system: 'brew', palette: 'crema' }
+    const encoded = await encodeLink({
+      kind: 'screen',
+      screen,
+      blocks: [],
+      theme: {
+        system: { ...project.systems['plain']!, name: 'brew' },
+        palette: { ...project.palettes['neutral']!, name: 'crema', accentHue: 30 },
+      },
+    })
+    if ('fault' in encoded) throw new Error(encoded.fault)
+    return encoded.text
+  }
+
+  it('adds a screen with its theme to the open project as one step, the screen wearing it', async () => {
+    const handle = await folderWithProject()
+    const { session } = open({ pickFolder: () => Promise.resolve(handle) })
+    await session.openFolder()
+    history.replaceState(history.state, '', `#open=${await screenLink()}`)
+    await session.start()
+    expect(state(session).offer).toEqual({
+      kind: 'screen',
+      arrives: 'the screen “WelcomeView”, in the system “brew” and the palette “crema”',
+    })
+    await session.acceptLink()
+    const project = state(session).project!
+    const added = Object.values(project.screens).find((screen) => screen.id !== 'scr_welcome0')!
+    expect(added.theme).toEqual({ system: 'brew', palette: 'crema' })
+    expect(Object.keys(project.systems).sort()).toEqual(['brew', 'plain'])
+    expect(state(session).history.past.at(-1)?.label).toBe('Add the screen from a link')
+    session.store.undo()
+    expect(Object.keys(state(session).project!.screens)).toEqual(['scr_welcome0'])
+  })
+
+  it('starts a new project in the screen’s theme when none is open', async () => {
+    const { session } = open()
+    history.replaceState(history.state, '', `#open=${await screenLink()}`)
+    await session.start()
+    await session.acceptLink()
+    const project = state(session).project!
+    expect(project.manifest.main).toEqual({ system: 'brew', palette: 'crema' })
+    const [screen] = Object.values(project.screens)
+    // The screen wears the project's main pairing, so it names none.
+    expect(screen?.name).toBe('WelcomeView')
+    expect(screen?.theme).toBeUndefined()
+  })
+
   it('says why a link that does not read is refused', async () => {
     const { session, notes } = open()
     history.replaceState(history.state, '', '#open=v1.theme.broken')

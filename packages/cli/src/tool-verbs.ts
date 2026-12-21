@@ -169,6 +169,8 @@ export async function runToolVerb(cli: Cli, verb: Verb, argv: string[]): Promise
         return await newProject(verb, asked)
       case 'theme link':
         return await studioLink(verb, asked)
+      case 'screen link':
+        return await screenLink(verb, asked)
       default:
         throw new Error(`polymorph: ${verb.name} names the tools and has no runner`)
     }
@@ -938,6 +940,40 @@ async function studioLink(verb: Verb, asked: Asked): Promise<Outcome> {
       system: named('system', system),
       ...(palette === undefined ? {} : { palette: named('palette', palette) }),
     }
+  }
+  const answer = await ask('open_in_studio', sent)
+  if (answer.isError) return refused(asked, answer)
+  const value = answer.value as StudioLinkReading
+  if (json) printJson(cli, value)
+  else for (const line of studioLinkLines(value)) cli.out(line)
+  return { code: 0 }
+}
+
+/**
+ * `screen link`: `open_in_studio` on a screen's file, in a system and a palette named as `render`
+ * names them, a proposal, or neither, when the tool finds the screen's pairing.
+ */
+async function screenLink(verb: Verb, asked: Asked): Promise<Outcome> {
+  const { cli, args, json, ask } = asked
+  const [spec, ...extra] = args.positionals as [string | undefined, ...string[]]
+  if (spec === undefined || extra.length > 0) throw new UsageError(verb, 'name one screen’s file')
+  const system = args.values.get('system')
+  const palette = args.values.get('palette')
+  const proposalPath = args.values.get('proposal')
+  if (proposalPath !== undefined && (system !== undefined || palette !== undefined)) {
+    throw new UsageError(verb, 'name a system and palette, or `--proposal`, not both')
+  }
+  const blocksPath = args.values.get('blocks')
+  const named = (flag: string, value: string): unknown =>
+    value.endsWith('.json') ? readJson(verb, cli, flag, value) : value
+  const sent: Record<string, unknown> = {
+    screen: folderArgument(cli, spec),
+    ...(blocksPath === undefined ? {} : { blocks: readJson(verb, cli, 'blocks', blocksPath) }),
+    ...(proposalPath === undefined
+      ? {}
+      : { proposal: readJson(verb, cli, 'proposal', proposalPath) }),
+    ...(system === undefined ? {} : { system: named('system', system) }),
+    ...(palette === undefined ? {} : { palette: named('palette', palette) }),
   }
   const answer = await ask('open_in_studio', sent)
   if (answer.isError) return refused(asked, answer)

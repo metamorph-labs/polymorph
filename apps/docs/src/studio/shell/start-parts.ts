@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react'
 
+import { BLOCKS_PART } from '../blocks/start-part'
+import { ONE_OFFS_PART } from '../oneoff/start-part'
 import type { StudioSlotProps } from './slots'
 
 /**
@@ -18,7 +20,7 @@ export interface StartPart {
 }
 
 /** The parts after the layers: the members to insert, the project's blocks. */
-export const SCREEN_VIEW_PARTS: StartPart[] = []
+export const SCREEN_VIEW_PARTS: StartPart[] = [BLOCKS_PART]
 
 /** The parts after the system's controls: the one-offs. */
-export const SYSTEM_VIEW_PARTS: StartPart[] = []
+export const SYSTEM_VIEW_PARTS: StartPart[] = [ONE_OFFS_PART]

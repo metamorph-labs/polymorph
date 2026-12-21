@@ -165,6 +165,62 @@ as a list of what changed: the project's name and main pairing, and each system,
 block and asset added, removed or changed, with the count of elements changed in a screen or a
 block.
 
+## Blocks
+
+A block is a part a designer saves once and places on any screen; the project keeps it in
+`blocks/` ([How a project is stored](#how-a-project-is-stored)). Save as block, in the inspector's
+Block section or on Command or Control with Alt and K, takes the selected element, or selected
+siblings next to each other, and saves them as a block where they are: one element is the block's
+root, and several are held in a `Stack`, or an `Inline` when their parent is one, laid out as their
+parent. The elements keep their ids inside the block, and the arrows and threads on them follow
+them through the placement. An element shown only in some states cannot be part of a block.
+
+The blocks list names each block and where it is placed. Picking a block places it just after the
+selection, on the screen the selection is on, or at the end of the screen on show, and selects
+the placement. A block can be renamed, and deleted while nothing places it.
+
+An element inside a placed block is selected by its address, `<placement>/<element>`. A change to
+it is made in the block (`throughBlocks` in `packages/project/src/blocks.ts`), so it reaches every
+placement, and the inspector says how many other places it reaches before the change. Detach turns
+one placement into plain elements of the screen, with ids of their own; the block and its other
+placements stay. A block whose copies elsewhere differ from it only in their text is shown with a
+hint to ask for a member with those options, and "Copy the request" copies that request.
+
+## Copy and paste
+
+Command or Control with C, X and V copy, cut and paste the selected elements, on one screen or
+between screens, tabs and projects. A copy carries the blocks it places, the inputs it reads, the
+named types of those inputs and the states it shows in. It goes onto the system clipboard as text
+in Studio's own format, and Studio keeps the last copy for a browser that gives the page no
+clipboard. A paste goes just after the selection, or at the end of the screen, with new ids, and
+is selected. A block the project lacks is added with it. An element shown in some states shows in
+the screen's states of the same name, or in every state. A paste the screen cannot hold, such as
+a second main action in a card, is refused with the reason, and makes no step. In a text field the
+keys are the field's own.
+
+## A screen's system
+
+A screen wears the project's main system and palette unless it picks others. The inspector's
+System section, for the selected screen or the screen on show, picks them, and "Same as the
+project" goes back to the main pair. "Duplicate this screen" adds a copy next to it, and "Copy into
+another system" adds a copy that wears another system of the project, named after it, to compare
+the two side by side. Each copy is shown once it is made.
+
+## One-offs
+
+The inspector's Adjust section changes an element's corners, padding, density or tone. A change
+the member takes as its own prop is made at once. Any other asks the one-off question: "Just here"
+makes a one-off at the lowest rung of the exception ladder that makes it (`docs/rules.md`), and
+"Update the system" changes the system so every element of the member follows. The question says
+what each way changes, the update's reach by screen and block, and asks for the reason in at least
+four words, which the change keeps. A way the core refuses is shown with why.
+
+The one-offs list names each one-off, where it is and its reason. Show selects it. "Undo the
+one-off" takes it away, so the element follows the system again. "Fold into the system" makes the
+system say what the one-off says, and undoes the one-offs that say the same on screens in that
+system; the question before it names what the change reaches. A one-off repeated in several places
+is listed first, as the sign to fold it.
+
 ## Keys
 
 | Key | What it does |
@@ -177,6 +233,8 @@ block.
 | Option or Alt with the up or down arrow | Move it among its siblings |
 | Escape | Select what holds it |
 | Enter | Edit its text where the screen draws it |
+| Command or Control with C, X or V | Copy, cut or paste what is selected; a paste goes after the selection |
+| Command or Control with Alt and K | Save what is selected as a block |
 
 In a text field, Z and Y undo and redo the typing, as in any field, and the selection's keys are
 the field's. In a dialog, only Save is Studio's. A key a control has a use for keeps it: Enter on a
@@ -189,10 +247,15 @@ An agent hands a designer a theme or a screen as a link to `/studio#open=v1.<kin
 (the core's link module). On load, Studio reads the fragment once, clears it from the address bar
 and checks the payload. It then names what arrives and asks before it adds anything. A theme
 becomes a system and a palette of the open project, each under a name the project does not hold
-yet, or a new project when none is open. A screen becomes a screen of the open project, with the
-blocks it places, each with ids of its own. Either is one step that undo takes back. A link that
+yet, or a new project when none is open. A system or palette the project holds already, the same
+document under the same name, is not added twice. A screen becomes a screen of the open project,
+with the blocks it places, each with ids of its own. A screen's link may carry the system and
+palette it is drawn in: they are added as a theme's are, and the screen wears them. With no
+project open, the new project wears them. Either is one step that undo takes back. A link that
 does not read is refused with the reason. The MCP tool `open_in_studio` and the verb
-`polymorph theme link` make a theme's link ([tooling.md](tooling.md#themes-theme-propose-and-theme-link)).
+`polymorph theme link` make a theme's link ([tooling.md](tooling.md#themes-theme-propose-and-theme-link)),
+and `open_in_studio` with `screen` and `polymorph screen link` a screen's
+([tooling.md](tooling.md#screens-screen-link)).
 
 ## Moving around the canvas
 

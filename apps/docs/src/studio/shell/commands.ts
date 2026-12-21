@@ -1,3 +1,5 @@
+import { BLOCK_KEYS } from '../blocks/commands'
+import { CLIPBOARD_KEYS } from '../clipboard/commands'
 import { runSelectionCommand, selectionCommandFor } from '../screen/keys'
 import type { Keys } from './keys'
 import type { StudioSlotProps } from './slots'
@@ -38,4 +40,8 @@ export const SELECTION_KEYS: KeyCommand = {
   },
 }
 
-export const PAGE_COMMANDS: readonly KeyCommand[] = [SELECTION_KEYS]
+export const PAGE_COMMANDS: readonly KeyCommand[] = [
+  SELECTION_KEYS,
+  ...CLIPBOARD_KEYS,
+  ...BLOCK_KEYS,
+]

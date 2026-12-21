@@ -335,8 +335,32 @@ function systemUpdate(
   because: string,
   ctx: DecideContext,
 ): SystemWay {
-  const pairing = pairingOf(project, screen)
-  const member = memberOf(element.component)
+  return systemWay(
+    project,
+    pairingOf(project, screen),
+    memberOf(element.component),
+    wish,
+    because,
+    ctx,
+  )
+}
+
+/**
+ * The system update for a wish on every element of a member, in the system of a pairing: the
+ * operations, with what they reach, or the reason there is none. `decide` gives it for one
+ * element of a screen; a one-off folded into the system (`foldOneOffs`) asks it for the member
+ * the one-off changes.
+ */
+export function systemWay(
+  project: Project,
+  pairing: Pairing,
+  member: string,
+  wish: Wish,
+  because: string,
+  ctx: DecideContext,
+): SystemWay {
+  const invalid = wishFaults(wish)
+  if (invalid.length > 0) return { ok: false, faults: invalid }
   const refuse = (message: string): SystemWay => ({
     ok: false,
     faults: [{ path: 'wish', message }],

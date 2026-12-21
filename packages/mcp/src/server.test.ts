@@ -324,7 +324,7 @@ describe('what a client reads before its first call', () => {
 
   it.each([
     ['a server with no project', undefined, 19_300],
-    ['a server with a project', PROJECT, 25_300],
+    ['a server with a project', PROJECT, 26_800],
   ])('keeps %s under its ceiling', async (_, project, ceiling) => {
     const characters = await size(project)
     expect(

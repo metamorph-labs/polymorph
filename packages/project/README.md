@@ -60,7 +60,15 @@ systems, palettes and the theme laws.
   reaches.
 - `decide(project, screen, element, wish, because, ctx)`: the lowest rung of the exception ladder
   that makes one wish on one element, and the system change that makes it for every element of
-  the member. `oneOffs` and `repeated` list the one-offs a project holds.
+  the member. `oneOffs` and `repeated` list the one-offs a project holds. `undoOneOff` takes one
+  away, and `foldOneOffs` makes the system say what one-offs said (`systemWay`) and undoes them.
+- `saveAsBlock`, `placeBlock` and `detachPlacement`: elements saved as a block where they were,
+  a block placed after a node, and a placement turned back into plain elements, with arrows and
+  threads following the elements. `throughBlocks` turns a change named at an element of a placed
+  block (`<placement>/<element>`) into the change to the block, and `blockReach` says where the
+  block is drawn. `nearCopies` finds trees that differ from a block only in their text.
+- `copyNodes` and `pasteNodes`: a copy of elements with the blocks, inputs, types and states
+  they need, and the operations that put it after a node of any screen with fresh ids.
 - `ProjectStore`: the interface of a place a project is kept, a folder, one project file or a
   browser's own storage, which reads and writes files by their paths in the project's folder.
   `toStore(project, log)` and `fromStore(files, registry)` are the project with its history as a

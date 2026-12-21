@@ -12,7 +12,7 @@ import { BLOCK_SHAPE } from './shape'
 
 /**
  * The payload of a Studio link: one theme (a system and a palette), or one screen with its
- * states and the blocks it places, carried after the link's `#`. A link is how an agent hands a
+ * states, the blocks it places and, when it carries one, the theme it wears, after the link's `#`. A link is how an agent hands a
  * designer what it made: nothing is stored on a server, and the fragment never reaches one.
  *
  *   v1.<kind>.<the JSON, compressed with raw deflate, in URL-safe base64>
@@ -28,7 +28,13 @@ export const MAX_INFLATED = 1024 * 1024
 
 export type LinkPayload =
   | { kind: 'theme'; system: System; palette: Palette }
-  | { kind: 'screen'; screen: Screen; blocks: Block[] }
+  | {
+      kind: 'screen'
+      screen: Screen
+      blocks: Block[]
+      /** The system and palette the screen is drawn in, for a project that does not hold them. */
+      theme?: { system: System; palette: Palette }
+    }
 
 type Linked = LinkPayload | { faults: Fault[] }
 
@@ -76,10 +82,12 @@ async function through(bytes: Uint8Array<ArrayBuffer>, stream: ByteStream, limit
 export async function encodeLink(
   payload: LinkPayload,
 ): Promise<{ text: string } | { fault: string }> {
+  const theme = (pair: { system: System; palette: Palette }) =>
+    `{"system":${jsonText(pair.system, SYSTEM_ORDER).trim()},"palette":${jsonText(pair.palette, PALETTE_ORDER).trim()}}`
   const document =
     payload.kind === 'theme'
-      ? `{"system":${jsonText(payload.system, SYSTEM_ORDER).trim()},"palette":${jsonText(payload.palette, PALETTE_ORDER).trim()}}`
-      : `{"screen":${jsonText(payload.screen, SCREEN_ORDER).trim()},"blocks":[${payload.blocks.map((block) => jsonText(block, BLOCK_ORDER).trim()).join(',')}]}`
+      ? theme(payload)
+      : `{"screen":${jsonText(payload.screen, SCREEN_ORDER).trim()},"blocks":[${payload.blocks.map((block) => jsonText(block, BLOCK_ORDER).trim()).join(',')}]${payload.theme === undefined ? '' : `,"theme":${theme(payload.theme)}`}}`
   const compact = JSON.stringify(JSON.parse(document))
   const deflated = await through(
     new TextEncoder().encode(compact),
@@ -140,32 +148,35 @@ export async function decodeLink(input: string, registry: ProjectRegistry): Prom
     const extra = Object.keys(document).filter((key) => key !== 'system' && key !== 'palette')
     if (extra.length > 0)
       return fault(`$.${extra[0]}`, 'a theme link holds `system` and `palette`, and nothing else')
-    const system = systemSchema.safeParse(document['system'])
-    const palette = paletteSchema.safeParse(document['palette'])
-    const faults: Fault[] = []
-    const add = (
-      issues: readonly { path: readonly PropertyKey[]; message: string }[],
-      at: string,
-    ) =>
-      faults.push(
-        ...issues.map((issue) => ({
-          file: '',
-          path: [
-            at,
-            ...issue.path.map((key) => (typeof key === 'number' ? `[${key}]` : `.${String(key)}`)),
-          ].join(''),
-          message: issue.message,
-        })),
-      )
-    if (!system.success) add(system.error.issues, '$.system')
-    if (!palette.success) add(palette.error.issues, '$.palette')
-    if (!system.success || !palette.success) return { faults }
-    return { kind: 'theme', system: system.data, palette: palette.data }
+    const theme = readTheme(document, '$')
+    return 'faults' in theme ? theme : { kind: 'theme', ...theme }
   }
 
-  const extra = Object.keys(document).filter((key) => key !== 'screen' && key !== 'blocks')
-  if (extra.length > 0)
-    return fault(`$.${extra[0]}`, 'a screen link holds `screen` and `blocks`, and nothing else')
+  const extra = Object.keys(document).filter(
+    (key) => key !== 'screen' && key !== 'blocks' && key !== 'theme',
+  )
+  if (extra.length > 0) {
+    return fault(
+      `$.${extra[0]}`,
+      'a screen link holds `screen`, `blocks` and `theme`, and nothing else',
+    )
+  }
+  let theme: { system: System; palette: Palette } | undefined
+  if (document['theme'] !== undefined) {
+    const carried = document['theme']
+    if (!isRecord(carried))
+      return fault('$.theme', 'a theme is an object of `system` and `palette`')
+    const extraTheme = Object.keys(carried).filter((key) => key !== 'system' && key !== 'palette')
+    if (extraTheme.length > 0) {
+      return fault(
+        `$.theme.${extraTheme[0]}`,
+        'a theme holds `system` and `palette`, and nothing else',
+      )
+    }
+    const read = readTheme(carried, '$.theme')
+    if ('faults' in read) return read
+    theme = read
+  }
   const listed = document['blocks'] ?? []
   if (!Array.isArray(listed)) return fault('$.blocks', 'expected a list of blocks')
   const make = idMaker(new Set())
@@ -219,7 +230,40 @@ export async function decodeLink(input: string, registry: ProjectRegistry): Prom
       })),
     }
   }
-  return { kind: 'screen', screen: checked.screen, blocks }
+  return {
+    kind: 'screen',
+    screen: checked.screen,
+    blocks,
+    ...(theme === undefined ? {} : { theme }),
+  }
+}
+
+/** A system and a palette read with the theme's schemas, or their faults at `at`. */
+function readTheme(
+  document: Record<string, unknown>,
+  at: string,
+): { system: System; palette: Palette } | { faults: Fault[] } {
+  const system = systemSchema.safeParse(document['system'])
+  const palette = paletteSchema.safeParse(document['palette'])
+  const faults: Fault[] = []
+  const add = (
+    issues: readonly { path: readonly PropertyKey[]; message: string }[],
+    where: string,
+  ) =>
+    faults.push(
+      ...issues.map((issue) => ({
+        file: '',
+        path: [
+          where,
+          ...issue.path.map((key) => (typeof key === 'number' ? `[${key}]` : `.${String(key)}`)),
+        ].join(''),
+        message: issue.message,
+      })),
+    )
+  if (!system.success) add(system.error.issues, `${at}.system`)
+  if (!palette.success) add(palette.error.issues, `${at}.palette`)
+  if (!system.success || !palette.success) return { faults }
+  return { system: system.data, palette: palette.data }
 }
 
 /** The limit a link's payload is held to, for a page to say before it encodes. */

@@ -13,6 +13,7 @@ import { Inspector } from './inspector/Inspector'
 import { StudioPreview } from './preview/StudioPreview'
 import { liveSelection, placesById, shownScreen } from './screen/layers'
 import { SystemSheet } from './sheet/SystemSheet'
+import { dispatchThroughBlocks } from './blocks/dispatch'
 import { PAGE_COMMANDS } from './shell/commands'
 import { BrowserSupportDialog, KeysDialog } from './shell/HelpDialogs'
 import { HistoryPanel } from './shell/HistoryPanel'
@@ -118,7 +119,8 @@ function Studio({
       : {
           project: state.project,
           writable: state.writable,
-          dispatch: session.store.dispatch,
+          // An edit to an element of a placed block is made in the block (`blocks/dispatch.ts`).
+          dispatch: dispatchThroughBlocks(state.project, REGISTRY, session.store.dispatch),
           view,
           setView: session.view.set,
           registry: REGISTRY,

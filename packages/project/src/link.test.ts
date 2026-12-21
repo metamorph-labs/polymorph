@@ -56,6 +56,22 @@ describe('a link’s payload', () => {
     expect(await decodeLink(text, registry)).toEqual(payload)
   })
 
+  it('carries a screen with the theme it wears, and reads back as it', async () => {
+    const payload = {
+      ...screenPayload(),
+      theme: { system: THEME.system, palette: THEME.palette },
+    } as LinkPayload & { kind: 'screen' }
+    payload.screen.theme = { system: THEME.system.name, palette: THEME.palette.name }
+    const text = await encoded(payload)
+    expect(await decodeLink(text, registry)).toEqual(payload)
+    // The theme is checked as a theme link's is, at its place in the payload.
+    const document = JSON.parse(JSON.stringify(payload)) as Record<string, unknown>
+    delete (document['theme'] as { palette?: unknown }).palette
+    const { kind: _kind, ...body } = document
+    const broken = await decodeLink(`v1.screen.${await deflated(JSON.stringify(body))}`, registry)
+    expect(faultsOf(broken)[0]?.path).toBe('$.theme.palette')
+  })
+
   it('writes the same text whatever order the payload’s keys are in', async () => {
     const payload = screenPayload()
     const reversed = JSON.parse(JSON.stringify(payload), (_key, value: unknown) =>
