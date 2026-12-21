@@ -40,8 +40,8 @@ const SCREEN = 'scr_welcome0'
 function withStates(): Project {
   const project = smallProject()
   project.screens[SCREEN]!.states = [
-    { id: 'st_default0', name: 'Default' },
-    { id: 'st_empty000', name: 'Empty' },
+    { id: 'st_default0', name: 'Default', data: {} },
+    { id: 'st_empty000', name: 'Empty', data: {} },
   ]
   return project
 }

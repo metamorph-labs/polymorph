@@ -1,0 +1,12 @@
+/* The space a frame is drawn in while its picture is made (`PicturePreview.tsx`). Harness CSS: a
+   box of a set height that a frame fitted to its height fills, which no member sets. */
+
+.preview {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  block-size: calc(var(--pm-space-10) * 3);
+  padding: var(--pm-space-3);
+  background: var(--pm-bg-subtle);
+  border-radius: var(--pm-radius-sm);
+}
