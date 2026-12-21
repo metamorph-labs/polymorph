@@ -622,6 +622,9 @@ export function ValueEditor(props: ValueEditorProps) {
   if (bare.kind === 'list' && (value === undefined || value === null || Array.isArray(value))) {
     const items = Array.isArray(value) ? value : []
     const item = withoutNull(bare.item)
+    // Items of a type Studio cannot read, with none yet to show their shape, are written as JSON:
+    // the first item says whether the list is words or rows.
+    if (item.kind === 'unknown' && items.length === 0) return <JsonField {...props} />
     if (scalarKind(item, items[0]) !== undefined) {
       return (
         <Stack gap={2}>

@@ -147,6 +147,15 @@ describe('a value’s editor', () => {
     expect(values.at(-1)).toEqual([{ label: 'Workspace', description: 'What to call it' }])
   })
 
+  it('takes a list of items it cannot read as JSON until it holds one', async () => {
+    const { values } = edit('Mystery[]', undefined, 'days')
+    const field = page.getByRole('textbox', { name: 'days' })
+    await userEvent.fill(field, '[{ "day": "Mon", "signups": 3 }]')
+    await userEvent.keyboard('{Tab}')
+    expect(values.at(-1)).toEqual([{ day: 'Mon', signups: 3 }])
+    await expect.element(page.getByRole('button', { name: 'Edit the rows of days' })).toBeVisible()
+  })
+
   it('takes a type it cannot read as JSON, and says when the text is not JSON', async () => {
     const { values } = edit('Map<string, number>', { a: 1 }, 'weights')
     const field = page.getByRole('textbox', { name: 'weights' })
