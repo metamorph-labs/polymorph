@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -28,11 +29,19 @@ import {
  * place and scale by one CSS transform (`view.ts`). Harness, because no member pans or zooms what
  * it holds, and a design tool's surface has no page to scroll.
  *
- * A person moves around it by dragging its empty surface or with the middle button anywhere, by
- * scrolling (Shift turns a vertical wheel sideways), and with the arrow keys. They zoom with the
- * control or command key held while scrolling, which is also how a trackpad reports a pinch, and
- * with the `+`, `-` and `0` keys. The keys work while the canvas has focus, and a key pressed with
- * control, command or option is left to the browser, whose own zoom a reader may rely on.
+ * A person moves around it by dragging its empty surface, by dragging with Space held or with the
+ * middle button anywhere, by scrolling (Shift turns a vertical wheel sideways), and with the arrow
+ * keys. They zoom with the control or command key held while scrolling, which is also how a
+ * trackpad reports a pinch, and with the `+`, `-` and `0` keys. The keys work while the canvas has
+ * focus, and a key pressed with control, command or option is left to the browser, whose own zoom
+ * a reader may rely on.
+ *
+ * An owner that selects and moves what the canvas holds takes the primary button's presses
+ * (`onPress`), and a drag of the empty surface is then the owner's too; Space and the middle button
+ * still pan. It takes keys before the canvas does (`onKey`), draws a layer over the content in
+ * the canvas's own pixels (`overlay`), which keeps its size at every zoom, and a notice in the
+ * middle of the canvas (`notice`), such as an empty state. The view is the
+ * canvas's own unless the owner holds it (`view`).
  *
  * The canvas is a focusable `application`, as ImageEditor's stage is, because a screen reader in
  * its reading mode keeps the arrow keys for itself. Its description says what the keys do. Its
@@ -48,9 +57,29 @@ export interface CanvasProps {
   zoomLabel: string
   /** The view it opens at. */
   defaultView?: CanvasView
+  /** The view, for an owner that holds it: the canvas then reports each change and keeps none. */
+  view?: CanvasView
   onViewChange?: (view: CanvasView) => void
+  /**
+   * A press of the primary button that is not a pan, at a point of the viewport: the owner's to
+   * select or move with. Without it, a drag of the empty surface pans.
+   */
+  onPress?: (event: PointerEvent<HTMLDivElement>, at: ViewPoint) => void
+  /** A key pressed while the canvas has focus, before the canvas's own keys; `true` takes it. */
+  onKey?: (event: KeyboardEvent<HTMLDivElement>) => boolean
+  /** The viewport's size, each time it changes. */
+  onResize?: (size: { width: number; height: number }) => void
+  /** The id of the element of the content that is active, which a screen reader says. */
+  activeDescendant?: string
+  /** Drawn over the content in the canvas's own pixels, outside the transform. */
+  overlay?: ReactNode
+  /** Drawn in the middle of the canvas, over everything, and taking presses: an empty state. */
+  notice?: ReactNode
   children?: ReactNode
 }
+
+/** What in the overlay takes a press of its own, so the press is not the canvas's. */
+const CONTROLS = 'button, a, input, select, textarea, [role="menuitem"], [role="menu"]'
 
 /** How far an arrow key moves the view, in screen pixels, and how far with Shift held. */
 const PAN_STEP = 40
@@ -70,25 +99,65 @@ export function Canvas({
   description,
   zoomLabel,
   defaultView = START_VIEW,
+  view: held,
   onViewChange,
+  onPress,
+  onKey,
+  onResize,
+  activeDescendant,
+  overlay,
+  notice,
   children,
 }: CanvasProps) {
   const viewport = useRef<HTMLDivElement>(null)
   const layer = useRef<HTMLDivElement>(null)
-  const [view, setView] = useState(defaultView)
+  const [own, setOwn] = useState(defaultView)
+  const view = held ?? own
   const descriptionId = useId()
 
   // Every view after the first is reported. The callback is read from a ref, so a caller that
   // passes a new function on each render does not report a view twice.
   const report = useRef(onViewChange)
+  const current = useRef(view)
   useLayoutEffect(() => {
     report.current = onViewChange
+    current.current = view
   })
   const first = useRef(view)
   useEffect(() => {
-    if (view === first.current) return
-    report.current?.(view)
-  }, [view])
+    if (held !== undefined || own === first.current) return
+    report.current?.(own)
+  }, [own, held])
+
+  /** Moves to a view: the canvas's own, or the owner's, who is told. */
+  const setView = useCallback(
+    (next: CanvasView | ((before: CanvasView) => CanvasView)) => {
+      if (held === undefined) {
+        setOwn(next)
+        return
+      }
+      const value = typeof next === 'function' ? next(current.current) : next
+      current.current = value
+      report.current?.(value)
+    },
+    [held],
+  )
+
+  // The viewport's size, for an owner that works out what is in view.
+  const resized = useRef(onResize)
+  useLayoutEffect(() => {
+    resized.current = onResize
+  })
+  useLayoutEffect(() => {
+    const element = viewport.current
+    if (element === null) return
+    const measure = () =>
+      resized.current?.({ width: element.clientWidth, height: element.clientHeight })
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
 
   // The zoom is said once it has rested, and only after it has changed.
   const percent = zoomPercent(view.zoom)
@@ -125,16 +194,32 @@ export function Canvas({
     }
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => element.removeEventListener('wheel', onWheel)
-  }, [])
+  }, [setView])
 
   const grip = useRef<{ pointer: number; from: ViewPoint; view: CanvasView } | null>(null)
   const [panning, setPanning] = useState(false)
+  // Space held while the canvas has focus turns a drag of the primary button into a pan.
+  const [hand, setHand] = useState(false)
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    // The primary button pans from the empty surface, where it presses nothing else; the middle
-    // button pans from anywhere.
+    if (event.target instanceof Element && event.target.closest(CONTROLS) !== null) return
+    // The primary button pans from the empty surface, where it presses nothing else, unless the
+    // owner takes its presses; with Space held it pans from anywhere, and so does the middle
+    // button.
     const empty = event.target === event.currentTarget || event.target === layer.current
-    if (!(event.button === 1 || (event.button === 0 && empty))) return
+    const pans =
+      event.button === 1 || (event.button === 0 && (hand || (empty && onPress === undefined)))
+    // What the overlay draws that takes presses, such as a note, takes its own. Its empty space
+    // takes none, so a press there reaches the content under it.
+    const overlaid =
+      event.target instanceof Element && event.target.closest('[data-canvas-overlay]') !== null
+    if (event.button === 0 && !pans && onPress !== undefined) {
+      if (overlaid) return
+      const box = event.currentTarget.getBoundingClientRect()
+      onPress(event, { x: event.clientX - box.left, y: event.clientY - box.top })
+      return
+    }
+    if (!pans) return
     // Capture keeps the drag going when the pointer leaves the canvas. A pointer the browser is
     // not tracking, such as a test's own event, cannot be captured, and the drag still pans while
     // the pointer stays over the canvas.
@@ -165,6 +250,16 @@ export function Canvas({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return
+    if (event.key === ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault()
+      setHand(true)
+      return
+    }
+    if (onKey?.(event) === true) {
+      event.preventDefault()
+      return
+    }
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const element = viewport.current
     if (element === null) return
@@ -205,7 +300,10 @@ export function Canvas({
         aria-label={label}
         aria-describedby={descriptionId}
         tabIndex={0}
+        aria-activedescendant={activeDescendant}
         data-panning={panning ? '' : undefined}
+        data-hand={hand ? '' : undefined}
+        data-presses={onPress === undefined ? undefined : ''}
         data-zoom={view.zoom}
         style={{
           backgroundSize: `${dots} ${dots}`,
@@ -217,6 +315,10 @@ export function Canvas({
         onPointerCancel={onPointerEnd}
         onMouseDown={onMouseDown}
         onKeyDown={onKeyDown}
+        onKeyUp={(event) => {
+          if (event.key === ' ') setHand(false)
+        }}
+        onBlur={() => setHand(false)}
       >
         <div
           ref={layer}
@@ -227,7 +329,13 @@ export function Canvas({
         >
           {children}
         </div>
+        {overlay === undefined ? null : (
+          <div className={styles.overlay} data-canvas-overlay="">
+            {overlay}
+          </div>
+        )}
       </div>
+      {notice === undefined ? null : <div className={styles.notice}>{notice}</div>}
       <p id={descriptionId} hidden>
         {description}
       </p>

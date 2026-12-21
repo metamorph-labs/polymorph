@@ -26,6 +26,20 @@
   cursor: grabbing;
 }
 
+/* Where the owner takes the primary button's presses, they select and move what the canvas holds,
+   and Space held turns a drag back into a pan. */
+.viewport[data-presses] {
+  cursor: default;
+}
+
+.viewport[data-presses][data-hand] {
+  cursor: grab;
+}
+
+.viewport[data-presses][data-panning] {
+  cursor: grabbing;
+}
+
 /* The focus mark is a line on the canvas's own edge, inside it, because the panels and the bar
    meet the canvas at every other edge. */
 .viewport:focus-visible {
@@ -40,6 +54,29 @@
   top: 0;
   left: 0;
   transform-origin: 0 0;
+}
+
+/* What the owner draws over the content, in the canvas's own pixels, so it keeps its size at
+   every zoom. It takes presses only where what it draws takes them. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A notice in the middle of the canvas, such as an empty state. Only what it draws takes presses,
+   so the canvas around it still pans. */
+.notice {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--pm-space-8);
+  pointer-events: none;
+}
+
+.notice > * {
+  pointer-events: auto;
 }
 
 /* The zoom, at the canvas's bottom end. It takes no press, so a drag that starts on it pans. */

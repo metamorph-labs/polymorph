@@ -1,0 +1,11 @@
+/* Where a canvas's still pictures are made (`Darkroom.tsx`). Harness CSS: a frame drawn out of
+   sight, which no member holds. It keeps its size, so the screen in it lays out at the frame's
+   width, and it sits past the window's bottom right corner, where nobody sees it or presses it. */
+
+.darkroom {
+  position: fixed;
+  top: 100%;
+  left: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}

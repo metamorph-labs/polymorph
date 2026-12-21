@@ -52,6 +52,15 @@
   outline-offset: 0;
 }
 
+/* Drawn at its own size on a canvas, the screen is the frame the canvas draws around it, which
+   holds its edge. */
+.frame[data-fit='none'] .box {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .page {
   position: absolute;
   top: 0;
