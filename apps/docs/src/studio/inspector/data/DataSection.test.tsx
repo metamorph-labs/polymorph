@@ -6,8 +6,8 @@ import { page, userEvent } from 'vitest/browser'
 
 import { installThemes } from '../../../themes'
 import { loadStarter } from '../../starter/starter'
-import { drawSection, type Drawn } from '../section.fixture'
-import { SECTIONS } from '../sections'
+import { drawSection, inspect, type Drawn } from '../section.fixture'
+import { INSPECTOR_SECTIONS } from '../sections'
 import { DataSection } from './DataSection'
 
 /**
@@ -42,17 +42,18 @@ const stateData = (project: Project, id = DEFAULT) =>
   inbox(project).states!.find((state) => state.id === id)!.data
 
 function data(element: string, project = starter, state = DEFAULT): Drawn {
-  drawn = drawSection(DataSection, project, [element], { screen: INBOX, state })
+  drawn = drawSection(DataSection, project, INBOX, [element], { state })
   return drawn
 }
 
 describe('the data section', () => {
   it('shows for an element that shows data, and not for one whose props are words or actions', () => {
-    const when = SECTIONS.find((section) => section.id === 'data')!.when
-    expect(when(['n_tickettb'], starter)).toBe(true)
-    expect(when(['n_41ealv92'], starter)).toBe(true)
-    expect(when(['n_7ugzikga'], starter)).toBe(false)
-    expect(when([INBOX], starter)).toBe(false)
+    const when = INSPECTOR_SECTIONS.find((section) => section.id === 'data')!.when
+    const of = (ids: string[]) => when(inspect(starter, INBOX, ids), starter)
+    expect(of(['n_tickettb'])).toBe(true)
+    expect(of(['n_41ealv92'])).toBe(true)
+    expect(of(['n_7ugzikga'])).toBe(false)
+    expect(of([])).toBe(false)
   })
 
   it('edits a table’s rows in a grid, each cell by its column’s type', async () => {

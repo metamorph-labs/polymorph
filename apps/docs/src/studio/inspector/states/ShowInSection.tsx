@@ -1,4 +1,12 @@
-import { Alert, Button, CheckboxGroup, FormField, Inline, Stack } from '@polymorph/react-ui'
+import {
+  Alert,
+  Button,
+  CheckboxGroup,
+  FormField,
+  Heading,
+  Inline,
+  Stack,
+} from '@polymorph/react-ui'
 import { useState } from 'react'
 
 import type { InspectorSectionProps } from '../sections'
@@ -10,21 +18,15 @@ import { showIn } from './states'
  * chooses some, such as an empty state's message shown only in "Empty". The choice is written as
  * the element's `states`; choosing every state writes none.
  */
-export function ShowInSection({
-  project,
-  writable,
-  dispatch,
-  view,
-  selection,
-}: InspectorSectionProps) {
+export function ShowInSection({ writable, dispatch, view, selection }: InspectorSectionProps) {
   const [error, setError] = useState<string | undefined>(undefined)
-  const selected = selectedElement(project, selection)
+  const selected = selectedElement(selection)
   if (selected === undefined) return null
   const { screen, element } = selected
   const states = screen.states ?? []
   const all = states.map((state) => state.id)
   const shownIn = element.states ?? all
-  const onShow = stateOnShow(project, screen, [], view.state)
+  const onShow = stateOnShow(screen, view.state)
   const onShowName = states.find((state) => state.id === onShow)?.name
 
   const write = (chosen: readonly string[], label: string) => {
@@ -43,6 +45,9 @@ export function ShowInSection({
 
   return (
     <Stack gap={3}>
+      <Heading level={4} size="md">
+        States
+      </Heading>
       <FormField label="Shows in" description={description}>
         <CheckboxGroup
           disabled={!writable}

@@ -1,4 +1,4 @@
-import type { Project } from '@polymorph/project'
+import type { Place, Project, Screen } from '@polymorph/project'
 import type { ComponentType } from 'react'
 
 import type { StudioSlotProps } from '../shell/slots'
@@ -6,50 +6,59 @@ import { DataSection } from './data/DataSection'
 import { mayShowData } from './data/sources'
 import { ShowInSection } from './states/ShowInSection'
 import { StatesSection } from './states/StatesSection'
-import { frameOf, selectedElement } from './target'
+import { selectedElement } from './target'
 
 /**
- * The inspector's sections. The inspector draws, for what is selected, each section whose `when`
- * holds, in this order, under its title. A section draws no heading of its own.
+ * The sections the inspector draws after its own fields: the places other parts of Studio fill.
+ * The inspector draws its own fields first (an element's props, or the screen's name and purpose),
+ * then each section here whose `when` holds for the selection, in this list's order, each under
+ * a separator. A section draws its own heading, at level 4, under the inspector's level 3 heading
+ * that names what is inspected.
  *
- * A section reads and changes the project through the props every part of Studio is handed
- * (`StudioSlotProps`), and takes the selection as the inspector reads it.
+ * A section changes the project only through `dispatch`, as one labelled step, and reads the view
+ * through `view`, as every slot does.
  */
 
+/** What the inspector shows: the screen, and what of it is selected, each with its place. */
+export interface Inspected {
+  screen: Screen
+  /** The selected elements and placed blocks, in the order selected; empty for the screen. */
+  ids: readonly string[]
+  /** Each selected node with its place in the screen's tree, in the same order. */
+  places: readonly Place[]
+}
+
+/** What a section is drawn with: what every slot is handed, and what is inspected. */
 export interface InspectorSectionProps extends StudioSlotProps {
-  /** The lasting ids of what is selected: screens, elements, frames. */
-  selection: readonly string[]
+  selection: Inspected
 }
 
 export interface InspectorSection {
-  /** Unique among the sections. */
+  /** A name for the section, unique in the list. */
   id: string
-  /** The words the inspector shows above the section. */
-  title: string
-  /** Whether the section has something to show for this selection. */
-  when: (selection: readonly string[], project: Project) => boolean
+  /**
+   * Whether the section shows for this selection. `selection.ids` is empty while the screen
+   * itself is inspected.
+   */
+  when: (selection: Inspected, project: Project) => boolean
   Section: ComponentType<InspectorSectionProps>
 }
 
-export const SECTIONS: readonly InspectorSection[] = [
+/**
+ * The sections, in the order they are drawn: the screen's states while the screen is inspected,
+ * and for one element the states it shows in and the data it shows.
+ */
+export const INSPECTOR_SECTIONS: InspectorSection[] = [
   {
     id: 'states',
-    title: 'States',
-    // A screen, a frame, or nothing: the screen on show.
-    when: (selection, project) =>
-      (selection.length === 0 && project.manifest.screens.length > 0) ||
-      (selection.length === 1 &&
-        (project.screens[selection[0] as string] !== undefined ||
-          frameOf(project, selection[0] as string) !== undefined)) ||
-      false,
+    when: (selection) => selection.ids.length === 0,
     Section: StatesSection,
   },
   {
     id: 'show-in',
-    title: 'Show in',
     // An element in a place that draws, on a screen with more than one state.
-    when: (selection, project) => {
-      const selected = selectedElement(project, selection)
+    when: (selection) => {
+      const selected = selectedElement(selection)
       return (
         selected !== undefined &&
         selected.place.seat.kind !== 'root' &&
@@ -61,10 +70,9 @@ export const SECTIONS: readonly InspectorSection[] = [
   },
   {
     id: 'data',
-    title: 'Data',
     // An element that shows data: bound to the screen's, or structured data it holds itself.
-    when: (selection, project) => {
-      const selected = selectedElement(project, selection)
+    when: (selection) => {
+      const selected = selectedElement(selection)
       return selected !== undefined && mayShowData(selected.screen, selected.element)
     },
     Section: DataSection,

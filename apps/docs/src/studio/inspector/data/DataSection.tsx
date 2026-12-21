@@ -1,5 +1,5 @@
 import { sampleData } from '@polymorph/project'
-import { Alert, Button, Inline, Stack, Switch, Text } from '@polymorph/react-ui'
+import { Alert, Button, Heading, Inline, Stack, Switch, Text } from '@polymorph/react-ui'
 import { useState } from 'react'
 
 import type { InspectorSectionProps } from '../sections'
@@ -16,7 +16,6 @@ import { ValueEditor } from './ValueEditor'
  * written into the element.
  */
 export function DataSection({
-  project,
   writable,
   dispatch,
   view,
@@ -25,15 +24,25 @@ export function DataSection({
 }: InspectorSectionProps) {
   const [everyState, setEveryState] = useState(false)
   const [error, setError] = useState<string | undefined>(undefined)
-  const selected = selectedElement(project, selection)
+  const selected = selectedElement(selection)
   if (selected === undefined) return null
   const { screen, element } = selected
   const states = screen.states ?? []
-  const shown = stateOnShow(project, screen, [], view.state)
+  const shown = stateOnShow(screen, view.state)
   const shownName = states.find((state) => state.id === shown)?.name
   const sources = dataSources(screen, element, registry)
+  const heading = (
+    <Heading level={4} size="md">
+      Data
+    </Heading>
+  )
   if (sources.length === 0) {
-    return <Text tone="secondary">This element shows no data of its own.</Text>
+    return (
+      <Stack gap={3}>
+        {heading}
+        <Text tone="secondary">This element shows no data of its own.</Text>
+      </Stack>
+    )
   }
 
   const write = (source: DataSource, value: Parameters<typeof writeSource>[2]) => {
@@ -56,6 +65,7 @@ export function DataSection({
 
   return (
     <Stack gap={4}>
+      {heading}
       {fromState && states.length === 0 ? (
         <Text size="sm" tone="secondary">
           This element shows the screen’s data, which Studio fills with samples. Add a state to the

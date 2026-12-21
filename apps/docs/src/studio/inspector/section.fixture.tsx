@@ -1,4 +1,11 @@
-import { applyAll, type Operation, type Project, type StepDetails } from '@polymorph/project'
+import {
+  applyAll,
+  places,
+  type Operation,
+  type Project,
+  type Screen,
+  type StepDetails,
+} from '@polymorph/project'
 import { DATA_ATTRS } from '@polymorph/theme'
 import { useRef, useState, type ComponentType } from 'react'
 import { flushSync } from 'react-dom'
@@ -8,7 +15,7 @@ import { REGISTRY } from '../../registry'
 import type { Dispatch } from '../state/context'
 import { START, type StudioView } from '../state/view-store'
 import { STUDIO_PAIRING } from '../StudioPage'
-import type { InspectorSectionProps } from './sections'
+import type { Inspected, InspectorSectionProps } from './sections'
 
 /**
  * What the inspector sections' tests share: a section drawn by itself, wired to a small store over
@@ -30,14 +37,27 @@ export interface Drawn {
   unmount: () => void
 }
 
+/**
+ * What the inspector inspects when `ids` are selected on a screen: the screen itself when there
+ * are none. Read from the project as it is when the section draws, as the inspector reads it.
+ */
+export function inspect(project: Project, screen: string, ids: readonly string[] = []): Inspected {
+  const held = project.screens[screen] as Screen
+  const found = places(held.root)
+  const placed = ids.flatMap((id) => found.filter((place) => place.node.id === id))
+  return { screen: held, ids: placed.map((place) => place.node.id as string), places: placed }
+}
+
+/** Draws a section over `initial`, inspecting `ids` of `screen`. */
 export function drawSection(
   Section: ComponentType<InspectorSectionProps>,
   initial: Project,
-  selection: readonly string[],
+  screen: string,
+  ids: readonly string[] = [],
   view: Partial<StudioView> = {},
 ): Drawn {
   const sent: Sent[] = []
-  const held = { project: initial, view: { ...START, ...view } }
+  const held = { project: initial, view: { ...START, screen, ...view } }
 
   function Store() {
     const [project, setProject] = useState(initial)
@@ -65,7 +85,7 @@ export function drawSection(
           })
         }
         registry={REGISTRY}
-        selection={selection}
+        selection={inspect(project, screen, ids)}
       />
     )
   }

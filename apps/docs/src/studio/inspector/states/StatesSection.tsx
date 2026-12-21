@@ -20,7 +20,7 @@ import { useState, type FormEvent } from 'react'
 import { inputSources, sourceValue, writeSource } from '../data/sources'
 import { ValueEditor } from '../data/ValueEditor'
 import type { InspectorSectionProps } from '../sections'
-import { frameOf, screenOfSelection, stateOnShow } from '../target'
+import { stateOnShow } from '../target'
 import {
   addState,
   duplicateState,
@@ -34,8 +34,8 @@ import {
 } from './states'
 
 /**
- * The states of the screen a person has selected, or of the screen on show when nothing is: the
- * named sets of sample data the screen is shown with. A person picks the state the preview shows,
+ * The states of the screen being inspected: the named sets of sample data the screen is shown
+ * with. A person picks the state the preview shows,
  * adds, renames, duplicates, moves and deletes states, and edits the data of the state on show.
  *
  * The first state is the one a screen opens in. Each change is one step of undo.
@@ -57,11 +57,9 @@ export function StatesSection({
   // Each dialog opens fresh, with the name it starts from.
   const [opened, setOpened] = useState(0)
 
-  const screen = screenOfSelection(project, selection, view.screen)
-  if (screen === undefined) return null
+  const screen = selection.screen
   const states = screen.states ?? []
-  const shown = stateOnShow(project, screen, selection, view.state)
-  const frame = selection.length === 1 ? frameOf(project, selection[0] as string) : undefined
+  const shown = stateOnShow(screen, view.state)
 
   const run = (planned: Planned, label: string, tag?: string): boolean => {
     if (!planned.ok) {
@@ -77,18 +75,8 @@ export function StatesSection({
     return true
   }
 
-  /** Shows a state: in the selected frame, or in the preview. */
-  const show = (id: string) => {
-    if (frame !== undefined) {
-      const name = states.find((state) => state.id === id)?.name ?? ''
-      run(
-        { ok: true, ops: [{ type: 'frame.set', id: frame.id, field: 'state', value: id }] },
-        `Show “${name}” in the frame`,
-      )
-      return
-    }
-    setView({ screen: screen.id, state: id })
-  }
+  /** Shows a state on the stage. */
+  const show = (id: string) => setView({ screen: screen.id, state: id })
 
   const duplicate = (id: string) => {
     const planned = duplicateState(screen, id)
@@ -123,6 +111,9 @@ export function StatesSection({
 
   return (
     <Stack gap={4}>
+      <Heading level={4} size="md">
+        States
+      </Heading>
       {states.length === 0 ? (
         <EmptyState
           icon="add"

@@ -6,8 +6,8 @@ import { page, userEvent } from 'vitest/browser'
 
 import { installThemes } from '../../../themes'
 import { loadStarter } from '../../starter/starter'
-import { drawSection, type Drawn } from '../section.fixture'
-import { SECTIONS } from '../sections'
+import { drawSection, inspect, type Drawn } from '../section.fixture'
+import { INSPECTOR_SECTIONS } from '../sections'
 import { ShowInSection } from './ShowInSection'
 import { StatesSection } from './StatesSection'
 
@@ -42,8 +42,8 @@ afterEach(() => {
 const inbox = (project: Project): Screen => project.screens[INBOX] as Screen
 const names = (project: Project) => (inbox(project).states ?? []).map((state) => state.name)
 
-function states(selection: readonly string[] = [INBOX], project = starter): Drawn {
-  drawn = drawSection(StatesSection, project, selection)
+function states(project = starter): Drawn {
+  drawn = drawSection(StatesSection, project, INBOX)
   return drawn
 }
 
@@ -54,12 +54,10 @@ async function act(state: string, action: string) {
 }
 
 describe('the states section', () => {
-  it('shows for a screen, a frame or nothing, and not for an element', () => {
-    const when = SECTIONS.find((section) => section.id === 'states')!.when
-    const frame = starter.canvas.frames[0]!.id
-    expect(
-      [[], [INBOX], [frame], ['n_tickettb']].map((selection) => when(selection, starter)),
-    ).toEqual([true, true, true, false])
+  it('shows while the screen is inspected, and not for an element', () => {
+    const when = INSPECTOR_SECTIONS.find((section) => section.id === 'states')!.when
+    expect(when(inspect(starter, INBOX), starter)).toBe(true)
+    expect(when(inspect(starter, INBOX, ['n_tickettb']), starter)).toBe(false)
   })
 
   it('lists the states, marks the one on show and shows another when it is picked', async () => {
@@ -122,7 +120,7 @@ describe('the states section', () => {
     ;(placeOf(inbox(shownOnlyInEmpty).root, table.id)!.node as { states?: string[] }).states = [
       EMPTY,
     ]
-    const { project, sent } = states([INBOX], shownOnlyInEmpty)
+    const { project, sent } = states(shownOnlyInEmpty)
     await act('Loading', 'Delete')
     await vi.waitFor(() => expect(names(project())).toEqual(['Default', 'Empty']))
     expect(sent.at(-1)?.details.label).toBe('Delete the state “Loading”')
@@ -165,7 +163,7 @@ describe('the states section', () => {
   it('offers a screen with no states its first, named Default', async () => {
     const bare: Project = structuredClone(starter)
     bare.screens[INBOX] = { ...inbox(bare), states: [] }
-    const { project } = states([INBOX], bare)
+    const { project } = states(bare)
     await expect.element(page.getByText('One look so far')).toBeVisible()
     await userEvent.click(page.getByRole('button', { name: 'Add a state' }))
     const dialog = page.getByRole('dialog', { name: 'Add a state' })
@@ -185,14 +183,14 @@ describe('the states section', () => {
 
 describe('the show-in section', () => {
   it('shows for an element of a screen with states, and not for its root', () => {
-    const when = SECTIONS.find((section) => section.id === 'show-in')!.when
-    expect(when(['n_tickettb'], starter)).toBe(true)
-    expect(when([inbox(starter).root.id], starter)).toBe(false)
-    expect(when([INBOX], starter)).toBe(false)
+    const when = INSPECTOR_SECTIONS.find((section) => section.id === 'show-in')!.when
+    expect(when(inspect(starter, INBOX, ['n_tickettb']), starter)).toBe(true)
+    expect(when(inspect(starter, INBOX, [inbox(starter).root.id]), starter)).toBe(false)
+    expect(when(inspect(starter, INBOX), starter)).toBe(false)
   })
 
   it('writes the states an element shows in, keeps the last one, and returns it to every state', async () => {
-    drawn = drawSection(ShowInSection, starter, ['n_tickettb'], { screen: INBOX, state: LOADING })
+    drawn = drawSection(ShowInSection, starter, INBOX, ['n_tickettb'], { state: LOADING })
     const { project, sent } = drawn
     const element = () =>
       placeOf(inbox(project()).root, 'n_tickettb')!.node as { states?: string[] }
