@@ -254,17 +254,33 @@ export function CanvasArea(slot: StudioSlotProps) {
 
   // What the rest of the page asks: words to say, frames to bring into view.
   const showBoxes = useRef((_boxes: Rect[]) => {})
+  const readBox = useRef((_box: Rect, _zoom: number) => {})
   useLayoutEffect(() => {
     showBoxes.current = (asked) => {
       const box = bounds(asked)
       if (place !== null && box !== null) goTo(showing(place, box))
+    }
+    readBox.current = (box, least) => {
+      if (place === null) return
+      if (place.zoom >= least) {
+        goTo(showing(place, box))
+        return
+      }
+      // The box's middle comes to the middle of the room, at the zoom asked for.
+      const shown = room()
+      goTo({
+        zoom: least,
+        x: shown.x + shown.width / 2 - (box.x + box.width / 2) * least,
+        y: shown.y + shown.height / 2 - (box.y + box.height / 2) * least,
+      })
     }
   })
   useEffect(
     () =>
       hearCanvas(setView, (request) => {
         if (request.kind === 'say') say(request.words)
-        else showBoxes.current(request.boxes)
+        else if (request.kind === 'show') showBoxes.current(request.boxes)
+        else readBox.current(request.box, request.zoom)
       }),
     [setView, say],
   )

@@ -28,7 +28,7 @@
       "id": "frm_overvw00",
       "screen": "scr_overvw00",
       "x": 0,
-      "y": 1040,
+      "y": 1280,
       "width": 1280,
       "height": 800
     },
@@ -36,7 +36,7 @@
       "id": "frm_billing0",
       "screen": "scr_billing0",
       "x": 1440,
-      "y": 1040,
+      "y": 1280,
       "width": 1280,
       "height": 800
     },
@@ -44,7 +44,7 @@
       "id": "frm_issue000",
       "screen": "scr_issue000",
       "x": 0,
-      "y": 2080,
+      "y": 2560,
       "width": 1280,
       "height": 800
     },
@@ -52,7 +52,7 @@
       "id": "frm_accounts",
       "screen": "scr_accounts",
       "x": 1440,
-      "y": 2080,
+      "y": 2560,
       "width": 1280,
       "height": 800
     },
@@ -60,7 +60,7 @@
       "id": "frm_signin00",
       "screen": "scr_signin00",
       "x": 0,
-      "y": 3120,
+      "y": 3840,
       "width": 390,
       "height": 844
     },
@@ -68,7 +68,7 @@
       "id": "frm_onboard0",
       "screen": "scr_onboard0",
       "x": 550,
-      "y": 3120,
+      "y": 3840,
       "width": 1280,
       "height": 800
     },
@@ -76,7 +76,7 @@
       "id": "frm_assist00",
       "screen": "scr_assist00",
       "x": 0,
-      "y": 4160,
+      "y": 5120,
       "width": 1280,
       "height": 800
     }

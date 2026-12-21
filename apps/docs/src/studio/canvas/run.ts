@@ -19,7 +19,10 @@ import type { Arranged } from './arrange'
  * canvas units. A box is asked for, not a frame, because a frame added in the same step is not
  * drawn yet.
  */
-export type CanvasRequest = { kind: 'say'; words: string } | { kind: 'show'; boxes: Rect[] }
+export type CanvasRequest =
+  | { kind: 'say'; words: string }
+  | { kind: 'show'; boxes: Rect[] }
+  | { kind: 'read'; box: Rect; zoom: number }
 
 type Listener = (request: CanvasRequest) => void
 
@@ -44,6 +47,13 @@ export const sayOnCanvas = (slot: Pick<StudioSlotProps, 'setView'>, words: strin
 /** Moves the canvas, if it is on show, so that the boxes of frames are in view. */
 export const showOnCanvas = (slot: Pick<StudioSlotProps, 'setView'>, boxes: Rect[]) =>
   ask(slot, { kind: 'show', boxes })
+
+/**
+ * Moves the canvas, if it is on show, so that a box is in view at `zoom` at least: a note just
+ * added, whose text is too small to read at the zoom that shows every frame.
+ */
+export const readOnCanvas = (slot: Pick<StudioSlotProps, 'setView'>, box: Rect, zoom: number) =>
+  ask(slot, { kind: 'read', box, zoom })
 
 /** The boxes of the frames a change adds. */
 export const addedBoxes = (change: Arranged): Rect[] =>

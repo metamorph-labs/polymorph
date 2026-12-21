@@ -187,7 +187,7 @@ describe('the Canvas area', () => {
     expect(moved.x % 8).toBe(0)
     expect(moved.y % 8).toBe(0)
     expect(Math.abs(moved.x - 101)).toBeLessThanOrEqual(8)
-    expect(Math.abs(moved.y - (3120 + 43))).toBeLessThanOrEqual(8)
+    expect(Math.abs(moved.y - (3840 + 43))).toBeLessThanOrEqual(8)
   })
 
   it('moves between frames by keys in reading order, opens one, and comes back to it', async () => {

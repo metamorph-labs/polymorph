@@ -138,8 +138,8 @@ describe('changes to the canvas', () => {
     const change = moveFrames(starter, ['grp_row00001'], 16, -8)
     expect(change.ok && change.label).toBe('Move 2 frames')
     const moved = applied(change)
-    expect(frameBox(frame(moved, 'frm_overvw00'))).toMatchObject({ x: 16, y: 1032 })
-    expect(frameBox(frame(moved, 'frm_billing0'))).toMatchObject({ x: 1456, y: 1032 })
+    expect(frameBox(frame(moved, 'frm_overvw00'))).toMatchObject({ x: 16, y: 1272 })
+    expect(frameBox(frame(moved, 'frm_billing0'))).toMatchObject({ x: 1456, y: 1272 })
     expect(moveFrames(starter, [], 8, 0).ok).toBe(false)
   })
 
@@ -152,7 +152,7 @@ describe('changes to the canvas', () => {
     const back = applied(nudgeFrames(off, ['frm_signin00'], { x: -1, y: 0 }, 1, space), off)
     expect(frame(back, 'frm_signin00').x).toBe(0)
     const far = applied(nudgeFrames(starter, ['frm_signin00'], { x: 0, y: 1 }, 8, space))
-    expect(frame(far, 'frm_signin00').y).toBe(3120 + 8 * space.grid)
+    expect(frame(far, 'frm_signin00').y).toBe(3840 + 8 * space.grid)
   })
 
   it('line frames up along an edge or a centre, and space three or more evenly', () => {
@@ -267,9 +267,9 @@ describe('changes to the canvas', () => {
   })
 
   it('add a frame for a screen in a free place, at the size of its other frames', () => {
-    const change = addFrame(starter, 'scr_signin00', { x: 0, y: 3120 }, space, maker())
+    const change = addFrame(starter, 'scr_signin00', { x: 0, y: 3840 }, space, maker())
     const added = frame(applied(change), 'frm_made0001')
-    expect(added).toMatchObject({ screen: 'scr_signin00', width: 390, height: 844, y: 3120 })
+    expect(added).toMatchObject({ screen: 'scr_signin00', width: 390, height: 844, y: 3840 })
     expect(added.x).toBeGreaterThanOrEqual(550 + 1280 + space.gap)
     expect(addFrame(starter, 'scr_nothing0', { x: 0, y: 0 }, space).ok).toBe(false)
   })

@@ -125,7 +125,7 @@ describe('arrows between frames', () => {
     const project = applied(starter, [
       {
         type: 'frame.add',
-        frame: { id: 'frm_overvw01', screen: OVERVIEW, x: 0, y: 6000, width: 390, height: 844 },
+        frame: { id: 'frm_overvw01', screen: OVERVIEW, x: 0, y: 9000, width: 390, height: 844 },
       },
       {
         type: 'frame.add',
@@ -133,7 +133,7 @@ describe('arrows between frames', () => {
           id: 'frm_signin01',
           screen: SIGN_IN,
           x: 0,
-          y: 5000,
+          y: 8000,
           width: 390,
           height: 844,
           state: 'st_signin02',
@@ -156,7 +156,7 @@ describe('arrows between frames', () => {
     expect(arrowsFromFrame(project, codeFrame)).toEqual([])
     // Of the two Overview frames, the arrow goes to the one nearer the frame it leaves.
     expect(arrowsFromFrame(project, phone)[0]?.to?.id).toBe('frm_overvw00')
-    const lower = { x: 0, y: 5900, width: 390, height: 844 }
+    const lower = { x: 0, y: 8900, width: 390, height: 844 }
     expect(targetFrame(project, { screen: OVERVIEW }, lower)?.id).toBe('frm_overvw01')
     const overview = project.canvas.frames.find((frame) => frame.id === 'frm_overvw00')
     if (overview === undefined) throw new Error('Overview has a frame')

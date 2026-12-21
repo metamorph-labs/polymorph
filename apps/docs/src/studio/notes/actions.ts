@@ -1,4 +1,4 @@
-import type { Project } from '@polymorph/project'
+import type { Note, Project } from '@polymorph/project'
 import { toast } from '@polymorph/react-ui'
 
 import type { StudioSlotProps } from '../shell/slots'
@@ -49,16 +49,16 @@ function placeFor(project: Project, kind: NoteKind) {
 
 /**
  * Adds a note or a label in the middle of the canvas on show, selects it and starts editing its
- * text, as a sticky note starts on a design board. Returns its id.
+ * text, as a sticky note starts on a design board. Returns the note.
  */
-export function startNote(slot: Slot, kind: NoteKind): string | null {
+export function startNote(slot: Slot, kind: NoteKind): Note | null {
   if (!slot.writable) return null
   const note = newNote(kind, placeFor(slot.project, kind))
   const step = addNote(note)
   const result = slot.dispatch(step.ops, { label: step.label })
   if (!result.ok) return null
   editNote(note.id)
-  return note.id
+  return note
 }
 
 /** Writes a note's text where it was edited, ending the edit. */
