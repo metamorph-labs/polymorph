@@ -32,6 +32,8 @@ import { StudioPreview } from './preview/StudioPreview'
 import { liveSelection } from './screen/layers'
 import { SystemSheet } from './sheet/SystemSheet'
 import { dispatchThroughBlocks } from './blocks/dispatch'
+import { OutsideChangesNotice } from './repo/OutsideChangesNotice'
+import { OutsideConflictDialog } from './repo/OutsideConflictDialog'
 import { PAGE_COMMANDS } from './shell/commands'
 import { BrowserSupportDialog, KeysDialog } from './shell/HelpDialogs'
 import { HistoryPanel } from './shell/HistoryPanel'
@@ -39,7 +41,6 @@ import { commandFor } from './shell/keys'
 import { LinkDialog } from './shell/LinkDialog'
 import { NewProjectDialog } from './shell/NewProjectDialog'
 import { OpenDialog } from './shell/OpenDialog'
-import { OutsideChangesDialog } from './shell/OutsideChangesDialog'
 import { designShown, inspectorShown, withPanel } from './shell/panels'
 import {
   type CanvasSlot,
@@ -302,7 +303,8 @@ function Studio({
       <StudioExport open={dialog === 'export'} onOpenChange={shown('export')} />
       <BrowserSupportDialog open={dialog === 'browsers'} onOpenChange={shown('browsers')} />
       <KeysDialog open={dialog === 'keys'} onOpenChange={shown('keys')} />
-      <OutsideChangesDialog />
+      <OutsideConflictDialog />
+      <OutsideChangesNotice />
       <LinkDialog />
       <FollowArrowsHost
         onShow={(id) => {
