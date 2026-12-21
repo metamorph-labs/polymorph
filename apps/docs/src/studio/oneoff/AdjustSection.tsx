@@ -13,7 +13,7 @@ import { useState } from 'react'
 
 import { REGISTRY } from '../../registry'
 import { faultWords } from '../blocks/words'
-import type { SectionProps } from '../inspector/sections'
+import type { Inspected, InspectorSectionProps } from '../inspector/sections'
 import { OneOffQuestion } from './OneOffQuestion'
 import { capitalised, wishWords } from './words'
 
@@ -46,8 +46,8 @@ function adjusted(project: Project, selection: readonly string[]) {
 }
 
 /** Whether the section shows: one element of a screen, not a placed block, is selected. */
-export function showsAdjust(selection: readonly string[], project: Project): boolean {
-  return adjusted(project, selection) !== null
+export function showsAdjust(selection: Inspected, project: Project): boolean {
+  return adjusted(project, selection.ids) !== null
 }
 
 const RADIUS_OPTIONS = RADIUS_STEPS.map((step) => ({
@@ -60,10 +60,16 @@ const SPACE_OPTIONS = Array.from({ length: 11 }, (_, step) => ({
 }))
 const DENSITY_OPTIONS = DENSITIES.map((value) => ({ value, label: capitalised(value) }))
 
-export function AdjustSection({ project, writable, dispatch, setView, selection }: SectionProps) {
+export function AdjustSection({
+  project,
+  writable,
+  dispatch,
+  setView,
+  selection,
+}: InspectorSectionProps) {
   const [asking, setAsking] = useState<Wish | null>(null)
   const [refusal, setRefusal] = useState<string | null>(null)
-  const target = adjusted(project, selection)
+  const target = adjusted(project, selection.ids)
   if (target === null) return null
 
   function wished(wish: Wish) {
@@ -96,7 +102,7 @@ export function AdjustSection({ project, writable, dispatch, setView, selection 
 
   return (
     <Stack gap={3}>
-      <Heading level={3} size="md">
+      <Heading level={4} size="md">
         Adjust
       </Heading>
       <Text size="sm" tone="secondary">

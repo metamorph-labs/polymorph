@@ -6,16 +6,19 @@ import {
   type Project,
 } from '@polymorph/project'
 import { Alert, Button, Heading, Inline, Stack, Text } from '@polymorph/react-ui'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
-import type { SectionProps } from '../inspector/sections'
+import type { Inspected, InspectorSectionProps } from '../inspector/sections'
+import { useSaveBlockKeys } from './commands'
+import { SaveBlockDialog } from './SaveBlockDialog'
 import { faultWords, placementOf, reachWords } from './words'
 
 /**
- * The inspector's section for a placed block: the block's name, where it is placed, and Detach,
- * which turns this placement into plain elements of the screen and leaves the block and its other
- * placements as they are. When the selection is an element inside a placed block, the section says
- * before any change that the change reaches every place the block is placed.
+ * The inspector's section for blocks. For elements of the screen, Save as block. For a placed
+ * block: the block's name, where it is placed, and Detach, which turns this placement into plain
+ * elements of the screen and leaves the block and its other placements as they are. When the
+ * selection is an element inside a placed block, the section says before any change that the
+ * change reaches every place the block is placed.
  */
 
 /** The block the selection is part of: a placement, or an element inside one. */
@@ -32,15 +35,48 @@ function selectedBlock(project: Project, selection: readonly string[]) {
   return { ...placed, outer: placed.block, block: read.block, inside: true }
 }
 
-/** Whether the section shows: one placement, or one element inside a placed block, is selected. */
-export function showsBlockSection(selection: readonly string[], project: Project): boolean {
-  return selectedBlock(project, selection) !== null
+/**
+ * Whether the section shows: elements of the screen are selected, or one placement, or one element
+ * inside a placed block.
+ */
+export function showsBlockSection(selection: Inspected, project: Project): boolean {
+  if (selectedBlock(project, selection.ids) !== null) return true
+  return selection.ids.length > 0 && !selection.ids.some(isBlockAddress)
 }
 
-export function BlockSection({ project, writable, dispatch, setView, selection }: SectionProps) {
+export function BlockSection(props: InspectorSectionProps) {
+  const { project, writable, dispatch, setView, selection } = props
   const [refusal, setRefusal] = useState<string | null>(null)
-  const selected = selectedBlock(project, selection)
-  if (selected === null) return null
+  const [saving, setSaving] = useState(false)
+  const ask = useCallback(() => setSaving(true), [])
+  useSaveBlockKeys(ask)
+  const selected = selectedBlock(project, selection.ids)
+  const question = <SaveBlockDialog {...props} open={saving} onOpenChange={setSaving} />
+  if (selected === null) {
+    if (selection.ids.length === 0 || selection.ids.some(isBlockAddress)) return null
+    return (
+      <Stack gap={3}>
+        <Heading level={4} size="md">
+          Block
+        </Heading>
+        <Text size="sm" tone="secondary">
+          Save what is selected as a block to place it on any screen. A change to a block reaches
+          every place it is placed.
+        </Text>
+        <Inline gap={2}>
+          <Button
+            variant="outline"
+            tone="neutral"
+            size="sm"
+            label="Save as block"
+            disabled={!writable}
+            onClick={ask}
+          />
+        </Inline>
+        {question}
+      </Stack>
+    )
+  }
   const block = project.blocks[selected.block]
   if (block === undefined) return null
   const reach = blockReach(project, block.id)
@@ -65,7 +101,7 @@ export function BlockSection({ project, writable, dispatch, setView, selection }
 
   return (
     <Stack gap={3}>
-      <Heading level={3} size="md">
+      <Heading level={4} size="md">
         {`Block: ${block.name}`}
       </Heading>
       <Text size="sm" tone="secondary">
@@ -101,6 +137,7 @@ export function BlockSection({ project, writable, dispatch, setView, selection }
           {refusal}
         </Alert>
       )}
+      {question}
     </Stack>
   )
 }

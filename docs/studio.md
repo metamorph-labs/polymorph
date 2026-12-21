@@ -124,7 +124,8 @@ block.
 ## Blocks
 
 A block is a part a designer saves once and places on any screen; the project keeps it in
-`blocks/` ([How a project is stored](#how-a-project-is-stored)). Save as block takes the selected element, or selected
+`blocks/` ([How a project is stored](#how-a-project-is-stored)). Save as block, in the inspector's
+Block section or on Command or Control with Alt and K, takes the selected element, or selected
 siblings next to each other, and saves them as a block where they are: one element is the block's
 root, and several are held in a `Stack`, or an `Inline` when their parent is one, laid out as their
 parent. The elements keep their ids inside the block, and the arrows and threads on them follow

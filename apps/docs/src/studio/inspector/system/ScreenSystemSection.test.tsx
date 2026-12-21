@@ -4,7 +4,15 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { installThemes } from '../../../themes'
-import { clear, drawPart, partsProject, WELCOME } from '../../blocks/parts.fixture'
+import {
+  clear,
+  drawPart,
+  inspectedOf,
+  inspecting,
+  partsProject,
+  WELCOME,
+} from '../../blocks/parts.fixture'
+import { createViewStore } from '../../state/view-store'
 import { SCREEN_SYSTEM_SECTION } from '../sections'
 import { ScreenSystemSection } from './ScreenSystemSection'
 
@@ -23,11 +31,7 @@ beforeAll(async () => {
 afterEach(clear)
 
 const draw = () =>
-  drawPart(
-    (props) => <ScreenSystemSection {...props} selection={props.view.selection} />,
-    partsProject(),
-    { screen: WELCOME, selection: [] },
-  )
+  drawPart(inspecting(ScreenSystemSection), partsProject(), { screen: WELCOME, selection: [] })
 
 async function choose(field: string, option: string) {
   await userEvent.click(page.getByRole('combobox', { name: field, exact: true }))
@@ -35,11 +39,13 @@ async function choose(field: string, option: string) {
 }
 
 describe('the screen’s system', () => {
-  it('shows for a screen, or with nothing selected', () => {
+  it('shows while the screen itself is inspected', () => {
     const project = partsProject()
-    expect(SCREEN_SYSTEM_SECTION.when([], project)).toBe(true)
-    expect(SCREEN_SYSTEM_SECTION.when([WELCOME], project)).toBe(true)
-    expect(SCREEN_SYSTEM_SECTION.when(['n_hello000'], project)).toBe(false)
+    const view = createViewStore({ screen: WELCOME }).getSnapshot()
+    const shows = (selection: string[]) =>
+      SCREEN_SYSTEM_SECTION.when(inspectedOf(project, { ...view, selection })!, project)
+    expect(shows([])).toBe(true)
+    expect(shows(['n_hello000'])).toBe(false)
   })
 
   it('picks a system for one screen, and goes back to the project’s', async () => {

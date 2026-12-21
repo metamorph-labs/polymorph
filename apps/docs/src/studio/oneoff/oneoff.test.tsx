@@ -11,6 +11,7 @@ import {
   card,
   clear,
   drawPart,
+  inspecting,
   partsProject,
   SETTINGS,
   WELCOME,
@@ -36,10 +37,12 @@ beforeAll(async () => {
 
 afterEach(clear)
 
+const InspectedAdjust = inspecting(AdjustSection)
+
 function Parts(props: StudioSlotProps) {
   return (
     <>
-      <AdjustSection {...props} selection={props.view.selection} />
+      <InspectedAdjust {...props} />
       <OneOffsList {...props} />
     </>
   )

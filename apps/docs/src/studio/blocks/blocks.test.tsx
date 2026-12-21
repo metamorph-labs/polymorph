@@ -1,8 +1,6 @@
 import { accessibilityFaults } from '@polymorph/engine/testing'
 import { blockReach, nodesOf, type Project } from '@polymorph/project'
-import { Button } from '@polymorph/react-ui'
 import { setMode } from '@polymorph/theme'
-import { useState } from 'react'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
@@ -10,11 +8,10 @@ import { REGISTRY } from '../../registry'
 import { installThemes } from '../../themes'
 import type { StudioSlotProps } from '../shell/slots'
 import { BlockSection } from './BlockSection'
-import { blockCommandFor } from './commands'
+import { BLOCK_KEYS, savesBlock } from './commands'
 import { memberRequest, BlocksList } from './BlocksList'
 import { dispatchThroughBlocks } from './dispatch'
-import { clear, drawPart, partsProject, SETTINGS, WELCOME } from './parts.fixture'
-import { SaveBlockDialog } from './SaveBlockDialog'
+import { clear, drawPart, inspecting, partsProject, SETTINGS, WELCOME } from './parts.fixture'
 
 /**
  * Blocks in a real browser, as a designer makes them: elements saved as a block where they are,
@@ -31,20 +28,14 @@ beforeAll(async () => {
 
 afterEach(clear)
 
-/** The list, the inspector's block section and Save as block, as the page places them. */
+const InspectedBlock = inspecting(BlockSection)
+
+/** The list and the inspector's block section, as the page places them. */
 function Parts(props: StudioSlotProps) {
-  const [saving, setSaving] = useState(false)
   return (
     <>
-      <Button
-        variant="outline"
-        tone="neutral"
-        label="Save as block"
-        onClick={() => setSaving(true)}
-      />
       <BlocksList {...props} />
-      <BlockSection {...props} selection={props.view.selection} />
-      <SaveBlockDialog {...props} open={saving} onOpenChange={setSaving} />
+      <InspectedBlock {...props} />
     </>
   )
 }
@@ -189,18 +180,39 @@ describe('a block, from saving it to detaching it', () => {
 })
 
 describe('Save as block from the keyboard', () => {
+  const keys = {
+    key: '˚',
+    code: 'KeyK',
+    metaKey: true,
+    ctrlKey: false,
+    shiftKey: false,
+    altKey: true,
+  }
+
   it('is Command or Control with Alt and K, outside a text field', () => {
-    const keys = {
-      key: '˚',
-      code: 'KeyK',
-      metaKey: true,
-      ctrlKey: false,
-      shiftKey: false,
-      altKey: true,
-    }
-    expect(blockCommandFor(keys)?.id).toBe('save-block')
-    expect(blockCommandFor({ ...keys, code: undefined, key: 'k' })?.id).toBe('save-block')
-    expect(blockCommandFor({ ...keys, altKey: false })).toBeNull()
-    expect(blockCommandFor(keys, document.createElement('textarea'))).toBeNull()
+    expect(savesBlock(keys)).toBe(true)
+    expect(savesBlock({ ...keys, code: undefined, key: 'k' })).toBe(true)
+    expect(savesBlock({ ...keys, altKey: false })).toBe(false)
+    expect(savesBlock(keys, document.createElement('textarea'))).toBe(false)
+  })
+
+  it('opens the question while the block section is drawn, and keeps its meaning otherwise', async () => {
+    const drawn = drawPart((props) => <Parts {...props} />, partsProject(), {
+      screen: WELCOME,
+      selection: ['n_offer000'],
+    })
+    const [command] = BLOCK_KEYS
+    const slot = (): StudioSlotProps => ({
+      project: drawn.project(),
+      writable: true,
+      dispatch: drawn.dispatch,
+      view: drawn.views.getSnapshot(),
+      setView: drawn.views.set,
+      registry: REGISTRY,
+    })
+    expect(command!.run(keys, document.body, slot())).toBe(true)
+    await expect.element(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Card')
+    clear()
+    expect(command!.run(keys, document.body, slot())).toBe(false)
   })
 })

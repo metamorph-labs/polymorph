@@ -10,8 +10,8 @@ import {
 import { Alert, Button, FormField, Heading, Inline, Select, Stack, Text } from '@polymorph/react-ui'
 import { useState } from 'react'
 
-import { faultWords, screenWords, shownScreen } from '../../blocks/words'
-import type { SectionProps } from '../sections'
+import { faultWords, screenWords } from '../../blocks/words'
+import type { Inspected, InspectorSectionProps } from '../sections'
 
 /**
  * The inspector's section for a screen's system: the system and palette the screen is drawn in,
@@ -19,20 +19,9 @@ import type { SectionProps } from '../sections'
  * in another system, to compare the two side by side.
  */
 
-/** The screen the section is about: the screen selected, else the screen on show. */
-function screenFor(project: Project, section: Pick<SectionProps, 'selection' | 'view'>) {
-  const [id] = section.selection
-  if (section.selection.length === 1 && id?.startsWith('scr_') === true) {
-    return project.screens[id] ?? null
-  }
-  return section.selection.length === 0 ? shownScreen(project, section.view) : null
-}
-
-/** Whether the section shows: a screen, or nothing, is selected. */
-export function showsScreenSystem(selection: readonly string[]): boolean {
-  return (
-    selection.length === 0 || (selection.length === 1 && selection[0]?.startsWith('scr_') === true)
-  )
+/** Whether the section shows: while the screen itself is inspected. */
+export function showsScreenSystem(selection: Inspected): boolean {
+  return selection.ids.length === 0
 }
 
 /** The System field's value for “Same as the project”, which no system's name can be. */
@@ -59,11 +48,11 @@ export function ScreenSystemSection({
   project,
   writable,
   dispatch,
-  view,
   setView,
   selection,
-}: SectionProps) {
-  const screen = screenFor(project, { selection, view })
+}: InspectorSectionProps) {
+  // The screen as the project holds it now, which a step may have changed since it was inspected.
+  const screen: Screen | null = project.screens[selection.screen.id] ?? null
   const [cloneTo, setCloneTo] = useState<string | null>(null)
   const [refusal, setRefusal] = useState<string | null>(null)
   if (screen === null) return null
@@ -141,7 +130,7 @@ export function ScreenSystemSection({
 
   return (
     <Stack gap={4}>
-      <Heading level={3} size="md">
+      <Heading level={4} size="md">
         System
       </Heading>
       <Inline gap={3} wrap>

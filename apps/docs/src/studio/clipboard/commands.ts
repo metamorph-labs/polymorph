@@ -14,6 +14,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { dispatchThroughBlocks } from '../blocks/dispatch'
 import { counted, faultWords, screenWords, selectionOnScreen } from '../blocks/words'
 import { typingIn, type Keys } from '../shell/keys'
+import type { StudioSlotProps } from '../shell/slots'
 import type { Dispatch } from '../state/context'
 import type { Notice } from '../state/session'
 import type { StudioView } from '../state/view-store'
@@ -27,9 +28,10 @@ import { decodeClip, encodeClip, heldClip, holdClip } from './format'
  * makes no step.
  *
  * Each command runs on the selection on its screen. The keys are Command or Control with C, X and
- * V. On a page, the browser's own copy, cut and paste events carry them (`useClipboardEvents`), so
- * the system clipboard holds the copy and another tab reads it; a menu runs a command with
- * `runClipboardCommand`, which reads and writes the clipboard where the browser allows it.
+ * V (`CLIPBOARD_KEYS`), and the browser's own copy, cut and paste events carry them, so the system
+ * clipboard holds the copy and another tab reads it with no question to the person. A menu runs a
+ * command with `runClipboardCommand`, which reads and writes the clipboard where the browser
+ * allows it.
  */
 
 /** What a command reads and changes: the open project, the view and the means to change both. */
@@ -199,6 +201,32 @@ function refusalNotice(command: ClipboardCommand, reason: string): Notice {
   }
 }
 
+/** Whether words on the page are selected, which the browser copies as its own. */
+const wordsSelected = () => (window.getSelection()?.toString() ?? '') !== ''
+
+/** Whether a command takes its key or event here: elements to copy, or a screen to paste on. */
+function takes(command: ClipboardCommand, context: ClipboardContext): boolean {
+  if (command.id === 'paste') return selectionOnScreen(context.project, context.view) !== null
+  return !wordsSelected() && COPY.enabled(context)
+}
+
+/** Runs a command on the browser's clipboard event, which it then holds as its own. */
+function carry(
+  command: ClipboardCommand,
+  context: ClipboardContext,
+  event: ClipboardEvent,
+  notify: (notice: Notice) => void,
+): void {
+  event.preventDefault()
+  const text = command.id === 'paste' ? (event.clipboardData?.getData('text/plain') ?? null) : null
+  const outcome = command.run(context, text)
+  if (!outcome.ok) {
+    notify(refusalNotice(command, outcome.reason))
+    return
+  }
+  if (outcome.text !== undefined) event.clipboardData?.setData('text/plain', outcome.text)
+}
+
 /** Shows a notice as a toast, as the page shows the session's. */
 const toastNotice = (notice: Notice) =>
   toast({
@@ -242,10 +270,10 @@ export async function runClipboardCommand(
 }
 
 /**
- * Copy, cut and paste of the selection on the page's own clipboard events, which Command or Control
- * with C, X and V raise. The events leave a text field's own copy and paste alone, and a copy with
- * no element selected, such as of words on the page. `context` is read when an event comes, so the
- * listener is added once.
+ * Copy, cut and paste of the selection on every clipboard event of the page, the browser's Edit
+ * menu's included, for a page that wants them beside `CLIPBOARD_KEYS`. The events leave a text
+ * field's own copy and paste alone, and a copy with no element selected, such as of words on the
+ * page. `context` is read when an event comes, so the listener is added once.
  */
 export function useClipboardEvents(
   context: ClipboardContext | null,
@@ -261,19 +289,10 @@ export function useClipboardEvents(
   useEffect(() => {
     const handle = (command: ClipboardCommand) => (event: ClipboardEvent) => {
       const current = latest.current
-      if (current === null || typingIn(event.target)) return
-      // Words selected on the page are the browser's to copy.
-      if (command.id !== 'paste' && (window.getSelection()?.toString() ?? '') !== '') return
-      if (command.id !== 'paste' && !COPY.enabled(current)) return
-      event.preventDefault()
-      const text =
-        command.id === 'paste' ? (event.clipboardData?.getData('text/plain') ?? null) : null
-      const outcome = command.run(current, text)
-      if (!outcome.ok) {
-        told.current(refusalNotice(command, outcome.reason))
-        return
-      }
-      if (outcome.text !== undefined) event.clipboardData?.setData('text/plain', outcome.text)
+      // An event the keys' command carried, or one in a text field, is not this listener's.
+      if (current === null || event.defaultPrevented || typingIn(event.target)) return
+      if (!takes(command, current)) return
+      carry(command, current, event, told.current)
     }
     const copy = handle(COPY)
     const cut = handle(CUT)
@@ -288,3 +307,46 @@ export function useClipboardEvents(
     }
   }, [])
 }
+
+/** A command for the page's keys, in the shape of the page's own (`KeyCommand`). */
+export interface ClipboardKeyCommand {
+  id: string
+  /** Returns whether it took the key, which is never: the browser's event carries the command. */
+  run: (keys: Keys, target: EventTarget | null, slot: StudioSlotProps) => boolean
+}
+
+/**
+ * Copy, cut and paste on Command or Control with C, X and V, for the page's list of key commands.
+ * The key keeps its own meaning, so the browser raises its copy, cut or paste event just after,
+ * and the command is carried on that event, where the page writes and reads the system clipboard
+ * without asking. A browser that raises no event, such as for a page with no text selected, gets
+ * the command run on its own once the key's own action is over, with the last copy made here.
+ */
+export function clipboardKeys(
+  notify: (notice: Notice) => void = toastNotice,
+): ClipboardKeyCommand[] {
+  return [
+    {
+      id: 'clipboard',
+      run(keys, target, slot) {
+        const command = clipboardCommandFor(keys, target)
+        if (command === null || !takes(command, slot)) return false
+        let heard = false
+        const listen = (event: Event) => {
+          heard = true
+          if (event instanceof ClipboardEvent) carry(command, slot, event, notify)
+        }
+        document.addEventListener(command.id, listen, { capture: true, once: true })
+        window.setTimeout(() => {
+          document.removeEventListener(command.id, listen, { capture: true })
+          if (!heard) void runClipboardCommand(command, slot, notify)
+        }, 0)
+        // Taking the key would cancel the browser's event, which is what carries the command.
+        return false
+      },
+    },
+  ]
+}
+
+/** Copy, cut and paste on their keys, for `PAGE_COMMANDS`, telling a refusal in a toast. */
+export const CLIPBOARD_KEYS: readonly ClipboardKeyCommand[] = clipboardKeys()

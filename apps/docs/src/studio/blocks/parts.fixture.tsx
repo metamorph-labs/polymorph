@@ -1,6 +1,9 @@
 import {
   applyAll,
+  places,
+  readAddress,
   type Operation,
+  type Place,
   type Project,
   type ScreenElement,
   type StepDetails,
@@ -11,11 +14,13 @@ import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 
 import { REGISTRY } from '../../registry'
+import type { Inspected, InspectorSectionProps } from '../inspector/sections'
 import type { StudioSlotProps } from '../shell/slots'
 import type { Dispatch } from '../state/context'
 import { createViewStore, type StudioView, type ViewStore } from '../state/view-store'
 import { smallProject } from '../storage/project.fixture'
 import { STUDIO_PAIRING } from '../StudioPage'
+import { shownScreen } from './words'
 
 /**
  * A part of Studio drawn alone, wired as Studio's page wires it: a store of one project over the
@@ -75,6 +80,31 @@ export function partsProject(): Project {
     },
     { type: 'system.add', system: { ...plain!, name: 'calm', register: 'A calmer system.' } },
   ])
+}
+
+/**
+ * What the inspector shows for the view, as the page reads it: the screen on show and each
+ * selected node with its place. An element inside a placed block has its place in the block.
+ */
+export function inspectedOf(project: Project, view: StudioView): Inspected | null {
+  const screen = shownScreen(project, view)
+  if (screen === null) return null
+  const found: [string, Place][] = view.selection.flatMap((id): [string, Place][] => {
+    const address = readAddress(project, screen.id, id)
+    const tree = Array.isArray(address) ? screen.root : project.blocks[address.block]?.root
+    const element = Array.isArray(address) ? id : address.element
+    const place = tree === undefined ? undefined : places(tree).find((at) => at.node.id === element)
+    return place === undefined ? [] : [[id, place]]
+  })
+  return { screen, ids: found.map(([id]) => id), places: found.map(([, place]) => place) }
+}
+
+/** An inspector section drawn as the inspector draws it, for what the view selects. */
+export function inspecting(Section: (props: InspectorSectionProps) => ReactNode) {
+  return function Inspecting(props: StudioSlotProps) {
+    const selection = inspectedOf(props.project, props.view)
+    return selection === null ? null : <Section {...props} selection={selection} />
+  }
 }
 
 export interface Sent {

@@ -5,11 +5,24 @@ import { flushSync } from 'react-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { REGISTRY } from '../../registry'
 import { installThemes } from '../../themes'
-import { clear, drawPart, partsProject, SETTINGS, WELCOME } from '../blocks/parts.fixture'
+import {
+  clear,
+  drawPart,
+  partsProject,
+  SETTINGS,
+  WELCOME,
+  type Drawn,
+} from '../blocks/parts.fixture'
 import type { StudioSlotProps } from '../shell/slots'
 import type { Notice } from '../state/session'
-import { clipboardCommandFor, CLIPBOARD_COMMANDS, useClipboardEvents } from './commands'
+import {
+  clipboardCommandFor,
+  CLIPBOARD_COMMANDS,
+  clipboardKeys,
+  useClipboardEvents,
+} from './commands'
 import { decodeClip, heldClip, holdClip } from './format'
 
 /**
@@ -28,6 +41,7 @@ beforeAll(async () => {
 afterEach(() => {
   clear()
   holdClip(null)
+  window.getSelection()?.removeAllRanges()
 })
 
 /** A part that listens for the page's clipboard events, as Studio's page does. */
@@ -147,5 +161,54 @@ describe('the clipboard’s keys', () => {
     expect(clipboardCommandFor(keys('c', { ctrlKey: false }))).toBeNull()
     const field = document.createElement('input')
     expect(clipboardCommandFor(keys('c'), field)).toBeNull()
+  })
+
+  /** What the page hands its key commands: the slot as it is now. */
+  const slotOf = (drawn: Drawn): StudioSlotProps => ({
+    project: drawn.project(),
+    writable: true,
+    dispatch: drawn.dispatch,
+    view: drawn.views.getSnapshot(),
+    setView: (change) => flushSync(() => drawn.views.set(change)),
+    registry: REGISTRY,
+  })
+
+  it('carry copy and paste on the browser’s events that follow them, as one step', () => {
+    const drawn = draw(['n_offer000'])
+    const [command] = clipboardKeys(drawn.notify)
+    // The key keeps its own meaning, so the browser raises its event.
+    expect(command!.run(keys('c'), document.body, slotOf(drawn))).toBe(false)
+    const copied = raise('copy').getData('text/plain')
+    expect(decodeClip(copied)?.nodes.map((node) => node.id)).toEqual(['n_offer000'])
+
+    drawn.show({ screen: SETTINGS, selection: ['n_settitle'] })
+    const steps = drawn.sent.length
+    command!.run(keys('v'), document.body, slotOf(drawn))
+    raise('paste', copied)
+    expect(drawn.sent.length).toBe(steps + 1)
+    expect(drawn.sent.at(-1)?.details.label).toBe('Paste 1 element on “Settings view”')
+    expect(drawn.notify).not.toHaveBeenCalled()
+  })
+
+  it('copy when the browser raises no event, once the key’s own action is over', async () => {
+    const drawn = draw(['n_hello000'])
+    const [command] = clipboardKeys(drawn.notify)
+    command!.run(keys('c'), document.body, slotOf(drawn))
+    expect(heldClip()).toBeNull()
+    await vi.waitFor(() =>
+      expect(decodeClip(heldClip() ?? '')?.nodes.map((node) => node.id)).toEqual(['n_hello000']),
+    )
+  })
+
+  it('leave the key to the browser with nothing selected to copy, or words selected', () => {
+    const drawn = draw([])
+    const [command] = clipboardKeys(drawn.notify)
+    expect(command!.run(keys('c'), document.body, slotOf(drawn))).toBe(false)
+    expect(raise('copy').getData('text/plain')).toBe('')
+    drawn.show({ selection: ['n_hello000'] })
+    window.getSelection()?.selectAllChildren(drawn.host)
+    command!.run(keys('c'), document.body, slotOf(drawn))
+    expect(raise('copy').getData('text/plain')).toBe('')
+    expect(heldClip()).toBeNull()
   })
 })
