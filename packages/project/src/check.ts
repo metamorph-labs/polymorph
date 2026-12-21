@@ -490,8 +490,10 @@ function checkScreenDocument(
   for (const { block } of tree.placements) result.places.add(block)
   if (!validates(tree.named)) return result
 
+  // The states stay, so the validator reads their data against the types it fills; what it says
+  // of a state at a path this check has spoken of already is not said twice.
   const lowered = Object.fromEntries(
-    Object.entries(raw).filter(([key]) => key !== 'id' && key !== 'theme' && key !== 'states'),
+    Object.entries(raw).filter(([key]) => key !== 'id' && key !== 'theme'),
   )
   if (Object.hasOwn(raw, 'root')) lowered['root'] = tree.lowered
   const placements = [...tree.placements].sort((a, b) => b.path.length - a.path.length)
@@ -506,9 +508,11 @@ function checkScreenDocument(
     }
     return best
   }
+  const said = new Set(result.faults.map((fault) => fault.path))
   for (const reported of validateSpec(registry, lowered).faults) {
     // The validator knows no asset: what it says of the path an asset stood at is about the path.
     if (tree.assetPaths.has(reported.path)) continue
+    if (reported.path.startsWith('$.states[') && said.has(reported.path)) continue
     const id = idAt(reported.path)
     const placement = placements.find((placed) => within(reported.path, placed.path))
     const block = placement === undefined ? undefined : own(context.blocks, placement.block)

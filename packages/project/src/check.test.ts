@@ -152,6 +152,16 @@ describe('what the checker refuses, by where it is', () => {
     ).toMatch(/leave it out to show the element in every state/)
   })
 
+  it('reads each state’s data against the type of the input it fills', () => {
+    const faults = checked((project) => {
+      ;(welcome(project).states as { data: Record<string, unknown> }[])[0]!.data['signedIn'] = 'yes'
+    })
+    expect(faults.map((fault) => [fault.file, fault.path])).toEqual([
+      ['screens/welcome-view.json', '$.states[0].data.signedIn'],
+    ])
+    expect(faults[0]?.message).toMatch(/wants true or false there/)
+  })
+
   it('places a block where it is placed, and reports a fault inside it in the block’s file', () => {
     const faults = checked((project) => {
       project.blocks['blk_help0000']!.root = {
