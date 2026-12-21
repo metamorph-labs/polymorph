@@ -86,6 +86,14 @@ export const MCP_WRITE_TOOLS = [
   'new_project',
 ] as const
 
+/** The MCP server's tools that work with a designer's open Studio, in the server's order. */
+export const MCP_LIVE_TOOLS = [
+  'connect_studio',
+  'get_studio_selection',
+  'get_studio_project',
+  'apply_in_studio',
+] as const
+
 /** Where the site serves the plain-text files for agents (`src/llms.ts`). */
 export const AGENT_FILES = {
   index: '/llms.txt',

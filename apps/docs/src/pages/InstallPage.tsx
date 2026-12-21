@@ -12,7 +12,13 @@ import {
   Text,
 } from '@polymorph/react-ui'
 
-import { AGENT_FILES, MCP_READ_TOOLS, MCP_WRITE_TOOLS, REGISTRY_ACCESS } from '../reference/facts'
+import {
+  AGENT_FILES,
+  MCP_LIVE_TOOLS,
+  MCP_READ_TOOLS,
+  MCP_WRITE_TOOLS,
+  REGISTRY_ACCESS,
+} from '../reference/facts'
 import {
   AGENT_SETUP,
   GUIDE,
@@ -51,12 +57,13 @@ const FLAG = (name: string): string => `--\u2060${name}`
 
 type ReadTool = (typeof MCP_READ_TOOLS)[number]
 type WriteTool = (typeof MCP_WRITE_TOOLS)[number]
+type LiveTool = (typeof MCP_LIVE_TOOLS)[number]
 
 /**
  * What each MCP tool does, in a reader's words, from `docs/tooling.md`. Keyed by the server's own
  * tool names, so a tool the server adds is a type error here until it has a line.
  */
-const TOOL_HELP: Record<ReadTool | WriteTool, string> = {
+const TOOL_HELP: Record<ReadTool | WriteTool | LiveTool, string> = {
   search_components: 'Finds components by name, purpose or prop.',
   get_component: 'Everything about one component: its props, variants and states.',
   get_install_plan: 'Shows what polymorph add would copy, before it copies anything.',
@@ -76,6 +83,13 @@ const TOOL_HELP: Record<ReadTool | WriteTool, string> = {
   save_theme: 'Saves a theme that passed its checks as two JSON files.',
   fix_file: 'Applies the one-answer fixes to a file where it stands.',
   new_project: 'Starts an empty Studio design project in a folder, with your theme or a house one.',
+  connect_studio:
+    'Gives a code the designer types into Studio’s Connect an agent, so the agent can work in the project they have open.',
+  get_studio_selection:
+    'Reads what the designer has selected in Studio, and waits for it to change.',
+  get_studio_project: 'Reads the project open in Studio, or the parts of it the agent asks for.',
+  apply_in_studio:
+    'Sends a change to Studio, which checks it and makes it one step the designer can undo.',
 }
 
 /** A numbered step: what to do on one side, what to copy on the other. */
@@ -113,7 +127,13 @@ function CopyStep({
 }
 
 /** The tools as a list, so a phone reads each one whole. */
-function ToolList({ label, tools }: { label: string; tools: readonly (ReadTool | WriteTool)[] }) {
+function ToolList({
+  label,
+  tools,
+}: {
+  label: string
+  tools: readonly (ReadTool | WriteTool | LiveTool)[]
+}) {
   return (
     <List label={label}>
       {tools.map((tool) => (
@@ -319,6 +339,14 @@ export function InstallPage() {
                     Each one checks first, and changes nothing if the check fails.
                   </Text>
                   <ToolList label="Tools that write to your project" tools={MCP_WRITE_TOOLS} />
+                </Stack>
+                <Stack gap={3}>
+                  <Heading level={3}>Working with a designer in Studio</Heading>
+                  <Text size="sm" tone="secondary">
+                    Nothing changes until the designer types the agent’s code in Studio, and every
+                    change is a step they can undo.
+                  </Text>
+                  <ToolList label="Tools that work in Studio" tools={MCP_LIVE_TOOLS} />
                 </Stack>
               </Grid>
             </Collapsible>
