@@ -40,14 +40,17 @@ interface Answer {
 /** The page `render_screen` draws in is built by the docs site, as the entry point says. */
 const SCREEN_BUILDER = resolve(ROOT, 'apps/docs/screen.build.mjs')
 
-async function connect(project?: string, screenBuilder?: string): Promise<Client> {
+async function connect(project?: string, screenBuilder?: string, live = false): Promise<Client> {
   const [near, far] = InMemoryTransport.createLinkedPair()
-  const server = createServer({
-    registry,
-    root: ROOT,
-    ...(project ? { project } : {}),
-    ...(screenBuilder ? { screenBuilder } : {}),
-  })
+  const server = createServer(
+    {
+      registry,
+      root: ROOT,
+      ...(project ? { project } : {}),
+      ...(screenBuilder ? { screenBuilder } : {}),
+    },
+    { live },
+  )
   const client = new Client({ name: 'wiring', version: '0' })
   await Promise.all([server.connect(far), client.connect(near)])
   return client
@@ -309,8 +312,8 @@ describe('a server with no project', () => {
  */
 describe('what a client reads before its first call', () => {
   /** The instructions and the `tools/list` answer, in characters, as a client receives them. */
-  async function size(project?: string): Promise<number> {
-    const reader = await connect(project)
+  async function size(project?: string, live = false): Promise<number> {
+    const reader = await connect(project, undefined, live)
     const { tools } = await reader.listTools()
     const characters = (reader.getInstructions() ?? '').length + JSON.stringify(tools).length
     await reader.close()
@@ -323,10 +326,14 @@ describe('what a client reads before its first call', () => {
     'Raise the ceiling here only with the reason in the same commit.'
 
   it.each([
-    ['a server with no project', undefined, 19_300],
-    ['a server with a project', PROJECT, 26_800],
-  ])('keeps %s under its ceiling', async (_, project, ceiling) => {
-    const characters = await size(project)
+    ['a server with no project', undefined, false, 19_300],
+    ['a server with a project', PROJECT, false, 26_800],
+    // A server over stdio adds the four live tools to either, about 2,700 characters: half of it
+    // is the schema and annotations each tool carries.
+    ['a server over stdio with no project', undefined, true, 22_500],
+    ['a server over stdio with a project', PROJECT, true, 29_700],
+  ])('keeps %s under its ceiling', async (_, project, live, ceiling) => {
+    const characters = await size(project, live)
     expect(
       characters,
       `${characters} characters (about ${Math.round(characters / 4)} tokens), over ${ceiling}. ${advice}`,

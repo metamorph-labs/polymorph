@@ -5,6 +5,7 @@ import { chartsReference } from './screen-charts'
 import { chatReference } from './screen-chat'
 import { appReference, codeReference } from './screen-code'
 import { richTextReference } from './screen-rich-text'
+import { studioLiveReference } from './screen-studio'
 import { all, commands, either, Facts, frameworkTable, skill, type SkillFile } from './facts'
 
 export function screenSkill(registry: Registry, run: string): SkillFile[] {
@@ -283,6 +284,13 @@ ${commands(run, 'screen link design/screens/checkout.json')}
 The screen rides in the link's fragment, which no server reads. A link carries no images or icons,
 so a screen that names one is refused: open the design project in Studio instead.
 
+A designer can also let you work in the project they have open in Studio while they watch. Call
+\`connect_studio\` and give them the code it answers, which they type into Studio. Then
+\`get_studio_selection\` reads what they select, \`get_studio_project\` the project, and
+\`apply_in_studio\` sends operations Studio checks and applies as steps they can undo. Studio is
+the only writer then: change the project through it, not its folder.
+[references/studio-live.md](references/studio-live.md) has the operations.
+
 ## What application code may not contain
 
 - CSS files, \`<style>\` blocks, CSS-in-JS, or a stylesheet import other than a font package's.
@@ -308,7 +316,8 @@ so a screen that names one is refused: open the design project in Studio instead
           'polymorph/system-card.md. Covers reading the system card, choosing members, writing a ' +
           'screen spec or framework code, validating it against the red rules, fixing violations, ' +
           'emitting a spec, rendering it at phone and desktop width to read its layout faults, ' +
-          'and editing a Studio design project’s folder and checking it. ' +
+          'editing a Studio design project’s folder and checking it, and working live in the ' +
+          'project a designer has open in Studio. ' +
           'Its references cover a screen written in code and its container, an AI chat or ' +
           'assistant screen, charts and dashboards, and rich text with mentions and comments.',
         body,
@@ -320,6 +329,7 @@ so a screen that names one is refused: open the design project in Studio instead
     { path: 'polymorph-screen/references/chat.md', contents: chatReference(registry) },
     { path: 'polymorph-screen/references/charts.md', contents: chartsReference(registry, run) },
     { path: 'polymorph-screen/references/rich-text.md', contents: richTextReference(registry) },
+    { path: 'polymorph-screen/references/studio-live.md', contents: studioLiveReference() },
   ]
 }
 

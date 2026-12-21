@@ -107,11 +107,12 @@ export {
 /**
  * The verbs as data (`VERBS`): name, group, summary, usage, flags and the MCP
  * tools each one's job is. The help, the docs and the agent skills read it, and
- * `verbHelp(verb)` is one verb's `--help`.
+ * `verbHelp(verb)` is one verb's `--help`. `LIVE_TOOLS` names the server's tools no verb does,
+ * because they hold a connection to Studio between calls.
  * `ToolCaller` and `ServerStarter` are the two functions an entry point
  * supplies as `cli.tools` and `cli.serve`.
  */
-export { synopsis, VERB_GROUPS, verbHelp, verbNamed, VERBS } from './verbs'
+export { LIVE_TOOLS, synopsis, VERB_GROUPS, verbHelp, verbNamed, VERBS } from './verbs'
 export type {
   ServerStarter,
   ToolAnswer,

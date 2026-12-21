@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { READ_TOOL_NAMES, TOOL_NAMES } from './server'
+import { LIVE_TOOL_NAMES, READ_TOOL_NAMES, TOOL_NAMES } from './server'
 
 /**
  * The repository's plugin and the tools it names (`packages/cli/src/plugin.ts`).
@@ -50,7 +50,7 @@ describe('the plugin names the server’s tools', () => {
       ).matchAll(/name: '(polymorph_[a-z]+)'/g),
     ].map((match) => match[1] as string)
     expect(bridge.length).toBeGreaterThan(0)
-    const tools = [...TOOL_NAMES, ...bridge]
+    const tools = [...TOOL_NAMES, ...LIVE_TOOL_NAMES, ...bridge]
     for (const skill of skills) {
       for (const [, tool] of skill.contents.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)) {
         expect(tools, `${skill.path}: ${tool}`).toContain(tool)

@@ -596,6 +596,53 @@ often, every one-off with its reason, and the screens. It previews in a dialog a
 Markdown and as an HTML page. The page wears the project's main pairing: its stylesheet is the one
 the engine emits for the pairing, and its own styles read only the theme's tokens.
 
+## Connecting an agent
+
+A designer can let their coding agent work in the open project while they watch
+(`apps/docs/src/studio/live/`). The agent needs polymorph's MCP server, which the plugin for
+Claude Code and Codex starts, or `polymorph mcp`. Studio is the only writer: the agent reads the
+project and what the designer selects, and sends changes, which Studio checks and applies as it
+applies the designer's own.
+
+1. The designer asks the agent to connect to Studio. The agent calls `connect_studio`, which
+   starts a small server on the designer's computer and answers a code such as
+   `52814-K7QM-3XRP`: the server's port, then an eight-character secret.
+2. The designer chooses Connect an agent and types the code. Studio opens a small window whose
+   page the agent's server serves, and the window joins the two. It stays open while the agent
+   works.
+3. The bar shows the agent's name while it is connected. Pressing it opens the dialog again, where
+   the designer disconnects.
+
+The agent reads what the designer selected with `get_studio_selection`, by lasting id, and the
+project's files with `get_studio_project`. `apply_in_studio` sends a group of operations, which
+Studio applies through the dispatch every edit takes, so the project core's checker reads them as
+it reads the designer's. A group becomes one step of the history, labelled with the agent's name
+first, and the history marks it with an Agent badge. Undo takes it back. A group the checker
+refuses changes nothing, and the agent is told each fault.
+
+| What the designer sees | Why |
+| --- | --- |
+| That code didn't work | The secret is not the one the agent gave. Five wrong tries spend the code. |
+| That code has expired | A code lasts ten minutes. |
+| That code can't be used any more | A code works once, and five wrong tries spend it. |
+| Your browser blocked the window | The browser blocks pop-ups for the site. |
+| Studio couldn't reach your agent | Nothing answered at the code's port within 15 seconds, or the agent's server does not take this Studio's address. |
+| Your agent's polymorph tools don't match this Studio | The agent's server speaks another version of the connection (`LIVE_PROTOCOL`): its tools are on another release. |
+
+The connection ends when the designer closes the window or disconnects, when Studio's page goes
+away, when the agent ends it, and when the agent's server stops. When the agent's side ends it,
+Studio says so in a toast. A tab that only reads the project takes no change, and tells the agent
+to ask for the tab that writes it. Opening another project keeps the connection, and the agent
+reads the new project's name.
+
+The window exists because a page on the public site cannot reach a server on the designer's
+computer in every browser: WebKit refuses it, and Chromium asks the person first. The window's page
+is served by that computer, so it can, and it talks to Studio with `postMessage`. Each side checks
+the other's origin, and the server compares the secret in constant time
+([tooling.md](tooling.md#the-live-tools-working-in-studio) lists every check). The test that runs
+the connection end to end, with the bridge's page in a real window (`LiveConnection.test.tsx`),
+runs on Chromium, Firefox and WebKit.
+
 ## How a project is stored
 
 A project is a folder of plain files. The same files are the project in each place Studio keeps

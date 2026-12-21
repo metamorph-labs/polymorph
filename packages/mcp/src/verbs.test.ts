@@ -5,14 +5,22 @@ import { dirname, resolve } from 'node:path'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { main, VERBS, type Cli, type ToolCaller } from '@polymorph/cli'
+import { LIVE_TOOLS, main, VERBS, type Cli, type ToolCaller } from '@polymorph/cli'
 import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, expectTypeOf, it } from 'vitest'
 
 // The run-time core by path: this package does not depend on it, and its card is held to it here.
 import { runtimeCard } from '../../screen/src/card'
 import { toolCaller } from './oneshot'
-import { createServer, encoded, TOOL_NAMES, TOOLS, WRITE_TOOL_NAMES } from './server'
+import {
+  createServer,
+  encoded,
+  LIVE_TOOL_NAMES,
+  LIVE_TOOLS as LIVE_TOOL_TABLE,
+  TOOL_NAMES,
+  TOOLS,
+  WRITE_TOOL_NAMES,
+} from './server'
 import type {
   CheckProjectAnswer,
   ComponentAnswer,
@@ -171,6 +179,15 @@ describe('every tool is a verb, and every verb names a tool that exists', () => 
     expect(missing, 'a tool with no verb: add one to `VERBS` in packages/cli/src/verbs.ts').toEqual(
       [],
     )
+  })
+
+  it('names the live tools as the server does, and gives none of them a verb', () => {
+    // A live tool holds a connection to Studio between calls; a verb runs once and ends.
+    expect(LIVE_TOOL_TABLE.map((entry) => entry.name)).toEqual([...LIVE_TOOL_NAMES])
+    expect(LIVE_TOOL_TABLE.filter((entry) => entry.writes)).toEqual([])
+    expect([...LIVE_TOOLS]).toEqual([...LIVE_TOOL_NAMES])
+    const live: readonly string[] = LIVE_TOOL_NAMES
+    expect(VERBS.flatMap((verb) => verb.tools).filter((tool) => live.includes(tool))).toEqual([])
   })
 
   it('names only tools the server registers', () => {
@@ -940,7 +957,9 @@ describe('polymorph mcp', () => {
       }
     }[]
     expect(hello?.result.serverInfo?.name).toBe('polymorph')
-    expect(listed?.result.tools?.map((tool) => tool.name).sort()).toEqual([...TOOL_NAMES].sort())
+    expect(listed?.result.tools?.map((tool) => tool.name).sort()).toEqual(
+      [...TOOL_NAMES, ...LIVE_TOOL_NAMES].sort(),
+    )
     expect(JSON.parse(validated?.result.content?.[0]?.text ?? '{}')).toMatchObject({ ok: false })
   }, 120_000)
 

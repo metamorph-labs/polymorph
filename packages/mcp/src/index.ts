@@ -37,14 +37,25 @@
  * passes. They write into the project the server was started for and nowhere
  * else. A server with no project has none of them.
  *
+ * The live tools join the agent to a designer's Studio, where Studio is the only
+ * writer. `connect_studio` opens a bridge on the loopback address and answers a
+ * code the designer types into Studio; Studio's window joins the bridge with it.
+ * `get_studio_selection` and `get_studio_project` read what Studio shows and
+ * holds, and `apply_in_studio` sends operations Studio checks and applies as
+ * one step of its history. They write no file, and a server over stdio offers
+ * them with a project or without (`LIVE_TOOLS`).
+ *
  * Stdio only: a local package a consumer runs against their own repository. No
  * hosting, no auth, and it works with every MCP client. Nothing in these tools
  * assumes a transport, so a hosted HTTP variant would need no change to them.
  */
 
 export {
+  closeLive,
   createServer,
   instructionsFor,
+  LIVE_TOOL_NAMES,
+  LIVE_TOOLS,
   READ_TOOL_NAMES,
   TOOL_NAMES,
   TOOLS,

@@ -75,7 +75,10 @@ The tools read the vocabulary (`get_system_card`, `search_components`, `get_comp
 `fix`), propose a theme (`propose_theme`), draw a screen spec in a browser (`render_screen`), check
 a design project's folder (`check_project`), make a link that opens a theme or a screen in Studio
 (`open_in_studio`), and write into the project (`emit_screen`, `install`,
-`save_theme`, `fix_file`, `new_project`).
+`save_theme`, `fix_file`, `new_project`). The live tools work in the project a designer has open
+in Studio while they watch, once the designer types the code `connect_studio` gives
+(`get_studio_selection`, `get_studio_project`, `apply_in_studio`); Studio checks and applies
+each change, and they write no file.
 
 `render_screen` draws with Playwright's Chromium. Playwright is an optional dependency and its
 browser is downloaded once: when it is missing, the tool answers with the command that downloads

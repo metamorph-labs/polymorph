@@ -5,7 +5,7 @@
 - One registry, thin fronts
 - The registry and the system card: Generating it; Where its facts come from; What the registry contains; The system card
 - The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Writing: `prerender`; Themes: `theme propose` and `theme link`; Screens: `screen link`; Design projects: `project check` and `project new`; Agents: `mcp` and `agents`
-- The MCP server: The tools that read; Code checked against the registry; Seeing a screen: `render_screen`; The tools that write; The project; Registering it with a client
+- The MCP server: The tools that read; Code checked against the registry; Seeing a screen: `render_screen`; The tools that write; The live tools: working in Studio; The project; Registering it with a client
 - The screen spec: The format: `polymorph-screen/1`; Validation; Emitting TSX; Emitting SwiftUI and Compose; Where screens live; The agent loop
 - The samples app: Sample pages; Relay; Hosted components
 - The docs site
@@ -1202,7 +1202,8 @@ request has its answer.
 same server with the same flags.
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the system to an
-agent as tools. It runs over **stdio only**: no port, no auth, nothing to host. From a checkout it
+agent as tools. It runs over **stdio only**: no auth, nothing to host. Only the live tools open a
+port, on the loopback address, for Studio's window ([The live tools](#the-live-tools-working-in-studio)). From a checkout it
 builds the registry at startup from the checkout that contains it. The published package reads the
 registry of its release, which it ships.
 
@@ -1502,6 +1503,54 @@ call it again.
 `install` and `new_project` are annotated as additive writes. `emit_screen`, `save_theme` and
 `fix_file` are annotated as writes that can replace a file (`destructiveHint`).
 
+### The live tools: working in Studio
+
+A designer who has a project open in [Studio](studio.md#connecting-an-agent) can let their agent
+work in it while they watch. Studio is the only writer. The agent reads the project and the
+designer's selection, and sends operations, which Studio checks and applies as it applies the
+designer's own edits.
+
+| Tool | What it does |
+| --- | --- |
+| `connect_studio` | Starts the bridge, a server on `127.0.0.1` at a port the system picks, and answers a code: the port and an eight-character secret, `52814-K7QM-3XRP`, with the time it expires and what to tell the designer, who types it into Studio's Connect an agent. Asked again while the code waits, it answers the same code, and once Studio is connected it says so. `agent` is the name Studio shows beside the agent's steps. `end: true` ends the connection. |
+| `get_studio_selection` | What Studio shows: the project's name and revision, whether the tab writes it, the area, the screen on show and its file, its state, each selected element by id with its member and props, and the frames, groups, notes and arrows selected on the canvas. `changed` names `project` and `selection` when each changed since the agent last read it. `wait: true` answers at the designer's next change of what is selected or on show, within 50 seconds. |
+| `get_studio_project` | The project's files as the folder holds them (`toFiles` in `@polymorph/project`), each JSON file parsed, the assets listed and not read, and the `revision` they are at. `paths` reads only those files. |
+| `apply_in_studio` | Sends `operations`, at most 200, with a `label` of at most 80 characters. Studio applies them through the dispatch a designer's edit takes, so the project core's checker reads them, and they become one step of the history labelled `<agent>: <label>`, which undo takes back. The answer is the step's id and the revision after it, or every fault and no change. |
+
+The connection is made as follows:
+
+- The bridge listens on `127.0.0.1` only. It answers a request only when its `Host` header is its
+  own address and its `Origin` header, when one is sent, is its own origin. It sends no CORS
+  header and reads only a body sent as `application/json`, so a page on another site can neither
+  read its answers nor send it a request a browser would let through.
+- It serves one page: the window Studio opens, under a content security policy that runs only the
+  page's own inline script. The window takes a message only from the window that opened it, and
+  only from Studio's origins (`STUDIO_ORIGINS` in `@polymorph/project`: the site, and the docs
+  app's development and preview addresses), and announces itself only to them, with the version of
+  the connection it speaks (`LIVE_PROTOCOL`). Studio refuses a window that speaks another.
+- Studio sends the secret only to the bridge's origin and takes messages only from the window it
+  opened. The bridge compares the secret with its own in constant time. It counts a wrong code,
+  and a code sent for an origin the list does not name, and five spend the code. A code lasts ten
+  minutes and works once. The bridge then gives the window a token of 32 random bytes, which
+  every later request carries.
+- Studio opens the window only from the designer's press of Connect, with the code they typed, so
+  nothing applies without a connection the designer made.
+- The connection ends when the designer closes the window or disconnects in Studio, when Studio's
+  page goes away, when the agent ends it, and when the server stops. The project leaves the
+  designer's computer only as the agent reads it.
+
+A page on the public site cannot reach a server on the designer's computer in every browser:
+WebKit refuses it, and Chromium asks the person first. A window whose page that computer serves
+can, and it talks to Studio with `postMessage`. So the window relays, and holds nothing but its
+token.
+
+The live tools are a table of their own (`LIVE_TOOLS`). A server over stdio registers them with a
+project or without, `--read-only` included, because they write no file. No CLI verb does their
+job: a verb runs once, and a connection lasts. `packages/mcp/src/bridge.test.ts` holds the bridge
+and each of its refusals, `packages/mcp/src/live.test.ts` the tools, and
+`apps/docs/src/studio/live/LiveConnection.test.tsx` the whole connection, with the bridge's page in
+a real window, on Chromium, Firefox and WebKit.
+
 ### The project
 
 The server has two roots, like the CLI. It reads the vocabulary from the checkout that holds the
@@ -1524,8 +1573,8 @@ bin, or from the published package. It writes into the **project**: the director
   worktree) or a directory inside one, because it would vendor the vocabulary into its own source.
   `emit_screen` and `save_theme` work there. A screen is written into an app, and a theme saved to
   `design/` joins the catalogue. Run `pnpm registry` afterwards.
-- `--read-only` starts the server with no project. It registers the read tools and no write
-  tool.
+- `--read-only` starts the server with no project. It registers the read tools and the live
+  tools, and no write tool.
 - Flags are parsed strictly. An unknown flag stops the server with a usage line, so a mistyped
   `--read-only` cannot start a server that writes.
 

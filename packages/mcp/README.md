@@ -6,7 +6,8 @@ for an agent. While an agent writes code, the server answers questions about pol
 of the exception ladder answers each violation. It also writes the results (a screen, an install, a
 theme) into the repository the agent is working on.
 
-It runs over **stdio only**, with no port, no auth and nothing to host. From a checkout it builds
+It runs over **stdio only**, with no auth and nothing to host. Only the live tools open a port, on
+the loopback address, for Studio's window. From a checkout it builds
 the registry from the checkout that holds it when it starts. It is also published, with the CLI, as
 `@metamorph-labs/polymorph` (`packages/tools`), which reads the registry of its release and needs
 no checkout.
@@ -51,6 +52,26 @@ the lines to add, and finishes on a second call. Use a write tool instead of typ
 because the tool writes the system's own output (the emitter's bytes, the installer's plan, the
 documents the engine admitted) instead of a model's copy of it.
 
+## Working live in Studio
+
+The live tools let an agent work in the project a designer has open in Studio, polymorph's design
+tool, while the designer watches. Studio is the only writer: the tools write no file, and every
+change reaches the project through Studio's checker. A server over stdio registers them, with a
+project or without, `--read-only` included.
+
+| Tool | What it does |
+| --- | --- |
+| `connect_studio` | Starts a bridge on `127.0.0.1` and answers a code, such as `52814-K7QM-3XRP`, that the designer types into Studio's Connect an agent. Studio then opens a small window the bridge serves, which joins the two. `end: true` ends the connection |
+| `get_studio_selection` | The screen Studio shows, its file and state, and what the designer selected, by lasting id, with what changed since the last read. `wait: true` answers at the designer's next selection |
+| `get_studio_project` | The project's files as Studio holds them, each JSON file parsed, and its revision |
+| `apply_in_studio` | A group of operations, which Studio checks as it checks the designer's edits and applies as one step of its history under the agent's name, which the designer can undo; or every fault, and no change |
+
+The bridge listens on the loopback address only, takes only Studio's window, from Studio's own
+origins, and only with the code it gave, compared in constant time. A code lasts ten minutes,
+works once, and five wrong tries spend it. The connection ends when the designer closes the window
+or disconnects, when the agent ends it, and when the server stops. `docs/tooling.md` in the
+repository lists every check.
+
 ## Seeing a screen
 
 `render_screen` is the one tool that runs a browser. Playwright is an optional dependency, loaded
@@ -86,8 +107,8 @@ platform there, and no other tool writes into it. The write tools refuse any oth
 that resolves outside the project, including through a link. `install` also refuses when the
 project is a checkout of polymorph.
 
-`--read-only` starts the server with no project. It then registers the read tools and no write
-tool. A flag the server does not know stops it with a usage line.
+`--read-only` starts the server with no project. It then registers the read tools and the live
+tools, and no write tool. A flag the server does not know stops it with a usage line.
 
 ## Running it
 

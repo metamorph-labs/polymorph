@@ -38,7 +38,8 @@ The first run downloads the package and its dependencies from npmjs.com with `np
 the first command once with `--help` to have the package ready, since both commands use the same
 copy; Claude Code also waits longer when `MCP_TIMEOUT` is set, in milliseconds. A client on native Windows that cannot start `npx` runs it as `cmd /c npx` with
 the same arguments. The server starts with `--read-only`: it reads the vocabulary, validates code and screen specs, draws
-screens and proposes themes, and writes no file. The skills write through the CLI, in the project
+screens and proposes themes, and writes no file. It joins a designer's Studio only when they type
+the code it gives, and changes their project there through Studio, which checks each change. The skills write through the CLI, in the project
 the shell is in. Drawing a screen needs a Chromium that Playwright downloads; when it is missing,
 the tools answer with the command that downloads it, and download nothing themselves.
 

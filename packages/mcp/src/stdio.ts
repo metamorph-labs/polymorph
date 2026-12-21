@@ -3,7 +3,7 @@ import type { Readable, Writable } from 'node:stream'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
 
-import { createServer } from './server'
+import { closeLive, createServer } from './server'
 import type { ToolContext } from './tools'
 
 /**
@@ -35,7 +35,8 @@ export async function serveStdio(
           context.project,
           context.registry.version,
         )
-  const server = createServer(context, { release })
+  // A server over stdio holds the live connection to Studio between calls, so it has the live tools.
+  const server = createServer(context, { release, live: true })
   const transport = new StdioServerTransport(stdin, stdout)
 
   /** The requests the client has sent and the server has not answered, by id. */
@@ -83,6 +84,8 @@ export async function serveStdio(
 
   await finished
   process.off('beforeExit', idle)
+  // The connection to Studio is this server's, and ends with it.
+  await closeLive(context)
 }
 
 type Message = JSONRPCMessage & Record<string, unknown>

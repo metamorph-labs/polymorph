@@ -250,6 +250,29 @@ The plugin starts its server with
 bin, which loads less before it answers than `polymorph mcp`. Both name the package the same way,
 so they use the same copy.
 
+## Working live in Studio
+
+A designer can let an agent work in the project they have open in Studio while they watch
+([studio.md](studio.md#connecting-an-agent)). The agent does it through the MCP server's live
+tools, which every server over stdio offers, the plugin's `--read-only` one included, because they
+write no file:
+
+1. The designer asks the agent to connect to Studio. The agent calls `connect_studio`, with its
+   own name as `agent`, and gives the designer the code it answers.
+2. The designer types the code into Studio's Connect an agent. A small window opens, which joins
+   Studio to the server and stays open while the agent works.
+3. The agent reads with `get_studio_selection` and `get_studio_project`, and changes the project
+   with `apply_in_studio`. Studio checks each group of operations and applies it as one step the
+   designer can undo, or answers every fault.
+
+The connection lasts as long as the server, so a harness that starts a server for each call cannot
+hold one. Claude Code, Codex and Cursor keep their stdio servers running for the session. A harness
+asks the person before it calls `connect_studio` or `apply_in_studio`, since neither is marked as
+only reading. The `polymorph-screen` skill tells an agent when to connect, and its
+`references/studio-live.md` lists every operation with its fields.
+[tooling.md](tooling.md#the-live-tools-working-in-studio) has how the connection is made and what
+each side checks.
+
 ## How to check it works
 
 - `polymorph agents --dry-run` reports every part as unchanged once the files are current.
