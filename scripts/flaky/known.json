@@ -20,16 +20,16 @@
     "file": "apps/analytics/src/screens/AnnotationsPage.test.tsx",
     "test": "Annotations > adds a date, and every trend that covers it shows it",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "analytics",
     "file": "apps/analytics/src/screens/AnnotationsPage.test.tsx",
     "test": "Annotations > filters by kind and deletes with a way back",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "analytics-firefox",
@@ -136,6 +136,14 @@
     "timesSeen": 1
   },
   {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/SegmentsPage.test.tsx",
+    "test": "Segments > counts who the rules hold as they change, and saves a new segment",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
     "project": "analytics-firefox",
     "file": "apps/analytics/src/screens/SegmentsPage.test.tsx",
     "test": "Segments > counts who the rules hold as they change, and saves a new segment",
@@ -160,6 +168,14 @@
     "timesSeen": 1
   },
   {
+    "project": "analytics",
+    "file": "apps/analytics/src/screens/SettingsPage.test.tsx",
+    "test": "Settings > writes money in the currency and the number format chosen, on every page",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
     "project": "docs",
     "file": "apps/docs/src/harness/studio/Canvas.test.tsx",
     "test": "the canvas > moves with the arrow keys the way a page scrolls, further with Shift",
@@ -176,12 +192,148 @@
     "timesSeen": 1
   },
   {
+    "project": "docs",
+    "file": "apps/docs/src/harness/studio/ScreenFrame.test.tsx",
+    "test": "the screen frame > draws in a frame sandboxed to scripts alone, whose document has an opaque origin",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/harness/studio/ScreenFrame.test.tsx",
+    "test": "the screen frame > keeps what a person typed while the same screen is drawn again in another state",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/harness/studio/ScreenFrame.test.tsx",
+    "test": "the screen frame > runs the page’s pre-paint script, wears the sheet it is sent, and loads its fonts",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/harness/studio/ScreenFrame.test.tsx",
+    "test": "the screen frame > says where each element with a lasting id is drawn",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/harness/studio/ScreenFrame.test.tsx",
+    "test": "the screen frame > swaps the sheet for a change of look, and draws nothing again",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/design/DesignPanel.test.tsx",
+    "test": "more controls > adds a member exception with its reason, and removes it",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/design/DesignPanel.test.tsx",
+    "test": "the simple controls > dispatches the axis a choice sets, labelled in the designer’s words",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/design/DesignPanel.test.tsx",
+    "test": "the simple controls > refuses a change the checker refuses, says why under its control, and dispatches nothing",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/design/DesignPanel.test.tsx",
+    "test": "the simple controls > sets the text size as the type base, and a font with its fallback class",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/design/DesignPanel.test.tsx",
+    "test": "the simple controls > shows the colour to match as the accent, and the colour typed while the accent is its hue",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/design/DesignPanel.test.tsx",
+    "test": "the systems > says how many screens wear each, duplicates one, renames the copy and deletes it",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/design/DesignPanel.test.tsx",
+    "test": "the token table > turns an edited value into its override, and refuses one that is hard to read",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/preview/ScreenPreview.test.tsx",
+    "test": "the screen preview > shows another state, another screen and another device when a person picks them",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/StudioPage.test.tsx",
+    "test": "the Studio page > edits the project’s name in place, and marks where it is saved",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/StudioPage.test.tsx",
+    "test": "the Studio page > opens the history, lists the steps, names a version and compares it with now",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/StudioPage.test.tsx",
+    "test": "the Studio page > starts a project through New, under the product’s own name",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
+    "file": "apps/docs/src/studio/StudioPage.test.tsx",
+    "test": "the Studio page > switches the space under the bar between the screens and the system sheet",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
     "project": "fernlight",
     "file": "apps/fernlight/src/App.test.tsx",
     "test": "the frame > opens the palette on the key and goes to the episode picked",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "fernlight-firefox",
@@ -265,11 +417,19 @@
   },
   {
     "project": "fernlight",
+    "file": "apps/fernlight/src/screens/EpisodesPage.test.tsx",
+    "test": "New episode > says what is missing, then starts a draft and opens it",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "fernlight",
     "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
     "test": "The library > moves a picture to another album from its menu",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "fernlight-firefox",
@@ -324,8 +484,8 @@
     "file": "apps/fernlight/src/screens/LibraryPage.test.tsx",
     "test": "The library > stars and deletes several pictures together, with a way back",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "fernlight-firefox",
@@ -349,6 +509,14 @@
     "test": "Account > lists receipts, moves up through the checkout and down after a confirmation",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "landing",
+    "file": "apps/landing/src/screens/ClientsPage.test.tsx",
+    "test": "Clients > adds a client, refusing a name that is taken",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
     "timesSeen": 1
   },
   {
@@ -412,8 +580,8 @@
     "file": "apps/landing/src/screens/ResetPage.test.tsx",
     "test": "Reset a password > takes the code and a new password, and signs in",
     "verdict": "load",
-    "lastSeen": "2026-12-18",
-    "timesSeen": 2
+    "lastSeen": "2026-12-21",
+    "timesSeen": 3
   },
   {
     "project": "landing-webkit",
@@ -556,8 +724,8 @@
     "file": "apps/mail/src/screens/SettingsFiltersPage.test.tsx",
     "test": "Filter settings > makes a new filter in a drawer",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 2
+    "lastSeen": "2026-12-21",
+    "timesSeen": 3
   },
   {
     "project": "mail-firefox",
@@ -580,8 +748,8 @@
     "file": "apps/mail/src/screens/SettingsLabelsPage.test.tsx",
     "test": "Label settings > makes a new label, which the navigation lists too",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 2
+    "lastSeen": "2026-12-21",
+    "timesSeen": 3
   },
   {
     "project": "mail-firefox",
@@ -597,6 +765,14 @@
     "test": "General settings > keeps the mailbox when the person says so, and gives focus back",
     "verdict": "load",
     "lastSeen": "2026-12-18",
+    "timesSeen": 1
+  },
+  {
+    "project": "mail",
+    "file": "apps/mail/src/screens/SettingsPage.test.tsx",
+    "test": "General settings > resets the mailbox after asking",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
     "timesSeen": 1
   },
   {
@@ -668,8 +844,8 @@
     "file": "apps/ops/src/screens/IncidentsPage.test.tsx",
     "test": "Incidents > declares an incident, which raises a banner, and resolving it takes the banner down",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 4
+    "lastSeen": "2026-12-21",
+    "timesSeen": 5
   },
   {
     "project": "ops-firefox",
@@ -777,6 +953,14 @@
     "timesSeen": 1
   },
   {
+    "project": "research",
+    "file": "apps/research/src/screens/ChatPage.test.tsx",
+    "test": "a conversation > renames and deletes a conversation, and puts it back on undo",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
     "project": "research-firefox",
     "file": "apps/research/src/screens/ChatPage.test.tsx",
     "test": "a conversation > renames and deletes a conversation, and puts it back on undo",
@@ -805,8 +989,8 @@
     "file": "apps/research/src/screens/pages.test.tsx",
     "test": "settings > resets the demo data after asking",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "research-firefox",
@@ -814,6 +998,14 @@
     "test": "the artifacts > opens one as a page with its versions, and reads an earlier one",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "research",
+    "file": "apps/research/src/screens/pages.test.tsx",
+    "test": "the history > searches everything said, and archives with an undo",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
     "timesSeen": 1
   },
   {
@@ -869,8 +1061,8 @@
     "file": "apps/sales/src/App.test.tsx",
     "test": "Plumbline > starts a deal with a key, refuses an empty one, and opens the deal it made",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 2
+    "lastSeen": "2026-12-21",
+    "timesSeen": 3
   },
   {
     "project": "sales-firefox",
@@ -893,8 +1085,8 @@
     "file": "apps/sales/src/screens/DealPage.test.tsx",
     "test": "A deal > asks why before it marks the deal lost, and undoes it",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "sales",
@@ -925,8 +1117,8 @@
     "file": "apps/sales/src/screens/PipelinePage.test.tsx",
     "test": "The pipeline > lists the deals in a table, sorts them, and deletes a selection with a way back",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 2
+    "lastSeen": "2026-12-21",
+    "timesSeen": 3
   },
   {
     "project": "sales-firefox",
@@ -941,8 +1133,8 @@
     "file": "apps/sales/src/screens/PipelinePage.test.tsx",
     "test": "The pipeline > moves a card from its menu, and undoes it",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "sales-firefox",
@@ -997,8 +1189,8 @@
     "file": "apps/scheduler/src/screens/CalendarPage.test.tsx",
     "test": "The calendar > cancels a visit with a reason and keeps it on the day as cancelled",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 2
+    "lastSeen": "2026-12-21",
+    "timesSeen": 3
   },
   {
     "project": "scheduler-firefox",
@@ -1061,16 +1253,16 @@
     "file": "apps/scheduler/src/screens/PatientPage.test.tsx",
     "test": "A patient record > adds a note, refuses an empty one, and deletes a note with undo",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "scheduler",
     "file": "apps/scheduler/src/screens/PatientPage.test.tsx",
     "test": "A patient record > adds the patient to the waiting list",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "scheduler-firefox",
@@ -1082,11 +1274,19 @@
   },
   {
     "project": "scheduler",
+    "file": "apps/scheduler/src/screens/PatientPage.test.tsx",
+    "test": "A patient record > deletes the patient after asking, and puts them back on undo",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
+  },
+  {
+    "project": "scheduler",
     "file": "apps/scheduler/src/screens/RotaPage.test.tsx",
     "test": "The rota > changes a shift as a draft, then publishes the month",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "scheduler-firefox",
@@ -1173,8 +1373,8 @@
     "file": "apps/scheduler/src/screens/TodayPage.test.tsx",
     "test": "Today > walks the tour to its end",
     "verdict": "load",
-    "lastSeen": "2026-12-17",
-    "timesSeen": 1
+    "lastSeen": "2026-12-21",
+    "timesSeen": 2
   },
   {
     "project": "scheduler",
@@ -1365,8 +1565,16 @@
     "file": "apps/trips/src/screens/SignInPage.test.tsx",
     "test": "Sign in > takes a number, then any six digits, and opens Explore",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 2
+    "lastSeen": "2026-12-21",
+    "timesSeen": 3
+  },
+  {
+    "project": "trips",
+    "file": "apps/trips/src/screens/TripsPage.test.tsx",
+    "test": "Trips > loads again on refresh under the trips it shows",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
+    "timesSeen": 1
   },
   {
     "project": "wiki-firefox",
@@ -1421,8 +1629,8 @@
     "file": "apps/wiki/src/screens/ReadPage.test.tsx",
     "test": "a page being read > moves a page under another through the dialog",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 2
+    "lastSeen": "2026-12-21",
+    "timesSeen": 3
   },
   {
     "project": "wiki",
@@ -1461,8 +1669,8 @@
     "file": "apps/wiki/src/screens/SettingsPage.test.tsx",
     "test": "Settings > resets the demo data after a confirmation",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 2
+    "lastSeen": "2026-12-21",
+    "timesSeen": 3
   },
   {
     "project": "wiki-firefox",
@@ -1819,6 +2027,14 @@
     "test": "keys > follows a right-to-left line: → moves back into the chips and ← forward to the field",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "svelte",
+    "file": "packages/svelte-ui/src/structure/data-table.test.ts",
+    "test": "row expansion > reaches an open row’s detail with ArrowDown and ArrowUp, and keeps the column it left",
+    "verdict": "load",
+    "lastSeen": "2026-12-21",
     "timesSeen": 1
   },
   {
