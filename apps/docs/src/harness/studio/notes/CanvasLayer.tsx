@@ -10,7 +10,7 @@ import styles from './canvas-layer.module.css'
  *
  * Harness, because no member is drawn over a surface that pans and zooms.
  */
-export interface CanvasLayerProps {
+export interface CanvasLayerElementProps {
   /** A name the layer is found by in tests and by the page: `notes`, `comment-pins`. */
   name: string
   /** What a screen reader is told, as a status; empty says nothing. */
@@ -20,7 +20,7 @@ export interface CanvasLayerProps {
   children?: ReactNode
 }
 
-export function CanvasLayer({ name, said = '', onSize, children }: CanvasLayerProps) {
+export function CanvasLayer({ name, said = '', onSize, children }: CanvasLayerElementProps) {
   const layer = useRef<HTMLDivElement>(null)
   const report = useRef(onSize)
   useLayoutEffect(() => {
