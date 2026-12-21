@@ -1,5 +1,14 @@
 import { Icon } from '@polymorph/react-ui'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type Ref,
+} from 'react'
 
 import styles from './layer-tree.module.css'
 
@@ -14,6 +23,11 @@ import styles from './layer-tree.module.css'
  * Command adds it or takes it out. Enter and a double press open a row (`onActivate`). A press
  * selects a row, with Shift the rows up to it, and with Control or Command adds or takes out one.
  * Every other key on a row is the owner's (`onKey`), as Delete or moving a row are.
+ *
+ * A press held on a row and moved a few pixels starts a drag of it (`onDragStart`). While
+ * something is dragged, the tree draws where it would go (`drop`): a line before or after a row,
+ * at that row's level and after everything the row holds, or an outline of the row of an element
+ * it goes into. A row that refuses it is outlined in the danger tone (`refused`).
  *
  * Rows are drawn flat, each with its level, its place among its siblings and its count, so no
  * nested list holds them and the fill of a selected row spans the tree's width at every level.
@@ -56,7 +70,18 @@ export interface LayerTreeProps {
   onActivate?: (id: string) => void
   /** A key the tree does not take, on the row with focus. Returns whether the owner took it. */
   onKey?: (event: KeyboardEvent<HTMLElement>, id: string) => boolean
+  /** Where a dragged element would go: a line before or after a row, or a row it goes into. */
+  drop?: { id: string; at: 'before' | 'after' | 'into' } | null
+  /** The row of an element that refuses what is dragged. */
+  refused?: string | null
+  /** A press held on a row and moved a few pixels: a drag of the row starts. */
+  onDragStart?: (id: string, event: PointerEvent<HTMLElement>) => void
+  /** The tree, for an owner that finds the row under a point. */
+  ref?: Ref<HTMLDivElement>
 }
+
+/** How far a held press moves, in CSS pixels, before it is a drag. */
+const DRAG_DISTANCE = 4
 
 /** A row as drawn: its item and where it sits. */
 interface Row {
@@ -109,8 +134,14 @@ export function LayerTree({
   onHover,
   onActivate,
   onKey,
+  drop = null,
+  refused = null,
+  onDragStart,
+  ref,
 }: LayerTreeProps) {
   const tree = useRef<HTMLDivElement>(null)
+  // The row a held press started on, until it moves far enough to be a drag or lets go.
+  const pressed = useRef<{ id: string; pointerId: number; x: number; y: number } | null>(null)
   const rows = useMemo(() => visibleRows(items, collapsed), [items, collapsed])
   const parentOf = useMemo(() => parents(items), [items])
   const chosen = useMemo(() => new Set(selected), [selected])
@@ -312,10 +343,36 @@ export function LayerTree({
     else selectOnly(row)
   }
 
+  // Where the drop is drawn: a line on the edge of a row, indented to the level of the row it is
+  // beside, or the row it goes into. A row inside a closed branch is drawn at the branch's row.
+  const line = useMemo(() => {
+    if (drop === null) return null
+    let id = drop.id
+    let at = drop.at
+    while (!rows.some((row) => row.item.id === id)) {
+      const up = parentOf.get(id)
+      if (up === undefined) return null
+      id = up
+      at = 'into'
+    }
+    const index = rows.findIndex((row) => row.item.id === id)
+    const row = rows[index] as Row
+    if (at === 'into') return { row: id, edge: 'into' as const, level: row.level }
+    if (at === 'before') return { row: id, edge: 'before' as const, level: row.level }
+    let last = index
+    while ((rows[last + 1]?.level ?? 0) > row.level) last += 1
+    return { row: rows[last]?.item.id ?? id, edge: 'after' as const, level: row.level }
+  }, [drop, rows, parentOf])
+
   return (
     <div
-      ref={tree}
+      ref={(element) => {
+        tree.current = element
+        if (typeof ref === 'function') ref(element)
+        else if (ref !== undefined && ref !== null) ref.current = element
+      }}
       className={styles.tree}
+      data-dropping={drop === null ? undefined : ''}
       role="tree"
       aria-label={label}
       aria-multiselectable="true"
@@ -342,7 +399,9 @@ export function LayerTree({
             data-layer={item.id}
             data-place={item.place === true ? '' : undefined}
             data-muted={item.muted === true ? '' : undefined}
-            data-hovered={hovered === item.id ? '' : undefined}
+            data-hovered={hovered === item.id && drop === null ? '' : undefined}
+            data-drop={line?.row === item.id && line.edge === 'into' ? 'into' : undefined}
+            data-refused={refused === item.id ? '' : undefined}
             aria-label={words.join(', ')}
             aria-level={row.level}
             aria-posinset={row.position}
@@ -355,8 +414,41 @@ export function LayerTree({
             onFocus={() => setFocus(item.id)}
             onClick={(event) => onRowClick(event, row)}
             onDoubleClick={() => onActivate?.(item.id)}
-            onPointerEnter={() => onHover?.(item.place === true ? null : item.id)}
+            onPointerEnter={() => {
+              if (drop === null) onHover?.(item.place === true ? null : item.id)
+            }}
+            onPointerDown={(event) => {
+              pressed.current =
+                onDragStart === undefined ||
+                event.button !== 0 ||
+                event.pointerType === 'touch' ||
+                !selectable(row)
+                  ? null
+                  : {
+                      id: item.id,
+                      pointerId: event.pointerId,
+                      x: event.clientX,
+                      y: event.clientY,
+                    }
+            }}
+            onPointerMove={(event) => {
+              const held = pressed.current
+              if (held === null || held.pointerId !== event.pointerId) return
+              if (Math.hypot(event.clientX - held.x, event.clientY - held.y) < DRAG_DISTANCE) return
+              pressed.current = null
+              onDragStart?.(held.id, event)
+            }}
+            onPointerUp={() => {
+              pressed.current = null
+            }}
           >
+            {line?.row === item.id && line.edge !== 'into' ? (
+              <span
+                className={styles.dropLine}
+                data-edge={line.edge}
+                style={{ insetInlineStart: `calc(${String(line.level - 1)} * var(--pm-space-4))` }}
+              />
+            ) : null}
             <span
               className={styles.toggle}
               onClick={(event) => {

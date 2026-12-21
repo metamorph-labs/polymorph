@@ -130,9 +130,24 @@ export function carryNodes(slot: StudioSlotProps, ids: readonly string[]): Picke
   )
 }
 
-/** The readings a walk stops at: the lawful spots, and where moved nodes are now. */
-export const stops = (readings: readonly SpotReading[]): SpotReading[] =>
-  readings.filter((reading) => reading.verdict !== 'refused')
+/**
+ * The readings a walk stops at: the lawful spots, and where moved nodes are now. The gaps on
+ * either side of what is moved are one place to a person, so the walk stops at the first of them.
+ */
+export function stops(readings: readonly SpotReading[]): SpotReading[] {
+  const walk: SpotReading[] = []
+  for (const reading of readings) {
+    if (reading.verdict === 'refused') continue
+    const previous = walk.at(-1)
+    const sameList =
+      previous !== undefined &&
+      previous.spot.parent === reading.spot.parent &&
+      previous.spot.slot === reading.spot.slot
+    if (reading.verdict === 'here' && previous?.verdict === 'here' && sameList) continue
+    walk.push(reading)
+  }
+  return walk
+}
 
 /** The reading of a spot, if the carry has one. */
 export const readingOf = (carry: Carry, spot: DropSpot): SpotReading | undefined =>

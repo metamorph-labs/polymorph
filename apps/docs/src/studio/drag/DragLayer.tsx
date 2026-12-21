@@ -5,7 +5,7 @@ import { DragChip } from '../../harness/studio/DragChip'
 import { placesById } from '../screen/layers'
 import { useProject } from '../state/context'
 import { useCarry, usePointer, useSaying } from './store'
-import { refusalWords, spotWords } from './words'
+import { movingIds, refusalWords, spotWords } from './words'
 
 /**
  * What a drag draws over the whole page, and what it says: the chip by the pointer with what is
@@ -24,7 +24,9 @@ export function DragLayer() {
   if (carry !== null && carry.by === 'pointer' && pointer !== null && project !== null) {
     const capital = carry.name.charAt(0).toUpperCase() + carry.name.slice(1)
     const where =
-      carry.spot === null || places === null ? null : spotWords(project, places, carry.spot)
+      carry.spot === null || places === null
+        ? null
+        : spotWords(project, places, carry.spot, movingIds(carry.carried))
     const detail =
       where ?? (carry.refusal === null ? 'Bring it over the screen or the layers' : null)
     const note = carry.refusal === null ? null : refusalWords(carry.refusal)

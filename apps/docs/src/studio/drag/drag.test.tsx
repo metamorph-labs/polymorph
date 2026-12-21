@@ -1,4 +1,5 @@
 import type { ScreenElement } from '@polymorph/project'
+import { accessibilityFaults } from '@polymorph/engine/testing'
 import { toast } from '@polymorph/react-ui'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
@@ -14,8 +15,9 @@ import { StudioPage } from '../StudioPage'
 
 /**
  * Dragging onto a screen, in a real browser, on the starter's Sign in screen: a member from
- * Insert into an element inside the screen, an element of the screen moved on the stage, and the
- * place under the pointer named while it is dragged.
+ * Insert into an element inside the screen, an element moved on the stage and in the layers, the
+ * place under the pointer named while it is dragged, a place that refuses it, and the same moves
+ * made by keys, each said in the live region.
  */
 
 const SIGN_IN = 'scr_signin00'
@@ -41,10 +43,10 @@ afterEach(async () => {
   await cleanUp()
 })
 
-async function open(): Promise<{ session: Session }> {
+async function open(screen = SIGN_IN): Promise<{ session: Session; page: HTMLElement }> {
   const { session } = testSession({ loadStarter })
   expect(await session.newProject({ kind: 'starter', name: 'Northbeam' })).toBe(true)
-  session.view.set({ screen: SIGN_IN })
+  session.view.set({ screen })
   host = document.createElement('main')
   document.body.append(host)
   const drawn = createRoot(host)
@@ -52,8 +54,11 @@ async function open(): Promise<{ session: Session }> {
   flushSync(() => {
     drawn.render(<StudioPage session={session} />)
   })
-  return { session }
+  return { session, page: host }
 }
+
+/** What the live region says now. */
+const said = () => document.querySelector('[role="status"][aria-live="polite"]')?.textContent ?? ''
 
 function found<T>(find: () => T | null | undefined, what: string): T {
   const thing = find()
@@ -123,6 +128,7 @@ async function drag(
   from: HTMLElement,
   path: readonly { x: number; y: number }[],
   during?: (index: number) => Promise<void>,
+  end: 'drop' | 'escape' = 'drop',
 ) {
   const start = from.getBoundingClientRect()
   const at = { x: start.left + 12, y: start.top + start.height / 2 }
@@ -146,6 +152,12 @@ async function drag(
     await during?.(index)
   }
   const last = path.at(-1) ?? at
+  if (end === 'escape') {
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    )
+    return
+  }
   window.dispatchEvent(new PointerEvent('pointerup', { ...init(last.x, last.y), buttons: 0 }))
 }
 
@@ -203,5 +215,117 @@ describe('dragging onto a screen', () => {
     await vi.waitFor(() => expect(labels(session)).toEqual(['Move Button']))
     expect(childrenOf(session, ACTIONS).slice(0, 2)).toEqual([SECOND_BUTTON, SIGN_IN_BUTTON])
     expect(session.view.getSnapshot().selection).toEqual([SIGN_IN_BUTTON])
+  })
+
+  it('moves a row of the layers to another place, as one step', async () => {
+    const { session } = await open()
+    const second = await row(SECOND_BUTTON)
+    const first = await row(SIGN_IN_BUTTON)
+    const box = first.getBoundingClientRect()
+    // The top quarter of the first button's row is the gap before it.
+    await drag(second, [{ x: box.left + box.width / 2, y: box.top + 2 }], async () => {
+      await vi.waitFor(() => expect(first.querySelector('[data-edge="before"]')).not.toBeNull())
+    })
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Move Button']))
+    expect(childrenOf(session, ACTIONS).slice(0, 2)).toEqual([SECOND_BUTTON, SIGN_IN_BUTTON])
+  })
+
+  it('says why a place refuses what is dragged, and Escape ends the drag with no change', async () => {
+    const { session } = await open('scr_onboard0')
+    // The Stack inside the onboarding screen's Card.
+    await userEvent.click(await row('n_5pd9vx13'))
+    const inCard = await clientPointOf('n_5pd9vx13', 0.5, 0.5)
+    await userEvent.click(await row('n_p66693t5'))
+    const source = await insertRow('Card')
+    let chip = ''
+    await drag(
+      source,
+      [inCard],
+      async () => {
+        await mark('refused')
+        chip = document.querySelector('[data-drag-chip]')?.textContent ?? ''
+      },
+      'escape',
+    )
+    // The chip names what is dragged, where it would go instead, and why it can’t go inside.
+    expect(chip).toContain('Card')
+    expect(chip).toContain('cards do not nest')
+    await vi.waitFor(() => expect(document.querySelector('[data-drag-chip]')).toBeNull())
+    expect(document.querySelector('[data-mark="refused"]')).toBeNull()
+    expect(labels(session)).toEqual([])
+  })
+})
+
+describe('moving by keys', () => {
+  it('picks up the selection with Space, walks the places with the arrows and drops with Enter', async () => {
+    const { session, page } = await open()
+    await userEvent.click(await row(SIGN_IN_BUTTON))
+    await userEvent.keyboard(' ')
+    await vi.waitFor(() => expect(said()).toContain('Picked up Button'))
+    expect(said()).toContain('where it is now')
+    expect(said()).toContain('Arrow keys choose the place')
+    // The place is drawn on the stage and in the layers while it is carried.
+    await mark('drop')
+    expect(await accessibilityFaults(page)).toEqual([])
+
+    await userEvent.keyboard('{ArrowDown}')
+    await vi.waitFor(() => expect(said()).toContain('In Stack, after Button'))
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Move Button']))
+    expect(childrenOf(session, ACTIONS).slice(0, 2)).toEqual([SECOND_BUTTON, SIGN_IN_BUTTON])
+    await vi.waitFor(() => expect(said()).toContain('Button put in Stack'))
+    expect(document.querySelector('[data-mark="drop"]')).toBeNull()
+  })
+
+  it('puts it back with Escape, and changes nothing', async () => {
+    const { session } = await open()
+    await userEvent.click(await row(SIGN_IN_BUTTON))
+    await userEvent.keyboard(' ')
+    await vi.waitFor(() => expect(said()).toContain('Picked up Button'))
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}')
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(said()).toBe('Button stays where it was.'))
+    expect(labels(session)).toEqual([])
+    // Escape went to the walk alone: the selection is as it was.
+    expect(session.view.getSnapshot().selection).toEqual([SIGN_IN_BUTTON])
+  })
+
+  it('inserts from Insert by keys, starting just after the selection', async () => {
+    const { session } = await open()
+    await userEvent.click(await row(SIGN_IN_BUTTON))
+    const source = await insertRow('Text')
+    source.querySelector('button')!.focus()
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() => expect(said()).toContain('Picked up Text'))
+    expect(said()).toContain('In Stack, after Button')
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Insert Text']))
+    const children = childrenOf(session, ACTIONS)
+    expect(children[0]).toBe(SIGN_IN_BUTTON)
+    expect(children[2]).toBe(SECOND_BUTTON)
+  })
+
+  it('inserts at once just after the selection when a member is pressed', async () => {
+    const { session } = await open()
+    await userEvent.click(await row(SIGN_IN_BUTTON))
+    const source = await insertRow('Text')
+    await userEvent.click(source.querySelector('button')!)
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Insert Text']))
+    expect(childrenOf(session, ACTIONS)[0]).toBe(SIGN_IN_BUTTON)
+    expect(childrenOf(session, ACTIONS)[2]).toBe(SECOND_BUTTON)
+  })
+
+  it('picks up the selection from the inspector’s Move', async () => {
+    await open()
+    await userEvent.click(await row(SECOND_BUTTON))
+    const move = await vi.waitFor(() =>
+      found(
+        () => browser.getByRole('button', { name: 'Move', exact: true }).element() as HTMLElement,
+        'the inspector’s Move',
+      ),
+    )
+    await userEvent.click(move)
+    await vi.waitFor(() => expect(said()).toContain('Picked up Button'))
+    await userEvent.keyboard('{Escape}')
   })
 })

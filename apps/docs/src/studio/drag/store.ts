@@ -1,6 +1,7 @@
 import type { Carried, DropSpot, SpotReading } from '@polymorph/project'
 import { useSyncExternalStore } from 'react'
 
+import type { StudioSlotProps } from '../shell/slots'
 import { useSession } from '../state/context'
 import type { Session } from '../state/session'
 
@@ -102,17 +103,27 @@ export function createDragStore(): DragStore {
   return store
 }
 
-const STORES = new WeakMap<Session, DragStore>()
+/**
+ * The stores, by the view store's `set` of the session they belong to. A slot carries that
+ * function (`StudioSlotProps.setView`) and the session holds it, so a page command, which is
+ * handed a slot, and a part, which reads the session, reach the same store.
+ */
+const STORES = new WeakMap<object, DragStore>()
 
-/** The drag store of a session, made on first use. */
-export function dragStoreOf(session: Session): DragStore {
-  let store = STORES.get(session)
+function storeOf(key: object): DragStore {
+  let store = STORES.get(key)
   if (store === undefined) {
     store = createDragStore()
-    STORES.set(session, store)
+    STORES.set(key, store)
   }
   return store
 }
+
+/** The drag store of a session. */
+export const dragStoreOf = (session: Session): DragStore => storeOf(session.view.set)
+
+/** The drag store of the session a slot is handed from. */
+export const slotDragStore = (slot: StudioSlotProps): DragStore => storeOf(slot.setView)
 
 /** The open session's drag store. */
 export const useDragStore = (): DragStore => dragStoreOf(useSession())

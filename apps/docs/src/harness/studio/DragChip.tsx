@@ -24,7 +24,13 @@ export interface DragChipProps {
 
 export function DragChip({ x, y, name, detail, note, place }: DragChipProps) {
   return (
-    <div className={styles.chip} data-place={place} aria-hidden="true" style={{ left: x, top: y }}>
+    <div
+      className={styles.chip}
+      data-drag-chip=""
+      data-place={place}
+      aria-hidden="true"
+      style={{ left: x, top: y }}
+    >
       <span className={styles.name}>{name}</span>
       {detail === null ? null : <span className={styles.detail}>{detail}</span>}
       {note === null ? null : <span className={styles.note}>{note}</span>}

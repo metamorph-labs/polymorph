@@ -5,7 +5,7 @@ import type { StudioSlotProps } from '../shell/slots'
 import { stops } from './carry'
 import { finishDrop } from './finish'
 import type { Carry, DragStore } from './store'
-import { spotWords } from './words'
+import { movingIds, spotWords } from './words'
 
 /**
  * The keyboard's way to drag. What is picked up (with Space on the selection, Enter on a member in
@@ -35,14 +35,18 @@ export function startKeyCarry(
   if (walk.length === 0) return
   const screen = slot.project.screens[carry.screen]
   const places = screen === undefined ? new Map() : placesById(screen)
-  const found = start === null ? -1 : walk.findIndex((reading) => sameSpot(reading.spot, start))
+  // The walk starts at `start`, or at the first stop after it in reading order.
+  const from =
+    start === null ? -1 : carry.readings.findIndex((reading) => sameSpot(reading.spot, start))
+  const found = walk.findIndex((reading) => carry.readings.indexOf(reading) >= from)
   let at = Math.max(found, 0)
   const name = capital(carry.name)
+  const moving = movingIds(carry.carried)
 
   const where = (index: number) => {
     const reading = walk[index]
     if (reading === undefined) return ''
-    const words = spotWords(slot.project, places, reading.spot)
+    const words = spotWords(slot.project, places, reading.spot, moving)
     return reading.verdict === 'here' ? `${words}, where it is now` : words
   }
   const show = (index: number) => {
