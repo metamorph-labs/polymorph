@@ -1,8 +1,8 @@
 {
   "studio": {
-    "js": 18,
-    "css": 5,
-    "requests": 11,
-    "reason": "The empty Studio page: its bar, canvas and design panel, and the members only it loads, Toolbar with its overflow menu, PageHeader and Heading"
+    "js": 367,
+    "css": 2,
+    "requests": 8,
+    "reason": "Studio with a project open: the registry's vocabulary the project checker reads (237 kB gzipped) and the page's panels, preview, sheet and export (103 kB)"
   }
 }
