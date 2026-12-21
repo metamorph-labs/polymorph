@@ -131,6 +131,20 @@ describe('a value’s editor', () => {
     ])
   })
 
+  it('adds a column no row holds yet, a field each row may leave out', async () => {
+    const { values } = edit('Step[]', [{ label: 'Workspace' }], 'steps')
+    await userEvent.click(page.getByRole('button', { name: 'Edit the rows of steps' }))
+    const dialog = page.getByRole('dialog', { name: 'Rows of steps' })
+    await expect.element(dialog.getByRole('textbox', { name: 'label, row 1' })).toBeVisible()
+    expect(dialog.getByRole('textbox', { name: 'description, row 1' }).query()).toBeNull()
+    await userEvent.click(dialog.getByRole('button', { name: 'Add a column to steps' }))
+    await userEvent.click(page.getByRole('menuitem', { name: 'description', exact: true }))
+    const description = dialog.getByRole('textbox', { name: 'description, row 1' })
+    await expect.element(description).toBeVisible()
+    await userEvent.fill(description, 'What to call it')
+    expect(values.at(-1)).toEqual([{ label: 'Workspace', description: 'What to call it' }])
+  })
+
   it('takes a type it cannot read as JSON, and says when the text is not JSON', async () => {
     const { values } = edit('Map<string, number>', { a: 1 }, 'weights')
     const field = page.getByRole('textbox', { name: 'weights' })

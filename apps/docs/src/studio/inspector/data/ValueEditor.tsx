@@ -311,7 +311,8 @@ const moved = <T,>(list: readonly T[], index: number, by: -1 | 1): T[] => {
 
 /**
  * A list of objects as a grid: a row per item and a column per field, each cell the control its
- * field's type takes. Rows are added, moved and removed with the row's menu.
+ * field's type takes. Rows are added, moved and removed with the row's menu. A field a row may
+ * leave out is a column once a row holds it, and "Add a column" adds one no row holds yet.
  */
 export function RowsGrid({
   label,
@@ -326,6 +327,13 @@ export function RowsGrid({
 }) {
   const rowType = rowShape(item, rows)
   const columns = columnsOf(rowType, rows)
+  // The fields a row may leave out that no row holds yet: each is a column once a row holds it.
+  const absent =
+    rowType.kind === 'object'
+      ? rowType.fields.filter(
+          (field) => field.shape.kind !== 'function' && !columns.includes(field.name),
+        )
+      : []
   const set = (index: number, column: string, value: Json | undefined) => {
     const row = isRecord(rows[index]) ? { ...(rows[index] as Record<string, Json>) } : {}
     if (value === undefined) delete row[column]
@@ -385,7 +393,7 @@ export function RowsGrid({
           </Table.Body>
         </Table>
       )}
-      <Inline>
+      <Inline gap={2}>
         <Button
           variant="outline"
           tone="neutral"
@@ -394,6 +402,31 @@ export function RowsGrid({
           label="Add a row"
           onClick={() => onChange([...rows, newRow(rowType, rows, label)])}
         />
+        {absent.length === 0 || rows.length === 0 ? null : (
+          <Menu
+            trigger={
+              <Button
+                variant="ghost"
+                tone="neutral"
+                size="sm"
+                icon="add"
+                label="Add a column"
+                aria-label={`Add a column to ${label}`}
+              />
+            }
+            items={absent.map((field) => ({
+              label: field.name,
+              // The first row holds it, so the column shows; the other rows are filled in it.
+              onSelect: () =>
+                set(
+                  0,
+                  field.name,
+                  sampleData(field.shape, { name: field.name, depth: 1 }) ??
+                    (scalarKind(field.shape, undefined) === 'text' ? '' : null),
+                ),
+            }))}
+          />
+        )}
       </Inline>
     </Stack>
   )

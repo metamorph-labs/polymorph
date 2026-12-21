@@ -184,8 +184,9 @@ function ElementProps({
   }
 
   const text = one ? textTarget(first) : null
-  // An element that draws what it holds and holds nothing yet takes its first words here.
-  const wordless = one && text === null && takesWords(member) && (first.children ?? []).length === 0
+  // An element that draws words it holds and holds nothing yet takes its first words here, beside
+  // a prop it draws as text, such as an Alert's title, which has a field of its own.
+  const wordless = one && takesWords(member) && (first.children ?? []).length === 0
   const content = one ? contentOf(first) : null
   const groups = (['content', 'look', 'behaviour', 'accessibility'] as const).map((group) => ({
     group,
