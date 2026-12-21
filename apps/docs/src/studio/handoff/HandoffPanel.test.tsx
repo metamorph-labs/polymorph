@@ -11,6 +11,7 @@ import { REGISTRY } from '../../registry'
 import { installThemes } from '../../themes'
 import { clear, drawPart, partsProject, SETTINGS, WELCOME } from '../blocks/parts.fixture'
 import { startStudioEngine, type StudioEngine } from '../engine/client'
+import { commentsView, openComments, resetCommentsView } from '../comments/view'
 import { selectOnCanvas } from '../flows/canvas-selection'
 import type { StudioSlotProps } from '../shell/slots'
 import { StudioProvider, useProject, useSetView, useView } from '../state/context'
@@ -43,6 +44,7 @@ afterEach(async () => {
   root = null
   host = null
   resetHandoffView()
+  resetCommentsView()
   chooseTarget('react')
   localStorage.removeItem(TARGET_KEY)
   await cleanUp()
@@ -302,9 +304,11 @@ describe('the Handoff panel, placed in Studio', () => {
   it('opens and closes from the bar and on Shift with D, and folds the History', async () => {
     const session = await openStarter()
     session.view.set({ panels: { ...session.view.getSnapshot().panels, history: true } })
+    openComments()
     await userEvent.click(page.getByRole('button', { name: 'Handoff' }))
     expect(handoffView().open).toBe(true)
     expect(session.view.getSnapshot().panels.history).toBe(false)
+    expect(commentsView().open).toBe(false)
     await expect
       .element(page.getByRole('button', { name: 'Handoff' }))
       .toHaveAttribute('aria-pressed', 'true')
