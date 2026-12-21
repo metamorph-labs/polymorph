@@ -1,10 +1,10 @@
+import type { Project } from '@polymorph/project'
 import { useMemo } from 'react'
 
 import { Announcer } from '../../harness/studio/Announcer'
 import { DragChip } from '../../harness/studio/DragChip'
 import { placesById } from '../screen/layers'
-import { useProject } from '../state/context'
-import { useCarry, usePointer, useSaying } from './store'
+import { useCarry, usePointer, useSaying, type DragStore } from './store'
 import { movingIds, refusalWords, spotWords } from './words'
 
 /**
@@ -12,16 +12,15 @@ import { movingIds, refusalWords, spotWords } from './words'
  * dragged and where it would go, or why the place under it does not take it; and the live region
  * that says each pick-up, move and drop made by keyboard. The page draws one, beside the stage.
  */
-export function DragLayer() {
-  const carry = useCarry()
-  const pointer = usePointer()
-  const saying = useSaying()
-  const project = useProject()
-  const screen = carry === null || project === null ? undefined : project.screens[carry.screen]
+export function DragLayer({ store, project }: { store: DragStore; project: Project }) {
+  const carry = useCarry(store)
+  const pointer = usePointer(store)
+  const saying = useSaying(store)
+  const screen = carry === null ? undefined : project.screens[carry.screen]
   const places = useMemo(() => (screen === undefined ? null : placesById(screen)), [screen])
 
   let chip = null
-  if (carry !== null && carry.by === 'pointer' && pointer !== null && project !== null) {
+  if (carry !== null && carry.by === 'pointer' && pointer !== null) {
     const capital = carry.name.charAt(0).toUpperCase() + carry.name.slice(1)
     const where =
       carry.spot === null || places === null

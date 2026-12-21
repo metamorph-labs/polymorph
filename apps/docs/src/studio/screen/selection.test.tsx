@@ -27,6 +27,8 @@ const PASSWORD_FIELD = 'n_qnzqz4z8'
 const OTP_FIELD = 'n_3cr06qva'
 const ACTIONS = 'n_ms928xvo'
 const SIGN_IN_BUTTON = 'n_umck6cv2'
+/** The Inbox screen's list page, outside its placed block. */
+const INBOX_LIST = 'n_jbp9cw6j'
 
 let root: Root | null = null
 let host: HTMLElement | null = null
@@ -46,10 +48,10 @@ afterEach(async () => {
 })
 
 /** The page over a new project made from the starter, on its Sign in screen. */
-async function open(): Promise<{ page: HTMLElement; session: Session }> {
+async function open(screen = SIGN_IN): Promise<{ page: HTMLElement; session: Session }> {
   const { session } = testSession({ loadStarter })
   expect(await session.newProject({ kind: 'starter', name: 'Northbeam' })).toBe(true)
-  session.view.set({ screen: SIGN_IN })
+  session.view.set({ screen })
   host = document.createElement('main')
   document.body.append(host)
   const drawn = createRoot(host)
@@ -308,5 +310,32 @@ describe('selecting on a screen', () => {
     await userEvent.click(await row(EMAIL_FIELD))
     await mark(EMAIL_FIELD)
     expect(await accessibilityFaults(page)).toEqual([])
+  })
+
+  it('reaches an element inside a placed block on the stage and in the layers, and inspects it', async () => {
+    const { session } = await open('scr_inbox000')
+    const placement = 'n_331bivsp'
+    const inside = `${placement}/n_p0xmhxj2`
+    // In the layers, the block's elements are rows inside its placement, by their addresses.
+    await userEvent.click(await row(inside))
+    await vi.waitFor(() => expect(selection(session)).toEqual([inside]))
+    expect((await mark(inside)).textContent).toBe('AppShell.UserCard')
+    // The inspector reads it in the block.
+    await vi.waitFor(() =>
+      expect(
+        browser
+          .getByRole('heading', { level: 3 })
+          .elements()
+          .map((each) => each.textContent),
+      ).toContain('AppShell.UserCard'),
+    )
+
+    // On the stage, a press selects the placement, and once it is selected a press reaches inside.
+    const point = await pointOf(inside)
+    await userEvent.click(await row(INBOX_LIST))
+    await userEvent.click(await marks(), { position: { ...point } })
+    await vi.waitFor(() => expect(selection(session)).toEqual([placement]))
+    await userEvent.click(await marks(), { position: { ...point } })
+    await vi.waitFor(() => expect(selection(session)).toEqual([inside]))
   })
 })

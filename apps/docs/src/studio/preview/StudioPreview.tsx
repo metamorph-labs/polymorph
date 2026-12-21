@@ -12,10 +12,17 @@ import { cancelDrop, finishDrop } from '../drag/finish'
 import { stageModel } from '../drag/model'
 import { startPointerDrag } from '../drag/pointer'
 import { locate, markOf } from '../drag/stage'
-import { useCarry, useDragStore, type DropSurface } from '../drag/store'
+import { useCarry, slotDragStore, type DropSurface } from '../drag/store'
 import { multiline, textEdit } from '../screen/commands'
-import { boxesOf, nodeAt, type Rect } from '../screen/hit'
-import { depths, namesById, placesById, shownScreen, textTarget } from '../screen/layers'
+import { boxesOf, nodeAt, reachable, type Rect } from '../screen/hit'
+import {
+  addressedPlace,
+  depths,
+  namesById,
+  placesById,
+  shownScreen,
+  textTarget,
+} from '../screen/layers'
 import { typingIn } from '../shell/keys'
 import { endOpen } from '../shell/panels'
 import type { StudioSlotProps } from '../shell/slots'
@@ -58,10 +65,12 @@ export function StudioPreview(slot: StudioSlotProps) {
     dir: view.dir,
   }
 
-  const depth = useMemo(
-    () => (screen === null ? new Map<string, number>() : depths(screen)),
-    [screen],
+  const allDepths = useMemo(
+    () => (screen === null ? new Map<string, number>() : depths(screen, project)),
+    [screen, project],
   )
+  // What a press reaches: the screen's own elements, and inside a placed block once it is selected.
+  const depth = useMemo(() => reachable(allDepths, view.selection), [allDepths, view.selection])
   const names = useMemo(
     () => (screen === null ? new Map<string, string>() : namesById(screen, project)),
     [screen, project],
@@ -77,8 +86,8 @@ export function StudioPreview(slot: StudioSlotProps) {
   // The stage as a drop surface: a point of the window over the screen, in the page's pixels,
   // and the lawful spot nearest it. It reads the latest screen and boxes through a ref, so it is
   // registered once.
-  const store = useDragStore()
-  const carry = useCarry()
+  const store = slotDragStore(slot)
+  const carry = useCarry(store)
   const marksLayer = useRef<HTMLDivElement>(null)
   const scaleNow = useRef(1)
   const latest = useRef({ screen, boxes, registry, slot })
@@ -128,7 +137,7 @@ export function StudioPreview(slot: StudioSlotProps) {
   useEffect(() => {
     const id = view.editing
     if (id === null || editing.current !== null || screen === null) return
-    const place = placesById(screen).get(id)
+    const place = placesById(screen).get(id) ?? addressedPlace(project, screen, id)
     const element =
       place !== undefined && 'component' in place.node ? (place.node as ScreenElement) : null
     const target = element === null ? null : textTarget(element)
@@ -171,7 +180,7 @@ export function StudioPreview(slot: StudioSlotProps) {
           description: 'Change it in the inspector.',
         })
       })
-  }, [view.editing, screen, writable, dispatch, setView])
+  }, [view.editing, screen, project, writable, dispatch, setView])
 
   const selecting = (view.pointer === 'select' && view.editing === null) || drop !== null
   const selected = view.selection.flatMap((id) => {
@@ -219,7 +228,8 @@ export function StudioPreview(slot: StudioSlotProps) {
                 hovered={selecting ? hovered : null}
                 selected={view.pointer === 'select' ? selected : []}
                 nodeAt={(x, y) => nodeAt(boxes, depth, x, y)}
-                onHover={(id) => setView({ hover: id })}
+                // Hover names a node of the screen's own; inside a block it is the placement.
+                onHover={(id) => setView({ hover: id === null ? null : (id.split('/')[0] ?? id) })}
                 onPress={(id, extend) => {
                   // A press on the screen ends typing in a field, so the page's keys act on what it
                   // selects.
@@ -267,7 +277,7 @@ export function StudioPreview(slot: StudioSlotProps) {
           }}
         />
       </PreviewStage>
-      <DragLayer />
+      <DragLayer store={store} project={project} />
     </>
   )
 }

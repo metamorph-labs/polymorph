@@ -8,7 +8,7 @@ import { cancelDrop, finishDrop } from '../drag/finish'
 import { lastInput, watchInput } from '../drag/input'
 import { startKeyCarry } from '../drag/keys'
 import { startPointerDrag } from '../drag/pointer'
-import { useDragStore, type DragStore } from '../drag/store'
+import { slotDragStore, type DragStore } from '../drag/store'
 import { shownScreen } from '../screen/layers'
 import type { StudioSlotProps } from '../shell/slots'
 import { KINDS, found, membersOf, partsAround, type Offer } from './members'
@@ -26,7 +26,7 @@ import { KINDS, found, membersOf, partsAround, type Offer } from './members'
 export function InsertPanel(slot: StudioSlotProps) {
   const { project, view, writable } = slot
   const [query, setQuery] = useState('')
-  const store = useDragStore()
+  const store = slotDragStore(slot)
   const screen = shownScreen(project, view)
   useEffect(watchInput, [])
 

@@ -8,7 +8,7 @@ import { layerMarkOf, layerSpotAt, zoneOf } from '../drag/layers'
 import { holdsContent, stageModel } from '../drag/model'
 import { pickUpSelection } from '../drag/pickup'
 import { startPointerDrag } from '../drag/pointer'
-import { useCarry, useDragStore, type DropSurface } from '../drag/store'
+import { useCarry, slotDragStore, type DropSurface } from '../drag/store'
 import type { StudioSlotProps } from '../shell/slots'
 import { runSelectionCommand, selectionCommandFor } from './keys'
 import { isPlaceId, layersOf, placesById, shownScreen, shownState, type Layer } from './layers'
@@ -56,8 +56,8 @@ export function ScreenLayers(slot: StudioSlotProps) {
 
   // The tree as a drop surface: the row under a point of the window, and the spot for the part of
   // the row the point is over. It reads the latest screen through a ref, so it is registered once.
-  const store = useDragStore()
-  const carry = useCarry()
+  const store = slotDragStore(slot)
+  const carry = useCarry(store)
   const tree = useRef<HTMLDivElement>(null)
   const latest = useRef({ screen, closed, slot })
   useEffect(() => {
@@ -116,7 +116,9 @@ export function ScreenLayers(slot: StudioSlotProps) {
       onCollapsedChange={(ids) => setCollapsed({ screen: screen.id, ids })}
       onSelect={(ids) => setView({ selection: ids })}
       onHover={(id) => {
-        if (id !== view.hover) setView({ hover: id })
+        // Hover names a node of the screen's own; inside a block it is the placement.
+        const own = id === null ? null : (id.split('/')[0] ?? id)
+        if (own !== view.hover) setView({ hover: own })
       }}
       onActivate={(id) => {
         if (!isPlaceId(id) && slot.writable) setView({ selection: [id], editing: id })

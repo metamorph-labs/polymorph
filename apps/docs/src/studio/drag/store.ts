@@ -2,8 +2,6 @@ import type { Carried, DropSpot, SpotReading } from '@polymorph/project'
 import { useSyncExternalStore } from 'react'
 
 import type { StudioSlotProps } from '../shell/slots'
-import { useSession } from '../state/context'
-import type { Session } from '../state/session'
 
 /**
  * What a designer carries while they drag or move something on a screen, by pointer or by keys,
@@ -104,9 +102,9 @@ export function createDragStore(): DragStore {
 }
 
 /**
- * The stores, by the view store's `set` of the session they belong to. A slot carries that
- * function (`StudioSlotProps.setView`) and the session holds it, so a page command, which is
- * handed a slot, and a part, which reads the session, reach the same store.
+ * The stores, by the view store's `set` of the session they belong to, which every slot carries
+ * (`StudioSlotProps.setView`). A page command and each part that is handed a slot reach the same
+ * store, and a part drawn alone in a test, with a view store of its own, has a store of its own.
  */
 const STORES = new WeakMap<object, DragStore>()
 
@@ -119,29 +117,20 @@ function storeOf(key: object): DragStore {
   return store
 }
 
-/** The drag store of a session. */
-export const dragStoreOf = (session: Session): DragStore => storeOf(session.view.set)
-
 /** The drag store of the session a slot is handed from. */
 export const slotDragStore = (slot: StudioSlotProps): DragStore => storeOf(slot.setView)
 
-/** The open session's drag store. */
-export const useDragStore = (): DragStore => dragStoreOf(useSession())
-
 /** What is carried now, or `null`. */
-export function useCarry(): Carry | null {
-  const store = useDragStore()
+export function useCarry(store: DragStore): Carry | null {
   return useSyncExternalStore(store.carry.subscribe, store.carry.get, store.carry.get)
 }
 
 /** The pointer's place while something is carried. */
-export function usePointer(): { x: number; y: number } | null {
-  const store = useDragStore()
+export function usePointer(store: DragStore): { x: number; y: number } | null {
   return useSyncExternalStore(store.pointer.subscribe, store.pointer.get, store.pointer.get)
 }
 
 /** What the live region says now. */
-export function useSaying(): Saying {
-  const store = useDragStore()
+export function useSaying(store: DragStore): Saying {
   return useSyncExternalStore(store.saying.subscribe, store.saying.get, store.saying.get)
 }

@@ -18,15 +18,24 @@ import {
   Text,
   Textarea,
 } from '@polymorph/react-ui'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
+import { DragSource } from '../../harness/studio/DragSource'
 import { REGISTRY } from '../../registry'
+import { carryBlock, firstSpotAfter } from '../drag/carry'
+import { cancelDrop, finishDrop } from '../drag/finish'
+import { lastInput, watchInput } from '../drag/input'
+import { startKeyCarry } from '../drag/keys'
+import { startPointerDrag } from '../drag/pointer'
+import { slotDragStore } from '../drag/store'
 import type { StudioSlotProps } from '../shell/slots'
 import { faultWords, listWords, reachWords, screenWords, selectionOnScreen } from './words'
 
 /**
  * The project's blocks: the parts a designer saved once and places on any screen. Picking a block
- * places it just after the selection, on the screen the selection is on, and selects it. Each
+ * places it just after the selection, on the screen the selection is on, and selects it. A block
+ * is also dragged onto the screen or the layers, and chosen with Enter or Space it is picked up
+ * there to be moved by keys (`drag/keys.ts`). Each
  * block says where it is placed, and can be renamed, or deleted while nothing places it. A block
  * that is copied elsewhere with other words is a sign that it wants options: the list says so, and
  * copies a request for a member with those options to give a developer or an agent.
@@ -51,7 +60,10 @@ const blocksOf = (project: Project): Block[] =>
     return block === undefined ? [] : [block]
   })
 
-export function BlocksList({ project, writable, dispatch, view, setView }: StudioSlotProps) {
+export function BlocksList(slot: StudioSlotProps) {
+  const { project, writable, dispatch, view, setView } = slot
+  const store = slotDragStore(slot)
+  useEffect(watchInput, [])
   const [renaming, setRenaming] = useState<Block | null>(null)
   const [refusal, setRefusal] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
@@ -69,6 +81,19 @@ export function BlocksList({ project, writable, dispatch, view, setView }: Studi
   function place(block: Block) {
     setRefusal(null)
     if (target === null) return
+    if (lastInput() === 'keys') {
+      const picked = carryBlock(slot, block.id)
+      if (!picked.ok) return setRefusal(picked.reason)
+      const screen = project.screens[picked.carry.screen]
+      if (screen === undefined) return
+      startKeyCarry(
+        store,
+        picked.carry,
+        slot,
+        firstSpotAfter(screen, picked.carry.readings, view.selection),
+      )
+      return
+    }
     const after = target.ids[target.ids.length - 1]
     const placed = placeBlock(project, block.id, {
       screen: target.screen.id,
@@ -106,56 +131,80 @@ export function BlocksList({ project, writable, dispatch, view, setView }: Studi
 
   return (
     <Stack gap={3}>
-      <List label="Blocks">
-        {blocks.map((block) => {
-          const reach = blockReach(project, block.id)
-          return (
-            <List.Item
-              key={block.id}
-              title={block.name}
-              description={reachWords(reach)}
-              {...(writable && target !== null ? { onSelect: () => place(block) } : {})}
-              trailingActions={[
-                {
-                  id: 'place',
-                  label:
-                    target === null
-                      ? 'Place on a screen'
-                      : `Place on “${screenWords(target.screen)}”`,
-                  icon: 'add',
-                  disabled: !writable || target === null,
-                  onSelect: () => place(block),
-                },
-                {
-                  id: 'rename',
-                  label: 'Rename',
-                  icon: 'edit',
-                  disabled: !writable,
-                  onSelect: () => setRenaming(block),
-                },
-                // A block nothing places, on a screen or in another block, can go.
-                ...(reach.count === 0 && reach.blocks.length === 0
-                  ? [
-                      {
-                        id: 'delete',
-                        label: 'Delete',
-                        icon: 'delete' as const,
-                        tone: 'danger' as const,
-                        disabled: !writable,
-                        onSelect: () => {
-                          dispatch([{ type: 'block.remove', id: block.id }], {
-                            label: `Delete the block “${block.name}”`,
-                          })
-                        },
-                      },
-                    ]
-                  : []),
-              ]}
-              actionsLabel={(title) => `Actions for ${title}`}
-            />
+      <DragSource
+        keys={blocks.map((block) => block.id)}
+        enabled={writable}
+        onDragStart={(id, event) => {
+          setRefusal(null)
+          const picked = carryBlock(slot, id)
+          if (!picked.ok) return setRefusal(picked.reason)
+          startPointerDrag(
+            store,
+            picked.carry,
+            {
+              pointerId: event.pointerId,
+              clientX: event.clientX,
+              clientY: event.clientY,
+              target: event.target,
+            },
+            {
+              onDrop: (carry) => finishDrop(slot, store, carry),
+              onCancel: (carry) => cancelDrop(store, carry),
+            },
           )
-        })}
-      </List>
+        }}
+      >
+        <List label="Blocks">
+          {blocks.map((block) => {
+            const reach = blockReach(project, block.id)
+            return (
+              <List.Item
+                key={block.id}
+                title={block.name}
+                description={reachWords(reach)}
+                {...(writable && target !== null ? { onSelect: () => place(block) } : {})}
+                trailingActions={[
+                  {
+                    id: 'place',
+                    label:
+                      target === null
+                        ? 'Place on a screen'
+                        : `Place on “${screenWords(target.screen)}”`,
+                    icon: 'add',
+                    disabled: !writable || target === null,
+                    onSelect: () => place(block),
+                  },
+                  {
+                    id: 'rename',
+                    label: 'Rename',
+                    icon: 'edit',
+                    disabled: !writable,
+                    onSelect: () => setRenaming(block),
+                  },
+                  // A block nothing places, on a screen or in another block, can go.
+                  ...(reach.count === 0 && reach.blocks.length === 0
+                    ? [
+                        {
+                          id: 'delete',
+                          label: 'Delete',
+                          icon: 'delete' as const,
+                          tone: 'danger' as const,
+                          disabled: !writable,
+                          onSelect: () => {
+                            dispatch([{ type: 'block.remove', id: block.id }], {
+                              label: `Delete the block “${block.name}”`,
+                            })
+                          },
+                        },
+                      ]
+                    : []),
+                ]}
+                actionsLabel={(title) => `Actions for ${title}`}
+              />
+            )
+          })}
+        </List>
+      </DragSource>
 
       {refusal === null ? null : (
         <Alert tone="warning" title="That block can’t go there" onDismiss={() => setRefusal(null)}>
