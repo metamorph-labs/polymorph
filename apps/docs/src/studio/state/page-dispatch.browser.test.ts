@@ -15,7 +15,6 @@ describe('the page dispatch', () => {
     name,
     purpose: 'Says hello.',
     inputs: [],
-    inputs: [],
     root: { id: `n_${id.slice(4)}`, component: 'Text', children: ['Hello'] },
   })
 

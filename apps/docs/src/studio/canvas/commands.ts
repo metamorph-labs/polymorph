@@ -19,6 +19,7 @@ import { arrange, sayOnCanvas } from './run'
 import { only, selectedFrames } from './selection'
 import { canvasSpace } from './space'
 import { count } from './words'
+import { VIEW_KEYS } from '../views/commands'
 
 /**
  * The keys the page takes while the canvas is on show, in place of the screen's (`shell/commands.ts`
@@ -152,4 +153,5 @@ export const CANVAS_COMMANDS: readonly KeyCommand[] = [
   ),
   FOLLOW_KEYS,
   HANDOFF_KEYS,
+  VIEW_KEYS,
 ]

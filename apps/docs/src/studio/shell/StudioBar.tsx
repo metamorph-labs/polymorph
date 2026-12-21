@@ -20,6 +20,7 @@ import { useDispatch, useProjectState, useSession, useView } from '../state/cont
 import { saveMark, type ProjectState } from '../state/project-store'
 import { withPanel } from './panels'
 import { useAgentCommand } from '../live/command'
+import { useViewsCommand } from '../views/bar'
 
 /**
  * Studio's bar, one row: its name and the Beta badge, the open project's name, which a person
@@ -58,6 +59,7 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
   // The bar's commands are words, so Play reads as a word too.
   const { icon: _icon, ...play } = usePlayCommand()
   const { icon: _agentIcon, ...agent } = useAgentCommand()
+  const views = useViewsCommand()
   const handoff = useHandoffCommand()
   const comments = useCommentsView()
 
@@ -142,6 +144,8 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
     play,
     handoff,
     agent,
+    // Shown only while a view of the screen is on; a press turns every view off.
+    ...(views === null ? [] : [views]),
   ]
 
   return (

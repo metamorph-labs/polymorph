@@ -6,6 +6,7 @@ import { CARRY_KEYS } from '../drag/pickup'
 import { runSelectionCommand, selectionCommandFor } from '../screen/keys'
 import type { Keys } from './keys'
 import type { StudioSlotProps } from './slots'
+import { VIEW_KEYS } from '../views/commands'
 
 /**
  * The keys the page takes while a project is open, beside undo, redo and save (`keys.ts`). The
@@ -50,4 +51,5 @@ export const PAGE_COMMANDS: readonly KeyCommand[] = [
   ...BLOCK_KEYS,
   COMMENT_KEYS,
   HANDOFF_KEYS,
+  VIEW_KEYS,
 ]
