@@ -81,3 +81,4 @@ polymorph-render/
 
 # On-demand, machine-local measurements such as `pnpm performance`.
 /.local/
+apps/docs/src/studio/starter/.emitted*/

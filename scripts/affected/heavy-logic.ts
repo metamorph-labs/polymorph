@@ -210,6 +210,25 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
     ],
   },
   {
+    file: 'apps/docs/src/studio/starter/starter-builds.test.ts',
+    packages: [
+      '@polymorph/project',
+      '@polymorph/spec',
+      '@polymorph/registry',
+      '@polymorph/react-ui',
+      '@polymorph/solid',
+      '@polymorph/solid-ui',
+      '@polymorph/angular',
+      '@polymorph/angular-ui',
+    ],
+    paths: ['apps/docs/src/studio/starter/**', 'apps/docs/src/studio/handoff/emit.ts'],
+    reasons: [
+      'reads the starter project from apps/docs/src/studio/starter/project',
+      'emits every starter screen for every web framework as Handoff does',
+      'typechecks the React and Solid screens against the vocabularies’ source, compiles the Vue and Svelte screens with their compilers and the Angular screens with ngc',
+    ],
+  },
+  {
     file: 'packages/spec/src/angular.test.ts',
     packages: [
       '@polymorph/spec',
