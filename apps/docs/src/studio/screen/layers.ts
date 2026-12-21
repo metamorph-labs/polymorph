@@ -167,8 +167,15 @@ function nodesWithin(
 /**
  * The layers of a screen, in document order: an element's places first, in the order its props
  * are written, then its children. `state` is the state on show, which decides what is drawn.
+ * `empty` names, by element id, places to show though they hold nothing yet, after the places that
+ * hold something: the selected element's, so a drag can be let go in one.
  */
-export function layersOf(screen: Screen, project: Project, state: string | null): Layer[] {
+export function layersOf(
+  screen: Screen,
+  project: Project,
+  state: string | null,
+  empty: ReadonlyMap<string, readonly string[]> = new Map(),
+): Layer[] {
   // `prefix` addresses the rows inside a placed block: `<placement>/`, so each row's id is the
   // address the selection, the stage and the inspector name its element by. `within` holds the
   // blocks being walked, so a block that places itself is not walked again.
@@ -212,6 +219,18 @@ export function layersOf(screen: Screen, project: Project, state: string | null)
         shown: here,
         drawn: null,
         children: held.map((item) => layer(item.node, here, item.drawn, prefix, within)),
+      })
+    }
+    for (const prop of empty.get(id) ?? []) {
+      if (element.props?.[prop] !== undefined) continue
+      children.push({
+        id: placeId(id, prop),
+        kind: 'place',
+        name: propWords(prop),
+        content: 'Nothing yet',
+        shown: here,
+        drawn: null,
+        children: [],
       })
     }
     for (const child of element.children ?? []) {

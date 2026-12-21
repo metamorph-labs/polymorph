@@ -1,3 +1,4 @@
+import type { ProjectRegistry, Screen } from '@polymorph/project'
 import { toast } from '@polymorph/react-ui'
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 
@@ -8,6 +9,7 @@ import { layerMarkOf, layerSpotAt, zoneOf } from '../drag/layers'
 import { holdsContent, stageModel } from '../drag/model'
 import { pickUpSelection } from '../drag/pickup'
 import { startPointerDrag } from '../drag/pointer'
+import { memberFields, memberOf } from '../inspector/fields'
 import { useCarry, slotDragStore, type DropSurface } from '../drag/store'
 import type { StudioSlotProps } from '../shell/slots'
 import { runSelectionCommand, selectionCommandFor } from './keys'
@@ -30,6 +32,29 @@ function itemOf(layer: Layer): LayerTreeItem {
   }
 }
 
+const EMPTY_PLACES: ReadonlyMap<string, readonly string[]> = new Map()
+
+/**
+ * The places of the one selected element that hold nothing yet, by its id, so the layers show
+ * them as rows a drag can be let go in. The stage draws nothing where an empty place would be.
+ */
+function emptyPlaces(
+  screen: Screen,
+  selection: readonly string[],
+  registry: ProjectRegistry,
+): ReadonlyMap<string, readonly string[]> {
+  const [id] = selection
+  if (selection.length !== 1 || id === undefined || id.includes('/')) return EMPTY_PLACES
+  const node = placesById(screen).get(id)?.node
+  if (node === undefined || !('component' in node)) return EMPTY_PLACES
+  const member = memberOf(registry, node.component)
+  if (member === undefined) return EMPTY_PLACES
+  const names = memberFields(member)
+    .places.map((place) => place.name)
+    .filter((name) => node.props?.[name] === undefined)
+  return names.length === 0 ? EMPTY_PLACES : new Map([[id, names]])
+}
+
 /**
  * The layers of the screen on show: every element and placed block in it, as a tree that shares
  * its selection with the stage. Delete, duplicate, move and Enter act on the selection here as
@@ -38,15 +63,20 @@ function itemOf(layer: Layer): LayerTreeItem {
  *
  * The layers take drops as the stage does: a row is dragged to another place in the tree, and
  * what is dragged from Insert, the blocks or the stage goes where it is let go over a row
- * (`drag/layers.ts`). Space on a selected row picks the selection up to move it by keys.
+ * (`drag/layers.ts`). The selected element's places that hold nothing yet are rows too, so a drag
+ * can be let go in one. Space on a selected row picks the selection up to move it by keys.
  */
 export function ScreenLayers(slot: StudioSlotProps) {
   const { project, view, setView } = slot
   const screen = shownScreen(project, view)
   const state = screen === null ? null : shownState(screen, view)
+  const empty = useMemo(
+    () => (screen === null ? EMPTY_PLACES : emptyPlaces(screen, view.selection, slot.registry)),
+    [screen, view.selection, slot.registry],
+  )
   const items = useMemo(
-    () => (screen === null ? [] : layersOf(screen, project, state?.id ?? null).map(itemOf)),
-    [screen, project, state],
+    () => (screen === null ? [] : layersOf(screen, project, state?.id ?? null, empty).map(itemOf)),
+    [screen, project, state, empty],
   )
   const [collapsed, setCollapsed] = useState<{ screen: string | null; ids: ReadonlySet<string> }>({
     screen: null,

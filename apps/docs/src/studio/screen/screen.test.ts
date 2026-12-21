@@ -89,6 +89,19 @@ describe('the layers', () => {
     expect(email.children[0]).toMatchObject({ name: 'Input', content: '{email}' })
   })
 
+  it('show the empty places they are given after the places that hold something', () => {
+    const empty = new Map([[signIn.root.id, ['footer', 'brand']]])
+    const [root] = layersOf(signIn, project, null, empty)
+    const top = root!.children.map((layer) => `${layer.kind} ${layer.name}`)
+    // The brand holds a Badge already, so it is listed once, where it was.
+    expect(top.slice(0, 3)).toEqual(['place Brand', 'place Card footer', 'place Footer'])
+    expect(root!.children[2]).toMatchObject({
+      id: placeId(signIn.root.id, 'footer'),
+      content: 'Nothing yet',
+      children: [],
+    })
+  })
+
   it('mark what the state on show does not draw', () => {
     const shown = (state: string) =>
       rows(layersOf(signIn, project, state)).find((layer) => layer.content === 'One-time code')!
