@@ -5,10 +5,13 @@
  * Studio sends `draw` with everything a drawing needs (the screen with the fields a design project
  * adds, its blocks, its assets as bytes, the pairing's theme sheet, the fonts, the mode, the
  * direction and the state), `patch` when only the look changes (the sheet swaps and nothing is
- * drawn again), `snapshot` for a still picture and `read` for computed values. The frame answers
- * `ready` once it listens, `drawn` or `patched` with the page's size and where each element with
- * a lasting id is, `faults` with what the drawing could not draw, `snapshot`, `values`, and
- * `refused` for a message it does not take.
+ * drawn again), `snapshot` for a still picture, `read` for computed values, and `edit` to let a
+ * person edit an element's text where it is drawn. The frame answers `ready` once it listens,
+ * `drawn` or `patched` with the page's size and where each element with a lasting id is, `faults`
+ * with what the drawing could not draw, `snapshot`, `values`, `edited` once the person has
+ * finished editing, and `refused` for a message it does not take. It also says `layout`, with the
+ * same fields as `drawn`, whenever what it drew moves with no message from Studio: an image
+ * loads, a panel of the screen opens, the frame is resized.
  *
  * Each side reads every message it receives with the reader here, and takes one only from the
  * window at the other end: the frame from its parent, Studio from the frame's own window. A
@@ -25,6 +28,8 @@ export const FRAME_LIMITS = {
   font: 2 * 1024 * 1024,
   image: 5 * 1024 * 1024,
   icon: 64 * 1024,
+  /** A text a person edits in place, in characters. */
+  text: 10_000,
   /** Everything one message carries as bytes. */
   total: 50 * 1024 * 1024,
 } as const
@@ -109,7 +114,23 @@ export interface ReadRequest {
   element?: string
 }
 
-export type ParentMessage = DrawMessage | PatchMessage | SnapshotRequest | ReadRequest
+/**
+ * Lets a person edit an element's text where it is drawn: the frame finds the text `text` among
+ * what the element with the lasting id `element` draws, makes it editable, selects it and gives it
+ * focus. Enter ends the edit and keeps the text; Shift and Enter starts a new line where
+ * `multiline` allows one; Escape ends it and keeps nothing; leaving the text keeps it. The frame
+ * answers `edited` then, or `refused` at once when it does not draw the text.
+ */
+export interface EditRequest {
+  protocol: typeof FRAME_PROTOCOL
+  kind: 'edit'
+  id: number
+  element: string
+  text: string
+  multiline: boolean
+}
+
+export type ParentMessage = DrawMessage | PatchMessage | SnapshotRequest | ReadRequest | EditRequest
 
 /** Where an element is drawn, in CSS pixels of the frame's page, from its top left corner. */
 export interface FrameRect {
@@ -124,11 +145,14 @@ export interface ReadyMessage {
   kind: 'ready'
 }
 
-/** A drawing or a patch has settled: fonts loaded and layout done. */
+/**
+ * A drawing or a patch has settled: fonts loaded and layout done. `layout` says the same of a
+ * drawing that moved with no message from Studio.
+ */
 export interface DrawnMessage {
   protocol: typeof FRAME_PROTOCOL
-  kind: 'drawn' | 'patched'
-  /** The last message this drawing answers. */
+  kind: 'drawn' | 'patched' | 'layout'
+  /** The last message this drawing answers. A `layout` names the drawing that moved. */
   id: number
   /** The page's width and its whole height, which may be more than the frame's. */
   width: number
@@ -168,6 +192,14 @@ export interface ValuesMessage {
   values: Record<string, string>
 }
 
+/** The person has finished editing a text: what it says now, or `null` when they kept nothing. */
+export interface EditedMessage {
+  protocol: typeof FRAME_PROTOCOL
+  kind: 'edited'
+  id: number
+  text: string | null
+}
+
 /** A message the frame did not take, and why. */
 export interface RefusedMessage {
   protocol: typeof FRAME_PROTOCOL
@@ -177,7 +209,13 @@ export interface RefusedMessage {
 }
 
 export type FrameMessage =
-  ReadyMessage | DrawnMessage | FaultsMessage | SnapshotMessage | ValuesMessage | RefusedMessage
+  | ReadyMessage
+  | DrawnMessage
+  | FaultsMessage
+  | SnapshotMessage
+  | ValuesMessage
+  | EditedMessage
+  | RefusedMessage
 
 /** What a reader returns: the message, or why it is not one. */
 export type Read<T> = { message: T } | { refusal: string; id: number | null }
@@ -406,8 +444,21 @@ export function readParentMessage(data: unknown): Read<ParentMessage> {
         message = read
         break
       }
+      case 'edit': {
+        const element = field(record, 'element')
+        const text = field(record, 'text')
+        const multiline = field(record, 'multiline')
+        demand(isText(element, 200), '`element` is a lasting id')
+        demand(
+          typeof text === 'string' && text.length <= FRAME_LIMITS.text,
+          '`text` is the text to edit, of at most 10,000 characters',
+        )
+        demand(typeof multiline === 'boolean', '`multiline` says whether a new line is allowed')
+        message = { protocol: FRAME_PROTOCOL, kind, id, element, text, multiline }
+        break
+      }
       default:
-        throw new Refusal(`a frame takes draw, patch, snapshot and read, and not ${kind}`)
+        throw new Refusal(`a frame takes draw, patch, snapshot, read and edit, and not ${kind}`)
     }
     demand(budget.left >= 0, 'the message carries more than 50 MB of bytes')
     return { message }
@@ -453,7 +504,8 @@ export function readFrameMessage(data: unknown): Read<FrameMessage> {
     demand(id !== null, 'a message carries an id: a whole number, zero or more')
     switch (kind) {
       case 'drawn':
-      case 'patched': {
+      case 'patched':
+      case 'layout': {
         const width = field(record, 'width')
         const height = field(record, 'height')
         demand(isSize(width) && isSize(height), 'a drawing has a width and a height')
@@ -510,9 +562,17 @@ export function readFrameMessage(data: unknown): Read<FrameMessage> {
           message: { protocol: FRAME_PROTOCOL, kind, id, values: values as Record<string, string> },
         }
       }
+      case 'edited': {
+        const text = field(record, 'text')
+        demand(
+          text === null || (typeof text === 'string' && text.length <= FRAME_LIMITS.text),
+          '`text` is the edited text, of at most 10,000 characters, or null',
+        )
+        return { message: { protocol: FRAME_PROTOCOL, kind, id, text } }
+      }
       default:
         throw new Refusal(
-          `a frame says ready, drawn, patched, faults, snapshot, values and refused, and not ${kind}`,
+          `a frame says ready, drawn, patched, layout, faults, snapshot, values, edited and refused, and not ${kind}`,
         )
     }
   } catch (error) {

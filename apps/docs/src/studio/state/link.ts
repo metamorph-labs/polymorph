@@ -13,6 +13,8 @@ import {
   type Screen,
 } from '@polymorph/project'
 
+import { screenTitle } from '../screen/names'
+
 /**
  * Opening a Studio link: `/studio#open=v1.<kind>.<payload>`, which an agent makes with the MCP
  * server to hand a designer a theme or a screen. The fragment never reaches a server. Studio reads
@@ -55,7 +57,7 @@ export function arrives(payload: LinkPayload): string {
   const blocks = payload.blocks.length
   const placed =
     blocks === 0 ? '' : ` and the ${blocks === 1 ? 'block' : `${blocks} blocks`} it places`
-  return `the screen “${payload.screen.name}”${placed}`
+  return `the screen “${screenTitle(payload.screen.name)}”${placed}`
 }
 
 /** A name the record does not hold: the name itself, or the name and the first free number. */

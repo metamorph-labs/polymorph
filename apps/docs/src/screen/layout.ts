@@ -92,11 +92,11 @@ function union(nodes: readonly Drawn[]): FrameRect | null {
   }
 }
 
-/** Each element drawn in `container` that has a lasting id, by that id, where it is drawn. */
-export function layoutOf(container: Element): Record<string, FrameRect> {
-  const tree = committedTree(container)
-  if (tree === null) return {}
+/** The DOM nodes each element with a lasting id draws first, by that id, in document order. */
+function drawnById(container: Element): Map<string, Drawn[]> {
   const found = new Map<string, Drawn[]>()
+  const tree = committedTree(container)
+  if (tree === null) return found
 
   /** The first DOM nodes inside a fiber, noting each element with an id on the way. */
   const visit = (fiber: Fiber): Drawn[] => {
@@ -115,13 +115,25 @@ export function layoutOf(container: Element): Record<string, FrameRect> {
     return first
   }
   visit(tree)
+  return found
+}
 
+/** Each element drawn in `container` that has a lasting id, by that id, where it is drawn. */
+export function layoutOf(container: Element): Record<string, FrameRect> {
   const layout: Record<string, FrameRect> = {}
-  for (const [id, nodes] of found) {
+  for (const [id, nodes] of drawnById(container)) {
     const rect = union(nodes)
     if (rect !== null) Object.defineProperty(layout, id, { value: rect, enumerable: true })
   }
   return layout
+}
+
+/**
+ * The DOM nodes the element with a lasting id draws first, outside any portal: what holds the
+ * text it draws. Empty when it draws nothing.
+ */
+export function nodesOf(container: Element, id: string): readonly (Element | Text)[] {
+  return drawnById(container).get(id) ?? []
 }
 
 /** The first DOM element a fiber draws, in the document's order, outside any portal. */

@@ -1,0 +1,120 @@
+/* Studio's layers (`LayerTree.tsx`). Harness CSS: a tree whose rows are selected several at once,
+   which the Tree member does not draw. Every design value is a token, and the rows follow the
+   Tree member's recipe (`packages/recipes/src/structure/tree.module.css`) so the two read alike.
+   A row's indent for its level is the component's, written as an inline style. */
+
+.tree {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-primary);
+}
+
+/* A row spans the tree's width at every level, and its level indents its content. */
+.row {
+  display: flex;
+  gap: var(--pm-space-1);
+  align-items: center;
+  min-block-size: var(--pm-control-height-sm);
+  padding-inline-end: var(--pm-space-2);
+  cursor: default;
+  user-select: none;
+  border-radius: var(--pm-radius-sm);
+  outline: none;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--pm-bg-subtle);
+  }
+}
+
+.row[data-hovered] {
+  background: var(--pm-bg-subtle);
+}
+
+/* The selected rows use the selection colours, and win over hover. */
+.row[aria-selected='true'] {
+  background: var(--pm-selection-surface);
+}
+
+.row[aria-selected='true']:hover,
+.row[aria-selected='true'][data-hovered] {
+  background: var(--pm-selection-surface-hover);
+}
+
+/* The focus mark, inside the row's edge, because rows share their edges. */
+.row:focus-visible {
+  outline: var(--pm-focus-width) solid var(--pm-border-focus-solid);
+  outline-offset: calc(var(--pm-focus-width) * -1);
+}
+
+/* The chevron's place, and the same width before a leaf's label, so labels align by level. */
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  inline-size: var(--pm-control-height-sm);
+  color: var(--pm-text-muted);
+}
+
+.chevron {
+  display: inline-flex;
+}
+
+.row[aria-expanded='true'] .chevron svg {
+  transform: rotate(90deg);
+}
+
+.label {
+  flex: none;
+  max-inline-size: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A place in an element is named in the secondary colour, as a heading of the rows it holds. */
+.row[data-place] .label {
+  color: var(--pm-text-secondary);
+}
+
+/* What the row holds, after its name and set apart from it, cut short where the row ends. */
+.detail {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin-inline-start: var(--pm-space-1);
+  overflow: hidden;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What the screen does not draw in the state on show: its name in the secondary colour, which
+   keeps the contrast text needs, and the row's note says why. */
+.row[data-muted] .label {
+  color: var(--pm-text-secondary);
+}
+
+@media (forced-colors: active) {
+  .row[aria-selected='true'] {
+    color: HighlightText;
+    background: Highlight;
+  }
+
+  .row:focus-visible {
+    outline-color: Highlight;
+  }
+}

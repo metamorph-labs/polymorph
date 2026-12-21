@@ -1,4 +1,16 @@
+import type { ScreenElement } from '@polymorph/project'
+import { Switch, toast } from '@polymorph/react-ui'
+import { useEffect, useMemo, useRef, useState } from 'react'
+
+import { useOnePanelAtATime } from '../../harness/studio/StudioLayout'
 import { PreviewStage } from '../../harness/studio/PreviewStage'
+import type { FrameDrawn, ScreenFrameHandle } from '../../harness/studio/ScreenFrame'
+import { StageMarks } from '../../harness/studio/StageMarks'
+import { multiline, textEdit } from '../screen/commands'
+import { boxesOf, nodeAt, type Rect } from '../screen/hit'
+import { depths, namesById, placesById, shownScreen, textTarget } from '../screen/layers'
+import { typingIn } from '../shell/keys'
+import { endOpen } from '../shell/panels'
 import type { StudioSlotProps } from '../shell/slots'
 import { ScreenPreview, type PreviewView } from './ScreenPreview'
 
@@ -10,10 +22,21 @@ function namedDevice(device: StudioSlotProps['view']['device']): PreviewView['de
 }
 
 /**
- * The preview joined to Studio's view store: the screen, its state, the device, the mode and the
- * direction are the view's, so looking at another screen is no change to save or to undo.
+ * The screen on show, drawn whole in its frame, with Studio's marks over it: the stage a designer
+ * selects on. A press selects the element under the pointer and Shift adds it or takes it out; a
+ * press beside the screen selects the screen itself; a double press edits the element's text where
+ * it is drawn. "Try the screen" lets presses reach the screen instead, to use it as a person would.
+ *
+ * The screen, its state, the device, the mode and the direction are the view's, so looking at
+ * another screen is no change to save or to undo. So are the selection and what is under the
+ * pointer, which the layers share.
  */
-export function StudioPreview({ project, view, setView }: StudioSlotProps) {
+export function StudioPreview({ project, view, setView, dispatch, writable }: StudioSlotProps) {
+  const onePanel = useOnePanelAtATime()
+  const frame = useRef<ScreenFrameHandle>(null)
+  const screen = shownScreen(project, view)
+  const [drawn, setDrawn] = useState<{ screen: string; layout: FrameDrawn['layout'] } | null>(null)
+
   const shown: PreviewView = {
     screen: view.screen,
     state: view.state,
@@ -21,9 +44,137 @@ export function StudioPreview({ project, view, setView }: StudioSlotProps) {
     mode: view.mode,
     dir: view.dir,
   }
+
+  const depth = useMemo(
+    () => (screen === null ? new Map<string, number>() : depths(screen)),
+    [screen],
+  )
+  const names = useMemo(
+    () => (screen === null ? new Map<string, string>() : namesById(screen, project)),
+    [screen, project],
+  )
+  const boxes = useMemo(
+    () =>
+      drawn === null || screen === null || drawn.screen !== screen.id
+        ? new Map<string, Rect>()
+        : boxesOf(drawn.layout),
+    [drawn, screen],
+  )
+
+  // An edit in place, asked for by the layers or by a double press on the stage.
+  const editing = useRef<string | null>(null)
+  useEffect(() => {
+    const id = view.editing
+    if (id === null || editing.current !== null || screen === null) return
+    const place = placesById(screen).get(id)
+    const element =
+      place !== undefined && 'component' in place.node ? (place.node as ScreenElement) : null
+    const target = element === null ? null : textTarget(element)
+    const handle = frame.current
+    if (element === null || target === null || handle === null || !writable) {
+      setView({ editing: null })
+      if (element !== null && target === null) {
+        toast({
+          tone: 'info',
+          title: `${element.component} shows no text of its own`,
+          description: 'Change what it shows in the inspector.',
+        })
+      }
+      return
+    }
+    editing.current = id
+    const before = document.activeElement
+    const done = (text: string | null) => {
+      editing.current = null
+      setView({ editing: null })
+      if (text !== null) {
+        const step = textEdit(screen, element, target, text)
+        if (step !== null) dispatch(step.ops, { label: step.label })
+      }
+      // Focus leaves the frame: back to where it was, or to the page.
+      if (before instanceof HTMLElement && before !== document.body && before.isConnected) {
+        before.focus()
+      } else if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur()
+      }
+    }
+    handle
+      .edit(id, target.text, multiline(element.component))
+      .then(done)
+      .catch(() => {
+        done(null)
+        toast({
+          tone: 'info',
+          title: 'This text isn’t on the screen right now',
+          description: 'Change it in the inspector.',
+        })
+      })
+  }, [view.editing, screen, writable, dispatch, setView])
+
+  const selecting = view.pointer === 'select' && view.editing === null
+  const selected = view.selection.flatMap((id) => {
+    const rect = boxes.get(id)
+    return rect === undefined ? [] : [{ id, rect, name: names.get(id) ?? '' }]
+  })
+  const hovered =
+    view.hover === null || view.selection.includes(view.hover)
+      ? null
+      : (boxes.get(view.hover) ?? null)
+
   return (
-    <PreviewStage startPanel={view.panels.design} endPanel={view.panels.history}>
-      <ScreenPreview project={project} view={shown} onViewChange={(next) => setView(next)} />
+    <PreviewStage
+      startPanel={view.panels.design}
+      endPanel={endOpen(view.panels, onePanel, view.area)}
+      onEmptyPress={() => {
+        if (view.pointer === 'select') setView({ selection: [] })
+      }}
+    >
+      <ScreenPreview
+        project={project}
+        view={shown}
+        onViewChange={(next) => setView(next)}
+        frameRef={frame}
+        height="page"
+        onLayout={(next) => {
+          if (screen !== null) setDrawn({ screen: screen.id, layout: next.layout })
+        }}
+        controls={
+          <Switch
+            label="Try the screen"
+            checked={view.pointer === 'try'}
+            onCheckedChange={(on) => setView({ pointer: on ? 'try' : 'select', hover: null })}
+          />
+        }
+        overlay={({ scale }) => (
+          <StageMarks
+            scale={scale}
+            active={selecting}
+            hovered={selecting ? hovered : null}
+            selected={view.pointer === 'select' ? selected : []}
+            nodeAt={(x, y) => nodeAt(boxes, depth, x, y)}
+            onHover={(id) => setView({ hover: id })}
+            onPress={(id, extend) => {
+              // A press on the screen ends typing in a field, so the page's keys act on what it
+              // selects.
+              if (
+                typingIn(document.activeElement) &&
+                document.activeElement instanceof HTMLElement
+              ) {
+                document.activeElement.blur()
+              }
+              if (id === null) {
+                if (!extend) setView({ selection: [] })
+                return
+              }
+              if (!extend) setView({ selection: [id] })
+              else if (view.selection.includes(id)) {
+                setView({ selection: view.selection.filter((each) => each !== id) })
+              } else setView({ selection: [...view.selection, id] })
+            }}
+            onOpen={(id) => setView({ selection: [id], editing: id })}
+          />
+        )}
+      />
     </PreviewStage>
   )
 }

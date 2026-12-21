@@ -181,7 +181,7 @@ describe('the view store', () => {
     view.set({ selection: ['n_hello000'] })
     expect(heard).toHaveBeenCalledTimes(1)
     view.set({ selection: ['n_hello000'], device: 'desktop' })
-    view.set({ panels: { design: true, history: false } })
+    view.set({ panels: { design: true, history: false, inspector: true } })
     expect(heard).toHaveBeenCalledTimes(1)
     view.set({ device: 390, mode: 'dark', dir: 'rtl', state: 'st_empty000' })
     expect(view.getSnapshot()).toMatchObject({ device: 390, mode: 'dark', dir: 'rtl' })
@@ -305,7 +305,7 @@ describe('a link', () => {
     const project = smallProject()
     const { screen, blocks } = linkedScreen()
     const payload = { kind: 'screen' as const, screen, blocks }
-    expect(arrives(payload)).toBe('the screen “WelcomeView” and the block it places')
+    expect(arrives(payload)).toBe('the screen “Welcome view” and the block it places')
     const ops = linkOps(project, payload)
     const applied = applyAll(project, ops, ctx)
     if (!applied.ok) throw new Error(applied.faults[0]?.message)
@@ -343,7 +343,7 @@ describe('a comparison', () => {
     const lines = describeComparison(compare(before, changed.project), before, changed.project)
     expect(lines).toEqual([
       'Renamed the project',
-      'Changed the screen “WelcomeView” (1 element)',
+      'Changed the screen “Welcome view” (1 element)',
       'Removed 1 note on the canvas',
     ])
     expect(describeComparison(compare(before, before), before, before)).toEqual([])

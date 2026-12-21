@@ -9,7 +9,7 @@ import {
   Select,
   Stack,
 } from '@polymorph/react-ui'
-import { useMemo, useState, type Ref } from 'react'
+import { useMemo, useState, type ReactNode, type Ref } from 'react'
 
 import {
   DEVICES,
@@ -18,8 +18,10 @@ import {
   type FrameDrawn,
   type FrameRequest,
   type ScreenFrameHandle,
+  type ScreenFrameProps,
 } from '../../harness/studio/ScreenFrame'
 import type { FrameFault } from '../../screen/protocol'
+import { screenTitle } from '../screen/names'
 import { pairingOf, pairingSheet, screenAssets, screenBlocks, systemFonts } from './request'
 
 /**
@@ -71,6 +73,14 @@ export interface ScreenPreviewProps {
   onFaults?: (faults: FrameFault[]) => void
   /** The frame, for a caller that reads a computed value from it or takes a picture of it. */
   frameRef?: Ref<ScreenFrameHandle>
+  /** How tall the frame is: the device's window when absent, or as tall as the page (`page`). */
+  height?: ScreenFrameProps['height']
+  /** Where each element is, each time the frame says. */
+  onLayout?: ScreenFrameProps['onLayout']
+  /** What the caller draws over the frame, at its scale: Studio's marks. */
+  overlay?: ScreenFrameProps['overlay']
+  /** More switches, at the end of the row of switches. */
+  controls?: ReactNode
 }
 
 const DEVICE_NAMES: Record<Device, string> = {
@@ -104,6 +114,10 @@ export function ScreenPreview({
   onDrawn,
   onFaults,
   frameRef,
+  height,
+  onLayout,
+  overlay,
+  controls,
 }: ScreenPreviewProps) {
   const has = (id: string | null): id is string => id !== null && project.screens[id] !== undefined
   // The screen shown: the one the view names, else the project's first.
@@ -172,7 +186,8 @@ export function ScreenPreview({
   const change = (next: Partial<PreviewView>) => onViewChange({ ...view, ...next })
   const shown = faults !== null && faults.screen === screen.id ? faults.faults : []
   const device = DEVICE_NAMES[view.device]
-  const where = state === null ? screen.name : `${screen.name}, ${state.name}`
+  const title = screenTitle(screen.name)
+  const where = state === null ? title : `${title}, ${state.name}`
 
   return (
     <Stack gap={4}>
@@ -182,7 +197,7 @@ export function ScreenPreview({
             size="sm"
             value={screen.id}
             onChange={(next) => change({ screen: next, state: null })}
-            options={screens.map((each) => ({ value: each.id, label: each.name }))}
+            options={screens.map((each) => ({ value: each.id, label: screenTitle(each.name) }))}
           />
         </FormField>
         {states.length > 0 && state !== null ? (
@@ -215,6 +230,7 @@ export function ScreenPreview({
             options={MODE_OPTIONS}
           />
         </FormField>
+        {controls}
       </Inline>
       <Collapsible label="More ways to look">
         <FormField label="Reading direction">
@@ -244,9 +260,12 @@ export function ScreenPreview({
         request={request}
         device={view.device}
         fit={fit}
+        {...(height === undefined ? {} : { height })}
         title={`${where}, on a ${device.toLowerCase()}`}
         label={`${device}, ${String(DEVICES[view.device].width)} pixels wide`}
         onDrawn={onDrawn}
+        onLayout={onLayout}
+        overlay={overlay}
         onFaults={(next) => {
           setFaults({ screen: screen.id, faults: next })
           onFaults?.(next)

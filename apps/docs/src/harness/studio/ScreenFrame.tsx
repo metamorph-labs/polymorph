@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
 } from 'react'
 
@@ -14,6 +15,7 @@ import {
   readFrameMessage,
   type DrawMessage,
   type DrawnMessage,
+  type EditedMessage,
   type FrameFault,
   type FrameMessage,
   type ParentMessage,
@@ -41,6 +43,10 @@ import styles from './screen-frame.module.css'
  * keeps one live document. A new request draws again in a frame under the picture, and the new
  * picture replaces the old one.
  *
+ * Over the frame, at its scale, the caller may draw a layer of its own (`overlay`): Studio's
+ * marks of the selection and what is under the pointer, placed from the `layout` each drawing
+ * reports. Nothing of it enters the frame.
+ *
  * Harness, because no member draws another document at a device's size.
  */
 
@@ -67,6 +73,21 @@ export interface ScreenFrameHandle {
   read: (properties: string[], element?: string) => Promise<Record<string, string>>
   /** A still picture of what is drawn, as an SVG document. */
   snapshot: () => Promise<Omit<SnapshotMessage, 'protocol' | 'kind' | 'id'>>
+  /**
+   * Lets a person edit the text `text` that the element with a lasting id draws, where it is
+   * drawn, with focus in the frame. Resolves with the text once they finish, or `null` when they
+   * keep nothing; rejects when the element draws no such text.
+   */
+  edit: (element: string, text: string, multiline: boolean) => Promise<string | null>
+}
+
+/** Where the drawing is, for what the caller draws over it: its scale and the page's size. */
+export interface FrameOverlay {
+  /** How much the page is scaled down to fit: 1 is the device's own size. */
+  scale: number
+  /** The page's width and height in its own CSS pixels, as drawn in the frame. */
+  width: number
+  height: number
 }
 
 export interface ScreenFrameProps {
@@ -98,6 +119,13 @@ export interface ScreenFrameProps {
   onFaults?: (faults: FrameFault[]) => void
   /** A message the frame did not take, and why. */
   onRefused?: (reason: string) => void
+  /**
+   * Where each element is, each time the frame says: after a drawing, a patch, and a move with no
+   * message, such as an image that loads.
+   */
+  onLayout?: (drawn: FrameDrawn) => void
+  /** A layer drawn over the frame, at its scale, in the page's own pixels times `scale`. */
+  overlay?: (frame: FrameOverlay) => ReactNode
   ref?: Ref<ScreenFrameHandle>
 }
 
@@ -121,6 +149,8 @@ export function ScreenFrame({
   onDrawn,
   onFaults,
   onRefused,
+  onLayout,
+  overlay,
   ref,
 }: ScreenFrameProps) {
   const size = typeof device === 'number' ? { width: device, height: 800 } : DEVICES[device]
@@ -139,12 +169,12 @@ export function ScreenFrame({
   // The last request the frame said it drew or patched.
   const drawnId = useRef<number | null>(null)
   const waiting = useRef(new Map<number, Waiting>())
-  const callbacks = useRef({ onDrawn, onFaults, onRefused })
+  const callbacks = useRef({ onDrawn, onFaults, onRefused, onLayout })
   const stillRef = useRef(still)
   // The request to draw, kept for a frame that becomes ready after it changed.
   const latest = useRef(request)
   useLayoutEffect(() => {
-    callbacks.current = { onDrawn, onFaults, onRefused }
+    callbacks.current = { onDrawn, onFaults, onRefused, onLayout }
     stillRef.current = still
     latest.current = request
   })
@@ -233,7 +263,16 @@ export function ScreenFrame({
           drawnId.current = message.id
           setPageHeight(message.height)
           callbacks.current.onDrawn?.(drawn)
+          callbacks.current.onLayout?.(drawn)
           if (stillRef.current) takePicture(message.id)
+          return
+        }
+        case 'layout': {
+          // A move of what the frame drew last; one of a drawing since replaced says nothing.
+          if (message.id !== drawnId.current || message.id !== sent.current?.id) return
+          const { protocol: _protocol, ...drawn } = message
+          setPageHeight(message.height)
+          callbacks.current.onLayout?.(drawn)
           return
         }
         case 'faults':
@@ -317,6 +356,19 @@ export function ScreenFrame({
         })
         return { svg: answer.svg, width: answer.width, height: answer.height }
       },
+      edit: async (element, text, multiline) => {
+        // Focus goes into the frame first, so the frame may give it to the text it makes editable.
+        frame.current?.focus()
+        const answer = await ask<EditedMessage>({
+          protocol: FRAME_PROTOCOL,
+          kind: 'edit',
+          id: nextId.current++,
+          element,
+          text,
+          multiline,
+        })
+        return answer.text
+      },
     }),
     [ask],
   )
@@ -380,6 +432,11 @@ export function ScreenFrame({
               style={{ transform: `scale(${String(scale)})` }}
             />
           ) : null}
+          {overlay === undefined ? null : (
+            <div className={styles.overlay}>
+              {overlay({ scale, width: size.width, height: frameHeight })}
+            </div>
+          )}
         </div>
       </div>
       <Text size="sm" tone="secondary">
