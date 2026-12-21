@@ -67,6 +67,15 @@ const GLOBAL_TYPES = new Set([
 ])
 
 /**
+ * Props a member's type requires in its default form that the registry reads as optional, because
+ * its props are a union of forms: CursorPagination's replace form requires `onPrevious`, and only
+ * its append form leaves it out (`design/components/cursor-pagination.md`).
+ */
+const UNION_REQUIRED: Readonly<Record<string, readonly string[]>> = {
+  CursorPagination: ['onPrevious'],
+}
+
+/**
  * The samples of members whose data props must agree with each other: a chart's rows hold the
  * keys its axes and series name, and a table's rows the keys its columns name. Each is plain
  * JSON, by prop.
@@ -440,7 +449,8 @@ export function newElementWithData(
   const faults: OperationFault[] = []
   const agreeing = AGREEING[member] ?? {}
   for (const prop of props) {
-    if (prop.optional || prop.name === 'children' || prop.name.includes('.')) continue
+    const required = !prop.optional || (UNION_REQUIRED[member] ?? []).includes(prop.name)
+    if (!required || prop.name === 'children' || prop.name.includes('.')) continue
     const seed = seedFor(prop, member, registry, make)
     if ('value' in seed) {
       values[prop.name] = seed.value

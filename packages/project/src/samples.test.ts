@@ -165,6 +165,11 @@ describe('a member that needs a handler', () => {
     expect(made.inputs).toEqual(['onMenuSelect'])
   })
 
+  it('binds the handler a member’s default form requires, which the registry reads as optional', () => {
+    const { made } = placed(starterProject(), 'CursorPagination')
+    expect(made.ok && made.inputs).toEqual(['onNext', 'onPrevious'])
+  })
+
   it('needs nothing for a member a design can write, which is made as `newElement` makes it', () => {
     const made = newElementWithData(starterProject(), WELCOME, 'Button', REGISTRY)
     expect(made.ok && made.ops).toEqual([])
