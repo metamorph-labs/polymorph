@@ -69,7 +69,11 @@ export function nativeReasons(
     return [sentence(error instanceof Error ? error.message : String(error))]
   }
   const verdict = validateSpec(registry, { ...lowered, platform })
-  return verdict.faults.map((fault) => sentence(fault.message))
+  // The fault nearest the root first, since it decides most: a root that is no page archetype
+  // says what the screen must become. A fault repeated at several places is said once.
+  const depth = (path: string) => path.match(/[./[]/g)?.length ?? 0
+  const nearest = [...verdict.faults].sort((a, b) => depth(a.path) - depth(b.path))
+  return [...new Set(nearest.map((fault) => sentence(fault.message)))]
 }
 
 /** The emissions already asked of each engine, by target and screen, so a screen is emitted once. */
