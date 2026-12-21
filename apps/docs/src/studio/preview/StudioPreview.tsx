@@ -65,6 +65,7 @@ export function StudioPreview(slot: StudioSlotProps) {
     device: namedDevice(view.device),
     mode: view.mode,
     dir: view.dir,
+    views: view.views,
   }
 
   const allDepths = useMemo(
@@ -215,6 +216,7 @@ export function StudioPreview(slot: StudioSlotProps) {
           leading={<BackToCanvas {...slot} />}
           emptyAction={<NewScreenButton {...slot} main />}
           screenAction={<NewScreenButton {...slot} />}
+          onSelectElement={(id) => setView({ selection: [id], pointer: 'select' })}
           controls={
             <Switch
               label="Try the screen"

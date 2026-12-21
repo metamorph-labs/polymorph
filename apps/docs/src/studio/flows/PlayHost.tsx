@@ -1,7 +1,16 @@
 import type { ToolbarCommand } from '@polymorph/react-ui'
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 
 import { useProject, useView } from '../state/context'
+import { frameViews } from '../views/views'
 import { playStartOf, viewLook, type PlayStart } from './play'
 import { PrototypePlayer } from './PrototypePlayer'
 
@@ -42,6 +51,7 @@ export function PlayHost({ pairing, children, src }: PlayHostProps) {
   const project = useProject()
   const view = useView()
   const [start, setStart] = useState<PlayStart | null>(null)
+  const views = useMemo(() => frameViews(view.views), [view.views])
   const play = useCallback<Play>((from) => setStart({ ...from }), [])
   useEffect(() => {
     hosted = play
@@ -61,6 +71,7 @@ export function PlayHost({ pairing, children, src }: PlayHostProps) {
           look={viewLook(view)}
           pairing={pairing}
           onClose={() => setStart(null)}
+          {...(views === undefined ? {} : { views })}
           {...(src === undefined ? {} : { src })}
         />
       )}

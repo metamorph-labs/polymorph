@@ -10,6 +10,7 @@ import { assetPath, assetPaths, withAddresses, type AddressedScreen } from './ad
 import { drawFault, EVERY_MEMBER, MEMBERS } from './draw'
 import { startEdit, type Editing } from './edit'
 import { drawnData, expandScreen, expandTree } from './expand'
+import { measureFit } from './fit'
 import { elementOf, layoutOf } from './layout'
 import {
   FRAME_PROTOCOL,
@@ -22,6 +23,7 @@ import {
   type ParentMessage,
 } from './protocol'
 import { snapshot, type SentFace } from './snapshot'
+import { startViews } from './views'
 
 /**
  * The screen page as a frame: Studio draws a design project's screen in `screen.html` inside an
@@ -44,7 +46,12 @@ import { snapshot, type SentFace } from './snapshot'
  *
  * An `edit` makes a text editable where it is drawn (`edit.ts`) and is answered with `edited` once
  * the person has finished, which may be long after: the messages after it are handled meanwhile,
- * and a `draw` ends the edit first, keeping what was typed.
+ * and a `draw` ends the edit first, keeping what was typed. While a view writes the words again,
+ * the edit shows them as written, because the person edits what the screen holds.
+ *
+ * The views a screen is seen through come with its look (`views.ts`), and a change of view is a
+ * patch. While a view makes text larger or words longer, each `drawn`, `patched` and `layout`
+ * says which text does not fit (`fit.ts`).
  */
 
 /** A face the frame made from bytes it was sent, by family, weight and style. */
@@ -89,6 +96,7 @@ export function startFrame(container: HTMLElement): void {
   let editing: Editing | null = null
   // The last drawing Studio was told of, and where its elements were then.
   let shown: { id: number; at: string } | null = null
+  const views = startViews()
 
   const post = (message: FrameMessage) => {
     // The parent's origin is not known to a document with an opaque origin, and nothing the
@@ -155,12 +163,13 @@ export function startFrame(container: HTMLElement): void {
     return byPath
   }
 
-  /** Puts on the look: the sheet, the pairing's names and the mode. */
+  /** Puts on the look: the sheet, the pairing's names, the mode and the views. */
   const wear = (look: FrameLook) => {
     installThemeCSS(look.themeCSS)
     setSystem(look.pairing.system)
     setPalette(look.pairing.palette)
     setMode(look.mode)
+    views.wear(look.views, look)
   }
 
   /**
@@ -173,13 +182,19 @@ export function startFrame(container: HTMLElement): void {
     await frame()
   }
 
-  /** Where the page is: its size and each element with a lasting id. */
+  /**
+   * Where the page is: its size and each element with a lasting id, and the text that does not
+   * fit while a view makes text larger or words longer.
+   */
   const measured = () => {
+    // A stylesheet a member loaded since is answered as the views say before anything is read.
+    views.refresh()
     const page = document.documentElement
     return {
       width: page.scrollWidth,
       height: Math.max(page.scrollHeight, page.clientHeight),
       layout: layoutOf(container),
+      ...(views.measuring ? { fit: measureFit(container) } : {}),
     }
   }
 
@@ -294,11 +309,14 @@ export function startFrame(container: HTMLElement): void {
       }
       case 'edit': {
         editing?.finish(true)
+        const words = views.pauseWords()
         const started = startEdit(container, message, (text) => {
           editing = null
+          words.resume()
           post({ protocol: FRAME_PROTOCOL, kind: 'edited', id: message.id, text })
         })
         if (started === null) {
+          words.resume()
           post({
             protocol: FRAME_PROTOCOL,
             kind: 'refused',

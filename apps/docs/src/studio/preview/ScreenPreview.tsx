@@ -11,6 +11,7 @@ import {
 } from '@polymorph/react-ui'
 import { useMemo, useState, type ReactNode, type Ref } from 'react'
 
+import { FitMarks } from '../../harness/studio/FitMarks'
 import {
   DEVICES,
   ScreenFrame,
@@ -20,14 +21,20 @@ import {
   type ScreenFrameHandle,
   type ScreenFrameProps,
 } from '../../harness/studio/ScreenFrame'
-import type { FrameFault } from '../../screen/protocol'
+import type { FrameFault, FrameFit } from '../../screen/protocol'
 import { screenTitle } from '../screen/names'
+import { FitList, fitMarks } from '../views/FitList'
+import { ViewSwitches } from '../views/ViewSwitches'
+import { ViewsNotice } from '../views/ViewsNotice'
+import { frameViews, measuresFit, type ScreenViews } from '../views/views'
 import { pairingOf, pairingSheet, screenAssets, screenBlocks, systemFonts } from './request'
 
 /**
  * One screen of the project, drawn live under the project's own system, with the switches a
- * designer looks at it through: which screen, which state, which device, light or dark, and which
- * way it reads.
+ * designer looks at it through: which screen, which state, which device, light or dark, which way
+ * it reads, and the views of it (`views/`): colour vision, text size, language, reduced motion and
+ * forced colours. While a view makes text larger or words longer, the text that does not fit is
+ * listed and marked over the screen.
  *
  * What the preview shows is view state, which Studio keeps apart from the project: the caller
  * holds it (`view`) and is told each change (`onViewChange`). The screen is drawn in a sandboxed
@@ -48,6 +55,8 @@ export interface PreviewView {
   device: Device
   mode: PreviewMode
   dir: PreviewDirection
+  /** The views the screen is seen through. The preview offers no views when absent. */
+  views?: ScreenViews
 }
 
 /** The view a project opens in: its first screen, in its first state, on a phone, in light. */
@@ -87,6 +96,8 @@ export interface ScreenPreviewProps {
   emptyAction?: ReactNode
   /** A control drawn just after the screen's switch: a way to add a screen. */
   screenAction?: ReactNode
+  /** Selects an element of the screen, by its lasting id: a text listed as not fitting. */
+  onSelectElement?: (element: string) => void
 }
 
 const DEVICE_NAMES: Record<Device, string> = {
@@ -116,7 +127,7 @@ export function ScreenPreview({
   project,
   view,
   onViewChange,
-  fit = 'width',
+  fit: fitTo = 'width',
   onDrawn,
   onFaults,
   frameRef,
@@ -127,6 +138,7 @@ export function ScreenPreview({
   controls,
   emptyAction,
   screenAction,
+  onSelectElement,
 }: ScreenPreviewProps) {
   const has = (id: string | null): id is string => id !== null && project.screens[id] !== undefined
   // The screen shown: the one the view names, else the project's first.
@@ -155,6 +167,7 @@ export function ScreenPreview({
     () => (screen === null ? {} : screenAssets(project.files, screen, blocks)),
     [project.files, screen, blocks],
   )
+  const sent = useMemo(() => frameViews(view.views), [view.views])
   const request = useMemo<FrameRequest | null>(
     () =>
       screen === null || !('css' in sheet)
@@ -169,12 +182,15 @@ export function ScreenPreview({
             mode: view.mode,
             dir: view.dir,
             ...(stateId === undefined ? {} : { state: stateId }),
+            ...(sent === undefined ? {} : { views: sent }),
           },
-    [screen, sheet, blocks, assets, pairing, fonts, view.mode, view.dir, stateId],
+    [screen, sheet, blocks, assets, pairing, fonts, view.mode, view.dir, stateId, sent],
   )
 
   // What the frame could not draw, for the screen it was drawn for.
   const [faults, setFaults] = useState<{ screen: string; faults: FrameFault[] } | null>(null)
+  // The text that does not fit, as the frame last measured it, for the screen it measured.
+  const [fit, setFit] = useState<{ screen: string; fit: FrameFit[] } | null>(null)
 
   if (screen === null) {
     return (
@@ -195,6 +211,11 @@ export function ScreenPreview({
   const state = states.find((each) => each.id === stateId) ?? null
   const change = (next: Partial<PreviewView>) => onViewChange({ ...view, ...next })
   const shown = faults !== null && faults.screen === screen.id ? faults.faults : []
+  const views = view.views
+  const measured =
+    views !== undefined && measuresFit(views) && fit !== null && fit.screen === screen.id
+      ? fit.fit
+      : null
   const device = DEVICE_NAMES[view.device]
   const title = screenTitle(screen.name)
   const where = state === null ? title : `${title}, ${state.name}`
@@ -245,16 +266,24 @@ export function ScreenPreview({
         {controls}
       </Inline>
       <Collapsible label="More ways to look">
-        <FormField label="Reading direction">
-          <SegmentedControl
-            size="sm"
-            label="Reading direction"
-            value={view.dir}
-            onChange={(next) => change({ dir: next === 'rtl' ? 'rtl' : 'ltr' })}
-            options={DIRECTION_OPTIONS}
-          />
-        </FormField>
+        <Inline gap={4} align="end" wrap>
+          <FormField label="Reading direction">
+            <SegmentedControl
+              size="sm"
+              label="Reading direction"
+              value={view.dir}
+              onChange={(next) => change({ dir: next === 'rtl' ? 'rtl' : 'ltr' })}
+              options={DIRECTION_OPTIONS}
+            />
+          </FormField>
+          {views === undefined ? null : (
+            <ViewSwitches views={views} onChange={(next) => change({ views: next })} />
+          )}
+        </Inline>
       </Collapsible>
+      {views === undefined ? null : (
+        <ViewsNotice views={views} onChange={(next) => change({ views: next })} />
+      )}
       {'fault' in sheet ? (
         <Alert tone="warning" title="This look can’t be drawn yet">
           {`You’re seeing the last look that worked. ${sheet.fault}`}
@@ -267,17 +296,37 @@ export function ScreenPreview({
             : `${String(shown.length)} parts show a note in their place. The first: ${shown[0]?.message ?? ''}`}
         </Alert>
       ) : null}
+      {measured === null ? null : (
+        <FitList
+          project={project}
+          screen={screen}
+          fit={measured}
+          {...(onSelectElement === undefined ? {} : { onSelect: onSelectElement })}
+        />
+      )}
       <ScreenFrame
         ref={frameRef}
         request={request}
         device={view.device}
-        fit={fit}
+        fit={fitTo}
         {...(height === undefined ? {} : { height })}
         title={`${where}, on a ${device.toLowerCase()}`}
         label={`${device}, ${String(DEVICES[view.device].width)} pixels wide`}
         onDrawn={onDrawn}
-        onLayout={onLayout}
-        overlay={overlay}
+        onLayout={(next) => {
+          setFit(next.fit === undefined ? null : { screen: screen.id, fit: next.fit })
+          onLayout?.(next)
+        }}
+        overlay={
+          measured === null || measured.length === 0
+            ? overlay
+            : (frame) => (
+                <>
+                  {overlay?.(frame)}
+                  <FitMarks scale={frame.scale} marks={fitMarks(measured)} />
+                </>
+              )
+        }
         onFaults={(next) => {
           setFaults({ screen: screen.id, faults: next })
           onFaults?.(next)
