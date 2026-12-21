@@ -1,6 +1,6 @@
 import { request as httpRequest } from 'node:http'
 
-import { readConnectionCode, type LiveView } from '@polymorph/project'
+import { LIVE_PROTOCOL, readConnectionCode, type LiveView } from '@polymorph/project'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { BridgeError, sameSecret, startBridge, type Bridge, type BridgeOptions } from './bridge'
@@ -154,7 +154,9 @@ describe('the page the window opens', () => {
     expect(reply.status).toBe(200)
     expect(reply.headers['content-type']).toBe('text/html; charset=utf-8')
     expect(reply.text).toContain('Connecting Studio to your agent')
-    expect(reply.text).toContain(JSON.stringify({ agent: 'Claude', origins: [STUDIO] }))
+    expect(reply.text).toContain(
+      JSON.stringify({ agent: 'Claude', origins: [STUDIO], protocol: LIVE_PROTOCOL }),
+    )
   })
 
   it('runs only its own script and style, under a fresh nonce, in no frame', async () => {

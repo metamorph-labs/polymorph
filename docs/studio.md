@@ -550,6 +550,7 @@ refuses changes nothing, and the agent is told each fault.
 | That code can't be used any more | A code works once, and five wrong tries spend it. |
 | Your browser blocked the window | The browser blocks pop-ups for the site. |
 | Studio couldn't reach your agent | Nothing answered at the code's port within 15 seconds, or the agent's server does not take this Studio's address. |
+| Your agent's polymorph tools don't match this Studio | The agent's server speaks another version of the connection (`LIVE_PROTOCOL`): its tools are on another release. |
 
 The connection ends when the designer closes the window or disconnects, when Studio's page goes
 away, when the agent ends it, and when the agent's server stops. When the agent's side ends it,

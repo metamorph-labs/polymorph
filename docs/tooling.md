@@ -1526,7 +1526,8 @@ The connection is made as follows:
 - It serves one page: the window Studio opens, under a content security policy that runs only the
   page's own inline script. The window takes a message only from the window that opened it, and
   only from Studio's origins (`STUDIO_ORIGINS` in `@polymorph/project`: the site, and the docs
-  app's development and preview addresses), and announces itself only to them.
+  app's development and preview addresses), and announces itself only to them, with the version of
+  the connection it speaks (`LIVE_PROTOCOL`). Studio refuses a window that speaks another.
 - Studio sends the secret only to the bridge's origin and takes messages only from the window it
   opened. The bridge compares the secret with its own in constant time. It counts a wrong code,
   and a code sent for an origin the list does not name, and five spend the code. A code lasts ten

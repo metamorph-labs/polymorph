@@ -7,6 +7,7 @@ import {
   connectionCode,
   isStudioMessage,
   LIVE_LIMITS,
+  LIVE_PROTOCOL,
   newSecret,
   type AgentMessage,
   type LiveAnswer,
@@ -297,7 +298,14 @@ export async function startBridge(options: BridgeOptions): Promise<Bridge> {
       'Content-Type': 'text/html; charset=utf-8',
       'Content-Security-Policy': bridgePolicy(nonce),
     })
-    response.end(bridgePage({ agent: options.agent, origins: options.origins, nonce }))
+    response.end(
+      bridgePage({
+        agent: options.agent,
+        origins: options.origins,
+        protocol: LIVE_PROTOCOL,
+        nonce,
+      }),
+    )
   }
 
   server.on('connection', (socket) => {

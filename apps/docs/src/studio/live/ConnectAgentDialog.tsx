@@ -35,6 +35,11 @@ const FAILURES: Record<ConnectFailure, { words: string; code: boolean }> = {
       'Studio couldn’t reach your agent. Check the code, and that your agent is still running.',
     code: false,
   },
+  version: {
+    words:
+      'Your agent’s polymorph tools don’t match this Studio. Update them, then ask your agent for a new code.',
+    code: false,
+  },
   closed: {
     words: 'The window closed before Studio reached your agent. Try again, and keep it open.',
     code: false,

@@ -2,6 +2,7 @@ import {
   agentName,
   bridgeOrigin,
   isAgentMessage,
+  LIVE_PROTOCOL,
   readConnectionCode,
   type AgentMessage,
   type StudioMessage,
@@ -36,6 +37,8 @@ export type ConnectFailure =
   | 'blocked'
   /** The window did not answer: no server listens at the code's port, or it is not the bridge. */
   | 'unreachable'
+  /** The agent's server speaks another version of the connection: its tools are on another release. */
+  | 'version'
   /** The designer closed the window before the connection was made. */
   | 'closed'
   /** The bridge refused the secret. */
@@ -142,6 +145,10 @@ export function connect(
     switch (data['kind']) {
       case 'ready':
         if (phase !== 'opening') return
+        if (data['protocol'] !== LIVE_PROTOCOL) {
+          fail('version')
+          return
+        }
         phase = 'greeting'
         host.clearTimeout(timer)
         timer = host.setTimeout(() => fail('unreachable'), options.helloWithin ?? 10_000)

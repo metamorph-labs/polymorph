@@ -22,10 +22,14 @@
  * own font and colours, light or dark as the system is.
  */
 
-/** What the page is given: who it connects to Studio, and the origins it takes messages from. */
+/**
+ * What the page is given: who it connects to Studio, the origins it takes messages from, and the
+ * protocol it speaks, which it announces so Studio can tell an agent on another release.
+ */
 export interface BridgePageOptions {
   agent: string
   origins: readonly string[]
+  protocol: string
   /** The nonce the page's script and style carry, which the response's policy names. */
   nonce: string
 }
@@ -154,12 +158,12 @@ const SCRIPT = `(function () {
   window.setInterval(function () { if (opener.closed) end('studio'); }, 1000);
 
   for (var i = 0; i < origins.length; i += 1) {
-    try { opener.postMessage(envelope('ready', {}), origins[i]); } catch (error) {}
+    try { opener.postMessage(envelope('ready', { protocol: config.protocol }), origins[i]); } catch (error) {}
   }
 })();`
 
 /** The window's page, whole. */
-export function bridgePage({ agent, origins, nonce }: BridgePageOptions): string {
+export function bridgePage({ agent, origins, protocol, nonce }: BridgePageOptions): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -179,7 +183,7 @@ p { margin: 0; }
 <h1 id="title">Connecting Studio to your agent</h1>
 <p id="status" role="status">Waiting for Studio.</p>
 </main>
-<script type="application/json" id="bridge-config">${inScript({ agent, origins })}</script>
+<script type="application/json" id="bridge-config">${inScript({ agent, origins, protocol })}</script>
 <script nonce="${nonce}">${SCRIPT}</script>
 </body>
 </html>
