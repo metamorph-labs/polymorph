@@ -8,6 +8,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { FAMILY_LOADERS } from '../fonts'
 import { assetPath, assetPaths, withAddresses, type AddressedScreen } from './addresses'
 import { drawFault, EVERY_MEMBER, MEMBERS } from './draw'
+import { startEdit, type Editing } from './edit'
 import { drawnData, expandScreen, expandTree } from './expand'
 import { elementOf, layoutOf } from './layout'
 import {
@@ -38,7 +39,12 @@ import { snapshot, type SentFace } from './snapshot'
  * edited. A `draw` of another screen starts a fresh drawing. A `patch` swaps the theme sheet and
  * sets the pairing's names and the mode, and draws nothing again. Each is answered once the page
  * has settled: `drawn` or `patched`, with where each element with a lasting id is, and after a
- * draw, `faults`.
+ * draw, `faults`. Once a screen is drawn, the frame says `layout` whenever it moves with no message
+ * from Studio, as when an image loads or a panel of the screen opens.
+ *
+ * An `edit` makes a text editable where it is drawn (`edit.ts`) and is answered with `edited` once
+ * the person has finished, which may be long after: the messages after it are handled meanwhile,
+ * and a `draw` ends the edit first, keeping what was typed.
  */
 
 /** A face the frame made from bytes it was sent, by family, weight and style. */
@@ -79,6 +85,10 @@ export function startFrame(container: HTMLElement): void {
   let drawnScreen: unknown = undefined
   const faces = new Map<string, MadeFace>()
   const addresses = new Map<string, MadeAddress>()
+  // The text being edited, if any.
+  let editing: Editing | null = null
+  // The last drawing Studio was told of, and where its elements were then.
+  let shown: { id: number; at: string } | null = null
 
   const post = (message: FrameMessage) => {
     // The parent's origin is not known to a document with an opaque origin, and nothing the
@@ -173,7 +183,31 @@ export function startFrame(container: HTMLElement): void {
     }
   }
 
+  /** Tells Studio where the drawing is, unless it is where Studio was last told. */
+  const tell = (kind: 'drawn' | 'patched' | 'layout', id: number) => {
+    const where = measured()
+    const at = JSON.stringify(where)
+    if (kind === 'layout' && (shown === null || shown.at === at)) return
+    shown = { id, at }
+    post({ protocol: FRAME_PROTOCOL, kind, id, ...where })
+  }
+
+  // A drawing that moves with no message: an image loads, a panel opens, the frame is resized.
+  let moved = false
+  const observer = new ResizeObserver(() => {
+    if (moved || shown === null) return
+    moved = true
+    requestAnimationFrame(() => {
+      moved = false
+      if (shown !== null) tell('layout', shown.id)
+    })
+  })
+  observer.observe(container)
+  observer.observe(document.documentElement)
+
   const draw = async (message: DrawMessage) => {
+    // A drawing may change the text being edited, so the edit ends first and keeps what was typed.
+    editing?.finish(true)
     wear(message)
     document.documentElement.dir = message.dir
     const fonts = loadFonts(message.fonts)
@@ -231,7 +265,7 @@ export function startFrame(container: HTMLElement): void {
     await fonts
     await settled()
     for (const url of stale) URL.revokeObjectURL(url)
-    post({ protocol: FRAME_PROTOCOL, kind: 'drawn', id: message.id, ...measured() })
+    tell('drawn', message.id)
     post({
       protocol: FRAME_PROTOCOL,
       kind: 'faults',
@@ -255,7 +289,25 @@ export function startFrame(container: HTMLElement): void {
         // The new sheet applies at the next style pass, which runs before the next frame is drawn.
         await frame()
         await document.fonts.ready
-        post({ protocol: FRAME_PROTOCOL, kind: 'patched', id: message.id, ...measured() })
+        tell('patched', message.id)
+        return
+      }
+      case 'edit': {
+        editing?.finish(true)
+        const started = startEdit(container, message, (text) => {
+          editing = null
+          post({ protocol: FRAME_PROTOCOL, kind: 'edited', id: message.id, text })
+        })
+        if (started === null) {
+          post({
+            protocol: FRAME_PROTOCOL,
+            kind: 'refused',
+            id: message.id,
+            reason: `the element ${message.element} draws no text “${message.text}”`,
+          })
+          return
+        }
+        editing = started
         return
       }
       case 'snapshot': {

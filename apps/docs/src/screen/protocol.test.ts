@@ -74,11 +74,30 @@ describe('what a frame takes from Studio', () => {
     )
   })
 
+  it('takes an edit of an element’s text, and refuses one with no text or no element', () => {
+    const edit = {
+      protocol: FRAME_PROTOCOL,
+      kind: 'edit',
+      id: 7,
+      element: 'n_button00',
+      text: 'Sign in',
+      multiline: false,
+    } as const
+    expect(readParentMessage(edit)).toEqual({ message: edit })
+    expect(refusal(readParentMessage({ ...edit, element: '' }))).toBe('`element` is a lasting id')
+    expect(refusal(readParentMessage({ ...edit, text: 'x'.repeat(FRAME_LIMITS.text + 1) }))).toBe(
+      '`text` is the text to edit, of at most 10,000 characters',
+    )
+    expect(refusal(readParentMessage({ ...edit, multiline: 'no' }))).toBe(
+      '`multiline` says whether a new line is allowed',
+    )
+  })
+
   it('refuses what is no message, a kind it does not take and a message with no id', () => {
     expect(refusal(readParentMessage('draw'))).toBe('a message is an object')
     expect(refusal(readParentMessage([DRAW]))).toBe('a message is an object')
     expect(refusal(readParentMessage({ ...DRAW, kind: 'eval' }))).toBe(
-      'a frame takes draw, patch, snapshot and read, and not eval',
+      'a frame takes draw, patch, snapshot, read and edit, and not eval',
     )
     expect(refusal(readParentMessage({ ...DRAW, id: -1 }))).toBe(
       'a message carries an id: a whole number, zero or more',
@@ -161,6 +180,9 @@ describe('what Studio takes from a frame', () => {
         layout: { n_root0000: { x: 0, y: 0, width: 390, height: 1200 } },
       },
       { protocol: FRAME_PROTOCOL, kind: 'patched', id: 2, width: 390, height: 1200, layout: {} },
+      { protocol: FRAME_PROTOCOL, kind: 'layout', id: 2, width: 390, height: 1300, layout: {} },
+      { protocol: FRAME_PROTOCOL, kind: 'edited', id: 5, text: 'Sign up' },
+      { protocol: FRAME_PROTOCOL, kind: 'edited', id: 6, text: null },
       {
         protocol: FRAME_PROTOCOL,
         kind: 'faults',
@@ -195,12 +217,16 @@ describe('what Studio takes from a frame', () => {
     expect(
       readFrameMessage({ protocol: FRAME_PROTOCOL, kind: 'values', id: 3, values: { a: 1 } }),
     ).toEqual({ refusal: '`values` is an object of texts by property', id: 3 })
+    expect(readFrameMessage({ protocol: FRAME_PROTOCOL, kind: 'edited', id: 4, text: 3 })).toEqual({
+      refusal: '`text` is the edited text, of at most 10,000 characters, or null',
+      id: 4,
+    })
   })
 
   it('refuses a kind a frame does not say', () => {
     expect(readFrameMessage({ protocol: FRAME_PROTOCOL, kind: 'draw', id: 1 })).toEqual({
       refusal:
-        'a frame says ready, drawn, patched, faults, snapshot, values and refused, and not draw',
+        'a frame says ready, drawn, patched, layout, faults, snapshot, values, edited and refused, and not draw',
       id: 1,
     })
   })
