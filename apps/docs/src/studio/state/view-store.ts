@@ -17,6 +17,9 @@ export interface CanvasPlace {
   zoom: number
 }
 
+/** What the space under the bar shows: the canvas of screens, one screen, or the system sheet. */
+export type StudioArea = 'canvas' | 'screens' | 'sheet'
+
 /** A device the preview draws a screen at: a named one, or a width in CSS pixels. */
 export type Device = 'phone' | 'tablet' | 'desktop' | number
 
@@ -66,7 +69,16 @@ export interface StudioView {
    * stage ask for an edit by setting it, and the stage clears it once the edit ends.
    */
   editing: string | null
-  canvas: CanvasPlace
+  /**
+   * Where the canvas was left: the place its origin is drawn and its zoom. `null` until the canvas
+   * has been drawn for the open project, which then shows every frame.
+   */
+  canvas: CanvasPlace | null
+  /**
+   * The lasting ids of what is selected on the canvas, in the order they were selected: frames,
+   * groups, notes and arrows. Kept apart from the selection on the screen on show.
+   */
+  canvasSelection: string[]
   /**
    * Which of Studio's panels are open: the design panel at the start edge, and at the end edge
    * the inspector, folded or open, or the history in its place.
@@ -82,8 +94,11 @@ export interface StudioView {
    * screen itself, to try it as a person would (`try`).
    */
   pointer: 'select' | 'try'
-  /** What the space under the bar shows: the project's screens or its system sheet. */
-  area: 'screens' | 'sheet'
+  /**
+   * What the space under the bar shows: the canvas of the project's screens, the screen on show
+   * (`screens`), or the system sheet.
+   */
+  area: StudioArea
   /** What the system sheet shows. */
   sheet: SheetView
   /** The device the preview draws at. */
@@ -104,11 +119,12 @@ export const START: StudioView = {
   selection: [],
   hover: null,
   editing: null,
-  canvas: { x: 0, y: 0, zoom: 1 },
+  canvas: null,
+  canvasSelection: [],
   panels: { design: true, history: false, inspector: true },
   start: null,
   pointer: 'select',
-  area: 'screens',
+  area: 'canvas',
   sheet: SHEET_START,
   device: 'desktop',
   mode: 'light',
@@ -124,8 +140,8 @@ export interface ViewStore {
   /** Changes some of the view. A change that leaves every field as it was notifies no one. */
   set(change: Partial<StudioView>): void
   /**
-   * The view a newly opened project starts with: nothing selected, the first screen on show, the
-   * design panel showing what suits the project.
+   * The view a newly opened project starts with: the canvas, showing every frame, nothing
+   * selected, the first screen on show, the design panel showing what suits the project.
    */
   reset(): void
 }
@@ -170,6 +186,9 @@ export function createViewStore(initial: Partial<StudioView> = {}): ViewStore {
         selection: [],
         hover: null,
         editing: null,
+        canvas: null,
+        canvasSelection: [],
+        area: 'canvas',
         screen: null,
         state: null,
         pairing: null,
