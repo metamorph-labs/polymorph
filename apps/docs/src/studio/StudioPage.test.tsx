@@ -4,13 +4,20 @@ import { Button, Stack, Text, toast } from '@polymorph/react-ui'
 import { DATA_ATTRS, setMode } from '@polymorph/theme'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
+import { NO_TEST_FOLDER } from '@polymorph/conformance/engines'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 
 import { findSystem, installThemes, SYSTEMS } from '../themes'
 import type { StudioSlotProps } from './shell/slots'
 import type { Session } from './state/session'
-import { cleanUp, folderWithProject, scratch, testSession } from './state/session.fixture'
+import {
+  cleanUp,
+  folderWithProject,
+  scratch,
+  testSession,
+  withProjectFile,
+} from './state/session.fixture'
 import { smallProject } from './storage/project.fixture'
 import { screenFrom, TEMPLATES } from './templates/templates'
 import { showNotice, STUDIO_PAIRING, StudioPage, type StudioPageProps } from './StudioPage'
@@ -149,6 +156,14 @@ function CanvasProbe({ project, view }: StudioSlotProps) {
   )
 }
 
+/** A page with the probes in its slots, over a session with the small project open from a file. */
+async function drawOpen(platform: Parameters<typeof testSession>[0] = {}) {
+  const made = await withProjectFile(platform)
+  showSystem(made.session)
+  const page = draw({ session: made.session, design: DesignProbe, preview: PreviewProbe })
+  return { page, ...made }
+}
+
 /** A page with the probes in its slots, over a session with a folder already open. */
 async function drawWithFolder(platform: Parameters<typeof testSession>[0] = {}) {
   const handle = await folderWithProject()
@@ -240,7 +255,7 @@ describe('the Studio page', () => {
   })
 
   it('hands the slots the project, the view and the means to change them', async () => {
-    const { page, session } = await drawWithFolder()
+    const { page, session } = await drawOpen()
     expect(page.textContent).toContain('Designing Relay')
     expect(page.textContent).toContain('On a desktop')
     await userEvent.click(button('Show it on a phone')!)
@@ -250,22 +265,25 @@ describe('the Studio page', () => {
     expect(state(session).history.past.map((entry) => entry.label)).toEqual(['Rename the project'])
   })
 
-  it('edits the project’s name in place, and marks where it is saved', async () => {
-    const { page, handle, session } = await drawWithFolder()
-    expect(page.textContent).toContain(`Saved to ${handle.name}`)
-    await userEvent.click(button('Rename the project')!)
-    const field = await vi.waitFor(() =>
-      found(() => page.querySelector<HTMLInputElement>('input'), 'name field'),
-    )
-    await userEvent.clear(field)
-    await userEvent.type(field, 'Atlas{Enter}')
-    await vi.waitFor(() => expect(state(session).project?.manifest.name).toBe('Atlas'))
-    expect(page.textContent).toContain('Unsaved changes')
-    await vi.waitFor(() => expect(page.textContent).toContain(`Saved to ${handle.name}`))
-  })
+  it.skipIf(NO_TEST_FOLDER)(
+    'edits the project’s name in place, and marks where it is saved',
+    async () => {
+      const { page, handle, session } = await drawWithFolder()
+      expect(page.textContent).toContain(`Saved to ${handle.name}`)
+      await userEvent.click(button('Rename the project')!)
+      const field = await vi.waitFor(() =>
+        found(() => page.querySelector<HTMLInputElement>('input'), 'name field'),
+      )
+      await userEvent.clear(field)
+      await userEvent.type(field, 'Atlas{Enter}')
+      await vi.waitFor(() => expect(state(session).project?.manifest.name).toBe('Atlas'))
+      expect(page.textContent).toContain('Unsaved changes')
+      await vi.waitFor(() => expect(page.textContent).toContain(`Saved to ${handle.name}`))
+    },
+  )
 
   it('undoes, redoes and saves from the keyboard', async () => {
-    const { page, session } = await drawWithFolder()
+    const { page, session } = await drawOpen()
     await userEvent.click(button('Call it Courier')!)
     await vi.waitFor(() => expect(page.textContent).toContain('Designing Courier'))
     await userEvent.keyboard('{Control>}z{/Control}')
@@ -278,7 +296,7 @@ describe('the Studio page', () => {
   })
 
   it('opens the history, lists the steps, names a version and compares it with now', async () => {
-    const { page, session } = await drawWithFolder()
+    const { page, session } = await drawOpen()
     await userEvent.click(button('Call it Courier')!)
     await userEvent.click(commands(page).get('History')!)
     const panel = await vi.waitFor(() => {
@@ -312,12 +330,7 @@ describe('the Studio page', () => {
   })
 
   it('shows a refused change in a toast, with its reason', async () => {
-    const handle = await folderWithProject()
-    const { session } = testSession(
-      { pickFolder: () => Promise.resolve(handle) },
-      { notify: showNotice },
-    )
-    await session.openFolder()
+    const { session } = await withProjectFile({}, { notify: showNotice })
     showSystem(session)
     const page = draw({ session, design: DesignProbe })
     await userEvent.click(button('Remove a screen that is not there')!)
@@ -328,29 +341,32 @@ describe('the Studio page', () => {
     expect(page.textContent).toContain('Designing Relay')
   })
 
-  it('says a tab only reads a project another tab writes, and takes over once it is let go', async () => {
-    const handle = await folderWithProject()
-    const writer = testSession({ pickFolder: () => Promise.resolve(handle) })
-    await writer.session.openFolder()
-    const reader = testSession(
-      { pickFolder: () => Promise.resolve(handle) },
-      { database: writer.database },
-    )
-    await reader.session.openFolder()
-    showSystem(reader.session)
-    const page = draw({ session: reader.session, design: DesignProbe })
-    expect(page.textContent).toContain('this tab only reads it')
-    expect(page.textContent).toContain('Read-only in this tab')
-    expect(page.textContent).toContain('Designing Relay, read-only')
-    expect(button('Take over')).toBeUndefined()
-    await writer.session.close()
-    const takeOver = await vi.waitFor(() => found(() => button('Take over'), 'Take over'))
-    await userEvent.click(takeOver)
-    await vi.waitFor(() => expect(page.textContent).not.toContain('Read-only in this tab'))
-    expect(page.textContent).not.toContain('Take over')
-    expect(page.textContent).toContain('Designing Relay')
-    expect(page.textContent).not.toContain('read-only')
-  })
+  it.skipIf(NO_TEST_FOLDER)(
+    'says a tab only reads a project another tab writes, and takes over once it is let go',
+    async () => {
+      const handle = await folderWithProject()
+      const writer = testSession({ pickFolder: () => Promise.resolve(handle) })
+      await writer.session.openFolder()
+      const reader = testSession(
+        { pickFolder: () => Promise.resolve(handle) },
+        { database: writer.database },
+      )
+      await reader.session.openFolder()
+      showSystem(reader.session)
+      const page = draw({ session: reader.session, design: DesignProbe })
+      expect(page.textContent).toContain('this tab only reads it')
+      expect(page.textContent).toContain('Read-only in this tab')
+      expect(page.textContent).toContain('Designing Relay, read-only')
+      expect(button('Take over')).toBeUndefined()
+      await writer.session.close()
+      const takeOver = await vi.waitFor(() => found(() => button('Take over'), 'Take over'))
+      await userEvent.click(takeOver)
+      await vi.waitFor(() => expect(page.textContent).not.toContain('Read-only in this tab'))
+      expect(page.textContent).not.toContain('Take over')
+      expect(page.textContent).toContain('Designing Relay')
+      expect(page.textContent).not.toContain('read-only')
+    },
+  )
 
   it('asks before it adds the look a link brings', async () => {
     const project = smallProject()
@@ -376,7 +392,7 @@ describe('the Studio page', () => {
     )
   })
 
-  it('saves a new project to a folder the person picks', async () => {
+  it.skipIf(NO_TEST_FOLDER)('saves a new project to a folder the person picks', async () => {
     const handle = await scratch()
     const { session } = testSession({ pickFolder: () => Promise.resolve(handle) })
     await session.newProject({ kind: 'look', name: 'Relay', system: 'plain', palette: 'neutral' })
@@ -386,7 +402,7 @@ describe('the Studio page', () => {
   })
 
   it('fills the height it is given, with the canvas under the bar', async () => {
-    const { page } = await drawWithFolder()
+    const { page } = await drawOpen()
     const frame = scope(page).getBoundingClientRect()
     expect(frame.height).toBe(window.innerHeight)
     const bar = page.querySelector('h1')!.getBoundingClientRect()
@@ -428,9 +444,7 @@ describe('the Studio page', () => {
   })
 
   it('draws the design panel in its slot, and a change made there is one step of the history', async () => {
-    const handle = await folderWithProject()
-    const made = testSession({ pickFolder: () => Promise.resolve(handle) })
-    await made.session.openFolder()
+    const made = await withProjectFile()
     showSystem(made.session)
     draw({ session: made.session, preview: PreviewProbe })
     const system = state(made.session).project!.manifest.main.system
@@ -450,9 +464,7 @@ describe('the Studio page', () => {
   })
 
   it('draws the open project’s first screen in the preview, in a frame of its own', async () => {
-    const handle = await folderWithProject()
-    const made = testSession({ pickFolder: () => Promise.resolve(handle) })
-    await made.session.openFolder()
+    const made = await withProjectFile()
     made.session.view.set({ area: 'screens' })
     const page = draw({ session: made.session, design: DesignProbe })
     const frame = await vi.waitFor(() =>
@@ -465,7 +477,7 @@ describe('the Studio page', () => {
   it('draws its bar as one row at a phone’s width, the commands that do not fit behind More', async () => {
     await browser.viewport(390, 844)
     try {
-      const { page } = await drawWithFolder()
+      const { page } = await drawOpen()
       const more = await vi.waitFor(() =>
         found(
           () =>
@@ -495,7 +507,7 @@ describe('the Studio page', () => {
   it('shows one panel at a time at a phone’s width, and draws no history while it is closed', async () => {
     await browser.viewport(390, 844)
     try {
-      const { page, session } = await drawWithFolder()
+      const { page, session } = await drawOpen()
       const panel = (title: string) =>
         found(
           () =>
@@ -541,7 +553,7 @@ describe('the Studio page', () => {
   })
 
   it('shows both panels side by side where they fit, and closes the history to nothing', async () => {
-    const { page, session } = await drawWithFolder()
+    const { page, session } = await drawOpen()
     const history = () =>
       [...page.querySelectorAll('section')].find(
         (section) => section.querySelector('h2')?.textContent === 'History',
@@ -560,7 +572,7 @@ describe('the Studio page', () => {
   })
 
   it('switches the space under the bar between the canvas, a screen and the system sheet', async () => {
-    const { page, session } = await drawWithFolder()
+    const { page, session } = await drawOpen()
     expect(session.view.getSnapshot().area).toBe('canvas')
     expect(commands(page).get('Canvas')?.getAttribute('aria-pressed')).toBe('true')
     expect(page.textContent).toContain('The canvas of Relay')
@@ -574,7 +586,7 @@ describe('the Studio page', () => {
   })
 
   it('gives a screen added anywhere a frame on the canvas, in the same step', async () => {
-    const { session } = await drawWithFolder()
+    const { session } = await drawOpen()
     const added = screenFrom(TEMPLATES[0]!, 'Another')
     // The page's own dispatch is the one the slots are handed.
     const dispatched = await new Promise<StudioSlotProps['dispatch']>((resolve) => {
@@ -598,7 +610,7 @@ describe('the Studio page', () => {
   })
 
   it('opens the export of the system from the bar', async () => {
-    const { page } = await drawWithFolder()
+    const { page } = await drawOpen()
     await userEvent.click(commands(page).get('Export')!)
     await vi.waitFor(() =>
       expect(document.querySelector('[role="dialog"]')?.textContent ?? '').toContain('Download'),
@@ -606,9 +618,7 @@ describe('the Studio page', () => {
   })
 
   it('offers the project’s fonts, icons and images under the design panel’s Brand files tab', async () => {
-    const handle = await folderWithProject()
-    const made = testSession({ pickFolder: () => Promise.resolve(handle) })
-    await made.session.openFolder()
+    const made = await withProjectFile()
     showSystem(made.session)
     draw({ session: made.session, preview: PreviewProbe })
     await userEvent.click(browser.getByRole('tab', { name: 'Brand files' }))
@@ -623,7 +633,7 @@ describe('the Studio page', () => {
     expect(await accessibilityFaults(empty)).toEqual([])
     root?.unmount()
     host?.remove()
-    const { page } = await drawWithFolder()
+    const { page } = await drawOpen()
     await userEvent.click(commands(page).get('History')!)
     expect(await accessibilityFaults(page)).toEqual([])
   })

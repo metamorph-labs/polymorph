@@ -118,7 +118,7 @@ function starterWithout(project: Project, screen: string) {
 }
 
 /** The page over the starter project without the screen `id`, and the screen as the starter has it. */
-async function openWithout(id: string): Promise<{ session: Session; target: Screen }> {
+export async function openWithout(id: string): Promise<{ session: Session; target: Screen }> {
   const starter = await loadStarter()
   const target = starter.screens[id]
   if (target === undefined) throw new Error(`The starter has no screen ${id}.`)
@@ -375,9 +375,29 @@ class Rebuild {
 
   async newScreen() {
     const before = new Set(Object.keys(this.project.screens))
+    // Studio opens on the canvas, and a designer builds a screen in the Screen area: with the
+    // pointer by the bar's Screen, with the keys by opening a frame of the canvas. The page's
+    // first draw waits for the parts it loads on demand.
+    const area = await vi.waitFor(
+      () => browser.getByRole('button', { name: 'Screen', exact: true }).element() as HTMLElement,
+      { timeout: 15_000 },
+    )
+    if (this.hands.run === 'mouse') {
+      await this.hands.press(area)
+    } else {
+      const canvas = browser.getByRole('application', { name: 'Canvas' }).element() as HTMLElement
+      await this.hands.reach(canvas)
+      await userEvent.keyboard('{ArrowRight}')
+      await vi.waitFor(() =>
+        expect(this.session.view.getSnapshot().canvasSelection).toHaveLength(1),
+      )
+      await userEvent.keyboard('{Enter}')
+    }
+    await vi.waitFor(() => expect(this.session.view.getSnapshot().area).toBe('screens'))
     const button = await vi.waitFor(
       () =>
         browser.getByRole('button', { name: 'New screen', exact: true }).element() as HTMLElement,
+      { timeout: 15_000 },
     )
     await this.hands.press(button)
     const dialog = await vi.waitFor(

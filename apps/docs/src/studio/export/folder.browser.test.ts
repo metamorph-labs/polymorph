@@ -1,3 +1,4 @@
+import { NO_TEST_FOLDER } from '@polymorph/conformance/engines'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { REGISTRY } from '../../registry'
@@ -18,7 +19,7 @@ afterEach(cleanUp)
 const watched = () => new Promise((resolve) => setTimeout(resolve, 300))
 
 describe('an export written beside the project', () => {
-  it('lands in export/ and is no change to the project', async () => {
+  it.skipIf(NO_TEST_FOLDER)('lands in export/ and is no change to the project', async () => {
     const handle = await folderWithProject()
     const { session, notes } = testSession({ pickFolder: () => Promise.resolve(handle) })
     expect(await session.openFolder()).toBe(true)
@@ -40,11 +41,14 @@ describe('an export written beside the project', () => {
     expect(notes).toEqual([])
   })
 
-  it('hands out no folder for a project kept in none, and downloads a file under its name', async () => {
-    const { session, downloads } = testSession()
-    await session.newProject({ kind: 'look', name: 'Relay', system: 'plain', palette: 'neutral' })
-    expect(session.folder()).toBeNull()
-    session.downloadFile('tokens.json', new Blob(['{}']))
-    expect(downloads.map((each) => each.name)).toEqual(['tokens.json'])
-  })
+  it.skipIf(NO_TEST_FOLDER)(
+    'hands out no folder for a project kept in none, and downloads a file under its name',
+    async () => {
+      const { session, downloads } = testSession()
+      await session.newProject({ kind: 'look', name: 'Relay', system: 'plain', palette: 'neutral' })
+      expect(session.folder()).toBeNull()
+      session.downloadFile('tokens.json', new Blob(['{}']))
+      expect(downloads.map((each) => each.name)).toEqual(['tokens.json'])
+    },
+  )
 })

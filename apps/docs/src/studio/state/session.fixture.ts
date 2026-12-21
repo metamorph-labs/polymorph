@@ -1,4 +1,4 @@
-import { textOf, toStore } from '@polymorph/project'
+import { bundle, textOf, toStore } from '@polymorph/project'
 
 import { REGISTRY } from '../../registry'
 import { openAutosave } from '../storage/autosave'
@@ -20,8 +20,12 @@ const sessions: Session[] = []
 /** Closes the sessions, removes the folders and databases, and clears the address bar's fragment. */
 export async function cleanUp() {
   for (const session of sessions.splice(0)) await session.close()
-  const root = await navigator.storage.getDirectory()
-  for (const name of folders.splice(0)) await root.removeEntry(name, { recursive: true })
+  // A test that made no folder does not reach the private file system, which an engine may not
+  // offer (`NO_TEST_FOLDER`).
+  if (folders.length > 0) {
+    const root = await navigator.storage.getDirectory()
+    for (const name of folders.splice(0)) await root.removeEntry(name, { recursive: true })
+  }
   for (const name of databases.splice(0)) indexedDB.deleteDatabase(name)
   history.replaceState(history.state, '', `${location.pathname}${location.search}`)
 }
@@ -95,4 +99,24 @@ export function testSession(
   })
   sessions.push(session)
   return { session, notes, downloads, database }
+}
+
+/** The small project as a project file the person chooses. */
+export const projectFile = () =>
+  new File([bundle(toStore(smallProject()))], 'Relay.polymorph', { type: 'application/json' })
+
+/**
+ * A session with the small project open from a project file: for a test that needs a project open
+ * and not where it is kept, which every engine can make (`NO_TEST_FOLDER`).
+ */
+export async function withProjectFile(
+  platform: Partial<SessionPlatform> = {},
+  options: Parameters<typeof testSession>[1] = {},
+) {
+  const made = testSession(
+    { chooseFile: () => Promise.resolve(projectFile()), ...platform },
+    options,
+  )
+  if (!(await made.session.openFile())) throw new Error('The project file did not open.')
+  return made
 }

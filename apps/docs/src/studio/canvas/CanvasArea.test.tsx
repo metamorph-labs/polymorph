@@ -318,6 +318,27 @@ describe('the Canvas area', () => {
     })
   })
 
+  it('offers a new screen below the frames, and selects the new frame there', async () => {
+    const { session } = await open()
+    const before = project(session).canvas.frames.length
+    const button = await vi.waitFor(() => {
+      const area = document.querySelector('[data-canvas-area]')
+      const named = [...(area?.querySelectorAll('button') ?? [])].find(
+        (each) => each.textContent === 'New screen',
+      )
+      expect(named).toBeDefined()
+      return named!
+    })
+    await userEvent.click(button)
+    const dialog = browser.getByRole('dialog', { name: 'New screen' })
+    await userEvent.fill(dialog.getByRole('textbox', { name: 'Name' }), 'Projects')
+    await userEvent.click(dialog.getByRole('button', { name: 'Add screen' }))
+    await vi.waitFor(() => expect(project(session).canvas.frames).toHaveLength(before + 1))
+    const added = project(session).canvas.frames.at(-1)!
+    expect(selected(session)).toEqual([added.id])
+    expect(session.view.getSnapshot().area).toBe('canvas')
+  })
+
   it('draws each layer over the frames, handed where the canvas and every frame are', async () => {
     const heard: CanvasLayerProps[] = []
     function Probe(props: CanvasLayerProps) {

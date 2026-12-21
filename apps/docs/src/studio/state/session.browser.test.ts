@@ -1,3 +1,4 @@
+import { NO_TEST_FOLDER } from '@polymorph/conformance/engines'
 import { bundle, encodeLink, textOf, toFiles, toStore, unbundle } from '@polymorph/project'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -60,46 +61,60 @@ describe('a new project', () => {
 })
 
 describe('a project kept in a folder', () => {
-  it('saves a new project to a folder, then writes each change to it as the person works', async () => {
-    const handle = await scratch()
-    const { session } = open({ pickFolder: () => Promise.resolve(handle) })
-    await session.newProject({ kind: 'look', name: 'Relay', system: 'plain', palette: 'neutral' })
-    expect(await session.save()).toBe(true)
-    expect(saveMark(state(session))).toEqual({
-      kind: 'place',
-      place: { kind: 'folder', name: handle.name },
-    })
-    const files = await filesIn(handle)
-    expect([...files.keys()]).toEqual(
-      expect.arrayContaining(['project.json', 'systems/relay.json', 'palettes/relay.json']),
-    )
-    rename(session, 'Courier')
-    await vi.waitFor(async () => expect(await nameIn(handle)).toBe('Courier'))
-    await vi.waitFor(() => expect(saveMark(state(session)).kind).toBe('place'))
-    expect([...(await filesIn(handle)).keys()].some((path) => path.startsWith('history/'))).toBe(
-      true,
-    )
-  })
+  it.skipIf(NO_TEST_FOLDER)(
+    'saves a new project to a folder, then writes each change to it as the person works',
+    async () => {
+      const handle = await scratch()
+      const { session } = open({ pickFolder: () => Promise.resolve(handle) })
+      await session.newProject({ kind: 'look', name: 'Relay', system: 'plain', palette: 'neutral' })
+      expect(await session.save()).toBe(true)
+      expect(saveMark(state(session))).toEqual({
+        kind: 'place',
+        place: { kind: 'folder', name: handle.name },
+      })
+      const files = await filesIn(handle)
+      expect([...files.keys()]).toEqual(
+        expect.arrayContaining(['project.json', 'systems/relay.json', 'palettes/relay.json']),
+      )
+      rename(session, 'Courier')
+      await vi.waitFor(async () => expect(await nameIn(handle)).toBe('Courier'))
+      await vi.waitFor(() => expect(saveMark(state(session)).kind).toBe('place'))
+      expect([...(await filesIn(handle)).keys()].some((path) => path.startsWith('history/'))).toBe(
+        true,
+      )
+    },
+  )
 
-  it('will not save over a project another folder already holds', async () => {
-    const handle = await folderWithProject()
-    const { session, notes } = open({ pickFolder: () => Promise.resolve(handle) })
-    await session.newProject({ kind: 'look', name: 'Courier', system: 'plain', palette: 'neutral' })
-    expect(await session.save()).toBe(false)
-    expect(notes.at(-1)?.title).toBe(`${handle.name} already holds a project`)
-    expect(await nameIn(handle)).toBe('Relay')
-  })
+  it.skipIf(NO_TEST_FOLDER)(
+    'will not save over a project another folder already holds',
+    async () => {
+      const handle = await folderWithProject()
+      const { session, notes } = open({ pickFolder: () => Promise.resolve(handle) })
+      await session.newProject({
+        kind: 'look',
+        name: 'Courier',
+        system: 'plain',
+        palette: 'neutral',
+      })
+      expect(await session.save()).toBe(false)
+      expect(notes.at(-1)?.title).toBe(`${handle.name} already holds a project`)
+      expect(await nameIn(handle)).toBe('Relay')
+    },
+  )
 
-  it('opens a project from its folder, saved there as it opens', async () => {
-    const handle = await folderWithProject()
-    const { session } = open({ pickFolder: () => Promise.resolve(handle) })
-    expect(await session.openFolder()).toBe(true)
-    expect(state(session).project?.manifest.name).toBe('Relay')
-    expect(state(session).place).toEqual({ kind: 'folder', name: handle.name })
-    expect(saveMark(state(session)).kind).toBe('place')
-  })
+  it.skipIf(NO_TEST_FOLDER)(
+    'opens a project from its folder, saved there as it opens',
+    async () => {
+      const handle = await folderWithProject()
+      const { session } = open({ pickFolder: () => Promise.resolve(handle) })
+      expect(await session.openFolder()).toBe(true)
+      expect(state(session).project?.manifest.name).toBe('Relay')
+      expect(state(session).place).toEqual({ kind: 'folder', name: handle.name })
+      expect(saveMark(state(session)).kind).toBe('place')
+    },
+  )
 
-  it('says so when the folder holds no project', async () => {
+  it.skipIf(NO_TEST_FOLDER)('says so when the folder holds no project', async () => {
     const handle = await scratch()
     const { session, notes } = open({ pickFolder: () => Promise.resolve(handle) })
     expect(await session.openFolder()).toBe(false)
@@ -107,7 +122,7 @@ describe('a project kept in a folder', () => {
     expect(state(session).project).toBeNull()
   })
 
-  it('offers the folder again on return, and reopens it', async () => {
+  it.skipIf(NO_TEST_FOLDER)('offers the folder again on return, and reopens it', async () => {
     const handle = await folderWithProject()
     const first = open({ pickFolder: () => Promise.resolve(handle) })
     await first.session.openFolder()
@@ -207,7 +222,7 @@ describe('a project kept in a project file', () => {
     expect(notes.at(-1)?.title).toBe('notes.polymorph doesn’t open')
   })
 
-  it('downloads a copy of a folder project without moving it', async () => {
+  it.skipIf(NO_TEST_FOLDER)('downloads a copy of a folder project without moving it', async () => {
     const handle = await folderWithProject()
     const { session, downloads } = open({ pickFolder: () => Promise.resolve(handle) })
     await session.openFolder()
@@ -218,31 +233,34 @@ describe('a project kept in a project file', () => {
 })
 
 describe('a project open in two tabs', () => {
-  it('opens read-only in the second, follows the first, and takes over once it is let go', async () => {
-    const handle = await folderWithProject()
-    const writer = open({ pickFolder: () => Promise.resolve(handle) })
-    await writer.session.openFolder()
-    const reader = open(
-      { pickFolder: () => Promise.resolve(handle) },
-      { database: writer.database },
-    )
-    await reader.session.openFolder()
-    expect(state(writer.session).writable).toBe(true)
-    expect(state(reader.session).writable).toBe(false)
-    expect(rename(reader.session, 'Nope').ok).toBe(false)
+  it.skipIf(NO_TEST_FOLDER)(
+    'opens read-only in the second, follows the first, and takes over once it is let go',
+    async () => {
+      const handle = await folderWithProject()
+      const writer = open({ pickFolder: () => Promise.resolve(handle) })
+      await writer.session.openFolder()
+      const reader = open(
+        { pickFolder: () => Promise.resolve(handle) },
+        { database: writer.database },
+      )
+      await reader.session.openFolder()
+      expect(state(writer.session).writable).toBe(true)
+      expect(state(reader.session).writable).toBe(false)
+      expect(rename(reader.session, 'Nope').ok).toBe(false)
 
-    rename(writer.session, 'Courier')
-    await vi.waitFor(() => expect(state(reader.session).project?.manifest.name).toBe('Courier'))
-    expect(state(reader.session).canTakeOver).toBe(false)
+      rename(writer.session, 'Courier')
+      await vi.waitFor(() => expect(state(reader.session).project?.manifest.name).toBe('Courier'))
+      expect(state(reader.session).canTakeOver).toBe(false)
 
-    await writer.session.close()
-    await vi.waitFor(() => expect(state(reader.session).canTakeOver).toBe(true))
-    expect(await reader.session.takeOver()).toBe(true)
-    expect(state(reader.session).writable).toBe(true)
-    expect(state(reader.session).project?.manifest.name).toBe('Courier')
-    rename(reader.session, 'Atlas')
-    await vi.waitFor(async () => expect(await nameIn(handle)).toBe('Atlas'))
-  })
+      await writer.session.close()
+      await vi.waitFor(() => expect(state(reader.session).canTakeOver).toBe(true))
+      expect(await reader.session.takeOver()).toBe(true)
+      expect(state(reader.session).writable).toBe(true)
+      expect(state(reader.session).project?.manifest.name).toBe('Courier')
+      rename(reader.session, 'Atlas')
+      await vi.waitFor(async () => expect(await nameIn(handle)).toBe('Atlas'))
+    },
+  )
 })
 
 describe('a change made to the folder outside Studio', () => {
@@ -258,7 +276,7 @@ describe('a change made to the folder outside Studio', () => {
     )
   }
 
-  it('is taken in as a step that undo takes back', async () => {
+  it.skipIf(NO_TEST_FOLDER)('is taken in as a step that undo takes back', async () => {
     const handle = await folderWithProject()
     const { session } = open({ pickFolder: () => Promise.resolve(handle) })
     await session.openFolder()
@@ -269,20 +287,23 @@ describe('a change made to the folder outside Studio', () => {
     expect(state(session).project?.manifest.name).toBe('Relay')
   })
 
-  it('asks which version to keep where it meets a change Studio has not saved yet', async () => {
-    const handle = await folderWithProject()
-    const { session } = open({ pickFolder: () => Promise.resolve(handle) }, { saveDelay: 60_000 })
-    await session.openFolder()
-    rename(session, 'Mine')
-    await renamedOutside(handle, 'Theirs')
-    await vi.waitFor(() =>
-      expect(state(session).outside?.conflicts.map((c) => c.path)).toEqual(['project.json']),
-    )
-    expect(state(session).project?.manifest.name).toBe('Mine')
-    await session.resolveOutside({ 'project.json': 'theirs' })
-    expect(state(session).outside).toBeNull()
-    expect(state(session).project?.manifest.name).toBe('Theirs')
-  })
+  it.skipIf(NO_TEST_FOLDER)(
+    'asks which version to keep where it meets a change Studio has not saved yet',
+    async () => {
+      const handle = await folderWithProject()
+      const { session } = open({ pickFolder: () => Promise.resolve(handle) }, { saveDelay: 60_000 })
+      await session.openFolder()
+      rename(session, 'Mine')
+      await renamedOutside(handle, 'Theirs')
+      await vi.waitFor(() =>
+        expect(state(session).outside?.conflicts.map((c) => c.path)).toEqual(['project.json']),
+      )
+      expect(state(session).project?.manifest.name).toBe('Mine')
+      await session.resolveOutside({ 'project.json': 'theirs' })
+      expect(state(session).outside).toBeNull()
+      expect(state(session).project?.manifest.name).toBe('Theirs')
+    },
+  )
 })
 
 describe('a link', () => {
@@ -297,22 +318,25 @@ describe('a link', () => {
     return encoded.text
   }
 
-  it('asks before it adds a theme to the open project, then clears the address bar', async () => {
-    const handle = await folderWithProject()
-    const { session } = open({ pickFolder: () => Promise.resolve(handle) })
-    await session.openFolder()
-    history.replaceState(history.state, '', `#open=${await linkTo()}`)
-    await session.start()
-    expect(location.hash).toBe('')
-    expect(state(session).offer).toEqual({
-      kind: 'theme',
-      arrives: 'the system “brew” and the palette “crema”',
-    })
-    await session.acceptLink()
-    expect(state(session).offer).toBeNull()
-    expect(Object.keys(state(session).project?.systems ?? {}).sort()).toEqual(['brew', 'plain'])
-    expect(state(session).history.past.at(-1)?.label).toBe('Add the look from a link')
-  })
+  it.skipIf(NO_TEST_FOLDER)(
+    'asks before it adds a theme to the open project, then clears the address bar',
+    async () => {
+      const handle = await folderWithProject()
+      const { session } = open({ pickFolder: () => Promise.resolve(handle) })
+      await session.openFolder()
+      history.replaceState(history.state, '', `#open=${await linkTo()}`)
+      await session.start()
+      expect(location.hash).toBe('')
+      expect(state(session).offer).toEqual({
+        kind: 'theme',
+        arrives: 'the system “brew” and the palette “crema”',
+      })
+      await session.acceptLink()
+      expect(state(session).offer).toBeNull()
+      expect(Object.keys(state(session).project?.systems ?? {}).sort()).toEqual(['brew', 'plain'])
+      expect(state(session).history.past.at(-1)?.label).toBe('Add the look from a link')
+    },
+  )
 
   it('starts a new project with the theme when none is open', async () => {
     const { session } = open()
@@ -350,25 +374,28 @@ describe('a link', () => {
     return encoded.text
   }
 
-  it('adds a screen with its theme to the open project as one step, the screen wearing it', async () => {
-    const handle = await folderWithProject()
-    const { session } = open({ pickFolder: () => Promise.resolve(handle) })
-    await session.openFolder()
-    history.replaceState(history.state, '', `#open=${await screenLink()}`)
-    await session.start()
-    expect(state(session).offer).toEqual({
-      kind: 'screen',
-      arrives: 'the screen “Welcome view”, in the system “brew” and the palette “crema”',
-    })
-    await session.acceptLink()
-    const project = state(session).project!
-    const added = Object.values(project.screens).find((screen) => screen.id !== 'scr_welcome0')!
-    expect(added.theme).toEqual({ system: 'brew', palette: 'crema' })
-    expect(Object.keys(project.systems).sort()).toEqual(['brew', 'plain'])
-    expect(state(session).history.past.at(-1)?.label).toBe('Add the screen from a link')
-    session.store.undo()
-    expect(Object.keys(state(session).project!.screens)).toEqual(['scr_welcome0'])
-  })
+  it.skipIf(NO_TEST_FOLDER)(
+    'adds a screen with its theme to the open project as one step, the screen wearing it',
+    async () => {
+      const handle = await folderWithProject()
+      const { session } = open({ pickFolder: () => Promise.resolve(handle) })
+      await session.openFolder()
+      history.replaceState(history.state, '', `#open=${await screenLink()}`)
+      await session.start()
+      expect(state(session).offer).toEqual({
+        kind: 'screen',
+        arrives: 'the screen “Welcome view”, in the system “brew” and the palette “crema”',
+      })
+      await session.acceptLink()
+      const project = state(session).project!
+      const added = Object.values(project.screens).find((screen) => screen.id !== 'scr_welcome0')!
+      expect(added.theme).toEqual({ system: 'brew', palette: 'crema' })
+      expect(Object.keys(project.systems).sort()).toEqual(['brew', 'plain'])
+      expect(state(session).history.past.at(-1)?.label).toBe('Add the screen from a link')
+      session.store.undo()
+      expect(Object.keys(state(session).project!.screens)).toEqual(['scr_welcome0'])
+    },
+  )
 
   it('starts a new project in the screen’s theme when none is open', async () => {
     const { session } = open()
