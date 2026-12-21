@@ -1,4 +1,4 @@
-import type { ToolbarItem } from '@polymorph/react-ui'
+import type { ToolbarCommand } from '@polymorph/react-ui'
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
 
 import { useProject, useView } from '../state/context'
@@ -57,7 +57,7 @@ export function PlayHost({ pairing, children, src }: PlayHostProps) {
  * show, else from the project's first screen. It is off while no project is open or it has no
  * screen, and outside a `PlayHost`.
  */
-export function usePlayCommand(): ToolbarItem {
+export function usePlayCommand(): ToolbarCommand {
   const play = usePlay()
   const project = useProject()
   const view = useView()
