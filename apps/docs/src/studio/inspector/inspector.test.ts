@@ -49,6 +49,18 @@ describe('the inspector’s fields', () => {
     expect(places.map((place) => place.name)).toContain('brand')
   })
 
+  it('reads a part’s own props, with no spec of its own', () => {
+    const item = memberOf(REGISTRY, 'AppShell.NavItem')
+    if (item === undefined) throw new Error('the registry has AppShell’s NavItem')
+    expect(item.spec).toBeNull()
+    const { fields, places } = memberFields(item)
+    expect(fields.find((field) => field.name === 'current')?.control.kind).toBe('switch')
+    expect(fields.find((field) => field.name === 'icon')?.control.kind).toBe('search')
+    expect(places.map((place) => place.name)).toContain('end')
+    expect(memberOf(REGISTRY, 'AppShell.Nothing')).toBeUndefined()
+    expect(memberOf(REGISTRY, 'Nothing.NavItem')).toBeUndefined()
+  })
+
   it('reads a member’s defaults from its spec’s API table', () => {
     const defaults = parseDefaults(spec('design/components/button.md'))
     expect(defaults.get('variant')).toBe('solid')

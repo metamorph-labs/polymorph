@@ -1,4 +1,5 @@
 import {
+  sampleData,
   type Json,
   type Operation,
   type ProjectRegistry,
@@ -345,13 +346,41 @@ export function dataSources(
  * The operations that write a source's new value: into the data of the states named, or into the
  * prop of `element`.
  */
+/**
+ * A value with each field its type needs and it leaves out filled with sample data, at every depth.
+ * The canvas shows a sample for what a state leaves out, so a group of fields typed one field at a
+ * time holds what the canvas showed for the rest, and every step is a value the type takes.
+ */
+export function completed(shape: DataShape, value: Json | undefined): Json | undefined {
+  if (value === undefined || value === null) return value
+  const bare = withoutNull(shape)
+  if (bare.kind === 'list' && Array.isArray(value)) {
+    return value.map((item) => completed(bare.item, item) ?? item)
+  }
+  if (bare.kind !== 'object' || !isRecord(value)) return value
+  const out: Record<string, Json> = { ...(value as Record<string, Json>) }
+  for (const field of bare.fields) {
+    if (field.shape.kind === 'function') continue
+    const held = out[field.name]
+    if (held !== undefined) {
+      out[field.name] = completed(field.shape, held) ?? held
+      continue
+    }
+    if (field.optional) continue
+    const sample = sampleData(field.shape, { name: field.name, depth: 1 })
+    if (sample !== undefined) out[field.name] = sample
+  }
+  return out
+}
+
 export function writeSource(
   screen: Screen,
   source: DataSource,
-  value: Json | undefined,
+  given: Json | undefined,
   into: { states: readonly string[]; element?: ScreenElement },
 ): Operation[] {
   const { states, element } = into
+  const value = completed(source.shape, given)
   if (source.kind === 'prop') {
     if (element === undefined) return []
     return [

@@ -311,7 +311,9 @@ const moved = <T,>(list: readonly T[], index: number, by: -1 | 1): T[] => {
 
 /**
  * A list of objects as a grid: a row per item and a column per field, each cell the control its
- * field's type takes. Rows are added, moved and removed with the row's menu.
+ * field's type takes. Rows are added, moved and removed with the row's menu. A field a row may
+ * leave out is a column once a row holds it, and "Add a column" shows one no row holds yet, empty
+ * in every row, so only the rows whose cell is filled hold it.
  */
 export function RowsGrid({
   label,
@@ -325,7 +327,18 @@ export function RowsGrid({
   onChange: (rows: Json[]) => void
 }) {
   const rowType = rowShape(item, rows)
-  const columns = columnsOf(rowType, rows)
+  // Columns added from "Add a column" show, empty, until a row holds them; nothing is written
+  // until a cell is filled, so a row that never takes the field leaves it out.
+  const [added, setAdded] = useState<readonly string[]>([])
+  const held = columnsOf(rowType, rows)
+  const columns = [...held, ...added.filter((column) => !held.includes(column))]
+  // The fields a row may leave out that no column shows yet.
+  const absent =
+    rowType.kind === 'object'
+      ? rowType.fields.filter(
+          (field) => field.shape.kind !== 'function' && !columns.includes(field.name),
+        )
+      : []
   const set = (index: number, column: string, value: Json | undefined) => {
     const row = isRecord(rows[index]) ? { ...(rows[index] as Record<string, Json>) } : {}
     if (value === undefined) delete row[column]
@@ -385,7 +398,7 @@ export function RowsGrid({
           </Table.Body>
         </Table>
       )}
-      <Inline>
+      <Inline gap={2}>
         <Button
           variant="outline"
           tone="neutral"
@@ -394,6 +407,24 @@ export function RowsGrid({
           label="Add a row"
           onClick={() => onChange([...rows, newRow(rowType, rows, label)])}
         />
+        {absent.length === 0 || rows.length === 0 ? null : (
+          <Menu
+            trigger={
+              <Button
+                variant="ghost"
+                tone="neutral"
+                size="sm"
+                icon="add"
+                label="Add a column"
+                aria-label={`Add a column to ${label}`}
+              />
+            }
+            items={absent.map((field) => ({
+              label: field.name,
+              onSelect: () => setAdded([...added, field.name]),
+            }))}
+          />
+        )}
       </Inline>
     </Stack>
   )
@@ -591,6 +622,9 @@ export function ValueEditor(props: ValueEditorProps) {
   if (bare.kind === 'list' && (value === undefined || value === null || Array.isArray(value))) {
     const items = Array.isArray(value) ? value : []
     const item = withoutNull(bare.item)
+    // Items of a type Studio cannot read, with none yet to show their shape, are written as JSON:
+    // the first item says whether the list is words or rows.
+    if (item.kind === 'unknown' && items.length === 0) return <JsonField {...props} />
     if (scalarKind(item, items[0]) !== undefined) {
       return (
         <Stack gap={2}>

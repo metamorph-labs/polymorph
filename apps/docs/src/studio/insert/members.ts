@@ -59,21 +59,28 @@ export function found(registry: Registry, query: string, limit = 30): Offer[] {
   if (trimmed === '') return []
   const hits = searchRegistry(registry, { query: trimmed, limit })
   const parts = partsFound(registry, trimmed)
+  // A part named in full, as the layers name it (`SettingsRow.Group`), comes first.
+  const named = (offer: Offer) => offer.title.toLowerCase() === trimmed.toLowerCase()
   return [
+    ...parts.filter(named),
     ...hits.flatMap((hit) => {
       const component = registry.components.find((each) => each.name === hit.name)
       return component === undefined ? [] : [offerOf(component)]
     }),
-    ...parts,
+    ...parts.filter((offer) => !named(offer)),
   ]
 }
 
-/** The parts whose name holds the query, as a search finds them. */
+/** The parts whose name, or whose name with its member's, holds the query. */
 function partsFound(registry: Registry, query: string): Offer[] {
   const term = query.toLowerCase().replace(/\s+/g, '')
   return registry.components.flatMap((component) =>
     component.parts
-      .filter((part) => part.name.toLowerCase().includes(term))
+      .filter(
+        (part) =>
+          part.name.toLowerCase().includes(term) ||
+          `${component.name}.${part.name}`.toLowerCase().includes(term),
+      )
       .map((part) => partOffer(component.name, part.name)),
   )
 }

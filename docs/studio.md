@@ -89,7 +89,8 @@ screen on show, by lasting id. It is the view's, so it is no change to save or u
   where each element is each time it draws and each time its drawing moves.
 - **The layers** list the screen's elements as a tree: each member's name and the text it shows,
   a block by the block's name with its elements inside it, and a prop that holds other elements, such as a card's footer, as
-  a place among its rows. What the state on show does not draw is named so. The tree follows the
+  a place among its rows. The selected element's empty places are listed too, as "Nothing yet",
+  so a drop can reach one. What the state on show does not draw is named so. The tree follows the
   tree pattern with several rows selected: the arrow keys, Home and End move and select, Shift
   extends, Control or Command moves without selecting and Space adds a row, Right and Left open
   and close a branch, and typing a name's first letters moves to it.
@@ -121,7 +122,8 @@ another screen's file.
 hold, by kind: pages, layout, content, controls, overlays and menus, charts, AI and icons. While an
 element is selected, the parts of the members around it come first, such as `AppShell.NavItem`
 inside an AppShell. A search finds a member by its name, what it is for, or another system's word
-for it ("modal" finds Dialog), with the registry's own search (`@polymorph/registry/search`).
+for it ("modal" finds Dialog), with the registry's own search (`@polymorph/registry/search`). A
+part is found by its own name or by the name the layers show (`NavItem`, `AppShell.NavItem`).
 Exception primitives are not listed. A new element is made with sample data where it needs data,
 and that data and the insert are one step.
 
@@ -158,6 +160,13 @@ press on a member in Insert puts it there at once. While something is picked up,
 walk the places that take it in reading order, Home and End go to the first and the last, Enter or
 Space puts it there, and Escape or Tab puts it back. The stage and the layers draw each place as
 they do for a drag, and a live region says each pick-up, each place and the drop.
+
+**Ungroup and Remove.** The Place section also has Ungroup and Remove, for the pointer alone.
+Ungroup takes an element out and leaves what it holds in its place, as in a drawing tool. It takes
+an element whose children are all elements and whose props hold none, so nothing goes with it. The
+screen's outermost element ungroups when it holds one element, which becomes the outermost: a
+screen started empty becomes a sign-in page by putting an `AuthPage` in its `Stack` and ungrouping
+the `Stack`.
 
 ## A new screen
 
@@ -361,6 +370,7 @@ and give the words back when the view is off.
 | Command or Control with S | Save |
 | Delete or Backspace | Remove what is selected on the screen |
 | Command or Control with D | Duplicate it |
+| Command or Control with Shift and G | Ungroup it: take it out and keep what it holds in its place |
 | Option or Alt with the up or down arrow | Move it among its siblings |
 | Escape | Select what holds it |
 | Enter | Edit its text where the screen draws it |

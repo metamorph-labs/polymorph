@@ -1,4 +1,4 @@
-import type { Screen } from '@polymorph/project'
+import { sampleData, type Json, type Screen } from '@polymorph/project'
 import {
   Alert,
   Button,
@@ -17,7 +17,7 @@ import {
 } from '@polymorph/react-ui'
 import { useState, type FormEvent } from 'react'
 
-import { inputSources, sourceValue, writeSource } from '../data/sources'
+import { inputSources, sourceValue, writeSource, type StateSource } from '../data/sources'
 import { ValueEditor } from '../data/ValueEditor'
 import { screenTitle } from '../../screen/names'
 import type { InspectorSectionProps } from '../sections'
@@ -225,28 +225,35 @@ export function StatesSection({
               onCheckedChange={setEveryState}
             />
           ) : null}
-          {sources.map((source) => (
-            <ValueEditor
-              key={source.key}
-              label={source.label}
-              shape={source.shape}
-              value={sourceValue(screen, source, shownState.id)}
-              optional
-              onChange={(value) =>
-                writable &&
-                run(
-                  {
-                    ok: true,
-                    ops: writeSource(screen, source, value, {
-                      states: everyState ? states.map((state) => state.id) : [shownState.id],
-                    }),
-                  },
-                  `Change “${source.label}” in ${everyState ? 'every state' : `“${shownState.name}”`}`,
-                  `state-data:${screen.id}:${source.key}:${everyState ? '*' : shownState.id}`,
-                )
-              }
-            />
-          ))}
+          {sources.map((source) => {
+            const value = sourceValue(screen, source, shownState.id)
+            const write = (next: typeof value) =>
+              writable &&
+              run(
+                {
+                  ok: true,
+                  ops: writeSource(screen, source, next, {
+                    states: everyState ? states.map((state) => state.id) : [shownState.id],
+                  }),
+                },
+                `Change “${source.label}” in ${everyState ? 'every state' : `“${shownState.name}”`}`,
+                `state-data:${screen.id}:${source.key}:${everyState ? '*' : shownState.id}`,
+              )
+            return (
+              <Stack key={source.key} gap={2}>
+                <ValueEditor
+                  label={source.label}
+                  shape={source.shape}
+                  value={value}
+                  optional
+                  onChange={write}
+                />
+                {value === undefined && writable ? (
+                  <SampleStart source={source} onStart={write} />
+                ) : null}
+              </Stack>
+            )
+          })}
         </Stack>
       )}
       <AddStateDialog
@@ -477,5 +484,30 @@ function DeleteStateDialog({
       confirmLabel="Delete"
       onConfirm={onConfirm}
     />
+  )
+}
+
+/**
+ * What a value the state leaves out shows, and a press that writes that sample into the state, so
+ * the sample's rows and fields can be changed and taken out one by one, down to an empty list.
+ */
+function SampleStart({ source, onStart }: { source: StateSource; onStart: (value: Json) => void }) {
+  return (
+    <Inline gap={2} align="center">
+      <Text size="sm" tone="secondary">
+        Not set: the canvas shows sample data.
+      </Text>
+      <Button
+        variant="ghost"
+        tone="neutral"
+        size="sm"
+        label="Start from a sample"
+        aria-label={`Start ${source.label} from a sample`}
+        onClick={() => {
+          const sample = sampleData(source.shape, { name: source.path.at(-1) ?? '' })
+          if (sample !== undefined) onStart(sample)
+        }}
+      />
+    </Inline>
   )
 }

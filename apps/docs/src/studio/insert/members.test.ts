@@ -29,6 +29,9 @@ describe('Insert’s members', () => {
     expect(found(REGISTRY, 'modal').map((offer) => offer.member)).toContain('Dialog')
     expect(found(REGISTRY, 'NavItem').map((offer) => offer.member)).toContain('AppShell.NavItem')
     expect(found(REGISTRY, 'zzqx')).toEqual([])
+    // A part named in full, as the layers name it, comes first.
+    expect(found(REGISTRY, 'SettingsRow.Group')[0]?.member).toBe('SettingsRow.Group')
+    expect(found(REGISTRY, 'appshell.navgroup')[0]?.member).toBe('AppShell.NavGroup')
   })
 
   it('describes a member by its purpose’s first sentence', () => {
