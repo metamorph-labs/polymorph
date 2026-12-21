@@ -10,7 +10,7 @@ import { createRef } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { page as browser } from 'vitest/browser'
+import { page as browser, userEvent } from 'vitest/browser'
 
 import neutral from '../../../../../design/palettes/neutral.json'
 import plain from '../../../../../design/systems/plain.json'
@@ -242,6 +242,24 @@ describe('a screen seen through views', () => {
       expect(text).toContain('Hello there')
       expect(text).not.toContain('[')
     })
+  })
+
+  it('edits a text as it is written while longer words are on, and writes it longer after', async () => {
+    const { see, answered, picture, handle } = draw()
+    await answered(1)
+    see({ language: 'longer' })
+    await answered(2)
+    await vi.waitFor(async () =>
+      expect(pictureText(await picture())).toContain(longerWords('Start')),
+    )
+    // The edit finds the button's own words, and the person edits them as written.
+    const edited = handle.current!.edit('n_start000', 'Start', false)
+    await vi.waitFor(async () => expect(pictureText(await picture())).toContain('Start'))
+    await userEvent.keyboard('Go{Enter}')
+    expect(await edited).toBe('Go')
+    await vi.waitFor(async () =>
+      expect(pictureText(await picture())).toContain(longerWords('Hello there')),
+    )
   })
 
   it('writes every text in Thai, with no spaces between words, in a page that says it is Thai', async () => {
