@@ -971,6 +971,15 @@ the rules it keeps.
   parts of Studio fill three lists the same way: the parts after the layers and after the system's
   controls (`shell/start-parts.ts`), and the inspector's sections (`inspector/sections.ts`). The
   page's keys are a list too (`shell/commands.ts`). The Canvas area is the page's `canvas` slot.
+- **Its keys and commands.** Each command of the page's keys is listed with the keys it answers to
+  (`KeyUse` in `shell/keys.ts`), and `described` in `shell/commands.ts` passes it only those, so a
+  key that no use names does nothing. The Keys dialog, the command search and the guide's tables
+  read the uses through `commands/catalogue.ts`, with the keys a part takes while it has focus
+  (`commands/part-keys.ts`). A part with keys of its own adds its uses there. The bar's commands
+  are one list the bar and the search both read (`commands/bar.ts`). The search's other commands
+  come from `COMMAND_SOURCES` in `commands/sources.ts`: a part with commands that have no key adds
+  a function there, from the open project and the view to its commands. The tour's steps are in
+  `commands/tour.ts`, and each points at a `Tour.Target` the page puts round its part.
 - **The canvas's places.** Other parts of Studio add to the canvas through lists in
   `canvas/`. `layers.ts` holds what is drawn over the frames, such as notes and arrows: each layer
   fills the canvas, outside its zoom, and is handed the zoom, the canvas's origin, every frame's
