@@ -8,8 +8,9 @@ import { commands, userEvent } from 'vitest/browser'
 import { REGISTRY } from '../../registry'
 import { installThemes } from '../../themes'
 import { StudioProvider } from '../state/context'
+import { createProjectStore } from '../state/project-store'
 import type { Session } from '../state/session'
-import { cleanUp, testSession } from '../state/session.fixture'
+import { createViewStore } from '../state/view-store'
 import { smallProject } from '../storage/project.fixture'
 import { AgentIndicator } from './AgentIndicator'
 import { AgentStepMark } from './AgentStepMark'
@@ -56,7 +57,6 @@ afterEach(async () => {
   resetLive()
   toast.dismiss()
   await commands.liveBridgeCloseAll()
-  await cleanUp()
 })
 
 /** What Studio's page draws of the connection: its hook, the bar's mark and the dialog. */
@@ -71,17 +71,21 @@ function Live() {
   )
 }
 
-/** Studio with the small project open, and the connection's parts. */
-function draw(): Session {
-  const { session } = testSession()
-  session.store.open({ project: smallProject(), place: { kind: 'none' }, placeHolds: false })
+/**
+ * Studio with the small project open, and the connection's parts. The parts read only the
+ * session's two stores, so the test hands in those and keeps no project in the browser's storage.
+ */
+function draw(): Pick<Session, 'store' | 'view'> {
+  const store = createProjectStore({ registry: REGISTRY })
+  store.open({ project: smallProject(), place: { kind: 'none' }, placeHolds: false })
+  const session = { store, view: createViewStore() }
   host = document.createElement('main')
   document.body.append(host)
   const drawn = createRoot(host)
   root = drawn
   flushSync(() => {
     drawn.render(
-      <StudioProvider session={session} registry={REGISTRY}>
+      <StudioProvider session={session as Session} registry={REGISTRY}>
         <Live />
       </StudioProvider>,
     )
