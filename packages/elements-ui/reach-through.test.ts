@@ -231,7 +231,7 @@ describe('the transform as a plugin', () => {
     expect(
       plugin.transform('.grid > * {}', '/repo/packages/recipes/src/base.css?direct'),
     ).not.toBeNull()
-    expect(plugin.transform('.grid > * {}', '/repo/apps/workbench/src/app.css')).toBeNull()
+    expect(plugin.transform('.grid > * {}', '/repo/apps/samples/src/app.css')).toBeNull()
   })
 
   it('maps each character it keeps to its line and column in the recipe', () => {

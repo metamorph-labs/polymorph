@@ -1,8 +1,7 @@
 # Heading
 
-Section headings, h2 to h4, on a working screen. It is a member because it recurred: the
-workbench and the docs site each built it independently, and members are admitted on
-recurrence (`docs/concepts.md`).
+Section headings, h2 to h4, on a working screen. It is a member because it recurs: every app's
+working screens need one, and members are admitted on recurrence (`docs/concepts.md`).
 
 The one-h1 law applies: PageHeader owns the page's `<h1>`, and Heading cannot render one. A
 second h1 breaks the hierarchy, so the API makes it impossible instead of leaving it to review.

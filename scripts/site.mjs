@@ -48,7 +48,7 @@
  *
  * It also builds every demo application into `dist/demos/<app>/`, so the
  * landing page can show each one running and link to it. A demo is an app
- * under `apps/` with a `theme.config.ts`, but for this site and the workbench.
+ * under `apps/` with a `theme.config.ts`, but for this site.
  * Each is built to be served under `/demos/<app>/` (`DEMO_BASE`) and to start
  * past its sign-in (`VITE_DEMO_START`), and the site is built knowing the
  * demos are there (`VITE_DEMOS`). A link to a demo is checked against what was
@@ -156,8 +156,8 @@ function fail(message) {
 
 /** Where the demos are served, under the site's own address. */
 const DEMOS_AT = '/demos/'
-/** The apps that are not demos: this site, and the workbench that develops the members. */
-const NOT_DEMOS = ['docs', 'workbench']
+/** The app that is not a demo: this site. */
+const NOT_DEMOS = ['docs']
 const DEMO_APPS = process.argv.includes('--no-demos')
   ? []
   : readdirSync(resolve(ROOT, 'apps'), { withFileTypes: true })

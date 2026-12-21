@@ -26,7 +26,7 @@ vocabulary. Setup and commands are in [README.md](README.md). The model is in
    before the change that satisfies it. Seeing it fail first shows that the passing result comes
    from your change.
 4. **Keep the gates green.** Each platform has a gate. `pnpm gate` is the web gate: typecheck,
-   lint, inventory, the suite, coverage, both apps' builds, the docs site written as static pages
+   lint, inventory, the suite, coverage, the apps' builds, the docs site written as static pages
    (`pnpm site`), the layout scan of the members' galleries and the sample screens (`pnpm layout`), the packages' builds, the size budgets (`pnpm size`) and the Next.js
    gate (`pnpm gate:next`), which builds a Next.js application from the published React builds.
    `pnpm gate:ios` checks the SwiftUI members and needs Xcode.
@@ -57,7 +57,7 @@ vocabulary. Setup and commands are in [README.md](README.md). The model is in
 | how a generated framework writes every member | the renderer in `packages/shells/src/{vue,svelte,solid,angular,elements}.ts` or the foundation in `packages/{vue,svelte,solid,angular,elements}` | [docs/shells.md](docs/shells.md) |
 | which members a platform or framework renders | `design/platforms/*.json`, `design/frameworks/*.json` | [docs/concepts.md](docs/concepts.md#platforms) |
 | what application code may do | `packages/rules` | [docs/rules.md](docs/rules.md) |
-| a screen in the demo product | `apps/workbench/src/relay/` (composition only) | [docs/rules.md](docs/rules.md) |
+| a screen in the demo product | `apps/samples/src/relay/` (composition only) | [docs/rules.md](docs/rules.md) |
 
 ## Adding a member
 
@@ -229,11 +229,7 @@ law that fails without it.
 12. **The docs site.** `apps/docs/src/components/blurbs.ts` gives every member a line for the
     site's index, a sentence of 30 to 100 characters (`blurbs.test.ts`), and
     `apps/docs/src/components/groups.ts` places it in one of its tier's groups (`groups.test.ts`).
-13. **The composer's palette.** `apps/workbench/src/composer/palette.test.ts` pins how many
-    members compose with the mouse (`INSERTABLE`) and how many are code-wired (`CODE_WIRED`), a
-    member whose required prop is a payload or a callback. Raise one of the two counts and add the
-    member to the comment above them, which says which members are which and why.
-14. **The system card.** `packages/registry/src/card.test.ts` holds the card under
+13. **The system card.** `packages/registry/src/card.test.ts` holds the card under
     `CARD_CEILING_CHARS` (`packages/registry/src/card-budget.ts`). An ordinary member fits; when
     the card does not, the test's message names what to trade before the ceiling is raised.
 

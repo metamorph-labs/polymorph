@@ -117,11 +117,10 @@ afterAll(() => {
 
 describe('every screen in design/screens/, by construction', () => {
   /*
-   * The law the composer needs. A hand-listed set of names covers nothing the
-   * composer saves. Such a screen would appear in the Open list and render in
-   * the canvas, but no test would emit it. So the subjects are read from the
-   * directory, which is the only form of this law that covers a file created
-   * after the law.
+   * A hand-listed set of names covers no screen added to the directory after
+   * the list was written, and no test would emit that screen. So the subjects
+   * are read from the directory, which is the only form of this law that
+   * covers a file created after the law.
    */
   it('finds the screens to check', () => {
     expect(EVERY.length, 'design/screens/ has no screens in it').toBeGreaterThanOrEqual(3)

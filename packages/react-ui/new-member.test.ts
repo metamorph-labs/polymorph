@@ -345,22 +345,6 @@ describe('the entries it cannot write', () => {
       lineIn('packages/conformance/src/parts.ts', /^export const PARTS\b/),
     )
   })
-
-  it('names the palette census only in a tree that has one', () => {
-    // The copy holds the files the generator writes, and no palette census.
-    expect(first.stdout).not.toContain('INSERTABLE.length')
-    const law = 'apps/workbench/src/composer/palette.test.ts'
-    const real = generateIn(REPO, 'Sketchpad', '--dry-run')
-    if (!existsSync(resolve(REPO, law))) {
-      expect(real.stdout).not.toContain('INSERTABLE.length')
-      return
-    }
-    const lines = readFileSync(resolve(REPO, law), 'utf8').split('\n')
-    const line = lines.findIndex((each) => /expect\(INSERTABLE\.length\)\.toBe\(/.test(each))
-    const insertable = /toBe\((\d+)\)/.exec(lines[line] ?? '')?.[1]
-    expect(real.stdout).toContain(`${law}:${line + 1}  INSERTABLE.length, now ${insertable ?? ''}`)
-    expect(real.stdout).toContain('CODE_WIRED.length')
-  })
 })
 
 describe('the platform map', () => {

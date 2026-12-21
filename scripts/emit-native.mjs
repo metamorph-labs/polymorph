@@ -89,8 +89,8 @@ export async function defaultPairings(importModule) {
 
 /**
  * The web's default pairing, `{ system, palette }`: the system
- * `design/defaults.json` names, with its default palette, as the workbench and
- * the docs open in. A default system the catalogue does not hold stops the run.
+ * `design/defaults.json` names, with its default palette, as the docs site and
+ * the samples app open in. A default system the catalogue does not hold stops the run.
  */
 export function webDefaultPairing(themes) {
   const { system } = readJson(resolve(ROOT, 'design/defaults.json'))

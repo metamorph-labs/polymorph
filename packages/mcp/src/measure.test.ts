@@ -18,8 +18,8 @@ import type { LayoutFault } from './render'
  * reason the measure can be trusted, because a measure that reports the vocabulary's own
  * conventions is not read.
  *
- * The measure is the workbench's (`packages/engine/src/testing/measure.ts`) and its test is here,
- * beside the tool that returns what it finds. The pages are plain HTML with raw lengths in
+ * The measure is the engine's (`packages/engine/src/testing/measure.ts`), which the layout scan
+ * runs too, and its test is here, beside the tool that returns what it finds. The pages are plain HTML with raw lengths in
  * them, and a red rule refuses a raw length anywhere in application code, a test's text
  * included. No member is drawn: the measure reads the document, and a member is only one way
  * to produce one.

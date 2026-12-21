@@ -93,8 +93,8 @@ const SCREEN_PAGE_PACKAGES = [
   '@polymorph/recipes',
 ]
 
-/** The Relay screens the emitters write into the workbench, which their laws compare. */
-const RELAY_VIEWS = ['apps/workbench/src/relay/**']
+/** The Relay screens the emitters write into the samples app, which their laws compare. */
+const RELAY_VIEWS = ['apps/samples/src/relay/**']
 
 /**
  * The packages the CLI's, the MCP server's and the emitter's bins load: each builds the registry
@@ -182,7 +182,7 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
     paths: [...REGISTRY_INPUTS, 'platforms/ios/**', ...RELAY_VIEWS, ...LINTERS],
     reasons: [
       'emits the Relay screens for SwiftUI against the generated contracts and builds platforms/ios/Examples/Relay with swift build',
-      'reads the web emissions of the same screens in the workbench',
+      'reads the web emissions of the same screens in the samples app',
     ],
   },
   {

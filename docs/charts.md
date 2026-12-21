@@ -266,9 +266,9 @@ the mark shape, line charts offer `markers`, and every member except `Sparkline`
 table twin. That is why the twin is required anatomy rather than an option.
 
 The measurements are exposed as `auditChartPalette()` in
-[`packages/theme/src/color/chart.ts`](../packages/theme/src/color/chart.ts). The
-workbench's `/tokens` page shows each chart swatch with its own numbers: worst adjacent
-pair, contrast, band and relief flags, and the cap.
+[`packages/theme/src/color/chart.ts`](../packages/theme/src/color/chart.ts), exported from
+`@polymorph/engine`: for each chart swatch, its worst adjacent pair, contrast, band and relief
+flags, and the cap.
 
 ## The members
 

@@ -172,9 +172,9 @@ pinned under a scrolling page would scroll away, and preventing that is the reas
 Everything above is composition and content binding, with no stylesheet, no `className` and no raw
 control. The sample is React. Every other web framework and both native renderers also ship the
 tier's members and `ConversationPage` ([frameworks.md](frameworks.md), [native.md](native.md)).
-The workbench's page exemplar **Pilot** (`apps/workbench/src/pages/AssistantPage.tsx`,
-`/pages/assistant`) is this screen as a product. It uses a simulated reply so that the streaming
-states are visible. Run `pnpm dev` and try it under any pairing.
+The sample page **Pilot** (`apps/samples/src/pages/AssistantPage.tsx`, `/pages/assistant`) is
+this screen as a product. It uses a simulated reply so that the streaming states are visible. Run
+`pnpm dev:samples` and try it under any pairing.
 
 ## The tier's icon roles
 

@@ -727,6 +727,97 @@ importers:
         specifier: ^4.12.1
         version: 4.12.1
 
+  apps/samples:
+    dependencies:
+      '@fontsource-variable/baloo-2':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/fira-code':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/fraunces':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/geist':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/geist-mono':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/inter':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/jetbrains-mono':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/lora':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/nunito':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/outfit':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/plus-jakarta-sans':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/public-sans':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/source-sans-3':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/source-serif-4':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource-variable/space-grotesk':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@internationalized/date':
+        specifier: ^3.12.2
+        version: 3.12.2
+      '@polymorph/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@polymorph/react':
+        specifier: workspace:*
+        version: link:../../packages/react
+      '@polymorph/react-ui':
+        specifier: workspace:*
+        version: link:../../packages/react-ui
+      '@tiptap/core':
+        specifier: ^3.33.1
+        version: 3.33.1(@tiptap/pm@3.33.1)
+      '@tiptap/pm':
+        specifier: ^3.33.1
+        version: 3.33.1
+      '@tiptap/starter-kit':
+        specifier: ^3.33.1
+        version: 3.33.1
+      leaflet:
+        specifier: ^1.9.4
+        version: 1.9.4
+      react:
+        specifier: ^19.2.8
+        version: 19.2.8
+      react-dom:
+        specifier: ^19.2.8
+        version: 19.2.8(react@19.2.8)
+    devDependencies:
+      '@testing-library/react':
+        specifier: ^16.3.2
+        version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@types/leaflet':
+        specifier: ^1.9.22
+        version: 1.9.22
+      axe-core:
+        specifier: ^4.12.1
+        version: 4.12.1
+
   apps/scheduler:
     dependencies:
       '@fontsource-variable/bricolage-grotesque':
@@ -1000,106 +1091,6 @@ importers:
       '@testing-library/react':
         specifier: ^16.3.2
         version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      axe-core:
-        specifier: ^4.12.1
-        version: 4.12.1
-
-  apps/workbench:
-    dependencies:
-      '@fontsource-variable/baloo-2':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource-variable/bricolage-grotesque':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/fira-code':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/fraunces':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/geist':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/geist-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/inter':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/jetbrains-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/lora':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/nunito':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource-variable/outfit':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/plus-jakarta-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/public-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/source-sans-3':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/source-serif-4':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/space-grotesk':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@internationalized/date':
-        specifier: ^3.12.2
-        version: 3.12.2
-      '@polymorph/engine':
-        specifier: workspace:*
-        version: link:../../packages/engine
-      '@polymorph/react':
-        specifier: workspace:*
-        version: link:../../packages/react
-      '@polymorph/react-ui':
-        specifier: workspace:*
-        version: link:../../packages/react-ui
-      '@polymorph/registry':
-        specifier: workspace:*
-        version: link:../../packages/registry
-      '@polymorph/screen':
-        specifier: workspace:*
-        version: link:../../packages/screen
-      '@polymorph/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-      '@tiptap/core':
-        specifier: ^3.33.1
-        version: 3.33.1(@tiptap/pm@3.33.1)
-      '@tiptap/pm':
-        specifier: ^3.33.1
-        version: 3.33.1
-      '@tiptap/starter-kit':
-        specifier: ^3.33.1
-        version: 3.33.1
-      leaflet:
-        specifier: ^1.9.4
-        version: 1.9.4
-      react:
-        specifier: ^19.2.8
-        version: 19.2.8
-      react-dom:
-        specifier: ^19.2.8
-        version: 19.2.8(react@19.2.8)
-    devDependencies:
-      '@testing-library/react':
-        specifier: ^16.3.2
-        version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@types/leaflet':
-        specifier: ^1.9.22
-        version: 1.9.22
       axe-core:
         specifier: ^4.12.1
         version: 4.12.1

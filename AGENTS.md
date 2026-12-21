@@ -77,7 +77,7 @@ pnpm performance             # on-demand Chromium paint, update, scroll and heap
 pnpm layout                  # the layout measure over every gallery and sample page, at two widths (needs build)
 pnpm new:member <Name> --tier <tier>   # scaffold a new member and every entry it needs (see CONTRIBUTING.md)
 pnpm eval                    # the agent eval against a real model: ANTHROPIC_API_KEY, or --runner cli with Claude Code signed in, or --runner codex --model <id> with Codex signed in (--claude/--codex <path> for another CLI; --mode runtime for the run-time lane; --mode project for a harness in an app the tools set up); costs money or plan usage
-pnpm dev / pnpm dev:docs     # the workbench / the docs site
+pnpm dev / pnpm dev:samples  # the docs site, with Studio / Relay and the sample pages (apps/samples)
 pnpm site                    # the docs site as static HTML for a static host; fails on a page error or a dead link (--no-build)
 ```
 
@@ -339,7 +339,7 @@ to what is true, because a reader who cannot check a claim advises against the p
 | How does a product draw a screen a model writes while it runs? | [docs/run-time-screens.md](docs/run-time-screens.md) |
 | How do I put a product in another language or right to left? | [docs/localisation.md](docs/localisation.md) |
 | How do I let a person write formatted text, mention things or comment on words? | [docs/rich-text.md](docs/rich-text.md), then `design/components/rich-text-input.md` |
-| CLI, MCP, registry, spec DSL, workbench | [docs/tooling.md](docs/tooling.md) |
+| CLI, MCP, registry, spec DSL, the samples app | [docs/tooling.md](docs/tooling.md) |
 | Every field, input type and refusal of a screen spec | [docs/screen-spec.md](docs/screen-spec.md) |
 | How does Claude Code, Codex or Cursor use polymorph in another repository? | [docs/harnesses.md](docs/harnesses.md), then `polymorph agents` |
 | Where are the plugin and the MCP server listed, and what does each listing need? | [docs/listing.md](docs/listing.md) |

@@ -734,11 +734,11 @@ describe('install', () => {
   })
 
   it('refuses a directory inside another copy, as `polymorph init` does', () => {
-    // `apps/workbench` in a second clone: the base layer is two levels up.
+    // `apps/samples` in a second clone: the base layer is two levels up.
     const clone = project()
     mkdirSync(resolve(clone.project, registry.vendor.base, '..'), { recursive: true })
     writeFileSync(resolve(clone.project, registry.vendor.base), '')
-    const nested = resolve(clone.project, 'apps/workbench')
+    const nested = resolve(clone.project, 'apps/samples')
     mkdirSync(nested, { recursive: true })
     writeFileSync(resolve(nested, 'package.json'), '{}\n')
     expect(() => install({ ...clone, project: nested }, { items: ['button'] })).toThrow(

@@ -711,7 +711,7 @@ function exportsOf(
  *
  * Two printer defaults would make the registry omit information.
  * **Truncation**: long literal unions are elided. An icon prop would read
- * `"copy" | … 42 more … | "mode-system"`, which the composer's inspector cannot
+ * `"copy" | … 42 more … | "mode-system"`, which Studio's inspector cannot
  * parse and `valueFault` cannot check, because it skips what it cannot parse
  * (so `trailingIcon: "floop"` would validate). **Alias folding**: enum-like
  * aliases such as `BadgeTone` and `HeadingLevel` print by name, which hides the

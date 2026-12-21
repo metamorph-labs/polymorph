@@ -998,10 +998,10 @@ theme engine's derivation code (no zod, no culori). See [consuming.md](consuming
 
 This path ships the theme engine to the browser: `zod`, `culori` and the derivation code. The
 `runtime-engine` size fixture holds that cost under 54 kB of gzipped JavaScript (`pnpm size`,
-[verification.md](verification.md#size-budgets)). The workbench and docs apps use it. The docs site
-needs it because Studio re-derives a pairing while it is edited. Both apps install the eager
+[verification.md](verification.md#size-budgets)). The samples app and the docs site use it. The docs
+site needs it because Studio re-derives a pairing while it is edited. Both apps install the eager
 sheet (`emitThemesCSS`) before React mounts and append a cross-pairing through an app-level
-`ensurePairing`. `apps/workbench/src/themes.ts` and `apps/docs/src/themes.ts` find every file in
+`ensurePairing`. `apps/samples/src/themes.ts` and `apps/docs/src/themes.ts` find every file in
 `design/systems/` and `design/palettes/` by glob, so a new file needs no code.
 
 ### Switching
@@ -1161,7 +1161,7 @@ so. Each caller passes the partner:
 - a vendored install, which installs the partner with the palette;
 - the MCP's `save_theme`, from the `palettes` directory it saves into, so the partner is saved
   first;
-- an emitter of its own catalogue, such as the workbench, through
+- an emitter of its own catalogue, such as the samples app, through
   `moreContrastOf(system, palette, palettes)`, whose result is `emitThemeCSS`'s options.
 
 To offer the choice inside the application as well, switch to the partner with `setPalette`: it is
@@ -1195,7 +1195,7 @@ Each place that writes the script for a page builds it with the systems it knows
 | the build-time plugin, `@polymorph/engine/vite` | the listed systems and `defaultSystem`; it inlines the script next to the default `data-system` and `data-palette` it writes on `<html>` |
 | `polymorph add theme:<system>` and `polymorph update` | the installed systems, read from the application's copies of their documents, and the first as the fallback; it patches the script into `index.html` and writes it as `themes/prepaint.ts`, for a root layout that has no `index.html` |
 | `polymorph init --framework elements` and `prepaint.js` | the house systems; the page names its pairing on `<html>`, and `polymorph.js` hands the runtime the same modes (`hydrateMode`) |
-| the workbench and the docs site (`vite.config.ts`) | the house systems and `design/defaults.json`'s system |
+| the samples app and the docs site (`vite.config.ts`) | the house systems and `design/defaults.json`'s system |
 
 A page whose themes arrive at run time inlines `prepaintScript` with the systems it can know
 before any script runs, or `PREPAINT_SCRIPT`, which follows the device.
@@ -1764,7 +1764,8 @@ lawful on every system.
 
 ### The boot pairing
 
-`design/defaults.json` holds `{"system": "plain"}`, the system the workbench and docs open in.
+`design/defaults.json` holds `{"system": "plain"}`, the system the docs site and the samples app
+open in.
 The palette is that system's `defaultPalette`. Changing either default is a one-word edit to a data
 file, with no change in `apps/`.
 
@@ -1774,7 +1775,7 @@ file, with no change in `apps/`.
 required font slots, and a heading slot if its headings have a face of their own; a
 `defaultPalette` that exists; `defaultMode`; `kind`; a `register` paragraph) and, by convention, a
 `design/systems/<name>.md` rationale. If the apps do not load a font family, add its
-Fontsource package to `apps/workbench` and `apps/docs`, then run `pnpm registry` to regenerate the
+Fontsource package to `apps/samples` and `apps/docs`, then run `pnpm registry` to regenerate the
 loader maps. If a package is missing, generation stops and prints the install command. If the file
 sets a heading weight the family does not ship, generation stops and names the system, the weight
 and what the family ships. Nothing else is needed: the apps, the registry and every law find the
@@ -1790,7 +1791,7 @@ These laws check the new file. All of them read the directories rather than a li
 | `packages/theme/src/systems.test.ts` | the schemas; a palette carries exactly the non-font seeds; any palette composes with any system |
 | `packages/theme/src/laws.test.ts` | file name = `name`; every `defaultPalette` and `moreContrast` exists; designed systems have a register; contrast, gradient, glass and scrim laws over every system × palette × mode, each text pair in APCA and WCAG 2.x; each system resolves with no coherence violation, and the whole axis space is coherent; designed systems ≥ 3 axes apart (≥ 1 for the four reference-calibrated systems); palettes ≥ 20° apart in accent hue (achromatic palettes exempt; three named reference pairs may sit closer but never on the same hue); the tenant's axes equal terminal's; each eager block ≤ 28,000 bytes |
 | `packages/theme/src/chart-laws.test.ts` | the chart palette laws over every pairing; each palette's `chartCaps` equals the measured cap |
-| `apps/workbench/src/fonts.test.ts`, `apps/docs/src/fonts.test.ts` | every family a system names has a loader |
+| `apps/samples/src/fonts.test.ts`, `apps/docs/src/fonts.test.ts` | every family a system names has a loader |
 | `packages/registry/src/fonts-gen.test.ts` | a static family's loader imports each heading weight a system sets; a missing weight file and a weight outside a variable family's axis are refused |
 
 ```sh

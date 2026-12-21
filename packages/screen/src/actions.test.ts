@@ -60,7 +60,7 @@ describe('a callback answers by its declared return type', () => {
 })
 
 describe('an input with no data samples from its type', () => {
-  it('samples what the composer has always drawn', () => {
+  it('samples what a picture of the screen draws', () => {
     expect(sampleOf('done', 'boolean')).toBe(false)
     expect(sampleOf('count', 'number')).toBe(0)
     expect(sampleOf('rows', 'Row[]')).toEqual([])

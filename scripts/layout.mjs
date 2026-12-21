@@ -23,9 +23,9 @@
  *
  * A gallery is drawn whole by the docs site's specimen document
  * (`apps/docs/src/frame.tsx`, at `/frame.html?component=<member>`), every entry
- * in one page. The Relay screens and the sample pages are drawn by the
- * workbench (`WORKBENCH`). The scan measures the built apps (`apps/docs/dist`
- * and `apps/workbench/dist`, so run `pnpm build` first) and serves each itself,
+ * in one page. The Relay screens and the sample pages are drawn by the samples
+ * app (`SAMPLES`). The scan measures the built apps (`apps/docs/dist` and
+ * `apps/samples/dist`, so run `pnpm build` first) and serves each itself,
  * on a port the system picks, so two runs on one machine do not meet.
  * `pnpm gate` runs it after the apps' builds.
  *
@@ -49,11 +49,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 /**
  * The builds the pages are drawn in. The docs site draws every member's
- * gallery. The workbench draws Relay and the sample pages, and its routes are
- * read from where it declares them.
+ * gallery. The samples app draws Relay and the sample pages, and its routes
+ * are read from where it declares them.
  */
 const DOCS = { app: 'apps/docs', dist: resolve(ROOT, 'apps/docs/dist') }
-const WORKBENCH = { app: 'apps/workbench', dist: resolve(ROOT, 'apps/workbench/dist') }
+const SAMPLES = { app: 'apps/samples', dist: resolve(ROOT, 'apps/samples/dist') }
 
 /**
  * The views each page is measured in: the narrowest phone the system supports
@@ -101,8 +101,8 @@ const source = (path) => jiti.import(resolve(ROOT, path))
  */
 const { loadRegistry } = await source('packages/registry/src/cache.ts')
 const { memberSlug } = await source('packages/registry/src/exceptions.ts')
-const { PAGES_ROOT, EXEMPLAR_SLUGS } = await source('apps/workbench/src/pages/routes.ts')
-const { RELAY_ROOT } = await source('apps/workbench/src/relay/routes.ts')
+const { PAGES_ROOT, EXEMPLAR_SLUGS } = await source('apps/samples/src/pages/routes.ts')
+const { RELAY_ROOT } = await source('apps/samples/src/relay/routes.ts')
 
 const members = loadRegistry(ROOT).components.map((component) => component.name)
 const names = Object.fromEntries(members.map((name) => [memberSlug(name), name]))
@@ -114,10 +114,10 @@ const routes = [
     gallery: name,
   })),
   ...['', '/new', '/settings', '/t/T-2041'].map((rest) => ({
-    site: WORKBENCH,
+    site: SAMPLES,
     path: `${RELAY_ROOT}${rest}`,
   })),
-  ...EXEMPLAR_SLUGS.map((slug) => ({ site: WORKBENCH, path: `${PAGES_ROOT}/${slug}` })),
+  ...EXEMPLAR_SLUGS.map((slug) => ({ site: SAMPLES, path: `${PAGES_ROOT}/${slug}` })),
 ]
 
 const patterns = process.argv.slice(2).map((pattern) => new RegExp(pattern, 'i'))

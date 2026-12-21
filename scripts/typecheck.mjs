@@ -162,7 +162,7 @@ export const projects = [
 const hint = [
   'packages/react-ui/tsconfig.json',
   'apps/docs/tsconfig.json',
-  'apps/workbench/tsconfig.json',
+  'apps/samples/tsconfig.json',
   'packages/engine/tsconfig.json',
   'packages/mcp/tsconfig.json',
   'packages/cli/tsconfig.json',

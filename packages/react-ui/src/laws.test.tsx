@@ -35,8 +35,8 @@ beforeAll(installTestTheme)
  *
  * Two of them come from auditing a fragment: axe gets one component rather than
  * a page, and those rules check what a page has around it. They belong to a
- * page audit, and both apply in full on a real page, such as the workbench's
- * Relay screens.
+ * page audit, and both apply in full on a real page, such as Relay's screens
+ * in the samples app.
  *
  * The contrast rule is a real disagreement between two standards, and its
  * reason is the most important to read.

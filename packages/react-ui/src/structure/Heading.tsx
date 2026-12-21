@@ -4,8 +4,8 @@ import styles from '@polymorph/recipes/structure/heading.module.css'
 /**
  * Section headings, levels 2 to 4, for a working screen (`design/components/heading.md`).
  *
- * A member under the promotion rule: the workbench harness and the docs site
- * both needed it, and a second build is what triggers promotion.
+ * A member under the promotion rule: every app's working screens need it, and a
+ * second build is what triggers promotion.
  *
  * `level` starts at 2, so the one-h1 law holds by type: PageHeader owns the
  * `<h1>`, and a second one cannot be written.

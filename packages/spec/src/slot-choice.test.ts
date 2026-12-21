@@ -24,7 +24,7 @@ const registry: Registry = loadRegistry(ROOT)
 
 /** Where an emitted screen would live in this repository, for its Prettier config. */
 const filepath = (extension: string) =>
-  resolve(ROOT, `apps/workbench/src/relay/choice.view.${extension}`)
+  resolve(ROOT, `apps/samples/src/relay/choice.view.${extension}`)
 
 /** AuthPage's description chosen by a union's case, and its back action by a boolean. */
 const root: SpecValue = {

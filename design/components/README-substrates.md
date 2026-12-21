@@ -575,8 +575,8 @@ must resolve each of them to one version. Two copies of `prosemirror-transform` 
   implementation. A home-grown one fails on the input a test suite does not type.
 - **Tiptap**: it is ProseMirror with an extension layer and framework bindings over it.
   The editor writes its own schema, so the layer would add bytes and a second way to
-  describe a node without changing what is borrowed. The workbench hosts it as a
-  third-party component (`apps/workbench/src/hosted`), and no member imports it.
+  describe a node without changing what is borrowed. The samples app hosts it as a
+  third-party component (`apps/samples/src/hosted`), and no member imports it.
 
 ### 10.5 Containment
 

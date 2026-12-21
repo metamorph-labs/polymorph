@@ -89,7 +89,7 @@ write(resolve(OUT, 'system-card.md'), card)
  */
 const loaders = fontLoaders(readSystems(ROOT).map(({ system }) => system))
 const fontsModule = renderFontLoaders(loaders)
-for (const app of ['apps/docs', 'apps/workbench']) {
+for (const app of ['apps/docs', 'apps/samples']) {
   const dir = resolve(ROOT, app)
   const name = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8')).name
   assertWeightsShipped(dir, name, loaders)
@@ -143,7 +143,7 @@ console.log(
     `${registry.theme.palettes.length} palettes, ${properties} custom properties`,
 )
 console.log(`registry: system card ${card.length} chars (~${estimateTokens(card)} tokens)`)
-console.log(`registry: ${loaders.length} font loaders → apps/{docs,workbench}/src/fonts.gen.ts`)
+console.log(`registry: ${loaders.length} font loaders → apps/{docs,samples}/src/fonts.gen.ts`)
 console.log(`registry: run-time vocabulary table ${tableModule.length} chars → ${SCREEN_TABLE}`)
 console.log(
   `registry: ${screenNames.length} selective run-time fragments → ${SCREEN_MEMBERS}, React and elements loaders`,

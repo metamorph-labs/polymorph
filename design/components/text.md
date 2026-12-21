@@ -2,8 +2,8 @@
 
 A paragraph of body text. Application code uses it for every paragraph.
 
-It is a member for the same reason Heading is: the workbench and the docs site both need
-it, and without a member each would implement its own. A bare `<p>` in an app renders
+It is a member for the same reason Heading is: every app needs it, and without a member each
+would implement its own. A bare `<p>` in an app renders
 unstyled by design, because recipes have no element selectors.
 
 ## Anatomy & API

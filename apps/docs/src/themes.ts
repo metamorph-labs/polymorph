@@ -23,9 +23,9 @@ import {
 import defaults from '../../../design/defaults.json'
 
 /**
- * The docs site registers every system and palette as the workbench and Relay
- * do, by glob discovery over `design/systems/` and `design/palettes/`. Pairings
- * are data, so a new JSON file reaches the site with no code change.
+ * The docs site registers every system and palette as the samples app does, by
+ * glob discovery over `design/systems/` and `design/palettes/`. Pairings are
+ * data, so a new JSON file reaches the site with no code change.
  */
 const SYSTEM_MODULES = import.meta.glob('../../../design/systems/*.json', {
   eager: true,

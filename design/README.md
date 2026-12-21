@@ -6,11 +6,11 @@ it like source.
 
 | Path | What it is | Read by |
 | --- | --- | --- |
-| `systems/<name>.json` | A **system**: the eight axes, the font slots, presentation defaults and its default palette | the theme engine, both apps, the registry, the CLI, `pnpm size`, the native token emitters |
-| `systems/<name>.md` | That system's rationale: the character it aims for and the reasons for its axis values | the registry, the workbench mood board |
-| `palettes/<name>.json` | A **palette**: the colour seeds — accent and neutral hues, tint, chroma budget | the theme engine, both apps, the CLI, `pnpm size`, the native token emitters |
+| `systems/<name>.json` | A **system**: the eight axes, the font slots, presentation defaults and its default palette | the theme engine, the docs site, the samples app, the registry, the CLI, `pnpm size`, the native token emitters |
+| `systems/<name>.md` | That system's rationale: the character it aims for and the reasons for its axis values | the registry |
+| `palettes/<name>.json` | A **palette**: the colour seeds — accent and neutral hues, tint, chroma budget | the theme engine, the docs site, the samples app, the CLI, `pnpm size`, the native token emitters |
 | `palettes/README.md` | An overview of the palettes | people |
-| `defaults.json` | The pairing both apps boot into, and the native token packages' default | both apps, `pnpm proof`, `pnpm emit:native` |
+| `defaults.json` | The pairing the docs site and the samples app boot into, and the native token packages' default | the docs site, the samples app, `pnpm proof`, `pnpm emit:native` |
 | `components/<name>.md` | A member's **spec**: what it is and is not, anatomy, API, sizes, variant × tone recipes, exact tokens, states, accessibility | the registry (`vocabulary.ts`), the spec-staleness law (`spec-api.ts`) |
 | `components/README.md` | Conventions every member spec shares | people; the stubs `pnpm new:member` writes cite it |
 | `components/README-substrates.md` | Which behaviour library each heavy React member is built on (Combobox, Command, DatePicker/Calendar, Drawer, Slider, Accordion), the criteria for choosing one, and the chart engine's scale packages | people |
@@ -25,7 +25,7 @@ it like source.
 | `icons.md` | Why roles rather than glyph names, and how the set is governed | people |
 | `aliases.json` | What other systems call a member, a prop, a value or an icon, and the names the vocabulary has for each (`Modal` → `Dialog`, `padding` → `p`, `trash` → `delete`) | the near answer a fault offers (`packages/spec/src/near.ts`), which the spec check and the code check name; its law holds every target to the registry |
 | `charts-wheel.json` | The chart palette: hue anchors and the categorical, sequential and diverging scales | the chart laws |
-| `screens/*.json` | Screen documents (`polymorph-screen/1`) — saved from the composer, emitted by `pnpm emit` | `packages/spec`, the workbench composer |
+| `screens/*.json` | Screen documents (`polymorph-screen/1`): Relay's screens, emitted by `pnpm emit` | `packages/spec`, Relay's spec law (`apps/samples/src/relay/specs.test.ts`), the screen page's drawing law (`apps/docs/src/screen/draw.test.tsx`), the project core's tests and Studio's |
 | `screens/agent-loop/` | A brief and two attempts — the fixture for the agent-loop test | `packages/spec/agent-loop.test.ts` |
 | `examples/damson/` | A brand that brings its own colours and icons: a palette that pins a cream page and a deep-plum dark mode, and an icon declaration with its SVG files. The worked example of `docs/theming.md` and `docs/consuming.md` | `packages/theme/src/brand-pins.test.ts`, the icon tests |
 

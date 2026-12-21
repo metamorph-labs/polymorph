@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * The same twenty-line router as the workbench, for the same reason: a handful
- * of routes and no data loading do not justify a dependency.
+ * The same twenty-line router as the samples app, for the same reason: a
+ * handful of routes and no data loading do not justify a dependency.
  */
 
 const listeners = new Set<() => void>()

@@ -9,7 +9,7 @@
 - Laws that behave like rules
 - The exception ladder: The rungs of the exception ladder; Rung 1: variant selection; Rung 2: contextual scopes; Rung 3: instance patches; Rung 4: Bespoke zones; Rung 4: another library's component; Rung 5: promotion; Installing the ladder in a consumer; Per-member exceptions in a system file
 - The inventory
-- The workbench harness
+- The harness
 -->
 
 Polymorph enforces its design claims by machine, not by review. This page covers the lint part of
@@ -806,7 +806,7 @@ import { Bespoke } from '@polymorph/react-ui'
 
 The zone renders a `<div data-bespoke={reason}>` with `display: contents`. It draws nothing and
 inherits everything, so `--pm-*` tokens cascade into it and bespoke work re-themes with the rest of
-the product. `apps/workbench/src/relay/WhatsNew.tsx` is a complete example.
+the product. `apps/samples/src/relay/WhatsNew.tsx` is a complete example.
 
 A zone that is a `Grid`'s own child is the grid's cell. The Grid gives each child its span, and a
 zone that drew no box there would hand its children to the Grid as cells of one track each. So in
@@ -1105,7 +1105,7 @@ component, and the import of a chart or motion library. A library that draws not
 none of those, such as a date library or a headless table, needs no boundary. `pnpm inventory`
 lists the declared ones.
 
-`apps/workbench/src/hosted/` holds two complete examples, which the workbench shows at `/hosted`.
+`apps/samples/src/hosted/` holds two complete examples, which the samples app shows at `/hosted`.
 `DepotMap.tsx` hosts a Leaflet map and takes the theme as data, and `NoteEditor.tsx` hosts a
 Tiptap editor and takes it through CSS. `hosted.test.tsx` shows each one following the pairing
 and the mode in a real browser. `packages/rules/src/rules/third-party.test.ts` states what the
@@ -1123,7 +1123,7 @@ either promoted or deleted. A genuine one-off stays a declared one-off.
 
 `Select`'s `emptyOption` prop is an example of a promotion. An "any" choice belongs to the member,
 not to a sentinel value that each screen invents. A gap that is still open is recorded where it
-occurs instead of being worked around. `apps/workbench/src/relay/NewTicketPage.tsx` records that
+occurs instead of being worked around. `apps/samples/src/relay/NewTicketPage.tsx` records that
 `Combobox` cannot match an option on text it does not display.
 
 ### Installing the ladder in a consumer
@@ -1180,12 +1180,12 @@ script imports `Bespoke`. A boundary's library is what its `library` attribute w
 | none | a `<ThirdParty>` that writes no `library` out, as `ThirdParty with no library` | its `reason` |
 
 ```
-RUNG    WHERE                                         WHAT                     WHY
-------  --------------------------------------------  -----------------------  ----------------------------------------------------------
-rung 4  apps/workbench/src/hosted/DepotMap.tsx:138    ThirdParty leaflet       Depot map: no member pans and zooms over places.
-rung 4  apps/workbench/src/hosted/NoteEditor.tsx:114  ThirdParty @tiptap/core  Shift note: no member edits formatted text.
-rung 2  apps/workbench/src/relay/InboxPage.tsx:271    DensityScope             compact
-rung 4  apps/workbench/src/relay/WhatsNew.tsx:26      Bespoke                  Promo illustration: overlapping discs the vocabulary has …
+RUNG    WHERE                                       WHAT                     WHY
+------  ------------------------------------------  -----------------------  ----------------------------------------------------------
+rung 4  apps/samples/src/hosted/DepotMap.tsx:138    ThirdParty leaflet       Depot map: no member pans and zooms over places.
+rung 4  apps/samples/src/hosted/NoteEditor.tsx:114  ThirdParty @tiptap/core  Shift note: no member edits formatted text.
+rung 2  apps/samples/src/relay/InboxPage.tsx:271    DensityScope             compact
+rung 4  apps/samples/src/relay/WhatsNew.tsx:26      Bespoke                  Promo illustration: overlapping discs the vocabulary has …
 
 4 declared exception(s).
 2 hosted libraries: @tiptap/core, leaflet
@@ -1221,13 +1221,13 @@ of declared exceptions is healthy. A growing list means the vocabulary is missin
 `packages/rules/src/inventory.test.ts` asserts the exact exceptions this repository declares, by
 rung, kind and file, so adding one requires a deliberate edit to that test.
 
-## The workbench harness
+## The harness
 
-`apps/*/src/harness/**` holds the tools used to inspect the system, such as the toolbar and the
-token gallery that draws swatches in arbitrary resolved colours. It is not part of the product. It
-is exempt from every ESLint red rule and from the inventory, and it is the only place under `apps/`
-where a stylesheet may exist. The CSS motion law still applies to it. Relay and the page exemplars
-get no exemption. The glob is written in `eslint.config.ts`, `packages/rules/src/inventory.js` and
+`apps/*/src/harness/**` holds the pieces of an app that no member can be, such as the docs site's
+token specimens, which draw swatches in arbitrary resolved colours, and the frames around a drawn
+screen. It is not part of the product. It is exempt from every ESLint red rule and from the
+inventory, and it is the only place under `apps/` where a stylesheet may exist. The CSS motion law
+still applies to it. Relay and the sample pages get no exemption: the samples app (`apps/samples`)
+has no harness. The glob is written in `eslint.config.ts`, `packages/rules/src/inventory.js` and
 `packages/rules/src/repo-laws.test.ts`, so widening it takes deliberate edits in all three.
-`apps/docs/src/harness/README.md` explains it for the docs site, and
-`apps/workbench/src/harness/README.md` for the workbench.
+`apps/docs/src/harness/README.md` explains it for the docs site.

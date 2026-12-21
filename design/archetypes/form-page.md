@@ -1,7 +1,7 @@
 # FormPage (archetype)
 
 The create/edit screen: header, fields in Cards, one committing action row. Relay's
-NewTicketPage (the new-ticket screen of the workbench's demo product) is built on it.
+NewTicketPage (the new-ticket screen of the demo product in `apps/samples`) is built on it.
 
 ## Anatomy & API
 

@@ -178,7 +178,7 @@ export const GUIDES: readonly Guide[] = [
     title: 'Tooling',
     group: 'agents',
     description:
-      'Meet the CLI, the MCP server, the screen format, the workbench and this site, and what each one is for.',
+      'Meet the CLI, the MCP server, the screen format, Studio and this site, and what each one is for.',
   },
   {
     slug: 'rules',

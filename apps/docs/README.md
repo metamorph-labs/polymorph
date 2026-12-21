@@ -10,15 +10,15 @@ and from `docs/`, so the site cannot drift from the code.
 From the repository root:
 
 ```sh
-pnpm dev:docs     # this site, served by Vite
+pnpm dev          # this site, served by Vite (pnpm dev:docs is the same)
 pnpm site         # build it and write every page as static HTML into apps/docs/dist
-pnpm dev          # the workbench, apps/workbench, if you want both
+pnpm dev:samples  # the samples app, apps/samples: Relay and the sample pages
 ```
 
 `predev` first runs the registry generator (`packages/registry/bin/registry.js`, which
 `pnpm registry` also runs). It regenerates `registry/registry.json` and `src/fonts.gen.ts` (both
-gitignored). Vite prints the local URL. `pnpm build` at the root builds the workbench and this
-site.
+gitignored). Vite prints the local URL. `pnpm build` at the root builds every app under `apps/`,
+this site among them.
 
 ## The shell
 
@@ -163,8 +163,8 @@ source tree, so they cannot go stale.
 
 The red rules (the ESLint and Stylelint rules that fail `pnpm lint`) treat this app as
 application code: no stylesheets, no `style` or `className`, no raw interactive elements.
-`src/harness/` is the one declared exemption, through the same `HARNESS` glob in the root
-`eslint.config.ts` that exempts the workbench's harness. It holds what no member draws: the site's
+`src/harness/` is the one declared exemption, through the `HARNESS` glob in the root
+`eslint.config.ts`, which exempts `apps/*/src/harness/**`. It holds what no member draws: the site's
 mark, the framed stage a nested pairing renders in, the route announcer, and the swatches, the type ramp and the scales
 on the tokens page. Each has its own CSS module, takes its colours, spacing and type from `--pm-*` tokens, and sets `--pm-*`
 custom properties from a `style` prop where it needs a value per instance. Everything else here

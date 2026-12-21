@@ -11,7 +11,7 @@
     "tag": false
   },
   "ignore": [
-    "@polymorph/workbench",
+    "@polymorph/samples",
     "@polymorph/docs",
     "@polymorph/trips",
     "@polymorph/tracker",

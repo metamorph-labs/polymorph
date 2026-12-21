@@ -341,7 +341,7 @@ const GALLERY_DOCUMENT: ReadonlySet<string> = new Set([
 ])
 
 /** The applications whose builds the layout scan draws its pages in. */
-const LAYOUT_APPS: readonly string[] = ['apps/docs', 'apps/workbench']
+const LAYOUT_APPS: readonly string[] = ['apps/docs', 'apps/samples']
 
 /** The files ESLint reads. */
 const ESLINT_FILE = /\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte)$/
@@ -1219,8 +1219,8 @@ export function plan(changes: Change[], facts: Facts): Plan {
 
   /*
    * The applications' builds, the site and the layout scan. The scan draws every member's gallery
-   * in the docs site's specimen document and the sample screens in the workbench, so it runs when
-   * the workbench is reached, when a package the docs site imports is, or when a file of the
+   * in the docs site's specimen document and the sample screens in the samples app, so it runs when
+   * the samples app is reached, when a package the docs site imports is, or when a file of the
    * specimen document changed (`GALLERY_DOCUMENT`). A guide reaches the docs site and draws no
    * gallery.
    */
@@ -1230,7 +1230,7 @@ export function plan(changes: Change[], facts: Facts): Plan {
   const galleries = (facts.packages.find((entry) => entry.dir === 'apps/docs')?.runtime ?? [])
     .map((name) => facts.packages.find((entry) => entry.name === name)?.dir)
     .find((dir) => dir !== undefined && runtime.has(dir))
-  const layoutBy = runtime.has('apps/workbench') ? 'apps/workbench' : galleries
+  const layoutBy = runtime.has('apps/samples') ? 'apps/samples' : galleries
   const layout = layoutBy !== undefined || stageBy('layout') !== undefined
   const builds = facts.packages
     .filter((entry) => entry.dir.startsWith('apps/'))
@@ -1258,8 +1258,8 @@ export function plan(changes: Change[], facts: Facts): Plan {
     : 'skipped: nothing the docs site is built from changed'
   reasons['stage:layout'] = layout
     ? `runs: ${
-        layoutBy === 'apps/workbench'
-          ? `@polymorph/workbench ${runtime.get(layoutBy)}`
+        layoutBy === 'apps/samples'
+          ? `@polymorph/samples ${runtime.get(layoutBy)}`
           : layoutBy !== undefined
             ? `the galleries draw ${nameOf(layoutBy)}, which ${runtime.get(layoutBy)}`
             : because(stageBy('layout') as { change: Change; effect: Effect })
