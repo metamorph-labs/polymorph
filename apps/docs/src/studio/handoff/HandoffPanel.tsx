@@ -420,7 +420,7 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
       {prompt === null ? null : (
         <Stack gap={2}>
           <CodeBlock
-            title="Prompt for your developer’s agent"
+            title="Agent prompt"
             copyable
             copyLabel="Copy prompt"
             copiedLabel="Prompt copied"
@@ -532,7 +532,7 @@ function CodeArea({
   if (emission.kind === 'refused') {
     return (
       <Alert tone="warning" title={refusalTitle(target)}>
-        {`${emission.reasons.slice(0, 3).join(' ')} The prompt below asks the developer’s agent to build it from its design.`}
+        {`${emission.reasons.slice(0, 3).join(' ').replaceAll('`', '')} The prompt below asks the developer’s agent to build it from its design.`}
       </Alert>
     )
   }
@@ -641,15 +641,22 @@ function GuideView({ project, download }: HandoffPanelProps) {
     0,
   )
   const name = guideName(guide)
+  const asHtml = () =>
+    save(
+      fileName(name, 'html'),
+      new Blob([guideHtml(guide, guideStylesheet(project))], { type: TYPES.html }),
+    )
+  const asMarkdown = () => save(fileName(name, 'md'), new Blob([markdown], { type: TYPES.md }))
 
   return (
     <Stack gap={5}>
       <Text size="sm">
         A page that says what your design system is: its choices and fonts, its colours, every
         token’s value, the members your screens use and every one-off with its reason. Studio writes
-        it from the project, so it is never out of date when you download it.
+        it from the project when you download it, so it is never out of date.
       </Text>
       <DescriptionList
+        orientation="horizontal"
         items={[
           { term: 'Systems', detail: String(guide.systems.length) },
           { term: 'Palettes', detail: String(guide.palettes.length) },
@@ -676,12 +683,7 @@ function GuideView({ project, download }: HandoffPanelProps) {
           size="sm"
           icon="download"
           label="Download as HTML"
-          onClick={() =>
-            save(
-              fileName(name, 'html'),
-              new Blob([guideHtml(guide, guideStylesheet(project))], { type: TYPES.html }),
-            )
-          }
+          onClick={asHtml}
         />
         <Button
           variant="outline"
@@ -689,7 +691,7 @@ function GuideView({ project, download }: HandoffPanelProps) {
           size="sm"
           icon="download"
           label="Download as Markdown"
-          onClick={() => save(fileName(name, 'md'), new Blob([markdown], { type: TYPES.md }))}
+          onClick={asMarkdown}
         />
       </Inline>
       <Dialog
@@ -698,8 +700,26 @@ function GuideView({ project, download }: HandoffPanelProps) {
         size="lg"
         title={`${guide.project}: system guide`}
         closeLabel="Close"
+        // The body's first tab stop is the first table wide enough to scroll, often far down the
+        // guide. Focus starts on the first download instead, so the guide opens at its top.
+        initialFocus="dismiss"
+        footer={
+          <>
+            <Button
+              variant="outline"
+              tone="neutral"
+              icon="download"
+              label="Download as Markdown"
+              onClick={asMarkdown}
+            />
+            <Button variant="solid" icon="download" label="Download as HTML" onClick={asHtml} />
+          </>
+        }
       >
-        {previewing ? <Markdown size="sm">{markdown}</Markdown> : null}
+        {previewing ? (
+          // The dialog's title names the guide, so the guide's own first heading is left out.
+          <Markdown size="sm">{markdown.replace(/^# [^\n]*\n+/, '')}</Markdown>
+        ) : null}
       </Dialog>
     </Stack>
   )
