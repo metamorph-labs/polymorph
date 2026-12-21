@@ -187,16 +187,19 @@ export function shownCommands(
   query: string,
   area: StudioArea | null,
 ): StudioCommand[] {
-  const typed = query.trim() !== ''
+  const typed = /[\p{L}\p{N}]/u.test(query)
   const here = area === null ? [] : AREA_GROUPS[area]
   const elsewhere = Object.values(AREA_GROUPS)
     .flat()
     .filter((group) => !here.includes(group))
-  // A group no list here names, such as one another part of Studio adds, follows the area's own.
-  const rank = (group: string) => {
-    const at = [...here, ...COMMON_GROUPS, ...elsewhere].indexOf(group)
-    return at === -1 ? here.length - 0.5 : at
-  }
+  // A group no list here names, such as one another part of Studio adds, follows the area's own,
+  // in the order its commands come.
+  const known = [...here, ...COMMON_GROUPS, ...elsewhere]
+  const added = [...new Set(commands.map((command) => command.group))].filter(
+    (group) => !known.includes(group),
+  )
+  const order = [...here, ...added, ...COMMON_GROUPS, ...elsewhere]
+  const rank = (group: string) => order.indexOf(group)
   return commands
     .filter((command) => typed || command.disabled !== true)
     .filter((command) => typed || !elsewhere.includes(command.group))

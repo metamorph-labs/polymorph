@@ -67,8 +67,9 @@ export function everyUse(lists: readonly CommandList[] = COMMAND_LISTS): readonl
   const uses = [
     ...Object.values(PROJECT_KEYS),
     ...Object.values(SEARCH_USES),
-    ...lists.flatMap((list) => list.commands.flatMap((command) => command.uses)),
+    // The canvas's own keys, which move among the frames, before its commands.
     ...CANVAS_OWN_KEYS,
+    ...lists.flatMap((list) => list.commands.flatMap((command) => command.uses)),
     ...PART_KEYS,
   ]
   const seen = new Set<string>()

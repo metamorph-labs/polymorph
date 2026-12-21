@@ -35,6 +35,9 @@ export function StudioTour({ firstOpen }: StudioTourProps) {
   const { open, step } = useTourState()
   const steps = useMemo(() => tourSteps(), [])
 
+  // The tour belongs to the page: it ends when the page goes.
+  useEffect(() => endTour, [])
+
   useEffect(() => {
     if (!firstOpen || !opened || tourSeen()) return
     const timer = window.setInterval(() => {

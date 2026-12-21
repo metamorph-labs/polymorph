@@ -96,15 +96,20 @@ const LETTER = /^[a-z]$/
 const DIGIT = /^[0-9]$/
 
 /**
- * Whether `keys` press `name`. A letter or a digit is also matched by its physical key, because
- * Option on a Mac changes the character a letter types (Option with K types ˚) and Shift changes
- * the character a digit types.
+ * Whether `keys` press `name`. A letter or a digit is matched by the character it types, so a
+ * person on another layout, such as AZERTY or Dvorak, presses the key that types it. When the key
+ * types no letter or digit, it is matched by its physical key instead: Option on a Mac changes
+ * the character a letter types (Option with K types ˚), Shift changes the character a digit
+ * types (Shift with 1 types !), and a layout of another alphabet types other letters.
  */
 function sameKey(keys: Keys, name: string): boolean {
   if (LETTER.test(name)) {
-    return keys.key.toLowerCase() === name || keys.code === `Key${name.toUpperCase()}`
+    const typed = keys.key.toLowerCase()
+    return LETTER.test(typed) ? typed === name : keys.code === `Key${name.toUpperCase()}`
   }
-  if (DIGIT.test(name)) return keys.key === name || keys.code === `Digit${name}`
+  if (DIGIT.test(name)) {
+    return DIGIT.test(keys.key) ? keys.key === name : keys.code === `Digit${name}`
+  }
   return keys.key === name
 }
 
@@ -207,24 +212,45 @@ const SAID: Record<string, string> = {
 
 const capital = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 
+/** The modifiers of `chord` in words: "Command or Control", "Option or Alt", "Shift". */
+function heldWords(chord: Chord): string[] {
+  return [
+    chord.mod === true ? 'Command or Control' : '',
+    chord.alt === true ? 'Option or Alt' : '',
+    chord.shift === true ? 'Shift' : '',
+  ].filter((words) => words !== '')
+}
+
+/** The key of `chord` in words: "Z", "the up arrow", "Space". */
+const keyWords = (chord: Chord) =>
+  SAID[chord.key] ?? (chord.key.length === 1 ? chord.key.toUpperCase() : chord.key)
+
 /**
  * `chord` in words that hold on every computer, as `docs/studio.md` writes a key: "Command or
  * Control with Shift and Z", "Option or Alt with the up arrow", "Delete".
  */
 export function chordWords(chord: Chord): string {
-  const key = SAID[chord.key] ?? (chord.key.length === 1 ? chord.key.toUpperCase() : chord.key)
-  const held = [
-    chord.mod === true ? 'Command or Control' : '',
-    chord.alt === true ? 'Option or Alt' : '',
-    chord.shift === true ? 'Shift' : '',
-  ].filter((words) => words !== '')
-  const [first, ...rest] = held
+  const [first, ...rest] = heldWords(chord)
+  const key = keyWords(chord)
   return first === undefined ? capital(key) : `${first} with ${[...rest, key].join(' and ')}`
 }
 
-/** Several chords in words: "Delete or Backspace", or with modifiers, "…, or …". */
+/**
+ * Several chords in words: "Delete or Backspace"; and where each is held with the same first
+ * modifier, that modifier once: "Command or Control with Shift and Z, or with Y".
+ */
 export function chordsWords(chords: readonly Chord[]): string {
-  const plain = chords.every((chord) => chord.mod !== true && chord.alt !== true && !chord.shift)
+  const [head, ...tail] = chords
+  if (head === undefined) return ''
+  const first = heldWords(head)[0]
+  if (first !== undefined && tail.every((chord) => heldWords(chord)[0] === first)) {
+    const rest = tail.map((chord) => {
+      const [, ...others] = heldWords(chord)
+      return `with ${[...others, keyWords(chord)].join(' and ')}`
+    })
+    return [chordWords(head), ...rest].join(', or ')
+  }
+  const plain = chords.every((chord) => heldWords(chord).length === 0)
   const said = chords.map(chordWords)
   return plain
     ? said

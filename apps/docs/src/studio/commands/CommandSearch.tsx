@@ -33,8 +33,12 @@ const LABEL = 'Find a command'
 /** A dialog of the page or a member, open over it. */
 const DIALOG = '[role="dialog"], [role="alertdialog"]'
 
-/** Whether the search's own dialog is still in the page, while it closes. */
-const searchDrawn = () => document.querySelector(`[role="dialog"][aria-label="${LABEL}"]`) !== null
+/** Whether the search's own dialog is still in the page, while it closes. Its title names it. */
+const searchDrawn = () =>
+  [...document.querySelectorAll('[role="dialog"]')].some((dialog) => {
+    const title = dialog.getAttribute('aria-labelledby')
+    return title !== null && document.getElementById(title)?.textContent === LABEL
+  })
 
 /**
  * The command search: Command or Control with K, or "Find a command…" in the Help menu, opens a
@@ -59,28 +63,37 @@ export function CommandSearch({
   const [chosen, setChosen] = useState<{ run: () => void } | null>(null)
   const sections = useBarSections({ onNew, onOpen, onExport })
 
-  // The keys that open it, and `?`, from anywhere on the page but another dialog.
+  // The keys that open it, and `?`, from anywhere on the page but another dialog. Command or
+  // Control with K is heard as it goes down to its target, because the search's own field keeps
+  // the keys it is pressed with from going further up; `?` is heard on its way back up, so a
+  // control with a use for it keeps it.
   const keysOpen = useRef(onKeys)
   useEffect(() => {
     keysOpen.current = onKeys
   })
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return
-      const inDialog = event.target instanceof Element && event.target.closest(DIALOG) !== null
-      if (pressedAny(event, [SEARCH_USES.find])) {
-        if (searchOpen()) closeSearch()
-        else if (inDialog) return
-        else openSearch()
-        event.preventDefault()
-        return
-      }
-      if (inDialog || typingIn(event.target) || !pressedAny(event, [SEARCH_USES.keys])) return
+    const inDialog = (event: KeyboardEvent) =>
+      event.target instanceof Element && event.target.closest(DIALOG) !== null
+    const onFind = (event: KeyboardEvent) => {
+      if (!pressedAny(event, [SEARCH_USES.find])) return
+      if (searchOpen()) closeSearch()
+      else if (inDialog(event)) return
+      else openSearch()
+      event.preventDefault()
+    }
+    const onKeys = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || inDialog(event) || typingIn(event.target)) return
+      if (!pressedAny(event, [SEARCH_USES.keys])) return
       event.preventDefault()
       keysOpen.current()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onFind, { capture: true })
+    window.addEventListener('keydown', onKeys)
+    return () => {
+      window.removeEventListener('keydown', onFind, { capture: true })
+      window.removeEventListener('keydown', onKeys)
+      closeSearch()
+    }
   }, [])
 
   // A command chosen runs once the search has left the page, after it gives focus back.
