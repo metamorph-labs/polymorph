@@ -166,15 +166,29 @@ export function memberFields(member: {
   return { fields, places }
 }
 
-/** The member a registry names, or `undefined`. */
-export function memberOf(registry: ProjectRegistry, name: string) {
-  return registry.components.find((component) => component.name === name) as
-    | (ProjectRegistry['components'][number] & {
-        readonly props: readonly RegistryProp[]
-        readonly specOrder?: readonly string[]
-        readonly spec?: string | null
-      })
+type Member = ProjectRegistry['components'][number] & {
+  readonly props: readonly RegistryProp[]
+  readonly specOrder?: readonly string[]
+  readonly spec?: string | null
+}
+
+/**
+ * The member a registry names, or `undefined`. A part (`AppShell.NavItem`) is read as a member
+ * with the part's own props, and no spec: its member's spec states the defaults of the member's
+ * props, not the part's.
+ */
+export function memberOf(registry: ProjectRegistry, name: string): Member | undefined {
+  const found = registry.components.find((component) => component.name === name) as
+    Member | undefined
+  if (found !== undefined) return found
+  const dot = name.indexOf('.')
+  if (dot === -1) return undefined
+  const owner = registry.components.find((component) => component.name === name.slice(0, dot)) as
+    | (Member & { readonly parts?: readonly { name: string; props: readonly RegistryProp[] }[] })
     | undefined
+  const part = owner?.parts?.find((each) => each.name === name.slice(dot + 1))
+  if (owner === undefined || part === undefined) return undefined
+  return { ...owner, name, props: part.props, specOrder: [], spec: null }
 }
 
 /** Words for the values designers see often, which their code names shorten. */
