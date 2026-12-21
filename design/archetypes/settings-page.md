@@ -1,7 +1,7 @@
 # SettingsPage (archetype)
 
 The settings screen: PageHeader + SettingsRow.Groups in a single readable column.
-Relay's Settings screen (in the workbench's demo product) is built on it.
+Relay's Settings screen (in the demo product in `apps/samples`) is built on it.
 
 ## Anatomy & API
 

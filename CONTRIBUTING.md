@@ -26,7 +26,7 @@ vocabulary. Setup and commands are in [README.md](README.md). The model is in
    before the change that satisfies it. Seeing it fail first shows that the passing result comes
    from your change.
 4. **Keep the gates green.** Each platform has a gate. `pnpm gate` is the web gate: typecheck,
-   lint, inventory, the suite, coverage, both apps' builds, the docs site written as static pages
+   lint, inventory, the suite, coverage, the apps' builds, the docs site written as static pages
    (`pnpm site`), the layout scan of the members' galleries and the sample screens (`pnpm layout`), the packages' builds, the size budgets (`pnpm size`) and the Next.js
    gate (`pnpm gate:next`), which builds a Next.js application from the published React builds.
    `pnpm gate:ios` checks the SwiftUI members and needs Xcode.
@@ -57,7 +57,7 @@ vocabulary. Setup and commands are in [README.md](README.md). The model is in
 | how a generated framework writes every member | the renderer in `packages/shells/src/{vue,svelte,solid,angular,elements}.ts` or the foundation in `packages/{vue,svelte,solid,angular,elements}` | [docs/shells.md](docs/shells.md) |
 | which members a platform or framework renders | `design/platforms/*.json`, `design/frameworks/*.json` | [docs/concepts.md](docs/concepts.md#platforms) |
 | what application code may do | `packages/rules` | [docs/rules.md](docs/rules.md) |
-| a screen in the demo product | `apps/workbench/src/relay/` (composition only) | [docs/rules.md](docs/rules.md) |
+| a screen in the demo product | `apps/samples/src/relay/` (composition only) | [docs/rules.md](docs/rules.md) |
 
 ## Adding a member
 

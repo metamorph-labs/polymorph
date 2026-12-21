@@ -320,7 +320,7 @@ checks them. The native members are unchanged.
 | `packages/react-ui/src/conventions/reduced-motion.test.ts` | every recipe in `packages/recipes/src` that moves an element projects under reduced motion |
 | `packages/rules/src/rules/no-external-motion.test.ts`, `packages/rules/src/fixtures.test.ts`, `packages/rules/src/repo-laws.test.ts` | the two red rules, and that Stylelint actually applies the CSS one to `apps/` |
 | `packages/rules/src/rules/bespoke-motion-tokens.test.ts`, `packages/engine/src/motion/environment.test.ts` | a literal duration or easing in a zone's `style` is reported with its token in every framework's syntax, and the classes it names are the emitted ones; `motionDuration` reads each class at every temperament, and 0 at `none` |
-| `pnpm proof` | at `none`, an opened dialog in Relay (the workbench's demo product) is at full opacity, untransformed, with nothing on the page still transitioning |
+| `pnpm proof` | at `none`, an opened dialog in Relay (the demo product in `apps/samples`) is at full opacity, untransformed, with nothing on the page still transitioning |
 
 To see the catalogue in action, run `pnpm dev:docs` and open the Motion page. It plays every pattern
 live, with a temperament select beside it. [verification.md](verification.md) covers the test

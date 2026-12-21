@@ -291,8 +291,8 @@ You'll need Node 24 and pnpm 11 (`corepack enable` picks up the right version).
 ```sh
 pnpm install
 pnpm exec playwright install chromium
-pnpm dev          # the workbench
-pnpm dev:docs     # the website
+pnpm dev          # the website, with Studio and every member's gallery
+pnpm dev:samples  # Relay, the sample pages and the hosted components
 ```
 
 Before a change merges, `pnpm gate:affected` runs the checks it touches.

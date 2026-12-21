@@ -6,7 +6,7 @@ from now such as "2h ago", from `Intl.RelativeTimeFormat`; with `mode`, the mome
 tables and running text.
 
 It has no substrate. Its style comes from Relay's ticket queue (the hand-written `relativeTime`
-ladder in `apps/workbench/src/relay/tickets.ts`), which is why the rules below are as they are.
+ladder in `apps/samples/src/relay/tickets.ts`), which is why the rules below are as they are.
 
 RelativeTime is inline text, not a widget: it draws no decoration, has no type step and fully
 inherits the surrounding text. It is also not Timeline's `time`. That prop stays an

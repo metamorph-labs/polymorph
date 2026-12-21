@@ -45,7 +45,7 @@ Terms used on this page:
   renders: `*.states.tsx` in React, a generated fixture in Vue, Svelte, Solid and Angular, the
   same fixture as a page's markup for the elements, and `<Member>States` in a SwiftUI or Compose
   member's file.
-- **Relay**: the demo product inside the workbench (`apps/workbench/src/relay/`). It has an inbox, a
+- **Relay**: the demo product in the samples app (`apps/samples/src/relay/`). It has an inbox, a
   ticket form and a settings screen, built only from the vocabulary.
 
 ## The gates at a glance
@@ -55,13 +55,13 @@ Terms used on this page:
 | `pnpm typecheck` | every workspace TypeScript project, `tsc --noEmit` (`vue-tsc` for the Vue packages, `svelte-check` for the Svelte packages, `ngc` for the Angular packages, templates included, with the TypeScript 6.0 they install; the Solid packages are TSX that `tsc` reads with Solid's JSX types) | yes |
 | `pnpm lint` | ESLint (including the red rules), Stylelint, Prettier | yes |
 | `pnpm inventory` | no red rule turned off outside a declared `<Bespoke>` zone | yes |
-| `pnpm test` | the `logic`, `core`, `ui`, `vue`, `solid`, `svelte`, `angular`, `elements`, `hosted` and `docs` test projects, and each product app's | yes, in two steps: `pnpm test --project '!logic'`, every project but `logic`, and `pnpm test:logic` |
+| `pnpm test` | the `logic`, `core`, `ui`, `vue`, `solid`, `svelte`, `angular`, `elements` and `docs` test projects, and each product app's | yes, in two steps: `pnpm test --project '!logic'`, every project but `logic`, and `pnpm test:logic` |
 | `pnpm test:logic` | the `logic` project in two halves that together run every file once: `pnpm test:coverage`, then `pnpm test:unmeasured` ([Coverage ratchet](#coverage-ratchet)) | yes: the gate's one run of the `logic` project |
 | `pnpm test:coverage` | the `logic` project's measured half, held to coverage thresholds | yes, in `pnpm test:logic` |
 | `pnpm test:unmeasured` | the `logic` files `scripts/logic-halves/unmeasured.ts` lists, whose work runs in child processes or in no measured package, without coverage | yes, in `pnpm test:logic` |
-| `pnpm build` | the workbench and docs apps build | yes |
+| `pnpm build` | every app under `apps/` builds | yes |
 | `pnpm site` | every page of the built docs site renders in Chromium without an error and links only to pages the site has, on a desktop and again at 375px on a dark device, where no region draws nothing; the step writes each page as static HTML ([The site check](#the-site-check)) | yes, on the build `pnpm build` made |
-| `pnpm layout` | no scanned page has a layout fault: every member's gallery in the built docs site, the Relay screens and the sample pages in the built workbench, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
+| `pnpm layout` | no scanned page has a layout fault: every member's gallery in the built docs site, the Relay screens and the sample pages in the built samples app, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
 | `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship), several at once, each after the builds it reads (`scripts/build-packages.mjs`, `scripts/build-packages/steps.ts`) | yes |
 | `pnpm size` | what a consumer ships stays under its budget | yes |
 | `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, linking `polymorph.css` or `polymorph-base.css`, with the same boxes before and after its script and what a reader typed before it kept ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
@@ -81,7 +81,7 @@ Terms used on this page:
 
 | Project | Environment | Root | Picks up |
 | --- | --- | --- | --- |
-| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen,project}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,project,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}` but Studio's render tests and the site's `*.browser.test.ts`, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts`, `scripts/**/*.test.ts` (the plan of `pnpm gate:affected`, the load-failure finder and the hosted workflow) |
+| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen,project}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,project,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/docs/src/**/*.test.{ts,tsx}` but Studio's render tests and the site's `*.browser.test.ts`, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts`, `scripts/**/*.test.ts` (the plan of `pnpm gate:affected`, the load-failure finder and the hosted workflow) |
 | `core` | Chromium, through Playwright | `packages/react` | `packages/{engine,react}/src/**/*.test.{ts,tsx}`, the run-time renderer's tests (`packages/react/src/screen/`) among them |
 | `ui` | Chromium, through Playwright | `packages/react-ui` | `src/**/*.test.{ts,tsx}`, with `src/test-setup.ts`. Includes the behaviour conformance law (`src/conformance.test.tsx`), which runs every statement in every spec's `contract` fence against the React shell; [conformance.md](conformance.md) has the grammar, the runner, each shell's adapter and the ledgers |
 | `vue` | Chromium, through Playwright | `packages/vue-ui` | `src/**/*.test.ts`, with `src/test-setup.ts`: the Vue shell's laws over the generated members (completeness, identity, axe), its behaviour conformance law (`src/conformance.test.ts`), which runs every contract statement of every member the Vue shell ships through the Vue adapter, with the React law's runner and locators, and is shown a false statement of every kind, and the members' behaviour tests beside them (`src/<tier>/<member>.test.ts`) for what the contract grammar cannot state ([shells.md](shells.md)) |
@@ -140,10 +140,6 @@ which installs Angular, its compiler, TypeScript 6.0 for it, and Zag, and `eleme
 needs the narrow layout sets it with `page.viewport(...)`, so every breakpoint change is an
 explicit line in the test.
 
-**`hosted`** runs the workbench's two components from other libraries
-(`apps/workbench/src/hosted/**/*.test.tsx`) in the same browser, rooted at the app, which is the
-only package that installs those libraries. `logic` leaves that directory alone.
-
 **`docs`** runs the docs site's tests that need a browser in the same browser, rooted at the site:
 Studio's render tests (`apps/docs/src/studio/**/*.test.tsx` and
 `apps/docs/src/harness/studio/**/*.test.tsx`) and every file named `<name>.browser.test.ts`. As in
@@ -154,11 +150,12 @@ on first use, which the project lists for the dep optimizer up front, so a run d
 page when the worker first imports them. `logic` leaves those files alone and runs the site's other
 tests.
 
-**A product app.** Every folder in `apps/` but the workbench and the docs site is a product app
-built from the members. The repository reads the apps from the folder, so an app is built,
+**A product app.** Every folder in `apps/` but the docs site is a product app built from the
+members. The samples app (`apps/samples`) is one: its project runs the hosted components' test
+(`src/hosted/hosted.test.tsx`), and `logic` runs Relay's. The repository reads the apps from the folder, so an app is built,
 typechecked and tested from the commit that adds it:
 
-- `pnpm build` builds every package under `apps/`, three at a time. The workbench's and the docs
+- `pnpm build` builds every package under `apps/`, three at a time. The samples app's and the docs
   site's `prebuild` both run `pnpm registry`; the registry's cache lets one build it while the other
   waits, and each file it writes is renamed into place, and written only when its text changed.
   No app's build reads another's.
@@ -546,7 +543,7 @@ Chromium and runs the layout measure on each. The measure is the one `render_scr
 and the sample pages under `/pages`. A gallery is drawn whole by the docs site's specimen document
 (`/frame.html?component=<member>`, `apps/docs/src/harness/Gallery.tsx`): every entry of its
 member's states fixture in one page, so the scan reads every state the vocabulary declares. The
-Relay screens and the sample pages are drawn by the workbench. Each page is measured three times: in a
+Relay screens and the sample pages are drawn by the samples app. Each page is measured three times: in a
 375×812 window and in a 1440×900 one, light, with reduced motion, so every state is at rest; and
 in a 375×812 window, dark, with motion on, where the measure waits for every finite animation to
 end before it reads the page. The sample pictures the Markdown fixtures name are answered with a
@@ -649,7 +646,7 @@ list of accepted faults. A fault is fixed where it is decided:
 - **In the measure**, when the report is false. `packages/mcp/src/measure.test.ts` gets a page that
   looks like the fault and is lawful.
 
-The scan serves `apps/docs/dist` and `apps/workbench/dist` itself, each on a port the system
+The scan serves `apps/docs/dist` and `apps/samples/dist` itself, each on a port the system
 picks, so it needs the builds and no free port. A run whose patterns choose pages of one app needs
 only that app's build. It runs on Chromium only: the measure asks the page what a touch lands on, and
 the engines gate does not repeat it.
@@ -861,7 +858,7 @@ A step runs unless the plan can show that nothing it reads changed:
   or template, which a rule reads beside the file it lints.
 - **Builds and stages.** An application builds when it changed or imports what did; the site check
   runs when the docs site does (its sources, `docs/`, or a package it imports). The layout scan
-  runs when the workbench does, when a package the docs site imports does (the galleries draw
+  runs when the samples app does, when a package the docs site imports does (the galleries draw
   every member), or when a file of the specimen document the galleries are drawn in changed
   (`GALLERY_DOCUMENT` in `scripts/affected/plan.ts`). A size fixture is
   measured when a package it imports changed or imports what did, the static-page check when the
@@ -1313,10 +1310,10 @@ failed.
 What one run does:
 
 1. **Clears `proof/shots/`** and records the commit.
-2. **Builds and serves the real apps.** Each "studio" runs `pnpm build`, serves the built workbench
-   with `vite preview --strictPort` on port 4173 and the built docs site on port 4174, and drives
-   Chromium through Playwright at a device scale factor of 2. The workbench draws Relay and the page
-   exemplars. The docs site's specimen document draws each member's gallery
+2. **Builds and serves the real apps.** Each "studio" runs `pnpm build`, serves the built samples
+   app with `vite preview --strictPort` on port 4173 and the built docs site on port 4174, and
+   drives Chromium through Playwright at a device scale factor of 2. The samples app draws Relay and
+   the page exemplars. The docs site's specimen document draws each member's gallery
    (`/frame.html?component=<member>`). It refuses to start if something already serves either port,
    because the shots would then show that server. It shoots the built apps, not the dev servers,
    because the claims are about what ships.
@@ -1418,7 +1415,7 @@ no way to add a colour, a length or a control of its own.
 **Proved by:**
 
 - The red rules over all of `apps/**` ([rules.md](rules.md)). Relay
-  (`apps/workbench/src/relay/`) and the page exemplars (`apps/workbench/src/pages/`) contain no
+  (`apps/samples/src/relay/`) and the page exemplars (`apps/samples/src/pages/`) contain no
   stylesheet, no `className`, no `style` outside the one declared zone, no raw control, no icon
   import or inline `<svg>`. Spacing is a typed token step chosen through a prop
   (`<Stack gap={6}>`), so an off-scale value is a type error.
@@ -1445,9 +1442,9 @@ and each result is internally coherent.
   (one, for the reference-calibrated systems). `pastel` and `terminal` differ on at least five and
   have different default palettes. Every combination of axis values in the whole space derives a
   coherent system, not only the ones that ship.
-- Systems and palettes are found by glob (`apps/workbench/src/themes.ts`), so a new file in
-  `design/systems/` or `design/palettes/` appears in the menu, the emitted stylesheet and every law
-  with no edit to `apps/`.
+- Systems and palettes are found by glob (`apps/samples/src/themes.ts`, `apps/docs/src/themes.ts`),
+  so a new file in `design/systems/` or `design/palettes/` appears in each app's pickers, the
+  emitted stylesheet and every law with no edit to `apps/`.
 
 ### 4. Every expressible theme passes the contrast law
 
@@ -1537,8 +1534,8 @@ screens come out lawful, first time and in the end, and with every part the brie
 - A silent override cannot pass the gate. A `polymorph/` rule disabled outside a `<Bespoke>` zone
   fails `pnpm inventory`, which `pnpm gate` runs.
 - In this repository, Relay's promo illustration is a declared zone
-  (`apps/workbench/src/relay/WhatsNew.tsx`), and `Select`'s `emptyOption` is a promotion. An open
-  gap is recorded in `apps/workbench/src/relay/NewTicketPage.tsx` instead of being worked around:
+  (`apps/samples/src/relay/WhatsNew.tsx`), and `Select`'s `emptyOption` is a promotion. An open
+  gap is recorded in `apps/samples/src/relay/NewTicketPage.tsx` instead of being worked around:
   `Combobox` cannot match on text it does not display.
 
 ### 7. Motion re-themes with no application diff, and stays legible at `none`
@@ -2464,15 +2461,15 @@ checks that with a script that waits in place of the eval.
   screen that meets its brief holds the parts the brief requires; nothing has run it, and no
   person has used it. The eval measures the system alone: it does not compare it with another
   way of building the same screens.
-  The workbench composer authors, validates and emits the same spec documents
-  ([tooling.md](tooling.md)), but no designer other than the authors has used it for real work.
+  Studio authors, validates and emits the same spec documents ([studio.md](studio.md)), but no
+  designer other than the authors has used it for real work.
 - **For novel needs, only the routing is proven, not the tooling.** The ladder, the promotion path
   and the inventory make it impossible to keep a silent override. A person still decides whether a
   recurring exception should be promoted into the vocabulary.
 - **Coherence is a judgement.** The laws keep a theme legible and internally consistent. They cannot
   make it good. Whether a theme looks as if one opinionated person designed it is left to human
   review.
-- **Scale.** Relay is three screens, beside the workbench's page exemplars. The claims are tested
+- **Scale.** Relay is three screens, beside the samples app's page exemplars. The claims are tested
   only on that surface.
 - **The device audits are not run by the laws.** The theme laws measure WCAG on the emitted
   colours. Apple's audit and Android's Accessibility Test Framework measure the drawn screen,

@@ -374,5 +374,5 @@ These are the parts of the model that are hardest to get right. Changes here nee
 | **System card** | `registry/system-card.md` — the whole system in one read, for people and agents. |
 | **Vendor / link** | The two ways another repository consumes the web packages. See [consuming.md](consuming.md). |
 | **Studio** | The design tool on the docs site (`/studio`), where a designer makes a product's own system and designs its screens with it. See [studio.md](studio.md). |
-| **Workbench** | `apps/workbench` — the development app: the composer, the sample pages, the mood board, the token page and Relay. |
-| **Relay** | The demo product inside the workbench, built only from the vocabulary. Its screens' specs also emit for the native examples: the inbox and new-ticket form in SwiftUI (`platforms/ios/Examples/Relay`), the inbox in Compose (`platforms/android/examples/relay`). |
+| **Samples** | `apps/samples` — the app that holds Relay, the sample pages and the hosted components, each built only from the vocabulary. |
+| **Relay** | The demo product in the samples app, built only from the vocabulary. Its screens' specs also emit for the native examples: the inbox and new-ticket form in SwiftUI (`platforms/ios/Examples/Relay`), the inbox in Compose (`platforms/android/examples/relay`). |

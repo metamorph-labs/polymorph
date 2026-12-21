@@ -459,7 +459,7 @@ renders scenes at 375×812 and saves them as `proof/shots/phone-*.png`. The scen
 the galleries, drawn by the docs site's specimen document, of a control, the table members, `Hero`,
 `FormPage`, `ListPage`, `Dashboard`, `AuthPage`, `ConversationPage` and `MasterDetailPage`, and
 screens of *Relay* (the demo product in the
-workbench): two plain screens plus an open dialog, menu sheet, select sheet, date-picker
+samples app): two plain screens plus an open dialog, menu sheet, select sheet, date-picker
 sheet and toast. Relay covers the behaviour
 that depends on the shell. A page's padding step responds to `AppShell`'s content region,
 and the drawer topbar belongs to the shell. A bare gallery has neither. Overlays are
@@ -489,7 +489,7 @@ Reasons:
   and what a consumer downloads. Gzip would make the repetitive blocks look cheaper than
   they are. The ceiling exists so that each new theme capability has to justify its bytes.
   The eager set is the main stylesheet an application's build compiles, and the one the
-  workbench and docs apps install before React renders. Any other pairing is its own sheet,
+  samples app and the docs site install before React renders. Any other pairing is its own sheet,
   loaded or emitted when it is selected ([theming.md](theming.md)).
 - **The size budgets measure the published builds** the way a consumer's Vite bundles them,
   so they catch what a source-level law cannot: a dependency that stops tree-shaking, or

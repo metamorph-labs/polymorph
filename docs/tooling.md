@@ -7,14 +7,14 @@
 - The CLI: Running it; `init`; What `add` accepts; What `add` does; `polymorph.json`; `diff`; `update`; `theme validate | emit | schema`; `icons`; `check`; The verbs that ask the MCP tools; Looking up: `card`, `search`, `component`, `axes`, `plan`; Checking: `validate` and `render`; Writing: `fix` and `emit`; Writing: `prerender`; Themes: `theme propose` and `theme link`; Screens: `screen link`; Design projects: `project check` and `project new`; Agents: `mcp` and `agents`
 - The MCP server: The tools that read; Code checked against the registry; Seeing a screen: `render_screen`; The tools that write; The project; Registering it with a client
 - The screen spec: The format: `polymorph-screen/1`; Validation; Emitting TSX; Emitting SwiftUI and Compose; Where screens live; The agent loop
-- The workbench: Composer; Sample pages, mood board, tokens; Relay
+- The samples app: Sample pages; Relay; Hosted components
 - The docs site
 - Adding members and auditing exceptions
 -->
 
 This page covers the tools around the component library: the generated registry and system card,
 the CLI that vendors components into another repository, the MCP server that answers agents, the
-screen spec format and its emitter, the workbench app and the docs site.
+screen spec format and its emitter, the samples app and the docs site.
 
 A few terms used throughout:
 
@@ -42,8 +42,8 @@ A few terms used throughout:
 | `pnpm emit <spec.json> [out.tsx \| out.vue \| out.svelte \| out.ts \| out.swift \| out.kt]` | Validates a screen spec and emits TSX (Solid's with `--framework solid`), a Vue or Svelte single-file component, an Angular standalone component, SwiftUI for a spec for `ios`, or Jetpack Compose for a spec for `android` | `packages/spec` |
 | `pnpm agents` | Writes the plugin for coding agents (`plugins/polymorph/`), its marketplaces and `packages/tools/server.json`; `--check` compares, `--icons` draws the icons | `scripts/agents.mjs` |
 | `pnpm emit:theme <system> <palette> [out.css]` | Emits one pairing's stylesheet, for inspection | `scripts/emit-theme.mjs` |
-| `pnpm dev` | The workbench: composer, sample pages, mood board, tokens, Relay | `apps/workbench` |
-| `pnpm dev:docs` | The docs site, with Studio at `/studio` and every member's gallery | `apps/docs` |
+| `pnpm dev`, `pnpm dev:docs` | The docs site, with Studio at `/studio` and every member's gallery | `apps/docs` |
+| `pnpm dev:samples` | The samples app: Relay, the sample pages and the hosted components | `apps/samples` |
 | `pnpm site` | Builds the docs site and writes every page as static HTML, for a static host | `scripts/site.mjs` |
 | `pnpm new:member <Name>` | Scaffolds a new member and wires it in | `packages/react-ui/bin/new-member.mjs` |
 | `pnpm inventory` | Lists every declared exception; fails on an undeclared one | `packages/rules/bin/inventory.js` |
@@ -55,8 +55,7 @@ its files, the theme catalogue, the red rules and the exception ladder. It is ge
 source, so it cannot disagree with the code.
 
 The tools on this page get the vocabulary from the registry and nowhere else. The CLI, the MCP
-server, the spec validator, the docs site and the workbench's composer only reformat what the
-registry says. None of them derives a fact about a member itself, because that
+server, the spec validator, the docs site and Studio only reformat what the registry says. None of them derives a fact about a member itself, because that
 would create a second source of truth. `thin-front.test.ts` in `packages/cli/src/` and
 `packages/mcp/src/` enforces this: neither package may read `design/`, open the vocabulary's
 source, or load the TypeScript compiler.
@@ -78,7 +77,7 @@ nothing. Otherwise it writes:
 | `registry/registry.json` | The catalogue, schema id `polymorph-registry/1` |
 | `registry/registry.schema.json` | The JSON Schema (draft 2020-12) of that document |
 | `registry/system-card.md` | The system card — the vocabulary compressed for an agent's context window |
-| `apps/docs/src/fonts.gen.ts`, `apps/workbench/src/fonts.gen.ts` | Each app's font-loader map, derived from the systems' font slots |
+| `apps/docs/src/fonts.gen.ts`, `apps/samples/src/fonts.gen.ts` | Each app's font-loader map, derived from the systems' font slots |
 | `packages/screen/src/vocabulary.gen.ts` | The run-time core's vocabulary table: what the spec validator and the run-time card read of the registry, in a compact form ([run-time-screens.md](run-time-screens.md)) |
 
 All of it is **generated and gitignored**. Nothing in `registry/` is committed, so there is no
@@ -1744,9 +1743,9 @@ because anything more would put unchecked text where code goes:
 The last check needs a compiler, so it runs only where one is available. `validateSpec` from the
 package's root entry, which `pnpm emit` and the MCP server call, passes each input's type to the
 TypeScript parser (`packages/spec/src/input-type.ts`). The `@polymorph/spec/validate` subpath is
-the part the browser runs. It checks everything else and skips types. That is enough for the
-composer, because the composer creates neither inputs nor bindings, and for `checkScreen`, which
-is built on it. `@polymorph/spec/action-type` holds `isActionType`, the rule that reads an input's
+the part the browser runs. It checks everything else and skips types. That is enough for Studio,
+which checks a project's screens through the project core (`@polymorph/project`), and for
+`checkScreen`, which is built on it. `@polymorph/spec/action-type` holds `isActionType`, the rule that reads an input's
 type as a callback, for code that needs the rule and no validator, such as the run-time walk.
 
 A structured object (`$object`) is data for a prop. Among children, or in a list in a prop that
@@ -1771,7 +1770,7 @@ refuses; `checkSpec` cannot. `packages/spec/src/check-spec.test.ts` holds the la
 spec the repository keeps, on every target. The MCP tools `validate` with `spec` and
 `render_screen` run `checkSpec`, the MCP tool `emit_screen` returns the same placed faults when
 it refuses, and `pnpm emit` prints each report with its spec path. The browser runs
-`validateSpec` through the `@polymorph/spec/validate` subpath, which the composer uses.
+`validateSpec` through the `@polymorph/spec/validate` subpath, which Studio uses.
 
 ### Emitting TSX
 
@@ -1878,9 +1877,9 @@ convention, with no list to keep:
 ### Where screens live
 
 `design/screens/` holds the web screen specs. `inbox.json`, `new-ticket.json` and `settings.json`
-describe Relay's screens (`apps/workbench/src/relay/`), and `ticket.json` Relay's ticket, its
-replies drawn with `$each` and its status with `$when`. The workbench composer saves new screens to
-the same directory. `packages/spec/roundtrip.test.ts` reads every `.json` file at the top of the
+describe Relay's screens (`apps/samples/src/relay/`), and `ticket.json` Relay's ticket, its
+replies drawn with `$each` and its status with `$when`. `packages/spec/roundtrip.test.ts` reads
+every `.json` file at the top of the
 directory: each must validate, emit, and typecheck against the real `@polymorph/react-ui`, and
 Relay's must match the screens they describe. The native examples' specs are in
 `platforms/ios/Examples/Relay/Screens/` and `platforms/android/examples/relay/Screens/` (above).
@@ -1906,86 +1905,51 @@ A lawful spec is the end of that loop and the start of a second one. The MCP too
 ([above](#seeing-a-screen-render_screen)) draws the spec at a phone and a desktop width, and the
 agent corrects what the picture and the measured faults show.
 
-## The workbench
+## The samples app
 
-`apps/workbench` — `pnpm dev`. The development app. It is where screens are composed and where
-the vocabulary is seen across whole products under any pairing. Studio, where a designer makes a
-product's system, and every member's gallery are pages of the docs site ([below](#the-docs-site)).
+`apps/samples` — `pnpm dev:samples`. Products built from the vocabulary and nothing else, under
+any pairing. Studio, where a designer makes a product's system and screens, and every member's
+gallery are pages of the docs site ([below](#the-docs-site)).
 
-The **toolbar** at the top of every page selects the system, palette, mode, density and motion
-temperament, persisted in `localStorage`. Every surface renders under the toolbar's selection.
-Switching the system and then visiting each page shows the effect of one decision everywhere.
+Relay's settings screen selects the system, palette, mode, density and motion temperament,
+persisted in `localStorage`. Every page of the app renders under that selection, so switching
+the system and then visiting each page shows the effect of one decision everywhere.
 
 | Route | Area | Code |
 | --- | --- | --- |
-| `/` | Overview | `apps/workbench/src/harness/HomePage.tsx` |
-| `/composer` | Composer | `apps/workbench/src/composer/` |
-| `/pages`, `/pages/<slug>` | Sample pages | `apps/workbench/src/harness/PagesIndex.tsx`, `apps/workbench/src/pages/` |
-| `/moodboard` | Mood board | `apps/workbench/src/harness/MoodboardPage.tsx` |
-| `/tokens` | Token gallery | `apps/workbench/src/harness/TokensPage.tsx` |
-| `/hosted` | Two components from other libraries | `apps/workbench/src/hosted/` |
-| `/relay/…` | Relay, the demo product | `apps/workbench/src/relay/` |
+| `/` | The index | `apps/samples/src/IndexPage.tsx` |
+| `/pages/<slug>` | Sample pages | `apps/samples/src/pages/` |
+| `/hosted` | Two components from other libraries | `apps/samples/src/hosted/` |
+| `/relay/…` | Relay, the demo product | `apps/samples/src/relay/` |
 
-The page the MCP tool `render_screen` draws a screen spec in
-([above](#seeing-a-screen-render_screen)) is a document of the docs site, `apps/docs/screen.html`,
-and its code is in `apps/docs/src/screen/`. The composer draws with the same options from its own
-module (`src/composer/draw.tsx`).
+Every file in the app is application code and follows every red rule: no stylesheets, no `style`
+or `className`, vocabulary only. The app has no harness. Its four declared exceptions are the
+ones `pnpm inventory` reports ([rules.md](rules.md)).
 
-The composer, sample pages and Relay are application code and follow every red rule: no
-stylesheets, no `style` or `className`, vocabulary only. `apps/*/src/harness/` is the one
-declared exemption. Workbench tooling such as the toolbar and the token swatches may have CSS,
-which still reads only `--pm-*` tokens. [rules.md](rules.md) has the details.
+The layout scan (`pnpm layout`) measures Relay and the sample pages in the built app, and the
+proof (`pnpm proof`) draws them under each pairing ([verification.md](verification.md)).
 
-### Composer
+### Sample pages
 
-The composer assembles screens from the vocabulary with the mouse, as `polymorph-screen/1`
-documents. This is the same format an agent writes and `pnpm emit` compiles.
-
-- **Three panes**: the layer tree (where you select a node), the canvas (the real vocabulary,
-  drawn from the spec under the current pairing by `@polymorph/react/screen` and the run-time
-  core, the renderer a product draws a model's screen with; `apps/workbench/src/composer/draw.tsx`
-  holds only the picture's options: every member allowed, inputs sampled, each fault and binding
-  drawn in place; and `render.tsx` adds the selection around each element), and the selection
-  (the node's props as controls, plus the law panel showing `validateSpec`'s faults).
-- **The palette of insertable members** is computed from the registry
-  (`apps/workbench/src/composer/palette.ts`): a member is insertable when every required prop can
-  be set with a control: text, number, switch, a choice from a literal union, an icon role, a
-  number list, or a nested member. A member with any other required prop (a callback, an array
-  of options, chart data) is shown in search as *code-wired*: it is still lawful in a spec
-  written by hand or by an agent. Layout primitives (`Stack`, `Inline`, `Grid`, `Card`) serve as
-  the plain containers in this system.
-- **Inserted members start lawful**: required props are filled with placeholders.
-- **Content is literal.** The composer does not create bindings or inputs. A spec that has them
-  opens with bindings shown as named placeholders.
-- Undo and redo; a working draft kept in `localStorage`; start from a blank `Stack` or an
-  archetype skeleton, or open any screen in `design/screens/`.
-- **Save** writes `design/screens/<kebab-name>.json` through `POST /__composer/save`
-  (`apps/workbench/src/composer/save-endpoint.ts`; it exists only under `vite dev` and accepts a
-  same-origin request only).
-  It refuses an unlawful document, and refuses everything if the generated registry is missing.
-  **Download spec** saves the JSON; **Copy emit command** copies
-  `pnpm emit design/screens/<name>.json` for a developer.
-
-### Sample pages, mood board, tokens
-
-- `/pages` indexes vocabulary-only sample pages, each an invented product built on one page
-  archetype: `analytics` (Dashboard), `crm` (ListPage), `project` (DetailPage), `onboarding`
-  (FormPage), `billing` (SettingsPage), `signin` (AuthPage) and `assistant` (ConversationPage). It
-  also lists Relay.
-  Each page at `/pages/<slug>` replaces the workbench chrome and fills the window, as a real
-  product would.
-- `/moodboard` is an overview of the current system: its direction paragraph from
-  `design/systems/<name>.md`, type specimen, colours, shape and depth, a component collage, and
-  both modes side by side.
-- `/tokens` shows everything the engine derives for the current pairing.
+The index lists vocabulary-only sample pages, each an invented product built on one page
+archetype: `analytics` (Dashboard), `crm` (ListPage), `project` (DetailPage), `onboarding`
+(FormPage), `billing` (SettingsPage), `signin` (AuthPage) and `assistant` (ConversationPage). Each
+page at `/pages/<slug>` fills the window, as a real product would.
 
 ### Relay
 
 Relay (`/relay`) is the demo product: a support inbox with a ticket list, ticket detail, a
 new-ticket form and settings, built entirely from the vocabulary with no CSS and no `className`.
 It has exactly two declared exceptions, which `pnpm inventory` reports: a rung-2 `DensityScope`
-in the inbox and a rung-4 `Bespoke` zone for an illustration. It replaces the workbench chrome
-and has its own theme switchers on its settings screen.
+in the inbox and a rung-4 `Bespoke` zone for an illustration. Its settings screen holds the
+app's theme switchers.
+
+### Hosted components
+
+`/hosted` shows a Leaflet map and a Tiptap editor, each inside a `<ThirdParty>` boundary that
+names its library and the reason no member does the job ([rules.md](rules.md)). The map takes the
+theme as data and the editor takes it through CSS, and `hosted.test.tsx` shows both following the
+pairing.
 
 ## The docs site
 
