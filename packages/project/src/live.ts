@@ -151,8 +151,8 @@ export interface LiveCanvasSelected {
 
 /** What Studio shows, as it tells the agent after each change. */
 export interface LiveView {
-  /** The open project's name. */
-  project: string
+  /** The open project's name, or `null` while none is open. */
+  project: string | null
   /** Counts the changes to the project since it was opened. */
   revision: number
   /** Whether this tab writes the project; a tab that only reads it takes no operations. */
@@ -251,7 +251,7 @@ export function isLiveView(value: unknown): value is LiveView {
   const screen = value['screen']
   const state = value['state']
   return (
-    typeof value['project'] === 'string' &&
+    (value['project'] === null || typeof value['project'] === 'string') &&
     typeof value['revision'] === 'number' &&
     typeof value['writable'] === 'boolean' &&
     (value['area'] === 'canvas' || value['area'] === 'screens' || value['area'] === 'sheet') &&

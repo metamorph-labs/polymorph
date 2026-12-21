@@ -139,6 +139,8 @@ describe('the messages', () => {
 
   it('reads what Studio sends, and nothing else', () => {
     expect(isStudioMessage({ kind: 'view', view: VIEW })).toBe(true)
+    expect(isStudioMessage({ kind: 'view', view: { ...VIEW, project: null } })).toBe(true)
+    expect(isStudioMessage({ kind: 'view', view: { ...VIEW, project: 3 } })).toBe(false)
     expect(isStudioMessage({ kind: 'view', view: { ...VIEW, area: 'elsewhere' } })).toBe(false)
     expect(isStudioMessage({ kind: 'view', view: { ...VIEW, selection: [{}] } })).toBe(false)
     expect(

@@ -72,7 +72,7 @@ export interface StudioProjectArgs {
 }
 
 export interface StudioProjectAnswer {
-  project: string
+  project: string | null
   revision: number
   /** Each file's JSON, by its path in the project. */
   files: Record<string, unknown>
