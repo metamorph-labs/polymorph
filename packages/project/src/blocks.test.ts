@@ -1,4 +1,4 @@
-import { lowerScreen } from '@polymorph/spec/lower'
+import { lowerScreen, type LowerOptions } from '@polymorph/spec/lower'
 import type { ScreenSpec } from '@polymorph/spec/schema'
 import { describe, expect, it } from 'vitest'
 
@@ -40,7 +40,8 @@ function applied(project: Project, ops: readonly Operation[]): Project {
 /** The words a screen draws, with its blocks inlined, in document order. */
 function wordsOn(project: Project, screen: string): string[] {
   const spec = lowerScreen(project.screens[screen] as unknown as ScreenSpec, {
-    blocks: project.blocks,
+    // A block's root is a project element, which lowering reads as a spec element.
+    blocks: project.blocks as unknown as NonNullable<LowerOptions['blocks']>,
     assets: Object.fromEntries(
       Object.values(project.assets).map((asset) => [asset.id, asset.file]),
     ),
