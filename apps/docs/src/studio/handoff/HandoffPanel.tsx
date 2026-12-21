@@ -149,7 +149,18 @@ async function emitAll(
 export function HandoffPanel(props: HandoffPanelProps) {
   const { project, view, frames } = props
   const handoff = useHandoffView()
-  const screens = useMemo(() => handedOff(project, view, frames), [project, view, frames])
+  // The view changes with each move of the pointer, so the screens are kept by their ids, and
+  // their code is asked for again only when the screens or the project change.
+  const ids = handedOff(project, view, frames)
+    .map((screen) => screen.id)
+    .join(' ')
+  const screens = useMemo(
+    () =>
+      ids
+        .split(' ')
+        .flatMap((id) => (project.screens[id] === undefined ? [] : [project.screens[id]])),
+    [project, ids],
+  )
   const later = useDeferredValue(project)
   const health = useMemo(() => healthReport(later, REGISTRY), [later])
   const count = healthCount(health)
