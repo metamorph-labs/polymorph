@@ -6,7 +6,7 @@ import type { KeyCommand } from '../shell/commands'
 import { typingIn } from '../shell/keys'
 import { canvasSelection, selectOnCanvas, selectedArrows } from './canvas-selection'
 import { drawnArrows, frameBox, removeArrows, type Box } from './flows'
-import { ArrowLines, type ArrowLine } from './harness/ArrowLines'
+import { ArrowLines, type ArrowLine } from '../../harness/studio/ArrowLines'
 import { arrowPath } from './route'
 
 /**

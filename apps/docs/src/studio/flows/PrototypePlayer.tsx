@@ -25,9 +25,9 @@ import {
 } from '../preview/request'
 import { screenTitle } from '../screen/names'
 import { elementOf, elementWords, placeWords } from './flows'
-import { Hotspots } from './harness/Hotspots'
-import { PlayerSurface } from './harness/PlayerSurface'
-import { PlayStage, type StageChange } from './harness/PlayStage'
+import { Hotspots } from '../../harness/studio/Hotspots'
+import { PlayerSurface } from '../../harness/studio/PlayerSurface'
+import { PlayStage, type StageChange } from '../../harness/studio/PlayStage'
 import { screenMotion, type ScreenMotion } from './motion'
 import {
   firstStep,

@@ -1,6 +1,6 @@
 import type { CSSProperties, PointerEvent } from 'react'
 
-import { arrowhead, roundedPath, type Point } from '../route'
+import { arrowhead, roundedPath, type Point } from './arrow-path'
 import styles from './arrow-lines.module.css'
 
 /**
