@@ -102,6 +102,10 @@ function dialogNamed(name: string): HTMLElement | undefined {
   })
 }
 
+/** What each key in the Keys dialog does, in its order. */
+const terms = (dialog: HTMLElement) =>
+  [...dialog.querySelectorAll('tbody tr')].map((row) => row.firstElementChild?.textContent)
+
 const search = () => dialogNamed('Find a command')
 const keysDialog = () => dialogNamed('Keyboard keys')
 const tour = () => document.querySelector<HTMLElement>('[role="dialog"][data-step]')
@@ -302,13 +306,19 @@ describe('the Keys dialog', () => {
     const dialog = await vi.waitFor(() => found(keysDialog, 'Keys dialog'))
     const headings = [...dialog.querySelectorAll('h3')].map((heading) => heading.textContent)
     expect(headings).toEqual(keyGroups().map((group) => group.title))
-    const terms = [...dialog.querySelectorAll('dt')].map((term) => term.textContent)
-    expect(terms).toEqual(keyGroups().flatMap((group) => group.uses.map((use) => use.label)))
+    expect(terms(dialog)).toEqual(
+      keyGroups().flatMap((group) => group.uses.map((use) => use.label)),
+    )
+    // Each group is a table named by its place.
+    expect([...dialog.querySelectorAll('caption')].map((caption) => caption.textContent)).toEqual(
+      keyGroups().map((group) => group.title),
+    )
     // Each key is drawn on its caps, alternatives with "or" between them.
-    const redo = [...dialog.querySelectorAll('dt')].find((term) => term.textContent === 'Redo')!
-    const caps = [...redo.nextElementSibling!.querySelectorAll('kbd')].map((cap) => cap.textContent)
-    expect(caps.length).toBeGreaterThanOrEqual(5)
-    expect(redo.nextElementSibling?.textContent).toContain(' or ')
+    const redo = [...dialog.querySelectorAll('tbody tr')].find(
+      (row) => row.firstElementChild?.textContent === 'Redo',
+    )!
+    expect(redo.querySelectorAll('kbd').length).toBeGreaterThanOrEqual(5)
+    expect(redo.lastElementChild?.textContent).toContain(' or ')
     await userEvent.keyboard('{Escape}')
     await vi.waitFor(() => expect(keysDialog()).toBeUndefined())
 
@@ -324,8 +334,7 @@ describe('the Keys dialog', () => {
     const field = dialog.querySelector('input')!
     await userEvent.type(field, 'zoom')
     await vi.waitFor(() => {
-      const terms = [...dialog.querySelectorAll('dt')].map((term) => term.textContent)
-      expect(terms).toEqual([
+      expect(terms(dialog)).toEqual([
         'See every frame',
         'Zoom to what is selected',
         'Zoom in',

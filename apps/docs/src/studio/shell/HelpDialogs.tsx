@@ -5,6 +5,7 @@ import {
   Kbd,
   SearchInput,
   Stack,
+  Table,
   Text,
 } from '@polymorph/react-ui'
 import { Fragment, useState } from 'react'
@@ -126,13 +127,24 @@ export function KeysDialog({
               <Heading level={3} size="md">
                 {group.title}
               </Heading>
-              <DescriptionList
-                orientation="horizontal"
-                items={group.uses.map((use) => ({
-                  term: use.label,
-                  detail: <UseKeys use={use} mac={mac} />,
-                }))}
-              />
+              <Table caption={group.title}>
+                <Table.Head>
+                  <Table.Row>
+                    <Table.Header>What it does</Table.Header>
+                    <Table.Header>Keys</Table.Header>
+                  </Table.Row>
+                </Table.Head>
+                <Table.Body>
+                  {group.uses.map((use) => (
+                    <Table.Row key={use.id}>
+                      <Table.Cell>{use.label}</Table.Cell>
+                      <Table.Cell>
+                        <UseKeys use={use} mac={mac} />
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table>
             </Stack>
           ))
         )}
