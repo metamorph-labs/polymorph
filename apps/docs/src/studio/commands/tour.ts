@@ -35,8 +35,9 @@ export function tourSteps(mac?: boolean): TourStep[] {
     {
       id: 'canvas',
       target: TOUR_TARGETS.canvas,
+      side: 'top',
       title: 'The canvas',
-      body: 'Every screen of your project, side by side. Select a frame to arrange it, and double-click it to work on its screen.',
+      body: 'Every screen of your project, side by side. Select a frame to arrange it, double-click it to work on its screen, and add a screen here.',
     },
     {
       id: 'inspector',

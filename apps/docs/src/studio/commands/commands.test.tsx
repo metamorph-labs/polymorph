@@ -1,5 +1,5 @@
 import { accessibilityFaults } from '@polymorph/engine/testing'
-import { toast } from '@polymorph/react-ui'
+import { toast, Tour } from '@polymorph/react-ui'
 import { setMode } from '@polymorph/theme'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
@@ -19,7 +19,7 @@ import { StudioPage, type StudioPageProps } from '../StudioPage'
 import { VIEW_COMMANDS } from '../views/commands'
 import { everyUse, keyGroups, keysTable, SEARCH_USES } from './catalogue'
 import { closeSearch } from './search-store'
-import { forgetTour, TOUR_KEY, tourSteps } from './tour'
+import { forgetTour, TOUR_KEY, TOUR_TARGETS, tourSteps } from './tour'
 
 /**
  * The command search, the Keys dialog and the first-time tour on Studio's page, in a real
@@ -50,9 +50,12 @@ afterEach(async () => {
   await cleanUp()
 })
 
+/** A stand-in for the canvas, which names the tour's canvas step as the real one does. */
 function CanvasProbe({ project, view }: StudioSlotProps) {
   return (
-    <p>{`The canvas of ${project.manifest.name}, ${String(view.canvasSelection.length)} selected`}</p>
+    <Tour.Target name={TOUR_TARGETS.canvas}>
+      <p>{`The canvas of ${project.manifest.name}, ${String(view.canvasSelection.length)} selected`}</p>
+    </Tour.Target>
   )
 }
 
@@ -320,6 +323,16 @@ describe('the Keys dialog', () => {
     )!
     expect(redo.querySelectorAll('kbd').length).toBeGreaterThanOrEqual(5)
     expect(redo.lastElementChild?.textContent).toContain(' or ')
+    // A set of arrow keys is drawn one arrow to a cap.
+    const move = [...dialog.querySelectorAll('tbody tr')].find(
+      (row) => row.firstElementChild?.textContent === 'Move between frames, in reading order',
+    )!
+    expect([...move.querySelectorAll('kbd')].map((cap) => cap.textContent)).toEqual([
+      '↑',
+      '↓',
+      '←',
+      '→',
+    ])
     await userEvent.keyboard('{Escape}')
     await vi.waitFor(() => expect(keysDialog()).toBeUndefined())
 

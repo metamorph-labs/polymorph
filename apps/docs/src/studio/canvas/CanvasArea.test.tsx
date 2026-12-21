@@ -12,6 +12,7 @@ import { cleanUp, testSession } from '../state/session.fixture'
 import { loadStarter } from '../state/starter'
 import { StudioPage } from '../StudioPage'
 import { CANVAS_LAYERS, type CanvasLayerProps } from './layers'
+import { TOUR_TARGETS } from '../commands/tour'
 
 /**
  * The Canvas area in a real browser, over the starter project's ten frames: the canvas a project
@@ -298,6 +299,13 @@ describe('the Canvas area', () => {
     await vi.waitFor(() =>
       expect(browser.getByRole('heading', { name: 'No screens yet' }).element()).toBeTruthy(),
     )
+    // With no frames, the tour's canvas step points at the message.
+    expect(
+      browser
+        .getByRole('heading', { name: 'No screens yet' })
+        .element()
+        .closest(`[data-tour-target="${TOUR_TARGETS.canvas}"]`),
+    ).not.toBeNull()
     await userEvent.click(browser.getByRole('button', { name: 'New screen' }).first())
     const dialog = browser.getByRole('dialog', { name: 'New screen' })
     await userEvent.fill(dialog.getByRole('textbox', { name: 'Name' }), 'Projects')
@@ -329,6 +337,8 @@ describe('the Canvas area', () => {
       expect(named).toBeDefined()
       return named!
     })
+    // The tour's canvas step points at it, where no panel covers the canvas.
+    expect(button.closest(`[data-tour-target="${TOUR_TARGETS.canvas}"]`)).not.toBeNull()
     await userEvent.click(button)
     const dialog = browser.getByRole('dialog', { name: 'New screen' })
     await userEvent.fill(dialog.getByRole('textbox', { name: 'Name' }), 'Projects')

@@ -1,4 +1,4 @@
-import { Button, EmptyState } from '@polymorph/react-ui'
+import { Button, EmptyState, Tour } from '@polymorph/react-ui'
 import {
   memo,
   useCallback,
@@ -50,6 +50,7 @@ import { liveCanvasSelection, selectedFrames } from './selection'
 import { lineUp, type Guide } from './snap'
 import { canvasSpace, snapped } from './space'
 import { count, frameName, frameWords } from './words'
+import { TOUR_TARGETS } from '../commands/tour'
 
 /**
  * The Canvas area: every frame of the project's canvas, each a screen shown at a size, in a state,
@@ -768,27 +769,30 @@ export function CanvasArea(slot: StudioSlotProps) {
   }
   const notice =
     frames.length > 0 ? undefined : (
-      <EmptyState
-        icon="device"
-        headingLevel={3}
-        title={leftOff.length > 0 ? 'Your screens aren’t on the canvas yet' : 'No screens yet'}
-        description={
-          leftOff.length > 0
-            ? 'Put them on the canvas to see them side by side, at any size and in any state.'
-            : 'Each screen you add shows here, beside the others.'
-        }
-        action={
-          leftOff.length > 0 ? (
-            <Button
-              label="Put every screen on the canvas"
-              disabled={!writable}
-              onClick={putEveryScreen}
-            />
-          ) : (
-            <NewScreenButton {...slot} main />
-          )
-        }
-      />
+      // The tour's canvas step points at this message while the canvas has no frames.
+      <Tour.Target name={TOUR_TARGETS.canvas}>
+        <EmptyState
+          icon="device"
+          headingLevel={3}
+          title={leftOff.length > 0 ? 'Your screens aren’t on the canvas yet' : 'No screens yet'}
+          description={
+            leftOff.length > 0
+              ? 'Put them on the canvas to see them side by side, at any size and in any state.'
+              : 'Each screen you add shows here, beside the others.'
+          }
+          action={
+            leftOff.length > 0 ? (
+              <Button
+                label="Put every screen on the canvas"
+                disabled={!writable}
+                onClick={putEveryScreen}
+              />
+            ) : (
+              <NewScreenButton {...slot} main />
+            )
+          }
+        />
+      </Tour.Target>
     )
 
   const loading = [...allowed].some((id) => !drawn.has(id))
@@ -814,7 +818,16 @@ export function CanvasArea(slot: StudioSlotProps) {
         {...(focusFrame === null ? {} : { activeDescendant: itemId(focusFrame) })}
         {...(notice === undefined ? {} : { notice })}
         // An empty canvas offers New screen in its notice; one with frames, below them.
-        {...(frames.length > 0 ? { controls: <NewScreenButton {...slot} /> } : {})}
+        // The tour's canvas step points here, below the frames, where no panel covers it.
+        {...(frames.length > 0
+          ? {
+              controls: (
+                <Tour.Target name={TOUR_TARGETS.canvas}>
+                  <NewScreenButton {...slot} />
+                </Tour.Target>
+              ),
+            }
+          : {})}
         overlay={
           place === null ? null : (
             <>

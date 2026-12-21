@@ -57,13 +57,25 @@ export function BrowserSupportDialog({
   )
 }
 
+/** The keys that stand for a set of arrow keys, each arrow drawn on a cap of its own. */
+const ARROW_SETS = new Set(['arrows', 'up-down', 'left-right'])
+
 /** One key, drawn as keycaps: ⇧ ⌘ E on a Mac, Ctrl + Shift + E elsewhere. */
 function Keycaps({ chord, mac }: { chord: Chord; mac: boolean }) {
   const caps = keycaps(chord, mac)
   return caps.map((cap, index) => (
     <Fragment key={`${String(index)}${cap}`}>
       {index > 0 && !mac ? ' + ' : index > 0 ? ' ' : ''}
-      <Kbd>{cap}</Kbd>
+      {index === caps.length - 1 && ARROW_SETS.has(chord.key) ? (
+        [...cap].map((arrow, at) => (
+          <Fragment key={arrow}>
+            {at > 0 ? ' ' : ''}
+            <Kbd>{arrow}</Kbd>
+          </Fragment>
+        ))
+      ) : (
+        <Kbd>{cap}</Kbd>
+      )}
     </Fragment>
   ))
 }

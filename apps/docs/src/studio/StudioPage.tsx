@@ -287,9 +287,7 @@ function Studio({
         ) : (
           <>
             {slot.view.area === 'canvas' ? (
-              <Tour.Target name={TOUR_TARGETS.canvas}>
-                <CanvasShown {...slot} />
-              </Tour.Target>
+              <CanvasShown {...slot} />
             ) : slot.view.area === 'sheet' ? (
               <SystemSheet {...slot} />
             ) : (
