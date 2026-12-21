@@ -64,3 +64,15 @@ export const NO_MEDIA_EMULATION = ENGINE !== 'chromium'
  * such entry type, so a test that reads long tasks skips on the other engines.
  */
 export const NO_LONG_TASKS = ENGINE !== 'chromium'
+
+/**
+ * The test cannot make a folder.
+ *
+ * A browser test stands in for a folder a person picks with a folder of the
+ * browser's private file system (`navigator.storage.getDirectory()`), which
+ * Playwright's WebKit refuses with an `UnknownError` in the session it opens.
+ * Safari offers it, and no member or page reads it. A test that makes a folder
+ * skips on WebKit; a page's other storage, IndexedDB, works there as
+ * everywhere.
+ */
+export const NO_TEST_FOLDER = ENGINE === 'webkit'

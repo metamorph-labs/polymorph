@@ -79,6 +79,21 @@
   pointer-events: auto;
 }
 
+/* The owner's controls, at the middle of the canvas's bottom edge. Only what they draw takes
+   presses, so the canvas around them still pans. */
+.controls {
+  position: absolute;
+  inset-block-end: var(--pm-space-4);
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.controls > * {
+  pointer-events: auto;
+}
+
 /* The zoom, at the canvas's bottom end. It takes no press, so a drag that starts on it pans. */
 .zoom {
   position: absolute;

@@ -75,6 +75,11 @@ export interface CanvasProps {
   overlay?: ReactNode
   /** Drawn in the middle of the canvas, over everything, and taking presses: an empty state. */
   notice?: ReactNode
+  /**
+   * The owner's controls, drawn at the middle of the canvas's bottom edge, where the panels at its
+   * sides leave room: a button that adds to the canvas.
+   */
+  controls?: ReactNode
   children?: ReactNode
 }
 
@@ -98,6 +103,7 @@ export function Canvas({
   label,
   description,
   zoomLabel,
+  controls,
   defaultView = START_VIEW,
   view: held,
   onViewChange,
@@ -336,6 +342,7 @@ export function Canvas({
         )}
       </div>
       {notice === undefined ? null : <div className={styles.notice}>{notice}</div>}
+      {controls === undefined ? null : <div className={styles.controls}>{controls}</div>}
       <p id={descriptionId} hidden>
         {description}
       </p>

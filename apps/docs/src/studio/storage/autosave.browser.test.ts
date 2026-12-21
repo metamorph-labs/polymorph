@@ -1,3 +1,4 @@
+import { NO_TEST_FOLDER } from '@polymorph/conformance/engines'
 import { diffFiles, toFiles } from '@polymorph/project'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -40,8 +41,10 @@ afterEach(async () => {
       request.addEventListener('error', resolve)
     })
   }
-  const root = await navigator.storage.getDirectory()
-  for (const name of folders.splice(0)) await root.removeEntry(name, { recursive: true })
+  if (folders.length > 0) {
+    const root = await navigator.storage.getDirectory()
+    for (const name of folders.splice(0)) await root.removeEntry(name, { recursive: true })
+  }
 })
 
 const nothing = { added: [], changed: [], removed: [] }
@@ -124,25 +127,28 @@ describe('the browser’s copy of a project', () => {
 })
 
 describe('a project kept in a folder, remembered', () => {
-  it('gives one folder one key, and keeps the folder to reopen', async () => {
-    const name = `studio-autosave-${crypto.randomUUID()}`
-    const autosave = await database(name)
-    const folder = await scratch()
-    const key = await autosave.folderKey(folder)
-    expect(await autosave.folderKey(folder)).toBe(key)
-    expect(await autosave.folderKey(await scratch())).not.toBe(key)
+  it.skipIf(NO_TEST_FOLDER)(
+    'gives one folder one key, and keeps the folder to reopen',
+    async () => {
+      const name = `studio-autosave-${crypto.randomUUID()}`
+      const autosave = await database(name)
+      const folder = await scratch()
+      const key = await autosave.folderKey(folder)
+      expect(await autosave.folderKey(folder)).toBe(key)
+      expect(await autosave.folderKey(await scratch())).not.toBe(key)
 
-    await folderStore(folder).write(toFiles(smallProject()))
-    // A later visit: the handle comes back from the database and reads the folder.
-    autosave.close()
-    const later = await database(name)
-    const saved = (await later.projects()).find((project) => project.key === key)
-    expect(saved?.name).toBe(folder.name)
-    expect(saved?.folder).toBeDefined()
-    expect(await saved?.folder?.isSameEntry(folder)).toBe(true)
-    const files = await folderStore(saved?.folder as FileSystemDirectoryHandle).read()
-    expect(diffFiles(toFiles(smallProject()), files)).toEqual(nothing)
-  })
+      await folderStore(folder).write(toFiles(smallProject()))
+      // A later visit: the handle comes back from the database and reads the folder.
+      autosave.close()
+      const later = await database(name)
+      const saved = (await later.projects()).find((project) => project.key === key)
+      expect(saved?.name).toBe(folder.name)
+      expect(saved?.folder).toBeDefined()
+      expect(await saved?.folder?.isSameEntry(folder)).toBe(true)
+      const files = await folderStore(saved?.folder as FileSystemDirectoryHandle).read()
+      expect(diffFiles(toFiles(smallProject()), files)).toEqual(nothing)
+    },
+  )
 })
 
 describe('the browser’s storage', () => {

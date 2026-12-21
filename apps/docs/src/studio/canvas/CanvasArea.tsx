@@ -813,6 +813,8 @@ export function CanvasArea(slot: StudioSlotProps) {
         onResize={onResize}
         {...(focusFrame === null ? {} : { activeDescendant: itemId(focusFrame) })}
         {...(notice === undefined ? {} : { notice })}
+        // An empty canvas offers New screen in its notice; one with frames, below them.
+        {...(frames.length > 0 ? { controls: <NewScreenButton {...slot} /> } : {})}
         overlay={
           place === null ? null : (
             <>

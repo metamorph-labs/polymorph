@@ -170,12 +170,13 @@ the `Stack`.
 
 ## A new screen
 
-New screen, beside the screen's switch above the preview and in the empty states, asks for the
-screen's name and what it starts from: one of the page archetypes (`design/archetypes/`) with a
-little sample content, such as a list in a table or a form with two fields, or an empty screen.
-Each is drawn small under the project's look, two at a time. Each template is a screen the check
-accepts as it is (`apps/docs/src/studio/templates/templates.test.ts`). Adding the screen is one
-step, and the new screen is shown.
+New screen, beside the screen's switch above the preview, below the frames on the canvas and in
+the empty states, asks for the screen's name and what it starts from: one of the page archetypes
+(`design/archetypes/`) with a little sample content, such as a list in a table or a form with
+two fields, or an empty screen. Each is drawn small under the project's look, two at a time. Each
+template is a screen the check accepts as it is
+(`apps/docs/src/studio/templates/templates.test.ts`). Adding the screen is one step. In the
+Screen area the new screen is shown; on the canvas its frame is selected and brought into view.
 
 ## Starting, opening and saving a project
 
@@ -416,8 +417,9 @@ is one screen at a size, in a state, in light or dark, in a direction and in a s
 point of an endless canvas. A screen can have several frames, and a frame belongs to at most one
 group. Taking a frame off the canvas keeps its screen. A screen added anywhere in Studio gets a
 frame in the same step, to the right of the others, at the size of the device on show
-(`canvas/framing.ts`); the frame is selected, and the canvas brings it into view. An empty canvas
-offers New screen. A project whose screens have no frame, such as one opened from an older
+(`canvas/framing.ts`); the frame is selected, and the canvas brings it into view. New screen sits
+at the middle of the canvas's bottom edge, where the side panels leave room, or in the middle of
+an empty canvas. A project whose screens have no frame, such as one opened from an older
 folder, offers to put every screen on the canvas.
 
 The canvas opens showing every frame, in the room the panels leave. It is a labelled region named

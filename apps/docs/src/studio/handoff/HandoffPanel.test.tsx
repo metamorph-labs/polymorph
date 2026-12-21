@@ -1,3 +1,4 @@
+import { NO_TEST_FOLDER } from '@polymorph/conformance/engines'
 import { toFiles, type Project } from '@polymorph/project'
 import { accessibilityFaults } from '@polymorph/engine/testing'
 import { Button } from '@polymorph/react-ui'
@@ -181,30 +182,35 @@ describe('the Handoff panel’s code', () => {
     }
   })
 
-  it('saves into a folder, asks before replacing, and the prompt names the folder', async () => {
-    const folder = await scratch()
-    draw(withOneOff(), { pickFolder: () => Promise.resolve(folder) })
-    const prompt = page.getByText('The design handoff is in `relay-handoff/`.', { exact: false })
-    await expect.element(prompt).toBeVisible()
-    expect(document.body.textContent).toContain('npx -y @metamorph-labs/polymorph@1.0.30 validate')
+  it.skipIf(NO_TEST_FOLDER)(
+    'saves into a folder, asks before replacing, and the prompt names the folder',
+    async () => {
+      const folder = await scratch()
+      draw(withOneOff(), { pickFolder: () => Promise.resolve(folder) })
+      const prompt = page.getByText('The design handoff is in `relay-handoff/`.', { exact: false })
+      await expect.element(prompt).toBeVisible()
+      expect(document.body.textContent).toContain(
+        'npx -y @metamorph-labs/polymorph@1.0.30 validate',
+      )
 
-    await userEvent.click(page.getByRole('button', { name: 'Save into a folder…' }))
-    await expect.element(page.getByText('files are in handoff/', { exact: false })).toBeVisible()
-    const saved = await folder.getDirectoryHandle('handoff')
-    const readme = await (await saved.getFileHandle('README.md')).getFile()
-    expect(await readme.text()).toContain('WelcomeView')
-    const react = await (await saved.getDirectoryHandle('react')).getFileHandle('WelcomeView.tsx')
-    expect(await (await react.getFile()).text()).toContain('// Written for react')
-    await expect
-      .element(page.getByText('The design handoff is in `handoff/`.', { exact: false }))
-      .toBeVisible()
+      await userEvent.click(page.getByRole('button', { name: 'Save into a folder…' }))
+      await expect.element(page.getByText('files are in handoff/', { exact: false })).toBeVisible()
+      const saved = await folder.getDirectoryHandle('handoff')
+      const readme = await (await saved.getFileHandle('README.md')).getFile()
+      expect(await readme.text()).toContain('WelcomeView')
+      const react = await (await saved.getDirectoryHandle('react')).getFileHandle('WelcomeView.tsx')
+      expect(await (await react.getFile()).text()).toContain('// Written for react')
+      await expect
+        .element(page.getByText('The design handoff is in `handoff/`.', { exact: false }))
+        .toBeVisible()
 
-    await userEvent.click(page.getByRole('button', { name: 'Save into a folder…' }))
-    const confirm = page.getByRole('dialog', { name: /^Replace \d+ files\?$/ })
-    await expect.element(confirm).toBeVisible()
-    await userEvent.click(confirm.getByRole('button', { name: 'Replace them' }))
-    await expect.poll(() => confirm.query()).toBeNull()
-  })
+      await userEvent.click(page.getByRole('button', { name: 'Save into a folder…' }))
+      const confirm = page.getByRole('dialog', { name: /^Replace \d+ files\?$/ })
+      await expect.element(confirm).toBeVisible()
+      await userEvent.click(confirm.getByRole('button', { name: 'Replace them' }))
+      await expect.poll(() => confirm.query()).toBeNull()
+    },
+  )
 })
 
 describe('the Handoff panel’s health report and guide', () => {

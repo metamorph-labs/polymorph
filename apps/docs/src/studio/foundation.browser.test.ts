@@ -1,3 +1,4 @@
+import { NO_TEST_FOLDER } from '@polymorph/conformance/engines'
 import {
   assetFile,
   createHistory,
@@ -361,8 +362,11 @@ afterEach(async () => {
       request.addEventListener('error', resolve)
     })
   }
-  const root = await navigator.storage.getDirectory()
-  for (const name of folders.splice(0)) await root.removeEntry(name, { recursive: true })
+  // A test that made no folder does not reach the private file system (`NO_TEST_FOLDER`).
+  if (folders.length > 0) {
+    const root = await navigator.storage.getDirectory()
+    for (const name of folders.splice(0)) await root.removeEntry(name, { recursive: true })
+  }
 })
 
 describe('a project built through operations', () => {
@@ -417,26 +421,29 @@ describe('a project saved and reopened', () => {
     return { work, project: work.project, log: work.log, files: toStore(work.project, work.log) }
   }
 
-  it('reopens from a folder as the same project and history, and saves only what changed', async () => {
-    const { work, project, log, files } = saved()
-    const folder = await scratch()
-    const save = saver(folderStore(folder))
-    await save.save(files)
-    const read = fromStore(await folderStore(folder).read(), REGISTRY)
-    expectSame(read, project, log)
-    expect('faults' in read ? [] : read.log.versions.map((version) => version.name)).toEqual([
-      'First draft',
-    ])
+  it.skipIf(NO_TEST_FOLDER)(
+    'reopens from a folder as the same project and history, and saves only what changed',
+    async () => {
+      const { work, project, log, files } = saved()
+      const folder = await scratch()
+      const save = saver(folderStore(folder))
+      await save.save(files)
+      const read = fromStore(await folderStore(folder).read(), REGISTRY)
+      expectSame(read, project, log)
+      expect('faults' in read ? [] : read.log.versions.map((version) => version.name)).toEqual([
+        'First draft',
+      ])
 
-    // One more step writes the manifest and the log's chunk, and nothing else.
-    work.step('Rename the project', [{ type: 'project.rename', name: 'Fernlight garden' }])
-    expect(await save.save(toStore(work.project, work.log))).toEqual({
-      added: [],
-      changed: ['history/log/1.json', 'project.json'],
-      removed: [],
-    })
-    expectSame(fromStore(await folderStore(folder).read(), REGISTRY), work.project, work.log)
-  })
+      // One more step writes the manifest and the log's chunk, and nothing else.
+      work.step('Rename the project', [{ type: 'project.rename', name: 'Fernlight garden' }])
+      expect(await save.save(toStore(work.project, work.log))).toEqual({
+        added: [],
+        changed: ['history/log/1.json', 'project.json'],
+        removed: [],
+      })
+      expectSame(fromStore(await folderStore(folder).read(), REGISTRY), work.project, work.log)
+    },
+  )
 
   it('reopens from one project file as the same project and history', async () => {
     const { project, log, files } = saved()
@@ -507,7 +514,7 @@ describe('a project in the format before this one', () => {
     ],
   ])
 
-  it('opens upgraded, with ids, and is saved in this format', async () => {
+  it.skipIf(NO_TEST_FOLDER)('opens upgraded, with ids, and is saved in this format', async () => {
     const folder = await scratch()
     await folderStore(folder).write(VERSION_0)
     const store = folderStore(folder)
