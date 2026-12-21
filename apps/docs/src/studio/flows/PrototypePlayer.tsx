@@ -56,6 +56,10 @@ import {
  * light or dark, direction and look, and as the screen before was when no frame of it is on the
  * canvas.
  */
+
+/** How long a screen waits for its frame to say it has drawn before it arrives anyway, in ms. */
+const ARRIVE_AT_THE_LATEST = 5000
+
 export interface PrototypePlayerProps {
   project: Project
   start: PlayStart
@@ -103,6 +107,7 @@ export function PrototypePlayer({
   const [hints, setHints] = useState(false)
   const [said, setSaid] = useState('')
   const going = useRef<Going | null>(null)
+  const waiting = useRef<{ next: PlayStep[]; forward: boolean } | null>(null)
   // The change whose next screen is waiting to be drawn.
   const arriving = useRef<Going | null>(null)
   const count = useRef(0)
@@ -160,7 +165,13 @@ export function PrototypePlayer({
   /** Starts a change to `next`, going forward or back. A change under way finishes first. */
   function go(next: PlayStep[], forward: boolean) {
     const target = next[next.length - 1]
-    if (going.current !== null || arriving.current !== null || target === undefined) return
+    if (target === undefined) return
+    // A press while a screen changes is kept, the last one only, and acted on once it has arrived.
+    if (going.current !== null || arriving.current !== null) {
+      waiting.current = { next, forward }
+      return
+    }
+    waiting.current = null
     const targetScreen = project.screens[target.screen]
     if (targetScreen === undefined) return
     const motion = screenMotion(project, target.theme ?? pairingOf(project, targetScreen))
@@ -202,6 +213,11 @@ export function PrototypePlayer({
     toSay.current = change.place
     setLayout(null)
     setSteps(change.steps)
+    // A frame that never says it has drawn would leave Play deaf to every press after this one,
+    // so the screen arrives after a while whatever the frame says.
+    window.setTimeout(() => {
+      if (arriving.current === change) onDrawn()
+    }, ARRIVE_AT_THE_LATEST)
   }
 
   function arrive() {
@@ -209,6 +225,8 @@ export function PrototypePlayer({
     if (change === null) return
     arriving.current = null
     setChange({ id: change.id, phase: 'enter', travel: change.travel, half: change.motion.enter })
+    const pressed = waiting.current
+    if (pressed !== null) queueMicrotask(() => go(pressed.next, pressed.forward))
   }
 
   function onDrawn() {
@@ -381,7 +399,11 @@ export function PrototypePlayer({
               label={widthWords(step.width)}
               {...(src === undefined ? {} : { src })}
               onDrawn={onDrawn}
-              onLayout={(drawn) => setLayout(drawn.layout)}
+              onLayout={(drawn) => {
+                setLayout(drawn.layout)
+                // Its layout is a report that the screen is drawn.
+                onDrawn()
+              }}
               onRefused={arrive}
               overlay={({ scale }) => (
                 <Hotspots
