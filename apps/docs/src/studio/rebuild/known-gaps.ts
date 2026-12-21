@@ -68,7 +68,7 @@ export const KNOWN_GAPS = {
   },
   'no-control': {
     what: 'Set a prop the inspector has no control for',
-    why: 'The inspector offers a control only where a prop’s type names its values.',
+    why: 'The inspector offers a control for the props a member lists. A density scope lists none, so the element it draws as, such as a section, cannot be chosen.',
     on: { inbox: BOTH },
   },
   'object-with-elements': {
