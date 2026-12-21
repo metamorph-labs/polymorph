@@ -190,10 +190,13 @@ export interface LiveFault {
 
 /** What Studio answers. */
 export type LiveAnswer =
-  /** Each file as its JSON, by path; an asset's bytes are left out and its path listed. */
-  | { kind: 'project'; files: Record<string, unknown>; assets: string[] }
-  /** The step the operations made, by its id in the history, and the revision after it. */
-  | { kind: 'applied'; step: string; revision: number }
+  /**
+   * Each file as its JSON, by path, as the project is at `revision`; an asset's bytes are left out
+   * and its path listed.
+   */
+  | { kind: 'project'; revision: number; files: Record<string, unknown>; assets: string[] }
+  /** The step the operations made, by its id in the history, and the revisions it went between. */
+  | { kind: 'applied'; step: string; before: number; revision: number }
   /** Nothing was applied, and why. */
   | { kind: 'refused'; faults: LiveFault[] }
 
@@ -266,9 +269,17 @@ export function isLiveAnswer(value: unknown): value is LiveAnswer {
   if (!isRecord(value)) return false
   switch (value['kind']) {
     case 'project':
-      return isRecord(value['files']) && Array.isArray(value['assets'])
+      return (
+        typeof value['revision'] === 'number' &&
+        isRecord(value['files']) &&
+        Array.isArray(value['assets'])
+      )
     case 'applied':
-      return typeof value['step'] === 'string' && typeof value['revision'] === 'number'
+      return (
+        typeof value['step'] === 'string' &&
+        typeof value['before'] === 'number' &&
+        typeof value['revision'] === 'number'
+      )
     case 'refused':
       return (
         Array.isArray(value['faults']) &&

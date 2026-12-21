@@ -145,7 +145,7 @@ describe('the messages', () => {
       isStudioMessage({
         kind: 'answer',
         id: 'r1',
-        answer: { kind: 'applied', step: 'hst_aaaaaaaa', revision: 4 },
+        answer: { kind: 'applied', step: 'hst_aaaaaaaa', before: 3, revision: 4 },
       }),
     ).toBe(true)
     expect(
@@ -155,7 +155,8 @@ describe('the messages', () => {
         answer: { kind: 'refused', faults: [{ path: 'op.id', message: 'no such screen' }] },
       }),
     ).toBe(true)
-    expect(isLiveAnswer({ kind: 'project', files: {}, assets: [] })).toBe(true)
+    expect(isLiveAnswer({ kind: 'project', revision: 2, files: {}, assets: [] })).toBe(true)
+    expect(isLiveAnswer({ kind: 'project', files: {}, assets: [] })).toBe(false)
     expect(isLiveAnswer({ kind: 'refused', faults: [{ path: 3 }] })).toBe(false)
     expect(isStudioMessage({ kind: 'answer', id: 'r1', answer: { kind: 'maybe' } })).toBe(false)
   })
