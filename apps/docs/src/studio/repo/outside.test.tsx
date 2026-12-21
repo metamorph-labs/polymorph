@@ -97,11 +97,21 @@ function ScreenProbe() {
 /** A button anywhere in the document, by its words, once it is there. */
 const button = (name: string) =>
   vi.waitFor(() => {
-    const found = [...document.querySelectorAll<HTMLElement>('button, [role="radio"]')].find(
+    const found = [...document.querySelectorAll<HTMLElement>('button')].find(
       (candidate) =>
         candidate.textContent?.trim() === name || candidate.getAttribute('aria-label') === name,
     )
     if (found === undefined) throw new Error(`There is no button “${name}” yet.`)
+    return found
+  })
+
+/** A choice in the question, by the words it starts with: the whole card is its label. */
+const choice = (name: string) =>
+  vi.waitFor(() => {
+    const found = [...document.querySelectorAll<HTMLElement>('[role="dialog"] label')].find(
+      (candidate) => candidate.textContent?.startsWith(name) === true,
+    )
+    if (found === undefined) throw new Error(`There is no choice “${name}” yet.`)
     return found
   })
 
@@ -213,7 +223,7 @@ describe('a change made outside Studio, on the page', () => {
     expect(dialog.textContent).toContain('Choose which version to keep.')
     expect(state(session).outside).not.toBeNull()
 
-    await userEvent.click(await button('Take theirs'))
+    await userEvent.click(await choice('Take theirs'))
     await userEvent.click(await button('Apply'))
     await vi.waitFor(() => expect(state(session).outside).toBeNull())
     expect(document.body.textContent).toContain('The button reads “Go”, the text “Hi there”')

@@ -97,6 +97,7 @@ export function OutsideConflictDialog() {
                 mode="single"
                 label={conflict.title}
                 columns={2}
+                minColumns={2}
                 options={[
                   {
                     value: 'mine',
