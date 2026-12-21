@@ -42,7 +42,7 @@ import {
 } from './geometry'
 import { CANVAS_LAYERS } from './layers'
 import { openFrame } from './open'
-import { stepFor, stepTo } from './order'
+import { readingOrder, stepFor, stepTo } from './order'
 import { frameRequests } from './requests'
 import { addedBoxes, arrange, hearCanvas } from './run'
 import { liveCanvasSelection, selectedFrames } from './selection'
@@ -588,7 +588,7 @@ export function CanvasArea(slot: StudioSlotProps) {
       if (to === null) return true
       const next = event.shiftKey ? [...selection.filter((id) => id !== to), to] : [to]
       const frame = frames.find((each) => each.id === to)
-      const position = placed.findIndex((item) => item.id === to)
+      const position = readingOrder(placed).indexOf(to)
       if (frame !== undefined) {
         select(
           next,
