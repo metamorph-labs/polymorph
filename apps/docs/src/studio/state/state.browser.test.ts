@@ -181,7 +181,7 @@ describe('the view store', () => {
     view.set({ selection: ['n_hello000'] })
     expect(heard).toHaveBeenCalledTimes(1)
     view.set({ selection: ['n_hello000'], device: 'desktop' })
-    view.set({ panels: { design: true, history: false } })
+    view.set({ panels: { design: true, history: false, inspector: true } })
     expect(heard).toHaveBeenCalledTimes(1)
     view.set({ device: 390, mode: 'dark', dir: 'rtl', state: 'st_empty000' })
     expect(view.getSnapshot()).toMatchObject({ device: 390, mode: 'dark', dir: 'rtl' })

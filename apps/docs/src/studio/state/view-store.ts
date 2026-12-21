@@ -50,12 +50,38 @@ export const SHEET_START: SheetView = {
   member: null,
 }
 
+/** What the design panel at the start edge shows: the screen on show, or the system. */
+export type StartView = 'screen' | 'system'
+
 export interface StudioView {
-  /** The lasting ids of what is selected: screens, elements, frames. */
+  /**
+   * The lasting ids of what is selected, in the order they were selected: elements and placed
+   * blocks of the screen on show. Empty selects the screen itself.
+   */
   selection: readonly string[]
+  /** The element or placed block under the pointer, on the stage or in the layers, or `null`. */
+  hover: string | null
+  /**
+   * The element whose text is edited where the screen draws it, or `null`. The layers and the
+   * stage ask for an edit by setting it, and the stage clears it once the edit ends.
+   */
+  editing: string | null
   canvas: CanvasPlace
-  /** Which of Studio's panels are open. */
-  panels: { design: boolean; history: boolean }
+  /**
+   * Which of Studio's panels are open: the design panel at the start edge, and at the end edge
+   * the inspector, folded or open, or the history in its place.
+   */
+  panels: { design: boolean; history: boolean; inspector: boolean }
+  /**
+   * What the design panel shows: the screen (its layers) or the system. `null` shows the screen
+   * once the project has one, and the system before.
+   */
+  start: StartView | null
+  /**
+   * What a press on the screen on show does: selects what is under it (`select`), or reaches the
+   * screen itself, to try it as a person would (`try`).
+   */
+  pointer: 'select' | 'try'
   /** What the space under the bar shows: the project's screens or its system sheet. */
   area: 'screens' | 'sheet'
   /** What the system sheet shows. */
@@ -76,8 +102,12 @@ export interface StudioView {
 
 export const START: StudioView = {
   selection: [],
+  hover: null,
+  editing: null,
   canvas: { x: 0, y: 0, zoom: 1 },
-  panels: { design: true, history: false },
+  panels: { design: true, history: false, inspector: true },
+  start: null,
+  pointer: 'select',
   area: 'screens',
   sheet: SHEET_START,
   device: 'desktop',
@@ -93,7 +123,10 @@ export interface ViewStore {
   getSnapshot(): StudioView
   /** Changes some of the view. A change that leaves every field as it was notifies no one. */
   set(change: Partial<StudioView>): void
-  /** The view a newly opened project starts with: nothing selected, the first screen on show. */
+  /**
+   * The view a newly opened project starts with: nothing selected, the first screen on show, the
+   * design panel showing what suits the project.
+   */
   reset(): void
 }
 
@@ -132,7 +165,16 @@ export function createViewStore(initial: Partial<StudioView> = {}): ViewStore {
       notify()
     },
     reset() {
-      view = { ...view, selection: [], screen: null, state: null, pairing: null }
+      view = {
+        ...view,
+        selection: [],
+        hover: null,
+        editing: null,
+        screen: null,
+        state: null,
+        pairing: null,
+        start: null,
+      }
       notify()
     },
   }
