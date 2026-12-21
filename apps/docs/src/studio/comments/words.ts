@@ -22,3 +22,6 @@ export function ago(at: string, now = Date.now(), locale?: string): string {
   }
   return words.format(0, 'second')
 }
+
+/** Words as a sentence: a full stop at the end unless they end in one already. */
+export const sentence = (words: string) => (/[.!?…]$/.test(words) ? words : `${words}.`)

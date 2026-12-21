@@ -4,8 +4,9 @@ import { setMode } from '@polymorph/theme'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
+import { REGISTRY } from '../../registry'
 import { installThemes } from '../../themes'
-import { clear, drawPart } from '../blocks/parts.fixture'
+import { clear, drawPart, type Drawn } from '../blocks/parts.fixture'
 import { openComments, resetCommentsView, useCommentsView } from '../comments/view'
 import type { StudioSlotProps } from '../shell/slots'
 import { smallProject } from '../storage/project.fixture'
@@ -39,10 +40,7 @@ const FIRST = 'nte_first000'
 /** The canvas is scrolled so the small project's note, at (0, 900), is drawn at (100, 100). */
 const ORIGIN = { x: 100, y: -800 }
 
-let slot: StudioSlotProps | null = null
-
 function Layer(props: StudioSlotProps) {
-  slot = props
   return (
     <>
       <NotesLayer
@@ -56,6 +54,16 @@ function Layer(props: StudioSlotProps) {
     </>
   )
 }
+
+/** The props the page hands a part, as a key command is given them. */
+const slotOf = (drawn: Drawn): StudioSlotProps => ({
+  project: drawn.project(),
+  writable: true,
+  dispatch: drawn.dispatch,
+  view: drawn.views.getSnapshot(),
+  setView: drawn.views.set,
+  registry: REGISTRY,
+})
 
 const keys = (key: string) => ({
   key,
@@ -82,7 +90,7 @@ describe('a note on the canvas', () => {
   it('is added with N, typed into where it is, and named by its words', async () => {
     const drawn = drawPart((props) => <Layer {...props} />, smallProject())
     // The layer reports the middle of the canvas on show once it is measured.
-    await expect.poll(() => NOTE_KEYS.run(keys('n'), document.body, slot!)).toBe(true)
+    await expect.poll(() => NOTE_KEYS.run(keys('n'), document.body, slotOf(drawn))).toBe(true)
     const editor = page.getByRole('textbox', { name: 'Text of the note' })
     await expect.element(editor).toHaveFocus()
     await userEvent.keyboard('Ask Ana about the empty state')
@@ -94,15 +102,15 @@ describe('a note on the canvas', () => {
     expect(notesView()).toEqual({ selected: [added.id], editing: null })
 
     // T adds a label, which Enter ends.
-    expect(NOTE_KEYS.run(keys('t'), document.body, slot!)).toBe(true)
+    expect(NOTE_KEYS.run(keys('t'), document.body, slotOf(drawn))).toBe(true)
     await userEvent.keyboard('Onboarding{Enter}')
     expect(drawn.project().canvas.notes.at(-1)).toMatchObject({ kind: 'label', text: 'Onboarding' })
     await expect.element(page.getByRole('heading', { name: 'Onboarding' })).toBeVisible()
 
     // The keys do nothing while the person types or holds a modifier.
     const field = document.createElement('input')
-    expect(NOTE_KEYS.run(keys('n'), field, slot!)).toBe(false)
-    expect(NOTE_KEYS.run({ ...keys('n'), metaKey: true }, document.body, slot!)).toBe(false)
+    expect(NOTE_KEYS.run(keys('n'), field, slotOf(drawn))).toBe(false)
+    expect(NOTE_KEYS.run({ ...keys('n'), metaKey: true }, document.body, slotOf(drawn))).toBe(false)
     expect(await accessibilityFaults(drawn.host)).toEqual([])
   })
 

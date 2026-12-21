@@ -39,7 +39,7 @@ import {
   threadWords,
 } from './threads'
 import { draftFor, showList, showThread, useCommentsView } from './view'
-import { ago } from './words'
+import { ago, sentence } from './words'
 
 /**
  * The Comments panel: the project's comment threads, open or resolved, the latest first. A
@@ -160,7 +160,7 @@ function ThreadList({
         <Text size="sm" tone="secondary">
           {target === null
             ? 'Select a screen, an element or a note to comment on it.'
-            : `On ${targetWords(project, target)}. Press C to start one from anywhere.`}
+            : `${sentence(`On ${targetWords(project, target)}`)} Press C to start one from anywhere.`}
         </Text>
       </Stack>
       <SegmentedControl
@@ -188,7 +188,7 @@ function ThreadList({
               <List.Item
                 key={each.id}
                 title={threadWords(each) || 'An empty comment'}
-                description={`${first?.author || 'Someone'} on ${targetWords(project, each.on)}${
+                description={`${first?.author || 'Someone'} · ${targetWords(project, each.on)}${
                   replies === 0
                     ? ''
                     : replies === 1
@@ -364,13 +364,14 @@ function ThreadView({
         ) : undefined
       }
       actions={
-        writable ? (
+        // A reply is deleted alone; the first comment goes with its thread, as in Figma.
+        writable && index > 0 ? (
           <Button
             variant="ghost"
             tone="neutral"
             size="sm"
             icon="delete"
-            label={index === 0 && replies.length === 0 ? 'Delete the comment' : 'Delete'}
+            label="Delete the reply"
             onClick={() => {
               run(deleteComment(thread, comment.id))
             }}
@@ -470,7 +471,7 @@ function ThreadView({
             tone="danger"
             size="sm"
             icon="delete"
-            label="Delete the whole thread"
+            label="Delete the thread"
             onClick={() => {
               if (run(deleteThread(thread))) showThread(null)
             }}
