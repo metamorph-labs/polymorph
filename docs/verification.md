@@ -190,6 +190,7 @@ pass. It may only declare a skip on a limit of the test tooling, and
 | `SCROLLBARS_ARE_HIDDEN` | Firefox | A test that reads the computed scrollbar. Playwright's headless Firefox hides every scrollbar. |
 | `NO_MEDIA_EMULATION` | Firefox, WebKit | A test that turns on `prefers-reduced-motion` through a DevTools session, which only Chromium has. |
 | `NO_LONG_TASKS` | Firefox, WebKit | A test that reads long tasks, such as Studio's canvas speed law. Only Chromium reports the `longtask` entry type. |
+| `KEY_ACTS_BEFORE_COMMIT` | Firefox | A test that leaves a member with roving focus, such as SegmentedControl or Tabs, by Shift+Tab. Playwright's Firefox acts on a key before React commits what its keydown changed. |
 | `NO_TEST_FOLDER` | WebKit | A test that makes a folder in the browser's private file system to stand in for one a person picks, as Studio's storage tests do. Playwright's WebKit refuses it. |
 
 A limit belongs to the tooling or to a setting of the engine. A member that behaves differently on

@@ -15,7 +15,7 @@ import {
   type ScreenValue,
   type SpotReading,
 } from '@polymorph/project'
-import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
+import { KEY_ACTS_BEFORE_COMMIT, TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { toast } from '@polymorph/react-ui'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
@@ -1563,8 +1563,9 @@ export function rebuildLaw(file: string, id: string) {
 
   describe(`rebuilding the starter’s ${file} screen`, () => {
     for (const run of ['mouse', 'keys'] as const) {
-      // The keys run reaches buttons with Tab, which WebKit's Tab passes over.
-      it.skipIf(run === 'keys' && TAB_PASSES_BUTTONS)(
+      // The keys run reaches buttons with Tab, which WebKit's Tab passes over, and leaves the
+      // inspector's segmented controls with Shift+Tab, which Playwright's Firefox acts on too soon.
+      it.skipIf(run === 'keys' && (TAB_PASSES_BUTTONS || KEY_ACTS_BEFORE_COMMIT))(
         `with the ${run === 'mouse' ? 'pointer' : 'keys alone'}`,
         async () => {
           const result = await rebuild(file, id, run)

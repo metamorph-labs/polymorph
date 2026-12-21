@@ -76,3 +76,17 @@ export const NO_LONG_TASKS = ENGINE !== 'chromium'
  * everywhere.
  */
 export const NO_TEST_FOLDER = ENGINE === 'webkit'
+
+/**
+ * A key the test presses is acted on before its keydown's microtasks run.
+ *
+ * Playwright's Firefox dispatches a key from privileged script, so the
+ * microtask checkpoint after each listener waits until the browser has moved
+ * focus. React commits a keydown's state change in such a microtask. Radix's
+ * roving focus takes a group out of the tab order on Shift+Tab that way, so
+ * Firefox, which stops on the group itself, finds it still in the order and the
+ * group puts focus back on its item. A key a person presses dispatches with an
+ * empty stack, and the change is committed first. A test that leaves a member
+ * with roving focus by Shift+Tab skips on Firefox.
+ */
+export const KEY_ACTS_BEFORE_COMMIT = ENGINE === 'firefox'
