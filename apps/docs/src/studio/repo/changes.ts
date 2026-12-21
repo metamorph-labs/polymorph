@@ -74,8 +74,7 @@ function elementLine(
   if (was['component'] !== is['component'] && typeof is['component'] === 'string') {
     return `${capital(name)} became ${is['component']}`
   }
-  const props = (node: Record<string, unknown>) =>
-    (node['props'] ?? {}) as Record<string, unknown>
+  const props = (node: Record<string, unknown>) => (node['props'] ?? {}) as Record<string, unknown>
   const changed = [...new Set([...Object.keys(props(was)), ...Object.keys(props(is))])].filter(
     (key) =>
       !equal(props(was)[key], props(is)[key]) &&
@@ -99,7 +98,9 @@ function elementLine(
   const words = [
     ...(text ? ['text'] : []),
     ...[...changed, ...other].map((key) =>
-      lower(fieldWords('element', key in props(is) || key in props(was) ? ['props', key] : [key]).what),
+      lower(
+        fieldWords('element', key in props(is) || key in props(was) ? ['props', key] : [key]).what,
+      ),
     ),
   ]
   return `Changed the ${listed([...new Set(words)])} of ${nodeWords(is, after)}`
@@ -129,7 +130,12 @@ function treeLines(
   const removed = new Set(tree.removed)
   const lines: ChangeLine[] = []
   const line = (id: string, title: string, shown: boolean) =>
-    lines.push({ key: `${key} ${id} ${String(lines.length)}`, title, where, target: target(shown ? id : null) })
+    lines.push({
+      key: `${key} ${id} ${String(lines.length)}`,
+      title,
+      where,
+      target: target(shown ? id : null),
+    })
   for (const id of tree.added) {
     const place = is.get(id)
     if (place === undefined || (place.parent !== null && added.has(place.parent.id))) continue
@@ -162,7 +168,12 @@ function treeLines(
   const rest = lines.length - (ELEMENT_LINES - 1)
   return [
     ...lines.slice(0, ELEMENT_LINES - 1),
-    { key: `${key} more`, title: `And ${counted(rest, 'other change')}`, where, target: target(null) },
+    {
+      key: `${key} more`,
+      title: `And ${counted(rest, 'other change')}`,
+      where,
+      target: target(null),
+    },
   ]
 }
 
@@ -214,7 +225,12 @@ function countedLines(key: string, changes: Changes, one: string, where: string)
   const lines: ChangeLine[] = []
   const add = (verb: string, ids: string[]) => {
     if (ids.length > 0) {
-      lines.push({ key: `${key} ${verb}`, title: `${verb} ${counted(ids.length, one)}`, where, target: NONE })
+      lines.push({
+        key: `${key} ${verb}`,
+        title: `${verb} ${counted(ids.length, one)}`,
+        where,
+        target: NONE,
+      })
     }
   }
   add('Added', changes.added)
@@ -228,9 +244,7 @@ function pairingFor(project: Project, system: string): Pairing {
   const main = project.manifest.main
   if (main.system === system) return main
   const worn = Object.values(project.screens).find((screen) => screen.theme?.system === system)
-  return (
-    worn?.theme ?? { system, palette: project.systems[system]?.defaultPalette ?? main.palette }
-  )
+  return worn?.theme ?? { system, palette: project.systems[system]?.defaultPalette ?? main.palette }
 }
 
 /** What changed from `before` to `after`, as lines a designer reads, in the order of the project. */
@@ -267,13 +281,15 @@ export function changesInWords(before: Project, after: Project): ChangeLine[] {
       })
     }
     for (const name of changes.removed) {
-      lines.push({ key: `${kind} ${name} removed`, title: `Removed the ${noun} ${quoted(name)}`, target: NONE })
+      lines.push({
+        key: `${kind} ${name} removed`,
+        title: `Removed the ${noun} ${quoted(name)}`,
+        target: NONE,
+      })
     }
     for (const name of changes.changed) {
       const target: HealthTarget =
-        kind === 'system'
-          ? { kind: 'system', pairing: pairingFor(after, name) }
-          : { kind: 'none' }
+        kind === 'system' ? { kind: 'system', pairing: pairingFor(after, name) } : { kind: 'none' }
       lines.push(
         ...fieldLines(
           kind,
@@ -300,7 +316,11 @@ export function changesInWords(before: Project, after: Project): ChangeLine[] {
   for (const id of comparison.screens.removed) {
     const screen = before.screens[id]
     if (screen === undefined) continue
-    lines.push({ key: `screen ${id} removed`, title: `Removed the screen ${screenWords(screen.name)}`, target: NONE })
+    lines.push({
+      key: `screen ${id} removed`,
+      title: `Removed the screen ${screenWords(screen.name)}`,
+      target: NONE,
+    })
   }
   for (const id of comparison.screens.changed) {
     const was = before.screens[id]
@@ -319,7 +339,9 @@ export function changesInWords(before: Project, after: Project): ChangeLine[] {
         target: target(null),
       })
     }
-    const fields = changedKeys(was, is).filter((key) => !['root', 'name', 'id', 'spec'].includes(key))
+    const fields = changedKeys(was, is).filter(
+      (key) => !['root', 'name', 'id', 'spec'].includes(key),
+    )
     if (fields.length > 0) {
       lines.push({
         key: `screen ${id} fields`,
@@ -330,7 +352,16 @@ export function changesInWords(before: Project, after: Project): ChangeLine[] {
     }
     const tree = comparison.screens.elements[id]
     if (tree !== undefined) {
-      lines.push(...treeLines(`screen ${id}`, tree, { before: was.root, after: is.root }, projects, where, target))
+      lines.push(
+        ...treeLines(
+          `screen ${id}`,
+          tree,
+          { before: was.root, after: is.root },
+          projects,
+          where,
+          target,
+        ),
+      )
     }
   }
 
@@ -338,13 +369,21 @@ export function changesInWords(before: Project, after: Project): ChangeLine[] {
   for (const id of comparison.blocks.added) {
     const block = after.blocks[id]
     if (block !== undefined) {
-      lines.push({ key: `block ${id} added`, title: `Added the block ${quoted(block.name)}`, target: NONE })
+      lines.push({
+        key: `block ${id} added`,
+        title: `Added the block ${quoted(block.name)}`,
+        target: NONE,
+      })
     }
   }
   for (const id of comparison.blocks.removed) {
     const block = before.blocks[id]
     if (block !== undefined) {
-      lines.push({ key: `block ${id} removed`, title: `Removed the block ${quoted(block.name)}`, target: NONE })
+      lines.push({
+        key: `block ${id} removed`,
+        title: `Removed the block ${quoted(block.name)}`,
+        target: NONE,
+      })
     }
   }
   for (const id of comparison.blocks.changed) {
@@ -361,7 +400,16 @@ export function changesInWords(before: Project, after: Project): ChangeLine[] {
     }
     const tree = comparison.blocks.elements[id]
     if (tree !== undefined) {
-      lines.push(...treeLines(`block ${id}`, tree, { before: was.root, after: is.root }, projects, where, () => NONE))
+      lines.push(
+        ...treeLines(
+          `block ${id}`,
+          tree,
+          { before: was.root, after: is.root },
+          projects,
+          where,
+          () => NONE,
+        ),
+      )
     }
   }
 
@@ -376,7 +424,11 @@ export function changesInWords(before: Project, after: Project): ChangeLine[] {
     ['Changed', comparison.assets.changed, after],
   ] as const) {
     for (const id of ids) {
-      lines.push({ key: `asset ${id} ${verb}`, title: `${verb} ${asset(project, id)}`, target: NONE })
+      lines.push({
+        key: `asset ${id} ${verb}`,
+        title: `${verb} ${asset(project, id)}`,
+        target: NONE,
+      })
     }
   }
 

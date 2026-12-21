@@ -100,7 +100,11 @@ export function valueWords(value: unknown, project: Project | null): string {
       return asset === undefined ? 'An asset' : `The ${asset.kind} ${quoted(asset.name)}`
     }
     const entries = Object.entries(value)
-    if (entries.length > 0 && entries.length <= 3 && entries.every(([, inner]) => !isRecord(inner))) {
+    if (
+      entries.length > 0 &&
+      entries.length <= 3 &&
+      entries.every(([, inner]) => !isRecord(inner))
+    ) {
       return entries
         .map(([key, inner]) => `${propWords(key)} ${valueWords(inner, project)}`)
         .join(', ')
@@ -180,8 +184,8 @@ const ELEMENT_FIELDS: Record<string, FieldWords> = {
 
 /** A frame's, a note's, a group's or an arrow's fields on the canvas. */
 const CANVAS_FIELDS: Record<string, FieldWords> = {
-  x: { what: 'Place on the canvas' },
-  y: { what: 'Place on the canvas' },
+  x: { what: 'X' },
+  y: { what: 'Y' },
   width: { what: 'Width' },
   height: { what: 'Height' },
   text: { what: 'Text' },
@@ -210,7 +214,15 @@ function mainWords(value: unknown): string {
 
 /** What kind of file a path is, for the words its fields take. */
 export type FileKind =
-  'manifest' | 'system' | 'palette' | 'screen' | 'block' | 'canvas' | 'comments' | 'assets' | 'other'
+  | 'manifest'
+  | 'system'
+  | 'palette'
+  | 'screen'
+  | 'block'
+  | 'canvas'
+  | 'comments'
+  | 'assets'
+  | 'other'
 
 /** The kind of a file of a project, by its path. */
 export function fileKind(path: string): FileKind {
