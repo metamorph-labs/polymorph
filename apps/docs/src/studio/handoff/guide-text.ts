@@ -74,7 +74,11 @@ export function guideMarkdown(guide: SystemGuide): string {
         '',
         ...table(
           ['Colour', 'Mode', 'Value'],
-          palette.pins.map((pin) => [pin.role, pin.mode === 'light' ? 'Light' : 'Dark', code(pin.color)]),
+          palette.pins.map((pin) => [
+            pin.role,
+            pin.mode === 'light' ? 'Light' : 'Dark',
+            code(pin.color),
+          ]),
         ),
       )
     }
@@ -117,7 +121,13 @@ export function guideMarkdown(guide: SystemGuide): string {
           '',
           ...table(
             ['Member', 'Change', 'Kind', 'Where', 'Why'],
-            guide.oneOffs.map((each) => [each.member, each.change, each.kind, each.where, each.because]),
+            guide.oneOffs.map((each) => [
+              each.member,
+              each.change,
+              each.kind,
+              each.where,
+              each.because,
+            ]),
           ),
         ]),
   )
@@ -140,7 +150,8 @@ export function guideMarkdown(guide: SystemGuide): string {
 
 function tokenMarkdown(tokens: GuideTokens): string[] {
   const lines = [`### ${tokens.pairing.system} with ${tokens.pairing.palette}`, '']
-  if (tokens.fault !== undefined) return [...lines, `The tokens cannot be built: ${tokens.fault}`, '']
+  if (tokens.fault !== undefined)
+    return [...lines, `The tokens cannot be built: ${tokens.fault}`, '']
   for (const family of tokens.families) {
     lines.push(
       `#### ${family.family}`,
@@ -310,7 +321,10 @@ export function guideHtml(guide: SystemGuide, css: string): string {
 
   add('<h2 id="palettes">Palettes</h2>')
   for (const palette of guide.palettes) {
-    add(`<h3>${escape(palette.name)}</h3>`, htmlTable(['Choice', 'Setting'], words(palette.choices)))
+    add(
+      `<h3>${escape(palette.name)}</h3>`,
+      htmlTable(['Choice', 'Setting'], words(palette.choices)),
+    )
     if (palette.pins.length > 0) {
       add(
         '<p><strong>Pinned colours.</strong> The palette sets these exactly; the system derives every other.</p>',
@@ -379,7 +393,15 @@ export function guideHtml(guide: SystemGuide, css: string): string {
           '<p>Where a screen changes a member in a way the system does not give, with the reason.</p>',
           htmlTable(
             ['Member', 'Change', 'Kind', 'Where', 'Why'],
-            words(guide.oneOffs.map((each) => [each.member, each.change, each.kind, each.where, each.because])),
+            words(
+              guide.oneOffs.map((each) => [
+                each.member,
+                each.change,
+                each.kind,
+                each.where,
+                each.because,
+              ]),
+            ),
           ),
         ].join('\n'),
   )

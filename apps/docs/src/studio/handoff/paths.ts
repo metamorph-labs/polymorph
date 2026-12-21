@@ -1,10 +1,4 @@
-import {
-  kebab,
-  pairingOf,
-  type Pairing,
-  type Project,
-  type Screen,
-} from '@polymorph/project'
+import { kebab, pairingOf, type Pairing, type Project, type Screen } from '@polymorph/project'
 import { nativePairingNames } from '@polymorph/theme'
 
 import { filePath, type HandoffTarget } from './targets'
@@ -54,8 +48,7 @@ export function pairingsOf(
 }
 
 /** The system's and the palette's files in the design project. */
-export const systemPath = (pairing: Pairing): string =>
-  `${DESIGN}/systems/${pairing.system}.json`
+export const systemPath = (pairing: Pairing): string => `${DESIGN}/systems/${pairing.system}.json`
 export const palettePath = (pairing: Pairing): string =>
   `${DESIGN}/palettes/${pairing.palette}.json`
 

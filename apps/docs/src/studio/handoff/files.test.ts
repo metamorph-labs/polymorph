@@ -83,7 +83,9 @@ describe('a handoff’s files', () => {
       }),
       false,
     )
-    expect(text).toContain('| Welcome view | `react/WelcomeView.tsx` | None: A native screen’s root')
+    expect(text).toContain(
+      '| Welcome view | `react/WelcomeView.tsx` | None: A native screen’s root',
+    )
     expect(text).toContain('`design/systems/plain.json`')
     expect(text).toContain("polymorphTheme({ systems: ['relay-handoff/design/systems/plain.json']")
     expect(text).toContain('`ios/plain-neutral.json`')
@@ -136,14 +138,18 @@ describe('the prompt for the developer’s agent', () => {
       version: '1.0.30',
       emissions: new Map([['scr_welcome0', CODE]]),
     })
-    expect(prompt).toContain('Build the screen “Welcome view” of the design “Relay” into this React app.')
+    expect(prompt).toContain(
+      'Build the screen “Welcome view” of the design “Relay” into this React app.',
+    )
     expect(prompt).toContain('`relay-handoff/react/WelcomeView.tsx`')
     expect(prompt).toContain('`relay-handoff/design/systems/plain.json`')
     expect(prompt).toContain('`WelcomeViewStates`')
     expect(prompt).toContain('npx -y @metamorph-labs/polymorph@1.0.30 agents --framework react')
     expect(prompt).toContain('npx -y @metamorph-labs/polymorph@1.0.30 validate')
     expect(prompt).toContain('npx -y @metamorph-labs/polymorph@1.0.30 check src')
-    expect(prompt).toContain('npx -y @metamorph-labs/polymorph@1.0.30 project check relay-handoff/design')
+    expect(prompt).toContain(
+      'npx -y @metamorph-labs/polymorph@1.0.30 project check relay-handoff/design',
+    )
     // The screen shows the project's logo, so the images are named.
     expect(prompt).toContain('relay-handoff/design/assets/images/')
     expect(prompt).not.toContain('npx polymorph')
@@ -183,13 +189,17 @@ describe('the prompt for the developer’s agent', () => {
 
   it('lists the systems per screen when the screens wear more than one', () => {
     const from = project()
-    const second = { ...welcome(from), id: 'scr_second0', name: 'Second', theme: { system: 'plain', palette: 'other' } }
+    const second = {
+      ...welcome(from),
+      id: 'scr_second0',
+      name: 'Second',
+      theme: { system: 'plain', palette: 'other' },
+    }
     from.palettes['other'] = { ...(from.palettes['neutral'] as object), name: 'other' } as never
     from.screens['scr_second0'] = second
-    expect(pairingsOf(from, [welcome(from), second]).map(({ pairing }) => pairing.palette)).toEqual([
-      'neutral',
-      'other',
-    ])
+    expect(pairingsOf(from, [welcome(from), second]).map(({ pairing }) => pairing.palette)).toEqual(
+      ['neutral', 'other'],
+    )
     const prompt = promptFor({
       project: from,
       screens: [welcome(from), second],

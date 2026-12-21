@@ -1,4 +1,4 @@
-import type { Project } from '@polymorph/project'
+import { tokenTable, type Project } from '@polymorph/project'
 import { describe, expect, it } from 'vitest'
 
 import { REGISTRY } from '../../registry'
@@ -8,6 +8,15 @@ import { guideName, guideStylesheet, systemGuide } from './guide'
 import { guideHtml, guideMarkdown } from './guide-text'
 
 /** The system guide's model and its two files, from projects built here and the starter project. */
+
+/** A colour the plain system draws, to pin: a test writes no colour of its own. */
+function drawn(name: string): string {
+  const table = tokenTable(smallProject(), { system: 'plain', palette: 'neutral' }, REGISTRY)
+  if (!table.ok) throw new Error('the pairing does not resolve')
+  return (table.table.light.find((row) => row.name === name) as { value: string }).value
+}
+
+const PIN = drawn('--pm-danger-solid')
 
 /** The small project with a one-off, a member exception and a pinned colour. */
 function decided(): Project {
@@ -28,7 +37,7 @@ function decided(): Project {
     },
   }
   const neutral = project.palettes['neutral'] as Project['palettes'][string]
-  project.palettes['neutral'] = { ...neutral, pins: { light: { 'accent.bg': '#1f4fd8' } } }
+  project.palettes['neutral'] = { ...neutral, pins: { light: { 'accent.bg': PIN } } }
   const welcome = project.screens['scr_welcome0'] as Project['screens'][string]
   project.screens['scr_welcome0'] = {
     ...welcome,
@@ -70,7 +79,7 @@ describe('the system guide', () => {
   it('names each palette’s colours and the ones it pins', () => {
     const [neutral] = systemGuide(decided(), REGISTRY, '1.0.30').palettes
     expect(neutral?.choices).toContainEqual(['Colour strength', 'None'])
-    expect(neutral?.pins).toEqual([{ role: 'Accent fill', mode: 'light', color: '#1f4fd8' }])
+    expect(neutral?.pins).toEqual([{ role: 'Accent fill', mode: 'light', color: PIN }])
   })
 
   it('lists every token of each pairing in use, in light and dark, by family', () => {
@@ -79,7 +88,7 @@ describe('the system guide', () => {
     expect(tokens?.fault).toBeUndefined()
     const accent = tokens?.families.find((family) => family.family === 'Accent')
     const fill = accent?.rows.find((row) => row.name === '--pm-accent-bg')
-    expect(fill).toMatchObject({ light: '#1f4fd8', source: 'Pinned, dark: derived' })
+    expect(fill).toMatchObject({ light: PIN, source: 'Pinned, dark: derived' })
     expect(tokens?.families.map((family) => family.family)).toContain('Corners')
   })
 
@@ -113,11 +122,20 @@ describe('the system guide', () => {
   it('writes Markdown with a table for each part', () => {
     const markdown = guideMarkdown(systemGuide(decided(), REGISTRY, '1.0.30'))
     expect(markdown.startsWith('# Relay: system guide\n')).toBe(true)
-    for (const heading of ['## Systems', '## Palettes', '## Tokens', '## Members in use', '## One-offs', '## Screens']) {
+    for (const heading of [
+      '## Systems',
+      '## Palettes',
+      '## Tokens',
+      '## Members in use',
+      '## One-offs',
+      '## Screens',
+    ]) {
       expect(markdown).toContain(`\n${heading}\n`)
     }
-    expect(markdown).toContain('| Card | Corners of cards and panels: Large | Cards are softer than fields here. |')
-    expect(markdown).toContain('| `--pm-accent-bg` | `#1f4fd8` |')
+    expect(markdown).toContain(
+      '| Card | Corners of cards and panels: Large | Cards are softer than fields here. |',
+    )
+    expect(markdown).toContain(`| \`--pm-accent-bg\` | \`${PIN}\` |`)
   })
 
   it('writes an HTML page that wears the main system and escapes what the project says', () => {
@@ -129,7 +147,7 @@ describe('the system guide', () => {
     expect(html.startsWith('<!doctype html>')).toBe(true)
     expect(html).toContain('<html lang="en" data-system="plain" data-palette="neutral">')
     expect(html).toContain('<title>Relay &lt;beta&gt;: system guide</title>')
-    expect(html).toContain('<span class="swatch" style="background: #1f4fd8"></span>')
+    expect(html).toContain(`<span class="swatch" style="background: ${PIN}"></span>`)
     expect(html).not.toContain('<beta>')
     expect(html).not.toContain('<script')
   })

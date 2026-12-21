@@ -10,7 +10,7 @@ import {
   type OneOffPlace,
   type Pairing,
   type Project,
-  type ProjectRegistry,
+  type SystemRegistry,
   type Screen,
 } from '@polymorph/project'
 import { isActionType, takesNodeType } from '@polymorph/spec/validate'
@@ -109,7 +109,7 @@ export function pairingsInUse(project: Project): Pairing[] {
 }
 
 /** The checker's faults and the comments that lost their place. */
-function problems(project: Project, registry: ProjectRegistry): HealthLine[] {
+function problems(project: Project, registry: SystemRegistry): HealthLine[] {
   const checked = checkProject(project, registry)
   if (!('faults' in checked)) {
     return checked.lost.map((lost) => ({
@@ -166,7 +166,7 @@ function problems(project: Project, registry: ProjectRegistry): HealthLine[] {
 }
 
 /** The contrast laws' faults, for each pairing in use. */
-function readable(project: Project, registry: ProjectRegistry): HealthLine[] {
+function readable(project: Project, registry: SystemRegistry): HealthLine[] {
   return pairingsInUse(project).flatMap((pairing) =>
     readability(project, pairing, registry).faults.map((fault, index) => ({
       key: `readability ${pairing.system} ${pairing.palette} ${String(index)}`,
@@ -282,7 +282,7 @@ function flowLines(project: Project): HealthLine[] {
 }
 
 /** The report's sections, each with its lines. */
-export function healthReport(project: Project, registry: ProjectRegistry): HealthSection[] {
+export function healthReport(project: Project, registry: SystemRegistry): HealthSection[] {
   const places = oneOffs(project)
   return [
     {

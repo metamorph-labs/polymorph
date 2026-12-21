@@ -91,7 +91,9 @@ function split(input: PromptInput): { written: Screen[]; unwritten: [Screen, str
 
 const WEB_INSTALL = (input: PromptInput): string[] => {
   const groups = pairingsOf(input.project, input.screens)
-  const systems = [...new Set(groups.map(({ pairing }) => `'${input.folder}/${systemPath(pairing)}'`))]
+  const systems = [
+    ...new Set(groups.map(({ pairing }) => `'${input.folder}/${systemPath(pairing)}'`)),
+  ]
   const palettes = [
     ...new Set(groups.map(({ pairing }) => `'${input.folder}/${palettePath(pairing)}'`)),
   ]
@@ -221,7 +223,9 @@ function holdsLines(input: PromptInput, target: HandoffTarget | 'all'): string[]
       lines.push(
         `- Each screen's code, one folder per framework: ${coded
           .map((each) => `${at(folder, `${each.folder}/`)} (${each.label})`)
-          .join(', ')}. Use the folder for this app's framework. \`${folder}/README.md\` lists any screen a framework has no code for, and why.`,
+          .join(
+            ', ',
+          )}. Use the folder for this app's framework. \`${folder}/README.md\` lists any screen a framework has no code for, and why.`,
       )
     }
     if (held.includes('elements')) {

@@ -116,7 +116,10 @@ export function kotlinTheme(theme: ResolvedTheme, pairing: Pairing): string {
 }
 
 /** The files each target's theme is written to, for the pairings the screens wear. */
-function themeFiles(input: HandoffInput, targets: readonly HandoffTarget[]): HandoffFile[] | string {
+function themeFiles(
+  input: HandoffInput,
+  targets: readonly HandoffTarget[],
+): HandoffFile[] | string {
   const files: HandoffFile[] = []
   const palettes = Object.values(input.project.palettes)
   for (const { pairing } of pairingsOf(input.project, input.screens)) {
@@ -171,7 +174,9 @@ export function readme(input: HandoffInput, icons: boolean): string {
     if (emission?.kind === 'refused') return `None: ${cell(emission.reasons[0] ?? '')}`
     return `\`${codePath(target, screen)}\``
   }
-  const web = targets.filter((target) => targetInfo(target).group === 'web' && target !== 'elements')
+  const web = targets.filter(
+    (target) => targetInfo(target).group === 'web' && target !== 'elements',
+  )
   const lines = [
     `# ${project.manifest.name}: handoff`,
     '',
@@ -191,7 +196,9 @@ export function readme(input: HandoffInput, icons: boolean): string {
     '## The system',
     '',
     ...(groups.length === 1
-      ? [`The screens wear the system ${pairingPhrase((groups[0] as (typeof groups)[number]).pairing)}.`]
+      ? [
+          `The screens wear the system ${pairingPhrase((groups[0] as (typeof groups)[number]).pairing)}.`,
+        ]
       : groups.map(
           ({ pairing, screens: wearing }) =>
             `- ${pairingPhrase(pairing)}: ${wearing.map((screen) => screenTitle(screen.name)).join(', ')}`,
@@ -214,7 +221,7 @@ export function readme(input: HandoffInput, icons: boolean): string {
       `polymorphTheme({ systems: [${[...new Set(systems)].join(', ')}], palettes: [${[...new Set(palettes)].join(', ')}] })`,
       '```',
       '',
-      "and the app imports `virtual:polymorph/theme` before it renders.",
+      'and the app imports `virtual:polymorph/theme` before it renders.',
       '',
     )
   }

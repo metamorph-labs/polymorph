@@ -15,14 +15,7 @@ import { nativeDeclarations } from '@polymorph/spec/validate'
  */
 
 export type HandoffTarget =
-  | 'react'
-  | 'vue'
-  | 'svelte'
-  | 'solid'
-  | 'angular'
-  | 'elements'
-  | 'ios'
-  | 'android'
+  'react' | 'vue' | 'svelte' | 'solid' | 'angular' | 'elements' | 'ios' | 'android'
 
 /** Where a target's code runs. */
 export type TargetGroup = 'web' | 'phones'

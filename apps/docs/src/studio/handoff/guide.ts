@@ -5,7 +5,7 @@ import {
   tokenTable,
   type Pairing,
   type Project,
-  type ProjectRegistry,
+  type SystemRegistry,
   type ScreenValue,
 } from '@polymorph/project'
 import {
@@ -218,7 +218,7 @@ function paletteOf(project: Project, name: string, palette: Palette): GuidePalet
   }
 }
 
-function tokensOf(project: Project, pairing: Pairing, registry: ProjectRegistry): GuideTokens {
+function tokensOf(project: Project, pairing: Pairing, registry: SystemRegistry): GuideTokens {
   const result = tokenTable(project, pairing, registry)
   if (!result.ok) {
     return {
@@ -248,7 +248,7 @@ function tokensOf(project: Project, pairing: Pairing, registry: ProjectRegistry)
 }
 
 /** The vocabulary's members each screen draws, counted through the blocks it places. */
-function membersOf(project: Project, registry: ProjectRegistry): GuideMember[] {
+function membersOf(project: Project, registry: SystemRegistry): GuideMember[] {
   const known = new Set(registry.components.map((component) => component.name))
   const counts = new Map<string, { count: number; screens: Set<string> }>()
   const walk = (value: ScreenValue, screen: string, inside: readonly string[]) => {
@@ -280,7 +280,7 @@ function membersOf(project: Project, registry: ProjectRegistry): GuideMember[] {
 /** The guide's model, from the project. */
 export function systemGuide(
   project: Project,
-  registry: ProjectRegistry,
+  registry: SystemRegistry,
   version: string,
 ): SystemGuide {
   const sortedNames = (record: Record<string, unknown>) =>

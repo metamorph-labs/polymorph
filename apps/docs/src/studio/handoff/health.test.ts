@@ -18,7 +18,11 @@ function busyProject(): Project {
   const welcome = project.screens['scr_welcome0'] as Project['screens'][string]
   project.screens['scr_welcome0'] = {
     ...welcome,
-    inputs: [...welcome.inputs, { name: 'greeting', type: 'string' }, { name: 'count', type: 'number' }],
+    inputs: [
+      ...welcome.inputs,
+      { name: 'greeting', type: 'string' },
+      { name: 'count', type: 'number' },
+    ],
     states: [{ id: 'st_default0', name: 'Default', data: { greeting: 'Hello' } }],
     root: {
       id: 'n_stack000',
@@ -108,7 +112,11 @@ describe('the health report', () => {
       '“Welcome view”, “Default”: no data for count',
       '“Second” has no states',
     ])
-    expect(lines[0]?.target).toEqual({ kind: 'screen', screen: 'scr_welcome0', state: 'st_default0' })
+    expect(lines[0]?.target).toEqual({
+      kind: 'screen',
+      screen: 'scr_welcome0',
+      state: 'st_default0',
+    })
   })
 
   it('names screens no arrow leads to or from, but not the first screen’s way in', () => {
@@ -116,9 +124,9 @@ describe('the health report', () => {
     const lines = section(healthReport(project, REGISTRY), 'flows').lines
     expect(lines.map((line) => line.title)).toEqual(['No arrow leads on from “Second”'])
     project.canvas.arrows = []
-    expect(section(healthReport(project, REGISTRY), 'flows').lines.map((line) => line.title)).toEqual(
-      ['No arrows yet'],
-    )
+    expect(
+      section(healthReport(project, REGISTRY), 'flows').lines.map((line) => line.title),
+    ).toEqual(['No arrows yet'])
   })
 
   it('lists a comment that lost its place, and opens it in Comments', () => {
@@ -127,7 +135,9 @@ describe('the health report', () => {
       id: 'thr_gone0000',
       on: { screen: 'scr_welcome0', element: 'n_gone0000' },
       resolved: false,
-      comments: [{ id: 'cmt_gone0000', author: 'Bo', at: '2026-12-21T08:00:00.000Z', text: 'Here?' }],
+      comments: [
+        { id: 'cmt_gone0000', author: 'Bo', at: '2026-12-21T08:00:00.000Z', text: 'Here?' },
+      ],
     })
     const lines = section(healthReport(project, REGISTRY), 'problems').lines
     expect(lines).toEqual([
