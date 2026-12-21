@@ -42,10 +42,16 @@ export function emitOptionsOf(project: Project): Required<Pick<EmitOptions, 'blo
 /** A project's screen as a screen spec: the spec with the project's additions, which the emitters lower. */
 export const specOf = (screen: Screen): ScreenSpec => screen as unknown as ScreenSpec
 
-/** An emitter's or a check's message as a sentence. */
+/**
+ * An emitter's or a check's message as a sentence: a first word that is a plain word starts with a
+ * capital, and a name from code (`n_title000`, `onSave`) is left as it is written.
+ */
 export function sentence(message: string): string {
   const trimmed = message.trim()
-  const capital = trimmed.charAt(0).toUpperCase() + trimmed.slice(1)
+  const first = trimmed.split(/\s/)[0] ?? ''
+  const capital = /^[a-z]+[,:;]?$/.test(first)
+    ? trimmed.charAt(0).toUpperCase() + trimmed.slice(1)
+    : trimmed
   return /[.!?]$/.test(capital) ? capital : `${capital}.`
 }
 
