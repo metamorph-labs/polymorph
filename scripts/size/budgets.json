@@ -45,15 +45,15 @@
     "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "runtime-screen-selective": {
-    "js": 96,
+    "js": 99,
     "css": 9,
     "requests": 2,
     "floor": "react-floor",
     "incremental": {
-      "js": 37,
+      "js": 40,
       "css": 9
     },
-    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
+    "reason": "The run-time walk lowers a design project's additions (ids, states, placed blocks, assets) before it draws"
   },
   "vue-floor": {
     "js": 24,
@@ -168,15 +168,15 @@
     "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
   },
   "elements-screen": {
-    "js": 92,
+    "js": 96,
     "css": 12,
     "requests": 49,
     "floor": "elements-floor",
     "incremental": {
-      "js": 59,
+      "js": 61,
       "css": 8
     },
-    "reason": "Three changes land together: a Solid member reads its props without leaving a computation behind, a system chooses the current nav item and the rail, and each no-build member's definition is a file apart from its code, so a first render is at most six request rounds"
+    "reason": "The run-time walk lowers a design project's additions (ids, states, placed blocks, assets) before it draws"
   },
   "svelte-floor": {
     "js": 10,
