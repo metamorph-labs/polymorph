@@ -1,0 +1,75 @@
+/* The flow arrows on the canvas (`ArrowLines.tsx`). Harness CSS: lines drawn over the canvas's
+   frames, which no member draws. Every design value is a token. The drawing's place and size are
+   the component's, written as inline styles in canvas units. Each line keeps its width on screen
+   at every zoom (`vector-effect`). */
+
+.lines {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* A wide, unseen line under each arrow, which takes the press. */
+.hit {
+  cursor: pointer;
+  pointer-events: stroke;
+  fill: none;
+  stroke: transparent;
+  stroke-width: var(--pm-space-3);
+  vector-effect: non-scaling-stroke;
+}
+
+/* The arrow, in the info tone: Studio's colour for its own marks over a design. */
+.line {
+  fill: none;
+  stroke: var(--pm-info-solid);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.head,
+.dot {
+  fill: var(--pm-info-solid);
+  stroke: none;
+}
+
+/* A ring of the surface colour under a selected arrow keeps it apart from what it crosses. */
+.halo {
+  fill: none;
+  stroke: var(--pm-bg-surface);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(var(--pm-focus-width) * 3);
+  vector-effect: non-scaling-stroke;
+}
+
+.arrow[data-selected] .line {
+  stroke-width: calc(var(--pm-focus-width) * 1.5);
+}
+
+@media (hover: hover) {
+  .arrow:hover .line {
+    stroke-width: calc(var(--pm-focus-width) * 1.5);
+  }
+}
+
+@media (forced-colors: active) {
+  .line {
+    stroke: CanvasText;
+  }
+
+  .head,
+  .dot {
+    fill: CanvasText;
+  }
+
+  .arrow[data-selected] .line {
+    stroke: Highlight;
+  }
+
+  .halo {
+    stroke: Canvas;
+  }
+}

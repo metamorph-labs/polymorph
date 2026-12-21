@@ -6,6 +6,7 @@ import type { StudioSlotProps } from '../shell/slots'
 import { BlockSection, showsBlockSection } from '../blocks/BlockSection'
 import { AdjustSection, showsAdjust } from '../oneoff/AdjustSection'
 import { DataSection } from './data/DataSection'
+import { FLOW_SECTION } from './flow/section'
 import { mayShowData } from './data/sources'
 import { ShowInSection } from './states/ShowInSection'
 import { StatesSection } from './states/StatesSection'
@@ -95,8 +96,9 @@ export const BLOCK_SECTION: InspectorSection = {
 }
 
 /**
- * The sections, in the order they are drawn. For the screen: its system, then its states. For an
- * element: the data it shows, the states it shows in, adjustments beyond its props, then blocks.
+ * The sections, in the order they are drawn. For the screen: its system, its states, then its
+ * flow. For an element: the data it shows, the states it shows in, adjustments beyond its props,
+ * blocks, then where a press on it leads.
  */
 export const INSPECTOR_SECTIONS: InspectorSection[] = [
   SCREEN_SYSTEM_SECTION,
@@ -105,4 +107,5 @@ export const INSPECTOR_SECTIONS: InspectorSection[] = [
   SHOW_IN_SECTION,
   ADJUST_SECTION,
   BLOCK_SECTION,
+  FLOW_SECTION,
 ]

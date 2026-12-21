@@ -1,0 +1,80 @@
+/* Play's surface over the whole page (`PlayerSurface.tsx`). Harness CSS: a tool surface over the
+   page that holds a screen frame, which no member draws. Every design value is a token. */
+
+/* The page's whole window, over Studio and above its panels. Members open their menus over it,
+   because they are added to the page after it. */
+.surface {
+  position: fixed;
+  inset: 0;
+  z-index: var(--pm-z-overlay);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+  color: var(--pm-text-primary);
+  background: var(--pm-bg-app);
+}
+
+/* Focus given to the surface as it opens is marked on its own edge, inside the window. */
+.surface:focus-visible {
+  outline: 2px solid var(--pm-border-focus);
+  outline-offset: -2px;
+}
+
+/* The player's row across the top. */
+.bar {
+  grid-column: 1 / -1;
+  padding-block: var(--pm-space-3);
+  padding-inline: var(--pm-space-5);
+  background: var(--pm-bg-surface);
+  border-block-end: 1px solid var(--pm-border-subtle);
+}
+
+/* The space the screen is drawn in, which scrolls when the screen is taller than the window. */
+.stage {
+  min-inline-size: 0;
+  padding: var(--pm-space-6);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* The list of where the screen leads, at the end edge. */
+.aside {
+  inline-size: calc(var(--pm-space-10) * 3.5);
+  padding: var(--pm-space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--pm-bg-surface);
+  border-inline-start: 1px solid var(--pm-border-subtle);
+}
+
+/* What the player says as the screen changes, for a reader only. */
+.said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* A narrow window gives the screen the whole width, and the list follows it. */
+@media (width < 48rem) {
+  .surface {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    inline-size: auto;
+    max-block-size: calc(var(--pm-space-10) * 5);
+    border-block-start: 1px solid var(--pm-border-subtle);
+    border-inline-start: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .surface {
+    background: Canvas;
+  }
+}

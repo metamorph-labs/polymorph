@@ -1,0 +1,47 @@
+/* The places a press leads somewhere in Play (`Hotspots.tsx`). Harness CSS: boxes over another
+   document, at its scale, which no member draws. Every design value is a token. Each box's place
+   and size are the component's, written as inline styles from the frame's layout. */
+
+/* The layer over the screen. It takes presses only on its boxes, so the rest reach the screen. */
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A box over an element that leads somewhere. It takes the press, so the element's own press
+   does not run, as a prototype's link does. */
+.spot {
+  position: absolute;
+  box-sizing: border-box;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: var(--pm-radius-sm);
+}
+
+/* Shown when the person asks where they can go, and under the pointer: a line of the focus mark's
+   width in the info tone, Studio's colour for its marks, with a thin ring of the surface colour
+   that keeps it apart from a dark element. */
+.spot[data-shown] {
+  border: var(--pm-focus-width) solid var(--pm-info-solid);
+  box-shadow: 0 0 0 1px var(--pm-bg-surface);
+}
+
+@media (hover: hover) {
+  .spot:hover {
+    border: var(--pm-focus-width) solid var(--pm-info-solid);
+    box-shadow: 0 0 0 1px var(--pm-bg-surface);
+  }
+}
+
+@media (forced-colors: active) {
+  .spot[data-shown] {
+    border-color: Highlight;
+  }
+
+  @media (hover: hover) {
+    .spot:hover {
+      border-color: Highlight;
+    }
+  }
+}

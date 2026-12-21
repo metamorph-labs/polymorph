@@ -204,6 +204,18 @@ export function pointElement(
   return { ops: [...set, ...removeRest], label }
 }
 
+/** The step that points one arrow at another place, or `null` when it goes there already. */
+export function pointArrow(project: Project, id: string, to: Arrow['to']): FlowEdit | null {
+  const arrow = project.canvas.arrows.find((each) => each.id === id)
+  if (arrow === undefined) return null
+  const target: Arrow['to'] = to.state === undefined ? { screen: to.screen } : to
+  if (sameTo(arrow.to, target)) return null
+  return {
+    ops: [{ type: 'arrow.set', id, to: target }],
+    label: `${startWords(project, arrow.from)} opens ${placeWords(project, target)}`,
+  }
+}
+
 /** The step that removes arrows by id, or `null` when none of them is on the canvas. */
 export function removeArrows(project: Project, ids: readonly string[]): FlowEdit | null {
   const gone = project.canvas.arrows.filter((arrow) => ids.includes(arrow.id))

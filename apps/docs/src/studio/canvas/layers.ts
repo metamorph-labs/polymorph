@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 
+import { ArrowsLayer } from '../flows/ArrowsLayer'
 import type { StudioSlotProps } from '../shell/slots'
 
 /**
@@ -39,4 +40,4 @@ export interface CanvasLayer {
 }
 
 /** The layers, in the order they are drawn over the frames. */
-export const CANVAS_LAYERS: CanvasLayer[] = []
+export const CANVAS_LAYERS: CanvasLayer[] = [{ id: 'arrows', Layer: ArrowsLayer }]
