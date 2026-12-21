@@ -383,8 +383,8 @@ are written into the `export/` folder beside a project kept in a folder. Studio 
 ## Handoff
 
 The Handoff panel (`apps/docs/src/studio/handoff/`) holds what a developer needs from a design. It
-opens at the end edge from the bar's Handoff command or Shift with D, and it folds the history,
-which is drawn at the same edge. Its tabs are Code, Health and Guide.
+opens at the end edge from the bar's Handoff command or Shift with D. Opening it folds the history
+and closes the comments, which are drawn at the same edge. Its tabs are Code, Health and Guide.
 
 **Code.** The tab shows the screens of the frames selected on the canvas, a group's frames
 included, or else the screen on show. For a screen it names the system and palette the screen
