@@ -27,12 +27,12 @@ export const KNOWN_GAPS = {
   'screen-data': {
     what: 'Give a screen its own data and actions',
     why: 'Studio has no place to add a piece of data with its type, such as the email a field shows, or an action a control runs, such as signing in. A screen gets data only as samples when a member needs it.',
-    on: { 'sign-in': BOTH },
+    on: { 'sign-in': BOTH, onboarding: BOTH, settings: BOTH, ticket: BOTH },
   },
   bind: {
     what: 'Show the screen’s data in a prop, or run one of its actions',
     why: 'The inspector shows a prop bound to the screen’s data but cannot bind one: a field’s value cannot be set to the email the screen holds, and a form’s submit cannot be set to its sign-in action.',
-    on: { 'sign-in': BOTH },
+    on: { 'sign-in': BOTH, onboarding: BOTH, settings: BOTH, ticket: BOTH },
   },
   'words-in-place': {
     what: 'Write words in a place that holds elements',
@@ -47,7 +47,7 @@ export const KNOWN_GAPS = {
   'object-with-elements': {
     what: 'Fill a prop that holds a group of fields with elements in it',
     why: 'A top bar’s trailing button or an empty state’s action sits in a group of fields. The layers show the elements inside, but nothing can be put there.',
-    on: {},
+    on: { onboarding: BOTH },
   },
   'structured-data': {
     what: 'Fill a prop that holds a group of fields',
@@ -62,22 +62,42 @@ export const KNOWN_GAPS = {
   repeat: {
     what: 'Repeat an element for each item of a list',
     why: 'Studio shows an element drawn for each item of the screen’s data, but has no way to make one.',
-    on: {},
+    on: { ticket: BOTH },
   },
   choose: {
     what: 'Show one element or another by the screen’s data',
     why: 'Studio shows elements chosen by a value of the screen’s data, but has no way to make the choice.',
+    on: { ticket: BOTH },
+  },
+  'data-nothing': {
+    what: 'Give a piece of a state’s data no value on purpose',
+    why: 'A field left empty in a state’s data takes the sample again. There is no way to say a value is empty on purpose, such as no density chosen yet or no one assigned.',
+    on: { settings: BOTH, ticket: BOTH },
+  },
+  'data-cell': {
+    what: 'Type a value inside a row that holds a list or a group of fields',
+    why: 'The rows editor shows such a cell as a count, such as “2 items”, and has no way into it, such as the change a stat shows under its number.',
     on: {},
   },
-  'state-data': {
-    what: 'Type a value of a state’s data',
-    why: 'The States section has no editor for this value.',
+  'data-column': {
+    what: 'Fill a column that no row holds yet',
+    why: 'The rows editor shows a column only once a row holds it, and has no way to add one, such as a tone for one event of a timeline.',
+    on: {},
+  },
+  'data-take-out': {
+    what: 'Take a piece of data out of one state',
+    why: 'A state’s editor empties a value but cannot take it out of the state, so the state keeps a value the screen does not need there.',
+    on: {},
+  },
+  'data-editor': {
+    what: 'Type a value in the editor Studio gives it',
+    why: 'Studio’s editor for this value does not take what the screen holds.',
     on: {},
   },
   'sample-data-left': {
     what: 'Take out sample data the screen no longer shows',
     why: 'A member that needs data brings a sample of its own. Once the member shows the screen’s own data, the sample stays, and Studio has no way to take it out.',
-    on: {},
+    on: { onboarding: BOTH, settings: BOTH, ticket: BOTH },
   },
 } as const satisfies Record<string, KnownGap>
 

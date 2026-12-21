@@ -1,4 +1,4 @@
-import { places, type Screen } from '@polymorph/project'
+import type { Screen } from '@polymorph/project'
 
 /**
  * A screen as the rebuild law compares it (`rebuild.fixture.tsx`): its file with every lasting id
@@ -6,8 +6,8 @@ import { places, type Screen } from '@polymorph/project'
  * elements, placed blocks and states, so two screens built the same way are equal here whatever
  * ids they were given, and a difference names a place on the screen.
  *
- * Elements and placed blocks are numbered in document order, nested value forms included
- * (`#0` is the root); states are numbered in their order (`state#0`), and an element's `states`
+ * Elements and placed blocks are numbered in the order a walk meets them, with each element's keys
+ * in sorted order, nested value forms included (`#0` is the root); states are numbered in their order (`state#0`), and an element's `states`
  * names them by those numbers. The screen's own id is left out. Keys are compared in any order,
  * as the project's files write them in a fixed one.
  */
@@ -17,9 +17,21 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /** The screen with its ids replaced by their places, keys sorted. */
 export function positional(screen: Screen): unknown {
-  const nodes = new Map(
-    places(screen.root).map((place, index) => [place.node.id as string, `#${String(index)}`]),
-  )
+  // Numbered in an order that does not hang on the order a file writes its keys in.
+  const nodes = new Map<string, string>()
+  const number = (value: unknown) => {
+    if (Array.isArray(value)) {
+      for (const item of value) number(item)
+      return
+    }
+    if (!isRecord(value)) return
+    const isNode =
+      typeof value['id'] === 'string' &&
+      (typeof value['component'] === 'string' || typeof value['$block'] === 'string')
+    if (isNode) nodes.set(value['id'] as string, `#${String(nodes.size)}`)
+    for (const key of Object.keys(value).sort()) number(value[key])
+  }
+  number(screen.root)
   const states = new Map(
     (screen.states ?? []).map((state, index) => [state.id, `state#${String(index)}`]),
   )

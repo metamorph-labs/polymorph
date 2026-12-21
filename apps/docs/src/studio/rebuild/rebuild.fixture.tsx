@@ -12,7 +12,6 @@ import {
   type ProjectRegistry,
   type Screen,
   type ScreenElement,
-  type ScreenState,
   type ScreenValue,
   type SpotReading,
 } from '@polymorph/project'
@@ -243,8 +242,12 @@ class Hands {
     else await tabTo(element)
   }
 
-  /** Presses a button or a row: a click, or Tab to it and Enter. */
+  /**
+   * Presses a button or a row: a click, or Tab to it and Enter. It waits a frame first, so a press
+   * right after the last one finds the page drawn.
+   */
   async press(element: HTMLElement) {
+    await settle()
     if (this.run === 'mouse') {
       await userEvent.click(element)
       return
@@ -263,10 +266,14 @@ class Hands {
     await userEvent.keyboard(' ')
   }
 
-  /** Writes words in a field, in place of what it holds. */
-  async write(field: HTMLElement, text: string) {
+  /**
+   * Writes words in a field, in place of what it holds. A field that takes what is typed only on
+   * Enter or on leaving it, as a number field does, is given Enter.
+   */
+  async write(field: HTMLElement, text: string, commit = false) {
     await this.reach(field)
     await userEvent.fill(field, text)
+    if (commit) await userEvent.keyboard('{Enter}')
   }
 
   /** Chooses an option of a select by its name. */
@@ -301,6 +308,55 @@ class Hands {
       await vi.waitFor(() => expect(highlighted()).not.toBe(at))
     }
     expect(accessibleText(options()[highlighted()] as HTMLElement)).toBe(option)
+    await userEvent.keyboard('{Enter}')
+  }
+
+  /** Chooses an option of a combobox: its words typed to find it, then the option chosen. */
+  async search(input: HTMLElement, option: string) {
+    await this.write(input, option)
+    if (this.run === 'mouse') {
+      const item = await vi.waitFor(() =>
+        found(() => optionNamed(option), `an option “${option}” in the list`),
+      )
+      await userEvent.click(item)
+      return
+    }
+    // Focus stays in the field; the arrows move the option it points at.
+    const active = () => {
+      const id = input.getAttribute('aria-activedescendant')
+      const element = id === null ? null : document.getElementById(id)
+      return element === null ? null : accessibleText(element)
+    }
+    for (let step = 0; step < 60 && active() !== option; step += 1) {
+      const before = active()
+      await userEvent.keyboard('{ArrowDown}')
+      await vi.waitFor(() => expect(active()).not.toBe(before))
+    }
+    expect(active()).toBe(option)
+    await userEvent.keyboard('{Enter}')
+  }
+
+  /** Chooses an item of a menu its trigger opens. */
+  async menu(trigger: HTMLElement, item: string) {
+    // A menu that just closed takes a moment to let go; a press before then does not open it.
+    await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull())
+    await settle()
+    if (this.run === 'mouse') {
+      await userEvent.click(trigger)
+      const entry = await vi.waitFor(() => found(() => menuItem(item), `the menu item ${item}`))
+      await userEvent.click(entry)
+      return
+    }
+    await tabTo(trigger)
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() => found(() => menuItem(item), `the menu item ${item}`))
+    for (let step = 0; step < 30; step += 1) {
+      const active = document.activeElement
+      if (active instanceof HTMLElement && accessibleText(active) === item) break
+      await userEvent.keyboard('{ArrowDown}')
+      await settle()
+    }
+    expect(accessibleText(document.activeElement as HTMLElement)).toBe(item)
     await userEvent.keyboard('{Enter}')
   }
 
@@ -353,6 +409,30 @@ const openList = () =>
     each.checkVisibility(),
   ) ?? null
 
+const menuItem = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+    (each) => accessibleText(each) === name && each.checkVisibility(),
+  ) ?? null
+
+/** The value a cell's control shows, as the data holds it. */
+function cellValue(cell: HTMLElement): Json | undefined {
+  if (cell.getAttribute('role') === 'switch') return cell.getAttribute('aria-checked') === 'true'
+  if (cell instanceof HTMLInputElement) return cell.value
+  return undefined
+}
+
+/** Whether two values of data are the same, keys in any order. */
+function same(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, index) => same(item, b[index]))
+  }
+  if (isRecord(a) && isRecord(b)) {
+    const keys = Object.keys(a)
+    return keys.length === Object.keys(b).length && keys.every((key) => same(a[key], b[key]))
+  }
+  return a === b
+}
+
 const optionNamed = (name: string) =>
   [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
     (each) => accessibleText(each) === name && each.checkVisibility(),
@@ -370,6 +450,14 @@ const isForm = (value: unknown) =>
   (typeof value['$each'] === 'string' ||
     typeof value['$when'] === 'string' ||
     isRecord(value['$object']))
+
+/** The gap a prop held by value forms stands for: a repeat, a choice, or a group of fields. */
+function formGap(value: unknown): GapId {
+  const forms = (Array.isArray(value) ? value : [value]).filter(isRecord)
+  if (forms.some((form) => typeof form['$each'] === 'string')) return 'repeat'
+  if (forms.some((form) => typeof form['$when'] === 'string')) return 'choose'
+  return holdsNode(value) ? 'object-with-elements' : 'structured-data'
+}
 
 /** Whether a value holds a node anywhere inside it. */
 function holdsNode(value: unknown): boolean {
@@ -644,47 +732,295 @@ class Rebuild {
     }
   }
 
-  /** The data of each state, typed in the States section's editors. */
+  /**
+   * The data of each state, typed in the States section's editors, one input at a time. A value
+   * every state holds alike is typed once with "Change every state" on; the rest state by state.
+   */
   async stateData() {
-    for (const state of this.target.states ?? []) {
-      const id = found(() => this.states.get(state.id), `copy of the state ${state.name}`)
-      const built = (this.screen.states ?? []).find((each) => each.id === id) as ScreenState
-      for (const [name, value] of Object.entries(state.data)) {
-        if (JSON.stringify(built.data[name]) === JSON.stringify(value)) continue
-        await this.stateValue(state, id, name, value)
+    const states = this.target.states ?? []
+    for (const input of this.target.inputs) {
+      const name = input.name
+      if (!states.some((state) => name in state.data)) continue
+      for (const [index, state] of states.entries()) {
+        const id = found(() => this.states.get(state.id), `copy of the state ${state.name}`)
+        const want = state.data[name]
+        if (same(this.stateData_(id)[name], want)) continue
+        const alike = states.every((other) => same(other.data[name], want))
+        await this.selectScreen()
+        await this.showState(state.name, id)
+        await this.everyState(alike && index === 0)
+        const reason =
+          want === undefined
+            ? 'data-take-out'
+            : await this.enterValue(
+                this.region('Inspector'),
+                screenTitle(name),
+                want,
+                () => this.stateData_(id)[name],
+              )
+        if (reason !== null || !same(this.stateData_(id)[name], want)) {
+          const states_ = alike && index === 0 ? states : [state]
+          this.standIn(reason ?? 'data-editor', `${state.name}: ${name}`, [
+            ...states_.map((each): Operation => {
+              const copy = this.states.get(each.id) as string
+              const data = { ...this.stateData_(copy) }
+              if (want === undefined) delete data[name]
+              else data[name] = want
+              return { type: 'state.set', screen: this.screenId, id: copy, data }
+            }),
+          ])
+        }
       }
     }
   }
 
-  /** One value of one state, typed in its editor. */
-  async stateValue(state: ScreenState, id: string, name: string, value: Json) {
-    await this.selectScreen()
-    await this.showState(state.name, id)
-    const read = () =>
-      (this.screen.states ?? []).find((each) => each.id === id)?.data[name] as Json | undefined
-    if (typeof value === 'string') {
-      const field = await this.inInspector(
-        (inspector) =>
-          inspector.querySelector<HTMLElement>(
-            `input[aria-label="${CSS.escape(screenTitle(name))}"]`,
-          ),
-        `the field for ${name}`,
-      )
-      await this.hands.write(field, value)
-      await vi.waitFor(() => expect(read()).toEqual(value))
-      return
+  /** The data of a built state, by its id. */
+  stateData_(id: string): Record<string, Json> {
+    return (this.screen.states ?? []).find((each) => each.id === id)?.data ?? {}
+  }
+
+  /** Turns "Change every state" on or off, when the screen has more than one state. */
+  async everyState(on: boolean) {
+    if ((this.screen.states ?? []).length < 2) return
+    const toggle = await this.inInspector(
+      (inspector) =>
+        [...inspector.querySelectorAll<HTMLElement>('[role="switch"]')].find(
+          (each) => labelOf(each) === 'Change every state',
+        ) ?? null,
+      'Change every state',
+    )
+    if ((toggle.getAttribute('aria-checked') === 'true') !== on) await this.hands.toggle(toggle)
+  }
+
+  /**
+   * Types a value in the editor labelled `label` inside `scope`, as the editor takes it: a field, a
+   * switch or a list of choices for a plain value; a field per item for a list of plain values;
+   * the rows dialog for a list of objects; the fields of an object; JSON text for a value Studio
+   * cannot read. Returns `null` once typed, or the gap that stops it.
+   */
+  async enterValue(
+    scope: HTMLElement,
+    label: string,
+    want: Json,
+    read: () => Json | undefined,
+  ): Promise<GapId | null> {
+    const plain = scope.querySelector<HTMLElement>(
+      `input[aria-label="${CSS.escape(label)}"], [role="switch"][aria-label="${CSS.escape(label)}"], [role="combobox"][aria-label="${CSS.escape(label)}"]`,
+    )
+    if (plain !== null) {
+      // A state's field left empty takes the sample, so empty words cannot be held there.
+      if (want === '') return 'data-nothing'
+      return this.enterPlain(plain, want)
     }
-    this.standIn('state-data', `${state.name}: ${name}`, [
-      {
-        type: 'state.set',
-        screen: this.screenId,
-        id,
-        data: {
-          ...(this.screen.states ?? []).find((each) => each.id === id)?.data,
-          [name]: value,
-        },
-      },
-    ])
+    const buttons = [...scope.querySelectorAll<HTMLElement>('button')]
+    const addItem = buttons.find((each) => accessibleText(each) === `Add an item to ${label}`)
+    if (addItem !== undefined) return this.enterItems(scope, label, want, read)
+    const rows = buttons.find((each) => accessibleText(each) === `Edit the rows of ${label}`)
+    if (rows !== undefined) return this.enterRows(rows, label, want)
+    const fields = buttons.find(
+      (each) => each.hasAttribute('aria-expanded') && accessibleText(each) === label,
+    )
+    if (fields !== undefined) return this.enterFields(fields, label, want, read)
+    const json = [...scope.querySelectorAll<HTMLElement>('textarea')].find(
+      (each) => labelOf(each) === label,
+    )
+    if (json !== undefined) {
+      await this.hands.write(json, JSON.stringify(want))
+      // It is read when the field loses focus.
+      if (this.hands.run === 'mouse') await userEvent.click(this.region('Inspector'))
+      else await userEvent.keyboard('{Tab}')
+      return null
+    }
+    throw new Error(`There is no editor for ${label}.`)
+  }
+
+  /** A plain value in its control. */
+  async enterPlain(control: HTMLElement, want: Json): Promise<GapId | null> {
+    if (want === null) return 'data-nothing'
+    if (control.getAttribute('role') === 'switch') {
+      // A switch shows off for a value not written yet; turned on and off, it writes off.
+      if ((control.getAttribute('aria-checked') === 'true') === want) {
+        await this.hands.toggle(control)
+        await settle()
+      }
+      await this.hands.toggle(control)
+      return null
+    }
+    if (control.getAttribute('role') === 'combobox' && !(control instanceof HTMLInputElement)) {
+      await this.hands.choose(control, String(want))
+      return null
+    }
+    if (typeof want === 'object') return 'data-editor'
+    await this.hands.write(control, String(want), typeof want === 'number')
+    return null
+  }
+
+  /** A list of plain values: items added or removed to its length, then each typed. */
+  async enterItems(
+    scope: HTMLElement,
+    label: string,
+    want: Json,
+    read: () => Json | undefined,
+  ): Promise<GapId | null> {
+    if (!Array.isArray(want)) return 'data-editor'
+    const count = () => {
+      const now = read()
+      return Array.isArray(now) ? now.length : 0
+    }
+    while (count() < want.length) {
+      const before = count()
+      const add = [...scope.querySelectorAll<HTMLElement>('button')].find(
+        (each) => accessibleText(each) === `Add an item to ${label}`,
+      )
+      await this.hands.press(found(() => add, `Add an item to ${label}`))
+      await vi.waitFor(() => expect(count()).toBe(before + 1))
+    }
+    while (count() > want.length) {
+      const before = count()
+      const menu = [...scope.querySelectorAll<HTMLElement>('button')].find(
+        (each) => accessibleText(each) === `Actions for item ${before} of ${label}`,
+      )
+      await this.hands.menu(
+        found(() => menu, `the menu of item ${before}`),
+        'Remove',
+      )
+      await vi.waitFor(() => expect(count()).toBe(before - 1))
+    }
+    for (const [index, item] of want.entries()) {
+      const now = read()
+      if (Array.isArray(now) && same(now[index], item)) continue
+      const field = await vi.waitFor(() =>
+        found(
+          () =>
+            scope.querySelector<HTMLElement>(
+              `[aria-label="${CSS.escape(`${label}, item ${index + 1}`)}"]`,
+            ),
+          `item ${index + 1} of ${label}`,
+        ),
+      )
+      const gap = await this.enterPlain(field, item)
+      if (gap !== null) return gap
+    }
+    return null
+  }
+
+  /** A list of objects, in its rows dialog: rows added or removed to its length, then each cell. */
+  async enterRows(open: HTMLElement, label: string, want: Json): Promise<GapId | null> {
+    if (!Array.isArray(want)) return 'data-editor'
+    await this.hands.press(open)
+    const dialog = await vi.waitFor(
+      () => browser.getByRole('dialog', { name: `Rows of ${label}` }).element() as HTMLElement,
+    )
+    const rowCount = () => dialog.querySelectorAll('tbody tr').length
+    let gap: GapId | null = null
+    while (rowCount() < want.length) {
+      const before = rowCount()
+      const add = [...dialog.querySelectorAll<HTMLElement>('button')].find(
+        (each) => accessibleText(each) === 'Add a row',
+      )
+      await this.hands.press(found(() => add, 'Add a row'))
+      await vi.waitFor(() => expect(rowCount()).toBe(before + 1))
+    }
+    while (rowCount() > want.length) {
+      const before = rowCount()
+      const menu = [...dialog.querySelectorAll<HTMLElement>('button')].find(
+        (each) => accessibleText(each) === `Actions for row ${before}`,
+      )
+      await this.hands.menu(
+        found(() => menu, `the menu of row ${before}`),
+        'Remove',
+      )
+      await vi.waitFor(() => expect(rowCount()).toBe(before - 1))
+    }
+    const columns = () =>
+      [...dialog.querySelectorAll('thead th')].map((cell) => cell.textContent?.trim() ?? '')
+    // A column no row holds yet is added from "Add a column".
+    for (const column of new Set(want.flatMap((row) => (isRecord(row) ? Object.keys(row) : [])))) {
+      if (columns().includes(column)) continue
+      const add = [...dialog.querySelectorAll<HTMLElement>('button')].find(
+        (each) => accessibleText(each) === `Add a column to ${label}`,
+      )
+      if (add === undefined) continue
+      await this.hands.menu(add, column)
+      await vi.waitFor(() => expect(columns()).toContain(column))
+    }
+    for (const [index, row] of want.entries()) {
+      if (!isRecord(row)) {
+        gap ??= 'data-editor'
+        continue
+      }
+      for (const [column, value] of Object.entries(row)) {
+        if (!columns().includes(column)) {
+          gap ??= 'data-column'
+          continue
+        }
+        const cell = dialog.querySelector<HTMLElement>(
+          `[aria-label="${CSS.escape(`${column}, row ${index + 1}`)}"]`,
+        )
+        if (cell === null) {
+          gap ??= 'data-cell'
+          continue
+        }
+        if (cellValue(cell) === value) continue
+        const stopped = await this.enterPlain(cell, value)
+        if (stopped !== null) gap ??= stopped
+      }
+    }
+    // A cell the row does not hold, such as one a new row starts with, is emptied once every row
+    // holds its own: a column that no row holds any longer goes.
+    for (const [index, row] of want.entries()) {
+      if (!isRecord(row)) continue
+      for (const column of columns()) {
+        if (column === 'Actions' || column in row) continue
+        const cell = dialog.querySelector<HTMLElement>(
+          `[aria-label="${CSS.escape(`${column}, row ${index + 1}`)}"]`,
+        )
+        if (cell instanceof HTMLInputElement && cell.value !== '') {
+          await this.hands.write(cell, '')
+        }
+      }
+    }
+    const done = [...dialog.querySelectorAll<HTMLElement>('button')].find(
+      (each) => accessibleText(each) === 'Done',
+    )
+    await this.hands.press(found(() => done, 'Done'))
+    await vi.waitFor(() => expect(dialog.isConnected && dialog.checkVisibility()).toBe(false))
+    return gap
+  }
+
+  /** An object's fields, opened from its disclosure: each field typed as its own value. */
+  async enterFields(
+    disclosure: HTMLElement,
+    label: string,
+    want: Json,
+    read: () => Json | undefined,
+  ): Promise<GapId | null> {
+    if (!isRecord(want)) return 'data-editor'
+    if (disclosure.getAttribute('aria-expanded') !== 'true') await this.hands.press(disclosure)
+    const region = await vi.waitFor(() => {
+      const id = disclosure.getAttribute('aria-controls')
+      return found(
+        () => (id === null ? null : document.getElementById(id)),
+        `the fields of ${label}`,
+      )
+    })
+    let gap: GapId | null = null
+    for (const [field, value] of Object.entries(want)) {
+      const now = read()
+      if (isRecord(now) && same(now[field], value)) continue
+      if (!isRecord(now) || !(field in now)) {
+        const add = [...region.querySelectorAll<HTMLElement>('button')].find(
+          (each) => accessibleText(each) === `Add a field to ${label}`,
+        )
+        if (add !== undefined) await this.hands.menu(add, field)
+      }
+      const stopped = await this.enterValue(region, field, value as Json, () => {
+        const held = read()
+        return isRecord(held) ? held[field] : undefined
+      })
+      if (stopped !== null) gap ??= stopped
+    }
+    return gap
   }
 
   /** Shows a state, from the States section's list. */
@@ -781,9 +1117,7 @@ class Rebuild {
         continue
       }
       if (isForm(value) || (Array.isArray(value) && value.some(isForm))) {
-        this.standIn(holdsNode(value) ? 'object-with-elements' : 'structured-data', step, [
-          this.setProp(id, name, value),
-        ])
+        this.standIn(formGap(value), step, [this.setProp(id, name, value)])
         continue
       }
       const field = fields.find((each) => each.name === name)
@@ -835,7 +1169,7 @@ class Rebuild {
         (inspector) => labelled(inspector, words, 'input'),
         `the field ${words}`,
       )
-      await this.hands.write(input, String(value))
+      await this.hands.write(input, String(value), control.kind === 'number')
       return
     }
     if (control.kind === 'switch') {
@@ -851,7 +1185,12 @@ class Rebuild {
       return
     }
     if (control.kind === 'search') {
-      throw new Error(`No way yet to choose ${words}.`)
+      const input = await this.inInspector(
+        (inspector) => labelled(inspector, words, 'input[role="combobox"]'),
+        `the search ${words}`,
+      )
+      await this.hands.search(input, valueWords(value))
+      return
     }
     const group = await this.inInspector(
       (inspector) =>
@@ -1206,8 +1545,17 @@ class Rebuild {
   /** Drags from a row of Insert or the Blocks list to a share down a row of the layers. */
   async dragTo(button: HTMLElement, rowId: string, share: number) {
     const row = await this.row(rowId)
-    row.scrollIntoView({ block: 'center' })
+    button.scrollIntoView({ block: 'nearest' })
+    row.scrollIntoView({ block: 'nearest' })
     await settle()
+    const panel = found(() => row.closest<HTMLElement>('section'), 'the panel of the layers')
+    const seen = panel.getBoundingClientRect()
+    for (const end of [button, row]) {
+      const box = end.getBoundingClientRect()
+      if (box.top < seen.top || box.bottom > seen.bottom) {
+        throw new Error(`${described(end)} is off screen for the drag.`)
+      }
+    }
     const from = button.getBoundingClientRect()
     const to = row.getBoundingClientRect()
     const start = { x: 12, y: from.height / 2 }
@@ -1355,7 +1703,9 @@ export function expectRebuilt(result: Rebuilt, file: string, run: Run) {
  */
 export function rebuildLaw(file: string, id: string) {
   beforeAll(async () => {
-    await browser.viewport(1440, 900)
+    // A tall window, so a drag from Insert and the row it goes to fit on screen together, as on a
+    // designer's large display.
+    await browser.viewport(1440, 2000)
     installThemes()
   })
 
@@ -1365,7 +1715,13 @@ export function rebuildLaw(file: string, id: string) {
     for (const run of ['mouse', 'keys'] as const) {
       it(`with the ${run === 'mouse' ? 'pointer' : 'keys alone'}`, async () => {
         const result = await rebuild(file, id, run)
-        for (const each of result.met) console.info(`gap ${each.gap}: ${each.step}`)
+        // What the run met, for the report: each gap once, then each step it stood in for.
+        const gaps = [...new Set(result.met.map((each) => each.gap))]
+        console.info(`gaps ${file} ${run}: ${gaps.join(' ')}`)
+        for (const each of result.met) console.info(`  ${each.gap}: ${each.step}`)
+        for (const line of differences(positional(result.target), positional(result.built), 40)) {
+          console.info(`differs ${line}`)
+        }
         expectRebuilt(result, file, run)
       }, 300_000)
     }
