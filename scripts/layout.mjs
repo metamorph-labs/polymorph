@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * `pnpm layout` measures the members' galleries and the sample screens for
- * layout faults.
+ * `pnpm layout` measures the members' galleries, the sample screens and Studio
+ * for layout faults.
  *
- * It opens every member's gallery, the Relay screens and the sample pages in
- * Chromium, in three views (`VIEWS`), and runs the layout measure on each: the
+ * It opens every member's gallery, the Relay screens, the sample pages and
+ * Studio's first view in Chromium, in three views (`VIEWS`), and runs the
+ * layout measure on each: the
  * one `render_screen` answers with (`packages/engine/src/testing/measure.ts`).
  * A fault on any page fails the run: a page that scrolls sideways, text its
  * box cuts, a control a box hides, a control under the touch-target floor
@@ -118,6 +119,8 @@ const routes = [
     path: `${RELAY_ROOT}${rest}`,
   })),
   ...EXEMPLAR_SLUGS.map((slug) => ({ site: SAMPLES, path: `${PAGES_ROOT}/${slug}` })),
+  // Studio as a designer first meets it, before a project is open.
+  { site: DOCS, path: '/studio' },
 ]
 
 const patterns = process.argv.slice(2).map((pattern) => new RegExp(pattern, 'i'))
