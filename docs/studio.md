@@ -74,14 +74,15 @@ value and a family's words or its key, and shows each family that has a match.
 The stage, the layers and the inspector share one selection: elements and placed blocks of the
 screen on show, by lasting id. It is the view's, so it is no change to save or undo.
 
-- **On the stage**, a press selects the element under the pointer, the deepest one there. Shift
-  and a press adds an element or takes it out. A press beside the screen selects the screen
+- **On the stage**, a press selects the element under the pointer, the deepest one there. A press
+  on a placed block selects the placement; once it or an element inside it is selected, a press
+  reaches the elements inside it. Shift and a press adds an element or takes it out. A press beside the screen selects the screen
   itself. What the pointer is over is outlined, and each selected element is outlined with its
   member's name. "Try the screen" lets presses reach the screen instead, to use it as a person
   would. The marks are drawn over the frame, at its scale; nothing enters the frame, which says
   where each element is each time it draws and each time its drawing moves.
 - **The layers** list the screen's elements as a tree: each member's name and the text it shows,
-  a block by the block's name, and a prop that holds other elements, such as a card's footer, as
+  a block by the block's name with its elements inside it, and a prop that holds other elements, such as a card's footer, as
   a place among its rows. What the state on show does not draw is named so. The tree follows the
   tree pattern with several rows selected: the arrow keys, Home and End move and select, Shift
   extends, Control or Command moves without selecting and Space adds a row, Right and Left open
@@ -107,6 +108,59 @@ Studio derives the words from it and writes the words a designer types back as P
 name in Studio and the name in code cannot drift apart and the format gains no field. The inspector
 shows the code name under the name, and refuses words that start with no letter or that name
 another screen's file.
+
+## Insert, drag and drop
+
+**Insert**, in the design panel's Screen view after the layers, lists every member a screen can
+hold, by kind: pages, layout, content, controls, overlays and menus, charts, AI and icons. While an
+element is selected, the parts of the members around it come first, such as `AppShell.NavItem`
+inside an AppShell. A search finds a member by its name, what it is for, or another system's word
+for it ("modal" finds Dialog), with the registry's own search (`@polymorph/registry/search`).
+Exception primitives are not listed. A new element is made with sample data where it needs data,
+and that data and the insert are one step.
+
+**Where things go.** The project core lists every place on a screen that takes a given element,
+block or selection: each gap between the children of an element, and each gap of a prop that holds
+elements, such as a card's `trailing`, in reading order (`lawfulSpots` in
+`packages/project/src/spots.ts`). Each place is checked as the drop would be, so a place it lists
+takes the drop and a place it leaves out refuses it, and a law holds the two to each other. A drag
+and the keys offer only these places.
+
+**Dragging.** A member is dragged from Insert, a block from the blocks list, and elements from the
+stage or from the layers, where a drag of a selected element takes the whole selection. While it
+is dragged:
+
+- The stage draws the place under the pointer: a line between two siblings, or a box over an
+  element that holds nothing yet, and an outline of the element it goes into. Of the elements
+  under the pointer, the deepest that takes it is chosen, at its place nearest the pointer; near
+  an element's edge, the place just before or after it. A place in a prop that holds nothing is
+  not offered on the stage, because nothing is drawn there; the layers and the keys reach it.
+- The layers draw it as a line before or after a row, at that row's level, or as the row of the
+  element it goes into. The top quarter of a row is before it, the bottom quarter after it, and
+  the middle inside it, at the end.
+- A chip by the pointer names what is dragged and where it would go ("In Stack, after Button
+  “Sign in”"). An element under the pointer that refuses it is outlined in red, and the chip says
+  why: "A Card inside a Card: cards do not nest."
+- Letting go drops it, as one step, and selects it. Letting go where nothing takes it, Escape, or
+  the window losing focus ends the drag with no change. An element inside a placed block does not
+  move on its own: Studio says to move the block, or to change the block where it is defined.
+
+**Moving by keys.** Every drag has a way by keys. Space picks up the selection, on the page or on
+a selected row of the layers; Move, in the inspector's Place section, does the same. Enter or Space
+on a member in Insert, or on a block, picks up a new one at the first place after the selection. A
+press on a member in Insert puts it there at once. While something is picked up, the arrow keys
+walk the places that take it in reading order, Home and End go to the first and the last, Enter or
+Space puts it there, and Escape or Tab puts it back. The stage and the layers draw each place as
+they do for a drag, and a live region says each pick-up, each place and the drop.
+
+## A new screen
+
+New screen, beside the screen's switch above the preview and in the empty states, asks for the
+screen's name and what it starts from: one of the page archetypes (`design/archetypes/`) with a
+little sample content, such as a list in a table or a form with two fields, or an empty screen.
+Each is drawn small under the project's look, two at a time. Each template is a screen the check
+accepts as it is (`apps/docs/src/studio/templates/templates.test.ts`). Adding the screen is one
+step, and the new screen is shown.
 
 ## Starting, opening and saving a project
 
@@ -177,7 +231,8 @@ them through the placement. An element shown only in some states cannot be part 
 
 The blocks list names each block and where it is placed. Picking a block places it just after the
 selection, on the screen the selection is on, or at the end of the screen on show, and selects
-the placement. A block can be renamed, and deleted while nothing places it.
+the placement. A block is also dragged onto the stage or the layers ([Insert, drag and
+drop](#insert-drag-and-drop)). A block can be renamed, and deleted while nothing places it.
 
 An element inside a placed block is selected by its address, `<placement>/<element>`. A change to
 it is made in the block (`throughBlocks` in `packages/project/src/blocks.ts`), so it reaches every
@@ -235,6 +290,10 @@ is listed first, as the sign to fold it.
 | Enter | Edit its text where the screen draws it |
 | Command or Control with C, X or V | Copy, cut or paste what is selected; a paste goes after the selection |
 | Command or Control with Alt and K | Save what is selected as a block |
+| Space | Pick up what is selected, to move it by keys |
+| The arrow keys, Home and End | With something picked up: choose the place it goes |
+| Enter or Space | With something picked up: put it there |
+| Escape or Tab | With something picked up: put it back |
 
 In a text field, Z and Y undo and redo the typing, as in any field, and the selection's keys are
 the field's. In a dialog, only Save is Studio's. A key a control has a use for keeps it: Enter on a
@@ -446,7 +505,10 @@ the rules it keeps.
   mode, direction and state on show) and never reaches the project's files; and the session, which joins them to the stores in
   `storage/`. Parts of the page read them through the hooks in `state/context.tsx`.
 - **Its slots.** The design panel's System view and the preview are parts of their own, which the
-  page hands the open project, the means to change it and the view (`shell/slots.tsx`). Other
+  page hands the open project, the means to change it and the view (`shell/slots.tsx`).
+  What is dragged, and where it would go, is kept apart from the view, because it changes with
+  each move of the pointer (`drag/store.ts`); the stage and the layers each say where a point is
+  in them, and the pointer's drag and the keyboard's walk set the place they draw. Other
   parts of Studio fill three lists the same way: the parts after the layers and after the system's
   controls (`shell/start-parts.ts`), and the inspector's sections (`inspector/sections.ts`). The
   page's keys are a list too (`shell/commands.ts`).

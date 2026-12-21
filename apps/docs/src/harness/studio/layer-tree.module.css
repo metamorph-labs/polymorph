@@ -17,6 +17,7 @@
 
 /* A row spans the tree's width at every level, and its level indents its content. */
 .row {
+  position: relative;
   display: flex;
   gap: var(--pm-space-1);
   align-items: center;
@@ -108,7 +109,54 @@
   color: var(--pm-text-secondary);
 }
 
+/* While something is dragged: where it would go, in the info tone the stage's marks use. A line
+   on a row's top or bottom edge, indented to the level of the row it is beside, with a ring of the
+   surface colour that keeps it apart from a selected row's fill. */
+.dropLine {
+  position: absolute;
+  inset-inline-end: 0;
+  block-size: var(--pm-focus-width);
+  pointer-events: none;
+  background: var(--pm-info-solid);
+  border-radius: var(--pm-radius-sm);
+  box-shadow: 0 0 0 1px var(--pm-bg-surface);
+}
+
+.dropLine[data-edge='before'] {
+  top: calc(var(--pm-focus-width) / -2);
+}
+
+.dropLine[data-edge='after'] {
+  bottom: calc(var(--pm-focus-width) / -2);
+}
+
+/* The row of an element it goes into, which holds nothing there yet or takes it at its end. */
+.row[data-drop='into'] {
+  background: var(--pm-info-subtle);
+  outline: var(--pm-focus-width) solid var(--pm-info-solid);
+  outline-offset: calc(var(--pm-focus-width) * -1);
+}
+
+/* The row of an element that refuses what is dragged. */
+.row[data-refused] {
+  outline: 1px solid var(--pm-danger-solid);
+  outline-offset: -1px;
+}
+
+.tree[data-dropping] .row {
+  cursor: grabbing;
+}
+
 @media (forced-colors: active) {
+  .dropLine {
+    background: Highlight;
+  }
+
+  .row[data-drop='into'],
+  .row[data-refused] {
+    outline-color: Highlight;
+  }
+
   .row[aria-selected='true'] {
     color: HighlightText;
     background: Highlight;

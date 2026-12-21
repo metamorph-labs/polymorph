@@ -1,0 +1,10 @@
+/* Studio's live region (`Announcer.tsx`): read by a screen reader, drawn for nobody. */
+
+.region {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

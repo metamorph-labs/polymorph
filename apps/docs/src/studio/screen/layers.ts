@@ -1,5 +1,7 @@
 import {
+  placeOf,
   places,
+  readAddress,
   type Place,
   type Project,
   type Screen,
@@ -167,16 +169,31 @@ function nodesWithin(
  * are written, then its children. `state` is the state on show, which decides what is drawn.
  */
 export function layersOf(screen: Screen, project: Project, state: string | null): Layer[] {
-  const layer = (node: TreeNode, shown: boolean, drawn: string | null): Layer => {
+  // `prefix` addresses the rows inside a placed block: `<placement>/`, so each row's id is the
+  // address the selection, the stage and the inspector name its element by. `within` holds the
+  // blocks being walked, so a block that places itself is not walked again.
+  const layer = (
+    node: TreeNode,
+    shown: boolean,
+    drawn: string | null,
+    prefix = '',
+    within: readonly string[] = [],
+  ): Layer => {
+    const id = `${prefix}${node.id as string}`
     if (isPlacement(node)) {
+      const block = project.blocks[node.$block]
+      const inside =
+        block === undefined || within.includes(block.id)
+          ? []
+          : [layer(block.root, shown, drawn, `${id}/`, [...within, block.id])]
       return {
-        id: node.id,
+        id,
         kind: 'block',
-        name: project.blocks[node.$block]?.name ?? 'Block',
+        name: block?.name ?? 'Block',
         content: null,
         shown,
         drawn,
-        children: [],
+        children: inside,
       }
     }
     const element = node as ScreenElement
@@ -188,22 +205,22 @@ export function layersOf(screen: Screen, project: Project, state: string | null)
       nodesWithin(value, drawn, held)
       if (held.length === 0) continue
       children.push({
-        id: placeId(element.id, prop),
+        id: placeId(id, prop),
         kind: 'place',
         name: propWords(prop),
         content: null,
         shown: here,
         drawn: null,
-        children: held.map((item) => layer(item.node, here, item.drawn)),
+        children: held.map((item) => layer(item.node, here, item.drawn, prefix, within)),
       })
     }
     for (const child of element.children ?? []) {
       const held: { node: TreeNode; drawn: string | null }[] = []
       nodesWithin(child, drawn, held)
-      for (const item of held) children.push(layer(item.node, here, item.drawn))
+      for (const item of held) children.push(layer(item.node, here, item.drawn, prefix, within))
     }
     return {
-      id: element.id,
+      id,
       kind: 'element',
       name: element.component,
       content: contentOf(element),
@@ -242,6 +259,29 @@ export function placesById(screen: Screen): Map<string, Place> {
 }
 
 /**
+ * The place of an element inside a placed block, by its address (`<placement>/<element>`): its
+ * place in the block's tree, with the node named by the address, so a change made to it names the
+ * address and reaches the block (`blocks/dispatch.ts`). `undefined` when a part of it is gone.
+ */
+export function addressedPlace(
+  project: Project,
+  screen: Screen,
+  address: string,
+): Place | undefined {
+  const read = readAddress(project, screen.id, address)
+  if (Array.isArray(read)) return undefined
+  const block = project.blocks[read.block]
+  if (block === undefined) return undefined
+  const place = placeOf(block.root, read.element)
+  if (place === undefined) return undefined
+  return { ...place, node: { ...place.node, id: address } as Place['node'] }
+}
+
+/** Whether a selected id is on a screen: a node of its own, or an element of a block placed on it. */
+const holdsId = (project: Project, screen: Screen, held: Map<string, Place>, id: string) =>
+  held.has(id) || (id.includes('/') && addressedPlace(project, screen, id) !== undefined)
+
+/**
  * The selection with every id the screen on show no longer holds left out: an undo, a redo or a
  * change made outside Studio may remove what was selected, and it leaves the selection silently.
  * The same list when nothing is left out.
@@ -250,7 +290,7 @@ export function liveSelection(project: Project, view: Pick<StudioView, 'screen' 
   const screen = shownScreen(project, view)
   if (screen === null) return view.selection.length === 0 ? view.selection : []
   const held = placesById(screen)
-  const live = view.selection.filter((id) => held.has(id))
+  const live = view.selection.filter((id) => holdsId(project, screen, held, id))
   return live.length === view.selection.length ? view.selection : live
 }
 
@@ -272,32 +312,74 @@ export function inspected(
   if (screen === null) return null
   const held = placesById(screen)
   const found = view.selection.flatMap((id) => {
-    const place = held.get(id)
+    const place =
+      held.get(id) ?? (id.includes('/') ? addressedPlace(project, screen, id) : undefined)
     return place === undefined ? [] : [place]
   })
   return { screen, ids: found.map((place) => place.node.id as string), places: found }
 }
 
-/** The depth of each node of a screen: the root is 0, and a node in a place is one below its element. */
-export function depths(screen: Screen): Map<string, number> {
+/**
+ * The depth of each node of a screen: the root is 0, and a node in a place is one below its
+ * element. With `project`, the elements of each placed block are counted too, by their addresses,
+ * below their placement.
+ */
+export function depths(screen: Screen, project?: Project): Map<string, number> {
   const found = places(screen.root)
   const depth = new Map<string, number>()
   for (const place of found) {
     const parent = place.parent === null ? undefined : depth.get(place.parent.id)
     depth.set(place.node.id as string, parent === undefined ? 0 : parent + 1)
   }
+  if (project !== undefined) {
+    for (const [address, level] of blockElements(screen, project, (_place, at) => at)) {
+      depth.set(address, level)
+    }
+  }
   return depth
+}
+
+/**
+ * Each element inside the blocks placed on a screen, by its address, with what `read` makes of
+ * it and its depth: one below its placement, and one more for each level in the block.
+ */
+function blockElements<T>(
+  screen: Screen,
+  project: Project,
+  read: (place: Place, depth: number) => T,
+): Map<string, T> {
+  const out = new Map<string, T>()
+  const walk = (root: ScreenElement, prefix: string, base: number, within: readonly string[]) => {
+    const level = new Map<string, number>()
+    for (const place of places(root)) {
+      const parent = place.parent === null ? undefined : level.get(place.parent.id)
+      const at = parent === undefined ? base : parent + 1
+      level.set(place.node.id as string, at)
+      const id = `${prefix}${place.node.id as string}`
+      if (prefix !== '') out.set(id, read(place, at))
+      if (isPlacement(place.node)) {
+        const block = project.blocks[place.node.$block]
+        if (block !== undefined && !within.includes(block.id)) {
+          walk(block.root, `${id}/`, at + 1, [...within, block.id])
+        }
+      }
+    }
+  }
+  walk(screen.root, '', 0, [])
+  return out
 }
 
 /** The member's or block's name of each node of a screen, by id, for the stage's marks. */
 export function namesById(screen: Screen, project: Project): Map<string, string> {
-  return new Map(
-    places(screen.root).map((place) => {
-      const node = place.node
-      const name = isPlacement(node)
-        ? (project.blocks[node.$block]?.name ?? 'Block')
-        : (node as ScreenElement).component
-      return [node.id as string, name]
-    }),
+  const name = (node: TreeNode) =>
+    isPlacement(node)
+      ? (project.blocks[node.$block]?.name ?? 'Block')
+      : (node as ScreenElement).component
+  const names = new Map(
+    places(screen.root).map((place) => [place.node.id as string, name(place.node)]),
   )
+  for (const [address, named] of blockElements(screen, project, (place) => name(place.node))) {
+    names.set(address, named)
+  }
+  return names
 }

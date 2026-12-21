@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest'
 
 import { loadStarter } from '../starter/starter'
 import { duplicateSelection, moveSelection, parentOfSelection, removeSelection } from './commands'
-import { boxesOf, nodeAt } from './hit'
+import { boxesOf, nodeAt, reachable } from './hit'
 import {
+  addressedPlace,
   contentOf,
   depths,
   inspected,
@@ -131,6 +132,21 @@ describe('the selection', () => {
     ).toEqual([])
   })
 
+  it('keeps an element of a placed block by its address, and reads it in the block', () => {
+    const inbox = byName('Inbox')
+    const address = 'n_331bivsp/n_p0xmhxj2'
+    const view = { screen: inbox.id, selection: [address, 'n_331bivsp/n_gone0000'] }
+    expect(liveSelection(project, view)).toEqual([address])
+    const read = inspected(project, { screen: inbox.id, selection: [address] })!
+    expect(read.ids).toEqual([address])
+    // The node is named by its address, so a change to it reaches the block.
+    expect(read.places[0]?.node).toMatchObject({ id: address, component: 'AppShell.UserCard' })
+    expect(addressedPlace(project, inbox, 'n_331bivsp/n_gone0000')).toBeUndefined()
+    // The layers list it inside its placement, by its address.
+    const placed = rows(layersOf(inbox, project, null)).find((layer) => layer.id === 'n_331bivsp')
+    expect(placed?.children.map((layer) => layer.id)).toEqual([address])
+  })
+
   it('reads the selection against the screen, each with its place', () => {
     const read = inspected(project, { screen: signIn.id, selection: ['n_umck6cv2'] })!
     expect(read.screen.id).toBe(signIn.id)
@@ -158,6 +174,18 @@ describe('the stage’s hit test', () => {
       'n_place000/n_b0000000': { x: 20, y: 20, width: 10, height: 10 },
     })
     expect(placed.get('n_place000')).toEqual({ x: 0, y: 0, width: 30, height: 30 })
+    expect(placed.get('n_place000/n_b0000000')).toEqual({ x: 20, y: 20, width: 10, height: 10 })
+  })
+
+  it('reaches inside a placed block once it or an element inside it is selected', () => {
+    const inbox = byName('Inbox')
+    const all = depths(inbox, project)
+    const address = 'n_331bivsp/n_p0xmhxj2'
+    expect(all.get(address)).toBe((all.get('n_331bivsp') ?? 0) + 1)
+    const boxes = boxesOf({ [address]: { x: 0, y: 0, width: 10, height: 10 } })
+    expect(nodeAt(boxes, reachable(all, []), 5, 5)).toBe('n_331bivsp')
+    expect(nodeAt(boxes, reachable(all, ['n_331bivsp']), 5, 5)).toBe(address)
+    expect(nodeAt(boxes, reachable(all, [address]), 5, 5)).toBe(address)
   })
 })
 

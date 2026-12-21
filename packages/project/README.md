@@ -69,6 +69,10 @@ systems, palettes and the theme laws.
   block is drawn. `nearCopies` finds trees that differ from a block only in their text.
 - `copyNodes` and `pasteNodes`: a copy of elements with the blocks, inputs, types and states
   they need, and the operations that put it after a node of any screen with fresh ids.
+- `lawfulSpots(project, screen, carried, ctx)` and `readSpots`: every gap of a screen, in reading
+  order, where a new element, a placed block or the nodes being moved may go, each checked as the
+  drop would be, and the check's reason at each seat that refuses them. `dropOps` builds the
+  group that puts them at a spot: an insert, or a move of each node, side by side.
 - `ProjectStore`: the interface of a place a project is kept, a folder, one project file or a
   browser's own storage, which reads and writes files by their paths in the project's folder.
   `toStore(project, log)` and `fromStore(files, registry)` are the project with its history as a

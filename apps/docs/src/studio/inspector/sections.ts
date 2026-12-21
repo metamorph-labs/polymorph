@@ -4,6 +4,7 @@ import type { ComponentType } from 'react'
 import type { Inspected } from '../screen/layers'
 import type { StudioSlotProps } from '../shell/slots'
 import { BlockSection, showsBlockSection } from '../blocks/BlockSection'
+import { MoveSection, showsMoveSection } from '../drag/MoveSection'
 import { AdjustSection, showsAdjust } from '../oneoff/AdjustSection'
 import { DataSection } from './data/DataSection'
 import { mayShowData } from './data/sources'
@@ -87,6 +88,13 @@ export const ADJUST_SECTION: InspectorSection = {
   Section: AdjustSection,
 }
 
+/** Where the selection is among its siblings, and Move, which picks it up to move by keys. */
+export const MOVE_SECTION: InspectorSection = {
+  id: 'move',
+  when: showsMoveSection,
+  Section: MoveSection,
+}
+
 /** Save as block for elements, and where a placed block is placed, with Detach. */
 export const BLOCK_SECTION: InspectorSection = {
   id: 'block',
@@ -96,11 +104,13 @@ export const BLOCK_SECTION: InspectorSection = {
 
 /**
  * The sections, in the order they are drawn. For the screen: its system, then its states. For an
- * element: the data it shows, the states it shows in, adjustments beyond its props, then blocks.
+ * element: where it is, the data it shows, the states it shows in, adjustments beyond its props,
+ * then blocks.
  */
 export const INSPECTOR_SECTIONS: InspectorSection[] = [
   SCREEN_SYSTEM_SECTION,
   STATES_SECTION,
+  MOVE_SECTION,
   DATA_SECTION,
   SHOW_IN_SECTION,
   ADJUST_SECTION,

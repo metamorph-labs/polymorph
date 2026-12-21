@@ -81,6 +81,10 @@ export interface ScreenPreviewProps {
   overlay?: ScreenFrameProps['overlay']
   /** More switches, at the end of the row of switches. */
   controls?: ReactNode
+  /** What the empty state offers while the project has no screen: a way to add one. */
+  emptyAction?: ReactNode
+  /** A control drawn just after the screen's switch: a way to add a screen. */
+  screenAction?: ReactNode
 }
 
 const DEVICE_NAMES: Record<Device, string> = {
@@ -118,6 +122,8 @@ export function ScreenPreview({
   onLayout,
   overlay,
   controls,
+  emptyAction,
+  screenAction,
 }: ScreenPreviewProps) {
   const has = (id: string | null): id is string => id !== null && project.screens[id] !== undefined
   // The screen shown: the one the view names, else the project's first.
@@ -173,6 +179,7 @@ export function ScreenPreview({
         icon="document"
         title="No screens yet"
         description="Add a screen to your project and it shows up here, drawn with your system."
+        {...(emptyAction === undefined ? {} : { action: emptyAction })}
       />
     )
   }
@@ -200,6 +207,7 @@ export function ScreenPreview({
             options={screens.map((each) => ({ value: each.id, label: screenTitle(each.name) }))}
           />
         </FormField>
+        {screenAction}
         {states.length > 0 && state !== null ? (
           <FormField label="State">
             <Select

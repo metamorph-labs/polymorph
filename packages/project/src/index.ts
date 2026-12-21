@@ -275,6 +275,8 @@ export type {
   ThroughBlocks,
 } from './blocks'
 export { copyNodes, isFragment, pasteNodes } from './copies'
+export { dropOps, lawfulSpots, readSpots, sameSpot, seatsOf, spotOfNodes } from './spots'
+export type { Carried, DropSpot, SpotReading } from './spots'
 export type { Fragment, Pasted } from './copies'
 export { foldOneOffs, undoOneOff, wishesOf } from './fold'
 export type { Folded, OneOffWishes } from './fold'

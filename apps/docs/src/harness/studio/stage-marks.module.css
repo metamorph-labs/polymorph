@@ -64,10 +64,68 @@
   border-radius: 0 0 var(--pm-radius-sm) 0;
 }
 
+/* While something is dragged: the element it goes into, a thin line on its edge. */
+.dropParent {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1px solid var(--pm-info-solid);
+}
+
+/* Where it goes between two siblings: a line of the focus mark's width, centred on the gap, with a
+   ring of the surface colour that keeps it apart from what it crosses. */
+.dropLine {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: var(--pm-info-solid);
+  border-radius: var(--pm-radius-sm);
+  box-shadow: 0 0 0 1px var(--pm-bg-surface);
+}
+
+.dropLine[data-axis='y'] {
+  min-block-size: var(--pm-focus-width);
+  margin-top: calc(var(--pm-focus-width) / -2);
+}
+
+.dropLine[data-axis='x'] {
+  min-inline-size: var(--pm-focus-width);
+  margin-left: calc(var(--pm-focus-width) / -2);
+}
+
+/* Where it goes into an element that holds nothing yet: the element filled with the tone's subtle
+   colour, edged in the tone. */
+.dropBox {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: var(--pm-info-subtle);
+  border: var(--pm-focus-width) solid var(--pm-info-solid);
+}
+
+/* An element under the pointer that refuses what is dragged: edged in the danger tone. */
+.refused {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1px solid var(--pm-danger-solid);
+}
+
+.marks[data-dropping] {
+  cursor: grabbing;
+}
+
 @media (forced-colors: active) {
   .hover,
-  .selected {
+  .selected,
+  .dropParent,
+  .dropBox,
+  .refused {
     border-color: Highlight;
+  }
+
+  .dropLine {
+    background: Highlight;
   }
 
   .name {
