@@ -24,7 +24,6 @@ import {
   shownScreen,
   textTarget,
 } from '../screen/layers'
-import { typingIn } from '../shell/keys'
 import { endOpen } from '../shell/panels'
 import type { StudioSlotProps } from '../shell/slots'
 import { ScreenPreview, type PreviewView } from './ScreenPreview'
@@ -234,11 +233,12 @@ export function StudioPreview(slot: StudioSlotProps) {
                 // Hover names a node of the screen's own; inside a block it is the placement.
                 onHover={(id) => setView({ hover: id === null ? null : (id.split('/')[0] ?? id) })}
                 onPress={(id, extend) => {
-                  // A press on the screen ends typing in a field, so the page's keys act on what it
-                  // selects.
+                  // A press on the screen takes focus from the control that had it, as a press on
+                  // the page would, so the page's keys act on what it selects: Space picks it up
+                  // rather than pressing a button pressed before.
                   if (
-                    typingIn(document.activeElement) &&
-                    document.activeElement instanceof HTMLElement
+                    document.activeElement instanceof HTMLElement &&
+                    document.activeElement !== document.body
                   ) {
                     document.activeElement.blur()
                   }

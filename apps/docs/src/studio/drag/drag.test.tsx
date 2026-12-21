@@ -163,7 +163,7 @@ async function drag(
 
 describe('dragging onto a screen', () => {
   it('puts a member from Insert between two buttons inside the screen, as one step', async () => {
-    const { session } = await open()
+    const { session, page } = await open()
     // Learn where the first two buttons are drawn by selecting each in the layers.
     await userEvent.click(await row(SIGN_IN_BUTTON))
     const first = await clientPointOf(SIGN_IN_BUTTON, 0.5, 0.95)
@@ -175,6 +175,7 @@ describe('dragging onto a screen', () => {
       await mark('drop')
       await mark('drop-parent')
       await vi.waitFor(() => expect(document.body.textContent).toContain('In Stack, after Button'))
+      expect(await accessibilityFaults(page)).toEqual([])
     })
 
     await vi.waitFor(() => expect(labels(session)).toEqual(['Insert Text']))

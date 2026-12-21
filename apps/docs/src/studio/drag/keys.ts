@@ -23,6 +23,8 @@ export const HINT = 'Arrow keys choose the place, Enter puts it there, Escape ca
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
+const MODIFIERS = ['Meta', 'Control', 'Shift', 'Alt']
+
 /** Starts carrying `carry` by the keys, from `start` or the first place it may go. */
 export function startKeyCarry(
   store: DragStore,
@@ -118,6 +120,8 @@ export function startKeyCarry(
         cancel()
         return
       default:
+        // A command such as undo changes the screen the places were read from: put it back first.
+        if ((event.metaKey || event.ctrlKey) && !MODIFIERS.includes(event.key)) cancel()
         taken = false
     }
     if (!taken) return
