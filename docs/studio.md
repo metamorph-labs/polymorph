@@ -189,9 +189,12 @@ folder, and "Restore" with the project's name for one that had no folder. A fold
 
 **Save** writes the project to where it is kept: the folder at once, or a download of the project
 file. A project with no place yet is saved to a folder the person picks in Chrome and Edge, which
-must not already hold a project, and is downloaded as a project file in Firefox and Safari. From
-then on the folder or the file is where it is kept. **Download** downloads a project file of the
-project, history included, and leaves it where it is kept.
+must not already hold a project, and is downloaded as a project file in Firefox and Safari. A
+picked folder that already holds files with the names a project uses, such as a repository's
+`assets/` or `screens/`, gets a new folder inside it named for the project in kebab case (`relay`,
+or `relay-2` where `relay` is taken), and a toast says so, so no file of the repository is written
+over or removed. From then on the folder or the file is where it is kept. **Download** downloads a
+project file of the project, history included, and leaves it where it is kept.
 
 The save mark says one of these:
 
@@ -208,11 +211,30 @@ banner that says so, and follows each save of the first tab. Once the first tab 
 go, the banner offers "Take over", which reads the project again from where it is kept and makes
 this tab the one that writes it.
 
-**A change made to the folder outside Studio** is taken in as a step of the history, "Changes made
-outside Studio", which undo takes back. Where it meets a change Studio has not written yet, Studio
-stops writing to the folder and asks, for each file both changed, whether to keep Studio's version
-or take the folder's. A change made outside that does not make a lawful project is left out, Studio
-says why, and Studio's version is written back.
+**A change made to the folder outside Studio**, by an agent, git or another app, is taken in as one
+step of the history, "Changes made outside Studio", which undo takes back, and the screen on show
+draws it at once. A toast, "Changed outside Studio", says what the change did, a line for each
+thing in the words of the design panel: "Button “Start” now reads “Go ahead”" on "Welcome view",
+"Spacing is now Roomy" in the system "plain", "Added a note" on the canvas. A line that names an
+element, a screen or a system shows it when pressed: the screen with the element selected, or the
+system in the design panel. The toast stays until the person closes it, and gathers the changes
+that arrive while it is open. While the change it tells is still the last step, it offers Undo,
+which takes the change back and writes Studio's version to the folder again.
+
+Where the change meets one Studio has not written yet, a dialog, "Choose what to keep", asks once
+for each thing both changed: an element on a screen, a state, a frame or a note on the canvas, a
+system or a palette, or a whole file such as an image. Each question names the thing, shows what
+it was before, and offers "Keep mine" and "Take theirs", each with what that version holds
+("Label: “Begin”" beside "Label: “Go”"). An element one side removed or moved is asked about as a
+whole, with what it holds. Everything else from both sides comes in as it is. Nothing is taken in
+and nothing is written to the folder until each question has an answer; "Apply" with a question
+left open says which. With several questions, "Keep all mine" and "Take all theirs" answer them all
+at once. The answers and the change are one step, "Changes made outside Studio, with your choices".
+
+A change made outside that does not make a lawful project yet, such as a file an agent or git is
+still writing, waits. A toast says why, Studio keeps its own version and writes nothing to the
+folder, and the next change to the folder is merged again. **Save** writes Studio's version over
+it.
 
 **A change the core refuses** changes nothing. A toast names the change and the first reason.
 
@@ -597,7 +619,10 @@ Each screen, block, system and palette is one file. A file is JSON with two spac
 keys in a fixed order and a final newline, so a change to one screen is a small diff in one file.
 A file name is the name of what it holds in kebab case (`InboxView` is `screens/inbox-view.json`).
 Studio reads and writes only these paths. A README, notes or a repository beside them are left
-alone, so a product can keep its project in its repository's `design/` folder.
+alone, so a product can keep its project in its repository's `design/` folder. The folders a
+handoff and an export write into the project's folder, `handoff/` and `export/`, are never read,
+watched or removed, so writing them is no change to the project. Git leaves `history/` out unless
+the person adds it, and holds the rest as the files a product reviews.
 
 The rest of this section says what each browser does.
 
@@ -623,9 +648,14 @@ both changed is merged key by key, and a list whose items have ids, such as the 
 canvas, item by item. A screen or a block is merged by its elements' lasting ids: a change to one
 element and a change to another both stay, and so does a change to an element the other side
 moved. Where both changed the same value, removed something the other changed, or moved one element
-to two places, the file is a conflict. Studio keeps its own version and asks the person which to
-keep. The history is Studio's own record, and Studio's history is kept. The merged project is
-checked before Studio takes it in.
+to two places, the merge names the place, and Studio asks the person which version to keep. The
+places of one thing are one question: the props, text and states of one element, the fields of one
+state, one frame on the canvas, one system. An answer for an element one side removed or moved
+covers the elements inside it too. `reconcile` takes the answers by file and place, and keeps
+every other change of both sides in a file that has a conflict, so taking theirs for one element
+loses no change of Studio's to another. A place left unanswered keeps Studio's version. The history
+is Studio's own record, and Studio's history is kept. The merged project is checked before Studio
+takes it in.
 
 **The history after a change made outside.** When Studio reads a project, it replays the history
 to its latest step and compares the result with the project's files. If they differ, the history
@@ -666,7 +696,11 @@ The code is in two places. `packages/project/src/storage.ts` holds what needs no
 sets of files, the saver that writes only that difference, the merge, and a project with its
 history as a store holds them (`toStore`, `fromStore`). The stores are in
 `apps/docs/src/studio/storage/`: `folder.ts`, `file.ts`, `autosave.ts`, `lock.ts` and
-`capabilities.ts`, which says what the browser offers. Their tests run in the `docs` browser
+`capabilities.ts`, which says what the browser offers. A change made outside is told in
+`apps/docs/src/studio/repo/`: `changes.ts` turns two projects into the toast's lines, `conflicts.ts`
+turns the merge's conflicts into the dialog's questions and the answers into `reconcile`'s choices,
+and `words.ts` holds the words both use. `OutsideChangesNotice` raises the toast and
+`OutsideConflictDialog` asks the questions. Their tests run in the `docs` browser
 project, with the browser's private file system standing in for a folder the person picks.
 `apps/docs/src/studio/foundation.browser.test.ts` holds all of it together: a project built only
 by operations, undone and redone, saved to each place and reopened as the same project with the

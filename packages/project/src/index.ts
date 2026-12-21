@@ -204,10 +204,14 @@ export {
   toStore,
   unchanged,
   UnreadableProject,
+  valueAt,
+  WHOLE_FILE,
   withChanges,
 } from './storage'
 export type {
   CatchUpResult,
+  ConflictChoices,
+  ConflictSide,
   FileChanges,
   FileConflict,
   FileContent,

@@ -306,6 +306,19 @@ export interface FileConflict {
   elements: string[]
 }
 
+/** Which side's change a person keeps where the two changes meet. */
+export type ConflictSide = 'ours' | 'theirs'
+
+/**
+ * A person's answers to the conflicts of a merge: by a file's path, then by a place its conflict
+ * names (`FileConflict.at`). A file whose conflict names no place, because it does not merge by its
+ * content, is answered whole under `WHOLE_FILE`.
+ */
+export type ConflictChoices = Readonly<Record<string, Readonly<Record<string, ConflictSide>>>>
+
+/** The place that stands for a whole file in `ConflictChoices`. */
+export const WHOLE_FILE = '$'
+
 /** What `reconcile` gives. */
 export interface Reconciled {
   /**
@@ -335,10 +348,22 @@ export interface Reconciled {
  * except a file of the history: Studio writes the history, it records Studio's own steps, and
  * Studio's is kept.
  *
+ * With `choices`, each place the person answered takes the side they chose, and the file merges
+ * around it. A value is the chosen side's. A list both sides reordered takes the chosen side's
+ * order, with what each side added kept. An element answered whole (`#n_k3x9q0aa`) is there or
+ * gone, and in its place, as the chosen side has it, and so is every element inside it on either
+ * side unless that element is answered whole itself. A file that does not merge by its content is
+ * the chosen side's under `WHOLE_FILE`. A conflict lists only the places left unanswered.
+ *
  * The merge does not check the project. A merged project can still break a rule neither side
  * broke, so the caller reads the result through `fromFiles` before it takes it.
  */
-export function reconcile(base: StoredFiles, ours: StoredFiles, theirs: StoredFiles): Reconciled {
+export function reconcile(
+  base: StoredFiles,
+  ours: StoredFiles,
+  theirs: StoredFiles,
+  choices: ConflictChoices = {},
+): Reconciled {
   const files = new Map<string, FileContent>()
   const merged: string[] = []
   const conflicts: FileConflict[] = []
@@ -354,10 +379,14 @@ export function reconcile(base: StoredFiles, ours: StoredFiles, theirs: StoredFi
     else if (sameFile(b, o)) take(t)
     else if (sameFile(b, t) || isHistoryPath(path)) take(o)
     else {
-      const result = mergeFile(path, b, o, t)
+      const chosen = choices[path] ?? {}
+      const result = mergeFile(path, b, o, t, chosen)
+      const whole = result.at.length === 0 ? chosen[WHOLE_FILE] : undefined
       if (result.content !== undefined) {
         files.set(path, result.content)
         merged.push(path)
+      } else if (whole !== undefined) {
+        take(whole === 'ours' ? o : t)
       } else {
         take(o)
         conflicts.push({
@@ -419,9 +448,14 @@ function same(a: Value | undefined, b: Value | undefined): boolean {
 /** How a value merges when both sides changed it: key by key, or as one value. */
 type Policy = 'fields' | 'whole'
 
-/** Where a merge records the places the two sides meet. */
+/**
+ * Where a merge records the places the two sides meet, with the person's answers: by place, and
+ * the elements whose being there, and where, follow one side.
+ */
 interface Meeting {
   at: string[]
+  choose: Readonly<Record<string, ConflictSide>>
+  follows: Map<string, ConflictSide>
 }
 
 const define = (record: Rec, key: string, value: Value) =>
@@ -467,16 +501,37 @@ function merge3(
   meeting: Meeting,
 ): Value | undefined {
   if (same(o, t)) return o
-  if (same(b, o)) return t
-  if (same(b, t)) return o
+  // An element one side holds here and the other does not, where the person chose whose it is.
+  const ref = [o, t, b].find((value) => value instanceof NodeRef)
+  const follows = ref instanceof NodeRef ? meeting.follows.get(ref.id) : undefined
+  if (follows !== undefined && (o === undefined) !== (t === undefined)) {
+    return follows === 'ours' ? o : t
+  }
+  // A value that holds such an element merges inside, so the element's place follows the choice
+  // even where only one side changed the value.
+  const steered = meeting.follows.size > 0 && [b, o, t].some((value) => holds(value, meeting))
+  if (!steered && same(b, o)) return t
+  if (!steered && same(b, t)) return o
   if (Array.isArray(b) && Array.isArray(o) && Array.isArray(t)) {
     const list = mergeList(b, o, t, path, meeting)
     if (list !== null) return list
-  } else if (policy === 'fields' && isRec(b) && isRec(o) && isRec(t)) {
+  } else if ((policy === 'fields' || steered) && isRec(b) && isRec(o) && isRec(t)) {
     return mergeFields(b, o, t, path, meeting)
   }
+  if (same(b, o)) return t
+  if (same(b, t)) return o
+  const side = meeting.choose[path]
+  if (side !== undefined) return side === 'ours' ? o : t
   meeting.at.push(path)
   return o
+}
+
+/** Whether a value holds an element whose place follows the side the person chose. */
+function holds(value: Value | undefined, meeting: Meeting): boolean {
+  if (value instanceof NodeRef) return meeting.follows.has(value.id)
+  if (Array.isArray(value)) return value.some((item) => holds(item, meeting))
+  if (isRec(value)) return Object.values(value).some((item) => holds(item, meeting))
+  return false
 }
 
 /**
@@ -529,14 +584,18 @@ function mergeList(b: Value[], o: Value[], t: Value[], path: string, meeting: Me
     )
     if (value !== undefined) result.set(key, value)
   }
-  // The order: the side that reordered what both kept, with the other side's additions placed.
+  // The order: the side that reordered what both kept, or the side the person chose where both
+  // did, with the other side's additions placed.
   const oursMoved = !sameOrder(bKeys, oKeys)
   const theirsMoved = !sameOrder(bKeys, tKeys)
-  if (oursMoved && theirsMoved && !sameOrder(oKeys, tKeys)) {
+  const bothMoved = oursMoved && theirsMoved && !sameOrder(oKeys, tKeys)
+  const side = bothMoved ? meeting.choose[path] : undefined
+  if (bothMoved && side === undefined) {
     meeting.at.push(path)
     return o
   }
-  const [spine, other] = theirsMoved && !oursMoved ? [tKeys, oKeys] : [oKeys, tKeys]
+  const theirsLead = side === undefined ? theirsMoved && !oursMoved : side === 'theirs'
+  const [spine, other] = theirsLead ? [tKeys, oKeys] : [oKeys, tKeys]
   const order = spine.filter((key) => result.has(key))
   other.forEach((key, index) => {
     if (!result.has(key) || order.includes(key)) return
@@ -639,12 +698,49 @@ const parse = (content: FileContent | undefined): Value | undefined => {
   }
 }
 
+/** The elements a node holds directly: the references among its values, at any depth. */
+function heldBy(node: Rec | undefined): string[] {
+  const ids: string[] = []
+  const walk = (value: Value) => {
+    if (value instanceof NodeRef) ids.push(value.id)
+    else if (Array.isArray(value)) value.forEach(walk)
+    else if (isRec(value)) Object.values(value).forEach(walk)
+  }
+  if (node !== undefined) walk(node)
+  return ids
+}
+
+/**
+ * The elements whose being there, and where, follow one side: each element answered whole
+ * (`#id`), and every element inside it on either side that is not answered whole itself.
+ */
+function followers(choose: Readonly<Record<string, ConflictSide>>, ours: Split, theirs: Split) {
+  const follows = new Map<string, ConflictSide>()
+  const whole = Object.entries(choose).flatMap(([at, side]) =>
+    /^#[^.[\]]+$/.test(at) ? [[at.slice(1), side] as const] : [],
+  )
+  const answered = new Set(whole.map(([id]) => id))
+  for (const [id, side] of whole) {
+    follows.set(id, side)
+    const inside = [id]
+    for (let next = inside.pop(); next !== undefined; next = inside.pop()) {
+      for (const held of [...heldBy(ours.nodes.get(next)), ...heldBy(theirs.nodes.get(next))]) {
+        if (answered.has(held) || follows.has(held)) continue
+        follows.set(held, side)
+        inside.push(held)
+      }
+    }
+  }
+  return follows
+}
+
 /** One JSON file both sides changed, merged, or where the two meet. */
 function mergeFile(
   path: string,
   b: FileContent | undefined,
   o: FileContent | undefined,
   t: FileContent | undefined,
+  choose: Readonly<Record<string, ConflictSide>>,
 ): { content?: string; at: string[]; elements: string[] } {
   const none = { at: [], elements: [] }
   if (!path.endsWith('.json') || b === undefined || o === undefined || t === undefined) return none
@@ -652,24 +748,27 @@ function mergeFile(
   const ours = parse(o)
   const theirs = parse(t)
   if (!isRec(base) || !isRec(ours) || !isRec(theirs)) return none
-  const meeting: Meeting = { at: [] }
+  const meeting: Meeting = { at: [], choose, follows: new Map() }
   const elements = new Set<string>()
   let value: Rec
   const trees = TREE_FILE.test(path) ? [split(base), split(ours), split(theirs)] : null
   if (trees !== null && trees.every((tree) => tree !== null)) {
     const [bt, ot, tt] = trees as [Split, Split, Split]
+    meeting.follows = followers(choose, ot, tt)
     const top = mergeFields(bt.top, ot.top, tt.top, '$', meeting)
     const nodes = new Map<string, Rec>()
     for (const id of new Set([...ot.nodes.keys(), ...tt.nodes.keys(), ...bt.nodes.keys()])) {
+      const mine = ot.nodes.get(id)
+      const other = tt.nodes.get(id)
+      const side = meeting.follows.get(id)
+      // An element only one side holds, where the person chose whose it is, is that side's.
+      if (side !== undefined && (mine === undefined) !== (other === undefined)) {
+        const node = side === 'ours' ? mine : other
+        if (node !== undefined) nodes.set(id, node)
+        continue
+      }
       const before = meeting.at.length
-      const node = merge3(
-        bt.nodes.get(id),
-        ot.nodes.get(id),
-        tt.nodes.get(id),
-        'fields',
-        `#${id}`,
-        meeting,
-      )
+      const node = merge3(bt.nodes.get(id), mine, other, 'fields', `#${id}`, meeting)
       if (meeting.at.length > before) elements.add(id)
       if (isRec(node)) nodes.set(id, node)
     }
@@ -679,6 +778,54 @@ function mergeFile(
   }
   if (meeting.at.length > 0) return { at: meeting.at, elements: [...elements].sort(byPath) }
   return { content: `${JSON.stringify(value, null, 2)}\n`, ...none }
+}
+
+/* ---- reading a place a conflict names ------------------------------------- */
+
+/** A step of a place: `.key` for a key, `[key]` for an item of a list. */
+const STEP = /\.([^.[\]]+)|\[([^\]]*)\]/g
+
+/** The node of a document whose lasting id is `id`, wherever it is. */
+function nodeIn(document: unknown, id: string): unknown {
+  if (Array.isArray(document)) {
+    for (const inner of document) {
+      const found = nodeIn(inner, id)
+      if (found !== undefined) return found
+    }
+    return undefined
+  }
+  if (!isRec(document)) return undefined
+  if (isNode(document) && document['id'] === id) return document
+  return nodeIn(Object.values(document), id)
+}
+
+/**
+ * The value a place of a conflict (`FileConflict.at`) names in one side's file, for a person to
+ * read what each side holds there. A place starts at the top of the file (`$`) or at an element of
+ * a screen or a block found by its lasting id (`#n_k3x9q0aa`). `.key` steps into a key, and
+ * `[key]` into the item of a list whose `id` is the key, or the string that is the key.
+ * `undefined` when the file is not there, is not JSON or holds nothing at the place.
+ */
+export function valueAt(content: FileContent | null | undefined, at: string): unknown {
+  if (content === null || content === undefined) return undefined
+  const head = /^(\$|#[^.[\]]+)/.exec(at)?.[0]
+  if (head === undefined) return undefined
+  const rest = at.slice(head.length)
+  const steps = [...rest.matchAll(STEP)]
+  if (steps.map((step) => step[0]).join('') !== rest) return undefined
+  const document: unknown = parse(content)
+  let value = head === '$' ? document : nodeIn(document, head.slice(1))
+  for (const [, key, item] of steps) {
+    if (key !== undefined)
+      value = isRec(value) && Object.hasOwn(value, key) ? value[key] : undefined
+    else if (Array.isArray(value)) {
+      value = (value as unknown[]).find(
+        (inner) => (isRec(inner) && inner['id'] === item) || inner === item,
+      )
+    } else value = undefined
+    if (value === undefined) return undefined
+  }
+  return value
 }
 
 /* -------------------------------------------------------------------------- */

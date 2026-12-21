@@ -33,6 +33,8 @@ import {
   saver,
   toStore,
   UnreadableProject,
+  valueAt,
+  WHOLE_FILE,
   withChanges,
   type FileChanges,
   type FileContent,
@@ -674,6 +676,230 @@ describe('a change made outside, merged with Studio’s', () => {
       )
       expect(both.conflicts.map(({ at }) => at)).toEqual([['$.root']])
     })
+  })
+})
+
+describe('a merge with the person’s answers', () => {
+  const base = toFiles(starter())
+  const welcome = (files: StoredFiles, change: (screen: Screen) => void) =>
+    edit<Screen>(files, WELCOME_FILE, change)
+  const byId = (screen: Screen, id: string) =>
+    element(screen, id) as { props?: Record<string, unknown>; children?: unknown[] }
+  const label = (files: StoredFiles, id: string, text: string) =>
+    welcome(files, (screen) => {
+      byId(screen, id).props!['label'] = text
+    })
+  const without = (files: StoredFiles, id: string) =>
+    welcome(files, (screen) => {
+      const drop = (value: unknown): unknown => {
+        if (Array.isArray(value)) {
+          return value
+            .filter((item) => (item as { id?: string } | null)?.id !== id)
+            .map((item) => drop(item))
+        }
+        if (typeof value === 'object' && value !== null) {
+          return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, drop(inner)]))
+        }
+        return value
+      }
+      screen.root = drop(screen.root) as Screen['root']
+    })
+  /** The welcome screen with the start button inside a stack of its own, and an empty stack. */
+  const boxed = welcome(base, (screen) => {
+    const children = screen.root.children as unknown as Record<string, unknown>[]
+    const start = children.splice(2, 1)[0]!
+    children.splice(
+      2,
+      0,
+      { id: 'n_box00000', component: 'Stack', children: [start] },
+      { id: 'n_box11111', component: 'Stack', children: [] },
+    )
+  })
+
+  it('takes the chosen side’s value, and keeps every change around it', () => {
+    const ours = welcome(label(base, 'n_start000', 'Begin'), (screen) => {
+      byId(screen, 'n_hello000').children = ['Hello again']
+    })
+    const theirs = welcome(label(base, 'n_start000', 'Go'), (screen) => {
+      byId(screen, 'n_start000').props!['size'] = 'lg'
+    })
+    const place = '#n_start000.props.label'
+    const taken = reconcile(base, ours, theirs, { [WELCOME_FILE]: { [place]: 'theirs' } })
+    expect(taken.conflicts).toEqual([])
+    expect(taken.merged).toEqual([WELCOME_FILE])
+    const screen = welcomeOf(read(taken))
+    expect(element(screen, 'n_start000')['props']).toMatchObject({ label: 'Go', size: 'lg' })
+    expect(element(screen, 'n_hello000')['children']).toEqual(['Hello again'])
+    const kept = reconcile(base, ours, theirs, { [WELCOME_FILE]: { [place]: 'ours' } })
+    expect(element(welcomeOf(read(kept)), 'n_start000')['props']).toMatchObject({
+      label: 'Begin',
+      size: 'lg',
+    })
+  })
+
+  it('lists only the places left unanswered', () => {
+    const ours = welcome(label(base, 'n_start000', 'Begin'), (screen) => {
+      byId(screen, 'n_image000').props!['alt'] = 'Ours'
+    })
+    const theirs = welcome(label(base, 'n_start000', 'Go'), (screen) => {
+      byId(screen, 'n_image000').props!['alt'] = 'Theirs'
+    })
+    const result = reconcile(base, ours, theirs, {
+      [WELCOME_FILE]: { '#n_start000.props.label': 'theirs' },
+    })
+    expect(result.conflicts.map(({ at, elements }) => ({ at, elements }))).toEqual([
+      { at: ['#n_image000.props.alt'], elements: ['n_image000'] },
+    ])
+    expect(result.files.get(WELCOME_FILE)).toBe(ours.get(WELCOME_FILE))
+  })
+
+  it('answers a value in any JSON file, and a list both reordered, with the additions kept', () => {
+    const move = (files: StoredFiles, x: number) =>
+      edit<{ frames: { x: number }[] }>(files, 'canvas.json', (canvas) => {
+        canvas.frames[0]!.x = x
+      })
+    const note = edit<{ notes: object[] }>(move(base, 20), 'canvas.json', (canvas) => {
+      canvas.notes.push({ id: 'nte_second00', x: 0, y: 0, width: 200, text: 'Two', kind: 'label' })
+    })
+    const result = reconcile(base, move(base, 10), note, {
+      'canvas.json': { '$.frames[frm_welcome0].x': 'ours' },
+    })
+    expect(result.conflicts).toEqual([])
+    expect(read(result).canvas.frames[0]).toMatchObject({ x: 10 })
+    expect(read(result).canvas.notes.map((item) => item.id)).toEqual([
+      'nte_first000',
+      'nte_second00',
+    ])
+
+    const order = (files: StoredFiles, ids: string[]) =>
+      edit<{ frames: { id: string }[] }>(files, 'canvas.json', (canvas) => {
+        canvas.frames = ids.map((id) => canvas.frames.find((frame) => frame.id === id)!)
+      })
+    const added = edit<{ frames: object[] }>(base, 'canvas.json', (canvas) => {
+      canvas.frames.push({ id: 'frm_extra000', screen: WELCOME.id, x: 900, y: 0, width: 390 })
+    })
+    const ours = order(added, ['frm_welcome1', 'frm_extra000', 'frm_welcome0', 'frm_settings'])
+    const theirs = order(base, ['frm_settings', 'frm_welcome0', 'frm_welcome1'])
+    const ids = (choice: 'ours' | 'theirs') =>
+      (
+        JSON.parse(
+          reconcile(base, ours, theirs, { 'canvas.json': { '$.frames': choice } }).files.get(
+            'canvas.json',
+          ) as string,
+        ) as { frames: { id: string }[] }
+      ).frames.map((frame) => frame.id)
+    expect(ids('theirs')).toEqual(['frm_settings', 'frm_welcome0', 'frm_welcome1', 'frm_extra000'])
+    expect(ids('ours')).toEqual(['frm_welcome1', 'frm_extra000', 'frm_welcome0', 'frm_settings'])
+  })
+
+  it('answers a file that does not merge by its content, whole', () => {
+    const path = 'assets/images/logo.png'
+    const ours = new Map(base).set(path, new Uint8Array([1]))
+    const theirs = new Map(base).set(path, new Uint8Array([2]))
+    const taken = reconcile(base, ours, theirs, { [path]: { [WHOLE_FILE]: 'theirs' } })
+    expect(taken.conflicts).toEqual([])
+    expect(taken.files.get(path)).toEqual(new Uint8Array([2]))
+    const removed = new Map(base)
+    removed.delete('canvas.json')
+    const changed = edit<{ notes: { x: number }[] }>(base, 'canvas.json', (canvas) => {
+      canvas.notes[0]!.x = 40
+    })
+    const kept = reconcile(base, removed, changed, { 'canvas.json': { [WHOLE_FILE]: 'theirs' } })
+    expect(kept.files.get('canvas.json')).toBe(changed.get('canvas.json'))
+    const gone = reconcile(base, removed, changed, { 'canvas.json': { [WHOLE_FILE]: 'ours' } })
+    expect(gone.files.has('canvas.json')).toBe(false)
+  })
+
+  it('keeps an element one side removed and the other changed, in its place, or lets it go', () => {
+    const ours = without(base, 'n_hello000')
+    const theirs = welcome(base, (screen) => {
+      byId(screen, 'n_hello000').children = ['Hi']
+    })
+    const keep = reconcile(base, ours, theirs, { [WELCOME_FILE]: { '#n_hello000': 'theirs' } })
+    expect(keep.conflicts).toEqual([])
+    const kept = welcomeOf(read(keep))
+    expect(childIds(kept.root)).toEqual(childIds(welcomeOf(starter()).root))
+    expect(element(kept, 'n_hello000')['children']).toEqual(['Hi'])
+    const drop = reconcile(base, ours, theirs, { [WELCOME_FILE]: { '#n_hello000': 'ours' } })
+    expect(childIds(welcomeOf(read(drop)).root)).not.toContain('n_hello000')
+  })
+
+  it('places an element each side moved into another parent where the chosen side has it', () => {
+    const ours = welcome(boxed, (screen) => {
+      const start = byId(screen, 'n_box00000').children!.pop()
+      ;(screen.root.children as unknown[]).push(start)
+    })
+    const theirs = welcome(boxed, (screen) => {
+      const start = byId(screen, 'n_box00000').children!.pop()
+      byId(screen, 'n_box11111').children!.push(start)
+    })
+    const answer = (side: 'ours' | 'theirs') =>
+      welcomeOf(read(reconcile(boxed, ours, theirs, { [WELCOME_FILE]: { '#n_start000': side } })))
+    expect(childIds(answer('ours').root).at(-1)).toBe('n_start000')
+    expect(childIds(element(answer('ours'), 'n_box11111'))).toEqual([])
+    expect(childIds(element(answer('theirs'), 'n_box11111'))).toEqual(['n_start000'])
+    expect(childIds(answer('theirs').root)).not.toContain('n_start000')
+  })
+
+  it('takes an element answered whole with everything inside it, on either side', () => {
+    // Studio added a text into the box; the other side removed the box.
+    const ours = welcome(boxed, (screen) => {
+      byId(screen, 'n_box00000').children!.push({
+        id: 'n_inner000',
+        component: 'Text',
+        children: ['Inside'],
+      })
+    })
+    const theirs = without(boxed, 'n_box00000')
+    const answer = (side: 'ours' | 'theirs') =>
+      reconcile(boxed, ours, theirs, { [WELCOME_FILE]: { '#n_box00000': side } })
+    expect(answer('ours').conflicts).toEqual([])
+    expect(childIds(element(welcomeOf(read(answer('ours'))), 'n_box00000'))).toEqual([
+      'n_start000',
+      'n_inner000',
+    ])
+    // The canvas's arrow from the button is the project's to answer, so the screen is read alone.
+    const gone = answer('theirs')
+    expect(gone.conflicts).toEqual([])
+    expect(gone.files.get(WELCOME_FILE)).toBe(theirs.get(WELCOME_FILE))
+
+    // Studio removed the box with the button in it; the other side changed the button.
+    const removed = without(boxed, 'n_box00000')
+    const relabelled = label(boxed, 'n_start000', 'Go')
+    const conflict = reconcile(boxed, removed, relabelled)
+    expect(conflict.conflicts[0]?.at).toEqual(['#n_start000'])
+    const back = reconcile(boxed, removed, relabelled, {
+      [WELCOME_FILE]: { '#n_box00000': 'theirs', '#n_start000': 'theirs' },
+    })
+    expect(back.conflicts).toEqual([])
+    const restored = welcomeOf(read(back))
+    expect(childIds(element(restored, 'n_box00000'))).toEqual(['n_start000'])
+    expect(element(restored, 'n_start000')['props']).toMatchObject({ label: 'Go' })
+  })
+})
+
+describe('a place a conflict names', () => {
+  const files = toFiles(starter())
+
+  it('reads a value from the top of a file, an item of a list and an element by its id', () => {
+    expect(valueAt(files.get('project.json'), '$.name')).toBe(starter().manifest.name)
+    expect(valueAt(files.get('canvas.json'), '$.frames[frm_welcome0].x')).toBe(
+      starter().canvas.frames[0]!.x,
+    )
+    expect(valueAt(files.get('project.json'), `$.screens[${WELCOME.id}]`)).toBe(WELCOME.id)
+    expect(valueAt(files.get(WELCOME_FILE), '#n_start000.props.label')).toBe(
+      (element(WELCOME, 'n_start000')['props'] as { label: string }).label,
+    )
+    expect(valueAt(files.get(WELCOME_FILE), '#n_start000')).toMatchObject({ id: 'n_start000' })
+  })
+
+  it('is nothing where the file, the place or the value is not there', () => {
+    expect(valueAt(null, '$.name')).toBeUndefined()
+    expect(valueAt('{ "name": ', '$.name')).toBeUndefined()
+    expect(valueAt(files.get('project.json'), '$.missing.deeper')).toBeUndefined()
+    expect(valueAt(files.get(WELCOME_FILE), '#n_nothere0.props')).toBeUndefined()
+    expect(valueAt(files.get('project.json'), 'name')).toBeUndefined()
+    expect(valueAt(files.get('project.json'), '$..name')).toBeUndefined()
   })
 })
 

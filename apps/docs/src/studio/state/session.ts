@@ -4,7 +4,9 @@ import {
   fromFiles,
   fromStore,
   isHistoryPath,
+  kebab,
   MANIFEST_FILE,
+  OUTSIDE_CHANGES,
   reconcile,
   saver,
   startLog,
@@ -21,6 +23,8 @@ import {
   type Stored,
 } from '@polymorph/project'
 
+import { changesInWords } from '../repo/changes'
+import { conflictChoices, conflictsInWords, type Answer } from '../repo/conflicts'
 import {
   openAutosave,
   type Autosave,
@@ -92,8 +96,11 @@ export type NewStart =
   | { kind: 'look'; name: string; system: string; palette: string }
   | { kind: 'starter'; name: string }
 
-/** The person's answer for each file a change made outside Studio met Studio's own in. */
-export type OutsideChoices = Record<string, 'mine' | 'theirs'>
+/**
+ * The person's answer to each question a change made outside Studio asks, by the question's id
+ * (`OutsideConflict.id`). An answer under a file's path answers every question in that file.
+ */
+export type OutsideChoices = Record<string, Answer>
 
 export interface Session {
   store: ProjectStore
@@ -127,7 +134,10 @@ export interface Session {
   folder(): FileSystemDirectoryHandle | null
   /** Makes this read-only tab the one that writes the project, once the other tab let it go. */
   takeOver(): Promise<boolean>
-  /** Takes in a change made outside Studio, with the person's answer for each file both changed. */
+  /**
+   * Takes in a change made outside Studio, with the person's answer to each thing both it and
+   * Studio changed, as one step of the history. A question left unanswered keeps Studio's version.
+   */
   resolveOutside(choices: OutsideChoices): Promise<void>
   /** Adds what the link carries, to the open project or to a new one. */
   acceptLink(): Promise<void>
@@ -188,6 +198,29 @@ function coalesce(task: () => Promise<void>, delay: number) {
       clearTimeout(timer)
       timer = undefined
     },
+  }
+}
+
+/**
+ * A new folder inside `parent` for a project, named for it in kebab case: `relay`, or `relay-2`
+ * where `relay` is taken.
+ */
+export async function newFolderIn(
+  parent: FileSystemDirectoryHandle,
+  name: string,
+): Promise<FileSystemDirectoryHandle> {
+  const stem = kebab(name) || 'project'
+  for (let count = 1; ; count += 1) {
+    const candidate = count === 1 ? stem : `${stem}-${String(count)}`
+    const taken = await parent.getDirectoryHandle(candidate).then(
+      () => true,
+      () =>
+        parent.getFileHandle(candidate).then(
+          () => true,
+          () => false,
+        ),
+    )
+    if (!taken) return parent.getDirectoryHandle(candidate, { create: true })
   }
 }
 
@@ -489,46 +522,84 @@ export function createSession(options: SessionOptions): Session {
     void settle(held)
   }
 
-  /** Takes in the changes made outside, once nothing in them waits for the person's answer. */
-  async function settle(held: Open, choices?: OutsideChoices) {
+  /**
+   * Takes in the changes made outside, once nothing in them waits for the person's answer. The
+   * merge (`reconcile`) keeps what each side changed; where both changed one thing, the person is
+   * asked, and nothing is taken in or written to the folder until they answer. The answers and the
+   * change are then one step of the history, and the change is told in words (`arrived`).
+   */
+  async function settle(held: Open, answers?: OutsideChoices) {
     const state = store.getSnapshot()
     if (open !== held || held.folderSaver === null || held.theirs === null) return
     if (state.project === null) return
     const base = held.folderSaver.files
     const theirs = held.theirs
-    const merged = reconcile(base, toStore(state.project, state.log ?? undefined), theirs)
-    if (merged.conflicts.length > 0 && choices === undefined) {
-      store.set({
-        outside: { conflicts: merged.conflicts.map(({ path, at }) => ({ path, at })) },
-      })
+    const ours = toStore(state.project, state.log ?? undefined)
+    const first = reconcile(base, ours, theirs)
+    const questions = conflictsInWords(first.conflicts, state.project)
+    if (questions.length > 0 && answers === undefined) {
+      store.set({ outside: { conflicts: questions }, waiting: null })
       return
     }
-    const files = new Map(merged.files)
-    for (const conflict of merged.conflicts) {
-      if (choices?.[conflict.path] !== 'theirs') continue
-      if (conflict.theirs === null) files.delete(conflict.path)
-      else files.set(conflict.path, conflict.theirs)
-    }
-    // The folder holds their change now, whatever comes of it.
+    // A question left unanswered keeps Studio's version, as the merge does.
+    const merged =
+      questions.length === 0
+        ? first
+        : reconcile(base, ours, theirs, conflictChoices(questions, answers ?? {}))
+    const documents = new Map([...merged.files].filter(([path]) => !isHistoryPath(path)))
+    const read = fromFiles(documents, registry, { previous: state.project })
+    if ('faults' in read) return wait(held, read.faults)
+    const answered = questions.length > 0
+    const caught = catchUp(
+      state.log ?? startLog(state.project),
+      read.project,
+      ctx,
+      answered ? `${OUTSIDE_CHANGES}, with your choices` : OUTSIDE_CHANGES,
+    )
+    if (!caught.ok) return wait(held, caught.faults)
+    // The folder holds their change now, whatever was answered.
     held.folderSaver.adopt(changesBetween(base, theirs))
     held.theirs = null
-    store.set({ outside: null })
-    const refuse = (faults: readonly (Fault | OperationFault)[]) => {
-      notify({
-        tone: 'warning',
-        title: 'A change made outside Studio doesn’t fit your project',
-        description: `${sentence(faults)} Studio keeps your version.`,
-      })
-      folderWriter.schedule()
-    }
-    const documents = new Map([...files].filter(([path]) => !isHistoryPath(path)))
-    const read = fromFiles(documents, registry, { previous: state.project })
-    if ('faults' in read) return refuse(read.faults)
-    const caught = catchUp(state.log ?? startLog(state.project), read.project, ctx)
-    if (!caught.ok) return refuse(caught.faults)
+    const lines = changesInWords(state.project, read.project)
     store.adopt(read.project, caught.log, caught.entry)
+    // The notice tells a change that changed something; one that changed nothing leaves it as it was.
+    store.set({
+      outside: null,
+      ...(caught.entry === undefined || lines.length === 0
+        ? {}
+        : { arrived: { step: caught.entry.id, at: Date.now(), lines, answered } }),
+    })
     const after = store.getSnapshot()
     if (after.placeRevision !== after.revision) folderWriter.schedule()
+  }
+
+  /**
+   * Holds back a change made outside Studio that does not make a project, as one an agent or git
+   * has not finished writing. Studio keeps its own version and writes nothing to the folder, so it
+   * never writes over work under way; the next change to the folder is merged again. Save writes
+   * Studio's version over it (`keepOurs`).
+   */
+  function wait(held: Open, faults: readonly (Fault | OperationFault)[]) {
+    if (open !== held) return
+    const reason = sentence(faults)
+    const was = store.getSnapshot().waiting
+    store.set({ outside: null, waiting: { reason } })
+    if (was?.reason === reason) return
+    const where = held.place?.name ?? 'the folder'
+    notify({
+      tone: 'warning',
+      title: `The files in ${where} don’t make a project yet`,
+      description: `${reason} Studio keeps your version and waits for the next change. Choose Save to write your version to the folder.`,
+    })
+  }
+
+  /** Writes Studio's version over a change made outside that does not make a project. */
+  function keepOurs(held: Open) {
+    if (held.folderSaver === null || held.theirs === null) return
+    held.folderSaver.adopt(changesBetween(held.folderSaver.files, held.theirs))
+    held.theirs = null
+    store.set({ outside: null, waiting: null })
+    folderWriter.schedule()
   }
 
   /** A new project with no place yet, kept in the browser until it is saved. */
@@ -570,21 +641,38 @@ export function createSession(options: SessionOptions): Session {
     const state = store.getSnapshot()
     const held = open
     if (state.project === null || held === null) return false
-    const handle = await platform.pickFolder()
-    if (handle === null) return false
-    if (!(await platform.folderPermission(handle, true))) return false
-    const folder = folderOf(handle)
-    const there = await folder.read().catch(() => new Map<string, FileContent>())
-    if (there.has(MANIFEST_FILE)) {
+    const picked = await platform.pickFolder()
+    if (picked === null) return false
+    if (!(await platform.folderPermission(picked, true))) return false
+    const there = await folderOf(picked)
+      .read()
+      .catch(() => null)
+    if (there?.has(MANIFEST_FILE) === true) {
       notify({
         tone: 'warning',
-        title: `${handle.name} already holds a project`,
+        title: `${picked.name} already holds a project`,
         description: 'Pick an empty folder, or open that project with Open.',
       })
       return false
     }
+    // A folder that already holds files where a project keeps its own, as a repository's
+    // `assets/` or `screens/`, or one Studio cannot read, gets a new folder for the project, so
+    // no file of its own is written over or removed.
+    const handle =
+      there?.size === 0
+        ? picked
+        : await newFolderIn(picked, state.project.manifest.name).catch(() => null)
+    if (handle === null) {
+      notify({
+        tone: 'danger',
+        title: `Studio couldn’t make a folder in ${picked.name}`,
+        description: 'Pick an empty folder for the project.',
+      })
+      return false
+    }
+    const folder = folderOf(handle)
     const latest = store.getSnapshot()
-    const folderSaver = saver(folder, there)
+    const folderSaver = saver(folder, new Map())
     try {
       await folderSaver.save(toStore(latest.project as Project, latest.log ?? undefined))
     } catch (error) {
@@ -611,6 +699,13 @@ export function createSession(options: SessionOptions): Session {
     listen(held)
     store.saved({ place: latest.revision, at: { kind: 'folder', name: folder.name } })
     copyWriter.schedule()
+    if (handle !== picked) {
+      notify({
+        tone: 'info',
+        title: `Saved in a new folder, ${handle.name}, inside ${picked.name}`,
+        description: `${picked.name} already holds files with the names a project uses, so Studio left them as they are.`,
+      })
+    }
     return true
   }
 
@@ -734,6 +829,7 @@ export function createSession(options: SessionOptions): Session {
       }
       if (open.place?.kind === 'folder') {
         reported.folder = false
+        if (state.waiting !== null) keepOurs(open)
         folderWriter.schedule()
         await flush()
         return store.getSnapshot().placeRevision === store.getSnapshot().revision
