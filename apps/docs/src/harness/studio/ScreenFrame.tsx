@@ -101,14 +101,15 @@ export interface ScreenFrameProps {
    */
   height?: number | 'page'
   /**
-   * How it fits the space it is given: scaled to its width (`width`, the default), or to its
-   * width and height (`contain`), for a space whose height its parent sets.
+   * How it fits the space it is given: scaled to its width (`width`, the default), to its width
+   * and height (`contain`), for a space whose height its parent sets, or not at all (`none`), at
+   * the device's own size, for a canvas that scales what it holds.
    */
-  fit?: 'width' | 'contain'
+  fit?: 'width' | 'contain' | 'none'
   /** The frame's name, which a screen reader says: "Inbox, as a phone draws it". */
   title: string
-  /** The words under the frame that name its device: "Phone, 390 wide". */
-  label: string
+  /** The words under the frame that name its device: "Phone, 390 wide". None when absent. */
+  label?: string
   /** Shows a still picture in place of a live frame. */
   still?: boolean
   /** The address of the screen page. */
@@ -373,10 +374,10 @@ export function ScreenFrame({
     [ask],
   )
 
-  // The room the stage gives, measured as it changes.
+  // The room the stage gives, measured as it changes. A frame drawn at its own size needs none.
   useLayoutEffect(() => {
     const element = stage.current
-    if (element === null) return
+    if (element === null || fit === 'none') return
     const measure = () => {
       const box = element.getBoundingClientRect()
       setRoom((before) =>
@@ -389,7 +390,7 @@ export function ScreenFrame({
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
-  }, [])
+  }, [fit])
 
   const frameHeight =
     typeof height === 'number'
@@ -400,7 +401,7 @@ export function ScreenFrame({
   const widthScale = room === null || room.width <= 0 ? 1 : room.width / size.width
   const heightScale =
     fit === 'contain' && room !== null && room.height > 0 ? room.height / frameHeight : Infinity
-  const scale = Math.min(1, widthScale, heightScale)
+  const scale = fit === 'none' ? 1 : Math.min(1, widthScale, heightScale)
 
   return (
     <div className={styles.frame} data-fit={fit}>
@@ -439,9 +440,11 @@ export function ScreenFrame({
           )}
         </div>
       </div>
-      <Text size="sm" tone="secondary">
-        {label}
-      </Text>
+      {label === undefined ? null : (
+        <Text size="sm" tone="secondary">
+          {label}
+        </Text>
+      )}
     </div>
   )
 }

@@ -19,18 +19,24 @@ browser keeps a copy of. Once a project is open, the page has four parts.
 
 - **The bar** across the top is one row: Studio's name and the "Beta" badge, the project's name,
   which the person edits in place, the save mark, which says where the project is saved, the
-  project commands (New, Open, Save, Download, Undo, Redo and History) and the Help menu. The row
-  never wraps. Where it is too narrow for every command, the commands that do not fit are in the
-  menu of the toolbar's more control, and the save mark gives up its room before the commands do.
-- **The preview** fills the space under the bar. It shows one of the project's screens under the
-  project's system, as tall as its page, with marks over it for what is selected.
-- **The design panel** floats over the preview at the start edge, which is the left in a
-  left-to-right language. A switch at its top shows the screen or the system. The Screen view
-  holds the layers of the screen on show; the System view holds the project's design system: its
-  colours, type, corners and spacing, with the simple choices first. A project with a screen opens
-  on the Screen view.
-- **The inspector** floats at the end edge. It shows what is selected and what can be set on it.
-  It folds to its header as the design panel does.
+  project commands (New, Open, Save, Download, Undo, Redo and History), the three areas (Canvas,
+  Screen and System sheet) and the Help menu. The row never wraps. Where it is too narrow for
+  every command, the commands that do not fit are in the menu of the toolbar's more control, and
+  the save mark gives up its room before the commands do.
+- **The area** fills the space under the bar. A project opens on the Canvas, every screen of the
+  project side by side as frames ([The canvas of screens](#the-canvas-of-screens)). The Screen
+  area is the preview: one of the project's screens under the project's system, as tall as its
+  page, with marks over it for what is selected. The System sheet draws every member in the
+  project's pairing ([The system sheet](#the-system-sheet)).
+- **The design panel** floats over the area at the start edge, which is the left in a
+  left-to-right language. A switch at its top shows the screen or the system; on the Canvas it
+  shows the canvas or the system. The Screen view holds the layers of the screen on show; the
+  Canvas view lists the project's screens and groups; the System view holds the project's design
+  system: its colours, type, corners and spacing, with the simple choices first.
+- **The inspector** floats at the end edge. It shows what is selected and what can be set on it:
+  on the Canvas, what is selected there; in the Screen area, what is selected on the screen. The
+  two selections are kept apart. It folds to its header as the design panel does, and the System
+  sheet has none.
 - **The history panel** opens in the inspector's place while it is open. The History command
   opens and closes it, and so does the fold control in its header. Closed, it draws nothing, and
   focus goes to the History command, or to the more control while History is in its menu.
@@ -295,6 +301,9 @@ is listed first, as the sign to fold it.
 | Enter or Space | With something picked up: put it there |
 | Escape or Tab | With something picked up: put it back |
 
+On the Canvas, the selection's keys are the canvas's own: the table in
+[Selecting and arranging](#selecting-and-arranging) lists them.
+
 In a text field, Z and Y undo and redo the typing, as in any field, and the selection's keys are
 the field's. In a dialog, only Save is Studio's. A key a control has a use for keeps it: Enter on a
 button presses it, and Escape closes an open list. When a project opens and the control that opened it is gone, focus goes to the first
@@ -316,20 +325,82 @@ does not read is refused with the reason. The MCP tool `open_in_studio` and the 
 and `open_in_studio` with `screen` and `polymorph screen link` a screen's
 ([tooling.md](tooling.md#screens-screen-link)).
 
-## Moving around the canvas
+## The canvas of screens
 
-Until the preview draws the project's screens, the space under the bar is an empty canvas. The
-canvas is reachable with Tab. Its name is "Screens", and it says the keys below to a screen
-reader.
+The Canvas area (`apps/docs/src/studio/canvas/`) draws the project's `canvas.frames`: each frame
+is one screen at a size, in a state, in light or dark, in a direction and in a system, placed at a
+point of an endless canvas. A screen can have several frames, and a frame belongs to at most one
+group. Taking a frame off the canvas keeps its screen. A screen added anywhere in Studio gets a
+frame in the same step, to the right of the others, at the size of the device on show
+(`canvas/framing.ts`); the frame is selected, and the canvas brings it into view. An empty canvas
+offers New screen. A project whose screens have no frame, such as one opened from an older
+folder, offers to put every screen on the canvas.
+
+The canvas opens showing every frame, in the room the panels leave. It is a labelled region named
+"Canvas", reachable with Tab, and it holds a list named "Frames" with one item per frame, named by
+its screen, state, mode and device, and "selected" when it is.
+
+### Drawn live, or as a picture
+
+A frame in view, drawn at half its size or more, is live: its screen is drawn in a frame of its
+own, sandboxed to scripts alone, as the preview draws it. At most twelve frames are live at once,
+and at most four load at a time, nearest the middle of the view first. Every other frame in view
+or near it shows a still picture of its screen, drawn at half size from the copy the frame makes
+of itself. One hidden frame makes the pictures, one at a time, while the view rests. A picture is
+kept until its screen or how the frame shows it changes. A frame far from view is not drawn.
+Nothing loads and no picture is made while the view moves, so a canvas of fifty screens pans and
+zooms with no task over 50 ms once it has loaded (`canvas/speed.test.tsx`). The budget is
+`canvas/budget.ts`.
+
+### Selecting and arranging
 
 | To | With a pointer | With the keyboard |
 | --- | --- | --- |
-| Move around | Drag the canvas where it is empty, drag with the middle button anywhere, or scroll. Scroll with Shift held to move sideways. | The arrow keys, with Shift for larger steps |
-| Zoom in or out | Scroll with Control held, or with Command held on a Mac, or pinch on a trackpad. The zoom follows the pointer. | `+` and `-`, which step through fixed zooms from 10% to 400% |
-| Return to 100% | | `0` |
+| Select a frame | Press it | The arrow keys move between frames in reading order, rows top to bottom and left to right in each row |
+| Select several | Shift and press, or drag a box across the empty canvas | Shift with the arrow keys |
+| Select every frame | | Command or Control with A |
+| Select a group | Press the outline round its frames, or its name in the Canvas view's list | |
+| Clear the selection | Press the empty canvas | Escape |
+| Move what is selected | Drag it. It lands on the system's grid; hold Option or Alt to place it off the grid. | Option or Alt with the arrow keys, one grid step; with Shift, eight |
+| Open its screen | Double-click it | Enter |
+| See every frame | | Shift with 1 |
+| Zoom to what is selected | | Shift with 2 |
+| Open the frame's menu | Its "More" button, above its end corner, or a right press on it | The context menu key, or Shift with F10 |
+| Move around | Hold Space and drag, drag with the middle button, or scroll | The frame the arrow keys reach is brought into view |
+| Zoom in or out | Scroll with Control or Command held, or pinch | `+` and `-`; `0` returns to 100% |
 
-The zoom is shown in the canvas's bottom end corner. A screen reader hears it once the zoom stops
-changing.
+The grid is the system's third space step, and "beside it" is its tenth, so a canvas follows the
+spacing of the system it shows (`canvas/space.ts`). A frame added beside another, or duplicated,
+goes to the first free place to its right, and the canvas brings it into view. A screen reader hears each frame as the arrow
+keys reach it, with its place among the frames, and hears each change once it is made.
+
+The frame's menu and the inspector arrange what is selected, each change one step that undo takes
+back:
+
+- **Show beside it** adds a frame of the same screen beside it, at another device's size, in
+  another state, in light or dark, in the other direction or in another of the project's systems.
+  The new frame joins its frame's group.
+- **Duplicate**, with Command or Control and D, adds the same frames beside the selection.
+- **Group**, with Command or Control and G, puts the selected frames in a new group, named "Group"
+  and a number; **Ungroup**, with Shift as well, takes them out.
+- **Line up** aligns the selected frames' left edges, centres, right edges, tops, middles or
+  bottoms, and **Space evenly** puts equal room between three or more, across or down.
+- **Take off the canvas**, with Delete or Backspace, removes the selected frames, groups and
+  arrows. Their screens stay.
+
+The inspector shows what is selected: for one frame, its screen, its device or size, its state,
+light or dark, and under "More ways to show it" its direction, its system and its place. For a
+group, its name and its frames. For several, how many and the arrangements. With nothing
+selected, it says so. The Canvas view of the design panel lists every screen with how many frames
+it has, or "Not on the canvas" with a button that adds one, and every group; choosing one selects
+it and brings it into view.
+
+### Opening a frame and coming back
+
+Opening a frame shows its screen in the Screen area, at the frame's device, state, mode and
+direction. "Back to canvas", at the start of the switches above the preview, returns to the
+Canvas at the zoom and place it was left, with the frame still selected and focus on the canvas.
+The Canvas command in the bar does the same.
 
 ## The system sheet
 
@@ -500,8 +571,8 @@ the rules it keeps.
 - **Its state.** `apps/docs/src/studio/state/` holds the project store, one external store of the
   open project, its undo history, its log and where it is kept, which every change goes through as
   a labelled group of operations; the view store, which holds what a person looks at (the
-  selection by lasting id, what is under the pointer, the text edited in place, the canvas, the
-  open panels and the design panel's view, whether presses select or try the screen, the device,
+  selection by lasting id, what is under the pointer, the text edited in place, the area on show,
+  the canvas's place and its selection, the open panels and the design panel's view, whether presses select or try the screen, the device,
   mode, direction and state on show) and never reaches the project's files; and the session, which joins them to the stores in
   `storage/`. Parts of the page read them through the hooks in `state/context.tsx`.
 - **Its slots.** The design panel's System view and the preview are parts of their own, which the
@@ -511,7 +582,17 @@ the rules it keeps.
   in them, and the pointer's drag and the keyboard's walk set the place they draw. Other
   parts of Studio fill three lists the same way: the parts after the layers and after the system's
   controls (`shell/start-parts.ts`), and the inspector's sections (`inspector/sections.ts`). The
-  page's keys are a list too (`shell/commands.ts`).
+  page's keys are a list too (`shell/commands.ts`). The Canvas area is the page's `canvas` slot.
+- **The canvas's places.** Other parts of Studio add to the canvas through lists in
+  `canvas/`. `layers.ts` holds what is drawn over the frames, such as notes and arrows: each layer
+  fills the canvas, outside its zoom, and is handed the zoom, the canvas's origin, every frame's
+  box and the boxes of a live frame's elements, all in canvas units, so it draws a canvas point at
+  `origin + point × zoom` itself. It lets presses on its empty space through to the canvas.
+  `inspectors.ts` holds the inspector for each kind of thing selected on the canvas, a frame, a
+  group, a note and an arrow, and the sections drawn under it. `frame-actions.ts` holds the
+  actions a frame's menu and inspector offer, and `commands.ts` the canvas's keys. The canvas's
+  selection is the view's `canvasSelection`, a list of lasting ids of any kind; `run.ts` lets any
+  part say something to a screen reader on the canvas or bring boxes into view.
 - **Its tests.** The render tests of the page and of the harness pieces run in the `docs` browser
   project ([verification.md](verification.md#test-projects)): a `.test.tsx` in Studio's folders
   runs in Chromium, and a `.test.ts` runs in `logic`.

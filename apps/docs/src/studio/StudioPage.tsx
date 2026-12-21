@@ -7,6 +7,14 @@ import { StudioLayout, useOnePanelAtATime } from '../harness/studio/StudioLayout
 import { useMeta } from '../meta'
 import { REGISTRY } from '../registry'
 import { DEFAULT_SYSTEM, findSystem } from '../themes'
+import { CanvasArea } from './canvas/CanvasArea'
+import { CanvasInspector } from './canvas/CanvasInspector'
+import { CANVAS_COMMANDS } from './canvas/commands'
+import { withFrames } from './canvas/framing'
+import { frameBox } from './canvas/geometry'
+import { showOnCanvas } from './canvas/run'
+import { liveCanvasSelection } from './canvas/selection'
+import { canvasSpace } from './canvas/space'
 import { StudioDesign } from './design/StudioDesign'
 import { StudioExport } from './export/StudioExport'
 import { Inspector } from './inspector/Inspector'
@@ -23,12 +31,25 @@ import { NewProjectDialog } from './shell/NewProjectDialog'
 import { OpenDialog } from './shell/OpenDialog'
 import { OutsideChangesDialog } from './shell/OutsideChangesDialog'
 import { designShown, inspectorShown, withPanel } from './shell/panels'
-import { type DesignSlot, type PreviewSlot, type StudioSlotProps } from './shell/slots'
+import {
+  type CanvasSlot,
+  type DesignSlot,
+  type PreviewSlot,
+  type StudioSlotProps,
+} from './shell/slots'
 import { StartPanel } from './shell/StartPanel'
 import { StartView } from './shell/StartView'
 import { StudioBar } from './shell/StudioBar'
-import { StudioProvider, useProjectState, useSession, useView } from './state/context'
+import {
+  StudioProvider,
+  useProjectState,
+  useSession,
+  useView,
+  type Dispatch,
+} from './state/context'
 import { createSession, type Notice, type Session } from './state/session'
+import { deviceWidth, type StudioView } from './state/view-store'
+import { DEVICES } from '../harness/studio/ScreenFrame'
 
 /**
  * Studio: where a designer makes their product's own design system and designs its screens with
@@ -62,13 +83,15 @@ export const showNotice = (notice: Notice) =>
 export interface StudioPageProps {
   /** What the design panel holds while a project is open. */
   design?: DesignSlot
+  /** What the Canvas area shows while a project is open. */
+  canvas?: CanvasSlot
   /** What the area under the bar shows while a project is open. */
   preview?: PreviewSlot
   /** The session, for a test that hands in its own storage; a new one with the browser's own unless given. */
   session?: Session
 }
 
-export function StudioPage({ design, preview, session: given }: StudioPageProps) {
+export function StudioPage({ design, canvas, preview, session: given }: StudioPageProps) {
   useMeta({
     title: 'Studio',
     description:
@@ -92,7 +115,11 @@ export function StudioPage({ design, preview, session: given }: StudioPageProps)
 
   return (
     <StudioProvider session={session} registry={REGISTRY}>
-      <Studio design={design ?? StudioDesign} preview={preview ?? StudioPreview} />
+      <Studio
+        design={design ?? StudioDesign}
+        canvas={canvas ?? CanvasArea}
+        preview={preview ?? StudioPreview}
+      />
       <Toaster />
     </StudioProvider>
   )
@@ -101,9 +128,11 @@ export function StudioPage({ design, preview, session: given }: StudioPageProps)
 /** The page inside the provider, which reads the stores. */
 function Studio({
   design: Design,
+  canvas: CanvasShown,
   preview: Preview,
 }: {
   design: DesignSlot
+  canvas: CanvasSlot
   preview: PreviewSlot
 }) {
   const session = useSession()
@@ -119,8 +148,14 @@ function Studio({
       : {
           project: state.project,
           writable: state.writable,
-          // An edit to an element of a placed block is made in the block (`blocks/dispatch.ts`).
-          dispatch: dispatchThroughBlocks(state.project, REGISTRY, session.store.dispatch),
+          // An edit to an element of a placed block is made in the block (`blocks/dispatch.ts`),
+          // and a screen added anywhere gets a frame on the canvas in the same step.
+          dispatch: framing(
+            state.project,
+            view,
+            session.view.set,
+            dispatchThroughBlocks(state.project, REGISTRY, session.store.dispatch),
+          ),
           view,
           setView: session.view.set,
           registry: REGISTRY,
@@ -148,7 +183,9 @@ function Studio({
       }
       const open = latest.current
       if (inDialog || event.defaultPrevented || open === null) return
-      if (PAGE_COMMANDS.some((each) => each.run(event, event.target, open))) event.preventDefault()
+      // The canvas has keys of its own, which act on what is selected there (`canvas/commands.ts`).
+      const commands = open.view.area === 'canvas' ? CANVAS_COMMANDS : PAGE_COMMANDS
+      if (commands.some((each) => each.run(event, event.target, open))) event.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -163,10 +200,14 @@ function Studio({
     const hoverGone =
       view.hover !== null &&
       liveSelection(state.project, { screen: view.screen, selection: [view.hover] }).length === 0
-    if (selection === view.selection && !hoverGone) return
+    const canvasSelection = liveCanvasSelection(state.project, view.canvasSelection)
+    if (selection === view.selection && !hoverGone && canvasSelection === view.canvasSelection) {
+      return
+    }
     session.view.set({
       ...(selection === view.selection ? {} : { selection }),
       ...(hoverGone ? { hover: null } : {}),
+      ...(canvasSelection === view.canvasSelection ? {} : { canvasSelection }),
     })
   }, [state.project, view, session])
 
@@ -202,7 +243,13 @@ function Studio({
           <StartView onNew={show('new')} onOpen={show('open')} />
         ) : (
           <>
-            {slot.view.area === 'sheet' ? <SystemSheet {...slot} /> : <Preview {...slot} />}
+            {slot.view.area === 'canvas' ? (
+              <CanvasShown {...slot} />
+            ) : slot.view.area === 'sheet' ? (
+              <SystemSheet {...slot} />
+            ) : (
+              <Preview {...slot} />
+            )}
             <Panels slot={slot} design={Design} />
           </>
         )}
@@ -216,6 +263,34 @@ function Studio({
       <LinkDialog />
     </>
   )
+}
+
+/**
+ * A dispatch that gives each screen it adds a frame on the canvas, in the same step, at the size of
+ * the device on show (`canvas/framing.ts`). Those frames become the canvas's selection, and the
+ * canvas, when it is on show, brings them into view.
+ */
+function framing(
+  project: NonNullable<StudioSlotProps['project']>,
+  view: StudioView,
+  setView: StudioSlotProps['setView'],
+  dispatch: Dispatch,
+): Dispatch {
+  return (ops, details) => {
+    const width = deviceWidth(view.device)
+    const named = Object.values(DEVICES).find((device) => device.width === width)
+    const size = { width, height: named?.height ?? DEVICES.desktop.height }
+    const framed = withFrames(project, ops, size, canvasSpace(project))
+    const result = dispatch(framed, details)
+    if (result.ok && framed !== ops) {
+      const added = framed.flatMap((op) =>
+        op.type === 'frame.add' && !ops.includes(op) ? [op.frame] : [],
+      )
+      setView({ canvasSelection: added.map((frame) => frame.id) })
+      showOnCanvas({ setView }, added.map(frameBox))
+    }
+    return result
+  }
 }
 
 /**
@@ -292,7 +367,7 @@ function Panels({ slot, design: Design }: { slot: StudioSlotProps; design: Desig
           session.view.set({ panels: withPanel(panels, 'inspector', !collapsed, onePanel) })
         }
       >
-        <Inspector {...slot} />
+        {view.area === 'canvas' ? <CanvasInspector {...slot} /> : <Inspector {...slot} />}
       </OverlayPanel>
       <OverlayPanel
         edge="end"

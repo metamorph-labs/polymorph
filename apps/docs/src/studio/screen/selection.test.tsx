@@ -51,7 +51,7 @@ afterEach(async () => {
 async function open(screen = SIGN_IN): Promise<{ page: HTMLElement; session: Session }> {
   const { session } = testSession({ loadStarter })
   expect(await session.newProject({ kind: 'starter', name: 'Northbeam' })).toBe(true)
-  session.view.set({ screen })
+  session.view.set({ area: 'screens', screen })
   host = document.createElement('main')
   document.body.append(host)
   const drawn = createRoot(host)

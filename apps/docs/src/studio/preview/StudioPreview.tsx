@@ -6,6 +6,7 @@ import { useOnePanelAtATime } from '../../harness/studio/StudioLayout'
 import { PreviewStage } from '../../harness/studio/PreviewStage'
 import type { FrameDrawn, ScreenFrameHandle } from '../../harness/studio/ScreenFrame'
 import { StageMarks, type StageDrop } from '../../harness/studio/StageMarks'
+import { BackToCanvas } from '../canvas/BackToCanvas'
 import { carryNodes } from '../drag/carry'
 import { DragLayer } from '../drag/DragLayer'
 import { cancelDrop, finishDrop } from '../drag/finish'
@@ -210,6 +211,7 @@ export function StudioPreview(slot: StudioSlotProps) {
           onLayout={(next) => {
             if (screen !== null) setDrawn({ screen: screen.id, layout: next.layout })
           }}
+          leading={<BackToCanvas {...slot} />}
           emptyAction={<NewScreenButton {...slot} main />}
           screenAction={<NewScreenButton {...slot} />}
           controls={

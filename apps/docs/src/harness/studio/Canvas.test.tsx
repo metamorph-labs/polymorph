@@ -251,6 +251,93 @@ describe('the canvas', () => {
     await vi.waitFor(() => expect(status.textContent).toBe('Zoom 125%'))
   })
 
+  it('hands an owner the primary presses, and still pans with Space held', async () => {
+    host = document.createElement('div')
+    host.style.position = 'relative'
+    host.style.width = `${String(WIDTH)}px`
+    host.style.height = `${String(HEIGHT)}px`
+    document.body.append(host)
+    const onPress = vi.fn()
+    const onViewChange = vi.fn<(view: CanvasView) => void>()
+    const drawn = createRoot(host)
+    root = drawn
+    flushSync(() => {
+      drawn.render(
+        <Canvas
+          label="Screens"
+          description={DESCRIPTION}
+          zoomLabel="Zoom"
+          onPress={onPress}
+          onViewChange={onViewChange}
+          overlay={<button type="button">Over</button>}
+        />,
+      )
+    })
+    const viewport = host.querySelector<HTMLElement>('[role="application"]')!
+    dragFrom(viewport, viewport, [100, 100], [160, 130])
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(onPress.mock.lastCall?.[1]).toEqual({ x: 100, y: 100 })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(onViewChange).not.toHaveBeenCalled()
+    // A control drawn over the content takes its own press.
+    dragFrom(host.querySelector('button')!, viewport, [10, 10], [20, 20])
+    expect(onPress).toHaveBeenCalledTimes(1)
+    // Space held turns the drag back into a pan.
+    viewport.focus()
+    await userEvent.keyboard('{ >}')
+    await vi.waitFor(() => expect(viewport.hasAttribute('data-hand')).toBe(true))
+    dragFrom(viewport, viewport, [100, 100], [160, 130])
+    await vi.waitFor(() =>
+      expect(onViewChange.mock.lastCall?.[0]).toEqual({ x: 60, y: 30, zoom: 1 }),
+    )
+    expect(onPress).toHaveBeenCalledTimes(1)
+    await userEvent.keyboard('{/ }')
+    await vi.waitFor(() => expect(viewport.hasAttribute('data-hand')).toBe(false))
+  })
+
+  it('follows a view its owner holds, and hands it keys first', async () => {
+    host = document.createElement('div')
+    host.style.position = 'relative'
+    host.style.width = `${String(WIDTH)}px`
+    host.style.height = `${String(HEIGHT)}px`
+    document.body.append(host)
+    const onViewChange = vi.fn<(view: CanvasView) => void>()
+    const onKey = vi.fn((event: { key: string }) => event.key === 'ArrowRight')
+    const onResize = vi.fn()
+    const drawn = createRoot(host)
+    root = drawn
+    const render = (view: CanvasView) =>
+      flushSync(() => {
+        drawn.render(
+          <Canvas
+            label="Screens"
+            description={DESCRIPTION}
+            zoomLabel="Zoom"
+            view={view}
+            onViewChange={onViewChange}
+            onKey={onKey}
+            onResize={onResize}
+            notice={<p>Nothing here yet</p>}
+          />,
+        )
+      })
+    render({ x: 10, y: 20, zoom: 2 })
+    const viewport = host.querySelector<HTMLElement>('[role="application"]')!
+    expect(viewport.getAttribute('data-zoom')).toBe('2')
+    expect(onResize).toHaveBeenCalledWith({ width: WIDTH, height: HEIGHT })
+    expect(host.textContent).toContain('Nothing here yet')
+    viewport.focus()
+    // The owner takes the right arrow; the left arrow is the canvas's, which reports the move.
+    await userEvent.keyboard('{ArrowRight}')
+    expect(onViewChange).not.toHaveBeenCalled()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(onViewChange.mock.lastCall?.[0]).toEqual({ x: 50, y: 20, zoom: 2 })
+    // It keeps no view of its own: it shows the owner's until the owner moves it.
+    expect(viewport.getAttribute('data-zoom')).toBe('2')
+    render({ x: 0, y: 0, zoom: 0.5 })
+    expect(viewport.getAttribute('data-zoom')).toBe('0.5')
+  })
+
   it('has no accessibility fault', async () => {
     draw(<p>A screen</p>)
     expect(await accessibilityFaults(host!, { skip: ['region', 'page-has-heading-one'] })).toEqual(

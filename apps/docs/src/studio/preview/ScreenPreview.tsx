@@ -79,6 +79,8 @@ export interface ScreenPreviewProps {
   onLayout?: ScreenFrameProps['onLayout']
   /** What the caller draws over the frame, at its scale: Studio's marks. */
   overlay?: ScreenFrameProps['overlay']
+  /** A control at the start of the row of switches: the way back to the canvas. */
+  leading?: ReactNode
   /** More switches, at the end of the row of switches. */
   controls?: ReactNode
   /** What the empty state offers while the project has no screen: a way to add one. */
@@ -121,6 +123,7 @@ export function ScreenPreview({
   height,
   onLayout,
   overlay,
+  leading,
   controls,
   emptyAction,
   screenAction,
@@ -199,6 +202,7 @@ export function ScreenPreview({
   return (
     <Stack gap={4}>
       <Inline gap={4} align="end" wrap>
+        {leading}
         <FormField label="Screen">
           <Select
             size="sm"

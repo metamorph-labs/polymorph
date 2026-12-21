@@ -1,0 +1,46 @@
+/* The frames on Studio's canvas (`CanvasFrame.tsx`). Harness CSS: a screen's window at its place
+   on a surface that pans, which no member draws. Every design value is a token. Each frame's place
+   and size are the component's, written as inline styles in canvas units. */
+
+/* The list holds the frames and draws nothing of its own. */
+.list {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A frame: the screen's window on the surface, with a hairline edge outside it and the raised
+   shadow, so it reads apart from the canvas and from the frames beside it, and the screen inside
+   keeps the window's whole width. */
+.frame {
+  position: absolute;
+  overflow: hidden;
+  background: var(--pm-bg-surface);
+  outline: 1px solid var(--pm-border-subtle);
+  box-shadow: var(--pm-shadow-raised);
+}
+
+/* The screen drawn live, from the frame's top left corner, in every direction of text. */
+.live {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* The still picture, scaled from its bitmap to the frame. Once the live frame under it has drawn,
+   it is no longer shown. */
+.picture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  visibility: hidden;
+}
+
+.picture[data-shown] {
+  visibility: visible;
+}

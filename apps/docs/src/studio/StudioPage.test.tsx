@@ -12,6 +12,7 @@ import type { StudioSlotProps } from './shell/slots'
 import type { Session } from './state/session'
 import { cleanUp, folderWithProject, scratch, testSession } from './state/session.fixture'
 import { smallProject } from './storage/project.fixture'
+import { screenFrom, TEMPLATES } from './templates/templates'
 import { showNotice, STUDIO_PAIRING, StudioPage, type StudioPageProps } from './StudioPage'
 
 /**
@@ -49,7 +50,9 @@ afterEach(async () => {
 
 /**
  * Draws the page in a `main` landmark, as the shell's content region holds it. No container is
- * around it, so the frame takes the window's height, as it takes the region's in the shell.
+ * around it, so the frame takes the window's height, as it takes the region's in the shell. The
+ * Canvas area holds a probe unless the test hands in another, because the canvas's frames load
+ * documents of their own, which its own tests draw (`canvas/CanvasArea.test.tsx`).
  */
 function draw(props: StudioPageProps = {}): HTMLElement {
   host = document.createElement('main')
@@ -57,7 +60,7 @@ function draw(props: StudioPageProps = {}): HTMLElement {
   const drawn = createRoot(host)
   root = drawn
   flushSync(() => {
-    drawn.render(<StudioPage {...props} />)
+    drawn.render(<StudioPage canvas={CanvasProbe} {...props} />)
   })
   return host
 }
@@ -140,6 +143,12 @@ function PreviewProbe({ project }: StudioSlotProps) {
   return <Text>{`Previewing ${project.manifest.name}`}</Text>
 }
 
+function CanvasProbe({ project, view }: StudioSlotProps) {
+  return (
+    <Text>{`The canvas of ${project.manifest.name}, ${String(view.canvasSelection.length)} selected`}</Text>
+  )
+}
+
 /** A page with the probes in its slots, over a session with a folder already open. */
 async function drawWithFolder(platform: Parameters<typeof testSession>[0] = {}) {
   const handle = await folderWithProject()
@@ -171,7 +180,8 @@ describe('the Studio page', () => {
       'Save',
       'Download',
       'Export',
-      'Screens',
+      'Canvas',
+      'Screen',
       'System sheet',
       'Undo',
       'Redo',
@@ -183,7 +193,8 @@ describe('the Studio page', () => {
       'Save',
       'Download',
       'Export',
-      'Screens',
+      'Canvas',
+      'Screen',
       'System sheet',
       'Undo',
       'Redo',
@@ -213,7 +224,8 @@ describe('the Studio page', () => {
     await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull())
     expect(state(session).project?.manifest.main).toEqual({ system: 'brew-co', palette: 'brew-co' })
     expect(page.textContent).toContain('Designing Brew & Co')
-    expect(page.textContent).toContain('Previewing Brew & Co')
+    // A project opens on its canvas.
+    expect(page.textContent).toContain('The canvas of Brew & Co')
     await vi.waitFor(() => expect(page.textContent).toContain('Saved in this browser only'))
     // The start view that held the pressed control is gone, and focus is on the project commands.
     await vi.waitFor(() => expect(document.activeElement).toBe(commands(page).get('New')))
@@ -365,13 +377,13 @@ describe('the Studio page', () => {
     await vi.waitFor(() => expect(page.textContent).toContain(`Saved to ${handle.name}`))
   })
 
-  it('fills the height it is given, with the preview under the bar', async () => {
+  it('fills the height it is given, with the canvas under the bar', async () => {
     const { page } = await drawWithFolder()
     const frame = scope(page).getBoundingClientRect()
     expect(frame.height).toBe(window.innerHeight)
     const bar = page.querySelector('h1')!.getBoundingClientRect()
     const preview = [...page.querySelectorAll('p')].find(
-      (paragraph) => paragraph.textContent === 'Previewing Relay',
+      (paragraph) => paragraph.textContent?.startsWith('The canvas of Relay') === true,
     )!
     expect(preview.getBoundingClientRect().top).toBeGreaterThan(bar.bottom)
   })
@@ -433,6 +445,7 @@ describe('the Studio page', () => {
     const handle = await folderWithProject()
     const made = testSession({ pickFolder: () => Promise.resolve(handle) })
     await made.session.openFolder()
+    made.session.view.set({ area: 'screens' })
     const page = draw({ session: made.session, design: DesignProbe })
     const frame = await vi.waitFor(() =>
       found(() => page.querySelector<HTMLIFrameElement>('iframe'), 'the screen’s frame'),
@@ -538,13 +551,42 @@ describe('the Studio page', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(commands(page).get('History')))
   })
 
-  it('switches the space under the bar between the screens and the system sheet', async () => {
+  it('switches the space under the bar between the canvas, a screen and the system sheet', async () => {
     const { page, session } = await drawWithFolder()
+    expect(session.view.getSnapshot().area).toBe('canvas')
+    expect(commands(page).get('Canvas')?.getAttribute('aria-pressed')).toBe('true')
+    expect(page.textContent).toContain('The canvas of Relay')
     await userEvent.click(commands(page).get('System sheet')!)
     await vi.waitFor(() => expect(session.view.getSnapshot().area).toBe('sheet'))
-    expect(page.textContent).not.toContain('Previewing Relay')
-    await userEvent.click(commands(page).get('Screens')!)
+    expect(page.textContent).not.toContain('The canvas of Relay')
+    await userEvent.click(commands(page).get('Screen')!)
     await vi.waitFor(() => expect(page.textContent).toContain('Previewing Relay'))
+    await userEvent.click(commands(page).get('Canvas')!)
+    await vi.waitFor(() => expect(page.textContent).toContain('The canvas of Relay'))
+  })
+
+  it('gives a screen added anywhere a frame on the canvas, in the same step', async () => {
+    const { session } = await drawWithFolder()
+    const added = screenFrom(TEMPLATES[0]!, 'Another')
+    // The page's own dispatch is the one the slots are handed.
+    const dispatched = await new Promise<StudioSlotProps['dispatch']>((resolve) => {
+      root?.render(
+        <StudioPage
+          session={session}
+          canvas={({ dispatch }) => {
+            resolve(dispatch)
+            return null
+          }}
+        />,
+      )
+    })
+    const result = dispatched([{ type: 'screen.add', screen: added }], { label: 'Add a screen' })
+    expect(result.ok).toBe(true)
+    const after = state(session).project!
+    const framed = after.canvas.frames.filter((frame) => frame.screen === added.id)
+    expect(framed).toHaveLength(1)
+    expect(session.view.getSnapshot().canvasSelection).toEqual([framed[0]!.id])
+    expect(state(session).history.past.at(-1)?.label).toBe('Add a screen')
   })
 
   it('opens the export of the system from the bar', async () => {

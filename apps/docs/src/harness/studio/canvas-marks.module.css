@@ -1,0 +1,131 @@
+/* Studio's marks over the frames on its canvas (`CanvasMarks.tsx`). Harness CSS: outlines and
+   names at places on a surface that pans, which no member draws. Every design value is a token.
+   Each mark's place and size are the component's, written as inline styles in the canvas's own
+   pixels. The marks are drawn in the info tone, as the stage's are (`stage-marks.module.css`). */
+
+.marks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A frame's place. It draws nothing until the frame is under the pointer or selected. */
+.frame {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+/* Under the pointer: a thin line on the frame's edge. */
+.frame[data-hovered] {
+  border: 1px solid var(--pm-info-solid);
+}
+
+/* Selected: a line of the focus mark's width just outside the frame's edge, with a ring of the
+   surface colour outside it, so it reads over a dark screen and over the canvas. */
+.frame[data-selected] {
+  box-sizing: content-box;
+  margin: calc(var(--pm-focus-width) * -1);
+  border: var(--pm-focus-width) solid var(--pm-info-solid);
+  box-shadow: 0 0 0 1px var(--pm-bg-surface);
+}
+
+/* The frame's name, over its top left corner, cut to the frame's width. The marks are placed
+   from the canvas's left, whichever way the page's text reads. */
+.name {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  max-inline-size: 100%;
+  padding-block-end: var(--pm-space-1);
+  overflow: hidden;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame[data-selected] .name {
+  bottom: calc(100% + var(--pm-focus-width));
+  left: calc(var(--pm-focus-width) * -1);
+  color: var(--pm-info-text);
+}
+
+/* The name of the frame whose menu is drawn stops short of the menu's button. */
+.frame[data-menu] .name {
+  max-inline-size: calc(100% - var(--pm-control-height-sm));
+}
+
+/* A group: a thin line around its frames, with a space between, and its name over the line. */
+.group {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--pm-border-default);
+  border-radius: var(--pm-radius-md);
+}
+
+.group[data-selected] {
+  border: var(--pm-focus-width) solid var(--pm-info-solid);
+}
+
+/* The group's name sits on the canvas's colour, so another group's line drawn close under it
+   never crosses its words. */
+.groupName {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  max-inline-size: 100%;
+  padding-block-end: var(--pm-space-1);
+  overflow: hidden;
+  background: var(--pm-bg-subtle);
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-label-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group[data-selected] .groupName {
+  color: var(--pm-info-text);
+}
+
+/* A line a moved frame lines up on, across the whole canvas. */
+.guide {
+  position: absolute;
+  background: var(--pm-info-solid);
+}
+
+.guide[data-axis='x'] {
+  top: 0;
+  bottom: 0;
+  inline-size: 1px;
+}
+
+.guide[data-axis='y'] {
+  right: 0;
+  left: 0;
+  block-size: 1px;
+}
+
+/* The box a drag across the empty canvas selects with. */
+.marquee {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--pm-info-subtle);
+  border: 1px solid var(--pm-info-solid);
+}
+
+/* The selected frame's menu, over its top right corner. It takes presses. */
+.menu {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-100%, -100%);
+  padding-block-end: var(--pm-space-1);
+}

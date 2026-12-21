@@ -189,6 +189,7 @@ pass. It may only declare a skip on a limit of the test tooling, and
 | `PASTE_IS_UNREADABLE` | Firefox | A test that dispatches a paste. Gecko hides the data of a paste a script creates. |
 | `SCROLLBARS_ARE_HIDDEN` | Firefox | A test that reads the computed scrollbar. Playwright's headless Firefox hides every scrollbar. |
 | `NO_MEDIA_EMULATION` | Firefox, WebKit | A test that turns on `prefers-reduced-motion` through a DevTools session, which only Chromium has. |
+| `NO_LONG_TASKS` | Firefox, WebKit | A test that reads long tasks, such as Studio's canvas speed law. Only Chromium reports the `longtask` entry type. |
 
 A limit belongs to the tooling or to a setting of the engine. A member that behaves differently on
 an engine is fixed, or the difference is recorded in its spec. A test that states words in a

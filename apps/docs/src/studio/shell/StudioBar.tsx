@@ -64,8 +64,15 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
     { id: 'export', label: 'Export', disabled: project === null, onSelect: onExport },
     { kind: 'separator' },
     {
+      id: 'canvas',
+      label: 'Canvas',
+      pressed: view.area === 'canvas',
+      disabled: project === null,
+      onSelect: () => session.view.set({ area: 'canvas' }),
+    },
+    {
       id: 'screens',
-      label: 'Screens',
+      label: 'Screen',
       pressed: view.area === 'screens',
       disabled: project === null,
       onSelect: () => session.view.set({ area: 'screens' }),
