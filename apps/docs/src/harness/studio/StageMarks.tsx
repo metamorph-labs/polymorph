@@ -1,4 +1,4 @@
-import type { MouseEvent, PointerEvent, ReactNode } from 'react'
+import { useRef, type MouseEvent, type PointerEvent, type ReactNode, type Ref } from 'react'
 
 import styles from './stage-marks.module.css'
 
@@ -14,8 +14,13 @@ import styles from './stage-marks.module.css'
  * (`nodeAt`), from the boxes the frame reported. While the screen is tried as a person would use it
  * (`active` false), presses pass through to the screen.
  *
- * The marks are for a pointer. The layers panel offers the same selection by keyboard, so the
- * layer is hidden from assistive technology.
+ * While something is dragged onto the screen, it draws where it would go (`drop`): a line between
+ * two siblings or a box over an element that holds nothing yet, an outline of the element it goes
+ * into, and an outline of an element that refuses it. A press held and moved past a few pixels
+ * starts a drag of the element pressed (`onDragStart`).
+ *
+ * The marks are for a pointer. The layers panel offers the same selection and the same moves by
+ * keyboard, so the layer is hidden from assistive technology.
  *
  * Harness, because no member draws over another document at its scale.
  */
@@ -26,6 +31,16 @@ export interface MarkRect {
   y: number
   width: number
   height: number
+}
+
+/** Where a dragged element would go, as drawn over the screen. */
+export interface StageDrop {
+  /** A line between siblings (no height, or no width), or a box over an empty element. */
+  mark: { kind: 'line'; rect: MarkRect; axis: 'x' | 'y' } | { kind: 'box'; rect: MarkRect } | null
+  /** The element it goes into. */
+  parent: MarkRect | null
+  /** An element under the pointer that refuses it. */
+  refused: MarkRect | null
 }
 
 export interface StageMarksProps {
@@ -44,9 +59,21 @@ export interface StageMarksProps {
   onPress: (id: string | null, extend: boolean) => void
   /** A double press on an element. */
   onOpen: (id: string) => void
+  /** Where a dragged element would go, or `null` while nothing is dragged. */
+  drop?: StageDrop | null
+  /**
+   * A press held on an element and moved past a few pixels: a drag of it starts. The event is the
+   * move that passed the distance.
+   */
+  onDragStart?: (id: string, event: PointerEvent<HTMLDivElement>) => void
   /** More marks, placed in the page's pixels times `scale`. */
   children?: ReactNode
+  /** The layer, for a caller that turns a point of the window into the page's pixels. */
+  ref?: Ref<HTMLDivElement>
 }
+
+/** How far a held press moves, in CSS pixels, before it is a drag. */
+const DRAG_DISTANCE = 4
 
 /**
  * How far from the frame's top a mark's name fits above the mark, in pixels here: a line of the
@@ -75,8 +102,13 @@ export function StageMarks({
   onHover,
   onPress,
   onOpen,
+  drop = null,
+  onDragStart,
   children,
+  ref,
 }: StageMarksProps) {
+  // The element a held press started on, until it moves far enough to be a drag or lets go.
+  const pressed = useRef<{ id: string; pointerId: number; x: number; y: number } | null>(null)
   /** The page's point under a pointer event. */
   const pointOf = (event: PointerEvent<HTMLDivElement> | MouseEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
@@ -89,8 +121,20 @@ export function StageMarks({
       data-mark-layer=""
       data-active={active ? '' : undefined}
       aria-hidden="true"
+      ref={ref}
+      data-dropping={drop === null ? undefined : ''}
       onPointerMove={(event) => {
         if (!active) return
+        const held = pressed.current
+        if (held !== null && held.pointerId === event.pointerId) {
+          const moved = Math.hypot(event.clientX - held.x, event.clientY - held.y)
+          if (moved >= DRAG_DISTANCE) {
+            pressed.current = null
+            onDragStart?.(held.id, event)
+          }
+          return
+        }
+        if (drop !== null) return
         const { x, y } = pointOf(event)
         onHover(nodeAt(x, y))
       }}
@@ -102,7 +146,15 @@ export function StageMarks({
         // The press is Studio's: the frame gets no focus and nothing on the page is selected.
         event.preventDefault()
         const { x, y } = pointOf(event)
-        onPress(nodeAt(x, y), event.shiftKey)
+        const id = nodeAt(x, y)
+        onPress(id, event.shiftKey)
+        pressed.current =
+          id === null || onDragStart === undefined
+            ? null
+            : { id, pointerId: event.pointerId, x: event.clientX, y: event.clientY }
+      }}
+      onPointerUp={() => {
+        pressed.current = null
       }}
       onDoubleClick={(event) => {
         if (!active) return
@@ -111,7 +163,25 @@ export function StageMarks({
         if (id !== null) onOpen(id)
       }}
     >
-      {hovered === null ? null : (
+      {drop?.parent == null ? null : (
+        <div
+          className={styles.dropParent}
+          data-mark="drop-parent"
+          style={placed(drop.parent, scale)}
+        />
+      )}
+      {drop?.refused == null ? null : (
+        <div className={styles.refused} data-mark="refused" style={placed(drop.refused, scale)} />
+      )}
+      {drop?.mark == null ? null : (
+        <div
+          className={drop.mark.kind === 'box' ? styles.dropBox : styles.dropLine}
+          data-mark="drop"
+          data-axis={drop.mark.kind === 'line' ? drop.mark.axis : undefined}
+          style={placed(drop.mark.rect, scale)}
+        />
+      )}
+      {hovered === null || drop !== null ? null : (
         <div className={styles.hover} data-mark="hover" style={placed(hovered, scale)} />
       )}
       {selected.map((mark) => (

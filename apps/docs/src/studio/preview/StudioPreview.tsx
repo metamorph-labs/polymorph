@@ -5,7 +5,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOnePanelAtATime } from '../../harness/studio/StudioLayout'
 import { PreviewStage } from '../../harness/studio/PreviewStage'
 import type { FrameDrawn, ScreenFrameHandle } from '../../harness/studio/ScreenFrame'
-import { StageMarks } from '../../harness/studio/StageMarks'
+import { StageMarks, type StageDrop } from '../../harness/studio/StageMarks'
+import { carryNodes } from '../drag/carry'
+import { DragLayer } from '../drag/DragLayer'
+import { cancelDrop, finishDrop } from '../drag/finish'
+import { stageModel } from '../drag/model'
+import { startPointerDrag } from '../drag/pointer'
+import { locate, markOf } from '../drag/stage'
+import { useCarry, useDragStore, type DropSurface } from '../drag/store'
 import { multiline, textEdit } from '../screen/commands'
 import { boxesOf, nodeAt, type Rect } from '../screen/hit'
 import { depths, namesById, placesById, shownScreen, textTarget } from '../screen/layers'
@@ -30,8 +37,14 @@ function namedDevice(device: StudioSlotProps['view']['device']): PreviewView['de
  * The screen, its state, the device, the mode and the direction are the view's, so looking at
  * another screen is no change to save or to undo. So are the selection and what is under the
  * pointer, which the layers share.
+ *
+ * The stage takes drops: it is a drop surface (`drag/store.ts`) that says which lawful spot is
+ * under the pointer, and it draws that spot over the screen while something is carried, by the
+ * pointer or by the keys. A press held on an element and moved drags it, with the rest of the
+ * selection when it is selected.
  */
-export function StudioPreview({ project, view, setView, dispatch, writable }: StudioSlotProps) {
+export function StudioPreview(slot: StudioSlotProps) {
+  const { project, view, setView, dispatch, writable, registry } = slot
   const onePanel = useOnePanelAtATime()
   const frame = useRef<ScreenFrameHandle>(null)
   const screen = shownScreen(project, view)
@@ -60,6 +73,55 @@ export function StudioPreview({ project, view, setView, dispatch, writable }: St
         : boxesOf(drawn.layout),
     [drawn, screen],
   )
+
+  // The stage as a drop surface: a point of the window over the screen, in the page's pixels,
+  // and the lawful spot nearest it. It reads the latest screen and boxes through a ref, so it is
+  // registered once.
+  const store = useDragStore()
+  const carry = useCarry()
+  const marksLayer = useRef<HTMLDivElement>(null)
+  const scaleNow = useRef(1)
+  const latest = useRef({ screen, boxes, registry, slot })
+  useEffect(() => {
+    latest.current = { screen, boxes, registry, slot }
+  })
+  useEffect(() => {
+    const surface: DropSurface = {
+      locate(clientX, clientY, carried) {
+        const { screen: on, boxes: drawnBoxes, registry: vocabulary } = latest.current
+        const layer = marksLayer.current
+        if (on === null || layer === null || carried.screen !== on.id) return null
+        const rect = layer.getBoundingClientRect()
+        const inside =
+          clientX >= rect.left &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        if (!inside) return null
+        const scale = scaleNow.current
+        return locate(stageModel(on, drawnBoxes, carried, vocabulary), {
+          x: (clientX - rect.left) / scale,
+          y: (clientY - rect.top) / scale,
+        })
+      },
+    }
+    store.surfaces.add(surface)
+    return () => {
+      store.surfaces.delete(surface)
+    }
+  }, [store])
+
+  // Where what is carried would go on this screen, as the marks draw it.
+  const drop = useMemo<StageDrop | null>(() => {
+    if (carry === null || screen === null || carry.screen !== screen.id) return null
+    const model = stageModel(screen, boxes, carry, registry)
+    const spot = carry.spot
+    return {
+      mark: spot === null ? null : markOf(model, spot),
+      parent: spot === null ? null : (boxes.get(spot.parent) ?? null),
+      refused: carry.refusedAt === null ? null : (boxes.get(carry.refusedAt) ?? null),
+    }
+  }, [carry, screen, boxes, registry])
 
   // An edit in place, asked for by the layers or by a double press on the stage.
   const editing = useRef<string | null>(null)
@@ -111,7 +173,7 @@ export function StudioPreview({ project, view, setView, dispatch, writable }: St
       })
   }, [view.editing, screen, writable, dispatch, setView])
 
-  const selecting = view.pointer === 'select' && view.editing === null
+  const selecting = (view.pointer === 'select' && view.editing === null) || drop !== null
   const selected = view.selection.flatMap((id) => {
     const rect = boxes.get(id)
     return rect === undefined ? [] : [{ id, rect, name: names.get(id) ?? '' }]
@@ -122,59 +184,90 @@ export function StudioPreview({ project, view, setView, dispatch, writable }: St
       : (boxes.get(view.hover) ?? null)
 
   return (
-    <PreviewStage
-      startPanel={view.panels.design}
-      endPanel={endOpen(view.panels, onePanel, view.area)}
-      onEmptyPress={() => {
-        if (view.pointer === 'select') setView({ selection: [] })
-      }}
-    >
-      <ScreenPreview
-        project={project}
-        view={shown}
-        onViewChange={(next) => setView(next)}
-        frameRef={frame}
-        height="page"
-        onLayout={(next) => {
-          if (screen !== null) setDrawn({ screen: screen.id, layout: next.layout })
+    <>
+      <PreviewStage
+        startPanel={view.panels.design}
+        endPanel={endOpen(view.panels, onePanel, view.area)}
+        onEmptyPress={() => {
+          if (view.pointer === 'select') setView({ selection: [] })
         }}
-        controls={
-          <Switch
-            label="Try the screen"
-            checked={view.pointer === 'try'}
-            onCheckedChange={(on) => setView({ pointer: on ? 'try' : 'select', hover: null })}
-          />
-        }
-        overlay={({ scale }) => (
-          <StageMarks
-            scale={scale}
-            active={selecting}
-            hovered={selecting ? hovered : null}
-            selected={view.pointer === 'select' ? selected : []}
-            nodeAt={(x, y) => nodeAt(boxes, depth, x, y)}
-            onHover={(id) => setView({ hover: id })}
-            onPress={(id, extend) => {
-              // A press on the screen ends typing in a field, so the page's keys act on what it
-              // selects.
-              if (
-                typingIn(document.activeElement) &&
-                document.activeElement instanceof HTMLElement
-              ) {
-                document.activeElement.blur()
-              }
-              if (id === null) {
-                if (!extend) setView({ selection: [] })
-                return
-              }
-              if (!extend) setView({ selection: [id] })
-              else if (view.selection.includes(id)) {
-                setView({ selection: view.selection.filter((each) => each !== id) })
-              } else setView({ selection: [...view.selection, id] })
-            }}
-            onOpen={(id) => setView({ selection: [id], editing: id })}
-          />
-        )}
-      />
-    </PreviewStage>
+      >
+        <ScreenPreview
+          project={project}
+          view={shown}
+          onViewChange={(next) => setView(next)}
+          frameRef={frame}
+          height="page"
+          onLayout={(next) => {
+            if (screen !== null) setDrawn({ screen: screen.id, layout: next.layout })
+          }}
+          controls={
+            <Switch
+              label="Try the screen"
+              checked={view.pointer === 'try'}
+              onCheckedChange={(on) => setView({ pointer: on ? 'try' : 'select', hover: null })}
+            />
+          }
+          overlay={({ scale }) => {
+            scaleNow.current = scale
+            return (
+              <StageMarks
+                ref={marksLayer}
+                scale={scale}
+                drop={drop}
+                active={selecting}
+                hovered={selecting ? hovered : null}
+                selected={view.pointer === 'select' ? selected : []}
+                nodeAt={(x, y) => nodeAt(boxes, depth, x, y)}
+                onHover={(id) => setView({ hover: id })}
+                onPress={(id, extend) => {
+                  // A press on the screen ends typing in a field, so the page's keys act on what it
+                  // selects.
+                  if (
+                    typingIn(document.activeElement) &&
+                    document.activeElement instanceof HTMLElement
+                  ) {
+                    document.activeElement.blur()
+                  }
+                  if (id === null) {
+                    if (!extend) setView({ selection: [] })
+                    return
+                  }
+                  if (!extend) setView({ selection: [id] })
+                  else if (view.selection.includes(id)) {
+                    setView({ selection: view.selection.filter((each) => each !== id) })
+                  } else setView({ selection: [...view.selection, id] })
+                }}
+                onOpen={(id) => setView({ selection: [id], editing: id })}
+                onDragStart={(id, event) => {
+                  if (!writable) return
+                  const ids = view.selection.includes(id) ? view.selection : [id]
+                  const picked = carryNodes(slot, ids)
+                  if (!picked.ok) {
+                    toast({ tone: 'info', title: picked.reason })
+                    return
+                  }
+                  startPointerDrag(
+                    store,
+                    picked.carry,
+                    {
+                      pointerId: event.pointerId,
+                      clientX: event.clientX,
+                      clientY: event.clientY,
+                      target: event.currentTarget,
+                    },
+                    {
+                      onDrop: (dropped) => finishDrop(latest.current.slot, store, dropped),
+                      onCancel: (dropped) => cancelDrop(store, dropped),
+                    },
+                  )
+                }}
+              />
+            )
+          }}
+        />
+      </PreviewStage>
+      <DragLayer />
+    </>
   )
 }

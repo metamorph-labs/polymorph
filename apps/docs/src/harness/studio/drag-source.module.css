@@ -1,0 +1,10 @@
+/* A list of things a designer drags onto a screen (`DragSource.tsx`). Harness CSS: the pointer
+   says a row can be picked up, which no member says. */
+
+.source {
+  display: contents;
+}
+
+.source[data-draggable] :where(li) {
+  cursor: grab;
+}
