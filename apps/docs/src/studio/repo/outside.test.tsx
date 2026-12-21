@@ -250,6 +250,40 @@ describe('a change made outside Studio, on the page', () => {
   })
 })
 
+describe('a change that does not make a project yet', () => {
+  it('waits, writes nothing over it, and is taken in once the folder makes a project again', async () => {
+    const handle = await folderWithProject()
+    const { session, notes } = testSession({ pickFolder: () => Promise.resolve(handle) })
+    await session.openFolder()
+    const steps = state(session).history.past.length
+    // An agent half way through writing the screen.
+    const half = screenFile(label('Go ahead')).slice(0, 80)
+    await writeBeside(handle, FILE, half)
+    await vi.waitFor(() => expect(state(session).waiting).not.toBeNull())
+    expect(notes.at(-1)?.title).toBe(`The files in ${handle.name} don’t make a project yet`)
+    session.store.dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename' })
+    await new Promise((settled) => setTimeout(settled, 200))
+    expect(await readBeside(handle, FILE)).toBe(half)
+
+    await writeBeside(handle, FILE, screenFile(label('Go ahead')))
+    await vi.waitFor(() => expect(state(session).waiting).toBeNull())
+    expect(element(state(session).project!, 'n_start000').props?.['label']).toBe('Go ahead')
+    expect(state(session).project?.manifest.name).toBe('Courier')
+    expect(state(session).history.past).toHaveLength(steps + 2)
+  })
+
+  it('is written over with the designer’s version when they save', async () => {
+    const handle = await folderWithProject()
+    const { session } = testSession({ pickFolder: () => Promise.resolve(handle) })
+    await session.openFolder()
+    await writeBeside(handle, FILE, '{"half": ')
+    await vi.waitFor(() => expect(state(session).waiting).not.toBeNull())
+    expect(await session.save()).toBe(true)
+    expect(state(session).waiting).toBeNull()
+    expect(await readBeside(handle, FILE)).toBe(screenFile())
+  })
+})
+
 describe('a project kept in a repository', () => {
   it('is saved in a folder of its own where the picked folder holds files with a project’s names', async () => {
     let picked = await folderWithProject()
