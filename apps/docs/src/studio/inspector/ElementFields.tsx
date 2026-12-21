@@ -194,7 +194,10 @@ function ElementProps({
   const setInMore = more
     .flatMap((each) => each.fields)
     .filter((field) => shown(field.name) !== undefined).length
-  const required = fields.filter((field) => field.required)
+  // The needed props the element does not set yet.
+  const missing = fields.filter(
+    (field) => field.required && first.props?.[field.name] === undefined,
+  )
 
   const draw = (field: PropField) => (
     <PropControl
@@ -219,9 +222,9 @@ function ElementProps({
             {content}
           </Text>
         )}
-        {required.length > 0 && one ? (
+        {missing.length > 0 && one ? (
           <Text size="sm" tone="secondary">
-            {`Needs ${required.map((field) => field.words.toLowerCase()).join(', ')}.`}
+            {`Needs ${missing.map((field) => field.words.toLowerCase()).join(', ')}.`}
           </Text>
         ) : null}
       </Stack>
@@ -355,7 +358,6 @@ function PropControl({
   disabled: boolean
   onSet: (field: PropField, value: ScreenValue | undefined, words: string) => void
 }) {
-  const description = field.doc
   const bound = value === MIXED ? null : boundTo(value)
   const asset =
     value !== MIXED && typeof value === 'object' && value !== null && '$asset' in value
@@ -378,7 +380,6 @@ function PropControl({
   const control = field.control
   const explicit = value === MIXED ? undefined : value
   const note = defaultWords(field, fallback)
-  const hint = [note, description].filter((each): each is string => each !== undefined).join('. ')
 
   switch (control.kind) {
     case 'switch': {
@@ -400,7 +401,7 @@ function PropControl({
     }
     case 'text':
       return (
-        <FormField label={field.words} required={field.required} description={hint || undefined}>
+        <FormField label={field.words} required={field.required} description={note}>
           <Input
             size="sm"
             value={typeof explicit === 'string' ? explicit : ''}
@@ -414,7 +415,7 @@ function PropControl({
       )
     case 'number':
       return (
-        <FormField label={field.words} required={field.required} description={hint || undefined}>
+        <FormField label={field.words} required={field.required} description={note}>
           <NumberInput
             size="sm"
             value={typeof explicit === 'number' ? explicit : null}
@@ -436,7 +437,7 @@ function PropControl({
         label: valueWords(option),
       }))
       return (
-        <FormField label={field.words} required={field.required} description={hint || undefined}>
+        <FormField label={field.words} required={field.required} description={note}>
           <Combobox
             size="sm"
             options={options}
@@ -467,7 +468,7 @@ function PropControl({
       }))
       if (control.options.length <= 3 && current !== undefined && value !== MIXED) {
         return (
-          <FormField label={field.words} required={field.required} description={description}>
+          <FormField label={field.words} required={field.required} description={note}>
             <SegmentedControl
               size="sm"
               label={field.words}
@@ -479,8 +480,9 @@ function PropControl({
           </FormField>
         )
       }
+      // The list's empty choice names the default, so the field needs no line saying it.
       return (
-        <FormField label={field.words} required={field.required} description={hint || undefined}>
+        <FormField label={field.words} required={field.required}>
           <Select
             size="sm"
             options={options}

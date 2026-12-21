@@ -86,10 +86,11 @@
   color: var(--pm-text-secondary);
 }
 
-/* What the row holds, after its name, cut short where the row ends. */
+/* What the row holds, after its name and set apart from it, cut short where the row ends. */
 .detail {
   flex: 1 1 auto;
   min-inline-size: 0;
+  margin-inline-start: var(--pm-space-1);
   overflow: hidden;
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);

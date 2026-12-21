@@ -32,8 +32,6 @@ export interface PropField {
   control: FieldKind
   required: boolean
   group: FieldGroup
-  /** What the prop does, from the member's own docs, when it has a line. */
-  doc?: string
 }
 
 /** A prop that takes a node: a place that holds other elements. */
@@ -49,12 +47,14 @@ export interface MemberFields {
   places: PlaceField[]
 }
 
-/** A prop as the registry types it, with its doc line where the full registry has one. */
+/**
+ * A prop as the registry types it. Its doc line is written for code, so the inspector shows the
+ * prop's name in words and its default instead.
+ */
 interface RegistryProp {
   readonly name: string
   readonly type: string
   readonly optional: boolean
-  readonly doc?: string
 }
 
 /** A choice of more words than this is searched, not listed. */
@@ -154,7 +154,6 @@ export function memberFields(member: {
       control: read,
       required: !prop.optional,
       group: groupOf(prop.name, read),
-      ...(prop.doc === undefined || prop.doc === '' ? {} : { doc: prop.doc }),
     })
   }
   return { fields, places }
