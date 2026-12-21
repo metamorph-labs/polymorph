@@ -28,6 +28,7 @@ import { holdsContent, stageModel } from '../drag/model'
 import { layerSpotAt, zoneOf } from '../drag/layers'
 import { slotDragStore, type Carry } from '../drag/store'
 import { fromWritten } from '../inspector/data/sources'
+import { specDefaults } from '../inspector/defaults'
 import { memberFields, memberOf, valueWords, type PropField } from '../inspector/fields'
 import { isPlaceId, placeId, placesById } from '../screen/layers'
 import { capitalised } from '../oneoff/words'
@@ -594,6 +595,16 @@ class Rebuild {
     return found(() => place?.node as ScreenElement | undefined, `element ${id}`)
   }
 
+  /** The newest step of the history, to tell when the next one is made. */
+  lastStep(): unknown {
+    return this.session.store.getSnapshot().history.past.at(-1)
+  }
+
+  /** Waits for a step after `mark`. The history keeps its newest steps only, so it is not counted. */
+  async nextStep(mark: unknown) {
+    await vi.waitFor(() => expect(this.lastStep()).not.toBe(mark))
+  }
+
   /** The history's labels, newest last. */
   labels() {
     return this.session.store.getSnapshot().history.past.map((entry) => entry.label)
@@ -1135,7 +1146,7 @@ class Rebuild {
   /** Takes an element out and keeps what it holds in its place. */
   async ungroup(id: string) {
     await this.select(id)
-    const count = this.labels().length
+    const mark = this.lastStep()
     if (this.hands.run === 'mouse') {
       const button = await this.inInspector(
         (inspector) =>
@@ -1148,7 +1159,7 @@ class Rebuild {
     } else {
       await userEvent.keyboard('{ControlOrMeta>}{Shift>}g{/Shift}{/ControlOrMeta}')
     }
-    await vi.waitFor(() => expect(this.labels().length).toBe(count + 1))
+    await this.nextStep(mark)
   }
 
   /** Builds a target element's props, text and content on its copy, then each element inside. */
@@ -1184,6 +1195,10 @@ class Rebuild {
     const id = this.ids.get(target.id) as string
     const member = memberOf(REGISTRY as unknown as ProjectRegistry, target.component)
     const fields = member === undefined ? [] : memberFields(member).fields
+    const defaults =
+      member?.spec === undefined || member.spec === null
+        ? new Map<string, string>()
+        : await specDefaults(member.spec)
     for (const [name, value] of Object.entries(target.props ?? {})) {
       if (this.holdsPlaceItems(target.component, name, value)) continue
       const step = `${target.component} ${name}`
@@ -1195,9 +1210,10 @@ class Rebuild {
       }
       if (isForm(value) || (Array.isArray(value) && value.some(isForm))) {
         const data = holdsNode(value) ? undefined : fromWritten(value as ScreenValue)
-        const typed = data === undefined ? 'unread' : await this.propData(id, name, data)
-        if (typed !== null) {
-          this.standIn(formGap(value), `${step} (${typed})`, [this.setProp(id, name, value)])
+        const typed = data === undefined ? null : await this.propData(id, name, data)
+        if (data === undefined || typed !== null) {
+          const why = typed === null ? '' : ` (${typed})`
+          this.standIn(formGap(value), `${step}${why}`, [this.setProp(id, name, value)])
         }
         continue
       }
@@ -1211,6 +1227,12 @@ class Rebuild {
           `${step}: ${JSON.stringify(value)}`,
           [this.setProp(id, name, value)],
         )
+        continue
+      }
+      if (defaults.get(name) === String(value)) {
+        this.standIn('default-written', `${step}: ${JSON.stringify(value)}`, [
+          this.setProp(id, name, value),
+        ])
         continue
       }
       await this.select(id)
@@ -1231,7 +1253,7 @@ class Rebuild {
     await this.select(id)
     const scope = this.region('Inspector')
     const label = screenTitle(name)
-    if (!hasEditor(scope, label)) return 'no editor'
+    if (!hasEditor(scope, label)) return 'not listed until the element holds one'
     const read = () =>
       fromWritten((placesById(this.screen).get(id)?.node as ScreenElement).props?.[name])
     const stopped = await this.enterValue(scope, label, want, read)
@@ -1389,7 +1411,7 @@ class Rebuild {
     this.ids.set(inner.id, id)
     await this.build(inner)
     await this.select(id)
-    const count = this.labels().length
+    const mark = this.lastStep()
     if (wish.kind === 'density') {
       const choice = await this.inInspector(
         (inspector) => labelled(inspector, 'Density', '[role="combobox"]'),
@@ -1428,7 +1450,7 @@ class Rebuild {
       'Make the change',
     )
     await this.hands.press(make)
-    await vi.waitFor(() => expect(this.labels().length).toBe(count + 1))
+    await this.nextStep(mark)
     const scope = found(
       () => placesById(this.screen).get(id)?.parent,
       `the ${target.component} around ${inner.component}`,
@@ -1517,7 +1539,7 @@ class Rebuild {
   /** Removes a built node: Delete in the keys run, the inspector's Remove with the pointer. */
   async remove(id: string) {
     await this.select(id)
-    const count = this.labels().length
+    const mark = this.lastStep()
     if (this.hands.run === 'mouse') {
       const button = await this.inInspector(
         (inspector) =>
@@ -1530,7 +1552,7 @@ class Rebuild {
     } else {
       await userEvent.keyboard('{Delete}')
     }
-    await vi.waitFor(() => expect(this.labels().length).toBe(count + 1))
+    await this.nextStep(mark)
     expect(placesById(this.screen).has(id)).toBe(false)
   }
 
@@ -1603,14 +1625,14 @@ class Rebuild {
     verb: 'Insert' | 'Place',
     what: string,
   ): Promise<string> {
-    const count = this.labels().length
+    const mark = this.lastStep()
     const button = found(() => row.querySelector<HTMLElement>('button'), `${name}’s button`)
     if (this.hands.run === 'keys') {
       await this.walkTo(button, spot, carry.readings)
     } else {
       await this.pointerDrop(button, spot, carry)
     }
-    await vi.waitFor(() => expect(this.labels().length).toBe(count + 1))
+    await this.nextStep(mark)
     expect(this.labels().at(-1)).toMatch(new RegExp(`^${verb} `))
     const selection = this.session.view.getSnapshot().selection
     expect(selection).toHaveLength(1)

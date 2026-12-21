@@ -34,6 +34,10 @@ export const KNOWN_GAPS = {
       ticket: BOTH,
       inbox: BOTH,
       overview: BOTH,
+      billing: BOTH,
+      issue: BOTH,
+      accounts: BOTH,
+      assistant: BOTH,
     },
   },
   bind: {
@@ -46,12 +50,21 @@ export const KNOWN_GAPS = {
       ticket: BOTH,
       inbox: BOTH,
       overview: BOTH,
+      billing: BOTH,
+      issue: BOTH,
+      accounts: BOTH,
+      assistant: BOTH,
     },
   },
   'words-in-place': {
     what: 'Write words in a place that holds elements',
     why: 'A place such as a sign-in card’s description takes words or elements. The inspector lists it as a place for elements and offers no field for words.',
     on: { 'sign-in': BOTH },
+  },
+  'default-written': {
+    what: 'Write a prop’s default out',
+    why: 'Choosing a prop’s default in the inspector takes the prop off, since the member draws the same either way. The starter writes a few defaults out, such as a confirm dialog’s danger tone, which Studio would leave off.',
+    on: { billing: BOTH, issue: BOTH },
   },
   'no-control': {
     what: 'Set a prop the inspector has no control for',
@@ -61,12 +74,20 @@ export const KNOWN_GAPS = {
   'object-with-elements': {
     what: 'Fill a prop that holds a group of fields with elements in it',
     why: 'A top bar’s trailing button or an empty state’s action sits in a group of fields. The layers show the elements inside, but nothing can be put there.',
-    on: { onboarding: BOTH, inbox: BOTH, overview: BOTH },
+    on: {
+      onboarding: BOTH,
+      inbox: BOTH,
+      overview: BOTH,
+      billing: BOTH,
+      issue: BOTH,
+      accounts: BOTH,
+      assistant: BOTH,
+    },
   },
   'structured-data': {
     what: 'Give an element data of its own, such as a chart’s series',
     why: 'The Data section edits data an element holds itself only once it holds some. A new chart’s series come as sample data the screen holds, and nothing turns them into the chart’s own.',
-    on: { overview: BOTH },
+    on: { overview: BOTH, issue: BOTH },
   },
   'text-beside-elements': {
     what: 'Write words beside elements in one place',
@@ -76,7 +97,7 @@ export const KNOWN_GAPS = {
   repeat: {
     what: 'Repeat an element for each item of a list',
     why: 'Studio shows an element drawn for each item of the screen’s data, but has no way to make one.',
-    on: { ticket: BOTH },
+    on: { ticket: BOTH, billing: BOTH, accounts: BOTH, assistant: BOTH },
   },
   choose: {
     what: 'Show one element or another by the screen’s data',
@@ -91,11 +112,11 @@ export const KNOWN_GAPS = {
   'data-cell': {
     what: 'Type a value inside a row that holds a list or a group of fields',
     why: 'The rows editor shows such a cell as a count, such as “2 items”, and has no way into it, such as the change a stat shows under its number.',
-    on: { overview: BOTH },
+    on: { overview: BOTH, accounts: BOTH },
   },
   'data-column': {
-    what: 'Fill a column that no row holds yet',
-    why: 'The rows editor shows a column only once a row holds it, and has no way to add one, such as a tone for one event of a timeline.',
+    what: 'Fill a column of rows whose type Studio cannot read',
+    why: 'The rows editor adds a column from the fields the rows’ type names. Rows of a type Studio cannot read show only the columns they already hold.',
     on: {},
   },
   'data-take-out': {
@@ -111,7 +132,17 @@ export const KNOWN_GAPS = {
   'sample-data-left': {
     what: 'Take out sample data the screen no longer shows',
     why: 'A member that needs data brings a sample of its own. Once the member shows the screen’s own data, the sample stays, and Studio has no way to take it out.',
-    on: { onboarding: BOTH, settings: BOTH, ticket: BOTH, inbox: BOTH, overview: BOTH },
+    on: {
+      onboarding: BOTH,
+      settings: BOTH,
+      ticket: BOTH,
+      inbox: BOTH,
+      overview: BOTH,
+      billing: BOTH,
+      issue: BOTH,
+      accounts: BOTH,
+      assistant: BOTH,
+    },
   },
 } as const satisfies Record<string, KnownGap>
 
