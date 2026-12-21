@@ -70,32 +70,35 @@ export function commitText(slot: Slot, id: string, text: string): boolean {
   return slot.dispatch(ops, { label: `Edit the ${kindWord(note?.kind ?? 'note')}` }).ok
 }
 
-/** Moves notes by keys or by a drag; repeated key moves of the same notes are one step. */
+/**
+ * Moves notes by keys or by a drag. Moves given the same `run` are one step of undo: the layer
+ * gives each run of one key on the same notes its own.
+ */
 export function nudgeNotes(
   slot: Slot,
   ids: readonly string[],
   dx: number,
   dy: number,
-  continued = false,
+  run?: string,
 ): boolean {
   if (!slot.writable) return false
   const step = moveNotes(slot.project, ids, dx, dy)
   if (step.ops.length === 0) return false
   return slot.dispatch(step.ops, {
     label: step.label,
-    ...(continued ? { tag: `notes-move:${[...ids].sort().join(',')}` } : {}),
+    ...(run === undefined ? {} : { tag: `notes-move:${[...ids].sort().join(',')}:${run}` }),
   }).ok
 }
 
-/** Sets a note's width; repeated key steps on one note are one step. */
-export function widenNote(slot: Slot, id: string, width: number, continued = false): boolean {
+/** Sets a note's width. Widths given the same `run` are one step of undo, as for a move. */
+export function widenNote(slot: Slot, id: string, width: number, run?: string): boolean {
   if (!slot.writable) return false
   const ops = setWidth(slot.project, id, width)
   if (ops.length === 0) return false
   const note = notesById(slot.project).get(id)
   return slot.dispatch(ops, {
     label: `Resize the ${kindWord(note?.kind ?? 'note')}`,
-    ...(continued ? { tag: `note-width:${id}` } : {}),
+    ...(run === undefined ? {} : { tag: `note-width:${id}:${run}` }),
   }).ok
 }
 

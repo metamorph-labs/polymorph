@@ -39,8 +39,10 @@ export function NotesLayer(props: CanvasLayerProps) {
   const [offset, setOffset] = useState<{ x: number; y: number } | null>(null)
   const [said, setSaid] = useState('')
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
-  // The key last pressed on a note, so a run of the same key is one step of undo.
+  // The key last pressed on a note, and the number of the run of presses it belongs to: a run of
+  // the same key on the same notes is one step of undo.
   const lastKey = useRef<string | null>(null)
+  const run = useRef(0)
 
   // The middle of the canvas on show, in canvas units, where a new note goes.
   useEffect(() => {
@@ -69,7 +71,8 @@ export function NotesLayer(props: CanvasLayerProps) {
     const note = notes.find((each) => each.id === id)
     if (note === undefined) return
     const ids = actedOn(id)
-    const continued = lastKey.current === `${event.key}:${ids.join(',')}`
+    if (lastKey.current !== `${event.key}:${ids.join(',')}`) run.current += 1
+    const thisRun = String(run.current)
     let took = true
     const step = event.shiftKey ? NUDGE_LARGE : NUDGE
     const widthStep = event.shiftKey ? WIDTH_STEP_LARGE : WIDTH_STEP
@@ -83,12 +86,12 @@ export function NotesLayer(props: CanvasLayerProps) {
     const modified = event.metaKey || event.ctrlKey
     if (event.altKey && !modified && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       const width = note.width + (event.key === 'ArrowRight' ? widthStep : -widthStep)
-      if (widenNote(props, id, width, continued)) {
+      if (widenNote(props, id, width, thisRun)) {
         setSaid(`Width ${String(Math.min(WIDTH_LIMITS.max, Math.max(WIDTH_LIMITS.min, width)))}`)
       }
     } else if (move !== undefined && !event.altKey && !modified) {
       if (!selectedNotes.has(id)) selectNotes([id])
-      if (nudgeNotes(props, ids, move[0], move[1], continued)) {
+      if (nudgeNotes(props, ids, move[0], move[1], thisRun)) {
         setSaid(
           ids.length === 1
             ? `Moved the ${kindWord(note.kind)}`

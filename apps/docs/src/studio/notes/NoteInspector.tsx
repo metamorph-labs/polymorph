@@ -64,7 +64,7 @@ export function NoteInspector(props: NoteInspectorProps) {
           step={WIDTH_STEP}
           disabled={!writable}
           onChange={(width) => {
-            if (width !== null) widenNote(props, note.id, width, true)
+            if (width !== null) widenNote(props, note.id, width, 'inspector')
           }}
         />
       </FormField>
