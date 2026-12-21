@@ -149,29 +149,6 @@ export function ensurePairing(systemName: string, paletteName: string): void {
 }
 
 /**
- * The resolved pairing, for pages that inspect it rather than apply it. The token gallery reads
- * ramps, seeds and derived values from the object the emitter built the CSS from. Results are
- * cached by pair id. The gallery re-reads on every attribute change, and re-deriving a theme on
- * each render would run the colour pipeline in a render path.
- */
-const RESOLVED = new Map<string, ResolvedTheme>(EAGER.map((theme) => [theme.name, theme]))
-
-export function findPairing(systemName: string, paletteName: string): ResolvedTheme {
-  const id = pairId(systemName, paletteName)
-  const cached = RESOLVED.get(id)
-  if (cached) return cached
-
-  const system = SYSTEMS.find((candidate) => candidate.name === systemName)
-  const palette = PALETTES.find((candidate) => candidate.name === paletteName)
-  if (!system || !palette)
-    return EAGER.find((theme) => theme.system === DEFAULT_SYSTEM) ?? EAGER[0]!
-
-  const resolved = resolveTheme(composeTheme(system, palette))
-  RESOLVED.set(id, resolved)
-  return resolved
-}
-
-/**
  * The palette the user picked since their last system change.
  *
  * This is the whole stickiness rule. It is here rather than in a picker because the workbench has

@@ -843,8 +843,8 @@ a fault.
 
 A host that wants to see the faults draws each in its node's place: `faults="inline"` on
 `ScreenView`, which draws the fault's words or what `renderFault` returns, and on
-`<poly-screen>`, which draws a `poly-alert` with the message. The workbench's composer draws them
-this way.
+`<poly-screen>`, which draws a `poly-alert` with the message. The screen page that Studio and the
+MCP tool `render_screen` draw in draws them this way (`apps/docs/src/screen/draw.tsx`).
 
 ## Checking an answer and asking again
 
@@ -991,7 +991,7 @@ it.
 | `faults` | `hidden` (the default) or `inline` |
 | `renderFault(fault, cause)` | draws a fault in place when `faults` is `inline`. `cause` is `unknown`, `refused`, `missing`, `threw` or `value` |
 | `renderBinding(path, value)` | draws a binding where something is drawn; the value when absent |
-| `decorate(drawn, node)` | wraps the drawing of every node, as the composer wraps each in its selection |
+| `decorate(drawn, node)` | wraps the drawing of every node, for a host that marks each one |
 | `fallback` | what the screen shows in its place while a member that is not lazy suspends in the browser; nothing when absent |
 
 No handler runs while React renders, so a server render, a render React discards and the second

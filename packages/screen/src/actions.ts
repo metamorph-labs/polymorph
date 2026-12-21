@@ -24,7 +24,7 @@ import { isActionType } from '@polymorph/spec/action-type'
  * either.
  *
  * A data input the host gave no value for is absent when the screen runs. A
- * picture of the screen (the composer, the MCP tool `render_screen`) asks for
+ * picture of the screen (Studio's frame, the MCP tool `render_screen`) asks for
  * a sample instead, from the input's type: a string is its own name in
  * brackets, a list is empty, a domain object is absent. No data is invented.
  */

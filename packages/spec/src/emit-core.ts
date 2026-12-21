@@ -372,10 +372,10 @@ function tsxScreen(
     propsInterface(spec),
     '',
     ...(states === null ? [] : [states, '']),
-    // Zero inputs is what the composer produces (literal-first documents). An
-    // empty destructuring would be a parameter with nothing in it, so the
-    // component takes no arguments, and the empty Props interface remains the
-    // declared surface.
+    // Zero inputs is a literal-first document, such as a screen Studio starts
+    // from empty. An empty destructuring would be a parameter with nothing in
+    // it, so the component takes no arguments, and the empty Props interface
+    // remains the declared surface.
     spec.inputs.length === 0
       ? `export function ${spec.name}() {`
       : `export function ${spec.name}(${dialect.inputs === 'props' ? 'props' : destructure(spec)}: ${spec.name}Props) {`,

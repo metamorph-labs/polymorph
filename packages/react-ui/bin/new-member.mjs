@@ -828,24 +828,6 @@ function lineOf(file, pattern) {
   return index === -1 ? file : `${file}:${index + 1}`
 }
 
-/** The number a `toBe(<n>)` on the matching line pins, or `n` when it is not found. */
-function pinnedOn(file, pattern) {
-  const path = resolve(ROOT, file)
-  if (!existsSync(path)) return 'n'
-  const line = readFileSync(path, 'utf8')
-    .split('\n')
-    .find((each) => pattern.test(each))
-  return /toBe\((\d+)\)/.exec(line ?? '')?.[1] ?? 'n'
-}
-
-/**
- * The composer's palette census, which pins how many members compose with the mouse. The
- * checklist names it only in a tree that has it.
- */
-const PALETTE_LAW = 'apps/workbench/src/composer/palette.test.ts'
-const INSERTABLE_LINE = /expect\(INSERTABLE\.length\)\.toBe\(/
-const CODE_WIRED_LINE = /expect\(CODE_WIRED\.length\)\.toBe\(/
-
 /**
  * The entries this cannot write, because each depends on what the member turns out to be, in
  * the order a contributor meets them. Each names the file and line to change and the law that
@@ -882,16 +864,6 @@ const CHECKLIST = [
     '  `contract` statement names is found; HANDLERS, further down, the handler an',
     '  `activates` or `nothing` statement watches (packages/react-ui/src/conformance.test.tsx).',
   ],
-  ...(existsSync(resolve(ROOT, PALETTE_LAW))
-    ? [
-        [
-          `${lineOf(PALETTE_LAW, INSERTABLE_LINE)}  INSERTABLE.length, now ${pinnedOn(PALETTE_LAW, INSERTABLE_LINE)}: one more once the`,
-          `  registry builds, if ${name} composes with the mouse; otherwise CODE_WIRED.length`,
-          `  on the next line, now ${pinnedOn(PALETTE_LAW, CODE_WIRED_LINE)}. The comment above both says which`,
-          `  members are which and why; add ${name} to it.`,
-        ],
-      ]
-    : []),
   [
     '`git add` the new files before the logic suite: packages/rules/src/client-directive.test.ts',
     "  lists files with `git ls-files`, so it reads no untracked file's 'use client'.",

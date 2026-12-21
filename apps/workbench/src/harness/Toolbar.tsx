@@ -35,10 +35,7 @@ import { useThemeAttributes } from './useThemeAttributes'
  */
 const ROUTES = [
   { path: '/', label: 'Overview' },
-  { path: '/composer', label: 'Composer' },
   { path: '/pages', label: 'Pages' },
-  { path: '/moodboard', label: 'Mood board' },
-  { path: '/tokens', label: 'Tokens' },
 ]
 
 export function Toolbar() {

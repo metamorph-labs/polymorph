@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest'
 /**
  * The browser surface must not depend on node-only modules.
  *
- * The composer validates documents in the page through three subpaths:
- * `@polymorph/spec/validate`, `@polymorph/spec/schema` and
- * `@polymorph/registry/shape`. A screen drawn at run time (`@polymorph/screen`)
+ * Studio checks documents in the page, through the project core
+ * (`@polymorph/project`), with three subpaths: `@polymorph/spec/validate`,
+ * `@polymorph/spec/schema` and `@polymorph/registry/shape`. A screen drawn at run time (`@polymorph/screen`)
  * reads those, `@polymorph/spec/action-type` and `@polymorph/spec/lower`, which
  * lowers a screen a design project wrote before it is drawn. They reach
  * `@polymorph/registry/platforms` and `@polymorph/registry/frameworks` for the

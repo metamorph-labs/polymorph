@@ -7,13 +7,10 @@ import { defineConfig, type Plugin } from 'vite'
 
 import type * as themeRuntime from '../../packages/theme/src/runtime.ts'
 
-import { composerSave } from './src/composer/save-endpoint.ts'
-
 const src = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 
 // The theme's runtime is TypeScript whose imports name no file extension, which node cannot load
-// as it is, so the config loads it through jiti, as the composer's save endpoint loads the spec
-// validator.
+// as it is, so the config loads it through jiti.
 const { prepaintScript } = await createJiti(import.meta.url).import<typeof themeRuntime>(
   src('../../packages/theme/src/runtime.ts'),
 )
@@ -58,11 +55,7 @@ function housePrepaint(): string {
  * match exactly, so a subpath import cannot resolve somewhere else unnoticed.
  */
 export default defineConfig({
-  // The composer's save endpoint is dev-only in two ways: `apply: 'serve'` and a
-  // `configureServer` hook. So `vite build` and the proof harness's `vite preview` have no write
-  // endpoint. It takes the repository root because it is inlined into the bundled config, where
-  // `import.meta.url` no longer points at its own file.
-  plugins: [react(), prepaintTheme(), composerSave({ root: src('../../') })],
+  plugins: [react(), prepaintTheme()],
   /**
    * The dev optimizer pre-scans every lazy route's graph. By default the scanner crawls only
    * `index.html`'s static graph. Every route is a dynamic import, so with a cold cache the
@@ -78,11 +71,9 @@ export default defineConfig({
     entries: [
       'index.html',
       'src/harness/HomePage.tsx',
-      'src/harness/TokensPage.tsx',
       'src/relay/index.ts',
       'src/pages/index.ts',
-      'src/harness/MoodboardPage.tsx',
-      'src/composer/index.ts',
+      'src/hosted/index.ts',
     ],
   },
   server: {
@@ -97,11 +88,9 @@ export default defineConfig({
       clientFiles: [
         './src/main.tsx',
         './src/harness/HomePage.tsx',
-        './src/harness/TokensPage.tsx',
         './src/relay/index.ts',
         './src/pages/index.ts',
-        './src/harness/MoodboardPage.tsx',
-        './src/composer/index.ts',
+        './src/hosted/index.ts',
       ],
     },
   },

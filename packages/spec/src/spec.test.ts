@@ -239,11 +239,11 @@ describe('a spec is checked against the vocabulary, not only against a shape', (
     expect(messages).toContain('`Stack` has no prop `style`')
   })
 
-  it('emits a callable component for a screen with no inputs, as the composer writes', async () => {
-    // The composer writes literal-first documents with zero inputs, which no
-    // shipped spec has. An emitter that ignored this case would write
-    // `function X(: XProps)`. Emit must produce parseable TSX for an empty
-    // input list.
+  it('emits a callable component for a screen with no inputs', async () => {
+    // A literal-first document has zero inputs, as a screen Studio starts from
+    // empty does, and no shipped spec is one. An emitter that ignored this case
+    // would write `function X(: XProps)`. Emit must produce parseable TSX for an
+    // empty input list.
     const still: ScreenSpec = {
       ...base(),
       name: 'StillLife',
@@ -1283,7 +1283,7 @@ describe('nothing a spec carries can become code', () => {
   })
 
   it('skips the type check in the browser half, which has no compiler', () => {
-    // `validate.ts` has no parser because the composer imports it, so it checks
+    // `validate.ts` has no parser because Studio's page imports it, so it checks
     // the composition and says nothing about a type. Every entry point that
     // emits goes through the root entry, which supplies the type check.
     const closing = typed('void }\nexport const smuggled = 1\ninterface Rest { a: string')

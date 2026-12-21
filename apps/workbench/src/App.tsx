@@ -7,9 +7,9 @@ import { isRelayRoute } from './relay/routes'
 
 /*
  * Route-level code splitting. The boot bundle holds the toolbar, the router and the theme engine
- * that `themes.ts` runs at startup. Every route is a chunk that loads on first visit. The composer
- * holds the run-time renderer and the registry, and Relay a product. `isRelayRoute` is imported
- * from `relay/routes.ts` rather than the barrel, so the route check does not download Relay.
+ * that `themes.ts` runs at startup. Every route is a chunk that loads on first visit. `isRelayRoute`
+ * is imported from `relay/routes.ts` rather than the barrel, so the route check does not download
+ * Relay.
  *
  * The Suspense fallbacks are `null`, not a styled placeholder. A fallback is a style decision,
  * and the red rules give application code nowhere to make one. The toolbar stays mounted, so a
@@ -18,18 +18,9 @@ import { isRelayRoute } from './relay/routes'
 const HomePage = lazy(() =>
   import('./harness/HomePage').then((module) => ({ default: module.HomePage })),
 )
-const TokensPage = lazy(() =>
-  import('./harness/TokensPage').then((module) => ({ default: module.TokensPage })),
-)
 const RelayApp = lazy(() => import('./relay').then((module) => ({ default: module.RelayApp })))
 const PagesApp = lazy(() => import('./pages').then((module) => ({ default: module.PagesApp })))
 const PagesIndex = lazy(() => import('./pages').then((module) => ({ default: module.PagesIndex })))
-const MoodboardPage = lazy(() =>
-  import('./harness/MoodboardPage').then((module) => ({ default: module.MoodboardPage })),
-)
-const ComposerPage = lazy(() =>
-  import('./composer').then((module) => ({ default: module.ComposerPage })),
-)
 const HostedPage = lazy(() => import('./hosted').then((module) => ({ default: module.HostedPage })))
 
 export function App() {
@@ -75,14 +66,8 @@ export function App() {
       <main>
         <ChunkBoundary>
           <Suspense fallback={null}>
-            {route === '/tokens' ? (
-              <TokensPage />
-            ) : route === PAGES_ROOT ? (
+            {route === PAGES_ROOT ? (
               <PagesIndex />
-            ) : route === '/composer' ? (
-              <ComposerPage />
-            ) : route === '/moodboard' ? (
-              <MoodboardPage />
             ) : route === '/hosted' ? (
               <HostedPage />
             ) : (

@@ -114,28 +114,6 @@ export function PagesIndex() {
       <Card>
         <Stack gap={3}>
           <Inline gap={2} wrap>
-            <Heading level={3}>Compose your own</Heading>
-            <Badge tone="accent">Composer</Badge>
-          </Inline>
-          <Text size="sm" tone="secondary">
-            Assemble a screen from the vocabulary — the same document an agent writes and the
-            emitter compiles to TSX. It saves into design/screens/ beside the shipped ones.
-          </Text>
-          <Inline gap={2}>
-            <Button
-              variant="outline"
-              tone="accent"
-              size="sm"
-              label="Open the composer"
-              onClick={() => navigate('/composer')}
-            />
-          </Inline>
-        </Stack>
-      </Card>
-
-      <Card>
-        <Stack gap={3}>
-          <Inline gap={2} wrap>
             <Heading level={3}>Relay</Heading>
             <Badge tone="neutral">The demo product</Badge>
           </Inline>

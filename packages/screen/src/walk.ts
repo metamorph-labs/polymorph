@@ -206,8 +206,8 @@ export type DrawnFrom = 'document' | 'data' | 'screen'
  *    holds a node (or, in a list, a binding or a fault) somewhere inside;
  *    one that holds none is a `value`.
  *  - `binding`: a binding where something is drawn (a child), with the value
- *    it is bound to. A renderer draws the value; the composer draws the
- *    binding's name.
+ *    it is bound to. A renderer draws the value, or what its host draws for
+ *    the binding (`renderBinding` in `@polymorph/react/screen`).
  *  - `fault`: a structured object where something is drawn, which is no node.
  */
 export type Drawn =
