@@ -145,11 +145,18 @@ async function drawWithFolder(platform: Parameters<typeof testSession>[0] = {}) 
   const handle = await folderWithProject()
   const made = testSession({ pickFolder: () => Promise.resolve(handle), ...platform })
   await made.session.openFolder()
+  showSystem(made.session)
   const page = draw({ session: made.session, design: DesignProbe, preview: PreviewProbe })
   return { page, handle, ...made }
 }
 
 const state = (session: Session) => session.store.getSnapshot()
+
+/**
+ * Shows the system in the design panel, where the design slot is drawn. A project with a screen
+ * opens on the Screen view.
+ */
+const showSystem = (session: Session) => session.view.set({ start: 'system' })
 
 describe('the Studio page', () => {
   it('names itself Studio, in beta, and offers to start or open a project', async () => {
@@ -291,6 +298,7 @@ describe('the Studio page', () => {
       { notify: showNotice },
     )
     await session.openFolder()
+    showSystem(session)
     const page = draw({ session, design: DesignProbe })
     await userEvent.click(button('Remove a screen that is not there')!)
     await vi.waitFor(() =>
@@ -309,6 +317,7 @@ describe('the Studio page', () => {
       { database: writer.database },
     )
     await reader.session.openFolder()
+    showSystem(reader.session)
     const page = draw({ session: reader.session, design: DesignProbe })
     expect(page.textContent).toContain('this tab only reads it')
     expect(page.textContent).toContain('Read-only in this tab')
@@ -402,6 +411,7 @@ describe('the Studio page', () => {
     const handle = await folderWithProject()
     const made = testSession({ pickFolder: () => Promise.resolve(handle) })
     await made.session.openFolder()
+    showSystem(made.session)
     draw({ session: made.session, preview: PreviewProbe })
     const system = state(made.session).project!.manifest.main.system
     const before = state(made.session).project!.systems[system]!.axes.geometry
@@ -491,7 +501,11 @@ describe('the Studio page', () => {
       await userEvent.click(history)
       await vi.waitFor(() => expect(panel('History').hidden).toBe(false))
       expect(panel('Design').hidden).toBe(true)
-      expect(session.view.getSnapshot().panels).toEqual({ design: false, history: true })
+      expect(session.view.getSnapshot().panels).toEqual({
+        design: false,
+        history: true,
+        inspector: true,
+      })
       await userEvent.keyboard('{Escape}')
       await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull())
 
@@ -514,7 +528,11 @@ describe('the Studio page', () => {
     expect(history().hidden).toBe(true)
     await userEvent.click(commands(page).get('History')!)
     await vi.waitFor(() => expect(history().hidden).toBe(false))
-    expect(session.view.getSnapshot().panels).toEqual({ design: true, history: true })
+    expect(session.view.getSnapshot().panels).toEqual({
+      design: true,
+      history: true,
+      inspector: true,
+    })
     await userEvent.click(button('Hide the history')!)
     await vi.waitFor(() => expect(history().hidden).toBe(true))
     await vi.waitFor(() => expect(document.activeElement).toBe(commands(page).get('History')))
@@ -541,6 +559,7 @@ describe('the Studio page', () => {
     const handle = await folderWithProject()
     const made = testSession({ pickFolder: () => Promise.resolve(handle) })
     await made.session.openFolder()
+    showSystem(made.session)
     draw({ session: made.session, preview: PreviewProbe })
     await userEvent.click(browser.getByRole('tab', { name: 'Brand files' }))
     await vi.waitFor(() =>

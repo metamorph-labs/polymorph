@@ -9,8 +9,11 @@ import { REGISTRY } from '../registry'
 import { DEFAULT_SYSTEM, findSystem } from '../themes'
 import { StudioDesign } from './design/StudioDesign'
 import { StudioExport } from './export/StudioExport'
+import { Inspector } from './inspector/Inspector'
 import { StudioPreview } from './preview/StudioPreview'
+import { liveSelection, placesById, shownScreen } from './screen/layers'
 import { SystemSheet } from './sheet/SystemSheet'
+import { PAGE_COMMANDS } from './shell/commands'
 import { BrowserSupportDialog, KeysDialog } from './shell/HelpDialogs'
 import { HistoryPanel } from './shell/HistoryPanel'
 import { commandFor } from './shell/keys'
@@ -18,8 +21,9 @@ import { LinkDialog } from './shell/LinkDialog'
 import { NewProjectDialog } from './shell/NewProjectDialog'
 import { OpenDialog } from './shell/OpenDialog'
 import { OutsideChangesDialog } from './shell/OutsideChangesDialog'
-import { designShown, withPanel } from './shell/panels'
+import { designShown, inspectorShown, withPanel } from './shell/panels'
 import { type DesignSlot, type PreviewSlot, type StudioSlotProps } from './shell/slots'
+import { StartPanel } from './shell/StartPanel'
 import { StartView } from './shell/StartView'
 import { StudioBar } from './shell/StudioBar'
 import { StudioProvider, useProjectState, useSession, useView } from './state/context'
@@ -108,23 +112,60 @@ function Studio({
   const show = (name: typeof dialog) => () => setDialog(name)
   const shown = (name: typeof dialog) => (open: boolean) => setDialog(open ? name : null)
 
-  // The project's keys, from anywhere on the page but a dialog.
+  const slot: StudioSlotProps | null =
+    state.project === null
+      ? null
+      : {
+          project: state.project,
+          writable: state.writable,
+          dispatch: session.store.dispatch,
+          view,
+          setView: session.view.set,
+          registry: REGISTRY,
+        }
+  const latest = useRef(slot)
+  useEffect(() => {
+    latest.current = slot
+  })
+
+  // The project's keys, from anywhere on the page but a dialog, then the page's other commands
+  // (`shell/commands.ts`) for a key no part of the page took.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const command = commandFor(event, event.target)
-      if (command === null) return
       const inDialog =
         event.target instanceof Element &&
         event.target.closest('[role="dialog"], [role="alertdialog"]') !== null
-      if (inDialog && command !== 'save') return
-      event.preventDefault()
-      if (command === 'save') void session.save()
-      else if (command === 'undo') session.store.undo()
-      else session.store.redo()
+      const command = commandFor(event, event.target)
+      if (command !== null) {
+        if (inDialog && command !== 'save') return
+        event.preventDefault()
+        if (command === 'save') void session.save()
+        else if (command === 'undo') session.store.undo()
+        else session.store.redo()
+        return
+      }
+      const open = latest.current
+      if (inDialog || event.defaultPrevented || open === null) return
+      if (PAGE_COMMANDS.some((each) => each.run(event, event.target, open))) event.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [session])
+
+  // What is selected or under the pointer leaves the view once the screen on show no longer
+  // holds it: after an undo, a redo, a change made outside Studio, or another screen shown.
+  useEffect(() => {
+    if (state.project === null) return
+    const selection = liveSelection(state.project, view)
+    const screen = shownScreen(state.project, view)
+    const hoverGone =
+      view.hover !== null && (screen === null || !placesById(screen).has(view.hover))
+    if (selection === view.selection && !hoverGone) return
+    session.view.set({
+      ...(selection === view.selection ? {} : { selection }),
+      ...(hoverGone ? { hover: null } : {}),
+    })
+  }, [state.project, view, session])
 
   // A project that opens replaces the view the person was in, and the control they pressed may
   // be gone with it. Focus then goes to the first project command, so the keyboard is not lost.
@@ -139,18 +180,6 @@ function Studio({
     }, 0)
     return () => window.clearTimeout(timer)
   }, [hasProject])
-
-  const slot: StudioSlotProps | null =
-    state.project === null
-      ? null
-      : {
-          project: state.project,
-          writable: state.writable,
-          dispatch: session.store.dispatch,
-          view,
-          setView: session.view.set,
-          registry: REGISTRY,
-        }
 
   return (
     <>
@@ -207,10 +236,12 @@ function historyCommand(): HTMLElement | undefined {
 }
 
 /**
- * The design panel at the start edge and the history panel at the end edge. The design panel
- * folds to its header. The history panel draws nothing while it is closed, because the bar's
- * History command opens it. Where the space holds one panel at a time, opening one closes the
- * other (`shell/panels.ts`).
+ * The design panel at the start edge, and at the end edge the inspector or, while it is open, the
+ * history in its place. The design panel shows the screen on show or the system, and folds to its
+ * header, as the inspector does. The history panel draws nothing while it is closed, because the
+ * bar's History command opens it. Where the space holds one panel at a time, the inspector is
+ * drawn in the design panel under the layers, and opening the design panel or the history closes
+ * the other (`shell/panels.ts`).
  */
 function Panels({ slot, design: Design }: { slot: StudioSlotProps; design: DesignSlot }) {
   const session = useSession()
@@ -244,7 +275,21 @@ function Panels({ slot, design: Design }: { slot: StudioSlotProps; design: Desig
           session.view.set({ panels: withPanel(panels, 'design', !collapsed, onePanel) })
         }
       >
-        <Design {...slot} />
+        <StartPanel {...slot} design={Design} inspector={onePanel} />
+      </OverlayPanel>
+      <OverlayPanel
+        edge="end"
+        title="Inspector"
+        collapseLabel="Hide the inspector"
+        expandLabel="Show the inspector"
+        resizeLabel="Resize the inspector"
+        hidden={!inspectorShown(panels, onePanel, view.area)}
+        collapsed={!panels.inspector}
+        onCollapsedChange={(collapsed) =>
+          session.view.set({ panels: withPanel(panels, 'inspector', !collapsed, onePanel) })
+        }
+      >
+        <Inspector {...slot} />
       </OverlayPanel>
       <OverlayPanel
         edge="end"

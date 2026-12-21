@@ -1,0 +1,64 @@
+import type { Project } from '@polymorph/project'
+import { Heading, SegmentedControl, Separator, Stack } from '@polymorph/react-ui'
+import { Fragment } from 'react'
+
+import { ScreenView } from '../screen/ScreenView'
+import type { StartView, StudioView } from '../state/view-store'
+import type { DesignSlot, StudioSlotProps } from './slots'
+import { SYSTEM_VIEW_PARTS } from './start-parts'
+
+/** The view the design panel shows: the one chosen, else Screen once the project has a screen. */
+export function startViewOf(view: Pick<StudioView, 'start'>, project: Project): StartView {
+  if (view.start !== null) return view.start
+  return Object.keys(project.screens).length > 0 ? 'screen' : 'system'
+}
+
+const VIEWS = [
+  { value: 'screen', label: 'Screen' },
+  { value: 'system', label: 'System' },
+]
+
+/**
+ * What the design panel holds: a switch between the screen on show (its layers, and what is
+ * inserted into it) and the system every screen wears (its controls).
+ */
+export function StartPanel({
+  design: Design,
+  inspector,
+  ...slot
+}: StudioSlotProps & {
+  design: DesignSlot
+  /** Whether the Screen view holds the inspector, where one panel fits at a time. */
+  inspector: boolean
+}) {
+  const shown = startViewOf(slot.view, slot.project)
+  return (
+    <Stack gap={4}>
+      <SegmentedControl
+        label="What the panel shows"
+        size="sm"
+        value={shown}
+        options={VIEWS}
+        onChange={(value) => slot.setView({ start: value === 'screen' ? 'screen' : 'system' })}
+      />
+      {shown === 'screen' ? (
+        <ScreenView {...slot} inspector={inspector} />
+      ) : (
+        <Stack gap={5}>
+          <Design {...slot} />
+          {SYSTEM_VIEW_PARTS.map(({ id, title, Part }) => (
+            <Fragment key={id}>
+              <Separator />
+              <Stack gap={2}>
+                <Heading level={3} size="md">
+                  {title}
+                </Heading>
+                <Part {...slot} />
+              </Stack>
+            </Fragment>
+          ))}
+        </Stack>
+      )}
+    </Stack>
+  )
+}
