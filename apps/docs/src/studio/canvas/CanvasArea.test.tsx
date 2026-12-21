@@ -86,7 +86,7 @@ const zoom = () => Number(canvas().getAttribute('data-zoom'))
 async function press(
   at: { x: number; y: number },
   path: readonly { x: number; y: number }[] = [],
-  { shift = false }: { shift?: boolean } = {},
+  { shift = false, during }: { shift?: boolean; during?: () => Promise<void> } = {},
 ) {
   const init = (x: number, y: number, buttons = 1): PointerEventInit => ({
     bubbles: true,
@@ -107,6 +107,7 @@ async function press(
     window.dispatchEvent(new PointerEvent('pointermove', init(point.x, point.y)))
     await new Promise((resolve) => requestAnimationFrame(resolve))
   }
+  await during?.()
   const last = path.at(-1) ?? at
   window.dispatchEvent(new PointerEvent('pointerup', init(last.x, last.y, 0)))
   await new Promise((resolve) => requestAnimationFrame(resolve))
@@ -180,14 +181,38 @@ describe('the Canvas area', () => {
     const scale = zoom()
     await press(from, [
       { x: from.x + 5, y: from.y },
-      { x: from.x + 101 * scale, y: from.y + 43 * scale },
+      { x: from.x + 101 * scale, y: from.y + 143 * scale },
     ])
     await vi.waitFor(() => expect(labels(session)).toEqual(['Move the frame “Sign in”']))
     const moved = frameOf(session, SIGN_IN)
     expect(moved.x % 8).toBe(0)
     expect(moved.y % 8).toBe(0)
     expect(Math.abs(moved.x - 101)).toBeLessThanOrEqual(8)
-    expect(Math.abs(moved.y - (3840 + 43))).toBeLessThanOrEqual(8)
+    expect(Math.abs(moved.y - (3840 + 143))).toBeLessThanOrEqual(8)
+  })
+
+  it('lines a dragged frame up on the frame near it, with a guide while it drags', async () => {
+    const { session } = await open()
+    const from = centre(item(SIGN_IN))
+    const scale = zoom()
+    // Right by 545 leaves Sign in's left edge 5 short of Onboarding's, at 550, which is off the
+    // grid: the frame lines up on the edge rather than on the grid.
+    await press(
+      from,
+      [
+        { x: from.x + 5, y: from.y },
+        { x: from.x + 545 * scale, y: from.y },
+      ],
+      {
+        during: () =>
+          vi.waitFor(() =>
+            expect(document.querySelectorAll('[data-axis="x"]').length).toBeGreaterThan(0),
+          ),
+      },
+    )
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Move the frame “Sign in”']))
+    expect(frameOf(session, SIGN_IN).x).toBe(550)
+    expect(document.querySelectorAll('[data-axis]')).toHaveLength(0)
   })
 
   it('moves between frames by keys in reading order, opens one, and comes back to it', async () => {

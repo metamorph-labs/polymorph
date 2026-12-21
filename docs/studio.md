@@ -385,7 +385,7 @@ zooms with no task over 50 ms once it has loaded (`canvas/speed.test.tsx`). The 
 | Select every frame | | Command or Control with A |
 | Select a group | Press the outline round its frames, or its name in the Canvas view's list | |
 | Clear the selection | Press the empty canvas | Escape |
-| Move what is selected | Drag it. It lands on the system's grid; hold Option or Alt to place it off the grid. | Option or Alt with the arrow keys, one grid step; with Shift, eight |
+| Move what is selected | Drag it. An edge or the middle that comes near another frame's lines up on it, with a guide, and otherwise it lands on the system's grid; hold Option or Alt to place it freely. | Option or Alt with the arrow keys, one grid step; with Shift, eight |
 | Open its screen | Double-click it | Enter |
 | See every frame | | Shift with 1 |
 | Zoom to what is selected | | Shift with 2 |

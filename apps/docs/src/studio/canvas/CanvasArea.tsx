@@ -46,6 +46,7 @@ import { readingOrder, stepFor, stepTo } from './order'
 import { frameRequests } from './requests'
 import { addedBoxes, arrange, hearCanvas } from './run'
 import { liveCanvasSelection, selectedFrames } from './selection'
+import { lineUp, type Guide } from './snap'
 import { canvasSpace, snapped } from './space'
 import { count, frameName, frameWords } from './words'
 
@@ -91,6 +92,9 @@ const groupOutline = (box: Rect, zoom: number): Rect => {
 
 const DESCRIPTION =
   'Press a frame to select it, drag it to move it, or drag across the canvas to select several. Double-click a frame, or press Enter, to open its screen. The arrow keys move between frames, and Option or Alt with the arrow keys moves the selected ones. Hold Space and drag, or scroll, to move around. Scroll with Control or Command held, or press plus and minus, to zoom, and press Shift 1 to see every frame.'
+
+/** How near, in screen pixels, a dragged frame's edge or middle comes to another's to line up on it. */
+const LINE_UP_REACH = 6
 
 type Gesture =
   | {
@@ -159,9 +163,12 @@ export function CanvasArea(slot: StudioSlotProps) {
   const [size, setSize] = useState<Size | null>(null)
   const [place, setPlace] = useState<CanvasView | null>(view.canvas)
   const [rest, setRest] = useState<CanvasView | null>(view.canvas)
-  const [drag, setDrag] = useState<{ ids: ReadonlySet<string>; dx: number; dy: number } | null>(
-    null,
-  )
+  const [drag, setDrag] = useState<{
+    ids: ReadonlySet<string>
+    dx: number
+    dy: number
+    guides: readonly Guide[]
+  } | null>(null)
   const [marquee, setMarquee] = useState<Rect | null>(null)
   const [hover, setHover] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -530,14 +537,25 @@ export function CanvasArea(slot: StudioSlotProps) {
         const { grid } = canvasSpace(current.current.slot.project)
         let dx = across / going.zoom
         let dy = down / going.zoom
-        // Option or Alt held places frames freely, off the grid.
+        let guides: Guide[] = []
+        // Option or Alt held places frames freely. Otherwise they line up on the frames near
+        // them, and on the grid where none is near.
         if (!moved.altKey) {
-          dx = snapped(going.box.x + dx, grid) - going.box.x
-          dy = snapped(going.box.y + dy, grid) - going.box.y
+          const others = current.current.placed
+            .filter((item) => !going.ids.has(item.id))
+            .map((item) => item.box)
+          const lined = lineUp(
+            { ...going.box, x: going.box.x + dx, y: going.box.y + dy },
+            others,
+            LINE_UP_REACH / going.zoom,
+          )
+          dx = lined.x ? dx + lined.dx : snapped(going.box.x + dx, grid) - going.box.x
+          dy = lined.y ? dy + lined.dy : snapped(going.box.y + dy, grid) - going.box.y
+          guides = lined.guides
         }
         going.dx = dx
         going.dy = dy
-        setDrag({ ids: going.ids, dx, dy })
+        setDrag({ ids: going.ids, dx, dy, guides })
         return
       }
       const point = { x: moved.clientX - viewportBox.left, y: moved.clientY - viewportBox.top }
@@ -796,6 +814,14 @@ export function CanvasArea(slot: StudioSlotProps) {
                 frames={markFrames}
                 groups={markGroups}
                 marquee={marquee}
+                guides={
+                  place === null
+                    ? []
+                    : (drag?.guides ?? []).map((guide) => ({
+                        axis: guide.axis,
+                        at: (guide.axis === 'x' ? place.x : place.y) + guide.at * place.zoom,
+                      }))
+                }
                 menu={
                   menuFrame === undefined
                     ? null
