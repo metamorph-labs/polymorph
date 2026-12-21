@@ -9,7 +9,7 @@ import {
   type ProjectRegistry,
 } from '@polymorph/project'
 import { toast } from '@polymorph/react-ui'
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
 import { dispatchThroughBlocks } from '../blocks/dispatch'
 import { counted, faultWords, screenWords, selectionOnScreen } from '../blocks/words'
@@ -253,7 +253,8 @@ export function useClipboardEvents(
 ): void {
   const latest = useRef(context)
   const told = useRef(notify)
-  useEffect(() => {
+  // Kept as each render commits, so an event right after a change reads the change.
+  useLayoutEffect(() => {
     latest.current = context
     told.current = notify
   })

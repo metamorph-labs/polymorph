@@ -35,6 +35,9 @@ export function showsScreenSystem(selection: readonly string[]): boolean {
   )
 }
 
+/** The System field's value for “Same as the project”, which no system's name can be. */
+const PROJECT_SYSTEM = '(project)'
+
 /** A system's or palette's name as a designer reads it. */
 const named = (name: string) => `${name.charAt(0).toUpperCase()}${name.slice(1).replace(/-/g, ' ')}`
 
@@ -68,7 +71,7 @@ export function ScreenSystemSection({
   const own = screen.theme
   const systems = Object.keys(project.systems)
   const systemOptions = [
-    { value: '', label: `Same as the project (${named(main.system)})` },
+    { value: PROJECT_SYSTEM, label: `Same as the project (${named(main.system)})` },
     ...systems.map((name) => ({ value: name, label: named(name) })),
   ]
   const paletteOptions = Object.keys(project.palettes).map((name) => ({
@@ -145,11 +148,11 @@ export function ScreenSystemSection({
         <FormField label="System" description="The system this screen is drawn in.">
           <Select
             options={systemOptions}
-            value={own?.system ?? ''}
+            value={own?.system ?? PROJECT_SYSTEM}
             disabled={!writable}
             onChange={(value) => {
               if (value === null) return
-              if (value === '') {
+              if (value === PROJECT_SYSTEM) {
                 setTheme(null, `${title}: the project’s system`)
                 return
               }
