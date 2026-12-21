@@ -83,7 +83,8 @@ screen on show, by lasting id. It is the view's, so it is no change to save or u
   where each element is each time it draws and each time its drawing moves.
 - **The layers** list the screen's elements as a tree: each member's name and the text it shows,
   a block by the block's name with its elements inside it, and a prop that holds other elements, such as a card's footer, as
-  a place among its rows. What the state on show does not draw is named so. The tree follows the
+  a place among its rows. The selected element's empty places are listed too, as "Nothing yet",
+  so a drop can reach one. What the state on show does not draw is named so. The tree follows the
   tree pattern with several rows selected: the arrow keys, Home and End move and select, Shift
   extends, Control or Command moves without selecting and Space adds a row, Right and Left open
   and close a branch, and typing a name's first letters moves to it.
@@ -115,7 +116,8 @@ another screen's file.
 hold, by kind: pages, layout, content, controls, overlays and menus, charts, AI and icons. While an
 element is selected, the parts of the members around it come first, such as `AppShell.NavItem`
 inside an AppShell. A search finds a member by its name, what it is for, or another system's word
-for it ("modal" finds Dialog), with the registry's own search (`@polymorph/registry/search`).
+for it ("modal" finds Dialog), with the registry's own search (`@polymorph/registry/search`). A
+part is found by its own name or by the name the layers show (`NavItem`, `AppShell.NavItem`).
 Exception primitives are not listed. A new element is made with sample data where it needs data,
 and that data and the insert are one step.
 
