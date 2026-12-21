@@ -20,6 +20,8 @@ import {
   type Version,
 } from '@polymorph/project'
 
+import type { ChangeLine } from '../repo/changes'
+import type { OutsideConflict } from '../repo/conflicts'
 import type { SavedProject } from '../storage/autosave'
 
 /**
@@ -40,16 +42,32 @@ import type { SavedProject } from '../storage/autosave'
 export type Place =
   { kind: 'none' } | { kind: 'folder'; name: string } | { kind: 'file'; name: string }
 
-/** A file the open project's folder changed in, that Studio changed too, with the person's choice. */
-export interface OutsideConflict {
-  path: string
-  /** Where in the file the two changes meet, as JSON paths. */
-  at: string[]
-}
+export type { OutsideConflict } from '../repo/conflicts'
 
-/** The question a change made outside Studio asks, while it waits for an answer. */
+/**
+ * The question a change made outside Studio asks, while it waits for an answer: one for each thing
+ * both it and Studio changed (`repo/conflicts.ts`).
+ */
 export interface OutsideQuestion {
   conflicts: OutsideConflict[]
+}
+
+/** A change made outside Studio that Studio took in, told in a designer's words. */
+export interface OutsideArrival {
+  /** The id of the history step that took it in. */
+  step: string
+  /** When Studio took it in, in milliseconds since the epoch. */
+  at: number
+  /** What it changed, a line each (`repo/changes.ts`). */
+  lines: ChangeLine[]
+  /** Whether it met a change of Studio's own, which the person answered. */
+  answered: boolean
+}
+
+/** A change made outside Studio that does not make a project Studio can open yet. */
+export interface OutsideWait {
+  /** Why, in a sentence. */
+  reason: string
 }
 
 /** A theme or a screen a link carries, waiting for the person to say whether to add it. */
@@ -82,6 +100,13 @@ export interface ProjectState {
   recent: SavedProject[]
   /** A change made outside Studio that met Studio's own, waiting for the person's choice. */
   outside: OutsideQuestion | null
+  /** The latest change made outside Studio that Studio took in, for the notice that tells it. */
+  arrived: OutsideArrival | null
+  /**
+   * A change made outside Studio that does not make a project yet. Studio keeps its own version,
+   * writes nothing to the folder, and takes the change in once the folder makes a project again.
+   */
+  waiting: OutsideWait | null
   /** A link's theme or screen, waiting for the person's yes. */
   offer: LinkOffer | null
 }
@@ -145,7 +170,10 @@ export interface ProjectStore {
   /** Sets the parts of the state that only the session changes. */
   set(
     change: Partial<
-      Pick<ProjectState, 'writable' | 'canTakeOver' | 'recent' | 'outside' | 'offer'>
+      Pick<
+        ProjectState,
+        'writable' | 'canTakeOver' | 'recent' | 'outside' | 'arrived' | 'waiting' | 'offer'
+      >
     >,
   ): void
 }
@@ -163,6 +191,8 @@ const EMPTY: ProjectState = {
   canTakeOver: false,
   recent: [],
   outside: null,
+  arrived: null,
+  waiting: null,
   offer: null,
 }
 
@@ -279,7 +309,7 @@ export function createProjectStore(options: ProjectStoreOptions): ProjectStore {
 
     adopt(project, log, entry) {
       const history = entry === undefined ? state.history : commit(state.history, entry)
-      changed({ project, log, history, outside: null })
+      changed({ project, log, history, outside: null, waiting: null })
     },
 
     follow(project, log) {

@@ -83,3 +83,38 @@ export function smallProject(): Project {
     ],
   }
 }
+
+/**
+ * Writes a file into a project's folder as an agent, git or another app does, beside Studio: the
+ * folders on its path are made where they are missing, and the file is written whole.
+ */
+export async function writeBeside(
+  folder: FileSystemDirectoryHandle,
+  path: string,
+  text: string,
+): Promise<void> {
+  const parts = path.split('/')
+  let directory = folder
+  for (const part of parts.slice(0, -1)) {
+    directory = await directory.getDirectoryHandle(part, { create: true })
+  }
+  const file = await directory.getFileHandle(parts.at(-1)!, { create: true })
+  const writable = await file.createWritable()
+  await writable.write(text)
+  await writable.close()
+}
+
+/** A file's text in a folder, or `null` where the folder holds no such file. */
+export async function readBeside(
+  folder: FileSystemDirectoryHandle,
+  path: string,
+): Promise<string | null> {
+  const parts = path.split('/')
+  try {
+    let directory = folder
+    for (const part of parts.slice(0, -1)) directory = await directory.getDirectoryHandle(part)
+    return await (await (await directory.getFileHandle(parts.at(-1)!)).getFile()).text()
+  } catch {
+    return null
+  }
+}
