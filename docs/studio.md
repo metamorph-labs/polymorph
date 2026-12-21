@@ -323,7 +323,7 @@ and a press on it turns them off.
 | Text size 200% | Text at twice its size, as when a person sets a larger text size in their browser. Space, controls and icons keep their size, so the screen shows where text no longer fits. | Zooming the whole page makes everything larger, which is the same as a narrower screen: the Tablet and Phone devices show that. A phone's own text size reaches native apps only. |
 | Reduced motion | The screen as a person who asks for less motion gets it: what the system moves fades or appears at once. Motion happens when something opens or changes, so it shows when the screen is tried or played. | Motion the system does not define, such as a video or an animated picture, plays as it would. |
 | Forced colours | A high-contrast theme such as Windows' contrast themes: a few system colours in place of the screen's, no shadows, and every border drawn, so it shows whether edges, states and focus still show. | A page cannot turn the real setting on, so Studio imitates it. The real setting uses the person's own colours, and the browser applies it, which differs in details such as how pictures are drawn. |
-| Language: longer text | Every text about 40% longer, as English grows in German, French or Finnish, with accents and a bracket at each end. A text missing its closing bracket has been cut. | It is not a translation: languages grow by different amounts, and a short label can double. What a person types, and code, stay as they are. |
+| Language: longer text | Every text about 40% longer, as English grows in German, French or Finnish, with accents and a bracket at each end. A text missing its closing bracket has been cut. | It is not a translation: languages grow by different amounts, and a short label can double. What a person types, code, addresses, links and numbers with units stay as they are. |
 | Language: Thai script | Every text in Thai, which has marks above and below its letters and no spaces between words. The system's fonts have no Thai letters, so the device's own Thai font draws them, as it would for a person reading the product in Thai. | The words stand in for a translation and do not mean what the screen's words mean. The Thai font differs from one device to the next, and a line breaks where the browser finds the end of a word. |
 
 Right to left is the reading direction under the same heading. The project ships no translations:
@@ -349,8 +349,8 @@ forced colours answer the page's `@media` rules and its `matchMedia` as the brow
 the setting on, so the members' own rules for them apply, and the motion engine reads reduced
 motion so. Forced colours also give every colour token of the theme sheet a system colour by its
 role and take every shadow away. Longer text and Thai write every text node of the page again,
-leaving fields, code and anything marked `translate="no"`, and give the words back when the view
-is off.
+leaving fields, code, addresses, links, numbers with units and anything marked `translate="no"`,
+and give the words back when the view is off.
 
 ## Keys
 

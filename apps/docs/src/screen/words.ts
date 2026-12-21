@@ -16,8 +16,16 @@
  * system's fonts have no Thai letters, so the browser draws them in the device's own Thai font, as
  * it would for a person reading the product in Thai.
  *
- * Digits, punctuation and a text with no letters are left as they are.
+ * Digits, punctuation and a text with no letters are left as they are, and so is a word that is
+ * data rather than language: an address (`ana@meter.example`), a link, or a number with its unit
+ * (`1.2M`, `0.1pts`).
  */
+
+/** A word a view leaves as it is: an address, a link, a domain, or a number with a unit. */
+const KEPT = /@|:\/\/|\p{L}\.\p{L}|\d[.,]\d/u
+
+/** A text's words and the spaces between them: the words at even places, the spaces at odd. */
+const spaced = (text: string) => text.split(/(\s+)/)
 
 /** How many more letters a word has in the longer view, for each letter it has. */
 export const LONGER_BY = 0.4
@@ -93,9 +101,15 @@ function longerWord(word: string): string {
 /** A text as the longer view draws it: its words longer and accented, between `[` and `]`. */
 export function longerWords(text: string): string {
   if (!LETTERS.test(text)) return text
-  const body = text
-    .split(WORD)
-    .map((part, at) => (at % 2 === 1 ? longerWord(part) : part))
+  const body = spaced(text)
+    .map((word, at) =>
+      at % 2 === 1 || KEPT.test(word)
+        ? word
+        : word
+            .split(WORD)
+            .map((part, inner) => (inner % 2 === 1 ? longerWord(part) : part))
+            .join(''),
+    )
     .join('')
   const start = body.length - body.trimStart().length
   const end = body.trimEnd().length
@@ -210,21 +224,30 @@ function thaiWord(word: string): string {
 }
 
 /** A Latin word, with an apostrophe inside it: `don't`. */
-const LATIN_WORD = /([A-Za-z\u00C0-\u024F]+(?:['’][A-Za-z\u00C0-\u024F]+)*)/
+const LATIN_WORD = /[A-Za-z\u00C0-\u024F]+(?:['’][A-Za-z\u00C0-\u024F]+)*/g
+
+const LATIN_END = /[A-Za-z\u00C0-\u024F]$/
+const LATIN_START = /^[A-Za-z\u00C0-\u024F]/
 
 /**
  * A text as the Thai view draws it: each Latin word a Thai one, with no space between two words.
- * A space beside a number or punctuation stays, as Thai keeps a space between phrases.
+ * A space beside a number, punctuation or a word that is data stays, as Thai keeps a space between
+ * phrases.
  */
 export function thaiWords(text: string): string {
+  LATIN_WORD.lastIndex = 0
   if (!LATIN_WORD.test(text)) return text
-  const parts = text.split(LATIN_WORD)
+  const parts = spaced(text)
+  const kept = parts.map((part) => KEPT.test(part))
   return parts
     .map((part, at) => {
-      if (at % 2 === 1) return thaiWord(part)
-      // A run of spaces between two words goes, as Thai writes them.
-      const between = at > 0 && at < parts.length - 1
-      return between && /^\s+$/.test(part) ? '' : part
+      if (at % 2 === 0) return kept[at] ? part : part.replace(LATIN_WORD, thaiWord)
+      // The spaces between two words go, as Thai writes them.
+      const before = parts[at - 1] ?? ''
+      const after = parts[at + 1] ?? ''
+      const words =
+        !kept[at - 1] && !kept[at + 1] && LATIN_END.test(before) && LATIN_START.test(after)
+      return words ? '' : part
     })
     .join('')
 }

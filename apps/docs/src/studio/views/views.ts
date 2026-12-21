@@ -92,7 +92,7 @@ const LANGUAGE_SHOWS: Record<FrameLanguage, string> = {
 
 const LANGUAGE_CANNOT: Record<FrameLanguage, string> = {
   longer:
-    'It isn’t a translation: languages grow by different amounts, and a short label can double. What a person types and code stay as they are.',
+    'It isn’t a translation: languages grow by different amounts, and a short label can double. What a person types, code, addresses, links and numbers with units stay as they are.',
   thai: 'The words stand in for a translation and don’t mean what yours do. The Thai font differs from one device to the next, and a line breaks where the browser finds the end of a word.',
 }
 

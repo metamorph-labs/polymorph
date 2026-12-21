@@ -53,3 +53,16 @@ describe('Thai', () => {
     expect(thaiWidth('เปิด')).toBe(3)
   })
 })
+
+describe('a word that is data', () => {
+  it('is left as it is: an address, a link, and a number with its unit', () => {
+    expect(longerWords('Mail ana@meter.example today')).toMatch(/ ana@meter\.example /)
+    expect(longerWords('See https://meter.example')).toMatch(/ https:\/\/meter\.example\]$/)
+    expect(longerWords('1.2M events')).toMatch(/^\[1\.2M /)
+    const thai = thaiWords('Mail ana@meter.example today, 48.2k sessions')
+    expect(thai).toContain(' ana@meter.example ')
+    expect(thai).toContain(' 48.2k ')
+    // Every other word is Thai.
+    expect(thai.replace('ana@meter.example', '').replace('48.2k', '')).not.toMatch(/[A-Za-z]/)
+  })
+})
