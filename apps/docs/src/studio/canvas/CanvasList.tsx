@@ -6,7 +6,7 @@ import type { StudioSlotProps } from '../shell/slots'
 import { addFrame } from './arrange'
 import { frameEveryScreen, unframed } from './framing'
 import { bounds, frameBox } from './geometry'
-import { addedBoxes, arrange, sayOnCanvas, showOnCanvas } from './run'
+import { arrange, sayOnCanvas, showOnCanvas } from './run'
 import { liveCanvasSelection, selectedFrames } from './selection'
 import { canvasSpace } from './space'
 import { count } from './words'
@@ -34,7 +34,7 @@ export function CanvasList(slot: StudioSlotProps) {
     const box = bounds(frames.map(frameBox))
     const at = box === null ? { x: 0, y: 0 } : { x: box.x + box.width + space.gap, y: box.y }
     const change = addFrame(project, screen, at, space)
-    if (arrange(slot, change)) showOnCanvas(slot, addedBoxes(change))
+    arrange(slot, change)
   }
 
   return (
@@ -99,7 +99,7 @@ export function CanvasList(slot: StudioSlotProps) {
               const found = frameEveryScreen(project, DEVICES.desktop, canvasSpace(project))
               if (found === null) return
               const change = { ok: true as const, ...found }
-              if (arrange(slot, change)) showOnCanvas(slot, addedBoxes(change))
+              arrange(slot, change)
             }}
           />
         ) : null}

@@ -22,6 +22,7 @@ import { DEVICES, type FrameDrawn, type FrameRequest } from '../../harness/studi
 import type { CanvasView, ViewPoint } from '../../harness/studio/view'
 import type { Rect } from '../screen/hit'
 import type { StudioSlotProps } from '../shell/slots'
+import { NewScreenButton } from '../templates/NewScreenButton'
 import { moveFrames } from './arrange'
 import { frameModes, letLoad, pictureOrder, REST_MS, STILL_MARGIN } from './budget'
 import { FrameMenu } from './FrameMenu'
@@ -31,7 +32,6 @@ import {
   bounds,
   fitView,
   frameBox,
-  grown,
   holds,
   onCanvas,
   onScreen,
@@ -68,8 +68,26 @@ import { count, frameName, frameWords } from './words'
 /** How far a press moves, in screen pixels, before it is a drag. */
 const DRAG_FROM = 3
 
-/** How far a group's outline is drawn round its frames, in screen pixels. */
-const GROUP_PAD = 24
+/**
+ * How far a group's outline is drawn round its frames: four grid steps of the standard space at
+ * the view's zoom, in screen pixels, between 4 and 24, so groups placed near each other keep
+ * apart as the canvas zooms out.
+ */
+const groupPad = (zoom: number) => Math.min(24, Math.max(4, 32 * zoom))
+
+/** The room a frame's name takes over its frame, in screen pixels, which a group's outline clears. */
+const NAME_ROOM = 20
+
+/** A group's outline on screen, round the box of its frames on screen. */
+const groupOutline = (box: Rect, zoom: number): Rect => {
+  const pad = groupPad(zoom)
+  return {
+    x: box.x - pad,
+    y: box.y - pad - NAME_ROOM,
+    width: box.width + pad * 2,
+    height: box.height + pad * 2 + NAME_ROOM,
+  }
+}
 
 const DESCRIPTION =
   'Press a frame to select it, drag it to move it, or drag across the canvas to select several. Double-click a frame, or press Enter, to open its screen. The arrow keys move between frames, and Option or Alt with the arrow keys moves the selected ones. Hold Space and drag, or scroll, to move around. Scroll with Control or Command held, or press plus and minus, to zoom, and press Shift 1 to see every frame.'
@@ -423,7 +441,7 @@ export function CanvasArea(slot: StudioSlotProps) {
   const groupAt = (at: ViewPoint, from: CanvasView): string | null => {
     for (const group of [...project.canvas.groups].reverse()) {
       const box = bounds(group.frames.flatMap((id) => shownBoxes.get(id) ?? []))
-      if (box !== null && holds(grown(onScreen(box, from), GROUP_PAD), at)) return group.id
+      if (box !== null && holds(groupOutline(onScreen(box, from), from.zoom), at)) return group.id
     }
     return null
   }
@@ -689,7 +707,7 @@ export function CanvasArea(slot: StudioSlotProps) {
           return [
             {
               id: group.id,
-              box: grown(onScreen(box, place), GROUP_PAD),
+              box: groupOutline(onScreen(box, place), place.zoom),
               name: group.name,
               selected: direct.has(group.id),
             },
@@ -719,9 +737,17 @@ export function CanvasArea(slot: StudioSlotProps) {
             ? 'Put them on the canvas to see them side by side, at any size and in any state.'
             : 'Each screen you add shows here, beside the others.'
         }
-        {...(leftOff.length > 0 && writable
-          ? { action: <Button label="Put every screen on the canvas" onClick={putEveryScreen} /> }
-          : {})}
+        action={
+          leftOff.length > 0 ? (
+            <Button
+              label="Put every screen on the canvas"
+              disabled={!writable}
+              onClick={putEveryScreen}
+            />
+          ) : (
+            <NewScreenButton {...slot} main />
+          )
+        }
       />
     )
 

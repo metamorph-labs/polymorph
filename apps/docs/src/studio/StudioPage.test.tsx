@@ -583,7 +583,9 @@ describe('the Studio page', () => {
     const result = dispatched([{ type: 'screen.add', screen: added }], { label: 'Add a screen' })
     expect(result.ok).toBe(true)
     const after = state(session).project!
-    expect(after.canvas.frames.filter((frame) => frame.screen === added.id)).toHaveLength(1)
+    const framed = after.canvas.frames.filter((frame) => frame.screen === added.id)
+    expect(framed).toHaveLength(1)
+    expect(session.view.getSnapshot().canvasSelection).toEqual([framed[0]!.id])
     expect(state(session).history.past.at(-1)?.label).toBe('Add a screen')
   })
 

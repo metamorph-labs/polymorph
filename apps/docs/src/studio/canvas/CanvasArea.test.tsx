@@ -252,6 +252,39 @@ describe('the Canvas area', () => {
     expect(selected(session)).toEqual([])
   })
 
+  it('offers a new screen on an empty canvas, and shows the new screen’s frame selected', async () => {
+    const { session } = testSession({ loadStarter })
+    await session.newProject({ kind: 'look', name: 'Fresh', system: 'plain', palette: 'neutral' })
+    host = document.createElement('main')
+    document.body.append(host)
+    const drawn = createRoot(host)
+    root = drawn
+    flushSync(() => {
+      drawn.render(<StudioPage session={session} preview={PreviewProbe} />)
+    })
+    await vi.waitFor(() =>
+      expect(browser.getByRole('heading', { name: 'No screens yet' }).element()).toBeTruthy(),
+    )
+    await userEvent.click(browser.getByRole('button', { name: 'New screen' }).first())
+    const dialog = browser.getByRole('dialog', { name: 'New screen' })
+    await userEvent.fill(dialog.getByRole('textbox', { name: 'Name' }), 'Projects')
+    await userEvent.click(dialog.getByRole('button', { name: 'Add screen' }))
+    const [frame] = await vi.waitFor(() => {
+      const frames = project(session).canvas.frames
+      expect(frames).toHaveLength(1)
+      return frames
+    })
+    expect(selected(session)).toEqual([frame!.id])
+    // The frame is brought into view.
+    await vi.waitFor(() => {
+      const box = item(frame!.id).getBoundingClientRect()
+      const room = canvas().getBoundingClientRect()
+      expect(box.left).toBeGreaterThanOrEqual(room.left)
+      expect(box.right).toBeLessThanOrEqual(room.right)
+      expect(box.width).toBeGreaterThan(100)
+    })
+  })
+
   it('draws each layer over the frames, handed where the canvas and every frame are', async () => {
     const heard: CanvasLayerProps[] = []
     function Probe(props: CanvasLayerProps) {

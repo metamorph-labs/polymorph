@@ -55,6 +55,11 @@
   color: var(--pm-info-text);
 }
 
+/* The name of the frame whose menu is drawn stops short of the menu's button. */
+.frame[data-menu] .name {
+  max-inline-size: calc(100% - var(--pm-control-height-sm));
+}
+
 /* A group: a thin line around its frames, with a space between, and its name over the line. */
 .group {
   position: absolute;
@@ -67,6 +72,8 @@
   border: var(--pm-focus-width) solid var(--pm-info-solid);
 }
 
+/* The group's name sits on the canvas's colour, so another group's line drawn close under it
+   never crosses its words. */
 .groupName {
   position: absolute;
   bottom: 100%;
@@ -74,6 +81,7 @@
   max-inline-size: 100%;
   padding-block-end: var(--pm-space-1);
   overflow: hidden;
+  background: var(--pm-bg-subtle);
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
   font-weight: var(--pm-text-label-weight);

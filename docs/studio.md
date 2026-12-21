@@ -332,7 +332,8 @@ is one screen at a size, in a state, in light or dark, in a direction and in a s
 point of an endless canvas. A screen can have several frames, and a frame belongs to at most one
 group. Taking a frame off the canvas keeps its screen. A screen added anywhere in Studio gets a
 frame in the same step, to the right of the others, at the size of the device on show
-(`canvas/framing.ts`). A project whose screens have no frame, such as one opened from an older
+(`canvas/framing.ts`); the frame is selected, and the canvas brings it into view. An empty canvas
+offers New screen. A project whose screens have no frame, such as one opened from an older
 folder, offers to put every screen on the canvas.
 
 The canvas opens showing every frame, in the room the panels leave. It is a labelled region named
@@ -369,7 +370,8 @@ zooms with no task over 50 ms once it has loaded (`canvas/speed.test.tsx`). The 
 | Zoom in or out | Scroll with Control or Command held, or pinch | `+` and `-`; `0` returns to 100% |
 
 The grid is the system's third space step, and "beside it" is its tenth, so a canvas follows the
-spacing of the system it shows (`canvas/space.ts`). A screen reader hears each frame as the arrow
+spacing of the system it shows (`canvas/space.ts`). A frame added beside another, or duplicated,
+goes to the first free place to its right, and the canvas brings it into view. A screen reader hears each frame as the arrow
 keys reach it, with its place among the frames, and hears each change once it is made.
 
 The frame's menu and the inspector arrange what is selected, each change one step that undo takes

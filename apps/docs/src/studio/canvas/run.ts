@@ -57,7 +57,8 @@ export const addedBoxes = (change: Arranged): Rect[] =>
 
 /**
  * Makes a change to the canvas, or says why it makes none: in a toast when `quiet` is not set,
- * as for a command a designer asked for by name. Returns whether it was made.
+ * as for a command a designer asked for by name. The frames it adds are brought into view.
+ * Returns whether it was made.
  */
 export function arrange(
   slot: StudioSlotProps,
@@ -85,6 +86,8 @@ export function arrange(
     return false
   }
   if (change.select !== undefined) slot.setView({ canvasSelection: change.select })
+  const added = addedBoxes(change)
+  if (added.length > 0) showOnCanvas(slot, added)
   sayOnCanvas(slot, `${change.label}.`)
   return true
 }

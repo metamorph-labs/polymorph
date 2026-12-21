@@ -11,6 +11,8 @@ import { CanvasArea } from './canvas/CanvasArea'
 import { CanvasInspector } from './canvas/CanvasInspector'
 import { CANVAS_COMMANDS } from './canvas/commands'
 import { withFrames } from './canvas/framing'
+import { frameBox } from './canvas/geometry'
+import { showOnCanvas } from './canvas/run'
 import { liveCanvasSelection } from './canvas/selection'
 import { canvasSpace } from './canvas/space'
 import { StudioDesign } from './design/StudioDesign'
@@ -151,6 +153,7 @@ function Studio({
           dispatch: framing(
             state.project,
             view,
+            session.view.set,
             dispatchThroughBlocks(state.project, REGISTRY, session.store.dispatch),
           ),
           view,
@@ -264,18 +267,29 @@ function Studio({
 
 /**
  * A dispatch that gives each screen it adds a frame on the canvas, in the same step, at the size of
- * the device on show (`canvas/framing.ts`).
+ * the device on show (`canvas/framing.ts`). Those frames become the canvas's selection, and the
+ * canvas, when it is on show, brings them into view.
  */
 function framing(
   project: NonNullable<StudioSlotProps['project']>,
   view: StudioView,
+  setView: StudioSlotProps['setView'],
   dispatch: Dispatch,
 ): Dispatch {
   return (ops, details) => {
     const width = deviceWidth(view.device)
     const named = Object.values(DEVICES).find((device) => device.width === width)
     const size = { width, height: named?.height ?? DEVICES.desktop.height }
-    return dispatch(withFrames(project, ops, size, canvasSpace(project)), details)
+    const framed = withFrames(project, ops, size, canvasSpace(project))
+    const result = dispatch(framed, details)
+    if (result.ok && framed !== ops) {
+      const added = framed.flatMap((op) =>
+        op.type === 'frame.add' && !ops.includes(op) ? [op.frame] : [],
+      )
+      setView({ canvasSelection: added.map((frame) => frame.id) })
+      showOnCanvas({ setView }, added.map(frameBox))
+    }
+    return result
   }
 }
 

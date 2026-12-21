@@ -1,7 +1,6 @@
 import type { Project } from '@polymorph/project'
 import { Button, Heading, Inline, Stack, Text, Toolbar } from '@polymorph/react-ui'
 
-import { modifier } from '../shell/keys'
 import {
   alignFrames,
   distributeFrames,
@@ -38,7 +37,6 @@ const ALIGNS: { id: Alignment; label: string }[] = [
 export function ArrangeSection({ selection, ...slot }: CanvasSectionProps) {
   const { project, writable } = slot
   const frames = selectedFrames(project, selection)
-  const key = modifier()
   return (
     <Stack gap={4}>
       <Stack gap={1}>
@@ -90,7 +88,8 @@ export function ArrangeSection({ selection, ...slot }: CanvasSectionProps) {
           variant="outline"
           tone="neutral"
           size="sm"
-          label={`Group (${key}G)`}
+          icon="folder"
+          label="Group"
           disabled={!writable}
           onClick={() => arrange(slot, groupFrames(project, selection))}
         />

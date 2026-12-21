@@ -74,6 +74,7 @@ export function CanvasMarks({
             className={styles.frame}
             data-selected={frame.selected ? '' : undefined}
             data-hovered={frame.hovered && !frame.selected ? '' : undefined}
+            data-menu={menuFrame?.id === frame.id ? '' : undefined}
             data-mark={frame.id}
             style={place(frame.box)}
           >
