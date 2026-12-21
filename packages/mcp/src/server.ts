@@ -7,6 +7,7 @@ import { PLATFORMS } from '@polymorph/registry/platforms'
 import { ADDRESS_POLICIES } from '@polymorph/registry/runtime-members'
 import { z } from 'zod'
 
+import type * as LiveModule from './live'
 import { vocabulary } from './propose'
 import type { ToolContext } from './tools'
 import { VIEWPORTS } from './viewports'
@@ -30,15 +31,17 @@ import { VIEWPORTS } from './viewports'
  * module the first time it runs: the lookups (`lookups.ts`), the checks
  * (`tools.ts`, which loads the red rules and the spec emitter), the writes
  * (`write.ts`), the theme proposal (`propose.ts`), the browser
- * (`render.ts`), the design project's check (`design-project.ts`) and the Studio link
- * (`studio-link.ts`). `thin-front.test.ts` holds this module's imports to that.
+ * (`render.ts`), the design project's check (`design-project.ts`), the Studio link
+ * (`studio-link.ts`) and the live connection to Studio (`live.ts`). `thin-front.test.ts` holds
+ * this module's imports to that.
  *
  * **Stdio only.** This is a local package a consumer runs against their own
  * repository. It works with every MCP client immediately, with no hosting and
  * no auth. A hosted HTTP variant would be a separate decision. `createServer`
  * therefore returns a server with no transport attached: `serveStdio`
  * (`stdio.ts`) connects stdio, and the tests connect an in-memory pair.
- * Nothing here mentions a port.
+ * Nothing here mentions a port: the live tools' bridge to Studio listens on one
+ * of the loopback address's, and it is theirs (`bridge.ts`).
  *
  * **Every tool declares its effect on a repository** through its annotations.
  * A client shows them to a user deciding whether to approve a call, and many
@@ -46,7 +49,11 @@ import { VIEWPORTS } from './viewports'
  * so. The tools that write write into the project the server was started for
  * and nowhere else, and each says which kind of write it is. A server with no
  * project registers only the tools that read, so it is exactly the read-only
- * server its annotations describe.
+ * server its annotations describe. The live tools (`LIVE_TOOLS`) write no file:
+ * they change the project the designer has open in Studio, through Studio's
+ * checker, only once the designer has typed the code, and each change is a step
+ * the designer can undo. A server started over stdio registers them, with a
+ * project or without.
  *
  * **Each fact is stated once.** Every client reads the instructions and the
  * whole tool list before its first call, and pays for each word of them in
@@ -87,6 +94,29 @@ const REPLACES = {
   openWorldHint: false,
 } as const
 
+/**
+ * Starts the live connection's bridge on the loopback address and writes no file. Asked again, it
+ * gives the same code while the code lasts.
+ */
+const CONNECTS = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const
+
+/**
+ * Changes the project the designer has open in Studio, and writes no file. Not destructive: Studio
+ * applies each group as one step of its history, which the designer undoes as they undo their
+ * own. Not idempotent: the same group applied twice is two steps, and the second may be refused.
+ */
+const CHANGES_IN_STUDIO = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: false,
+} as const
+
 /** The modules that answer, each loaded by the first answer that needs it. */
 const lookups = () => import('./lookups')
 const checks = () => import('./tools')
@@ -95,6 +125,9 @@ const proposals = () => import('./propose')
 const renders = () => import('./render')
 const projects = () => import('./design-project')
 const studio = () => import('./studio-link')
+/** The live module, once a live tool has loaded it: it holds the connection. */
+let liveModule: Promise<typeof LiveModule> | undefined
+const live = () => (liveModule ??= import('./live'))
 
 /** An answer, as data. The server writes it as text, and the one-shot caller returns it. */
 const answered = (value: unknown): ToolAnswer => ({ value, images: [], isError: false })
@@ -238,17 +271,23 @@ const WRITE_INSTRUCTIONS =
   'returned. `fix_file` applies `fix` to a file in the project, so you do not send its ' +
   'contents. `new_project` starts a design project’s folder for `check_project` to check.'
 
+const LIVE_INSTRUCTIONS =
+  '\n\nStudio. When a designer asks you to work in their Studio project, call `connect_studio` ' +
+  'and give them its code.'
+
 /**
  * The instructions a server sends at `initialize`: what the system is, the
- * order to call the tools in, the framework paragraph, and, with a project,
- * the write tools and the line `release` holds when the project is on
- * another release (`releaseInstruction` in `@polymorph/cli`).
+ * order to call the tools in, the framework paragraph, with a project the
+ * write tools, with the live tools a paragraph on Studio, and the line
+ * `release` holds when the project is on another release
+ * (`releaseInstruction` in `@polymorph/cli`).
  */
-export function instructionsFor(context: ToolContext, release = ''): string {
+export function instructionsFor(context: ToolContext, release = '', live = false): string {
   return (
     READ_INSTRUCTIONS +
     FRAMEWORKS_PARAGRAPH +
     (context.project === undefined ? '' : WRITE_INSTRUCTIONS) +
+    (live ? LIVE_INSTRUCTIONS : '') +
     release
   )
 }
@@ -263,7 +302,7 @@ export function instructionsFor(context: ToolContext, release = ''): string {
  * with one function under one schema.
  */
 export interface ToolEntry {
-  name: (typeof TOOL_NAMES)[number]
+  name: (typeof TOOL_NAMES)[number] | (typeof LIVE_TOOL_NAMES)[number]
   /** Writes into the project, so only a server or a caller that has a project offers it. */
   writes: boolean
   title: string
@@ -800,6 +839,72 @@ export const TOOLS: readonly ToolEntry[] = [
   }),
 ]
 
+/** A live tool's answer, or its refusal when Studio is not connected or did not answer. */
+async function liveAnswer(work: (module: typeof LiveModule) => Promise<unknown>) {
+  const module = await live()
+  try {
+    return answered(await work(module))
+  } catch (error) {
+    if (error instanceof module.StudioLiveError) return refused(error.message)
+    throw error
+  }
+}
+
+/**
+ * The live tools: the agent's end of the connection to Studio (`live.ts`). They hold a
+ * connection between calls, which a command that runs once cannot, so no verb does their job and
+ * only a running server offers them: `createServer` with `live`, as `serveStdio` starts it.
+ */
+export const LIVE_TOOLS: readonly ToolEntry[] = [
+  tool({
+    name: 'connect_studio',
+    title: 'Connect to Studio',
+    description:
+      'Join Studio, where the designer has a design project open. Answers a code they type in ' +
+      'Studio’s “Connect an agent”. `agent` is your name for their history; `end: true` ends it.',
+    inputSchema: { agent: z.string().max(40).optional(), end: z.boolean().optional() },
+    annotations: CONNECTS,
+    answer: (context, args) => liveAnswer((module) => module.connectStudio(context, args)),
+  }),
+  tool({
+    name: 'get_studio_selection',
+    title: 'Read what the designer selected in Studio',
+    description:
+      'The screen Studio shows, its file and state, and what the designer selected, by id. ' +
+      '`changed` names what changed since you last read. `wait: true` answers at their next ' +
+      'selection, within 50 seconds.',
+    inputSchema: { wait: z.boolean().optional() },
+    annotations: READS,
+    answer: (context, args) => liveAnswer((module) => module.getStudioSelection(context, args)),
+  }),
+  tool({
+    name: 'get_studio_project',
+    title: 'Read the project open in Studio',
+    description:
+      'The project open in Studio as its folder’s JSON files, with their ids, and its ' +
+      '`revision`. `paths` reads only those files.',
+    inputSchema: { paths: z.array(z.string()).min(1).optional() },
+    annotations: READS,
+    answer: (context, args) => liveAnswer((module) => module.getStudioProject(context, args)),
+  }),
+  tool({
+    name: 'apply_in_studio',
+    title: 'Change the project in Studio',
+    description:
+      'Change the project in Studio. Studio checks the operations as it checks the designer’s ' +
+      'and applies them as one step they can undo, or refuses all with each fault. ' +
+      '`{"type": "element.setProp", "screen": "scr_…", "id": "n_…", "name": "gap", "value": 3}`; ' +
+      'a new element, state or screen carries an id you make (`n_`, `st_`, `scr_` and eight ' +
+      'lowercase letters or digits). `label` names the step: `Tighten the form`.',
+    inputSchema: {
+      operations: z.array(z.record(z.string(), z.unknown())).min(1).max(200),
+      label: z.string().min(1).max(80),
+    },
+    annotations: CHANGES_IN_STUDIO,
+    answer: (context, args) => liveAnswer((module) => module.applyInStudio(context, args)),
+  }),
+]
+
 /**
  * A tool's answer as the protocol carries it: the value as text, then each
  * image in base64. The value is written as JSON with no indentation: a model
@@ -829,17 +934,22 @@ export function encoded(answer: ToolAnswer): CallToolResult {
  * project before it starts the server, and a caller with no project passes
  * none.
  */
-export function createServer(context: ToolContext, options: { release?: string } = {}): McpServer {
+export function createServer(
+  context: ToolContext,
+  options: { release?: string; live?: boolean } = {},
+): McpServer {
   const writes = context.project !== undefined
+  const lives = options.live === true
 
   const server = new McpServer(
     { name: 'polymorph', version: context.registry.version },
-    { instructions: instructionsFor(context, options.release) },
+    { instructions: instructionsFor(context, options.release, lives) },
   )
 
   // A server with no project registers no write tool, so it is exactly the
-  // read-only server its annotations describe.
-  for (const entry of TOOLS) {
+  // read-only server its annotations describe. The live tools write no file,
+  // and a server that holds a connection between calls has them.
+  for (const entry of [...TOOLS, ...(lives ? LIVE_TOOLS : [])]) {
     if (entry.writes && !writes) continue
     server.registerTool(
       entry.name,
@@ -854,6 +964,14 @@ export function createServer(context: ToolContext, options: { release?: string }
   }
 
   return server
+}
+
+/**
+ * Ends the live connection the server for `context` holds, if a live tool started one, and stops
+ * its bridge. `serveStdio` calls it once the client has gone.
+ */
+export async function closeLive(context: ToolContext): Promise<void> {
+  if (liveModule !== undefined) await (await liveModule).endConnection(context)
 }
 
 /**
@@ -897,3 +1015,15 @@ export const WRITE_TOOL_NAMES = [
 
 /** Every tool a server with a project exposes. The transcript test asserts this list. */
 export const TOOL_NAMES = [...READ_TOOL_NAMES, ...WRITE_TOOL_NAMES] as const
+
+/**
+ * The live tools, which a server started with `live` adds to either list: join Studio, read what
+ * the designer selected, read the project, and change it through Studio. The CLI names the same
+ * list (`LIVE_TOOLS` in `@polymorph/cli`), and `verbs.test.ts` holds the two to each other.
+ */
+export const LIVE_TOOL_NAMES = [
+  'connect_studio',
+  'get_studio_selection',
+  'get_studio_project',
+  'apply_in_studio',
+] as const

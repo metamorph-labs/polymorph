@@ -41,7 +41,7 @@ import { MARKETPLACE, pinnedTools, PLUGIN_NAME, pluginFiles } from './plugin'
 import { SKILL_NAMES, SkillFactError, skillFiles } from './skills'
 import { NAMED } from './skills/facts'
 import { VITE_FLOOR } from './skills/setup-packages'
-import { synopsis, verbNamed, VERBS } from './verbs'
+import { LIVE_TOOLS, synopsis, verbNamed, VERBS } from './verbs'
 
 /**
  * The laws of the agent files (`agents.ts`, `skills.ts`).
@@ -293,7 +293,7 @@ describe('every command a text names', () => {
     }
   })
 
-  it('names every rule and every tool as the registry, the verbs and the bridge have them', () => {
+  it('names every rule and every tool as the registry, the verbs, the server and the bridge have them', () => {
     const rules = new Set(registry.laws.map((law) => law.name))
     // The tools the agent bridge gives a model on the page are named as the engine names them.
     const bridge = [
@@ -302,7 +302,8 @@ describe('every command a text names', () => {
       ),
     ].map((match) => match[1] as string)
     expect(bridge.length).toBeGreaterThan(0)
-    const tools = new Set([...VERBS.flatMap((verb) => verb.tools), ...bridge])
+    // The live tools hold a connection to Studio, which no verb can, so the server alone has them.
+    const tools = new Set([...VERBS.flatMap((verb) => verb.tools), ...LIVE_TOOLS, ...bridge])
     for (const { where, text } of all) {
       for (const [rule] of text.matchAll(
         /(?<![@\w/.-])polymorph\/[a-z]+(?:-[a-z]+)+(?![\w./-])/g,

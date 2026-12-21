@@ -146,6 +146,19 @@ const DIR: VerbFlag = {
   summary: `where vendored source lands (default \`${DEFAULT_DIR}\`)`,
 }
 
+/**
+ * The MCP server's live tools, which join a designer's Studio to the agent: join, read what the
+ * designer selected, read the project, change it through Studio. They hold a connection between
+ * calls, and a verb runs once and ends, so no verb does their job. The server names the same list
+ * (`LIVE_TOOL_NAMES` in `@polymorph/mcp`), and its verbs law holds the two to each other.
+ */
+export const LIVE_TOOLS = [
+  'connect_studio',
+  'get_studio_selection',
+  'get_studio_project',
+  'apply_in_studio',
+] as const
+
 /* -------------------------------------------------------------------------- */
 /* The verbs                                                                  */
 /* -------------------------------------------------------------------------- */

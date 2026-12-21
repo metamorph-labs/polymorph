@@ -19,7 +19,7 @@ import {
 import { CARD_CEILING_CHARS } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { READ_TOOL_NAMES, TOOL_NAMES, WRITE_TOOL_NAMES } from './src/server'
+import { LIVE_TOOL_NAMES, READ_TOOL_NAMES, TOOL_NAMES, WRITE_TOOL_NAMES } from './src/server'
 
 /**
  * The MCP server's acceptance test: a scripted agent transcript against the
@@ -114,8 +114,12 @@ describe('an agent uses the system', () => {
   it('lists every tool, each declaring its effect on a repository', async () => {
     const { tools } = await client.listTools()
 
-    expect(tools.map((tool) => tool.name).sort()).toEqual([...TOOL_NAMES].sort())
-    const writes: readonly string[] = WRITE_TOOL_NAMES
+    expect(tools.map((tool) => tool.name).sort()).toEqual(
+      [...TOOL_NAMES, ...LIVE_TOOL_NAMES].sort(),
+    )
+    // Two live tools change something other than a file: one opens the connection to Studio, the
+    // other changes the project the designer has open there.
+    const writes: readonly string[] = [...WRITE_TOOL_NAMES, 'connect_studio', 'apply_in_studio']
     for (const tool of tools) {
       // A client asks a person about every call to a tool not marked safe, and a
       // tool that writes while marked safe is worse. Each tool says whether it
@@ -790,10 +794,15 @@ describe('a server started read-only', () => {
     await reader?.close()
   })
 
-  it('offers the tools that read, and no tool that writes', async () => {
+  it('offers the tools that read and the live tools, and no tool that writes a file', async () => {
     const { tools } = await reader.listTools()
-    expect(tools.map((tool) => tool.name).sort()).toEqual([...READ_TOOL_NAMES].sort())
-    expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true)
+    expect(tools.map((tool) => tool.name).sort()).toEqual(
+      [...READ_TOOL_NAMES, ...LIVE_TOOL_NAMES].sort(),
+    )
+    // The two not marked safe change only what Studio holds, through Studio, and write no file.
+    expect(
+      tools.filter((tool) => tool.annotations?.readOnlyHint !== true).map((tool) => tool.name),
+    ).toEqual(['connect_studio', 'apply_in_studio'])
     // The instructions an agent is given describe the server it is talking to.
     expect(reader.getInstructions()).not.toContain('install')
   })

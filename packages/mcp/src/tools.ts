@@ -85,6 +85,12 @@ export interface ToolContext {
    * for a call the person who typed `polymorph render --url … --any-host` asked for.
    */
   anyHost?: boolean
+  /**
+   * The origins of Studio the live connection's window takes messages from (`live.ts`). The
+   * server never sets it, so the window takes Studio's own (`STUDIO_ORIGINS`); a test sets it to
+   * the page it drives.
+   */
+  studioOrigins?: readonly string[]
 }
 
 /* -------------------------------------------------------------------------- */

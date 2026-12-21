@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { READ_TOOL_NAMES, TOOL_NAMES, WRITE_TOOL_NAMES } from './server'
+import { LIVE_TOOL_NAMES, READ_TOOL_NAMES, TOOL_NAMES, WRITE_TOOL_NAMES } from './server'
 
 /**
  * The law the CLI's installer is held to, applied to the MCP server.
@@ -280,5 +280,14 @@ describe('the MCP server is a front, not a second source of truth', () => {
       'new_project',
     ])
     expect([...TOOL_NAMES]).toEqual([...READ_TOOL_NAMES, ...WRITE_TOOL_NAMES])
+    // A server over stdio adds the live tools, which write no file: they open a connection on the
+    // loopback address that Studio's window joins with the designer's code, read what Studio
+    // shows, and send operations Studio checks and applies as the designer's undoable steps.
+    expect([...LIVE_TOOL_NAMES]).toEqual([
+      'connect_studio',
+      'get_studio_selection',
+      'get_studio_project',
+      'apply_in_studio',
+    ])
   })
 })
