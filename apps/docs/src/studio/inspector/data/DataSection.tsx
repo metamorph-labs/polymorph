@@ -53,7 +53,7 @@ export function DataSection({
     const where =
       source.kind === 'prop' ? '' : everyState ? ' in every state' : ` in “${shownName ?? ''}”`
     const result = dispatch(ops, {
-      label: `Change ${source.label}${where}`,
+      label: `Change “${source.label}”${where}`,
       tag: `data:${element.id}:${source.key}:${source.kind === 'prop' ? '' : into.join(',')}`,
     })
     setError(

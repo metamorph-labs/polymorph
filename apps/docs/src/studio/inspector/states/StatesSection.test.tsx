@@ -141,15 +141,15 @@ describe('the states section', () => {
 
   it('edits the data of the state on show, or of every state', async () => {
     const { project, sent } = states()
-    const empty = page.getByRole('switch', { name: 'isEmpty' })
+    const empty = page.getByRole('switch', { name: 'Is empty' })
     await expect.element(empty).not.toBeChecked()
     await userEvent.click(empty)
     await vi.waitFor(() => expect(inbox(project()).states![0]!.data['isEmpty']).toBe(true))
-    expect(sent.at(-1)?.details).toMatchObject({ label: 'Change isEmpty in “Default”' })
+    expect(sent.at(-1)?.details).toMatchObject({ label: 'Change “Is empty” in “Default”' })
     expect(inbox(project()).states![2]!.data['isEmpty']).toBe(false)
 
     await userEvent.click(page.getByRole('switch', { name: 'Change every state' }))
-    await userEvent.click(page.getByRole('switch', { name: 'isLoading' }))
+    await userEvent.click(page.getByRole('switch', { name: 'Is loading' }))
     await vi.waitFor(() =>
       expect(inbox(project()).states!.map((state) => state.data['isLoading'])).toEqual([
         true,

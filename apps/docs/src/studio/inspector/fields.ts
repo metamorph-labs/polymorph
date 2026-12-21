@@ -113,9 +113,16 @@ export function readType(type: string): FieldKind | 'place' | null {
 /** Choices that say what an element does, not how it looks. */
 const BEHAVIOUR_CHOICES = new Set(['type', 'mode', 'selectionMode', 'presentation', 'filter'])
 
+/**
+ * Text props that wire an element to code or to other elements, not words a person reads: a
+ * locale, an id two charts share, a field's form name. They are listed behind "More".
+ */
+const WIRING_TEXT = /^(locale|syncId|name|form|id|htmlFor|testId|key|href|target|rel)$|Id$|Key$/
+
 /** The group a prop's control is listed in. */
 function groupOf(name: string, control: FieldKind): FieldGroup {
   if (name.startsWith('aria-') || name === 'as' || name === 'role') return 'accessibility'
+  if (control.kind === 'text' && WIRING_TEXT.test(name)) return 'behaviour'
   if (control.kind === 'text') return 'content'
   if (control.kind === 'switch' || BEHAVIOUR_CHOICES.has(name)) return 'behaviour'
   return 'look'

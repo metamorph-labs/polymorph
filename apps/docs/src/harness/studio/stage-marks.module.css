@@ -15,12 +15,17 @@
   cursor: default;
 }
 
+/* The marks are drawn in the info tone, not the accent: a screen's own accent is often the colour
+   of the element under the mark (a solid button), and Studio's accent can be near black, so an
+   accent line disappears on the very elements a designer selects most. A ring of the surface
+   colour outside the line keeps it apart from a dark element in any palette. */
+
 /* What the pointer is over: a thin line on its edge. */
 .hover {
   position: absolute;
   box-sizing: border-box;
   pointer-events: none;
-  border: 1px solid var(--pm-accent-bg);
+  border: 1px solid var(--pm-info-solid);
 }
 
 /* What is selected: a line of the focus mark's width on its edge, drawn inside it so the frame's
@@ -29,7 +34,8 @@
   position: absolute;
   box-sizing: border-box;
   pointer-events: none;
-  border: var(--pm-focus-width) solid var(--pm-accent-bg);
+  border: var(--pm-focus-width) solid var(--pm-info-solid);
+  box-shadow: 0 0 0 1px var(--pm-bg-surface);
 }
 
 /* The member's name, over the mark's top left corner: the marks are placed from the page's left,
@@ -44,9 +50,9 @@
   font-weight: var(--pm-text-xs-weight);
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
-  color: var(--pm-accent-contrast);
+  color: var(--pm-info-contrast);
   white-space: nowrap;
-  background: var(--pm-accent-bg);
+  background: var(--pm-info-solid);
   border-radius: var(--pm-radius-sm) var(--pm-radius-sm) 0 0;
 }
 

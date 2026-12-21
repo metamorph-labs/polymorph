@@ -11,7 +11,10 @@
   z-index: var(--pm-z-raise);
   display: flex;
   flex-direction: column;
-  inline-size: calc(var(--pm-space-10) * 3.5);
+
+  /* A quarter of the space at most, so a narrow window keeps room for the screen between two
+     panels; never under the least width below. */
+  inline-size: clamp(calc(var(--pm-space-10) * 2.5), 24cqi, calc(var(--pm-space-10) * 3.5));
   min-inline-size: calc(var(--pm-space-10) * 2.5);
   max-inline-size: calc(var(--pm-space-10) * 6);
   background: var(--pm-bg-surface);

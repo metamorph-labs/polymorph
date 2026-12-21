@@ -19,6 +19,7 @@ import { useState, type FormEvent } from 'react'
 
 import { inputSources, sourceValue, writeSource } from '../data/sources'
 import { ValueEditor } from '../data/ValueEditor'
+import { screenTitle } from '../../screen/names'
 import type { InspectorSectionProps } from '../sections'
 import { stateOnShow } from '../target'
 import {
@@ -137,7 +138,7 @@ export function StatesSection({
         />
       ) : (
         <Stack gap={2}>
-          <List label={`States of ${screen.name}`}>
+          <List label={`States of ${screenTitle(screen.name)}`}>
             {states.map((state, index) => (
               <List.Item
                 key={state.id}
@@ -240,7 +241,7 @@ export function StatesSection({
                       states: everyState ? states.map((state) => state.id) : [shownState.id],
                     }),
                   },
-                  `Change ${source.label} in ${everyState ? 'every state' : `“${shownState.name}”`}`,
+                  `Change “${source.label}” in ${everyState ? 'every state' : `“${shownState.name}”`}`,
                   `state-data:${screen.id}:${source.key}:${everyState ? '*' : shownState.id}`,
                 )
               }

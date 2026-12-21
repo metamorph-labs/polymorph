@@ -64,10 +64,10 @@ describe('an element’s sources', () => {
   it('are a table’s rows and columns, bound to the screen’s data and typed by its inputs', () => {
     const sources = dataSources(inbox(), element('n_tickettb'), REGISTRY)
     expect(sources.map((source) => [source.kind, source.label])).toEqual([
-      ['state', 'columns'],
-      ['state', 'data'],
-      ['state', 'loading'],
-      ['state', 'sort'],
+      ['state', 'Columns'],
+      ['state', 'Data'],
+      ['state', 'Loading'],
+      ['state', 'Sort'],
     ])
     const rows = sources[1]!
     expect(rows.shape.kind).toBe('list')
@@ -79,11 +79,11 @@ describe('an element’s sources', () => {
     const [label] = dataSources(inbox(), element('n_41ealv92'), REGISTRY)
     expect(label).toMatchObject({
       kind: 'state',
-      label: 'footer',
+      label: 'Footer',
       path: ['summary', 'open', 'footer'],
     })
     const all = dataSources(inbox(), element('n_41ealv92'), REGISTRY)
-    const value = all.find((source) => source.label === 'value')!
+    const value = all.find((source) => source.label === 'Value')!
     expect(value.shape).toEqual({ kind: 'string' })
     expect(sourceValue(inbox(), value, DEFAULT)).toEqual(expect.any(String))
   })
@@ -146,7 +146,7 @@ describe('an element’s sources', () => {
     const item = { id: 'n_item0000', component: 'Text', children: [] } as ScreenElement
     expect(mayShowData(repeated, item)).toBe(true)
     expect(dataSources(repeated, item, REGISTRY)).toMatchObject([
-      { kind: 'state', path: ['tickets'], label: 'tickets (the list this repeats over)' },
+      { kind: 'state', path: ['tickets'], label: 'Tickets (the list this repeats over)' },
     ])
   })
 })

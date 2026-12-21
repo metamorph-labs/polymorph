@@ -69,7 +69,7 @@ describe('the data section', () => {
     // One typed edit is one step of undo: each keystroke's change carries the same tag.
     const tags = new Set(sent.map((each) => each.details.tag))
     expect(tags.size).toBe(1)
-    expect(sent.at(-1)?.details.label).toBe('Change data in “Default”')
+    expect(sent.at(-1)?.details.label).toBe('Change “Data” in “Default”')
 
     await userEvent.click(dialog.getByRole('button', { name: 'Add a row' }))
     await vi.waitFor(() => expect(rows()).toHaveLength(count + 1))

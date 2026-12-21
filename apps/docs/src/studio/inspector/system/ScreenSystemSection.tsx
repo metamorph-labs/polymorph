@@ -133,7 +133,7 @@ export function ScreenSystemSection({
       <Heading level={4} size="md">
         System
       </Heading>
-      <Inline gap={3} wrap>
+      <Stack gap={3}>
         <FormField label="System" description="The system this screen is drawn in.">
           <Select
             options={systemOptions}
@@ -166,7 +166,7 @@ export function ScreenSystemSection({
             }}
           />
         </FormField>
-      </Inline>
+      </Stack>
 
       <Stack gap={2}>
         <Inline gap={2} wrap>
@@ -185,7 +185,7 @@ export function ScreenSystemSection({
             Add another system to the project to try this screen in it.
           </Text>
         ) : (
-          <Inline gap={2} align="end" wrap>
+          <Stack gap={2}>
             <FormField
               label="Copy into another system"
               description="A copy of this screen drawn in another system, to compare them side by side."
@@ -207,7 +207,7 @@ export function ScreenSystemSection({
                 if (chosen !== null) copyInto(chosen)
               }}
             />
-          </Inline>
+          </Stack>
         )}
       </Stack>
 

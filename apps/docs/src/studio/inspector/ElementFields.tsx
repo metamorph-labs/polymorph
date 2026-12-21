@@ -336,7 +336,8 @@ function Places({
 
 /** The words a default is shown with, for the field's description. */
 function defaultWords(field: PropField, fallback: string | undefined): string | undefined {
-  if (fallback === undefined) return undefined
+  // A spec's table writes "required" where a prop has no default; the field's mark says that.
+  if (fallback === undefined || field.required || /^required$/i.test(fallback)) return undefined
   if (field.control.kind === 'switch')
     return `Off unless set${fallback === 'true' ? ', on by default' : ''}`
   return `Default: ${valueWords(field.control.kind === 'choice' && /^-?\d+$/.test(fallback) ? Number(fallback) : fallback)}`

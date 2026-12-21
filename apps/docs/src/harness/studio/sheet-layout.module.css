@@ -36,11 +36,17 @@
 /* The room an open panel floats over: its default width and its margin
    (`overlay-panel.module.css`), as the preview stage leaves it. */
 .sheet[data-start-panel] :is(.head, .body) {
-  padding-inline-start: calc(var(--pm-space-10) * 3.5 + var(--pm-space-4) * 2);
+  padding-inline-start: calc(
+    clamp(calc(var(--pm-space-10) * 2.5), 24cqi, calc(var(--pm-space-10) * 3.5)) +
+      var(--pm-space-4) * 2
+  );
 }
 
 .sheet[data-end-panel] :is(.head, .body) {
-  padding-inline-end: calc(var(--pm-space-10) * 3.5 + var(--pm-space-4) * 2);
+  padding-inline-end: calc(
+    clamp(calc(var(--pm-space-10) * 2.5), 24cqi, calc(var(--pm-space-10) * 3.5)) +
+      var(--pm-space-4) * 2
+  );
 }
 
 /* Too narrow for a panel beside the sheet: a panel covers it, and the sheet keeps the width. */

@@ -8,6 +8,7 @@ import {
 } from '@polymorph/project'
 import { isActionType } from '@polymorph/spec/action-type'
 import { readDataType, type DataShape, type SpecDataType } from '@polymorph/spec/validate'
+import { screenTitle } from '../../screen/names'
 
 /**
  * Where the data an element shows comes from, and how a change to it is written.
@@ -304,7 +305,7 @@ export function dataSources(
       const path = value['$']
       // A path into a list's item is edited as the list, below.
       if (items.has(path.split('.')[0] as string)) continue
-      const source = stateSource(screen, path, name, name, prop?.type, dataTypes)
+      const source = stateSource(screen, path, screenTitle(name), name, prop?.type, dataTypes)
       if (source !== undefined) sources.push(source)
       continue
     }
@@ -316,7 +317,7 @@ export function dataSources(
     sources.push({
       kind: 'prop',
       key: `prop:${name}`,
-      label: name,
+      label: screenTitle(name),
       prop: name,
       type: prop.type,
       shape,
@@ -327,7 +328,10 @@ export function dataSources(
   if (inner !== undefined && !items.has(inner.each.split('.')[0] as string)) {
     const source = stateSource(screen, inner.each, inner.each, undefined, undefined, dataTypes)
     if (source !== undefined && !sources.some((each) => each.key === source.key)) {
-      sources.push({ ...source, label: `${inner.each} (the list this repeats over)` })
+      sources.push({
+        ...source,
+        label: `${screenTitle(inner.each)} (the list this repeats over)`,
+      })
     }
   }
   return sources
@@ -388,7 +392,14 @@ export function sourceValue(
 export function inputSources(screen: Screen, registry: ProjectRegistry): StateSource[] {
   const dataTypes = registry.dataTypes ?? []
   return screen.inputs.flatMap((input) => {
-    const source = stateSource(screen, input.name, input.name, undefined, undefined, dataTypes)
+    const source = stateSource(
+      screen,
+      input.name,
+      screenTitle(input.name),
+      undefined,
+      undefined,
+      dataTypes,
+    )
     return source === undefined ? [] : [source]
   })
 }

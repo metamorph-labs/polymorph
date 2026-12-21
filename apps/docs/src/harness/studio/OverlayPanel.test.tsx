@@ -28,7 +28,7 @@ afterEach(() => {
 })
 
 function draw({
-  width = 1000,
+  width = 1600,
   dir = 'ltr',
   panel: props = {},
 }: {
@@ -111,6 +111,13 @@ describe('the overlay panel', () => {
       expect(handle.getAttribute('aria-valuemin')).toBe(String(Math.round(tenth * 2.5)))
       expect(handle.getAttribute('aria-valuemax')).toBe(String(Math.round(tenth * 6)))
     })
+  })
+
+  it('takes a quarter of a narrower space by default, and never less than its least width', async () => {
+    const tenth = space(10)
+    const { width } = draw({ width: 1100 })
+    expect(width()).toBe(Math.round(Math.max(1100 * 0.24, tenth * 2.5)))
+    expect(width()).toBeLessThan(Math.round(tenth * 3.5))
   })
 
   it('takes its width from the arrow keys, Home and End, within its bounds', async () => {
