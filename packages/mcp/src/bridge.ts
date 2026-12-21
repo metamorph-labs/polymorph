@@ -159,9 +159,15 @@ export async function startBridge(options: BridgeOptions): Promise<Bridge> {
     if (heartbeat !== undefined) clearInterval(heartbeat)
     if (stream !== null) {
       const last = stream
-      finished = new Promise((resolve) =>
-        last.end(`${JSON.stringify({ kind: 'bye', reason } satisfies AgentMessage)}\n`, resolve),
-      )
+      // The last line is written before the socket is cut, unless the window's side is gone: a
+      // stream whose socket closed never finishes, so its close ends the wait too, and a socket
+      // that neither finishes nor closes is cut after `BYE_WITHIN`.
+      finished = new Promise((resolve) => {
+        const done = () => resolve()
+        last.once('close', done)
+        setTimeout(done, BYE_WITHIN).unref()
+        last.end(`${JSON.stringify({ kind: 'bye', reason } satisfies AgentMessage)}\n`, done)
+      })
       stream = null
     }
     for (const [id, waiting] of pending) {
@@ -378,6 +384,9 @@ export async function startBridge(options: BridgeOptions): Promise<Bridge> {
     },
   }
 }
+
+/** How long closing the bridge waits for the window to take its last line, in milliseconds. */
+const BYE_WITHIN = 1000
 
 /** The headers every answer carries: never kept, never read as another type, never sent on. */
 const HEADERS = {
