@@ -212,6 +212,21 @@ describe('selecting on a screen', () => {
     expect(inspector.getByRole('button', { name: 'Remove', exact: true }).query()).toBeNull()
   })
 
+  it('takes first words in the Text field for an element that holds nothing', async () => {
+    const { session } = await open()
+    const badge = 'n_a1w00hfw'
+    await userEvent.click(await row(badge))
+    const inspector = browser.getByRole('region', { name: 'Inspector' })
+    const field = inspector.getByRole('textbox', { name: 'Text' })
+    await userEvent.fill(field, '')
+    await vi.waitFor(() => expect(element(session, badge)?.children ?? []).toEqual([]))
+    // The field stays, and its first words are the element's text again.
+    await userEvent.fill(field, 'Acme')
+    await vi.waitFor(() => expect(element(session, badge)?.children).toEqual(['Acme']))
+    expect(labels(session).at(-1)).toBe('Badge: text “Acme”')
+    await expect.element(field).toHaveFocus()
+  })
+
   it('says why the outermost element cannot be removed, and changes nothing', async () => {
     const { session } = await open()
     await userEvent.click(await row('n_ppngxbqa'))

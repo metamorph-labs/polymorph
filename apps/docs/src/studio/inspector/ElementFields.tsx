@@ -184,6 +184,8 @@ function ElementProps({
   }
 
   const text = one ? textTarget(first) : null
+  // An element that draws what it holds and holds nothing yet takes its first words here.
+  const wordless = one && text === null && takesWords(member) && (first.children ?? []).length === 0
   const content = one ? contentOf(first) : null
   const groups = (['content', 'look', 'behaviour', 'accessibility'] as const).map((group) => ({
     group,
@@ -228,27 +230,45 @@ function ElementProps({
           </Text>
         ) : null}
       </Stack>
-      {text?.kind === 'child' ? (
-        <FormField label="Text" description="Double-click it on the screen to edit it there too.">
+      {text?.kind === 'child' || wordless ? (
+        <FormField
+          label="Text"
+          description={
+            wordless
+              ? 'The words it shows inside.'
+              : 'Double-click it on the screen to edit it there too.'
+          }
+        >
           <Textarea
             rows={2}
             autosize
-            value={text.text}
+            value={text?.kind === 'child' ? text.text : ''}
             disabled={!writable}
-            onChange={(next) =>
+            onChange={(next) => {
+              // Its first words are a new text child; later ones change that child.
+              if (text?.kind !== 'child' && next === '') return
               dispatch(
                 [
-                  {
-                    type: 'element.setText',
-                    screen: screen.id,
-                    id: first.id,
-                    index: text.index,
-                    text: next === '' ? null : next,
-                  },
+                  text?.kind === 'child'
+                    ? {
+                        type: 'element.setText',
+                        screen: screen.id,
+                        id: first.id,
+                        index: text.index,
+                        text: next === '' ? null : next,
+                      }
+                    : {
+                        type: 'element.setText',
+                        screen: screen.id,
+                        id: first.id,
+                        index: 0,
+                        text: next,
+                        insert: true,
+                      },
                 ],
                 { label: `${title}: text ${quoted(next)}`, tag: `${tag}:text` },
               )
-            }
+            }}
           />
         </FormField>
       ) : null}
@@ -288,6 +308,12 @@ function ElementProps({
       ) : null}
     </Stack>
   )
+}
+
+/** Whether a member draws words it is given as children: its `children` prop takes text. */
+function takesWords(member: ReturnType<typeof memberOf>): boolean {
+  const prop = member?.props.find((each) => each.name === 'children')
+  return prop !== undefined && /\bstring\b|ReactNode/.test(prop.type)
 }
 
 /** Whether a member draws children it is given: its `children` prop takes nodes. */
