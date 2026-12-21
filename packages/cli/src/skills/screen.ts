@@ -274,6 +274,15 @@ or a house one. \`project check\` reads the folder as Studio reads it, prints ea
 before, gives a screen whose ids were lost its ids back. \`new_project\` and \`check_project\` are
 the MCP tools of the same jobs.
 
+A designer sees and changes one screen in Studio, on the polymorph site. \`screen link\` prints a
+link that opens it there with the blocks it places, in the pairing it wears in the project
+(\`open_in_studio\` with \`screen\`):
+
+${commands(run, 'screen link design/screens/checkout.json')}
+
+The screen rides in the link's fragment, which no server reads. A link carries no images or icons,
+so a screen that names one is refused: open the design project in Studio instead.
+
 ## What application code may not contain
 
 - CSS files, \`<style>\` blocks, CSS-in-JS, or a stylesheet import other than a font package's.

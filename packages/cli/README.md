@@ -59,6 +59,7 @@ node ../polymorph/packages/cli/bin/polymorph.js init my-app   # from a checkout
 | `polymorph emit <spec.json> <out>` | Compiles a screen spec to a file in the project (`emit_screen`) |
 | `polymorph theme propose "<intent>"` | A checked system and palette from plain words (`propose_theme`); `--save` writes them (`save_theme`) |
 | `polymorph theme link <system> [<palette>]` | Prints a link that opens a system and a palette in Studio (`open_in_studio`), each a shipped one by name or the path of a JSON document; `--proposal <file>` takes what `theme propose --json` printed |
+| `polymorph screen link <spec.json>` | Prints a link that opens one screen in Studio with the blocks it places (`open_in_studio` with `screen`), in the pair `--system` and `--palette` name, a proposal's (`--proposal <file>`), the pairing it wears in its design project, or the project's own; `--blocks <file>` names the blocks of a spec outside a design project |
 | `polymorph project check <folder> [--previous <folder>]` | Checks a design project's folder as Studio reads it (`check_project`), prints each fault as `<file> <JSON path>: <sentence>`, and exits 1 on one |
 | `polymorph project new <folder> [--system <name>] [--name <name>]` | Writes an empty design project with one system and its palette into a folder (`new_project`) |
 | `polymorph mcp [--project <path>] [--read-only]` | Starts the MCP server over stdio, as `polymorph-mcp` does |

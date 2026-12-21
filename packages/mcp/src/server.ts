@@ -636,16 +636,18 @@ export const TOOLS: readonly ToolEntry[] = [
   }),
   tool({
     name: 'open_in_studio',
-    title: 'Open a theme in Studio',
+    title: 'Open a theme or a screen in Studio',
     description:
-      'A link that opens a system and palette in Studio, polymorph’s design tool, for a ' +
-      'designer to see and change. Pass a `propose_theme` answer as `proposal`, or `system` and ' +
-      '`palette`. The theme rides in the link’s fragment, which no server reads. An unlawful ' +
-      'pair, or one over 32 KB, is refused. Writes nothing.',
+      'A link that opens a theme, or one screen in it, in Studio, polymorph’s design tool. Pass ' +
+      '`proposal`, or `system` and `palette`; for a `screen` they default to its design ' +
+      'project’s pairing, else the project’s. It rides in the link’s fragment. An unlawful ' +
+      'pair, a screen Studio refuses or a link over 32 KB is refused. Writes nothing.',
     inputSchema: {
       system: THEME_DOCUMENT.optional().describe('A shipped system by name, or a document.'),
       palette: THEME_DOCUMENT.optional().describe('Likewise. Omitted, the system’s.'),
       proposal: z.record(z.string(), z.unknown()).optional().describe('A `propose_theme` answer.'),
+      screen: SPEC.optional().describe('A screen spec, its JSON text or its file’s path.'),
+      blocks: z.array(z.record(z.string(), z.unknown())).optional().describe('Blocks it places.'),
     },
     annotations: READS,
     answer: async (context, args) => {

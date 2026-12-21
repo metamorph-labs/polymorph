@@ -1,12 +1,13 @@
 import { randomBytes } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, resolve } from 'node:path'
 
-import { decodeLink, LINK_LIMIT } from '@polymorph/project'
+import { decodeLink, LINK_LIMIT, toFiles, type ScreenElement } from '@polymorph/project'
 import { proposeTheme } from '@polymorph/project/propose'
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 
-import { registry, ROOT } from '../../project/src/project.fixture'
+import { registry, ROOT, starter, WELCOME } from '../../project/src/project.fixture'
 import { OPEN_PREFIX, openInStudio, STUDIO_URL, StudioLinkError } from './studio-link'
 
 /**
@@ -122,5 +123,142 @@ describe('openInStudio', () => {
       homepage: string
     }
     expect(STUDIO_URL).toBe(`${tools.homepage}/studio`)
+  })
+})
+
+const temporaries: string[] = []
+afterAll(() => {
+  for (const path of temporaries) rmSync(path, { recursive: true, force: true })
+})
+
+/** A repository with the files given, by their paths in it. */
+function repository(files: Iterable<[string, string | Uint8Array]>): string {
+  const root = mkdtempSync(resolve(tmpdir(), 'polymorph-studio-link-'))
+  temporaries.push(root)
+  for (const [path, content] of files) {
+    mkdirSync(dirname(resolve(root, path)), { recursive: true })
+    writeFileSync(resolve(root, path), content)
+  }
+  return root
+}
+
+/** The welcome screen as a spec without its image, since a link carries no files. */
+function welcome(): Record<string, unknown> {
+  const screen = structuredClone(WELCOME)
+  delete screen.theme
+  ;(screen.root.children as ScreenElement[]).splice(0, 1)
+  return screen as unknown as Record<string, unknown>
+}
+
+/** The screen a link opens, read back as Studio reads it. */
+async function openedScreen(url: string) {
+  expect(url.startsWith(`${STUDIO_URL}${OPEN_PREFIX}v1.screen.`)).toBe(true)
+  const linked = await decodeLink(
+    url.slice(url.indexOf(OPEN_PREFIX) + OPEN_PREFIX.length),
+    registry,
+  )
+  if ('faults' in linked) throw new Error(linked.faults.map((fault) => fault.message).join('; '))
+  if (linked.kind !== 'screen') throw new Error('the link carries a theme')
+  return linked
+}
+
+describe('openInStudio with a screen', () => {
+  it('links a spec with its blocks in the pair it names, and the screen wears it', async () => {
+    const help = starter().blocks['blk_help0000'] as unknown as Record<string, unknown>
+    const answer = await openInStudio(context, {
+      screen: welcome(),
+      blocks: [help],
+      system: 'journal',
+    })
+    const linked = await openedScreen(answer.url)
+    expect(answer).toMatchObject({ screen: 'WelcomeView', blocks: 1, system: 'journal' })
+    expect(linked.theme?.system).toEqual(shipped('systems', 'journal'))
+    expect(linked.theme?.palette.name).toBe(answer.palette)
+    expect(linked.screen.theme).toEqual({ system: 'journal', palette: answer.palette })
+    expect(linked.blocks).toEqual([help])
+    expect(answer.size).toBeLessThanOrEqual(LINK_LIMIT)
+    // The spec as JSON text gives the same link.
+    const text = await openInStudio(context, {
+      screen: JSON.stringify(welcome()),
+      blocks: [help],
+      system: 'journal',
+    })
+    expect(text.url).toBe(answer.url)
+  })
+
+  it('reads a design project’s screen with its blocks and the pairing it wears there', async () => {
+    const project = starter()
+    const screen = project.screens['scr_welcome0']!
+    ;(screen.root.children as ScreenElement[]).splice(0, 1)
+    project.comments = []
+    const root = repository(
+      [...toFiles(project)].map(([path, content]) => [`design/${path}`, content] as const),
+    )
+    const answer = await openInStudio(
+      { ...context, project: root },
+      { screen: 'design/screens/welcome-view.json' },
+    )
+    const linked = await openedScreen(answer.url)
+    expect(answer).toMatchObject({ screen: 'WelcomeView', blocks: 1 })
+    expect(linked.theme?.system.name).toBe('plain')
+    expect(linked.theme?.palette.name).toBe('neutral')
+    expect(linked.blocks.map((block) => block.name)).toEqual(['Help footer'])
+    expect(answer.notes[0]).toContain('the design project design')
+    await expect(
+      openInStudio(
+        { ...context, project: root },
+        { screen: 'design/screens/welcome-view.json', blocks: [] },
+      ),
+    ).rejects.toThrow('brings its own blocks')
+  })
+
+  it('draws a spec in the project’s own pairing when it names none', async () => {
+    const root = repository([
+      [
+        'polymorph.json',
+        JSON.stringify({
+          version: '1.0.0',
+          dir: 'src/polymorph',
+          components: [],
+          systems: ['journal'],
+          palettes: ['amethyst'],
+          files: {},
+        }),
+      ],
+      ['screens/welcome.json', JSON.stringify(welcome())],
+    ])
+    const help = starter().blocks['blk_help0000'] as unknown as Record<string, unknown>
+    const answer = await openInStudio(
+      { ...context, project: root },
+      { screen: 'screens/welcome.json', blocks: [help] },
+    )
+    expect(answer).toMatchObject({ system: 'journal', palette: 'amethyst' })
+    expect(answer.notes).toContain(
+      'The screen wears the project’s own pairing, as polymorph.json names it.',
+    )
+  })
+
+  it('refuses a screen Studio would refuse, one that names a file, and blocks with no screen', async () => {
+    const refusal = (args: Parameters<typeof openInStudio>[1]) =>
+      openInStudio(context, args).then(
+        () => 'answered',
+        (error: unknown) => {
+          expect(error).toBeInstanceOf(StudioLinkError)
+          return (error as Error).message
+        },
+      )
+    expect(await refusal({ screen: welcome() })).toContain('name the system the screen is drawn in')
+    expect(await refusal({ screen: welcome(), system: 'plain' })).toContain(
+      'Studio would refuse the screen',
+    )
+    const image = structuredClone(WELCOME) as unknown as Record<string, unknown>
+    expect(await refusal({ screen: image, system: 'plain' })).toContain('a link carries no files')
+    expect(await refusal({ blocks: [], system: 'plain' })).toContain(
+      '`blocks` come with a `screen`',
+    )
+    expect(await refusal({ screen: '{ nope', system: 'plain' })).toContain('`screen` is not JSON')
+    expect(await refusal({ screen: '/no/such/screen.json', system: 'plain' })).toContain(
+      'there is no file',
+    )
   })
 })

@@ -204,6 +204,10 @@ Studio opens, with \`project.json\`, \`systems/\`, \`palettes/\`, \`screens/\`,
 each fault as \`<file> <JSON path>: <sentence>\` and exits 1 on one; \`new\`
 writes an empty project with one system and its palette.
 
+\`polymorph screen link\` prints a link that opens one screen in Studio, with
+the blocks it places, in the system and palette named, else the pairing it
+wears in its design project, else the project's own.
+
 \`polymorph check\` reads each .ts, .tsx, .vue, .svelte, .html and .css file it
 is named, and every one below each directory it is named (default: here), as
 application code, outside the vendored directory, and prints each violation
@@ -357,7 +361,9 @@ export function run(cli: Cli, argv: string[]): Outcome {
         cli.out(`polymorph ${command} runs through \`main\`, which waits for the tools`)
         return { code: 1 }
       case 'project':
-        return projectCommand(cli, items)
+        return wordsCommand(cli, 'project', items, 'a design project’s folder, as Studio reads it')
+      case 'screen':
+        return wordsCommand(cli, 'screen', items, 'a screen, handed to a designer in Studio')
       case undefined:
       case 'help':
       case '--help':
@@ -376,20 +382,20 @@ export function run(cli: Cli, argv: string[]): Outcome {
 }
 
 /**
- * `polymorph project` with no verb, or one it does not have: the two verbs, which ask the tools
- * and so run through `main`.
+ * `polymorph project` or `polymorph screen` with no verb, or one it does not have: the command's
+ * verbs, which ask the tools and so run through `main`.
  */
-function projectCommand(cli: Cli, items: string[]): Outcome {
+function wordsCommand(cli: Cli, command: string, items: string[], title: string): Outcome {
   const [word] = items
-  const verbs = VERBS.filter((verb) => verb.name.startsWith('project '))
-  if (word !== undefined && verbs.some((verb) => verb.name === `project ${word}`)) {
-    cli.out(`polymorph project ${word} runs through \`main\`, which waits for the tools`)
+  const verbs = VERBS.filter((verb) => verb.name.startsWith(`${command} `))
+  if (word !== undefined && verbs.some((verb) => verb.name === `${command} ${word}`)) {
+    cli.out(`polymorph ${command} ${word} runs through \`main\`, which waits for the tools`)
     return { code: 1 }
   }
   cli.out(
     [
-      ...(word === undefined ? [] : [`polymorph project: no such verb "${word}"`, '']),
-      'polymorph project — a design project’s folder, as Studio reads it',
+      ...(word === undefined ? [] : [`polymorph ${command}: no such verb "${word}"`, '']),
+      `polymorph ${command} — ${title}`,
       '',
       ...verbs.map((verb) => `  ${verb.usage}`),
     ].join('\n'),

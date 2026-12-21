@@ -26,9 +26,9 @@
  * the project core (`@polymorph/project`), and names each fault by its file
  * and JSON path. It writes nothing.
  *
- * `open_in_studio` turns a system and a palette the theme engine admits into
- * a link that opens them in Studio, with the theme in the link's fragment. It
- * writes nothing.
+ * `open_in_studio` turns a system and a palette the theme engine admits, or a
+ * screen in them, into a link that opens them in Studio, with what it opens in
+ * the link's fragment. It writes nothing.
  *
  * The tools that write each write what a read tool answered: `emit_screen`
  * compiles a validated spec to a TSX file, `install` applies an install plan,

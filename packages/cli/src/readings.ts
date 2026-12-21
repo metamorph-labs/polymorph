@@ -725,6 +725,10 @@ export interface StudioLinkReading {
   url: string
   system: string
   palette: string
+  /** The screen a screen's link opens, by name. */
+  screen?: string
+  /** How many blocks a screen's link brings. */
+  blocks?: number
   size: number
   limit: number
   notes: string[]
@@ -733,8 +737,12 @@ export interface StudioLinkReading {
 
 /** A Studio link: the link on a line of its own, so it copies whole, then its notes. */
 export function studioLinkLines(answer: StudioLinkReading): string[] {
+  const blocks = answer.blocks ?? 0
+  const placed = blocks === 0 ? '' : ` with ${blocks === 1 ? 'its block' : `its ${blocks} blocks`}`
   return [
-    `${answer.system} / ${answer.palette} in Studio:`,
+    answer.screen === undefined
+      ? `${answer.system} / ${answer.palette} in Studio:`
+      : `${answer.screen}${placed}, in ${answer.system} / ${answer.palette}, in Studio:`,
     answer.url,
     ...answer.notes.map((note) => `  note: ${note}`),
     answer.next,

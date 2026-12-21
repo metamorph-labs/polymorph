@@ -139,10 +139,15 @@ An agent hands a designer a theme or a screen as a link to `/studio#open=v1.<kin
 (the core's link module). On load, Studio reads the fragment once, clears it from the address bar
 and checks the payload. It then names what arrives and asks before it adds anything. A theme
 becomes a system and a palette of the open project, each under a name the project does not hold
-yet, or a new project when none is open. A screen becomes a screen of the open project, with the
-blocks it places, each with ids of its own. Either is one step that undo takes back. A link that
+yet, or a new project when none is open. A system or palette the project holds already, the same
+document under the same name, is not added twice. A screen becomes a screen of the open project,
+with the blocks it places, each with ids of its own. A screen's link may carry the system and
+palette it is drawn in: they are added as a theme's are, and the screen wears them. With no
+project open, the new project wears them. Either is one step that undo takes back. A link that
 does not read is refused with the reason. The MCP tool `open_in_studio` and the verb
-`polymorph theme link` make a theme's link ([tooling.md](tooling.md#themes-theme-propose-and-theme-link)).
+`polymorph theme link` make a theme's link ([tooling.md](tooling.md#themes-theme-propose-and-theme-link)),
+and `open_in_studio` with `screen` and `polymorph screen link` a screen's
+([tooling.md](tooling.md#screens-screen-link)).
 
 ## Moving around the canvas
 

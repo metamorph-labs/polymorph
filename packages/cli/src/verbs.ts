@@ -643,6 +643,45 @@ export const VERBS: readonly Verb[] = [
     needs: 'tools',
   },
   {
+    name: 'screen link',
+    group: 'themes',
+    summary:
+      'Print a link that opens one screen, with its blocks, in Studio, in the system and palette ' +
+      'it is drawn in.',
+    usage:
+      'polymorph screen link <spec.json> [--system <name|file>] [--palette <name|file>] ' +
+      '[--blocks <file>] [--proposal <file>] [--json]',
+    flags: [
+      {
+        name: 'system',
+        value: 'name|file',
+        summary:
+          'a shipped system, or the path of a JSON document; omitted, the pairing the screen ' +
+          'wears in its design project, else the project’s own',
+      },
+      {
+        name: 'palette',
+        value: 'name|file',
+        summary: 'a shipped palette, or the path of a JSON document; omitted, the system’s',
+      },
+      {
+        name: 'blocks',
+        value: 'file',
+        summary:
+          'a JSON file of the blocks the spec places, as a list; a screen of a design project ' +
+          'brings its own',
+      },
+      {
+        name: 'proposal',
+        value: 'file',
+        summary: 'a JSON file `theme propose --json` printed, in place of a system and a palette',
+      },
+      JSON_FLAG,
+    ],
+    tools: ['open_in_studio'],
+    needs: 'tools',
+  },
+  {
     name: 'theme validate',
     group: 'themes',
     summary: 'Check a system and a palette you wrote against the laws.',

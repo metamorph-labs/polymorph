@@ -778,6 +778,38 @@ describe('polymorph theme link', () => {
   })
 })
 
+describe('polymorph screen link', () => {
+  it('prints the link for a screen’s file in the system named, as the tool answers', async () => {
+    const root = project({ 'screens/inbox.json': JSON.stringify(SPEC) })
+    const { code, out } = await polymorph(root, [
+      'screen',
+      'link',
+      'screens/inbox.json',
+      '--system',
+      'journal',
+    ])
+    expect(code).toBe(0)
+    const answer = (await asked(root, 'open_in_studio', {
+      screen: 'screens/inbox.json',
+      system: 'journal',
+    })) as OpenInStudioAnswer
+    expect(out.split('\n').slice(0, 2)).toEqual([
+      `Inbox, in journal / ${answer.palette}, in Studio:`,
+      answer.url,
+    ])
+  })
+
+  it('refuses a screen with no pairing to draw it in, and a command line with no screen', async () => {
+    const root = project({ 'screens/inbox.json': JSON.stringify(SPEC) })
+    const refused = await polymorph(root, ['screen', 'link', 'screens/inbox.json'])
+    expect(refused.code).toBe(1)
+    expect(refused.out).toContain('name the system the screen is drawn in')
+    const unread = await polymorph(root, ['screen', 'link'])
+    expect(unread.code).toBe(2)
+    expect(unread.out).toContain('usage: polymorph screen link <spec.json>')
+  })
+})
+
 describe('polymorph render', () => {
   it('writes each picture beside the spec and prints its faults and paths', async (context) => {
     const root = project({ 'screens/inbox.json': JSON.stringify(SPEC) })

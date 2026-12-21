@@ -284,10 +284,12 @@ describe('a link', () => {
 
   it('adds a theme as a system and a palette under names the project does not hold yet', async () => {
     const project = smallProject()
+    const system = structuredClone(project.systems['plain']) as System
+    const palette = structuredClone(project.palettes['neutral']) as Palette
     const payload = {
       kind: 'theme' as const,
-      system: structuredClone(project.systems['plain']) as System,
-      palette: structuredClone(project.palettes['neutral']) as Palette,
+      system: { ...system, register: 'A plainer plain, from an agent.' },
+      palette: { ...palette, accentHue: (palette.accentHue + 40) % 360 },
     }
     const encoded = await encodeLink(payload)
     if ('fault' in encoded) throw new Error(encoded.fault)
@@ -299,6 +301,43 @@ describe('a link', () => {
     expect(Object.keys(applied.project.systems).sort()).toEqual(['plain', 'plain-2'])
     expect(applied.project.systems['plain-2']?.defaultPalette).toBe('neutral-2')
     expect(Object.keys(applied.project.palettes).sort()).toEqual(['neutral', 'neutral-2'])
+  })
+
+  it('adds nothing for a theme the project holds already', () => {
+    const project = smallProject()
+    const payload = {
+      kind: 'theme' as const,
+      system: structuredClone(project.systems['plain']) as System,
+      palette: structuredClone(project.palettes['neutral']) as Palette,
+    }
+    expect(linkOps(project, payload)).toEqual([])
+  })
+
+  it('adds a screen with the theme it carries, and the screen wears it', () => {
+    const project = smallProject()
+    const { screen, blocks } = linkedScreen()
+    const system = structuredClone(project.systems['plain']) as System
+    const palette = structuredClone(project.palettes['neutral']) as Palette
+    const own = { ...palette, name: 'dusk', accentHue: (palette.accentHue + 90) % 360 }
+    const payload = { kind: 'screen' as const, screen, blocks, theme: { system, palette: own } }
+    expect(arrives(payload)).toBe(
+      'the screen “WelcomeView” and the block it places, in the system “plain” and the palette “dusk”',
+    )
+    const applied = applyAll(project, linkOps(project, payload), ctx)
+    if (!applied.ok) throw new Error(applied.faults[0]?.message)
+    const added = Object.values(applied.project.screens).find((held) => held.id !== 'scr_welcome0')!
+    // The system is the project's own already; the palette is new.
+    expect(Object.keys(applied.project.systems)).toEqual(['plain'])
+    expect(applied.project.palettes['dusk']).toBeDefined()
+    expect(added.theme).toEqual({ system: 'plain', palette: 'dusk' })
+
+    // A screen in the project's own look names no pairing, so it follows the project's.
+    const same = { kind: 'screen' as const, screen, blocks, theme: { system, palette } }
+    const plain = applyAll(project, linkOps(project, same), ctx)
+    if (!plain.ok) throw new Error(plain.faults[0]?.message)
+    expect(Object.keys(plain.project.systems)).toEqual(['plain'])
+    const wears = Object.values(plain.project.screens).find((held) => held.id !== 'scr_welcome0')!
+    expect(wears.theme).toBeUndefined()
   })
 
   it('adds a screen and its blocks with ids of their own, its states and placements pointing at them', () => {

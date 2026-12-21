@@ -539,7 +539,13 @@ export function createSession(options: SessionOptions): Session {
   async function addLink(payload: LinkPayload) {
     const state = store.getSnapshot()
     if (state.project !== null && state.writable) {
-      store.dispatch(linkOps(state.project, payload), { label: linkLabel(payload) })
+      const ops = linkOps(state.project, payload)
+      // A look the project holds already, the same documents under the same names, adds nothing.
+      if (ops.length === 0) {
+        notify({ tone: 'info', title: 'Your project has this look already' })
+        return
+      }
+      store.dispatch(ops, { label: linkLabel(payload) })
       return
     }
     if (payload.kind === 'theme') {
@@ -548,7 +554,12 @@ export function createSession(options: SessionOptions): Session {
       )
       return
     }
-    await begin(projectFromLook({ name: 'Untitled', ...DEFAULT_LOOK }, options.version))
+    // A screen that carries its theme starts a project that wears it.
+    await begin(
+      payload.theme === undefined
+        ? projectFromLook({ name: 'Untitled', ...DEFAULT_LOOK }, options.version)
+        : projectWearing('Untitled', payload.theme.system, payload.theme.palette, options.version),
+    )
     const started = store.getSnapshot().project
     if (started !== null) {
       store.dispatch(linkOps(started, payload), { label: linkLabel(payload) })
