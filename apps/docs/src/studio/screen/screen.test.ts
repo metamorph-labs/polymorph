@@ -228,6 +228,23 @@ describe('the layers’ keys', () => {
     })
   })
 
+  it('leave a prop’s list of one element as its one value after a remove', () => {
+    const inbox = project.screens['scr_inbox000']!
+    const sidebar = inbox.root.props?.['sidebar'] as { id: string }[]
+    expect(sidebar).toHaveLength(2)
+    const edit = removeSelection(project, inbox, [sidebar[0]!.id])
+    expect(edit.ok).toBe(true)
+    if (!edit.ok) return
+    const done = applyAll(project, edit.ops, { registry: VOCABULARY })
+    if (!done.ok) throw new Error(done.faults.map((fault) => fault.message).join('; '))
+    const after = done.project.screens[inbox.id]!.root.props?.['sidebar']
+    expect(Array.isArray(after)).toBe(false)
+    expect((after as { id: string }).id).toBe(sidebar[1]!.id)
+    // Undone, the list is as it was.
+    const undone = applyAll(done.project, done.inverse, { registry: VOCABULARY })
+    expect(undone.ok && undone.project.screens[inbox.id]!.root.props?.['sidebar']).toEqual(sidebar)
+  })
+
   it('duplicate the selection with fresh ids, right after each', () => {
     const edit = duplicateSelection(project, signIn, ['n_umck6cv2'], ids)
     expect(edit.ok).toBe(true)

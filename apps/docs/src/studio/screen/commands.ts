@@ -95,7 +95,10 @@ function after(place: Place, gone: ReadonlySet<string>): string[] {
   return id === undefined ? [] : [id]
 }
 
-/** Removes the selected nodes, and what they hold, with the arrows that start on them. */
+/**
+ * Removes the selected nodes, and what they hold, with the arrows that start on them. A prop's
+ * list left with one element holds that element as its one value.
+ */
 export function removeSelection(project: Project, screen: Screen, ids: readonly string[]): Edit {
   const found = outermost(screen, ids)
   if (found.length === 0) return refused('Select an element to remove.')
@@ -116,6 +119,27 @@ export function removeSelection(project: Project, screen: Screen, ids: readonly 
     }
   }
   const gone = new Set(found.map((place) => place.node.id as string))
+  // A prop's list left with one element holds it as its one value again, as it did before a
+  // second went beside it.
+  const lists = new Set<string>()
+  for (const place of found) {
+    if (place.seat.kind !== 'prop' || !place.seat.list || place.parent === null) continue
+    const key = `${place.parent.id}:${place.seat.slot}`
+    if (lists.has(key)) continue
+    lists.add(key)
+    const left = (siblings(place) ?? []).filter((item) => !gone.has(idOf(item) ?? ''))
+    const [only] = left
+    const id = idOf(only)
+    if (left.length !== 1 || id === null) continue
+    ops.push({
+      type: 'element.move',
+      screen: screen.id,
+      id,
+      parent: place.parent.id,
+      slot: place.seat.slot,
+      index: 0,
+    })
+  }
   return {
     ok: true,
     ops,
