@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react'
 
+import { CommentPinsLayer } from '../comments/CommentPins'
+import { NotesLayer } from '../notes/NotesLayer'
 import type { Rect } from '../screen/hit'
 import type { StudioSlotProps } from '../shell/slots'
 
@@ -20,5 +22,8 @@ export type CanvasLayerProps = StudioSlotProps & {
   elementBoxes: (frame: string) => ReadonlyMap<string, Rect> | null
 }
 
-/** The layers, drawn over the frames in this order. */
-export const CANVAS_LAYERS: { id: string; Layer: ComponentType<CanvasLayerProps> }[] = []
+/** The layers, drawn over the frames in this order: the notes, then the comment pins over them. */
+export const CANVAS_LAYERS: { id: string; Layer: ComponentType<CanvasLayerProps> }[] = [
+  { id: 'notes', Layer: NotesLayer },
+  { id: 'comment-pins', Layer: CommentPinsLayer },
+]

@@ -1,0 +1,33 @@
+/* A comment's pin (`Pin.tsx`). Harness CSS: a control placed over a surface that pans and zooms,
+   or over another document at its scale, which no member is. Every design value is a token. Its
+   point is the component's, written as inline styles. */
+
+/* A raised round surface around the control, so the pin reads over any screen. It takes presses,
+   whatever the layer around it takes. */
+.pin {
+  position: absolute;
+  z-index: var(--pm-z-raise);
+  display: flex;
+  pointer-events: auto;
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-pill);
+  box-shadow: var(--pm-shadow-raised);
+}
+
+/* The pin of the thread that is open: a line on its edge in the info tone, as Studio marks what
+   is selected. */
+.pin[data-open] {
+  outline: var(--pm-focus-width) solid var(--pm-info-solid);
+  outline-offset: 1px;
+}
+
+@media (forced-colors: active) {
+  .pin {
+    border-color: CanvasText;
+  }
+
+  .pin[data-open] {
+    outline-color: Highlight;
+  }
+}
