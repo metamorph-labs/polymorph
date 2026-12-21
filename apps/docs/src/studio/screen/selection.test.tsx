@@ -174,6 +174,44 @@ describe('selecting on a screen', () => {
     )
   })
 
+  it('ungroups with the keys and from the Place section, and removes from the Place section', async () => {
+    const { session } = await open()
+    const held = () =>
+      (element(session, ACTIONS)?.children ?? []).map((child) => (child as ScreenElement).id)
+    const buttons = held()
+    await userEvent.click(await row(ACTIONS))
+    await userEvent.keyboard('{ControlOrMeta>}{Shift>}g{/Shift}{/ControlOrMeta}')
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Ungroup Stack']))
+    expect(element(session, ACTIONS)).toBeUndefined()
+    expect(selection(session)).toEqual(buttons)
+
+    await userEvent.keyboard('{ControlOrMeta>}z{/ControlOrMeta}')
+    await vi.waitFor(() => expect(held()).toEqual(buttons))
+    await userEvent.click(await row(ACTIONS))
+    const inspector = browser.getByRole('region', { name: 'Inspector' })
+    await inspector.getByRole('button', { name: 'Ungroup', exact: true }).click()
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Ungroup Stack']))
+    expect(element(session, ACTIONS)).toBeUndefined()
+
+    await userEvent.click(await row(SIGN_IN_BUTTON))
+    await inspector.getByRole('button', { name: 'Remove', exact: true }).click()
+    await vi.waitFor(() => expect(labels(session).at(-1)).toBe('Remove Button'))
+    expect(element(session, SIGN_IN_BUTTON)).toBeUndefined()
+  })
+
+  it('offers no Ungroup for what holds words, and no Remove for the outermost element', async () => {
+    await open()
+    const inspector = browser.getByRole('region', { name: 'Inspector' })
+    await userEvent.click(await row('n_a1w00hfw'))
+    await expect.element(inspector.getByRole('button', { name: 'Move', exact: true })).toBeVisible()
+    expect(inspector.getByRole('button', { name: 'Ungroup', exact: true }).query()).toBeNull()
+    await userEvent.click(await row('n_ppngxbqa'))
+    await vi.waitFor(() =>
+      expect(inspector.getByRole('button', { name: 'Move', exact: true }).query()).toBeNull(),
+    )
+    expect(inspector.getByRole('button', { name: 'Remove', exact: true }).query()).toBeNull()
+  })
+
   it('says why the outermost element cannot be removed, and changes nothing', async () => {
     const { session } = await open()
     await userEvent.click(await row('n_ppngxbqa'))

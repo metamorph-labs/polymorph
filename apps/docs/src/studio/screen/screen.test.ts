@@ -3,7 +3,13 @@ import { VOCABULARY } from '@polymorph/screen/vocabulary'
 import { describe, expect, it } from 'vitest'
 
 import { loadStarter } from '../starter/starter'
-import { duplicateSelection, moveSelection, parentOfSelection, removeSelection } from './commands'
+import {
+  duplicateSelection,
+  moveSelection,
+  parentOfSelection,
+  removeSelection,
+  ungroupSelection,
+} from './commands'
 import { boxesOf, nodeAt, reachable } from './hit'
 import {
   addressedPlace,
@@ -233,5 +239,56 @@ describe('the layers’ keys', () => {
     expect(first).toEqual({ ok: false, reason: 'It’s already first in its place.' })
     expect(parentOfSelection(signIn, ['n_umck6cv2'])).toBe('n_ms928xvo')
     expect(parentOfSelection(signIn, [signIn.root.id])).toBeNull()
+  })
+
+  it('ungroup an element: what it holds takes its place, and is selected', () => {
+    const edit = ungroupSelection(project, signIn, ['n_ms928xvo'])
+    expect(edit.ok).toBe(true)
+    if (!edit.ok) return
+    expect(edit.label).toBe('Ungroup Stack')
+    const stack = signIn.root.children?.find(
+      (child) => (child as { id?: string }).id === 'n_ms928xvo',
+    ) as { children: { id: string }[] }
+    const held = stack.children.map((child) => child.id)
+    expect(edit.selection).toEqual(held)
+    const root = applied(edit.ops).screens[signIn.id]!.root
+    const ids = (root.children ?? []).map((child) => (child as { id: string }).id)
+    expect(ids).not.toContain('n_ms928xvo')
+    expect(ids.slice(-held.length)).toEqual(held)
+  })
+
+  it('ungroup the outermost element when it holds one element, which becomes the outermost', () => {
+    const wrapped = applied([
+      {
+        type: 'element.wrap',
+        screen: signIn.id,
+        id: signIn.root.id,
+        wrapper: { id: 'n_wrapper0', component: 'Stack', props: { gap: 4 } },
+      },
+    ])
+    const screen = wrapped.screens[signIn.id]!
+    expect(screen.root.id).toBe('n_wrapper0')
+    const edit = ungroupSelection(wrapped, screen, ['n_wrapper0'])
+    expect(edit.ok).toBe(true)
+    if (!edit.ok) return
+    expect(edit.selection).toEqual([signIn.root.id])
+    const after = applyAll(wrapped, edit.ops, { registry: VOCABULARY })
+    expect(after.ok && after.project.screens[signIn.id]!.root.id).toBe(signIn.root.id)
+  })
+
+  it('refuse to ungroup what would lose something, and say why', () => {
+    expect(ungroupSelection(project, signIn, ['n_a1w00hfw'])).toEqual({
+      ok: false,
+      reason: 'Badge holds words, so it can’t be ungrouped.',
+    })
+    expect(ungroupSelection(project, signIn, ['n_umck6cv2'])).toEqual({
+      ok: false,
+      reason: 'Button holds nothing to ungroup.',
+    })
+    expect(ungroupSelection(project, signIn, [signIn.root.id])).toEqual({
+      ok: false,
+      reason: 'AuthPage holds elements in brand too, so it can’t be ungrouped.',
+    })
+    expect(ungroupSelection(project, signIn, ['n_mq60tj44', 'n_qnzqz4z8']).ok).toBe(false)
   })
 })

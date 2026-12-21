@@ -7,6 +7,7 @@ import {
   moveSelection,
   parentOfSelection,
   removeSelection,
+  ungroupSelection,
   type Edit,
 } from './commands'
 import { shownScreen } from './layers'
@@ -14,11 +15,13 @@ import { shownScreen } from './layers'
 /**
  * The keys that change what is selected on a screen, from the layers or from anywhere on the page
  * where a person is not typing: Delete or Backspace removes it, Command or Control with D
- * duplicates it, Option or Alt with the up or down arrow moves it among its siblings, Escape
- * selects what holds it, and Enter edits its text where the screen draws it.
+ * duplicates it, Command or Control with Shift and G ungroups it, Option or Alt with the up or
+ * down arrow moves it among its siblings, Escape selects what holds it, and Enter edits its text
+ * where the screen draws it.
  */
 
-export type SelectionCommand = 'remove' | 'duplicate' | 'up' | 'down' | 'parent' | 'edit'
+export type SelectionCommand =
+  'remove' | 'duplicate' | 'ungroup' | 'up' | 'down' | 'parent' | 'edit'
 
 /** The command `keys` ask for, or `null`; none while the person types in `target`. */
 export function selectionCommandFor(
@@ -32,6 +35,8 @@ export function selectionCommandFor(
   }
   if (keys.key.toLowerCase() === 'd')
     return command && !keys.altKey && !keys.shiftKey ? 'duplicate' : null
+  if (keys.key.toLowerCase() === 'g')
+    return command && !keys.altKey && keys.shiftKey ? 'ungroup' : null
   if (keys.key === 'ArrowUp' || keys.key === 'ArrowDown') {
     if (!keys.altKey || command || keys.shiftKey) return null
     return keys.key === 'ArrowUp' ? 'up' : 'down'
@@ -78,6 +83,10 @@ export function runSelectionCommand(command: SelectionCommand, slot: StudioSlotP
     case 'duplicate':
       if (!writable) return false
       apply(duplicateSelection(project, screen, ids), slot)
+      return true
+    case 'ungroup':
+      if (!writable) return false
+      apply(ungroupSelection(project, screen, ids), slot)
       return true
     case 'up':
     case 'down':

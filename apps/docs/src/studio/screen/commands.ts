@@ -222,6 +222,54 @@ export function moveSelection(
   }
 }
 
+/** Whether a value holds a node anywhere inside it. */
+function holdsNode(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(holdsNode)
+  if (typeof value !== 'object' || value === null) return false
+  if (idOf(value) !== null) return true
+  return Object.values(value).some(holdsNode)
+}
+
+/**
+ * Takes one element out and leaves what it holds in its place, as Ungroup does in a drawing tool.
+ * Only an element whose children are all elements can be ungrouped, and none of its props may hold
+ * elements, because those would go with it. The screen's outermost element can be ungrouped when
+ * it holds exactly one element, which becomes the outermost.
+ */
+export function ungroupSelection(project: Project, screen: Screen, ids: readonly string[]): Edit {
+  const found = outermost(screen, ids)
+  if (found.length !== 1 || ids.length !== 1) return refused('Select one element to ungroup.')
+  const place = found[0]!
+  if (place.seat.kind === 'nested') {
+    return refused('This element is drawn from the screen’s data, so it can’t be ungrouped here.')
+  }
+  if ('$block' in place.node) return refused('A block is ungrouped in the block itself.')
+  const element = place.node as ScreenElement
+  const name = nodeName(element, project)
+  const children = element.children ?? []
+  if (children.length === 0) return refused(`${name} holds nothing to ungroup.`)
+  if (children.some((child) => idOf(child) === null)) {
+    return refused(`${name} holds words, so it can’t be ungrouped.`)
+  }
+  const held = Object.entries(element.props ?? {}).find(([, value]) => holdsNode(value))
+  if (held !== undefined) {
+    return refused(`${name} holds elements in ${held[0]} too, so it can’t be ungrouped.`)
+  }
+  const single = place.seat.kind === 'root' || (place.seat.kind === 'prop' && !place.seat.list)
+  if (single && children.length !== 1) {
+    return refused(`${name}’s place takes one element, and it holds several.`)
+  }
+  if (place.seat.kind === 'root' && '$block' in (children[0] as object)) {
+    return refused('A block can’t be the screen’s outermost element.')
+  }
+  return {
+    ok: true,
+    ops: [{ type: 'element.unwrap', screen: screen.id, id: element.id }],
+    label: `Ungroup ${name}`,
+    selection: children.map((child) => idOf(child) as string),
+  }
+}
+
 /** The element that holds the first selected node, for a step out to it, or `null` at the root. */
 export function parentOfSelection(screen: Screen, ids: readonly string[]): string | null {
   const first = ids[0]

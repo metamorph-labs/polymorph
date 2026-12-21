@@ -153,6 +153,13 @@ walk the places that take it in reading order, Home and End go to the first and 
 Space puts it there, and Escape or Tab puts it back. The stage and the layers draw each place as
 they do for a drag, and a live region says each pick-up, each place and the drop.
 
+**Ungroup and Remove.** The Place section also has Ungroup and Remove, for the pointer alone.
+Ungroup takes an element out and leaves what it holds in its place, as in a drawing tool. It takes
+an element whose children are all elements and whose props hold none, so nothing goes with it. The
+screen's outermost element ungroups when it holds one element, which becomes the outermost: a
+screen started empty becomes a sign-in page by putting an `AuthPage` in its `Stack` and ungrouping
+the `Stack`.
+
 ## A new screen
 
 New screen, beside the screen's switch above the preview and in the empty states, asks for the
@@ -285,6 +292,7 @@ is listed first, as the sign to fold it.
 | Command or Control with S | Save |
 | Delete or Backspace | Remove what is selected on the screen |
 | Command or Control with D | Duplicate it |
+| Command or Control with Shift and G | Ungroup it: take it out and keep what it holds in its place |
 | Option or Alt with the up or down arrow | Move it among its siblings |
 | Escape | Select what holds it |
 | Enter | Edit its text where the screen draws it |
