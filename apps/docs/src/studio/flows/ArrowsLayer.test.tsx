@@ -41,6 +41,7 @@ function draw(live: boolean): Drawn {
   const layer = (slot: StudioSlotProps) => (
     <ArrowsLayer
       {...slot}
+      // Points are drawn at `origin + point × zoom`, outside the canvas's transform.
       zoom={0.25}
       origin={{ x: 0, y: 0 }}
       frameBoxes={frameBoxes}
@@ -79,18 +80,20 @@ describe('the arrows layer', () => {
     expect(line?.closest('svg')?.getAttribute('aria-hidden')).toBe('true')
     // The ticket's frame is to the right, so the arrow leaves the table's right side.
     const start = firstPoint(line!)
-    expect(start.x).toBe(TABLE_BOX.x + TABLE_BOX.width)
-    expect(start.y).toBe(TABLE_BOX.y + TABLE_BOX.height / 2)
+    expect(start.x).toBe((TABLE_BOX.x + TABLE_BOX.width) * 0.25)
+    expect(start.y).toBe((TABLE_BOX.y + TABLE_BOX.height / 2) * 0.25)
     const ticket = frameBoxes.get(TICKET_FRAME)!
     const d = line!.querySelector('path')!.getAttribute('d')!
-    expect(d.endsWith(`${String(ticket.x)} ${String(ticket.y + ticket.height / 2)}`)).toBe(true)
+    expect(
+      d.endsWith(`${String(ticket.x * 0.25)} ${String((ticket.y + ticket.height / 2) * 0.25)}`),
+    ).toBe(true)
   })
 
   it('starts at the frame’s edge when the frame is a still picture', async () => {
     draw(false)
     await expect.poll(() => lines().length).toBe(1)
     const inbox = frameBoxes.get(INBOX_FRAME)!
-    expect(firstPoint(lines()[0]!).x).toBe(inbox.x + inbox.width)
+    expect(firstPoint(lines()[0]!).x).toBe((inbox.x + inbox.width) * 0.25)
   })
 
   it('selects an arrow on a press, and Shift with a press takes it out', async () => {

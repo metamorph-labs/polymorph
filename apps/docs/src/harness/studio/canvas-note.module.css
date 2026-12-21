@@ -1,0 +1,118 @@
+/* A note or a label on Studio's canvas (`CanvasNote.tsx`). Harness CSS: text on a surface that
+   pans and zooms, which no member is. Every design value is a token. The note's place, width and
+   scale are the canvas's, written by the component as inline styles. */
+
+/* The note at its canvas place, scaled from its top left corner, as the canvas places its frames
+   from there in every direction of text. It takes presses; the layer around it takes none. */
+.note {
+  position: absolute;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+  pointer-events: auto;
+}
+
+/* Under a drag, the note lifts above the others. */
+.note[data-moving] {
+  z-index: var(--pm-z-raise);
+}
+
+/* A note is a card in the warning tone's soft fill: the colour a sticky note has on a design
+   board, apart from the screens' own surfaces. */
+.face,
+.editor {
+  box-sizing: border-box;
+  display: block;
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--pm-space-4);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--pm-text-primary);
+  background: var(--pm-warning-subtle);
+  border: 1px solid var(--pm-warning-border);
+  border-radius: var(--pm-radius-sm);
+  box-shadow: var(--pm-shadow-raised);
+  cursor: default;
+}
+
+/* The text area takes the face's place and its type: the note's body size, and below, the
+   label's large size, as the members drawn in the face have. */
+.editor {
+  font-family: var(--pm-text-md-family);
+  font-size: var(--pm-text-md-size);
+  font-weight: var(--pm-text-md-weight);
+  line-height: var(--pm-text-md-line-height);
+  letter-spacing: var(--pm-text-md-tracking);
+  resize: none;
+  field-sizing: content;
+  outline: none;
+}
+
+/* The focus mark: a line on the face's own edge. */
+.face:focus-visible {
+  outline: 2px solid var(--pm-border-focus);
+  outline-offset: 1px;
+}
+
+/* A label is larger text with no card. */
+.note[data-kind='label'] .face,
+.note[data-kind='label'] .editor {
+  padding: var(--pm-space-1) var(--pm-space-2);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.note[data-kind='label'] .editor {
+  font-family: var(--pm-text-xl-family);
+  font-size: var(--pm-text-xl-size);
+  font-weight: var(--pm-text-xl-weight);
+  line-height: var(--pm-text-xl-line-height);
+  letter-spacing: var(--pm-text-xl-tracking);
+}
+
+/* Selected, and while its text is edited: a line on its edge in the info tone, as Studio's marks
+   of a selected element are drawn. Focus keeps its own mark over it. */
+.note[data-selected] .face:not(:focus-visible),
+.note[data-editing] .editor {
+  outline: var(--pm-focus-width) solid var(--pm-info-solid);
+  outline-offset: 1px;
+}
+
+/* The end edge of a selected note, which a drag widens or narrows. A person on a keyboard sets the
+   width with keys on the face. */
+.edge {
+  position: absolute;
+  inset-block: 0;
+  right: calc(var(--pm-space-2) * -1);
+  inline-size: var(--pm-space-4);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.edge::after {
+  position: absolute;
+  inset-block: var(--pm-space-3);
+  inset-inline: 0;
+  inline-size: 2px;
+  margin-inline: auto;
+  content: '';
+  background: var(--pm-info-solid);
+  border-radius: var(--pm-radius-pill);
+}
+
+@media (forced-colors: active) {
+  .face,
+  .editor {
+    border-color: CanvasText;
+  }
+
+  .note[data-selected] .face:not(:focus-visible),
+  .note[data-editing] .editor {
+    outline-color: Highlight;
+  }
+
+  .edge::after {
+    background: Highlight;
+  }
+}

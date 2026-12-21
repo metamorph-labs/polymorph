@@ -1,8 +1,8 @@
 /* The flow arrows on the canvas (`ArrowLines.tsx`). Harness CSS: lines drawn over the canvas's
    frames, which no member draws. Every design value is a token. The drawing's place and size are
-   the component's, written as inline styles in canvas units. The drawing is inside the canvas's
-   transform, so each width is multiplied by `--pm-arrow-scale`, one over the canvas's zoom, which
-   the component sets: a line keeps its width on screen at every zoom. */
+   the component's, written as inline styles in the units of its points. Where the drawing is
+   scaled with its points, each width is multiplied by `--pm-arrow-scale`, one over that scale,
+   which the component sets, so a line keeps its width on screen. */
 
 .lines {
   position: absolute;

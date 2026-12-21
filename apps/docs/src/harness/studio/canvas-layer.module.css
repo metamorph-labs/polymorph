@@ -1,0 +1,20 @@
+/* A layer over the canvas's frames (`CanvasLayer.tsx`). Harness CSS: a layer over a surface that
+   pans and zooms, which no member is. It takes no press itself; what it holds takes its own. */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* What the layer says, read by a screen reader and drawn for nobody. */
+.said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

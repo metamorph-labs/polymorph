@@ -24,6 +24,7 @@ export function ArrowsLayer({
   view,
   setView,
   zoom,
+  origin,
   frameBoxes,
   elementBoxes,
 }: CanvasLayerProps) {
@@ -44,12 +45,21 @@ export function ArrowsLayer({
     })
   }, [project, frameBoxes, elementBoxes])
 
+  // The layer is drawn over the canvas's viewport, outside its transform (`canvas/layers.ts`), so
+  // each point routed in canvas units is drawn at `origin + point × zoom`.
   const selected = new Set(selectedArrows(view))
-  const shown: ArrowLine[] = lines.map((line) => ({ ...line, selected: selected.has(line.id) }))
+  const shown: ArrowLine[] = lines.map((line) => ({
+    ...line,
+    points: line.points.map((point) => ({
+      x: origin.x + point.x * zoom,
+      y: origin.y + point.y * zoom,
+    })),
+    selected: selected.has(line.id),
+  }))
 
   return (
     <ArrowLines
-      zoom={zoom}
+      zoom={1}
       lines={shown}
       onPress={(id, extend) => {
         const held = canvasSelection(view)
