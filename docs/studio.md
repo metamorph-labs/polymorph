@@ -142,8 +142,8 @@ is dragged:
   “Sign in”"). An element under the pointer that refuses it is outlined in red, and the chip says
   why: "A Card inside a Card: cards do not nest."
 - Letting go drops it, as one step, and selects it. Letting go where nothing takes it, Escape, or
-  the window losing focus ends the drag with no change. An element inside a placed block is moved
-  in its block, not on the screen.
+  the window losing focus ends the drag with no change. An element inside a placed block does not
+  move on its own: Studio says to move the block, or to change the block where it is defined.
 
 **Moving by keys.** Every drag has a way by keys. Space picks up the selection, on the page or on
 a selected row of the layers; Move, in the inspector's Place section, does the same. Enter or Space
