@@ -7,6 +7,7 @@ import { BlockSection, showsBlockSection } from '../blocks/BlockSection'
 import { MoveSection, showsMoveSection } from '../drag/MoveSection'
 import { AdjustSection, showsAdjust } from '../oneoff/AdjustSection'
 import { DataSection } from './data/DataSection'
+import { FLOW_SECTION } from './flow/section'
 import { mayShowData } from './data/sources'
 import { ShowInSection } from './states/ShowInSection'
 import { StatesSection } from './states/StatesSection'
@@ -103,13 +104,14 @@ export const BLOCK_SECTION: InspectorSection = {
 }
 
 /**
- * The sections, in the order they are drawn. For the screen: its system, then its states. For an
- * element: where it is, the data it shows, the states it shows in, adjustments beyond its props,
- * then blocks.
+ * The sections, in the order they are drawn. For the screen: its system, its states, then its
+ * flow. For an element: where it is, where a press on it leads, the data it shows, the states it
+ * shows in, adjustments beyond its props, then blocks.
  */
 export const INSPECTOR_SECTIONS: InspectorSection[] = [
   SCREEN_SYSTEM_SECTION,
   STATES_SECTION,
+  FLOW_SECTION,
   MOVE_SECTION,
   DATA_SECTION,
   SHOW_IN_SECTION,
