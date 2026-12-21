@@ -5,8 +5,6 @@ import type { FitMark } from '../../harness/studio/FitMarks'
 import type { FrameFit } from '../../screen/protocol'
 import { memberWords } from '../flows/flows'
 import { namesById } from '../screen/layers'
-import { viewNames } from './ViewsNotice'
-import type { ScreenViews } from './views'
 
 /**
  * The text that does not fit while a view makes text larger or words longer, as the frame measured
@@ -18,7 +16,6 @@ import type { ScreenViews } from './views'
 export interface FitListProps {
   project: Project
   screen: Screen
-  views: ScreenViews
   /** What the frame measured, in the order it measured it. */
   fit: readonly FrameFit[]
   /** Selects an element of the screen, by its lasting id. */
@@ -44,12 +41,11 @@ export function fitMarks(fit: readonly FrameFit[]): FitMark[] {
   )
 }
 
-export function FitList({ project, screen, views, fit, onSelect }: FitListProps) {
+export function FitList({ project, screen, fit, onSelect }: FitListProps) {
   const faults = fit.filter(isFault).length
   const shortened = fit.length - faults
-  const seen = viewNames(views)
   if (fit.length === 0) {
-    return <Alert tone="success" title={`Every text fits, seen as: ${seen}`} />
+    return <Alert tone="success" title="Every text fits" />
   }
   const names = namesById(screen, project)
   // The member or block that draws the text, as the layers name it, and the text as it is drawn.
@@ -69,7 +65,7 @@ export function FitList({ project, screen, views, fit, onSelect }: FitListProps)
     <Alert tone={faults === 0 ? 'info' : 'warning'} title={title}>
       <Stack gap={3}>
         <Text size="sm">
-          {`Seen as: ${seen}. Each is marked on the screen with its number. Choose one to select it.`}
+          Each is marked on the screen with its number. Choose one to select it.
         </Text>
         <List label="Text that doesn’t fit">
           {fit.map((each, at) => {

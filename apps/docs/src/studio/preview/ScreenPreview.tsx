@@ -296,11 +296,10 @@ export function ScreenPreview({
             : `${String(shown.length)} parts show a note in their place. The first: ${shown[0]?.message ?? ''}`}
         </Alert>
       ) : null}
-      {views === undefined || measured === null ? null : (
+      {measured === null ? null : (
         <FitList
           project={project}
           screen={screen}
-          views={views}
           fit={measured}
           {...(onSelectElement === undefined ? {} : { onSelect: onSelectElement })}
         />
