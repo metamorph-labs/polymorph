@@ -23,6 +23,7 @@ import type { CanvasView, ViewPoint } from '../../harness/studio/view'
 import type { Rect } from '../screen/hit'
 import type { StudioSlotProps } from '../shell/slots'
 import { NewScreenButton } from '../templates/NewScreenButton'
+import { frameViews } from '../views/views'
 import { moveFrames } from './arrange'
 import { frameModes, letLoad, pictureOrder, REST_MS, STILL_MARGIN } from './budget'
 import { FrameMenu } from './FrameMenu'
@@ -302,9 +303,14 @@ export function CanvasArea(slot: StudioSlotProps) {
       ?.focus({ preventScroll: true })
   }, [])
 
-  // The frames' requests, each kept while nothing it is made from changes.
+  // The frames' requests, each kept while nothing it is made from changes, with the views every
+  // frame is seen through.
   const [keeper] = useState(frameRequests)
-  const requests = useMemo(() => keeper.of(project, frames), [keeper, project, frames])
+  const views = useMemo(() => frameViews(view.views), [view.views])
+  const requests = useMemo(
+    () => keeper.of(project, frames, views),
+    [keeper, project, frames, views],
+  )
 
   // Which frames are live: worked out once the view rests, a few loading at a time. The frames
   // live before keep their place over others that rank the same.

@@ -4,8 +4,8 @@
  *
  * Studio sends `draw` with everything a drawing needs (the screen with the fields a design project
  * adds, its blocks, its assets as bytes, the pairing's theme sheet, the fonts, the mode, the
- * direction and the state), `patch` when only the look changes (the sheet swaps and nothing is
- * drawn again), `snapshot` for a still picture, `read` for computed values, and `edit` to let a
+ * direction, the state and the views it is seen through), `patch` when only the look or the views
+ * change (the sheet swaps and nothing is drawn again), `snapshot` for a still picture, `read` for computed values, and `edit` to let a
  * person edit an element's text where it is drawn. The frame answers `ready` once it listens,
  * `drawn` or `patched` with the page's size and where each element with a lasting id is, `faults`
  * with what the drawing could not draw, `snapshot`, `values`, `edited` once the person has
@@ -36,6 +36,29 @@ export const FRAME_LIMITS = {
 
 export type FrameMode = 'light' | 'dark'
 export type FrameDirection = 'ltr' | 'rtl'
+
+/** The kinds of colour blindness a frame shows a screen as, each at its full strength. */
+export const FRAME_VISIONS = ['protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'] as const
+export type FrameVision = (typeof FRAME_VISIONS)[number]
+
+/** The words drawn longer than written, or in another script. */
+export const FRAME_LANGUAGES = ['longer', 'thai'] as const
+export type FrameLanguage = (typeof FRAME_LANGUAGES)[number]
+
+/**
+ * How a frame shows its screen besides how the screen is drawn (`views.ts`): as a person with a
+ * kind of colour blindness sees it, with its text larger, with reduced motion asked for, in forced
+ * colours, or with its words longer or in another script. A view changes nothing in the screen. A
+ * field that is absent is off.
+ */
+export interface FrameViews {
+  vision?: FrameVision
+  /** The size of text, as a percentage of the size the system gives it: 200 doubles it. */
+  textSize?: number
+  reducedMotion?: boolean
+  forcedColors?: boolean
+  language?: FrameLanguage
+}
 
 /** The system and palette a drawing wears, by the names its theme sheet's selectors use. */
 export interface FramePairing {
@@ -68,6 +91,8 @@ export interface FrameLook {
   themeCSS: string
   fonts: FrameFont[]
   mode: FrameMode
+  /** The views the screen is seen through. None when absent. */
+  views?: FrameViews
 }
 
 /** Draws a screen, in place of what the frame drew before. */
@@ -88,7 +113,7 @@ export interface DrawMessage extends FrameLook {
   data?: Record<string, unknown>
 }
 
-/** Changes only the look: the sheet, the fonts, the pairing's names and the mode. */
+/** Changes only the look: the sheet, the fonts, the pairing's names, the mode and the views. */
 export interface PatchMessage extends FrameLook {
   protocol: typeof FRAME_PROTOCOL
   kind: 'patch'
@@ -146,6 +171,28 @@ export interface ReadyMessage {
 }
 
 /**
+ * Text that does not fit where it is drawn, as the frame measures it while a view makes the
+ * screen's text larger or its words longer (`fit.ts`).
+ */
+export interface FrameFit {
+  /**
+   * `cut`: a box cuts the text, with no ellipsis. `spills`: the text is drawn past the box that
+   * holds it. `broken`: a word of it breaks across two lines or more. `sideways`: the page scrolls
+   * sideways. `shortened`: an ellipsis shortens it, as its member means to.
+   */
+  kind: 'cut' | 'spills' | 'broken' | 'sideways' | 'shortened'
+  /** The lasting id of the nearest element that draws it, when one has an id. */
+  element?: string
+  /** The text as it is drawn, at most 80 characters. */
+  text: string
+  /** Where the text is drawn, in the page's pixels. */
+  rect: FrameRect
+}
+
+/** The most text a `fit` list names. */
+export const FIT_MOST = 50
+
+/**
  * A drawing or a patch has settled: fonts loaded and layout done. `layout` says the same of a
  * drawing that moved with no message from Studio.
  */
@@ -159,6 +206,11 @@ export interface DrawnMessage {
   height: number
   /** Each drawn element with a lasting id, by that id. */
   layout: Record<string, FrameRect>
+  /**
+   * The text that does not fit, while a view makes text larger or words longer. Absent while no
+   * such view is on.
+   */
+  fit?: FrameFit[]
 }
 
 /** Something the drawing could not draw, as the run-time walk words it. */
@@ -324,6 +376,49 @@ function readFonts(value: unknown, budget: { left: number }): FrameFont[] {
   })
 }
 
+const isOneOf = <T extends string>(list: readonly T[], value: unknown): value is T =>
+  typeof value === 'string' && (list as readonly string[]).includes(value)
+
+/**
+ * Reads the views a screen is seen through. A view this frame does not know is left out, as any
+ * field of a message it does not know is.
+ */
+function readViews(value: unknown): FrameViews {
+  demand(isRecord(value), '`views` is an object of views')
+  const views: FrameViews = {}
+  const vision = field(value, 'vision')
+  if (vision !== undefined) {
+    demand(isOneOf(FRAME_VISIONS, vision), `\`views.vision\` is one of ${FRAME_VISIONS.join(', ')}`)
+    views.vision = vision
+  }
+  const textSize = field(value, 'textSize')
+  if (textSize !== undefined) {
+    demand(
+      typeof textSize === 'number' &&
+        Number.isInteger(textSize) &&
+        textSize >= 100 &&
+        textSize <= 400,
+      '`views.textSize` is a whole percentage from 100 to 400',
+    )
+    views.textSize = textSize
+  }
+  for (const name of ['reducedMotion', 'forcedColors'] as const) {
+    const on = field(value, name)
+    if (on === undefined) continue
+    demand(typeof on === 'boolean', `\`views.${name}\` is true or false`)
+    views[name] = on
+  }
+  const language = field(value, 'language')
+  if (language !== undefined) {
+    demand(
+      isOneOf(FRAME_LANGUAGES, language),
+      `\`views.language\` is one of ${FRAME_LANGUAGES.join(', ')}`,
+    )
+    views.language = language
+  }
+  return views
+}
+
 function readLook(record: Fields, budget: { left: number }): FrameLook {
   const themeCSS = field(record, 'themeCSS')
   demand(
@@ -332,12 +427,15 @@ function readLook(record: Fields, budget: { left: number }): FrameLook {
   )
   const mode = field(record, 'mode')
   demand(mode === 'light' || mode === 'dark', '`mode` is light or dark')
-  return {
+  const look: FrameLook = {
     pairing: readPairing(field(record, 'pairing')),
     themeCSS,
     fonts: readFonts(field(record, 'fonts'), budget),
     mode,
   }
+  const views = field(record, 'views')
+  if (views !== undefined) look.views = readViews(views)
+  return look
 }
 
 /** The largest an asset of a type may be. */
@@ -488,6 +586,33 @@ function readRect(value: unknown, at: string): FrameRect {
   return rect as FrameRect
 }
 
+const FIT_KINDS = ['cut', 'spills', 'broken', 'sideways', 'shortened'] as const
+
+/** Reads the text a drawing says does not fit. */
+function readFit(value: unknown): FrameFit[] {
+  demand(
+    Array.isArray(value) && value.length <= FIT_MOST,
+    `\`fit\` is a list of at most ${String(FIT_MOST)} texts`,
+  )
+  return value.map((entry, index) => {
+    demand(isRecord(entry), `\`fit[${index}]\` is a text that does not fit`)
+    const kind = field(entry, 'kind')
+    const text = field(entry, 'text')
+    demand(isOneOf(FIT_KINDS, kind), `\`fit[${index}].kind\` is one of ${FIT_KINDS.join(', ')}`)
+    demand(
+      typeof text === 'string' && text.length <= 80,
+      `\`fit[${index}].text\` is a text of at most 80 characters`,
+    )
+    const fit: FrameFit = { kind, text, rect: readRect(field(entry, 'rect'), `fit[${index}].rect`) }
+    const element = field(entry, 'element')
+    if (element !== undefined) {
+      demand(isText(element, 200), `\`fit[${index}].element\` is a lasting id`)
+      fit.element = element
+    }
+    return fit
+  })
+}
+
 /** Reads a message Studio receives from a frame. */
 export function readFrameMessage(data: unknown): Read<FrameMessage> {
   let id: number | null = null
@@ -518,7 +643,17 @@ export function readFrameMessage(data: unknown): Read<FrameMessage> {
             enumerable: true,
           })
         }
-        return { message: { protocol: FRAME_PROTOCOL, kind, id, width, height, layout: rects } }
+        const drawn: DrawnMessage = {
+          protocol: FRAME_PROTOCOL,
+          kind,
+          id,
+          width,
+          height,
+          layout: rects,
+        }
+        const fit = field(record, 'fit')
+        if (fit !== undefined) drawn.fit = readFit(fit)
+        return { message: drawn }
       }
       case 'faults': {
         const faults = field(record, 'faults')

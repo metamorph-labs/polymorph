@@ -231,3 +231,80 @@ describe('what Studio takes from a frame', () => {
     })
   })
 })
+
+describe('the views a frame is sent and the text it says does not fit', () => {
+  const VIEWS = {
+    vision: 'tritanopia',
+    textSize: 200,
+    reducedMotion: true,
+    forcedColors: false,
+    language: 'thai',
+  } as const
+
+  it('takes views with a draw and with a patch, and leaves a frame that is sent none as it was', () => {
+    expect(readParentMessage({ ...structuredClone(DRAW), views: VIEWS })).toEqual({
+      message: { ...DRAW, views: VIEWS },
+    })
+    const patch = { protocol: FRAME_PROTOCOL, kind: 'patch', id: 2, ...LOOK, views: VIEWS }
+    expect(readParentMessage(patch)).toEqual({ message: patch })
+    const read = readParentMessage(structuredClone(DRAW))
+    expect('message' in read && 'views' in read.message).toBe(false)
+  })
+
+  it('passes over a view it does not know, so a newer Studio can still draw in it', () => {
+    expect(
+      readParentMessage({ ...structuredClone(DRAW), views: { vision: 'protanopia', zoom: 3 } }),
+    ).toEqual({ message: { ...DRAW, views: { vision: 'protanopia' } } })
+  })
+
+  it('refuses a view of the wrong shape, and names it', () => {
+    const refused = (views: unknown) =>
+      refusal(readParentMessage({ ...structuredClone(DRAW), views }))
+    expect(refused('thai')).toBe('`views` is an object of views')
+    expect(refused({ vision: 'red' })).toBe(
+      '`views.vision` is one of protanopia, deuteranopia, tritanopia, achromatopsia',
+    )
+    expect(refused({ textSize: 150.5 })).toBe(
+      '`views.textSize` is a whole percentage from 100 to 400',
+    )
+    expect(refused({ textSize: 1000 })).toBe(
+      '`views.textSize` is a whole percentage from 100 to 400',
+    )
+    expect(refused({ reducedMotion: 'yes' })).toBe('`views.reducedMotion` is true or false')
+    expect(refused({ language: 'klingon' })).toBe('`views.language` is one of longer, thai')
+  })
+
+  it('takes the text a frame says does not fit, and refuses a list of the wrong shape', () => {
+    const fit = [
+      {
+        kind: 'cut',
+        element: 'n_title000',
+        text: 'Account',
+        rect: { x: 1, y: 2, width: 3, height: 4 },
+      },
+      { kind: 'sideways', text: '', rect: { x: 0, y: 0, width: 500, height: 844 } },
+    ]
+    const drawn = {
+      protocol: FRAME_PROTOCOL,
+      kind: 'drawn',
+      id: 1,
+      width: 390,
+      height: 844,
+      layout: {},
+    }
+    expect(readFrameMessage({ ...drawn, fit })).toEqual({ message: { ...drawn, fit } })
+    expect(readFrameMessage(drawn)).toEqual({ message: drawn })
+    expect(readFrameMessage({ ...drawn, fit: [{ ...fit[0], kind: 'odd' }] })).toEqual({
+      refusal: '`fit[0].kind` is one of cut, spills, broken, sideways, shortened',
+      id: 1,
+    })
+    expect(readFrameMessage({ ...drawn, fit: [{ ...fit[0], text: 'x'.repeat(81) }] })).toEqual({
+      refusal: '`fit[0].text` is a text of at most 80 characters',
+      id: 1,
+    })
+    expect(readFrameMessage({ ...drawn, fit: Array.from({ length: 51 }, () => fit[1]) })).toEqual({
+      refusal: '`fit` is a list of at most 50 texts',
+      id: 1,
+    })
+  })
+})

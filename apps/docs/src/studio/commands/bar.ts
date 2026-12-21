@@ -7,13 +7,14 @@ import { closeHandoff } from '../handoff/view'
 import { useAgentCommand } from '../live/command'
 import { withPanel } from '../shell/panels'
 import { useProjectState, useSession, useView } from '../state/context'
+import { useViewsCommand } from '../views/bar'
 import { useOnePanelAtATime } from '../../harness/studio/StudioLayout'
 
 /**
  * The bar's project commands, in one list the bar draws as its Toolbar and the command search
  * offers by name: New, Open, Save, Download and Export; the three areas; Undo, Redo and History;
- * then Comments, Play, Handoff and the live agent. Each section is a run of the Toolbar between
- * separators, and a group of the search.
+ * then Comments, Play, Handoff, the live agent and, while a view is on, the views. Each section is
+ * a run of the Toolbar between separators, and a group of the search.
  */
 
 /** A bar command, with the words a designer may look for it by. */
@@ -47,6 +48,7 @@ export function useBarSections({ onNew, onOpen, onExport }: BarHandlers): readon
   const { icon: _icon, ...play } = usePlayCommand()
   const { icon: _agentIcon, ...agent } = useAgentCommand()
   const handoff = useHandoffCommand()
+  const views = useViewsCommand()
   const comments = useCommentsView()
 
   return [
@@ -166,6 +168,10 @@ export function useBarSections({ onNew, onOpen, onExport }: BarHandlers): readon
         { ...play, words: ['prototype', 'present', 'flow', 'try', 'run'] },
         { ...handoff, words: ['code', 'developer', 'dev mode', 'health', 'guide'] },
         { ...agent, words: ['ai', 'assistant', 'mcp', 'claude', 'codex', 'live', 'connect'] },
+        // Shown only while a view of the screen is on; a press turns every view off.
+        ...(views === null
+          ? []
+          : [{ ...views, words: ['views', 'turn off', 'vision', 'language'] }]),
       ],
     },
   ]

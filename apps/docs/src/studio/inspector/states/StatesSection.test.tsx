@@ -160,6 +160,21 @@ describe('the states section', () => {
     expect(sent.at(-1)?.ops.map((op) => op.type)).toEqual(['state.set', 'state.set', 'state.set'])
   })
 
+  it('starts a value the state leaves out from the sample the canvas shows', async () => {
+    const left: Project = structuredClone(starter)
+    delete inbox(left).states![0]!.data['tickets']
+    const { project } = states(left)
+    await expect.element(page.getByText('Not set: the canvas shows sample data.')).toBeVisible()
+    await userEvent.click(page.getByRole('button', { name: 'Start Tickets from a sample' }))
+    await vi.waitFor(() => {
+      const tickets = inbox(project()).states![0]!.data['tickets']
+      expect(Array.isArray(tickets) && tickets.length).toBe(3)
+    })
+    await expect
+      .element(page.getByRole('button', { name: 'Start Tickets from a sample' }))
+      .not.toBeInTheDocument()
+  })
+
   it('offers a screen with no states its first, named Default', async () => {
     const bare: Project = structuredClone(starter)
     bare.screens[INBOX] = { ...inbox(bare), states: [] }

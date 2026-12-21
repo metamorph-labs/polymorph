@@ -8,10 +8,15 @@ import {
 } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
-import { READ_TOOL_NAMES, WRITE_TOOL_NAMES } from '../../../../packages/mcp/src/server'
+import {
+  LIVE_TOOL_NAMES,
+  READ_TOOL_NAMES,
+  WRITE_TOOL_NAMES,
+} from '../../../../packages/mcp/src/server'
 import { LLMS_PATHS } from '../llms'
 import {
   AGENT_FILES,
+  MCP_LIVE_TOOLS,
   MCP_READ_TOOLS,
   MCP_WRITE_TOOLS,
   PUBLISHED_NAMES,
@@ -54,6 +59,7 @@ describe('the MCP server', () => {
   it('has the tools the install page lists', () => {
     expect([...MCP_READ_TOOLS]).toEqual([...READ_TOOL_NAMES])
     expect([...MCP_WRITE_TOOLS]).toEqual([...WRITE_TOOL_NAMES])
+    expect([...MCP_LIVE_TOOLS]).toEqual([...LIVE_TOOL_NAMES])
   })
 })
 

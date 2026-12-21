@@ -218,6 +218,27 @@ describe('dragging onto a screen', () => {
     expect(session.view.getSnapshot().selection).toEqual([SIGN_IN_BUTTON])
   })
 
+  it('shows the selected element’s empty places in the layers, and takes a drop in one', async () => {
+    const { session } = await open()
+    const page = 'n_ppngxbqa'
+    expect(document.querySelector(`[data-layer="place:${page}:footer"]`)).toBeNull()
+    await userEvent.click(await row(page))
+    const footer = await row(`place:${page}:footer`)
+    expect(footer.textContent).toContain('Nothing yet')
+    const source = await insertRow('Text')
+    // Typing in Insert's search scrolls the panel, so the row is measured after it.
+    footer.scrollIntoView({ block: 'center' })
+    const box = footer.getBoundingClientRect()
+    await drag(source, [{ x: box.left + box.width / 2, y: box.top + box.height / 2 }])
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Insert Text']))
+    const held = placesById(project(session).screens[SIGN_IN]!)
+    const [added = ''] = session.view.getSnapshot().selection
+    expect(held.get(added)?.parent?.id).toBe(page)
+    expect(held.get(added)?.seat).toMatchObject({ kind: 'prop', slot: 'footer' })
+    // Once the footer holds the Text, its row is a place like any other.
+    expect((await row(`place:${page}:footer`)).textContent).not.toContain('Nothing yet')
+  })
+
   it('moves a row of the layers to another place, as one step', async () => {
     const { session } = await open()
     const second = await row(SECOND_BUTTON)

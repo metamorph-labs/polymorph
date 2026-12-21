@@ -15,7 +15,10 @@ import { matchesQuery } from './words'
 
 /** One command the search offers. */
 export interface StudioCommand {
-  /** A name for the command, unique among those offered. */
+  /**
+   * A name for the command, unique among those offered: a key's command is named `key:` with its
+   * place and its use's id, and every other by its source.
+   */
   id: string
   /** What it does, in a designer's words. */
   label: string
@@ -43,6 +46,7 @@ export const GROUPS = {
   canvas: placeTitle('canvas'),
   screen: placeTitle('screen'),
   show: 'Show',
+  views: 'Views',
   share: 'Review and hand off',
   history: 'History',
   project: 'Project',
@@ -60,6 +64,7 @@ const AREA_GROUPS: Record<StudioArea, readonly string[]> = {
 /** The groups that belong to no area, in the order they are listed. */
 const COMMON_GROUPS: readonly string[] = [
   GROUPS.show,
+  GROUPS.views,
   GROUPS.share,
   GROUPS.history,
   GROUPS.project,
@@ -117,7 +122,7 @@ export function keyCommands(
         seen.add(use.id)
         const chord = use.keys[0] as Chord
         offered.push({
-          id: `${use.place}:${use.id}`,
+          id: `key:${use.place}:${use.id}`,
           label: use.label,
           group: groupOf(use.place),
           ...(use.words === undefined ? {} : { words: use.words }),
@@ -164,7 +169,7 @@ export function canvasViewCommands(slot: StudioSlotProps): StudioCommand[] {
     const needsSelection = use.id === 'canvas-fit-selection'
     const enabled = shown && (!needsSelection || slot.view.canvasSelection.length > 0)
     return {
-      id: `canvas:${use.id}`,
+      id: `key:${use.place}:${use.id}`,
       label: use.label,
       group: GROUPS.canvas,
       ...(use.words === undefined ? {} : { words: use.words }),

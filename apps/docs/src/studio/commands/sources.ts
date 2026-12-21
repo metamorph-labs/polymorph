@@ -14,7 +14,14 @@ import { shownScreen, shownState } from '../screen/layers'
 import { screenTitle } from '../screen/names'
 import type { StudioSlotProps } from '../shell/slots'
 import type { StudioView } from '../state/view-store'
-import { canvasViewCommands, GROUPS, type CommandSource, type StudioCommand } from './search'
+import { VIEW_COMMANDS } from '../views/commands'
+import {
+  canvasViewCommands,
+  GROUPS,
+  hintFor,
+  type CommandSource,
+  type StudioCommand,
+} from './search'
 
 /**
  * The commands the search offers that have no key of their own: what a selected frame's menu
@@ -226,6 +233,26 @@ export const panelCommands: CommandSource = ({ view, setView }) => {
   ]
 }
 
+/**
+ * The views of the screens (`views/commands.ts`): each turns a view on or off, wherever Studio is,
+ * with its key where it has one.
+ */
+export const viewCommands: CommandSource = ({ view, setView }) =>
+  VIEW_COMMANDS.map((command) => {
+    const hint = hintFor(command.id)
+    return {
+      id: `views:${command.id}`,
+      label: command.label,
+      group: GROUPS.views,
+      words: ['see as', 'accessibility', 'simulate', 'preview'],
+      ...(hint === undefined ? {} : { hint }),
+      ...(command.id === 'view-off' && !VIEW_COMMANDS.some((each) => each.pressed(view.views))
+        ? { disabled: true }
+        : {}),
+      run: () => setView({ views: command.next(view.views) }),
+    }
+  })
+
 /** Ending the live agent's connection, while one is open. */
 export const agentCommands: CommandSource = () => {
   const { status } = liveSnapshot()
@@ -253,6 +280,7 @@ export const COMMAND_SOURCES: CommandSource[] = [
   screenCommands,
   previewCommands,
   panelCommands,
+  viewCommands,
   screenListCommands,
   agentCommands,
 ]

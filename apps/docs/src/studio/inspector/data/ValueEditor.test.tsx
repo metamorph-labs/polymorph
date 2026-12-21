@@ -131,6 +131,31 @@ describe('a value’s editor', () => {
     ])
   })
 
+  it('adds a column no row holds yet, a field each row may leave out', async () => {
+    const { values } = edit('Step[]', [{ label: 'Workspace' }], 'steps')
+    await userEvent.click(page.getByRole('button', { name: 'Edit the rows of steps' }))
+    const dialog = page.getByRole('dialog', { name: 'Rows of steps' })
+    await expect.element(dialog.getByRole('textbox', { name: 'label, row 1' })).toBeVisible()
+    expect(dialog.getByRole('textbox', { name: 'description, row 1' }).query()).toBeNull()
+    await userEvent.click(dialog.getByRole('button', { name: 'Add a column to steps' }))
+    await userEvent.click(page.getByRole('menuitem', { name: 'description', exact: true }))
+    const description = dialog.getByRole('textbox', { name: 'description, row 1' })
+    await expect.element(description).toBeVisible()
+    // The column shows empty, and nothing is written until a cell is filled.
+    expect(values).toEqual([])
+    await userEvent.fill(description, 'What to call it')
+    expect(values.at(-1)).toEqual([{ label: 'Workspace', description: 'What to call it' }])
+  })
+
+  it('takes a list of items it cannot read as JSON until it holds one', async () => {
+    const { values } = edit('Mystery[]', undefined, 'days')
+    const field = page.getByRole('textbox', { name: 'days' })
+    await userEvent.fill(field, '[{ "day": "Mon", "signups": 3 }]')
+    await userEvent.keyboard('{Tab}')
+    expect(values.at(-1)).toEqual([{ day: 'Mon', signups: 3 }])
+    await expect.element(page.getByRole('button', { name: 'Edit the rows of days' })).toBeVisible()
+  })
+
   it('takes a type it cannot read as JSON, and says when the text is not JSON', async () => {
     const { values } = edit('Map<string, number>', { a: 1 }, 'weights')
     const field = page.getByRole('textbox', { name: 'weights' })

@@ -1,7 +1,7 @@
 import { request as httpRequest } from 'node:http'
 
 import { LIVE_PROTOCOL, readConnectionCode, type LiveView } from '@polymorph/project'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { BridgeError, sameSecret, startBridge, type Bridge, type BridgeOptions } from './bridge'
 
@@ -382,6 +382,17 @@ describe('the connection', () => {
     expect(made.status()).toBe('ended')
     expect(made.ending()).toContain('closed the window')
     await expect(made.ask({ kind: 'project' })).rejects.toThrow(/closed the window/)
+  })
+
+  it('closes at once after the window has gone', async () => {
+    const { bridge: made, token } = await connected()
+    const stream = openStream(made.port, token)
+    await stream.open
+    stream.cut()
+    await vi.waitFor(() => expect(made.status()).toBe('ended'))
+    const started = performance.now()
+    await made.close('The agent stopped.')
+    expect(performance.now() - started).toBeLessThan(500)
   })
 
   it('ends when Studio says goodbye', async () => {

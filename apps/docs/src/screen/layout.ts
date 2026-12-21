@@ -129,6 +129,18 @@ export function layoutOf(container: Element): Record<string, FrameRect> {
 }
 
 /**
+ * The lasting id of the element each DOM node is the first node of. A node inside an element is
+ * the element's when no element nearer it has an id.
+ */
+export function ownersOf(container: Element): Map<Element | Text, string> {
+  const owners = new Map<Element | Text, string>()
+  for (const [id, nodes] of drawnById(container)) {
+    for (const node of nodes) if (!owners.has(node)) owners.set(node, id)
+  }
+  return owners
+}
+
+/**
  * The DOM nodes the element with a lasting id draws first, outside any portal: what holds the
  * text it draws. Empty when it draws nothing.
  */

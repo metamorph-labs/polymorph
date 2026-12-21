@@ -23,21 +23,19 @@ import { Pictures } from './pictures/Pictures'
 import { closePictures } from './pictures/store'
 import { CanvasInspector } from './canvas/CanvasInspector'
 import { CANVAS_COMMANDS } from './canvas/commands'
-import { withFrames } from './canvas/framing'
 import { frameBox } from './canvas/geometry'
 import { showOnCanvas } from './canvas/run'
 import { kindOf, liveCanvasSelection, only } from './canvas/selection'
-import { canvasSpace } from './canvas/space'
 import { StudioDesign } from './design/StudioDesign'
 import { StudioExport } from './export/StudioExport'
 import { Inspector } from './inspector/Inspector'
 import { StudioPreview } from './preview/StudioPreview'
 import { liveSelection } from './screen/layers'
 import { SystemSheet } from './sheet/SystemSheet'
-import { dispatchThroughBlocks } from './blocks/dispatch'
 import { OutsideChangesNotice } from './repo/OutsideChangesNotice'
 import { OutsideConflictDialog } from './repo/OutsideConflictDialog'
 import { PAGE_COMMANDS } from './shell/commands'
+import { pageDispatch } from './state/page-dispatch'
 import { BrowserSupportDialog, KeysDialog } from './shell/HelpDialogs'
 import { HistoryPanel } from './shell/HistoryPanel'
 import { commandFor } from './shell/keys'
@@ -54,16 +52,8 @@ import {
 import { StartPanel } from './shell/StartPanel'
 import { StartView } from './shell/StartView'
 import { StudioBar } from './shell/StudioBar'
-import {
-  StudioProvider,
-  useProjectState,
-  useSession,
-  useView,
-  type Dispatch,
-} from './state/context'
+import { StudioProvider, useProjectState, useSession, useView } from './state/context'
 import { createSession, type Notice, type Session } from './state/session'
-import { deviceWidth, type StudioView } from './state/view-store'
-import { DEVICES } from '../harness/studio/ScreenFrame'
 import { ConnectAgentDialog } from './live/ConnectAgentDialog'
 import { useLiveAgent } from './live/useLiveAgent'
 
@@ -169,20 +159,14 @@ function Studio({
   const show = (name: typeof dialog) => () => setDialog(name)
   const shown = (name: typeof dialog) => (open: boolean) => setDialog(open ? name : null)
 
+  const current = state.project
   const slot: StudioSlotProps | null =
-    state.project === null
+    current === null
       ? null
       : {
-          project: state.project,
+          project: current,
           writable: state.writable,
-          // An edit to an element of a placed block is made in the block (`blocks/dispatch.ts`),
-          // and a screen added anywhere gets a frame on the canvas in the same step.
-          dispatch: framing(
-            state.project,
-            view,
-            session.view.set,
-            dispatchThroughBlocks(state.project, REGISTRY, session.store.dispatch),
-          ),
+          dispatch: pageDispatch(session, REGISTRY),
           view,
           setView: session.view.set,
           registry: REGISTRY,
@@ -342,34 +326,6 @@ function Studio({
       />
     </>
   )
-}
-
-/**
- * A dispatch that gives each screen it adds a frame on the canvas, in the same step, at the size of
- * the device on show (`canvas/framing.ts`). Those frames become the canvas's selection, and the
- * canvas, when it is on show, brings them into view.
- */
-function framing(
-  project: NonNullable<StudioSlotProps['project']>,
-  view: StudioView,
-  setView: StudioSlotProps['setView'],
-  dispatch: Dispatch,
-): Dispatch {
-  return (ops, details) => {
-    const width = deviceWidth(view.device)
-    const named = Object.values(DEVICES).find((device) => device.width === width)
-    const size = { width, height: named?.height ?? DEVICES.desktop.height }
-    const framed = withFrames(project, ops, size, canvasSpace(project))
-    const result = dispatch(framed, details)
-    if (result.ok && framed !== ops) {
-      const added = framed.flatMap((op) =>
-        op.type === 'frame.add' && !ops.includes(op) ? [op.frame] : [],
-      )
-      setView({ canvasSelection: added.map((frame) => frame.id) })
-      showOnCanvas({ setView }, added.map(frameBox))
-    }
-    return result
-  }
 }
 
 /**

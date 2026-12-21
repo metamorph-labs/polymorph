@@ -10,12 +10,13 @@ import GUIDE from '../../../../../docs/studio.md?raw'
 import { installThemes } from '../../themes'
 import { CANVAS_COMMANDS } from '../canvas/commands'
 import { screenTitle } from '../screen/names'
-import { PAGE_COMMANDS } from '../shell/commands'
-import { chordText, pressed, type Chord } from '../shell/keys'
+import { PAGE_COMMANDS, VIEW_USES } from '../shell/commands'
+import { chordsWords, chordText, pressed, type Chord } from '../shell/keys'
 import type { StudioSlotProps } from '../shell/slots'
 import type { Session } from '../state/session'
 import { cleanUp, folderWithProject, testSession } from '../state/session.fixture'
 import { StudioPage, type StudioPageProps } from '../StudioPage'
+import { VIEW_COMMANDS } from '../views/commands'
 import { everyUse, keyGroups, keysTable, SEARCH_USES } from './catalogue'
 import { closeSearch } from './search-store'
 import { forgetTour, TOUR_KEY, tourSteps } from './tour'
@@ -229,8 +230,9 @@ describe('the command search', () => {
   })
 
   it('finds a screen’s commands and the inspector’s on the Screen area', async () => {
+    const errors = vi.spyOn(console, 'error')
     const { session, page } = await drawOpen()
-    session.view.set({ area: 'screens', screen: 'scr_welcome0', selection: [] })
+    session.view.set({ area: 'screens', screen: 'scr_welcome0', selection: ['n_start000'] })
     await find('')
     // Nothing typed: only what can be run here, the screen's first.
     const listed = options()
@@ -240,6 +242,12 @@ describe('the command search', () => {
 
     await find('copy screen')
     await option('Duplicate this screen')
+    await find('dup')
+    expect((await option('Duplicate what is selected')).key).toBe(hint({ key: 'd', mod: true }))
+    await find('ungroup')
+    expect((await option('Ungroup it, keeping what it holds in its place')).key).toBe(
+      hint({ key: 'g', mod: true, shift: true }),
+    )
     await find('dark')
     await option('Show it in dark')
     await find('rtl')
@@ -247,6 +255,13 @@ describe('the command search', () => {
     await find('dup frames')
     // The canvas's command is listed once a person looks for it, and cannot be chosen here.
     expect((await option('Duplicate the selected frames')).disabled).toBe(true)
+
+    // Every command that can be run here at once, the selection's and the screen's: each has a
+    // name of its own.
+    await find('')
+    expect(options().length).toBeGreaterThan(20)
+    expect(errors.mock.calls.flat().join(' ')).not.toContain('same key')
+    errors.mockRestore()
 
     await find('dark')
     await userEvent.click((await option('Show it in dark')).option)
@@ -457,6 +472,13 @@ describe('the keys law', () => {
           }
         }
       }
+    }
+  })
+
+  it('gives the views the keys their own list names', () => {
+    for (const command of VIEW_COMMANDS) {
+      const use = VIEW_USES.find((each) => each.id === command.id)
+      expect(use === undefined ? undefined : chordsWords(use.keys), command.id).toBe(command.keys)
     }
   })
 

@@ -10,6 +10,8 @@
 
 import type { Pairing } from '@polymorph/project'
 
+import { NO_VIEWS, type ScreenViews } from '../views/views'
+
 /** Where the canvas's content is drawn and at what scale (`harness/studio/view.ts`). */
 export interface CanvasPlace {
   x: number
@@ -113,6 +115,11 @@ export interface StudioView {
   state: string | null
   /** The system and palette the design panel edits, or `null` for the project's main pairing. */
   pairing: Pairing | null
+  /**
+   * The views every screen is seen through, in the preview, on the canvas and in Play: colour
+   * vision, text size, reduced motion, forced colours and another language (`views/views.ts`).
+   */
+  views: ScreenViews
 }
 
 export const START: StudioView = {
@@ -132,6 +139,7 @@ export const START: StudioView = {
   screen: null,
   state: null,
   pairing: null,
+  views: NO_VIEWS,
 }
 
 export interface ViewStore {

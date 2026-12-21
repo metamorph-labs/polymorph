@@ -1,6 +1,7 @@
 import type { Frame, Pairing, Project, Screen } from '@polymorph/project'
 
 import type { FrameRequest } from '../../harness/studio/ScreenFrame'
+import type { FrameViews } from '../../screen/protocol'
 import {
   pairingOf,
   pairingSheet,
@@ -12,7 +13,8 @@ import {
 /**
  * What each frame on the canvas sends its screen frame: its screen, the blocks and assets the
  * screen draws, the theme sheet of the pairing the frame wears (its own, the screen's or the
- * project's), the system's fonts, its mode, direction and state.
+ * project's), the system's fonts, its mode, direction and state, and the views every frame is
+ * seen through (`views/views.ts`).
  *
  * A frame's request is kept, the same object, for as long as nothing it is made from changes, so
  * a live frame draws again only when its screen or its look changes, and a still picture is made
@@ -33,8 +35,15 @@ const sameInputs = (a: readonly unknown[], b: readonly unknown[]) =>
 
 /** A keeper of the canvas's requests, by frame. */
 export interface FrameRequests {
-  /** The request for each frame, `null` for a frame whose screen or look cannot be drawn. */
-  of(project: Project, frames: readonly Frame[]): ReadonlyMap<string, FrameRequest | null>
+  /**
+   * The request for each frame, `null` for a frame whose screen or look cannot be drawn, with the
+   * views every frame is seen through, when any is on.
+   */
+  of(
+    project: Project,
+    frames: readonly Frame[],
+    views?: FrameViews,
+  ): ReadonlyMap<string, FrameRequest | null>
 }
 
 export function frameRequests(): FrameRequests {
@@ -86,8 +95,10 @@ export function frameRequests(): FrameRequests {
   }
 
   return {
-    of(project, frames) {
+    of(project, frames, views) {
       const requests = new Map<string, FrameRequest | null>()
+      // The views by value, so the same views sent again keep every request.
+      const seen = views === undefined ? '' : JSON.stringify(views)
       for (const frame of frames) {
         const screen = project.screens[frame.screen]
         if (screen === undefined) {
@@ -113,6 +124,7 @@ export function frameRequests(): FrameRequests {
           frame.mode,
           frame.dir,
           state,
+          seen,
         ]
         const held = made.get(frame.id)
         if (held !== undefined && sameInputs(held.inputs, inputs)) {
@@ -132,6 +144,7 @@ export function frameRequests(): FrameRequests {
                 mode: frame.mode ?? 'light',
                 dir: frame.dir ?? 'ltr',
                 ...(state === undefined ? {} : { state }),
+                ...(views === undefined ? {} : { views }),
               }
         made.set(frame.id, { inputs, request })
         requests.set(frame.id, request)

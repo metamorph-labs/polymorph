@@ -43,6 +43,7 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "@polymorph/conformance": "workspace:*",
     "@vitejs/plugin-react": "^5.1.4",
     "vite": "^8.1.5"
   }

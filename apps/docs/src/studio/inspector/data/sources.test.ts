@@ -162,6 +162,28 @@ describe('a change to state data', () => {
     expect(sourceValue(inbox(result.project), rows, DEFAULT)).toEqual([])
   })
 
+  it('fills what a group of fields needs and leaves out from samples, so it is typed a field at a time', () => {
+    const summary = inputSources(inbox(), REGISTRY).find((source) => source.label === 'Summary')!
+    const ops = writeSource(
+      inbox(),
+      summary,
+      { open: { label: 'Open now' } },
+      { states: [DEFAULT] },
+    )
+    const result = applyAll(starter, ops, { registry: REGISTRY })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    const written = sourceValue(inbox(result.project), summary, DEFAULT) as Record<
+      string,
+      Record<string, unknown>
+    >
+    expect(Object.keys(written).sort()).toEqual(['open', 'response', 'solved', 'urgent'])
+    expect(written['open']?.['label']).toBe('Open now')
+    expect(typeof written['open']?.['value']).toBe('string')
+    // A field the type may leave out stays out.
+    expect('trend' in written['open']!).toBe(false)
+  })
+
   it('that does not fit the type is refused by the checker with the field it does not fit', () => {
     const rows = dataSources(inbox(), element('n_tickettb'), REGISTRY)[1]!
     const ops = writeSource(inbox(), rows, [{ id: 3 }], { states: [DEFAULT] })

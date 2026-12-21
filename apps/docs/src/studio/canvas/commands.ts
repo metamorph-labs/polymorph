@@ -6,8 +6,15 @@ import { HANDOFF_KEYS } from '../handoff/command'
 import { NOTE_KEYS } from '../notes/commands'
 import { pictureKeys } from '../pictures/commands'
 import type { StudioSlotProps } from '../shell/slots'
-import { described, HANDOFF_USES, type DescribedCommand, type KeyCommand } from '../shell/commands'
+import {
+  described,
+  HANDOFF_USES,
+  VIEW_USES,
+  type DescribedCommand,
+  type KeyCommand,
+} from '../shell/commands'
 import { typingIn, type KeyUse } from '../shell/keys'
+import { VIEW_KEYS } from '../views/commands'
 import {
   duplicateFrames,
   groupFrames,
@@ -308,6 +315,7 @@ export const CANVAS_COMMANDS: readonly DescribedCommand[] = [
   ),
   described(FOLLOW_KEYS, FOLLOW_USES),
   described(HANDOFF_KEYS, HANDOFF_USES),
+  described(VIEW_KEYS, VIEW_USES),
 ]
 
 /**

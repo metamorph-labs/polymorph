@@ -7,6 +7,7 @@ import { CLIPBOARD_KEYS } from '../clipboard/commands'
 import { CARRY_KEYS } from '../drag/pickup'
 import { shownScreen } from '../screen/layers'
 import { runSelectionCommand, selectionCommandFor } from '../screen/keys'
+import { VIEW_KEYS } from '../views/commands'
 import { pressedAny, type KeyUse, type Keys } from './keys'
 import type { StudioSlotProps } from './slots'
 
@@ -95,6 +96,14 @@ export const SELECTION_USES: readonly KeyUse[] = [
     place: 'screen',
     words: ['copy', 'clone', 'repeat'],
     offer: changeable,
+  },
+  {
+    id: 'ungroup',
+    label: 'Ungroup it, keeping what it holds in its place',
+    keys: [{ key: 'g', mod: true, shift: true }],
+    place: 'screen',
+    words: ['unwrap', 'take out', 'remove container', 'flatten'],
+    offer: (slot) => changeable(slot) && slot.view.selection.length === 1,
   },
   {
     id: 'move-up',
@@ -211,6 +220,28 @@ export const HANDOFF_USES: readonly KeyUse[] = [
   },
 ]
 
+/**
+ * Shift with V and Shift with L step through the views of colour vision and of language
+ * (`views/commands.ts`), on the canvas and on a screen. `VIEW_COMMANDS` there names the same keys
+ * in words, which a law holds to these.
+ */
+export const VIEW_USES: readonly KeyUse[] = [
+  {
+    id: 'view-vision',
+    label: 'Show the screens with the next colour vision, and after the last as they are',
+    keys: [{ key: 'v', shift: true }],
+    place: 'anywhere',
+    words: ['views', 'colour blind', 'color', 'protanopia', 'deuteranopia', 'tritanopia'],
+  },
+  {
+    id: 'view-language',
+    label: 'Show the screens in longer text, then in Thai, then as written',
+    keys: [{ key: 'l', shift: true }],
+    place: 'anywhere',
+    words: ['views', 'translation', 'localisation', 'localization', 'long words'],
+  },
+]
+
 export const PAGE_COMMANDS: readonly DescribedCommand[] = [
   described(SELECTION_KEYS, SELECTION_USES),
   described(CARRY_KEYS, CARRY_USES),
@@ -218,4 +249,5 @@ export const PAGE_COMMANDS: readonly DescribedCommand[] = [
   ...BLOCK_KEYS.map((command) => described(command, BLOCK_USES)),
   described(COMMENT_KEYS, COMMENT_USES),
   described(HANDOFF_KEYS, HANDOFF_USES),
+  described(VIEW_KEYS, VIEW_USES),
 ]

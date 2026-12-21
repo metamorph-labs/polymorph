@@ -34,9 +34,9 @@ import styles from './screen-frame.module.css'
  * message it is sent and takes one only from the other's window.
  *
  * A change to what is drawn is sent as a `draw`. A change to the look alone (the theme sheet, the
- * fonts, the pairing's names or the mode, with the same screen, blocks, assets, direction, state
- * and data as before, by identity) is sent as a `patch`, which swaps the sheet in the frame and
- * draws nothing again.
+ * fonts, the pairing's names, the mode or the views the screen is seen through, with the same
+ * screen, blocks, assets, direction, state and data as before, by identity) is sent as a `patch`,
+ * which swaps the sheet in the frame and draws nothing again.
  *
  * As a still picture (`still`), the frame draws once, takes a picture of its page
  * (`snapshot.ts`) and is removed, and the picture is shown in its place: a canvas of many screens
@@ -228,8 +228,17 @@ export function ScreenFrame({
       const before = sent.current
       sent.current = { id, request: next }
       if (before !== null && samePicture(before.request, next)) {
-        const { pairing, themeCSS, fonts, mode } = next
-        post({ protocol: FRAME_PROTOCOL, kind: 'patch', id, pairing, themeCSS, fonts, mode })
+        const { pairing, themeCSS, fonts, mode, views } = next
+        post({
+          protocol: FRAME_PROTOCOL,
+          kind: 'patch',
+          id,
+          pairing,
+          themeCSS,
+          fonts,
+          mode,
+          ...(views === undefined ? {} : { views }),
+        })
       } else {
         post({ protocol: FRAME_PROTOCOL, kind: 'draw', id, ...next })
       }
