@@ -14,7 +14,7 @@ import { PAGE_COMMANDS, VIEW_USES } from '../shell/commands'
 import { chordsWords, chordText, pressed, type Chord } from '../shell/keys'
 import type { StudioSlotProps } from '../shell/slots'
 import type { Session } from '../state/session'
-import { cleanUp, folderWithProject, testSession } from '../state/session.fixture'
+import { cleanUp, testSession, withProjectFile } from '../state/session.fixture'
 import { StudioPage, type StudioPageProps } from '../StudioPage'
 import { VIEW_COMMANDS } from '../views/commands'
 import { everyUse, keyGroups, keysTable, SEARCH_USES } from './catalogue'
@@ -75,11 +75,12 @@ function undraw() {
   host = null
 }
 
-/** The page over a session with the small project open, on the canvas. */
+/**
+ * The page over a session with the small project open from a project file, on the canvas. A file
+ * opens on every engine, and where the project is kept does not count here.
+ */
 async function drawOpen(props: StudioPageProps = {}) {
-  const handle = await folderWithProject()
-  const made = testSession({ pickFolder: () => Promise.resolve(handle) })
-  await made.session.openFolder()
+  const made = await withProjectFile()
   made.session.view.set({ area: 'canvas', canvasSelection: [] })
   const page = draw({ session: made.session, ...props })
   return { page, ...made }
