@@ -72,7 +72,7 @@ const DRAG_FROM = 3
 const GROUP_PAD = 24
 
 const DESCRIPTION =
-  'Press a frame to select it, drag it to move it, or drag across the canvas to select several. Double-click a frame, or press Enter, to open its screen. The arrow keys move between frames, and Option with the arrow keys moves the selected ones. Hold Space and drag, or scroll, to move around. Scroll with Control or Command held, or press plus and minus, to zoom, and press Shift 1 to see every frame.'
+  'Press a frame to select it, drag it to move it, or drag across the canvas to select several. Double-click a frame, or press Enter, to open its screen. The arrow keys move between frames, and Option or Alt with the arrow keys moves the selected ones. Hold Space and drag, or scroll, to move around. Scroll with Control or Command held, or press plus and minus, to zoom, and press Shift 1 to see every frame.'
 
 type Gesture =
   | {
