@@ -15,6 +15,7 @@ import {
   type ScreenValue,
   type SpotReading,
 } from '@polymorph/project'
+import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { toast } from '@polymorph/react-ui'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
@@ -1542,17 +1543,22 @@ export function rebuildLaw(file: string, id: string) {
 
   describe(`rebuilding the starter’s ${file} screen`, () => {
     for (const run of ['mouse', 'keys'] as const) {
-      it(`with the ${run === 'mouse' ? 'pointer' : 'keys alone'}`, async () => {
-        const result = await rebuild(file, id, run)
-        // What the run met, for the report: each gap once, then each step it stood in for.
-        const gaps = [...new Set(result.met.map((each) => each.gap))]
-        console.info(`gaps ${file} ${run}: ${gaps.join(' ')}`)
-        for (const each of result.met) console.info(`  ${each.gap}: ${each.step}`)
-        for (const line of differences(positional(result.target), positional(result.built), 40)) {
-          console.info(`differs ${line}`)
-        }
-        expectRebuilt(result, file, run)
-      }, 300_000)
+      // The keys run reaches buttons with Tab, which WebKit's Tab passes over.
+      it.skipIf(run === 'keys' && TAB_PASSES_BUTTONS)(
+        `with the ${run === 'mouse' ? 'pointer' : 'keys alone'}`,
+        async () => {
+          const result = await rebuild(file, id, run)
+          // What the run met, for the report: each gap once, then each step it stood in for.
+          const gaps = [...new Set(result.met.map((each) => each.gap))]
+          console.info(`gaps ${file} ${run}: ${gaps.join(' ')}`)
+          for (const each of result.met) console.info(`  ${each.gap}: ${each.step}`)
+          for (const line of differences(positional(result.target), positional(result.built), 40)) {
+            console.info(`differs ${line}`)
+          }
+          expectRebuilt(result, file, run)
+        },
+        300_000,
+      )
     }
   })
 }

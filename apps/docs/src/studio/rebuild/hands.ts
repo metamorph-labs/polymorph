@@ -87,8 +87,10 @@ export function described(element: Element): string {
  * time until focus is out.
  */
 export async function tabTo(target: HTMLElement): Promise<void> {
+  const trail: string[] = []
   for (let round = 0; round < 400; round += 1) {
     const active = document.activeElement
+    trail.push(active === null ? 'nothing' : described(active))
     // A group, such as a set of radio buttons, hands focus to one of its own.
     if (active === target || (active !== null && target.contains(active))) return
     const order = tabStops()
@@ -108,16 +110,26 @@ export async function tabTo(target: HTMLElement): Promise<void> {
       continue
     }
     if (from === -1) {
-      await userEvent.keyboard('{Tab}')
+      // Focus is on nothing, or on a stop the order leaves out, such as a scrolling region an
+      // engine stops at: one key toward the target, by where the two stand in the page.
+      const forward =
+        !(active instanceof HTMLElement) ||
+        active === document.body ||
+        (active.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+      await userEvent.keyboard(forward ? '{Tab}' : '{Shift>}{Tab}{/Shift}')
       continue
     }
     const forward = to > from
     const path = forward ? order.slice(from + 1, to + 1) : order.slice(to, from).reverse()
     const frame = path.findIndex((element) => element instanceof HTMLIFrameElement)
-    const count = frame === -1 ? path.length : frame + 1
+    // Focus that did not move last round goes one key at a time.
+    const stuck = trail.length > 1 && trail.at(-2) === trail.at(-1)
+    const count = stuck ? 1 : frame === -1 ? path.length : frame + 1
     await userEvent.keyboard((forward ? '{Tab}' : '{Shift>}{Tab}{/Shift}').repeat(count))
   }
-  throw new Error(`Tab never reached ${described(target)}.`)
+  throw new Error(
+    `Tab never reached ${described(target)}. Focus was last on ${trail.slice(-6).join(', ')}.`,
+  )
 }
 
 /* -------------------------------------------------------------------------- */
