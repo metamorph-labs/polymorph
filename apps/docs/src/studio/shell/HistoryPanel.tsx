@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { describeComparison } from '../state/compare'
 import { useProjectState, useRegistry, useSession } from '../state/context'
 import { savedWhen } from './OpenDialog'
+import { AgentStepMark } from '../live/AgentStepMark'
 
 /**
  * The history panel: undo and redo, the latest steps by what they did, and the project's named
@@ -102,7 +103,12 @@ export function HistoryPanel() {
                 />
               ))}
             {past.map((entry) => (
-              <List.Item key={entry.id} title={entry.label} meta={time(entry.at)} />
+              <List.Item
+                key={entry.id}
+                title={entry.label}
+                meta={time(entry.at)}
+                trailing={<AgentStepMark entryId={entry.id} />}
+              />
             ))}
           </List>
         )}

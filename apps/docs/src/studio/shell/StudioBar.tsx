@@ -19,6 +19,7 @@ import { useOnePanelAtATime } from '../../harness/studio/StudioLayout'
 import { useDispatch, useProjectState, useSession, useView } from '../state/context'
 import { saveMark, type ProjectState } from '../state/project-store'
 import { withPanel } from './panels'
+import { useAgentCommand } from '../live/command'
 
 /**
  * Studio's bar, one row: its name and the Beta badge, the open project's name, which a person
@@ -56,6 +57,7 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
   const editable = project !== null && writable
   // The bar's commands are words, so Play reads as a word too.
   const { icon: _icon, ...play } = usePlayCommand()
+  const { icon: _agentIcon, ...agent } = useAgentCommand()
   const handoff = useHandoffCommand()
   const comments = useCommentsView()
 
@@ -139,6 +141,7 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
     },
     play,
     handoff,
+    agent,
   ]
 
   return (

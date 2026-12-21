@@ -61,6 +61,8 @@ import {
 import { createSession, type Notice, type Session } from './state/session'
 import { deviceWidth, type StudioView } from './state/view-store'
 import { DEVICES } from '../harness/studio/ScreenFrame'
+import { ConnectAgentDialog } from './live/ConnectAgentDialog'
+import { useLiveAgent } from './live/useLiveAgent'
 
 /**
  * Studio: where a designer makes their product's own design system and designs its screens with
@@ -173,6 +175,8 @@ function Studio({
           setView: session.view.set,
           registry: REGISTRY,
         }
+  // The designer's agent, once connected, edits through the same dispatch as the page's parts.
+  useLiveAgent(slot === null ? {} : { dispatch: slot.dispatch })
   const latest = useRef(slot)
   useEffect(() => {
     latest.current = slot
@@ -304,6 +308,7 @@ function Studio({
       <BrowserSupportDialog open={dialog === 'browsers'} onOpenChange={shown('browsers')} />
       <KeysDialog open={dialog === 'keys'} onOpenChange={shown('keys')} />
       <OutsideConflictDialog />
+      <ConnectAgentDialog />
       <OutsideChangesNotice />
       <LinkDialog />
       <FollowArrowsHost

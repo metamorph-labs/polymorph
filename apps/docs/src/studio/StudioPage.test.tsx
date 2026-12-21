@@ -189,6 +189,7 @@ describe('the Studio page', () => {
       'Comments',
       'Play',
       'Handoff',
+      'Connect an agent',
     ])
     expect(shown.get('New')?.disabled).toBe(false)
     expect(shown.get('Open')?.disabled).toBe(false)
@@ -205,6 +206,7 @@ describe('the Studio page', () => {
       'Comments',
       'Play',
       'Handoff',
+      'Connect an agent',
     ]) {
       expect(shown.get(name)?.disabled, name).toBe(true)
     }
