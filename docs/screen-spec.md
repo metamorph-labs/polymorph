@@ -216,6 +216,7 @@ Every fault the check gives is a path and a sentence that says what is wrong and
 | a Card inside a Card | `$.root.children[0].children[0]` | a Card inside a Card — cards do not nest (`card.md`): group inside a Card with a Stack, or make the inner region its own section of the screen |
 | children on a member that takes none | `$.root.children[0]` | `Separator` takes no children |
 | a structured object where things are drawn | `$.root.children[0].children[0]` | a structured object is data, and this is a place where things are drawn — a child, or a list that holds an element. Pass it to the prop that takes it |
+| a structured object in a prop that takes something drawn | `$.root.children[0].props.media` | `media` takes something drawn, and a structured object is data, which no member draws — write the element it shows in its place: `{ "component": "EmptyState", "props": { … } }` with these fields as its props |
 
 ### Bindings
 
@@ -259,6 +260,7 @@ Every fault the check gives is a path and a sentence that says what is wrong and
 | an element shown in a state the screen does not declare | `$.root.children[0].states[0]` | `st_missing1` is no state the screen declares — its states are `st_saved001` |
 | states on `root` | `$.root.states` | `root` is drawn in every state — give `states` to the elements inside it that some states leave out |
 | state data for an input the screen does not declare | `$.states[0].data.count` | a state holds data for the screen's inputs, and the screen declares no input `count` — declare it in `inputs`, or leave it out of the state |
+| state data that does not fit its input’s type | `$.states[0].data.count` | the state “Saved” holds `"three"` at `count`, and the input `count`, `number`, wants a number there — change the value, or leave it out |
 | two states with one name in the emitted screen | `$.states[1].name` | `saved` is `saved` in the emitted screen, as the state at `$.states[0]` is — name the two apart |
 | one lasting id on two elements | `$.root.children[0].id` | `n_page0001` is the id of `$.root` too — a lasting id names one thing, so a selection, a comment or a history entry finds it; give this one an id of its own, or leave it out and let the design project give one |
 | a block placed where data is | `$.root.children[0].props.level` | a block is drawn as elements, and this is data, where nothing is drawn — place the block among children, or in a prop that takes a node |
