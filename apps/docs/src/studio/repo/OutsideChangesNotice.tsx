@@ -10,9 +10,10 @@ import type { ChangeLine } from './changes'
 /**
  * The notice that tells a change made outside Studio, by an agent, git or another app, once
  * Studio has taken it in: a line for each thing it changed, in a designer's words, each of which
- * shows what it names. It is one toast, updated in place as more changes arrive, and it stays
- * until the person closes it. While the latest change is still the last step of the history, the
- * notice offers to undo it, which writes Studio's version back to the folder.
+ * shows what it names. It is one toast, updated in place as more changes arrive. It stays until
+ * the person closes it, and no other toast pushes it out. While the latest change is still the
+ * last step of the history, the notice offers to undo it, which writes Studio's version back to
+ * the folder.
  *
  * It draws nothing of its own: place it anywhere inside `StudioProvider`, in a page that draws a
  * `Toaster`.
@@ -93,6 +94,7 @@ export function OutsideChangesNotice(): null {
       description: `In ${where}, by an agent, git or another app.`,
       content: <ChangeLines arrivals={shown} session={session} />,
       durationMs: Infinity,
+      retained: true,
       ...(undoable
         ? {
             action: {
