@@ -1,0 +1,47 @@
+/* Marks round the text that does not fit in a screen's frame (`FitMarks.tsx`). Harness CSS:
+   outlines over another document, at its scale, which no member draws. Every design value is a
+   token. Each mark's place and size are the component's, written as inline styles from what the
+   frame measured. */
+
+.marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A dashed line round the text, outside it, with a ring of the surface colour that keeps it apart
+   from what it crosses. */
+.mark {
+  position: absolute;
+  box-sizing: content-box;
+  margin: calc(var(--pm-space-1) * -1);
+  padding: var(--pm-space-1);
+  border: 2px dashed var(--pm-danger-solid);
+  border-radius: var(--pm-radius-sm);
+  box-shadow: 0 0 0 1px var(--pm-bg-surface);
+}
+
+/* Text an ellipsis shortens: its member means to, so the mark is in the warning tone. */
+.shortened {
+  border-color: var(--pm-warning-solid);
+}
+
+/* The number the list gives the text, over the mark's top left corner. */
+.number {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  padding-inline: var(--pm-space-2);
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-label-weight);
+  line-height: var(--pm-text-xs-line-height);
+  color: var(--pm-danger-contrast);
+  background: var(--pm-danger-solid);
+  border-radius: var(--pm-radius-sm) var(--pm-radius-sm) 0 0;
+}
+
+.shortened .number {
+  color: var(--pm-warning-contrast);
+  background: var(--pm-warning-solid);
+}

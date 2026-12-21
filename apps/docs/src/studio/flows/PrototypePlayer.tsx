@@ -12,10 +12,11 @@ import {
   Switch,
   Text,
 } from '@polymorph/react-ui'
+import { prefersReducedMotion } from '@polymorph/react/motion'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 
 import { ScreenFrame, type FrameRequest } from '../../harness/studio/ScreenFrame'
-import type { FrameRect } from '../../screen/protocol'
+import type { FrameRect, FrameViews } from '../../screen/protocol'
 import {
   pairingOf,
   pairingSheet,
@@ -70,6 +71,11 @@ export interface PrototypePlayerProps {
   onClose: () => void
   /** The address of the screen page. */
   src?: string
+  /**
+   * The views every screen is seen through (`views/views.ts`). With reduced motion on, a screen
+   * changes as it does for a person who asks for less motion.
+   */
+  views?: FrameViews
 }
 
 /** A width in words, as the device it is: "Phone", or "1100 wide". */
@@ -97,6 +103,7 @@ export function PrototypePlayer({
   pairing,
   onClose,
   src,
+  views,
 }: PrototypePlayerProps) {
   const [steps, setSteps] = useState<PlayStep[]>(() => {
     const first = firstStep(project, start, look)
@@ -147,8 +154,9 @@ export function PrototypePlayer({
             mode: step.mode,
             dir: step.dir,
             ...(step.state === undefined ? {} : { state: step.state }),
+            ...(views === undefined ? {} : { views }),
           },
-    [step, screen, sheet, blocks, assets, wearing, fonts],
+    [step, screen, sheet, blocks, assets, wearing, fonts, views],
   )
 
   const place =
@@ -174,7 +182,11 @@ export function PrototypePlayer({
     waiting.current = null
     const targetScreen = project.screens[target.screen]
     if (targetScreen === undefined) return
-    const motion = screenMotion(project, target.theme ?? pairingOf(project, targetScreen))
+    const motion = screenMotion(
+      project,
+      target.theme ?? pairingOf(project, targetScreen),
+      views?.reducedMotion === true || prefersReducedMotion(),
+    )
     // Forward travels toward the start of the line of reading, as a page does when the next one
     // comes in from its end.
     const sign = (forward ? 1 : -1) * (target.dir === 'rtl' ? -1 : 1)
