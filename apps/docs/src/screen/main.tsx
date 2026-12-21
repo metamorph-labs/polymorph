@@ -19,6 +19,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { FAMILY_LOADERS } from '../fonts'
 import { ensurePairing, installThemes, SYSTEMS } from '../themes'
 import { addressOf, drawFault, EVERY_MEMBER, MEMBERS, resolveComponent } from './draw'
+import { drawnData, expandScreen, expandTree } from './expand'
 import { startFrame } from './frame'
 
 /**
@@ -165,13 +166,28 @@ async function draw(request: DrawRequest): Promise<DrawReport> {
   memberNames = Object.fromEntries(members.map((member) => [gallerySlug(member.name), member.name]))
 
   const failures: DrawReport['failures'] = []
+  // The state's data decides each list and each choice before the walk reads the screen, which
+  // draws neither (`expand.ts`), as Studio's frame does.
+  const values = drawnData(spec as unknown as Record<string, unknown>, state, data)
   const screen = createScreen({
-    document: spec,
+    document: expandScreen(
+      spec as unknown as Record<string, unknown>,
+      values,
+    ) as unknown as typeof spec,
     vocabulary: VOCABULARY,
     data,
     fill: 'sample',
     members: EVERY_MEMBER,
-    ...(blocks === undefined ? {} : { blocks }),
+    ...(blocks === undefined
+      ? {}
+      : {
+          blocks: Object.fromEntries(
+            Object.entries(blocks).map(([block, drawn]) => [
+              block,
+              { ...drawn, root: expandTree(drawn.root, values) },
+            ]),
+          ) as typeof blocks,
+        }),
     ...(assets === undefined ? {} : { assets }),
     ...(state === undefined ? {} : { state }),
   })

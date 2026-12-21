@@ -2,8 +2,9 @@ import { fromFiles, type Project } from '@polymorph/project'
 import { VOCABULARY } from '@polymorph/screen/vocabulary'
 
 /**
- * Studio's starter project: the workbench's sample pages and Relay's inbox, ticket and settings
- * as screens of one project, each with the states its page has, wearing the default pairing.
+ * Studio's starter project: the sample pages (`apps/samples/src/pages/`) and Relay's inbox, ticket
+ * and settings as screens of one project, each with the states its page has, wearing the default
+ * pairing.
  *
  * A person opens it to look around before they make their own. Its files are in `project/`, in
  * the folder layout a saved project has, and a law holds that the project core accepts them and
