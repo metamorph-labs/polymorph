@@ -85,7 +85,7 @@ function WhenPressed({
         When pressed
       </Heading>
       <Stack gap={3}>
-        <FormField label="Opens" description="The screen a press on it opens when you play.">
+        <FormField label="Opens">
           <Select
             emptyOption="Nothing"
             options={screenOptions}
