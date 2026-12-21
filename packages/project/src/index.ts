@@ -15,7 +15,8 @@
  * one way a project changes (`ops.ts`), undo, redo, the history log and versions (`history.ts`),
  * the system's token table, overrides and readability (`system.ts`), the reach of a system change
  * (`impact.ts`), a one-off or a system change for one wish (`decide.ts`), where a project is kept
- * and how a change made outside merges with one made inside (`storage.ts`), and the theme proposer,
+ * and how a change made outside merges with one made inside (`storage.ts`), what Studio and a
+ * designer's agent say over the live connection (`live.ts`), and the theme proposer,
  * which turns plain words, and a brand's exact colours, into a checked system and palette
  * (`./propose`).
  */
@@ -280,3 +281,31 @@ export type { Carried, DropSpot, SpotReading } from './spots'
 export type { Fragment, Pasted } from './copies'
 export { foldOneOffs, undoOneOff, wishesOf } from './fold'
 export type { Folded, OneOffWishes } from './fold'
+export {
+  agentName,
+  bridgeOrigin,
+  CODE_ALPHABET,
+  connectionCode,
+  isAgentMessage,
+  isLiveAnswer,
+  isLiveRequest,
+  isLiveView,
+  isStudioMessage,
+  LIVE_LIMITS,
+  LIVE_PROTOCOL,
+  newSecret,
+  readConnectionCode,
+  SECRET_LENGTH,
+  STUDIO_ORIGINS,
+} from './live'
+export type {
+  AgentMessage,
+  LiveAnswer,
+  LiveCanvasSelected,
+  LiveFault,
+  LiveRequest,
+  LiveSelected,
+  LiveView,
+  ReadCode,
+  StudioMessage,
+} from './live'
