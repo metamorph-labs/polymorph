@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { buildRegistry, type Registry } from '@polymorph/registry'
@@ -38,6 +38,28 @@ const SPECS = execFileSync(
     spec: JSON.parse(readFileSync(resolve(ROOT, path), 'utf8')) as ScreenSpec,
   }))
   .filter(({ spec }) => spec.spec === SPEC_ID)
+  .map((entry) => ({ ...entry, blocks: projectBlocks(entry.path) }))
+
+/**
+ * The blocks of the design project a screen is kept in, by id: a screen in `<project>/screens/`
+ * beside a `project.json` may place them, and is emitted with them, as Studio emits it. A spec
+ * kept anywhere else has none.
+ */
+function projectBlocks(path: string): Record<string, { root: SpecElement }> | undefined {
+  const folder = /^(.*)\/screens\/[^/]+\.json$/.exec(path)?.[1]
+  if (folder === undefined || !existsSync(resolve(ROOT, folder, 'project.json'))) return undefined
+  const dir = resolve(ROOT, folder, 'blocks')
+  if (!existsSync(dir)) return {}
+  const blocks: Record<string, { root: SpecElement }> = {}
+  for (const name of readdirSync(dir).filter((file) => file.endsWith('.json'))) {
+    const block = JSON.parse(readFileSync(resolve(dir, name), 'utf8')) as {
+      id: string
+      root: SpecElement
+    }
+    blocks[block.id] = block
+  }
+  return blocks
+}
 
 /** Each target a spec is emitted for: its native platform, or every web framework. */
 function targets(spec: ScreenSpec) {
@@ -80,13 +102,15 @@ describe('a spec the check accepts emits', () => {
   // One test for each spec, on every target it is emitted for: the check
   // accepts it exactly when the emitter writes it and the red rules accept
   // what was written.
-  for (const { path, spec } of SPECS) {
+  for (const { path, spec, blocks } of SPECS) {
     it(`for ${path}`, async () => {
       const broken: string[] = []
       for (const target of targets(spec)) {
         const checked = await checkSpec(registry, spec, target.check)
         const format = validateSpec(registry, spec, target.check).ok
-        const emitted = format && (await emits(spec, target.emit))
+        const emitted =
+          format &&
+          (await emits(spec, blocks === undefined ? target.emit : { ...target.emit, blocks }))
         if (checked.ok !== emitted) {
           broken.push(`${target.name}: check ${checked.ok}, emit ${emitted}`)
         }

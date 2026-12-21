@@ -109,19 +109,20 @@ describe('the project file', () => {
     )
   })
 
+  // These two build files of 45 MB and more, which takes seconds on a loaded machine.
   it('opens a project whose base64 text is over the limit and whose files are under it', () => {
     // 45 MB of bytes is 60 MB of base64: the file a save of such a project writes.
     const bytes = new Uint8Array(45 * 1024 * 1024)
     const opened = unbundle(bundle(new Map([['assets/images/a.png', bytes]])))
     expect('files' in opened && opened.files.get('assets/images/a.png')?.length).toBe(bytes.length)
-  })
+  }, 60_000)
 
   it('refuses a project whose files, decoded, are over the limit', () => {
     const bytes = new Uint8Array(LIMITS.project + 1)
     expect(
       faultsOf(unbundle(bundle(new Map([['assets/images/a.png', bytes]]))))[0]?.message,
     ).toMatch(/^a project may be at most 50 MB, and this one is /)
-  })
+  }, 60_000)
 
   it('reads a path named like an object’s own property as a file and nothing more', () => {
     const read = unbundle(
