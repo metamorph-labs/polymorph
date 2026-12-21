@@ -1,0 +1,71 @@
+/* Studio's marks over a screen in its frame (`StageMarks.tsx`). Harness CSS: outlines over another
+   document, at its scale, which no member draws. Every design value is a token. Each mark's place
+   and size are the component's, written as inline styles from the frame's layout. */
+
+/* The layer over the frame. It takes presses while the screen is designed, and none while it is
+   tried. */
+.marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.marks[data-active] {
+  pointer-events: auto;
+  cursor: default;
+}
+
+/* What the pointer is over: a thin line on its edge. */
+.hover {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1px solid var(--pm-accent-bg);
+}
+
+/* What is selected: a line of the focus mark's width on its edge, drawn inside it so the frame's
+   own edge does not cut it. */
+.selected {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: var(--pm-focus-width) solid var(--pm-accent-bg);
+}
+
+/* The member's name, over the mark's top left corner: the marks are placed from the page's left,
+   whichever way its text reads. */
+.name {
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--pm-focus-width) * -1);
+  padding-inline: var(--pm-space-1);
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-accent-contrast);
+  white-space: nowrap;
+  background: var(--pm-accent-bg);
+  border-radius: var(--pm-radius-sm) var(--pm-radius-sm) 0 0;
+}
+
+/* Near the frame's top there is no room above the mark, so the name sits inside its top edge. */
+.selected[data-near-top] .name {
+  top: 0;
+  bottom: auto;
+  left: 0;
+  border-radius: 0 0 var(--pm-radius-sm) 0;
+}
+
+@media (forced-colors: active) {
+  .hover,
+  .selected {
+    border-color: Highlight;
+  }
+
+  .name {
+    color: HighlightText;
+    background: Highlight;
+  }
+}

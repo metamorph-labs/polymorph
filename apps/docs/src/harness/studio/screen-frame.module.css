@@ -72,3 +72,11 @@
   max-inline-size: none;
   transform-origin: 0 0;
 }
+
+/* What the caller draws over the frame, at the frame's scaled size. It takes presses only where
+   what it draws takes them. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
