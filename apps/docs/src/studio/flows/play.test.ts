@@ -90,10 +90,7 @@ describe('where a play starts', () => {
 describe('what a screen leads to in a play', () => {
   it('lists the elements the state on show shows that have an arrow', () => {
     const first = firstStep(wired, { screen: SIGN_IN }, LOOK)!
-    expect(leadsOf(wired, first).map((lead) => lead.element)).toEqual([
-      SIGN_IN_BUTTON,
-      CODE_BUTTON,
-    ])
+    expect(leadsOf(wired, first).map((lead) => lead.element)).toEqual([SIGN_IN_BUTTON, CODE_BUTTON])
     const code = nextStep(wired, first, { screen: SIGN_IN, state: 'st_signin02' })
     expect(code).toMatchObject({ screen: SIGN_IN, state: 'st_signin02', width: 390 })
     // The code button is not shown in the second state.

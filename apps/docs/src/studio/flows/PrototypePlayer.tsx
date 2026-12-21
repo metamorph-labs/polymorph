@@ -382,6 +382,7 @@ export function PrototypePlayer({
               {...(src === undefined ? {} : { src })}
               onDrawn={onDrawn}
               onLayout={(drawn) => setLayout(drawn.layout)}
+              onRefused={arrive}
               overlay={({ scale }) => (
                 <Hotspots
                   scale={scale}
