@@ -14,6 +14,7 @@ import { AUTHOR_KEY } from './author'
 import { COMMENT_KEYS } from './commands'
 import { CommentPinsLayer, CommentPinsOverlay } from './CommentPins'
 import { CommentsPanel } from './CommentsPanel'
+import { LazyCommentsPanel } from './LazyCommentsPanel'
 import { commentsView, openComments, resetCommentsView } from './view'
 
 /**
@@ -189,9 +190,14 @@ describe('the Comments panel', () => {
   })
 
   it('reads in a tab that cannot be changed, with nothing that writes', async () => {
-    const drawn = drawPart((props) => <Panel {...props} writable={false} />, smallProject(), {
-      screen: SCREEN,
-    })
+    // Drawn as the page places it, loaded the first time it is drawn.
+    const drawn = drawPart(
+      (props) => <LazyCommentsPanel {...props} writable={false} />,
+      smallProject(),
+      {
+        screen: SCREEN,
+      },
+    )
     openComments({ thread: 'thr_start000' })
     await expect.element(page.getByRole('button', { name: 'Resolve' })).toBeDisabled()
     await expect.element(page.getByRole('textbox', { name: 'Reply' })).toBeDisabled()

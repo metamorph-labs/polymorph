@@ -11,8 +11,8 @@ import '../../screen/frame'
 import { installThemes } from '../../themes'
 import { clear, drawPart } from '../blocks/parts.fixture'
 import { loadStarter } from '../starter/starter'
-import { PictureDialog } from './PictureDialog'
 import { CAPTION } from './pdf'
+import { Pictures } from './Pictures'
 import { frameName } from './request'
 import { closePictures, saveGroupPdf, savePdf, savePicture } from './store'
 
@@ -40,13 +40,13 @@ afterEach(() => {
 const SIGN_IN = 'frm_signin00'
 const ONBOARDING = 'frm_onboard0'
 
-/** The dialog, with the files it hands over kept. */
+/** The dialog as the page mounts it, loaded when a picture is asked for, with the files it hands over kept. */
 function draw() {
   const files: { name: string; file: Blob }[] = []
   const drawn = drawPart(
     (props) => (
       <>
-        <PictureDialog {...props} download={(name, file) => files.push({ name, file })} />
+        <Pictures {...props} download={(name, file) => files.push({ name, file })} />
         <Toaster />
       </>
     ),

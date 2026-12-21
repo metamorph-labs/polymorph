@@ -33,6 +33,9 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener)
 }
 
+/** The picture asked for now, read outside React. */
+export const pictureRequest = (): PictureRequest | null => request
+
 export function usePictureRequest(): PictureRequest | null {
   return useSyncExternalStore(
     subscribe,

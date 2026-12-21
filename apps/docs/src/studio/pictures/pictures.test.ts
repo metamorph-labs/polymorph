@@ -2,9 +2,11 @@ import type { Project } from '@polymorph/project'
 import { describe, expect, it } from 'vitest'
 
 import { smallProject } from '../storage/project.fixture'
+import { pictureKeys } from './commands'
 import { fileName, framesInOrder, pdfName, pngName, readingOrder } from './order'
 import { CAPTION, deflate, latinString, pdfBytes, unicodeString, type PdfPage } from './pdf'
 import { frameName } from './request'
+import { closePictures, pictureRequest, savePictures } from './store'
 
 /**
  * Pictures of frames: which frames a PDF holds and in what order, what the files are called, and
@@ -119,5 +121,30 @@ describe('the PDF writer', () => {
       const from = match.index + match[0].length
       expect(file.slice(from + Number(match[1]), from + Number(match[1]) + 10)).toBe('\nendstream')
     }
+  })
+})
+
+describe('asking for a picture', () => {
+  const keys = { key: 'E', metaKey: true, ctrlKey: false, shiftKey: true, altKey: false }
+
+  it('asks for a PNG of one frame and a PDF of several, from Shift, Command and E', () => {
+    const project = smallProject()
+    project.canvas.frames.push({ ...project.canvas.frames[0]!, id: 'frm_second00', x: 500 })
+    const slot = { project } as Parameters<ReturnType<typeof pictureKeys>['run']>[2]
+    expect(pictureKeys(() => ['frm_welcome0']).run(keys, null, slot)).toBe(true)
+    expect(pictureRequest()).toEqual({ kind: 'png', frame: 'frm_welcome0' })
+    expect(pictureKeys(() => ['frm_second00', 'frm_welcome0']).run(keys, null, slot)).toBe(true)
+    expect(pictureRequest()).toEqual({
+      kind: 'pdf',
+      frames: ['frm_welcome0', 'frm_second00'],
+      name: 'Relay – 2 screens.pdf',
+    })
+    closePictures()
+    expect(pictureKeys(() => []).run(keys, null, slot)).toBe(false)
+    expect(pictureKeys(() => ['frm_welcome0']).run({ ...keys, shiftKey: false }, null, slot)).toBe(
+      false,
+    )
+    expect(savePictures(project, ['frm_gone0000'])).toBe(false)
+    expect(pictureRequest()).toBeNull()
   })
 })
