@@ -141,6 +141,8 @@ describe('a value’s editor', () => {
     await userEvent.click(page.getByRole('menuitem', { name: 'description', exact: true }))
     const description = dialog.getByRole('textbox', { name: 'description, row 1' })
     await expect.element(description).toBeVisible()
+    // The column shows empty, and nothing is written until a cell is filled.
+    expect(values).toEqual([])
     await userEvent.fill(description, 'What to call it')
     expect(values.at(-1)).toEqual([{ label: 'Workspace', description: 'What to call it' }])
   })

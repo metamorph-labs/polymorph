@@ -312,7 +312,8 @@ const moved = <T,>(list: readonly T[], index: number, by: -1 | 1): T[] => {
 /**
  * A list of objects as a grid: a row per item and a column per field, each cell the control its
  * field's type takes. Rows are added, moved and removed with the row's menu. A field a row may
- * leave out is a column once a row holds it, and "Add a column" adds one no row holds yet.
+ * leave out is a column once a row holds it, and "Add a column" shows one no row holds yet, empty
+ * in every row, so only the rows whose cell is filled hold it.
  */
 export function RowsGrid({
   label,
@@ -326,8 +327,12 @@ export function RowsGrid({
   onChange: (rows: Json[]) => void
 }) {
   const rowType = rowShape(item, rows)
-  const columns = columnsOf(rowType, rows)
-  // The fields a row may leave out that no row holds yet: each is a column once a row holds it.
+  // Columns added from "Add a column" show, empty, until a row holds them; nothing is written
+  // until a cell is filled, so a row that never takes the field leaves it out.
+  const [added, setAdded] = useState<readonly string[]>([])
+  const held = columnsOf(rowType, rows)
+  const columns = [...held, ...added.filter((column) => !held.includes(column))]
+  // The fields a row may leave out that no column shows yet.
   const absent =
     rowType.kind === 'object'
       ? rowType.fields.filter(
@@ -416,14 +421,7 @@ export function RowsGrid({
             }
             items={absent.map((field) => ({
               label: field.name,
-              // The first row holds it, so the column shows; the other rows are filled in it.
-              onSelect: () =>
-                set(
-                  0,
-                  field.name,
-                  sampleData(field.shape, { name: field.name, depth: 1 }) ??
-                    (scalarKind(field.shape, undefined) === 'text' ? '' : null),
-                ),
+              onSelect: () => setAdded([...added, field.name]),
             }))}
           />
         )}
