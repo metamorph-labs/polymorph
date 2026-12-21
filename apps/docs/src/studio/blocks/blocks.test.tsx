@@ -10,6 +10,7 @@ import { REGISTRY } from '../../registry'
 import { installThemes } from '../../themes'
 import type { StudioSlotProps } from '../shell/slots'
 import { BlockSection } from './BlockSection'
+import { blockCommandFor } from './commands'
 import { memberRequest, BlocksList } from './BlocksList'
 import { dispatchThroughBlocks } from './dispatch'
 import { clear, drawPart, partsProject, SETTINGS, WELCOME } from './parts.fixture'
@@ -184,5 +185,22 @@ describe('a block, from saving it to detaching it', () => {
     await userEvent.click(page.getByRole('button', { name: 'Save the block' }))
     await expect.element(page.getByText('This can’t be a block yet')).toBeVisible()
     expect(Object.keys(drawn.project().blocks)).toEqual([])
+  })
+})
+
+describe('Save as block from the keyboard', () => {
+  it('is Command or Control with Alt and K, outside a text field', () => {
+    const keys = {
+      key: '˚',
+      code: 'KeyK',
+      metaKey: true,
+      ctrlKey: false,
+      shiftKey: false,
+      altKey: true,
+    }
+    expect(blockCommandFor(keys)?.id).toBe('save-block')
+    expect(blockCommandFor({ ...keys, code: undefined, key: 'k' })?.id).toBe('save-block')
+    expect(blockCommandFor({ ...keys, altKey: false })).toBeNull()
+    expect(blockCommandFor(keys, document.createElement('textarea'))).toBeNull()
   })
 })
