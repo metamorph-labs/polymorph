@@ -11,7 +11,7 @@ import { StudioDesign } from './design/StudioDesign'
 import { StudioExport } from './export/StudioExport'
 import { Inspector } from './inspector/Inspector'
 import { StudioPreview } from './preview/StudioPreview'
-import { liveSelection, placesById, shownScreen } from './screen/layers'
+import { liveSelection } from './screen/layers'
 import { SystemSheet } from './sheet/SystemSheet'
 import { dispatchThroughBlocks } from './blocks/dispatch'
 import { PAGE_COMMANDS } from './shell/commands'
@@ -159,9 +159,10 @@ function Studio({
   useEffect(() => {
     if (state.project === null) return
     const selection = liveSelection(state.project, view)
-    const screen = shownScreen(state.project, view)
+    // An element inside a placed block (`<placement>/<element>`) is held through its placement.
     const hoverGone =
-      view.hover !== null && (screen === null || !placesById(screen).has(view.hover))
+      view.hover !== null &&
+      liveSelection(state.project, { screen: view.screen, selection: [view.hover] }).length === 0
     if (selection === view.selection && !hoverGone) return
     session.view.set({
       ...(selection === view.selection ? {} : { selection }),
