@@ -9,6 +9,7 @@ import { StageMarks, type StageDrop } from '../../harness/studio/StageMarks'
 import { carryNodes } from '../drag/carry'
 import { DragLayer } from '../drag/DragLayer'
 import { cancelDrop, finishDrop } from '../drag/finish'
+import { NewScreenButton } from '../templates/NewScreenButton'
 import { stageModel } from '../drag/model'
 import { startPointerDrag } from '../drag/pointer'
 import { locate, markOf } from '../drag/stage'
@@ -210,6 +211,8 @@ export function StudioPreview(slot: StudioSlotProps) {
           onLayout={(next) => {
             if (screen !== null) setDrawn({ screen: screen.id, layout: next.layout })
           }}
+          emptyAction={<NewScreenButton {...slot} main />}
+          screenAction={<NewScreenButton {...slot} />}
           controls={
             <Switch
               label="Try the screen"
