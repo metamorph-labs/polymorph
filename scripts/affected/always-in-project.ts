@@ -38,6 +38,11 @@ export const ALWAYS_IN_PROJECT: Readonly<Record<string, readonly AlwaysEntry[]>>
       reason:
         'reads committed emitted screens with `?raw` and compares the worker’s output to them',
     },
+    {
+      file: 'apps/docs/src/studio/live/LiveConnection.test.tsx',
+      reason:
+        'starts the live link’s bridge through browser commands, which the configuration imports from `bridge.commands.ts`',
+    },
   ],
   ui: [
     {

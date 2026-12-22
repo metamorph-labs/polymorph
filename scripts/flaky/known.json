@@ -233,6 +233,14 @@
   },
   {
     "project": "docs",
+    "file": "apps/docs/src/studio/canvas/speed.test.tsx",
+    "test": "a canvas of fifty screens > pans and zooms with no long task over 50 ms once it has loaded",
+    "verdict": "load",
+    "lastSeen": "2026-12-22",
+    "timesSeen": 1
+  },
+  {
+    "project": "docs",
     "file": "apps/docs/src/studio/design/DesignPanel.test.tsx",
     "test": "more controls > adds a member exception with its reason, and removes it",
     "verdict": "load",
@@ -1133,8 +1141,8 @@
     "file": "apps/sales/src/screens/PipelinePage.test.tsx",
     "test": "The pipeline > moves a card from its menu, and undoes it",
     "verdict": "load",
-    "lastSeen": "2026-12-21",
-    "timesSeen": 2
+    "lastSeen": "2026-12-22",
+    "timesSeen": 3
   },
   {
     "project": "sales-firefox",
@@ -1165,8 +1173,8 @@
     "file": "apps/scheduler/src/screens/BookPage.test.tsx",
     "test": "Booking a visit > books a visit through the five steps",
     "verdict": "load",
-    "lastSeen": "2026-12-20",
-    "timesSeen": 2
+    "lastSeen": "2026-12-22",
+    "timesSeen": 3
   },
   {
     "project": "scheduler-firefox",
@@ -2043,6 +2051,14 @@
     "test": "Svelte VideoPlayer — a real video > shows a spinner named for loading while the video waits for data",
     "verdict": "load",
     "lastSeen": "2026-12-17",
+    "timesSeen": 1
+  },
+  {
+    "project": "vue",
+    "file": "packages/vue-ui/src/conformance.test.ts",
+    "test": "behaviour conformance — the Vue shell > CopyButton > key Enter activates on root",
+    "verdict": "load",
+    "lastSeen": "2026-12-22",
     "timesSeen": 1
   },
   {

@@ -35,6 +35,7 @@ import {
   STARTER_BUNDLE,
   starterBundle,
 } from '../cli/src/init-native'
+import { LIVE_TOOLS } from '../cli/src/verbs'
 import { buildElementsUi, lockElementsUiDist } from '../elements-ui/dist-lock'
 // What the native emitters read of each platform's member package. A test may
 // read the spec package; the tools ship what it names.
@@ -852,9 +853,12 @@ function verbTools(): string[] {
   const verbs = pathToFileURL(resolve(INSTALLED, 'dist/packages/cli/src/verbs.js')).href
   const probe = `const { VERBS } = await import(${JSON.stringify(verbs)})
 console.log(JSON.stringify(VERBS.flatMap((verb) => verb.tools)))`
-  return JSON.parse(
+  const tools = JSON.parse(
     execFileSync(process.execPath, ['--input-type=module', '-e', probe], { encoding: 'utf8' }),
   ) as string[]
+  // The live tools hold a connection to Studio between calls, so the CLI names them instead of
+  // giving them a verb. The build leaves that list out, since nothing it ships reads it.
+  return [...tools, ...LIVE_TOOLS]
 }
 
 describe('the installed MCP server', () => {
@@ -868,7 +872,7 @@ describe('the installed MCP server', () => {
     await client?.close()
   })
 
-  it('gives each of its tools a verb, and the verbs name only its tools', async () => {
+  it('gives each of its tools a verb, or names it live, and the verbs name only its tools', async () => {
     const { tools } = await client.listTools()
     const listed = tools.map((tool) => tool.name)
     const named = verbTools()

@@ -263,6 +263,8 @@ export const GOVERNING: ReadonlySet<string> = new Set([
 export const CONFIG_PARTS: Readonly<Record<string, string>> = {
   'scripts/logic-halves/unmeasured.ts':
     'names which logic files run without coverage. The two halves together are the logic project whatever it says, so its rule runs that project and no browser project',
+  'apps/docs/src/studio/live/bridge.commands.ts':
+    'the browser commands that start and stop the live link’s bridge. Only the docs project’s LiveConnection test calls them, and the always-table runs that test whenever the docs project runs in part, as a change to this file makes it',
 }
 
 /** The linters' own configuration, which the root typecheck project also reads. */
