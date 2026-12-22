@@ -145,6 +145,12 @@ export type Operation =
       text: string | null
       insert?: true
     }
+  /**
+   * Every child at once, the value forms among them. It is how a child comes to be bound to an
+   * input, drawn for each item of a list (`$each`) or drawn by a value (`$when`), as
+   * `element.setProp` is for a prop.
+   */
+  | { type: 'element.setChildren'; screen: string; id: string; children: ScreenValue[] }
   | { type: 'element.setException'; screen: string; id: string; exception?: SpecException }
   /** The states an element shows in; left out, it shows in all of them. */
   | { type: 'element.setStates'; screen: string; id: string; states?: string[] }
@@ -227,6 +233,7 @@ type FieldKind =
   | 'boolean'
   | 'object'
   | 'strings'
+  | 'values'
   | 'path'
   | 'value'
   | 'pairing'
@@ -269,6 +276,7 @@ const FIELDS: Record<OperationType, FieldTable> = {
     required: { screen: 'id', id: 'id', index: 'index', text: 'text' },
     optional: { insert: 'true' },
   },
+  'element.setChildren': { required: { screen: 'id', id: 'id', children: 'values' } },
   'element.setException': {
     required: { screen: 'id', id: 'id' },
     optional: { exception: 'object' },
@@ -326,6 +334,7 @@ const KIND_SENTENCES: Record<FieldKind, string> = {
   boolean: 'true or false',
   object: 'an object',
   strings: 'a list of strings',
+  values: 'a list of values',
   path: 'a list of keys and indexes',
   value: 'a value',
   pairing: 'a system and a palette, `{ "system": …, "palette": … }`',
@@ -349,6 +358,8 @@ function isKind(value: unknown, kind: FieldKind): boolean {
       return isRecord(value)
     case 'strings':
       return Array.isArray(value) && value.every((item) => typeof item === 'string')
+    case 'values':
+      return Array.isArray(value) && value.every((item) => item !== undefined)
     case 'path':
       return (
         Array.isArray(value) &&
@@ -1123,6 +1134,23 @@ const elementStep = {
       withChildren(node as ScreenElement, next),
     )
     return { project: withRoot(project, screen, root), inverse }
+  },
+  'element.setChildren'(
+    project: Project,
+    op: Extract<Operation, { type: 'element.setChildren' }>,
+  ): Step {
+    const found = locate(project, op.screen, op.id)
+    if (Array.isArray(found)) return found
+    const { screen, place } = found
+    if (!isElementValue(place.node)) return refusal('op.id', 'a placed block has no children')
+    const before = place.node.children ?? []
+    const root = rewriteNode(screen.root, op.id, (node) =>
+      withChildren(node as ScreenElement, op.children),
+    )
+    return {
+      project: withRoot(project, screen, root),
+      inverse: { type: 'element.setChildren', screen: op.screen, id: op.id, children: before },
+    }
   },
   'element.setException'(
     project: Project,

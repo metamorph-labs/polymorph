@@ -1,11 +1,15 @@
 import {
   applyAll,
+  dataUses,
+  formAround,
   isNode,
   places,
+  readDataKind,
   removeScreen,
   sameSpot,
   toFiles,
   type DropSpot,
+  type DataPart,
   type Json,
   type Operation,
   type Project,
@@ -28,10 +32,18 @@ import { carryBlock, carryMember, firstSpotAfter, stops } from '../drag/carry'
 import { holdsContent, stageModel } from '../drag/model'
 import { layerSpotAt, zoneOf } from '../drag/layers'
 import { slotDragStore, type Carry } from '../drag/store'
-import { fromWritten } from '../inspector/data/sources'
+import { dataProps, fromWritten } from '../inspector/data/sources'
+import {
+  actionWords,
+  eventWords,
+  inputWords,
+  memberTypeWords,
+  pathWords,
+  PLAIN_WORDS,
+} from '../inspector/data/words'
 import { specDefaults } from '../inspector/defaults'
 import { memberFields, memberOf, valueWords, type PropField } from '../inspector/fields'
-import { isPlaceId, placeId, placesById } from '../screen/layers'
+import { isPlaceId, placeId, placesById, propWords } from '../screen/layers'
 import { capitalised } from '../oneoff/words'
 import { screenTitle } from '../screen/names'
 import type { StudioSlotProps } from '../shell/slots'
@@ -160,11 +172,19 @@ const isForm = (value: unknown) =>
     typeof value['$when'] === 'string' ||
     isRecord(value['$object']))
 
-/** The gap a prop held by value forms stands for: a repeat, a choice, or a group of fields. */
+type EachForm = { $each: string; as: string; element: ScreenElement }
+type WhenForm = { $when: string; cases: Record<string, ScreenElement> }
+const isEach = (value: unknown): value is EachForm =>
+  isRecord(value) && typeof value['$each'] === 'string'
+const isWhen = (value: unknown): value is WhenForm =>
+  isRecord(value) && typeof value['$when'] === 'string'
+
+/** A value that decides, as the inspector says it. */
+const deciding = (value: string) =>
+  value === 'true' ? 'Yes' : value === 'false' ? 'No' : screenTitle(value)
+
+/** The gap a prop that holds a group of fields stands for: with elements in it, or data alone. */
 function formGap(value: unknown): GapId {
-  const forms = (Array.isArray(value) ? value : [value]).filter(isRecord)
-  if (forms.some((form) => typeof form['$each'] === 'string')) return 'repeat'
-  if (forms.some((form) => typeof form['$when'] === 'string')) return 'choose'
   return holdsNode(value) ? 'object-with-elements' : 'structured-data'
 }
 
@@ -281,11 +301,11 @@ class Rebuild {
   async all() {
     await this.newScreen()
     await this.purpose()
-    this.data()
+    await this.data()
     await this.addStates()
     await this.tree()
     await this.showIn()
-    this.dropSamples()
+    await this.dropSamples()
     await this.stateData()
   }
 
@@ -307,6 +327,11 @@ class Rebuild {
 
   region(name: string): HTMLElement {
     return browser.getByRole('region', { name }).element() as HTMLElement
+  }
+
+  /** The inspector, once an open list of choices has let go of the page around it. */
+  async inspector(): Promise<HTMLElement> {
+    return this.inInspector((inspector) => inspector, 'the inspector')
   }
 
   async inInspector<T extends HTMLElement>(
@@ -435,21 +460,129 @@ class Rebuild {
     await vi.waitFor(() => expect(this.screen.purpose).toBe(this.target.purpose))
   }
 
-  /** The screen's inputs and named types: no part of the page adds them. */
-  data() {
-    const ops: Operation[] = []
-    if (this.target.inputs.length > 0) {
-      ops.push({
-        type: 'screen.set',
-        id: this.screenId,
-        field: 'inputs',
-        value: this.target.inputs,
-      })
+  /** A button of the inspector, by its name. */
+  async button(name: string): Promise<HTMLElement> {
+    return this.inInspector(
+      (inspector) =>
+        [...inspector.querySelectorAll<HTMLElement>('button')].find(
+          (each) => accessibleText(each) === name,
+        ) ?? null,
+      name,
+    )
+  }
+
+  /**
+   * The screen's data and actions, each added in the Data and actions section. A type the dialog
+   * has no kind for is written by a stand-in.
+   */
+  async data() {
+    for (const input of this.target.inputs) {
+      const kind = readDataKind(input.type, REGISTRY.dataTypes)
+      if (kind === null) {
+        this.standIn('screen-data', `Give the screen “${input.name}”: ${input.type}`, [
+          {
+            type: 'screen.set',
+            id: this.screenId,
+            field: 'inputs',
+            value: [...this.screen.inputs, input],
+          },
+          ...(this.target.types === undefined
+            ? []
+            : [
+                {
+                  type: 'screen.set' as const,
+                  id: this.screenId,
+                  field: 'types' as const,
+                  value: this.target.types,
+                },
+              ]),
+        ])
+        continue
+      }
+      await this.selectScreen()
+      const action = kind.kind === 'action'
+      await this.hands.press(await this.button(action ? 'Add an action' : 'Add data'))
+      const dialog = await vi.waitFor(() => found(modal, 'the data dialog'))
+      await this.hands.write(
+        found(() => labelled(dialog, 'Name', 'input'), 'the name'),
+        inputWords(input),
+      )
+      if (kind.kind !== 'action' && kind.kind !== 'words') {
+        const words =
+          kind.kind === 'list'
+            ? 'List with fields'
+            : kind.kind === 'group'
+              ? 'Group of fields'
+              : kind.kind === 'member'
+                ? memberTypeWords(kind.type, kind.list)
+                : PLAIN_WORDS[kind.kind]
+        await this.hands.choose(
+          found(() => labelled(dialog, 'Kind', '[role="combobox"]'), 'the kind'),
+          words,
+        )
+      }
+      if (kind.kind === 'one-of') {
+        await this.hands.write(
+          await vi.waitFor(() => found(() => labelled(dialog, 'Choices', 'input'), 'the choices')),
+          (kind.options ?? []).join(', '),
+        )
+      }
+      if ('empty' in kind && kind.empty === true) {
+        await this.hands.toggle(
+          found(
+            () =>
+              [...dialog.querySelectorAll<HTMLElement>('[role="checkbox"]')].find(
+                (each) => labelOf(each) === 'It can be empty',
+              ),
+            'It can be empty',
+          ),
+        )
+      }
+      if (kind.kind === 'list' || kind.kind === 'group') await this.parts(dialog, kind.fields)
+      if (kind.kind === 'action') await this.parts(dialog, kind.tells)
+      const add = [...dialog.querySelectorAll<HTMLElement>('button')].find(
+        (each) => accessibleText(each) === 'Add',
+      )
+      await this.hands.press(found(() => add, 'the dialog’s Add'))
+      await vi.waitFor(() => expect(this.screen.inputs.at(-1)).toEqual(input))
+      await vi.waitFor(() => expect(modal()).toBeNull())
     }
-    if (this.target.types !== undefined) {
-      ops.push({ type: 'screen.set', id: this.screenId, field: 'types', value: this.target.types })
+  }
+
+  /** The fields of a list or a group, or what an action is told, in the data dialog. */
+  async parts(dialog: HTMLElement, parts: readonly DataPart[]) {
+    for (const [index, part] of parts.entries()) {
+      const at = `field ${String(index + 1)}`
+      const named = () => dialog.querySelector<HTMLElement>(`input[aria-label="Name of ${at}"]`)
+      if (named() === null) {
+        const add = [...dialog.querySelectorAll<HTMLElement>('button')].find(
+          (each) => accessibleText(each) === 'Add a field',
+        )
+        await this.hands.press(found(() => add, 'Add a field'))
+      }
+      await this.hands.write(
+        await vi.waitFor(() => found(named, `the name of ${at}`)),
+        screenTitle(part.name),
+      )
+      if (part.kind === 'words') continue
+      await this.hands.choose(
+        found(
+          () => dialog.querySelector<HTMLElement>(`[role="combobox"][aria-label="Kind of ${at}"]`),
+          `the kind of ${at}`,
+        ),
+        PLAIN_WORDS[part.kind],
+      )
+      if (part.kind !== 'one-of') continue
+      await this.hands.write(
+        await vi.waitFor(() =>
+          found(
+            () => dialog.querySelector<HTMLElement>(`input[aria-label^="Choices of ${at}"]`),
+            `the choices of ${at}`,
+          ),
+        ),
+        (part.options ?? []).join(', '),
+      )
     }
-    if (ops.length > 0) this.standIn('screen-data', 'Give the screen its data and actions', ops)
   }
 
   /* -------------------------------- states --------------------------------- */
@@ -560,12 +693,19 @@ class Rebuild {
     want: Json,
     read: () => Json | undefined,
   ): Promise<GapId | null> {
+    if (want === null || want === '') {
+      const empty = [...scope.querySelectorAll<HTMLElement>('button')].find(
+        (each) => accessibleText(each) === `Leave ${label} empty`,
+      )
+      if (empty === undefined) return 'data-nothing'
+      await this.hands.press(empty)
+      await vi.waitFor(() => expect(read()).toBe(want))
+      return null
+    }
     const plain = scope.querySelector<HTMLElement>(
       `input[aria-label="${CSS.escape(label)}"], [role="switch"][aria-label="${CSS.escape(label)}"], [role="combobox"][aria-label="${CSS.escape(label)}"]`,
     )
     if (plain !== null) {
-      // A state's field left empty takes the sample, so empty words cannot be held there.
-      if (want === '') return 'data-nothing'
       return this.enterPlain(plain, want)
     }
     // An empty list on purpose: the sample the canvas shows is written, then its rows taken out.
@@ -874,15 +1014,17 @@ class Rebuild {
 
   /** Whether a prop's value is items of a place: a node, or a list that holds one. */
   holdsPlaceItems(_member: string, _name: string, value: unknown): boolean {
-    if (isNode(value)) return true
-    return Array.isArray(value) && value.some((item) => isNode(item))
+    const item = (each: unknown) => isNode(each) || isEach(each) || isWhen(each)
+    return item(value) || (Array.isArray(value) && value.some(item))
   }
 
   /** The props of a target element, set on its copy through the inspector. */
   async props(target: ScreenElement) {
     const id = this.ids.get(target.id) as string
     const member = memberOf(REGISTRY as unknown as ProjectRegistry, target.component)
-    const fields = member === undefined ? [] : memberFields(member).fields
+    const offered =
+      member === undefined ? { fields: [], places: [], events: [] } : memberFields(member)
+    const { fields } = offered
     const defaults =
       member?.spec === undefined || member.spec === null
         ? new Map<string, string>()
@@ -893,7 +1035,13 @@ class Rebuild {
       const current = () => this.built(target.id).props?.[name]
       if (JSON.stringify(current()) === JSON.stringify(value)) continue
       if (isBinding(value)) {
-        this.standIn('bind', `${step}: bind to ${value.$}`, [this.setProp(id, name, value)])
+        const why = await this.bind(id, target.component, name, value.$)
+        if (why !== null) {
+          this.standIn('bind', `${step}: bind to ${value.$} (${why})`, [
+            this.setProp(id, name, value),
+          ])
+        }
+        await vi.waitFor(() => expect(current()).toEqual(value), { timeout: 4000 })
         continue
       }
       if (isForm(value) || (Array.isArray(value) && value.some(isForm))) {
@@ -905,16 +1053,19 @@ class Rebuild {
         }
         continue
       }
+      if (typeof value === 'string' && offered.places.some((each) => each.name === name)) {
+        await this.words(id, name, value)
+        await vi.waitFor(() => expect(current()).toEqual(value), { timeout: 4000 })
+        continue
+      }
       const field = fields.find((each) => each.name === name)
       if (
         field === undefined ||
         !(typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
       ) {
-        this.standIn(
-          this.noControlGap(target.component, name, value),
-          `${step}: ${JSON.stringify(value)}`,
-          [this.setProp(id, name, value)],
-        )
+        this.standIn('no-control', `${step}: ${JSON.stringify(value)}`, [
+          this.setProp(id, name, value),
+        ])
         continue
       }
       if (defaults.get(name) === String(value)) {
@@ -930,16 +1081,106 @@ class Rebuild {
   }
 
   /**
+   * Shows the screen's data in a prop, or runs one of its actions from it, with the control the
+   * inspector gives the prop. Returns `null` once chosen, or why not.
+   */
+  async bind(id: string, component: string, name: string, path: string): Promise<string | null> {
+    await this.select(id)
+    const held = () =>
+      (placesById(this.screen).get(id)?.node as ScreenElement | undefined)?.props?.[name]
+    const words = propWords(name)
+    const member = memberOf(REGISTRY as unknown as ProjectRegistry, component)
+    if (member === undefined) return 'no such member'
+    const { fields, places: slots, events } = memberFields(member)
+    const event = events.find((each) => each.name === name)
+    const field = fields.find((each) => each.name === name)
+    const data = dataProps(component, REGISTRY as unknown as ProjectRegistry)
+    const select = async (label: string, option: string) => {
+      const trigger = await this.inInspector(
+        (inspector) => labelled(inspector, label, '[role="combobox"]'),
+        `the choice ${label}`,
+      )
+      await this.hands.choose(trigger, option)
+      return null
+    }
+    if (event !== undefined) {
+      const inspector = await this.inspector()
+      if (labelled(inspector, eventWords(name), '[role="combobox"]') === null) await this.openMore()
+      return select(eventWords(name), actionWords(path))
+    }
+    if (field !== undefined) {
+      if (field.group === 'behaviour' || field.group === 'accessibility') await this.openMore()
+      if (isBinding(held())) return select(words, pathWords(path))
+      await this.hands.menu(await this.button(`Show data in ${words}`), pathWords(path))
+      return null
+    }
+    if (data.some((each) => each.name === name)) {
+      const inspector = await this.inspector()
+      if (labelled(inspector, `${words} from`, '[role="combobox"]') === null) {
+        await this.hands.press(await this.button('More data'))
+      }
+      return select(`${words} from`, pathWords(path))
+    }
+    if (slots.some((each) => each.name === name)) {
+      if (isBinding(held())) return select(words, pathWords(path))
+      if (typeof held() === 'string') {
+        await this.hands.menu(await this.button(`Show data in ${words}`), pathWords(path))
+        return null
+      }
+      await this.hands.menu(
+        await this.button('Put words or data in a place'),
+        words,
+        pathWords(path),
+      )
+      return null
+    }
+    return 'no control'
+  }
+
+  /** Words in a place that takes elements too. */
+  async words(id: string, name: string, value: string) {
+    await this.select(id)
+    const label = propWords(name)
+    const inspector = await this.inspector()
+    const field = () => labelled(inspector, label, 'input')
+    if (field() === null) {
+      await this.hands.menu(await this.button('Put words or data in a place'), label, 'Words')
+    }
+    await this.hands.write(await vi.waitFor(() => found(field, `the words of ${label}`)), value)
+  }
+
+  /**
    * Data an element holds itself, such as a chart's series, typed in the Data section's editor for
-   * the prop. The section lists such a prop once the element holds a value for it, as a new
-   * element holds its sample. Returns `null` once typed, or why not.
+   * the prop. An element that shows the screen's data, as a new one shows its sample, is
+   * given its own first. Returns `null` once typed, or why not.
    */
   async propData(id: string, name: string, want: Json): Promise<string | null> {
     const held = (placesById(this.screen).get(id)?.node as ScreenElement).props?.[name]
-    // A prop bound to sample data is edited as the screen's data, not as the element's own.
-    if (isBinding(held)) return 'shows sample data'
     await this.select(id)
-    const scope = this.region('Inspector')
+    // A new element's data is the screen's sample; the element is given data of its own first.
+    if (isBinding(held) || held === undefined) {
+      const from = `${propWords(name)} from`
+      if (labelled(await this.inspector(), from, '[role="combobox"]') === null) {
+        const more = [...(await this.inspector()).querySelectorAll<HTMLElement>('button')].find(
+          (each) => accessibleText(each) === 'More data',
+        )
+        if (more === undefined) return 'no place for it'
+        await this.hands.press(more)
+      }
+      await this.hands.choose(
+        await this.inInspector(
+          (inspector) => labelled(inspector, from, '[role="combobox"]'),
+          `the choice ${from}`,
+        ),
+        'This element’s own',
+      )
+      await vi.waitFor(() =>
+        expect(
+          fromWritten((placesById(this.screen).get(id)?.node as ScreenElement).props?.[name]),
+        ).toBeDefined(),
+      )
+    }
+    const scope = await this.inspector()
     const label = screenTitle(name)
     if (!hasEditor(scope, label)) return 'not listed until the element holds one'
     const read = () =>
@@ -947,17 +1188,6 @@ class Rebuild {
     const stopped = await this.enterValue(scope, label, want, read)
     if (stopped !== null) return stopped
     return same(read(), want) ? null : 'differs'
-  }
-
-  /** Which gap a prop with no control is: words in a place for elements, or another value. */
-  noControlGap(member: string, name: string, value: unknown): GapId {
-    const fields = memberOf(REGISTRY as unknown as ProjectRegistry, member)
-    const place =
-      fields === undefined
-        ? undefined
-        : memberFields(fields).places.find((each) => each.name === name)
-    if (place !== undefined && typeof value === 'string') return 'words-in-place'
-    return 'no-control'
   }
 
   setProp(id: string, name: string, value: unknown): Operation {
@@ -1031,6 +1261,16 @@ class Rebuild {
 
   /** The text a target element holds as its children, typed in the inspector's Text field. */
   async text(target: ScreenElement) {
+    const [only, ...others] = target.children ?? []
+    if (others.length === 0 && isBinding(only)) {
+      const id = this.ids.get(target.id) as string
+      const held = () => this.built(target.id).children ?? []
+      if (JSON.stringify(held()) === JSON.stringify([only])) return
+      await this.select(id)
+      await this.hands.menu(await this.button('Show data in Text'), pathWords(only.$))
+      await vi.waitFor(() => expect(held()).toEqual([only]))
+      return
+    }
     const words = (target.children ?? []).filter(
       (child): child is string => typeof child === 'string',
     )
@@ -1066,6 +1306,14 @@ class Rebuild {
         ...(slot === undefined ? {} : { slot }),
         index: itemsAt(parent, slot).length,
       }
+      if (isEach(item)) {
+        await this.repeated(item, spot)
+        continue
+      }
+      if (isWhen(item)) {
+        await this.chosen(item, spot)
+        continue
+      }
       if (isNode(item) && 'component' in item) {
         const element = item as ScreenElement
         const wish = adjustment(element)
@@ -1082,6 +1330,65 @@ class Rebuild {
         this.ids.set(placed.id, id)
       }
       // Words and forms beside the nodes are put in by `dropSeeds`, once the nodes are in.
+    }
+  }
+
+  /** An element drawn for each item of a list: put in, repeated, then given what each item holds. */
+  async repeated(form: EachForm, spot: DropSpot) {
+    const id = await this.insert(form.element.component, spot, form.element)
+    this.ids.set(form.element.id, id)
+    await this.select(id)
+    const list = await this.inInspector(
+      (inspector) => labelled(inspector, 'Repeat for each', '[role="combobox"]'),
+      'Repeat for each',
+    )
+    await this.hands.choose(list, `Item of ${pathWords(form.$each)}`)
+    const around = await vi.waitFor(() => {
+      const now = formAround(this.screen.root, id)
+      if (now?.kind !== 'repeat') throw new Error('It is not repeated yet.')
+      return now
+    })
+    if (around.form.as !== form.as) {
+      const name = await this.inInspector(
+        (inspector) => labelled(inspector, 'Each item is called', 'input'),
+        'Each item is called',
+      )
+      await this.hands.write(name, screenTitle(form.as))
+      // The name is saved when the field is left.
+      await userEvent.keyboard('{Tab}')
+    }
+    await this.build(form.element)
+  }
+
+  /**
+   * An element for one value and others for the rest: each is put in beside the last, the first is
+   * shown for its value, then each value that shows nothing takes the element beside it.
+   */
+  async chosen(form: WhenForm, spot: DropSpot) {
+    const cases = Object.entries(form.cases)
+    const [[value, first], ...rest] = cases as [
+      [string, ScreenElement],
+      ...[string, ScreenElement][],
+    ]
+    const id = await this.insert(first.component, spot, first)
+    this.ids.set(first.id, id)
+    await this.build(first)
+    await this.select(id)
+    const when = await this.inInspector(
+      (inspector) => labelled(inspector, 'Show when', '[role="combobox"]'),
+      'Show when',
+    )
+    await this.hands.choose(when, `${pathWords(form.$when)} is ${deciding(value).toLowerCase()}`)
+    await vi.waitFor(() => expect(formAround(this.screen.root, id)?.kind).toBe('choose'))
+    for (const [literal, element] of rest) {
+      const next = await this.insert(element.component, { ...spot, index: spot.index + 1 }, element)
+      this.ids.set(element.id, next)
+      await this.build(element)
+      await this.select(id)
+      const label = deciding(literal)
+      const menu = await this.button(`Actions for ${label}`)
+      await this.hands.menu(menu, /^Show the .* beside it/)
+      await vi.waitFor(() => expect(formAround(this.screen.root, next)?.kind).toBe('choose'))
     }
   }
 
@@ -1174,8 +1481,11 @@ class Rebuild {
     const id = built.id
     for (const slot of this.slotsOf(target)) {
       const items = itemsAt(target, slot)
-      if (!items.some((item) => !isNode(item))) continue
+      const plain = (item: unknown) => !isNode(item) && !isEach(item) && !isWhen(item)
+      if (!items.some(plain)) continue
       const mapped = this.mapped(items)
+      // The screen's data shown as the element's words was put in with the Text field's link.
+      if (same(itemsAt(this.built(target.id), slot), mapped)) continue
       const ops: Operation[] = []
       if (slot === undefined) {
         ops.push({
@@ -1186,13 +1496,7 @@ class Rebuild {
       } else {
         ops.push(this.setProp(id, slot, Array.isArray(target.props?.[slot]) ? mapped : mapped[0]))
       }
-      const kinds = items.filter((item) => !isNode(item))
-      const gap: GapId = kinds.some((item) => typeof item === 'string')
-        ? 'text-beside-elements'
-        : kinds.some((item) => isRecord(item) && typeof item['$each'] === 'string')
-          ? 'repeat'
-          : 'choose'
-      this.standIn(gap, `${target.component} ${slot ?? 'children'}`, ops)
+      this.standIn('text-beside-elements', `${target.component} ${slot ?? 'children'}`, ops)
     }
   }
 
@@ -1483,29 +1787,37 @@ class Rebuild {
    * The sample data a member that needs data brings, which stays once its prop is bound to the
    * screen's own: inputs the target does not have, and their values in each state.
    */
-  dropSamples() {
+  async dropSamples() {
     const screen = this.screen
     const names = new Set(this.target.inputs.map((input) => input.name))
     const extra = screen.inputs.filter((input) => !names.has(input.name))
-    const typesDiffer = JSON.stringify(screen.types) !== JSON.stringify(this.target.types)
-    if (extra.length === 0 && !typesDiffer) return
-    const ops: Operation[] = [
-      { type: 'screen.set', id: this.screenId, field: 'inputs', value: this.target.inputs },
-      this.target.types === undefined
-        ? { type: 'screen.set', id: this.screenId, field: 'types' }
-        : { type: 'screen.set', id: this.screenId, field: 'types', value: this.target.types },
-      ...(screen.states ?? []).map((state): Operation => ({
-        type: 'state.set',
-        screen: this.screenId,
-        id: state.id,
-        data: Object.fromEntries(Object.entries(state.data).filter(([key]) => names.has(key))),
-      })),
-    ]
-    this.standIn(
-      'sample-data-left',
-      `Take out the sample data of ${extra.map((input) => input.name).join(', ')}`,
-      ops,
-    )
+    if (extra.length === 0) return
+    const uses = dataUses(this.project, screen)
+    const unused = screen.inputs.filter((input) => !uses.has(input.name))
+    await this.selectScreen()
+    // At once when nothing the screen keeps is unused, else each from its own menu.
+    if (extra.length > 1 && unused.length === extra.length) {
+      await this.hands.press(await this.button(`Take out ${String(unused.length)} not used`))
+    } else {
+      for (const input of extra) {
+        const list = await this.button(`Data (${String(this.dataCount())})`)
+        if (list.getAttribute('aria-expanded') !== 'true') await this.hands.press(list)
+        await this.hands.menu(await this.button(`Actions for ${inputWords(input)}`), 'Take out')
+        await vi.waitFor(() =>
+          expect(this.screen.inputs.some((each) => each.name === input.name)).toBe(false),
+        )
+      }
+    }
+    await vi.waitFor(() => expect(this.screen.inputs).toHaveLength(this.target.inputs.length))
+  }
+
+  /** How many pieces of data, not actions, the built screen has. */
+  dataCount() {
+    return this.screen.inputs.filter(
+      (input) =>
+        readDataKind(input.type, REGISTRY.dataTypes)?.kind !== 'action' &&
+        !input.type.includes('=>'),
+    ).length
   }
 }
 

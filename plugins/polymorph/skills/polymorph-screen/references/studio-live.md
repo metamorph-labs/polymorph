@@ -63,6 +63,7 @@ vocabulary does not have, as `validate` does.
 | `element.wrap` | `screen`, `id`, `wrapper`, `count?` | `count` elements from `id` on become the children of `wrapper`, an element with an `id` you make. |
 | `element.unwrap` | `screen`, `id` | Replaces an element with its children. |
 | `element.setStates` | `screen`, `id`, `states?` | The states an element shows in; left out, all. |
+| `element.setChildren` | `screen`, `id`, `children` | Every child at once: how a child comes to be bound to an input, or drawn with `$each` or `$when`. |
 | `element.setException` | `screen`, `id`, `exception?` | Declares or removes an exception. |
 | `state.add` | `screen`, `state`, `index?` | Adds a state: `{ "id": "st_…", "name": …, "data": {} }`. |
 | `state.set` | `screen`, `id`, `name?`, `data?` | Renames a state or changes its data. |

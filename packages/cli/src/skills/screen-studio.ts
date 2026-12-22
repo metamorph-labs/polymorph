@@ -27,6 +27,11 @@ const OPERATIONS: readonly (readonly [string, string, string])[] = [
   ],
   ['element.unwrap', 'screen, id', 'Replaces an element with its children.'],
   ['element.setStates', 'screen, id, states?', 'The states an element shows in; left out, all.'],
+  [
+    'element.setChildren',
+    'screen, id, children',
+    'Every child at once: how a child comes to be bound to an input, or drawn with `$each` or `$when`.',
+  ],
   ['element.setException', 'screen, id, exception?', 'Declares or removes an exception.'],
   [
     'state.add',

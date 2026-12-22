@@ -8,12 +8,15 @@ import type {
   ScreenValue,
 } from '@polymorph/project'
 import {
+  Button,
   Collapsible,
   Combobox,
   DescriptionList,
   FormField,
   Heading,
+  Inline,
   Input,
+  Menu,
   NumberInput,
   SegmentedControl,
   Select,
@@ -26,6 +29,15 @@ import {
 import { nodeName, quoted } from '../screen/commands'
 import { contentOf, textTarget } from '../screen/layers'
 import type { Dispatch } from '../state/context'
+import {
+  BindButton,
+  BoundField,
+  EventField,
+  useBinder,
+  type BindPlace,
+  type Binder,
+} from './data/binding'
+import { pathWords } from './data/words'
 import { useDefaults } from './defaults'
 import {
   boundTo,
@@ -33,6 +45,7 @@ import {
   memberOf,
   valueWords,
   type FieldGroup,
+  type EventField as MemberEvent,
   type PlaceField,
   type PropField,
 } from './fields'
@@ -64,6 +77,8 @@ export interface ElementFieldsProps {
   screen: Screen
   places: readonly Place[]
   registry: ProjectRegistry
+  /** The state on show, whose values a place let go of its data keeps. */
+  state: string | undefined
   writable: boolean
   dispatch: Dispatch
 }
@@ -73,6 +88,7 @@ export function ElementFields({
   screen,
   places,
   registry,
+  state,
   writable,
   dispatch,
 }: ElementFieldsProps) {
@@ -107,6 +123,7 @@ export function ElementFields({
       elements={elements}
       title={title}
       registry={registry}
+      state={state}
       writable={writable}
       dispatch={dispatch}
     />
@@ -117,10 +134,10 @@ export function ElementFields({
 function sharedFields(registry: ProjectRegistry, elements: readonly ScreenElement[]) {
   const read = elements.map((element) => {
     const member = memberOf(registry, element.component)
-    return member === undefined ? { fields: [], places: [] } : memberFields(member)
+    return member === undefined ? { fields: [], places: [], events: [] } : memberFields(member)
   })
   const [head, ...rest] = read
-  if (head === undefined) return { fields: [], places: [] }
+  if (head === undefined) return { fields: [], places: [], events: [] }
   const same = (field: PropField) =>
     rest.every((other) =>
       other.fields.some(
@@ -129,7 +146,12 @@ function sharedFields(registry: ProjectRegistry, elements: readonly ScreenElemen
           JSON.stringify(each.control) === JSON.stringify(field.control),
       ),
     )
-  return { fields: head.fields.filter(same), places: elements.length === 1 ? head.places : [] }
+  const one = elements.length === 1
+  return {
+    fields: head.fields.filter(same),
+    places: one ? head.places : [],
+    events: one ? head.events : [],
+  }
 }
 
 function ElementProps({
@@ -138,6 +160,7 @@ function ElementProps({
   elements,
   title,
   registry,
+  state,
   writable,
   dispatch,
 }: {
@@ -146,6 +169,7 @@ function ElementProps({
   elements: readonly ScreenElement[]
   title: string
   registry: ProjectRegistry
+  state: string | undefined
   writable: boolean
   dispatch: Dispatch
 }) {
@@ -154,7 +178,8 @@ function ElementProps({
   const sameMember = elements.every((element) => element.component === first.component)
   const member = memberOf(registry, first.component)
   const defaults = useDefaults(sameMember ? member?.spec : null)
-  const { fields, places } = sharedFields(registry, elements)
+  const { fields, places, events } = sharedFields(registry, elements)
+  const binder = useBinder({ project, screen, element: first, state, registry, dispatch })
   const tag = `inspector:${screen.id}:${elements.map((element) => element.id).join(',')}`
 
   /** The value the selected elements hold for a prop, or `MIXED`. */
@@ -192,6 +217,26 @@ function ElementProps({
     group,
     fields: fields.filter((field) => field.group === group),
   }))
+  // The words and data an element holds beside its props. Each of its own words can show data.
+  const words: BindPlace = {
+    prop: null,
+    index: text?.kind === 'child' ? text.index : 0,
+    words: 'Text',
+    type: member?.props.find((prop) => prop.name === 'children')?.type ?? 'string',
+    required: false,
+  }
+  const boundWords = one
+    ? (first.children ?? []).flatMap((child, index) => {
+        const path = boundTo(child as ScreenValue)
+        return path === null ? [] : [{ index, path }]
+      })
+    : []
+  // What a press runs is asked first; what else an element reports is behind "More".
+  const mainEvents = events.filter(
+    (event) =>
+      event.required || MAIN_EVENTS.has(event.name) || first.props?.[event.name] !== undefined,
+  )
+  const moreEvents = events.filter((event) => !mainEvents.includes(event))
   const simple = groups.filter((each) => each.group === 'content' || each.group === 'look')
   const more = groups.filter((each) => each.group === 'behaviour' || each.group === 'accessibility')
   const setInMore = more
@@ -202,6 +247,16 @@ function ElementProps({
     (field) => field.required && first.props?.[field.name] === undefined,
   )
 
+  const drawEvent = (event: MemberEvent) => (
+    <EventField
+      key={event.name}
+      place={placeFor(event)}
+      value={first.props?.[event.name]}
+      binder={binder}
+      disabled={!writable}
+    />
+  )
+
   const draw = (field: PropField) => (
     <PropControl
       key={field.name}
@@ -209,6 +264,7 @@ function ElementProps({
       value={shown(field.name)}
       fallback={defaults.get(field.name)}
       project={project}
+      binder={one ? binder : null}
       disabled={!writable}
       onSet={set}
     />
@@ -231,9 +287,20 @@ function ElementProps({
           </Text>
         ) : null}
       </Stack>
+      {one ? binder.refused : null}
+      {boundWords.map(({ index, path }) => (
+        <BoundField
+          key={index}
+          place={{ ...words, index }}
+          path={path}
+          binder={binder}
+          disabled={!writable}
+        />
+      ))}
       {text?.kind === 'child' || wordless ? (
         <FormField
           label="Text"
+          labelEnd={writable ? <BindButton place={words} binder={binder} /> : null}
           description={
             wordless
               ? 'The words it shows inside.'
@@ -283,7 +350,15 @@ function ElementProps({
           </Stack>
         ),
       )}
-      {more.some((each) => each.fields.length > 0) ? (
+      {mainEvents.length > 0 ? (
+        <Stack gap={3}>
+          <Heading level={4} size="md">
+            Actions
+          </Heading>
+          {mainEvents.map(drawEvent)}
+        </Stack>
+      ) : null}
+      {more.some((each) => each.fields.length > 0) || moreEvents.length > 0 ? (
         <Collapsible label={setInMore > 0 ? `More (${String(setInMore)} set)` : 'More'}>
           <Stack gap={5}>
             {more.map(({ group, fields: listed }) =>
@@ -296,20 +371,79 @@ function ElementProps({
                 </Stack>
               ),
             )}
+            {moreEvents.length > 0 ? (
+              <Stack gap={3}>
+                <Heading level={4} size="md">
+                  More actions
+                </Heading>
+                {moreEvents.map(drawEvent)}
+              </Stack>
+            ) : null}
           </Stack>
         </Collapsible>
       ) : null}
       {one && places.length + (takesChildren(member) ? 1 : 0) > 0 ? (
-        <Places element={first} places={places} inside={takesChildren(member)} project={project} />
+        <Places
+          element={first}
+          places={places}
+          inside={takesChildren(member)}
+          project={project}
+          binder={binder}
+          writable={writable}
+          onWords={(place, next) =>
+            dispatch(
+              [
+                {
+                  type: 'element.setProp',
+                  screen: screen.id,
+                  id: first.id,
+                  name: place.name,
+                  ...(next === null ? {} : { value: next }),
+                },
+              ],
+              {
+                label: `${title}: ${place.words.toLowerCase()} ${next === null ? 'not set' : quoted(next)}`,
+                tag: `${tag}:${place.name}`,
+              },
+            )
+          }
+        />
       ) : null}
       {fields.length === 0 && places.length === 0 && !one ? (
         <Text size="sm" tone="secondary">
           These elements share no props you can set together.
         </Text>
       ) : null}
+      {one ? binder.dialog : null}
     </Stack>
   )
 }
+
+/** The events a designer sets first: a press, a choice, a change, a form sent. */
+const MAIN_EVENTS = new Set([
+  'onClick',
+  'onPress',
+  'onSelect',
+  'onChange',
+  'onCheckedChange',
+  'onSubmit',
+  'onSend',
+  'onConfirm',
+  'onRowClick',
+])
+
+/** A prop as a place the screen's data or actions can fill. */
+const placeFor = (prop: {
+  name: string
+  words: string
+  type: string
+  required: boolean
+}): BindPlace => ({
+  prop: prop.name,
+  words: prop.words,
+  type: prop.type,
+  required: prop.required,
+})
 
 /** Whether a member draws words it is given as children: its `children` prop takes text. */
 function takesWords(member: ReturnType<typeof memberOf>): boolean {
@@ -323,30 +457,50 @@ function takesChildren(member: ReturnType<typeof memberOf>): boolean {
   return prop !== undefined && /ReactNode|ReactElement|JSX\.Element/.test(prop.type)
 }
 
-/** The places an element has for other elements, and what each holds now. */
+/**
+ * The places an element has for other elements, and what each holds now. A place can hold words or
+ * show data instead, and then it has a field of its own under the list.
+ */
 function Places({
   element,
   places,
   inside,
   project,
+  binder,
+  writable,
+  onWords,
 }: {
   element: ScreenElement
   places: readonly PlaceField[]
   inside: boolean
   project: Project
+  binder: Binder
+  writable: boolean
+  /** Writes a place's words, or empties it. */
+  onWords: (place: PlaceField, words: string | null) => void
 }) {
-  const holds = (value: unknown): string => {
-    const nodes = (Array.isArray(value) ? value : value === undefined ? [] : [value]).filter(
+  const nodesOf = (value: unknown): ScreenElement[] =>
+    (Array.isArray(value) ? value : value === undefined ? [] : [value]).filter(
       (item): item is ScreenElement =>
         typeof item === 'object' && item !== null && ('component' in item || '$block' in item),
     )
-    if (nodes.length === 0) return 'Nothing yet'
+  const holds = (value: unknown): string => {
+    const nodes = nodesOf(value)
+    if (nodes.length === 0) {
+      return typeof value === 'object' && value !== null && !Array.isArray(value)
+        ? 'Drawn from the screen’s data'
+        : 'Nothing yet'
+    }
     if (nodes.length === 1) return nodeName(nodes[0] as ScreenElement, project)
     return `${String(nodes.length)} elements`
   }
+  const asWords = (place: PlaceField) => typeof element.props?.[place.name] === 'string'
+  const bound = (place: PlaceField) => boundTo(element.props?.[place.name])
+  const listed = places.filter((place) => !asWords(place) && bound(place) === null)
+  const empty = listed.filter((place) => element.props?.[place.name] === undefined)
   const items = [
     ...(inside ? [{ term: 'Inside', detail: holds(element.children ?? []) }] : []),
-    ...places.map((place) => ({
+    ...listed.map((place) => ({
       term: place.required ? `${place.words} (needed)` : place.words,
       detail: holds(element.props?.[place.name]),
     })),
@@ -356,7 +510,68 @@ function Places({
       <Heading level={4} size="md">
         Places for other elements
       </Heading>
-      <DescriptionList items={items} />
+      {items.length === 0 ? null : <DescriptionList items={items} />}
+      {places.map((place) => {
+        const path = bound(place)
+        if (path !== null) {
+          return (
+            <BoundField
+              key={place.name}
+              place={placeFor(place)}
+              path={path}
+              binder={binder}
+              disabled={!writable}
+            />
+          )
+        }
+        if (!asWords(place)) return null
+        return (
+          <FormField
+            key={place.name}
+            label={place.words}
+            required={place.required}
+            labelEnd={writable ? <BindButton place={placeFor(place)} binder={binder} /> : null}
+          >
+            <Input
+              size="sm"
+              value={element.props?.[place.name] as string}
+              disabled={!writable}
+              onChange={(next) => onWords(place, next === '' && !place.required ? null : next)}
+            />
+          </FormField>
+        )
+      })}
+      {writable && empty.length > 0 ? (
+        <Inline>
+          <Menu
+            trigger={
+              <Button
+                variant="outline"
+                tone="neutral"
+                size="sm"
+                icon="add"
+                label="Put words or data in a place"
+              />
+            }
+            items={empty.map((place) => ({
+              kind: 'submenu' as const,
+              label: place.words,
+              items: [
+                { label: 'Words', onSelect: () => onWords(place, place.words) },
+                ...binder.paths(placeFor(place)).map((path) => ({
+                  label: pathWords(path.path),
+                  onSelect: () => binder.bind(placeFor(place), path.path),
+                })),
+                {
+                  label: 'New data…',
+                  icon: 'add' as const,
+                  onSelect: () => binder.ask(placeFor(place)),
+                },
+              ],
+            }))}
+          />
+        </Inline>
+      ) : null}
     </Stack>
   )
 }
@@ -376,6 +591,7 @@ function PropControl({
   value,
   fallback,
   project,
+  binder,
   disabled,
   onSet,
 }: {
@@ -383,6 +599,8 @@ function PropControl({
   value: Shown
   fallback: string | undefined
   project: Project
+  /** Shows data in the prop, or `null` while several elements are selected. */
+  binder: Binder | null
   disabled: boolean
   onSet: (field: PropField, value: ScreenValue | undefined, words: string) => void
 }) {
@@ -392,7 +610,10 @@ function PropControl({
       ? (project.assets[String(value.$asset)]?.name ?? 'An asset')
       : null
 
-  // A value bound to the screen's data, or an asset, is shown and not edited here.
+  if (bound !== null && binder !== null) {
+    return <BoundField place={placeFor(field)} path={bound} binder={binder} disabled={disabled} />
+  }
+  // A value several elements bind, or an asset, is shown and not edited here.
   if (bound !== null || asset !== null) {
     return (
       <FormField
@@ -408,11 +629,17 @@ function PropControl({
   const control = field.control
   const explicit = value === MIXED ? undefined : value
   const note = defaultWords(field, fallback)
+  // A choice of look seldom follows data, so it offers the link only where some data fits.
+  const linked =
+    binder !== null &&
+    !disabled &&
+    (field.group !== 'look' || binder.paths(placeFor(field)).length > 0)
+  const link = linked ? <BindButton place={placeFor(field)} binder={binder} /> : null
 
   switch (control.kind) {
     case 'switch': {
       const on = explicit === undefined ? fallback === 'true' : explicit === true
-      return (
+      const toggle = (
         <Switch
           label={value === MIXED ? `${field.words} (mixed)` : field.words}
           checked={on}
@@ -426,10 +653,18 @@ function PropControl({
           }
         />
       )
+      return link === null ? (
+        toggle
+      ) : (
+        <Inline justify="between" align="center">
+          {toggle}
+          {link}
+        </Inline>
+      )
     }
     case 'text':
       return (
-        <FormField label={field.words} required={field.required} description={note}>
+        <FormField label={field.words} required={field.required} description={note} labelEnd={link}>
           <Input
             size="sm"
             value={typeof explicit === 'string' ? explicit : ''}
@@ -443,7 +678,7 @@ function PropControl({
       )
     case 'number':
       return (
-        <FormField label={field.words} required={field.required} description={note}>
+        <FormField label={field.words} required={field.required} description={note} labelEnd={link}>
           <NumberInput
             size="sm"
             value={typeof explicit === 'number' ? explicit : null}
@@ -465,7 +700,7 @@ function PropControl({
         label: valueWords(option),
       }))
       return (
-        <FormField label={field.words} required={field.required} description={note}>
+        <FormField label={field.words} required={field.required} description={note} labelEnd={link}>
           <Combobox
             size="sm"
             options={options}
@@ -496,7 +731,12 @@ function PropControl({
       }))
       if (control.options.length <= 3 && current !== undefined && value !== MIXED) {
         return (
-          <FormField label={field.words} required={field.required} description={note}>
+          <FormField
+            label={field.words}
+            required={field.required}
+            description={note}
+            labelEnd={link}
+          >
             <SegmentedControl
               size="sm"
               label={field.words}
@@ -510,7 +750,7 @@ function PropControl({
       }
       // The list's empty choice names the default, so the field needs no line saying it.
       return (
-        <FormField label={field.words} required={field.required}>
+        <FormField label={field.words} required={field.required} labelEnd={link}>
           <Select
             size="sm"
             options={options}

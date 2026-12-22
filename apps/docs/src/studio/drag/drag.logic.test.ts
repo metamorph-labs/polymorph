@@ -110,6 +110,31 @@ describe('the layers', () => {
     expect(layerMarkOf(places, { parent: ACTIONS, index: 1 })).toEqual({ id: SECOND, at: 'before' })
     expect(layerMarkOf(places, { parent: ACTIONS, index: 3 })).toEqual({ id: THIRD, at: 'after' })
   })
+
+  it('puts a drop inside an element drawn for each item of a list, and never beside it', () => {
+    const stack = { id: 'n_eachitem', component: 'Stack', children: [] }
+    const screen = {
+      ...signIn,
+      inputs: [...signIn.inputs, { name: 'rows', type: '{ id: string }[]' }],
+      root: {
+        ...signIn.root,
+        children: [{ $each: 'rows', as: 'row', key: 'row.id', element: stack }],
+      },
+    } as unknown as Screen
+    const within: Project = { ...project, screens: { ...project.screens, [screen.id]: screen } }
+    const drawn = stageModel(
+      screen,
+      new Map(),
+      {
+        ...carryOf(text()),
+        readings: readSpots(within, screen.id, text(), { registry: REGISTRY }),
+      },
+      REGISTRY,
+    )
+    expect(layerSpotAt(drawn, stack.id, 'into').spot).toEqual({ parent: stack.id, index: 0 })
+    expect(layerSpotAt(drawn, stack.id, 'before').spot).toBeNull()
+    expect(layerSpotAt(drawn, stack.id, 'after').spot).toBeNull()
+  })
 })
 
 describe('the keyboard’s walk', () => {

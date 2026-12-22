@@ -1,4 +1,4 @@
-import { sampleData, type Json, type Screen } from '@polymorph/project'
+import { type Screen } from '@polymorph/project'
 import {
   Alert,
   Button,
@@ -17,7 +17,8 @@ import {
 } from '@polymorph/react-ui'
 import { useState, type FormEvent } from 'react'
 
-import { inputSources, sourceValue, writeSource, type StateSource } from '../data/sources'
+import { inputSources, sourceValue, writeSource } from '../data/sources'
+import { SampleChoice } from '../data/SampleChoice'
 import { ValueEditor } from '../data/ValueEditor'
 import { screenTitle } from '../../screen/names'
 import type { InspectorSectionProps } from '../sections'
@@ -248,9 +249,7 @@ export function StatesSection({
                   optional
                   onChange={write}
                 />
-                {value === undefined && writable ? (
-                  <SampleStart source={source} onStart={write} />
-                ) : null}
+                {writable ? <SampleChoice source={source} value={value} onWrite={write} /> : null}
               </Stack>
             )
           })}
@@ -484,30 +483,5 @@ function DeleteStateDialog({
       confirmLabel="Delete"
       onConfirm={onConfirm}
     />
-  )
-}
-
-/**
- * What a value the state leaves out shows, and a press that writes that sample into the state, so
- * the sample's rows and fields can be changed and taken out one by one, down to an empty list.
- */
-function SampleStart({ source, onStart }: { source: StateSource; onStart: (value: Json) => void }) {
-  return (
-    <Inline gap={2} align="center">
-      <Text size="sm" tone="secondary">
-        Not set: the canvas shows sample data.
-      </Text>
-      <Button
-        variant="ghost"
-        tone="neutral"
-        size="sm"
-        label="Start from a sample"
-        aria-label={`Start ${source.label} from a sample`}
-        onClick={() => {
-          const sample = sampleData(source.shape, { name: source.path.at(-1) ?? '' })
-          if (sample !== undefined) onStart(sample)
-        }}
-      />
-    </Inline>
   )
 }

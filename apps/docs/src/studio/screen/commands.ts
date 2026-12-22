@@ -1,6 +1,7 @@
 import {
   freshIds,
   newId,
+  removeDrawn,
   removeElement,
   type IdKind,
   type Operation,
@@ -102,6 +103,13 @@ function after(place: Place, gone: ReadonlySet<string>): string[] {
 export function removeSelection(project: Project, screen: Screen, ids: readonly string[]): Edit {
   const found = outermost(screen, ids)
   if (found.length === 0) return refused('Select an element to remove.')
+  // An element drawn from data goes with the list or the choice that draws it, one at a time.
+  const [only] = found
+  if (found.length === 1 && only !== undefined && only.seat.kind === 'nested') {
+    const built = removeDrawn(project, screen, only.node.id as string)
+    if (!built.ok) return refused(built.faults[0]?.message ?? 'This element can’t be removed.')
+    return { ok: true, ops: built.ops, label: `Remove ${namesOf(found, project)}`, selection: [] }
+  }
   const ops: Operation[] = []
   for (const place of found) {
     const reason = seatReason(place, 'removed')

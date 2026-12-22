@@ -9,8 +9,8 @@ import { propWords } from '../screen/layers'
  * is a choice, `true` and `false` a switch, a text a field, a number a number field. A design
  * value, such as a spacing step, is a choice of the system's own steps, never a length typed in.
  * A prop that takes a node is a place that holds other elements, which the layers show and the
- * inspector lists. A handler, data shaped for code and a prop the ladder owns (`patch`) get no
- * control here.
+ * inspector lists. A handler takes one of the screen's actions. Data shaped for code is edited in
+ * the Data section, and a prop the ladder owns (`patch`) gets no control.
  */
 
 /** The kind of control a prop gets. */
@@ -32,6 +32,8 @@ export interface PropField {
   control: FieldKind
   required: boolean
   group: FieldGroup
+  /** The type the vocabulary gives the prop. */
+  type: string
 }
 
 /** A prop that takes a node: a place that holds other elements. */
@@ -39,12 +41,17 @@ export interface PlaceField {
   name: string
   words: string
   required: boolean
+  type: string
 }
+
+/** A prop a press or a change runs (`onClick`), which takes one of the screen's actions. */
+export type EventField = PlaceField
 
 /** What a member's props offer the inspector. */
 export interface MemberFields {
   fields: PropField[]
   places: PlaceField[]
+  events: EventField[]
 }
 
 /**
@@ -88,7 +95,8 @@ const NODE_TYPES = /^(ReactNode|ReactElement\b|JSX\.Element|Element\b)/
 /** What a prop's type makes of it: a control, a place, or nothing here. */
 export function readType(type: string): FieldKind | 'place' | null {
   if (type.includes('=>')) return null
-  const parts = unionParts(type)
+  // A checkbox's third look, neither on nor off, is its group's to say, so it reads as a switch.
+  const parts = unionParts(type).filter((part) => part !== '"indeterminate"')
   if (parts.length === 0) return null
   if (parts.some((part) => NODE_TYPES.test(part))) return 'place'
   if (parts.every((part) => part === 'false' || part === 'true' || part === 'boolean')) {
@@ -143,16 +151,26 @@ export function memberFields(member: {
   }
   const props = [...member.props]
     .filter((prop) => !prop.name.includes('.') && !prop.name.startsWith('data-'))
-    .filter((prop) => !NOT_HERE.has(prop.name) && !/^on[A-Z]/.test(prop.name))
+    .filter((prop) => !NOT_HERE.has(prop.name))
     .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, 'en'))
   const fields: PropField[] = []
   const places: PlaceField[] = []
+  const events: EventField[] = []
   for (const prop of props) {
+    if (/^on[A-Z]/.test(prop.name)) {
+      events.push({
+        name: prop.name,
+        words: propWords(prop.name),
+        required: !prop.optional,
+        type: prop.type,
+      })
+      continue
+    }
     const read = readType(prop.type)
     if (read === null) continue
     const words = propWords(prop.name)
     if (read === 'place') {
-      places.push({ name: prop.name, words, required: !prop.optional })
+      places.push({ name: prop.name, words, required: !prop.optional, type: prop.type })
       continue
     }
     fields.push({
@@ -161,9 +179,10 @@ export function memberFields(member: {
       control: read,
       required: !prop.optional,
       group: groupOf(prop.name, read),
+      type: prop.type,
     })
   }
-  return { fields, places }
+  return { fields, places, events }
 }
 
 type Member = ProjectRegistry['components'][number] & {

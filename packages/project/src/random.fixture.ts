@@ -391,6 +391,26 @@ const MAKERS: Record<string, [weight: number, Maker]> = {
       }
     },
   ],
+  setChildren: [
+    2,
+    (project, rand) => {
+      const found = someNode(
+        project,
+        rand,
+        (place) => isElementValue(place.node) && (place.node.children?.length ?? 0) > 0,
+      )
+      if (found === null || !isElementValue(found.place.node)) return null
+      const children = found.place.node.children ?? []
+      return [
+        {
+          type: 'element.setChildren',
+          screen: found.screen.id,
+          id: found.place.node.id as string,
+          children: rand.chance(0.5) ? [...children].reverse() : children.slice(1),
+        },
+      ]
+    },
+  ],
   setStates: [
     2,
     (project, rand) => {

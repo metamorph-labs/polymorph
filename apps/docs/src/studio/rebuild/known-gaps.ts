@@ -25,46 +25,19 @@ const BOTH: readonly Run[] = ['mouse', 'keys']
 
 export const KNOWN_GAPS = {
   'screen-data': {
-    what: 'Give a screen its own data and actions',
-    why: 'Studio has no place to add a piece of data with its type, such as the email a field shows, or an action a control runs, such as signing in. A screen gets data only as samples when a member needs it.',
-    on: {
-      'sign-in': BOTH,
-      onboarding: BOTH,
-      settings: BOTH,
-      ticket: BOTH,
-      inbox: BOTH,
-      overview: BOTH,
-      billing: BOTH,
-      issue: BOTH,
-      accounts: BOTH,
-      assistant: BOTH,
-    },
+    what: 'Give a screen data of a shape made for code',
+    why: 'Add data offers words, numbers, choices, lists and groups of those, and the shapes the elements name. A group of stats, a table’s typed columns and a table’s row handlers are none of these.',
+    on: { inbox: BOTH },
   },
   bind: {
     what: 'Show the screen’s data in a prop, or run one of its actions',
-    why: 'The inspector shows a prop bound to the screen’s data but cannot bind one: a field’s value cannot be set to the email the screen holds, and a form’s submit cannot be set to its sign-in action.',
-    on: {
-      'sign-in': BOTH,
-      onboarding: BOTH,
-      settings: BOTH,
-      ticket: BOTH,
-      inbox: BOTH,
-      overview: BOTH,
-      billing: BOTH,
-      issue: BOTH,
-      accounts: BOTH,
-      assistant: BOTH,
-    },
-  },
-  'words-in-place': {
-    what: 'Write words in a place that holds elements',
-    why: 'A place such as a sign-in card’s description takes words or elements. The inspector lists it as a place for elements and offers no field for words.',
-    on: { 'sign-in': BOTH },
+    why: 'A table’s row id is worked out by code, so the inspector has no control for it.',
+    on: { inbox: BOTH },
   },
   'default-written': {
     what: 'Write a prop’s default out',
     why: 'Choosing a prop’s default in the inspector takes the prop off, since the member draws the same either way. The starter writes a few defaults out, such as a confirm dialog’s danger tone, which Studio would leave off.',
-    on: { billing: BOTH, issue: BOTH },
+    on: { accounts: BOTH, billing: BOTH, issue: BOTH, ticket: BOTH },
   },
   'no-control': {
     what: 'Set a prop the inspector has no control for',
@@ -86,28 +59,18 @@ export const KNOWN_GAPS = {
   },
   'structured-data': {
     what: 'Give an element data of its own, such as a chart’s series',
-    why: 'The Data section edits data an element holds itself only once it holds some. A new chart’s series come as sample data the screen holds, and nothing turns them into the chart’s own.',
-    on: { overview: BOTH, issue: BOTH },
+    why: 'The Data section has no sample to start this data from, or no editor for it.',
+    on: {},
   },
   'text-beside-elements': {
     what: 'Write words beside elements in one place',
     why: 'A place such as a card’s footer can hold words and a link side by side. Insert puts in members only, and the Text field writes an element’s own words.',
     on: { 'sign-in': BOTH },
   },
-  repeat: {
-    what: 'Repeat an element for each item of a list',
-    why: 'Studio shows an element drawn for each item of the screen’s data, but has no way to make one.',
-    on: { ticket: BOTH, billing: BOTH, accounts: BOTH, assistant: BOTH },
-  },
-  choose: {
-    what: 'Show one element or another by the screen’s data',
-    why: 'Studio shows elements chosen by a value of the screen’s data, but has no way to make the choice.',
-    on: { ticket: BOTH },
-  },
   'data-nothing': {
     what: 'Give a piece of a state’s data no value on purpose',
-    why: 'A field left empty in a state’s data takes the sample again. There is no way to say a value is empty on purpose, such as no density chosen yet or no one assigned.',
-    on: { settings: BOTH, ticket: BOTH },
+    why: 'A state’s value is left empty on purpose from the line under it. A value inside a row or a group has no such line.',
+    on: {},
   },
   'data-cell': {
     what: 'Type a value inside a row that holds a list or a group of fields',
@@ -131,18 +94,8 @@ export const KNOWN_GAPS = {
   },
   'sample-data-left': {
     what: 'Take out sample data the screen no longer shows',
-    why: 'A member that needs data brings a sample of its own. Once the member shows the screen’s own data, the sample stays, and Studio has no way to take it out.',
-    on: {
-      onboarding: BOTH,
-      settings: BOTH,
-      ticket: BOTH,
-      inbox: BOTH,
-      overview: BOTH,
-      billing: BOTH,
-      issue: BOTH,
-      accounts: BOTH,
-      assistant: BOTH,
-    },
+    why: 'Data and actions takes out only what nothing on the screen uses.',
+    on: {},
   },
 } as const satisfies Record<string, KnownGap>
 

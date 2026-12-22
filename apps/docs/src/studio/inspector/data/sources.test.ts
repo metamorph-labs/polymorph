@@ -9,11 +9,12 @@ import { describe, expect, it } from 'vitest'
 
 import { REGISTRY } from '../../../registry'
 import { loadStarter } from '../../starter/starter'
+import { memberTypes } from './DataDialog'
+import { memberTypeWords } from './words'
 import {
   dataSources,
   fromWritten,
   inputSources,
-  listsAround,
   mayShowData,
   shapeAt,
   sourceValue,
@@ -142,7 +143,6 @@ describe('an element’s sources', () => {
         ],
       } as Screen['root'],
     }
-    expect(listsAround(repeated.root, 'n_item0000')).toEqual([{ each: 'tickets', as: 'ticket' }])
     const item = { id: 'n_item0000', component: 'Text', children: [] } as ScreenElement
     expect(mayShowData(repeated, item)).toBe(true)
     expect(dataSources(repeated, item, REGISTRY)).toMatchObject([
@@ -191,5 +191,25 @@ describe('a change to state data', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.faults[0]?.message).toContain('`tickets[0].id`')
+  })
+})
+
+describe('the kinds of data made for an element', () => {
+  const words = (held?: Parameters<typeof memberTypes>[1]) =>
+    memberTypes(REGISTRY, held).map((each) => memberTypeWords(each.type, each.list))
+
+  it('leaves out what a product sets in code, and names each list in the plural', () => {
+    const offered = words()
+    expect(offered).toContain('Chart data')
+    expect(offered).toContain('List of timeline events')
+    expect(offered).toContain('List of chart series')
+    expect(offered).toContain('List of radar axes')
+    expect(offered.filter((each) => /messages$|patch$/.test(each))).toEqual([])
+  })
+
+  it('keeps the kind the data has already', () => {
+    expect(words({ kind: 'member', type: 'BoardMessages', list: false })).toContain(
+      'Board messages',
+    )
   })
 })

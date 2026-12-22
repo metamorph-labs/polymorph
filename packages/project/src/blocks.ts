@@ -536,6 +536,7 @@ const ELEMENT_OPS = new Set<Operation['type']>([
   'element.unwrap',
   'element.setProp',
   'element.setText',
+  'element.setChildren',
   'element.setException',
   'element.setStates',
 ])

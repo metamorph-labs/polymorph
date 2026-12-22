@@ -95,8 +95,9 @@ export function layerSpotAt(model: StageModel, row: string, zone: RowZone): Foun
   const top = moved && (at.parent === null || !model.carried.has(at.parent.id))
   if (moved && !top) return nothing
   const seat = at.seat
-  if (seat.kind === 'nested') return nothing
-  if (seat.kind === 'root' || zone === 'into' || zone === 'into-first') {
+  // Beside an element drawn from data is no place of its own: its list or its choice is.
+  if (seat.kind === 'nested' && (moved || !zone.startsWith('into'))) return nothing
+  if (seat.kind === 'root' || seat.kind === 'nested' || zone === 'into' || zone === 'into-first') {
     if (moved) return nothing
     return inside(model, row, zone === 'into-first')
   }

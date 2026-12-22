@@ -1458,6 +1458,13 @@ export const KOTLIN_KEYWORDS = new Set(
 )
 const KOTLIN_TAKEN = new Set([...KOTLIN_KEYWORDS, 'equals', 'hashCode', 'toString'])
 
+/**
+ * Whether a language some screen is emitted in has taken a word, so no input and no list's item is
+ * named it. A tool that makes names for a person asks here before the check would refuse one.
+ */
+export const isTakenWord = (name: string): boolean =>
+  RESERVED.has(name) || SWIFT_KEYWORDS.has(name) || KOTLIN_TAKEN.has(name)
+
 /** `InboxView` and `InboxScreen` → `Inbox`; a name with neither suffix is used whole. */
 export function screenStem(name: string): string {
   return name.replace(/(View|Screen)$/, '')

@@ -243,28 +243,42 @@ export class Hands {
     await userEvent.keyboard('{Enter}')
   }
 
-  /** Chooses an item of a menu its trigger opens. */
-  async menu(trigger: HTMLElement, item: string) {
+  /**
+   * Chooses an item of a menu its trigger opens, by its name or a pattern of it. Given two, the
+   * first opens a menu beside it, and the second is chosen there.
+   */
+  async menu(trigger: HTMLElement, item: string | RegExp, inner?: string) {
     // A menu that just closed takes a moment to let go; a press before then does not open it.
     await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull())
     await settle()
     if (this.run === 'mouse') {
       await userEvent.click(trigger)
-      const entry = await vi.waitFor(() => found(() => menuItem(item), `the menu item ${item}`))
-      await userEvent.click(entry)
+      for (const each of inner === undefined ? [item] : [item, inner]) {
+        const entry = await vi.waitFor(() => found(() => menuItem(each), `the menu item ${each}`))
+        await userEvent.click(entry)
+      }
       return
     }
     await tabTo(trigger)
     await userEvent.keyboard('{Enter}')
-    await vi.waitFor(() => found(() => menuItem(item), `the menu item ${item}`))
-    for (let step = 0; step < 30; step += 1) {
-      const active = document.activeElement
-      if (active instanceof HTMLElement && accessibleText(active) === item) break
+    await this.walkMenu(item)
+    if (inner === undefined) {
+      await userEvent.keyboard('{Enter}')
+      return
+    }
+    await userEvent.keyboard('{ArrowRight}')
+    await this.walkMenu(inner)
+    await userEvent.keyboard('{Enter}')
+  }
+
+  /** Moves down an open menu with the arrows to an item. */
+  private async walkMenu(item: string | RegExp) {
+    const wanted = await vi.waitFor(() => found(() => menuItem(item), `the menu item ${item}`))
+    for (let step = 0; step < 60 && document.activeElement !== wanted; step += 1) {
       await userEvent.keyboard('{ArrowDown}')
       await settle()
     }
-    expect(accessibleText(document.activeElement as HTMLElement)).toBe(item)
-    await userEvent.keyboard('{Enter}')
+    expect(document.activeElement).toBe(wanted)
   }
 
   /**
@@ -354,9 +368,12 @@ const openList = () =>
     each.checkVisibility(),
   ) ?? null
 
-const menuItem = (name: string) =>
+const menuItem = (name: string | RegExp) =>
   [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
-    (each) => accessibleText(each) === name && each.checkVisibility(),
+    (each) =>
+      (typeof name === 'string'
+        ? accessibleText(each) === name
+        : name.test(accessibleText(each))) && each.checkVisibility(),
   ) ?? null
 
 /** The value a cell's control shows, as the data holds it. */

@@ -40,6 +40,9 @@ systems, palettes and the theme laws.
   its folder, as paths and contents. The files are the same bytes on every run. Reading gives a
   screen edited outside the tool the ids it had in `previous`, and upgrades an older format.
 - `bundle(files)` and `unbundle(text)`: the files as one `.polymorph` file.
+- `addData`, `changeData`, `removeData`, `dataForProp`, `repeatElement` and `chooseElement`: the
+  operations that give a screen its data and actions, show them in a prop, draw an element for each
+  item of a list, and draw one or another by a value.
 - `newId`, `assignIds` and `matchIds`: the lasting ids of screens, states, elements and the rest.
 - `sanitiseSvg(text)`, `sniff(bytes)` and `LIMITS`: what an imported file is, and what of it is
   kept.

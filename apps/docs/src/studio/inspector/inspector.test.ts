@@ -14,6 +14,7 @@ describe('the inspector’s fields', () => {
   it('reads a prop’s control from its type', () => {
     expect(readType('"sm" | "md" | "lg"')).toEqual({ kind: 'choice', options: ['sm', 'md', 'lg'] })
     expect(readType('false | true')).toEqual({ kind: 'switch' })
+    expect(readType('false | true | "indeterminate" | undefined')).toEqual({ kind: 'switch' })
     expect(readType('string | undefined')).toEqual({ kind: 'text' })
     expect(readType('number | undefined')).toEqual({ kind: 'number' })
     expect(readType('0 | 1 | 2 | 10')).toEqual({ kind: 'choice', options: [0, 1, 2, 10] })

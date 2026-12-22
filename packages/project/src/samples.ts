@@ -1,4 +1,4 @@
-import { readDataType, type DataShape } from '@polymorph/spec/validate'
+import { readDataType, type DataShape, type SpecDataType } from '@polymorph/spec/validate'
 
 import { newId } from './ids'
 import type { Json, Project, ProjectRegistry, ScreenElement, ScreenValue } from './model'
@@ -36,7 +36,7 @@ const SAMPLE_ROWS: readonly Json[] = [
 ]
 
 /** Names a type uses that are the language's or the page's, never a member's type parameter. */
-const GLOBAL_TYPES = new Set([
+export const GLOBAL_TYPES = new Set([
   'Array',
   'Blob',
   'Date',
@@ -242,9 +242,10 @@ export function sampleData(shape: DataShape, hint: SampleHint = {}): Json | unde
 }
 
 /** A list's name as its item's: `options` → `option`, `entries` → `entry`. */
-function singular(name: string): string {
+export function singular(name: string): string {
   if (/ies$/.test(name)) return `${name.slice(0, -3)}y`
-  if (/(ses|xes)$/.test(name)) return name.slice(0, -2)
+  // `statuses` and `boxes` lose two letters; `cases` and `houses` lose one.
+  if (/(ss|x|ch|sh|(?<![aeo])us)es$/.test(name)) return name.slice(0, -2)
   return name.replace(/s$/, '')
 }
 
@@ -285,7 +286,7 @@ function needsHandler(shape: DataShape, depth = 0): boolean {
 /* -------------------------------------------------------------------------- */
 
 /** A JSON value as a screen writes it in a prop: each object as a structured object. */
-function asWritten(value: Json): ScreenValue {
+export function asWritten(value: Json): ScreenValue {
   if (Array.isArray(value)) return value.map(asWritten) as ScreenValue
   if (typeof value === 'object' && value !== null) {
     return {
@@ -358,7 +359,7 @@ const camel = (member: string): string => {
 const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1)
 
 /** The first of `name`, `name2`, `name3`… that is not taken, which it then takes. */
-function freeName(name: string, taken: Set<string>): string {
+export function freeName(name: string, taken: Set<string>): string {
   let free = name
   for (let count = 2; taken.has(free); count += 1) free = `${name}${count}`
   taken.add(free)
@@ -366,20 +367,42 @@ function freeName(name: string, taken: Set<string>): string {
 }
 
 /** A printed type without a trailing `| undefined`. */
-const defined = (type: string): string =>
+export const defined = (type: string): string =>
   type
     .replace(/\s*\|\s*undefined\s*$/, '')
     .replace(/^undefined\s*\|\s*/, '')
     .trim()
 
 /** The capitalised names a printed type uses. */
-const namesIn = (type: string): string[] => [
+export const namesIn = (type: string): string[] => [
   ...new Set(
     [...type.replace(/(["'`])(?:\\.|(?!\1).)*\1/g, '').matchAll(/\b[A-Z][A-Za-z0-9_]*\b/g)].map(
       (match) => match[0],
     ),
   ),
 ]
+
+/**
+ * The type parameters a member's props use: each name handed to a generic data type that no data
+ * type and no global has, such as `Row` in DataTable's `DataTableColumn<Row>[]`.
+ */
+export function typeParams(
+  props: readonly { readonly type: string }[],
+  dataTypes: readonly SpecDataType[],
+): Set<string> {
+  const known = new Set(dataTypes.map((type) => type.name))
+  const generic = new Set(
+    dataTypes.filter((type) => (type.params ?? []).length > 0).map((type) => type.name),
+  )
+  return new Set(
+    props.flatMap((prop) =>
+      [...prop.type.matchAll(/\b([A-Z]\w*)<\s*([A-Z]\w*)\s*>/g)]
+        .filter(([, outer, inner]) => generic.has(outer as string) && !known.has(inner as string))
+        .map(([, , inner]) => inner as string)
+        .filter((name) => !GLOBAL_TYPES.has(name)),
+    ),
+  )
+}
 
 /** A new element and what it needs beside it. */
 export type DataElementResult =
@@ -423,20 +446,7 @@ export function newElementWithData(
       : component?.parts.find((candidate) => candidate.name === part)?.props
   if (props === undefined) return plain
   const dataTypes = registry.dataTypes ?? []
-  const known = new Set(dataTypes.map((type) => type.name))
-  const generic = new Set(
-    dataTypes.filter((type) => (type.params ?? []).length > 0).map((type) => type.name),
-  )
-  // The member's type parameter is the name it hands a generic data type that no data type and
-  // no global has: `Row` in DataTable's `DataTableColumn<Row>[]`.
-  const params = new Set(
-    props.flatMap((prop) =>
-      [...prop.type.matchAll(/\b([A-Z]\w*)<\s*([A-Z]\w*)\s*>/g)]
-        .filter(([, outer, inner]) => generic.has(outer as string) && !known.has(inner as string))
-        .map(([, , inner]) => inner as string)
-        .filter((name) => !GLOBAL_TYPES.has(name)),
-    ),
-  )
+  const params = typeParams(props, dataTypes)
   const concrete = (type: string): string =>
     params.size === 0
       ? defined(type)

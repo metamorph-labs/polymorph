@@ -1,4 +1,5 @@
 import {
+  listsAround,
   sampleData,
   type Json,
   type Operation,
@@ -54,9 +55,6 @@ export type DataSource = StateSource | PropSource
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-
-const isElement = (value: unknown): value is ScreenElement =>
-  isRecord(value) && typeof value['component'] === 'string' && typeof value['id'] === 'string'
 
 /* -------------------------------------------------------------------------- */
 /* Values                                                                     */
@@ -204,37 +202,6 @@ export function propsOf(
 /* Sources                                                                    */
 /* -------------------------------------------------------------------------- */
 
-/** The lists (`$each`) that hold the element with this id, outermost first. */
-export function listsAround(root: ScreenElement, id: string): { each: string; as: string }[] {
-  const found: { each: string; as: string }[] = []
-  const search = (value: unknown, around: { each: string; as: string }[]): boolean => {
-    if (Array.isArray(value)) return value.some((item) => search(item, around))
-    if (!isRecord(value)) return false
-    if (isElement(value)) {
-      if (value.id === id) {
-        found.push(...around)
-        return true
-      }
-      return (
-        Object.values(value.props ?? {}).some((prop) => search(prop, around)) ||
-        (value.children ?? []).some((child) => search(child, around))
-      )
-    }
-    if (typeof value['$each'] === 'string' && typeof value['as'] === 'string') {
-      return search(value['element'], [...around, { each: value['$each'], as: value['as'] }])
-    }
-    if (typeof value['$when'] === 'string' && isRecord(value['cases'])) {
-      return Object.values(value['cases']).some((branch) => search(branch, around))
-    }
-    if (isRecord(value['$object'])) {
-      return Object.values(value['$object']).some((field) => search(field, around))
-    }
-    return false
-  }
-  search(root, [])
-  return found
-}
-
 /** A source for a binding path into the screen's data, or `undefined` for an action or no input. */
 function stateSource(
   screen: Screen,
@@ -272,15 +239,39 @@ export function mayShowData(screen: Screen, element: ScreenElement): boolean {
   const inputs = new Set(
     screen.inputs.filter((input) => !isActionType(input.type)).map((input) => input.name),
   )
-  const props = Object.values(element.props ?? {})
+  const values = [...Object.values(element.props ?? {}), ...(element.children ?? [])]
   return (
-    props.some(
+    values.some(
       (value) =>
         Array.isArray(value) ||
         (isRecord(value) &&
           (isRecord(value['$object']) ||
             (typeof value['$'] === 'string' && inputs.has(value['$'].split('.')[0] as string)))),
     ) || listsAround(screen.root, element.id).length > 0
+  )
+}
+
+/** A prop that takes data with more than one value in it: a chart's series, a select's options. */
+export interface DataProp {
+  name: string
+  type: string
+  required: boolean
+}
+
+/** Props that hold a member's own fixed words, which a product translates in code. */
+const CODE_WORDS = new Set(['messages', 'roleDescriptions'])
+
+/** The props of a member or a part that take a list or a group of fields. */
+export function dataProps(component: string, registry: ProjectRegistry): DataProp[] {
+  const dataTypes = registry.dataTypes ?? []
+  return propsOf(component, registry).flatMap((prop) =>
+    prop.name === 'children' ||
+    prop.name === 'patch' ||
+    CODE_WORDS.has(prop.name) ||
+    prop.type.includes('ReactNode') ||
+    !isStructured(readDataType(prop.type, dataTypes))
+      ? []
+      : [{ name: prop.name, type: prop.type, required: !prop.optional }],
   )
 }
 
@@ -324,6 +315,14 @@ export function dataSources(
       shape,
       value: data,
     })
+  }
+  for (const child of element.children ?? []) {
+    const path = isRecord(child) ? child['$'] : undefined
+    if (typeof path !== 'string' || items.has(path.split('.')[0] as string)) continue
+    const source = stateSource(screen, path, 'Text', undefined, undefined, dataTypes)
+    if (source !== undefined && !sources.some((each) => each.key === source.key)) {
+      sources.push(source)
+    }
   }
   const inner = lists.at(-1)
   if (inner !== undefined && !items.has(inner.each.split('.')[0] as string)) {

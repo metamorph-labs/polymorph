@@ -6,6 +6,7 @@ import type { StudioSlotProps } from '../shell/slots'
 import { ElementFields } from './ElementFields'
 import { ScreenFields } from './ScreenFields'
 import { INSPECTOR_SECTIONS, type InspectorSection } from './sections'
+import { stateOnShow } from './target'
 
 export interface InspectorProps extends StudioSlotProps {
   /** The sections drawn after the inspector's own fields; `INSPECTOR_SECTIONS` when absent. */
@@ -42,6 +43,7 @@ export function Inspector({ sections = INSPECTOR_SECTIONS, ...slot }: InspectorP
           screen={screen}
           places={selection.places}
           registry={registry}
+          state={stateOnShow(screen, slot.view.state)}
           writable={writable}
           dispatch={dispatch}
         />

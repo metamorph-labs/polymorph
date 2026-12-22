@@ -107,6 +107,7 @@ function setterKey(op: Operation): string | undefined {
       return op.insert === true || op.text === null
         ? undefined
         : `${op.type} ${op.screen} ${op.id} ${op.index}`
+    case 'element.setChildren':
     case 'element.setException':
     case 'element.setStates':
       return `${op.type} ${op.screen} ${op.id}`

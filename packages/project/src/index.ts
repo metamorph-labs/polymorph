@@ -13,6 +13,7 @@
  * older format (`upgrade.ts`), what may come in from outside (`safe.ts`), the payload of a Studio
  * link (`link.ts`), the format's published JSON Schemas (`schema.ts`), the operations that are the
  * one way a project changes (`ops.ts`), undo, redo, the history log and versions (`history.ts`),
+ * a screen's data and what shows it (`screen-data.ts`),
  * the system's token table, overrides and readability (`system.ts`), the reach of a system change
  * (`impact.ts`), a one-off or a system change for one wish (`decide.ts`), where a project is kept
  * and how a change made outside merges with one made inside (`storage.ts`), what Studio and a
@@ -109,6 +110,52 @@ export type {
 } from './ops'
 export { newElementWithData, SAMPLE_ROW_TYPE, sampleData, TYPES_MODULE } from './samples'
 export type { DataElementResult, SampleHint } from './samples'
+export {
+  actionsForProp,
+  addCase,
+  addCaseFrom,
+  addData,
+  besideChoice,
+  changeCase,
+  changeData,
+  chooseElement,
+  conformed,
+  dataForProp,
+  dataPaths,
+  dataUses,
+  deciders,
+  formAround,
+  freeDataName,
+  listPaths,
+  listsAround,
+  readDataKind,
+  removeData,
+  removeDrawn,
+  renameItem,
+  repeatElement,
+  repeatFromWords,
+  shapeFits,
+  shapeOfPath,
+  stopChoosing,
+  stopRepeating,
+  typeForProp,
+  valueOfPath,
+  writeDataKind,
+} from './screen-data'
+export type {
+  ActionChoice,
+  DataChange,
+  DataKind,
+  DataPart,
+  DataPath,
+  DataUse,
+  Decider,
+  FormAround,
+  ListAround,
+  NewData,
+  PlainData,
+  PlainKind,
+} from './screen-data'
 export {
   commit,
   compact,

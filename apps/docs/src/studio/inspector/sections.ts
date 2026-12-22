@@ -1,14 +1,17 @@
 import type { Project } from '@polymorph/project'
 import type { ComponentType } from 'react'
 
+import { REGISTRY } from '../../registry'
 import type { Inspected } from '../screen/layers'
 import type { StudioSlotProps } from '../shell/slots'
 import { BlockSection, showsBlockSection } from '../blocks/BlockSection'
 import { MoveSection, showsMoveSection } from '../drag/MoveSection'
 import { AdjustSection, showsAdjust } from '../oneoff/AdjustSection'
+import { DataListSection } from './data/DataListSection'
 import { DataSection } from './data/DataSection'
+import { RepeatSection } from './data/RepeatSection'
 import { FLOW_SECTION } from './flow/section'
-import { mayShowData } from './data/sources'
+import { dataProps, mayShowData } from './data/sources'
 import { ShowInSection } from './states/ShowInSection'
 import { StatesSection } from './states/StatesSection'
 import { ScreenSystemSection, showsScreenSystem } from './system/ScreenSystemSection'
@@ -62,9 +65,27 @@ export const DATA_SECTION: InspectorSection = {
   id: 'data',
   when: (selection) => {
     const selected = selectedElement(selection)
-    return selected !== undefined && mayShowData(selected.screen, selected.element)
+    return (
+      selected !== undefined &&
+      (mayShowData(selected.screen, selected.element) ||
+        dataProps(selected.element.component, REGISTRY).length > 0)
+    )
   },
   Section: DataSection,
+}
+
+/** The screen's data and actions, while the screen itself is inspected. */
+export const DATA_LIST_SECTION: InspectorSection = {
+  id: 'screen-data',
+  when: (selection) => selection.ids.length === 0,
+  Section: DataListSection,
+}
+
+/** Whether one element is drawn once, for each item of a list, or for one value of the data. */
+export const REPEAT_SECTION: InspectorSection = {
+  id: 'repeat',
+  when: (selection) => selection.places.length === 1 && selection.places[0]?.seat.kind !== 'root',
+  Section: RepeatSection,
 }
 
 /** The states one element shows in, on a screen with more than one state. */
@@ -104,16 +125,18 @@ export const BLOCK_SECTION: InspectorSection = {
 }
 
 /**
- * The sections, in the order they are drawn. For the screen: its system, its states, then its
- * flow. For an element: where it is, where a press on it leads, the data it shows, the states it
- * shows in, adjustments beyond its props, then blocks.
+ * The sections, in the order they are drawn. For the screen: its system, its data and actions, its
+ * states, then its flow. For an element: where it is, where a press on it leads, the data it shows,
+ * how often it is drawn, the states it shows in, adjustments beyond its props, then blocks.
  */
 export const INSPECTOR_SECTIONS: InspectorSection[] = [
   SCREEN_SYSTEM_SECTION,
+  DATA_LIST_SECTION,
   STATES_SECTION,
   FLOW_SECTION,
   MOVE_SECTION,
   DATA_SECTION,
+  REPEAT_SECTION,
   SHOW_IN_SECTION,
   ADJUST_SECTION,
   BLOCK_SECTION,

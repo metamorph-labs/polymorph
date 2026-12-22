@@ -47,12 +47,12 @@ function data(element: string, project = starter, state = DEFAULT): Drawn {
 }
 
 describe('the data section', () => {
-  it('shows for an element that shows data, and not for one whose props are words or actions', () => {
+  it('shows for an element that takes data, and not for one whose props are words or actions', () => {
     const when = INSPECTOR_SECTIONS.find((section) => section.id === 'data')!.when
     const of = (ids: string[]) => when(inspect(starter, INBOX, ids), starter)
     expect(of(['n_tickettb'])).toBe(true)
     expect(of(['n_41ealv92'])).toBe(true)
-    expect(of(['n_7ugzikga'])).toBe(false)
+    expect(of(['n_ixrv0si7'])).toBe(false)
     expect(of([])).toBe(false)
   })
 
