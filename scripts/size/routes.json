@@ -1,8 +1,8 @@
 {
   "studio": {
-    "js": 367,
-    "css": 2,
-    "requests": 8,
-    "reason": "Studio with a project open: the registry's vocabulary the project checker reads (237 kB gzipped) and the page's panels, preview, sheet and export (103 kB)"
+    "js": 496,
+    "css": 5,
+    "requests": 10,
+    "reason": "Studio with a project open: the registry's vocabulary the project checker reads (242 kB gzipped), the project core and checker (42 kB), and the page (182 kB): panels, preview, sheet, layers, inspector, the canvas with flows and Play, the views, command search, the tour and the live link. Handoff, comments, pictures and each member's page load when first used"
   }
 }
