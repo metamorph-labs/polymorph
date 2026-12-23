@@ -119,7 +119,7 @@ export function newNote(
 
 /** The step that adds a note to the canvas, drawn over every note before it. */
 export function addNote(note: Note): { ops: Operation[]; label: string } {
-  return { ops: [{ type: 'note.add', note }], label: `Add a ${kindWord(note.kind)}` }
+  return { ops: [{ type: 'note.add', note }], label: `Add ${kindWord(note.kind)}` }
 }
 
 /**
@@ -143,7 +143,7 @@ export function moveNotes(
     if (y !== note.y) ops.push({ type: 'note.set', id, field: 'y', value: y })
   }
   const one = ids.length === 1 ? notes.get(ids[0]!) : undefined
-  return { ops, label: one === undefined ? 'Move notes' : `Move the ${kindWord(one.kind)}` }
+  return { ops, label: one === undefined ? 'Move notes' : `Move ${kindWord(one.kind)}` }
 }
 
 /** The step that sets a note's width, kept within the limits; no operation when it is the same. */
@@ -193,9 +193,7 @@ export function removeNotes(
   return {
     ops,
     label:
-      one === undefined
-        ? `Delete ${String(gone.length)} notes`
-        : `Delete the ${kindWord(one.kind)}`,
+      one === undefined ? `Delete ${String(gone.length)} notes` : `Delete ${kindWord(one.kind)}`,
     threads: on.length,
   }
 }
@@ -218,7 +216,7 @@ export function duplicateNotes(
   const one = copies.length === 1 ? notes.get(ids.find((id) => notes.has(id))!) : undefined
   return {
     ops,
-    label: one === undefined ? 'Duplicate notes' : `Duplicate the ${kindWord(one.kind)}`,
+    label: one === undefined ? 'Duplicate notes' : `Duplicate ${kindWord(one.kind)}`,
     copies,
   }
 }

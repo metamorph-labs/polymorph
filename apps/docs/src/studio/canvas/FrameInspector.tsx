@@ -11,7 +11,6 @@ import {
   SegmentedControl,
   Select,
   Stack,
-  Text,
 } from '@polymorph/react-ui'
 
 import { DEVICES } from '../../harness/studio/ScreenFrame'
@@ -22,7 +21,7 @@ import { FRAME_ACTIONS } from './frame-actions'
 import { besideEntries } from './FrameMenu'
 import { openFrame } from './open'
 import { arrange } from './run'
-import { deviceWords, frameName, quoted } from './words'
+import { frameName, quoted } from './words'
 
 /**
  * The inspector of one frame on the canvas: the screen it shows and how it shows it (its device,
@@ -79,15 +78,12 @@ export function FrameInspector({ frame: id, ...slot }: StudioSlotProps & { frame
         <Heading level={3} size="md">
           {name}
         </Heading>
-        <Text size="sm" tone="secondary">
-          {`A frame of ${screen === undefined ? 'a missing screen' : quoted(screenTitle(screen.name))}, on a ${deviceWords(frame.width)}.`}
-        </Text>
       </Stack>
       <Inline gap={2} wrap>
         <Button
           variant="soft"
           size="sm"
-          label="Open the screen"
+          label="Open"
           disabled={screen === undefined}
           onClick={() => openFrame(setView, frame)}
         />
@@ -98,7 +94,7 @@ export function FrameInspector({ frame: id, ...slot }: StudioSlotProps & { frame
                 variant="outline"
                 tone="neutral"
                 size="sm"
-                label="Show beside it"
+                label="Compare with"
                 trailingIcon="down"
                 disabled={!writable}
               />
@@ -136,7 +132,7 @@ export function FrameInspector({ frame: id, ...slot }: StudioSlotProps & { frame
           onChange={(next) => {
             if (next === 'other' || next === sizeName(frame)) return
             const size = DEVICES[next as Exclude<SizeName, 'other'>]
-            set({ width: size.width, height: size.height }, `Show ${quoted(name)} on a ${next}`)
+            set({ width: size.width, height: size.height }, `Show ${quoted(name)} on ${next}`)
           }}
         />
       </FormField>
@@ -196,10 +192,10 @@ export function FrameInspector({ frame: id, ...slot }: StudioSlotProps & { frame
           />
         </FormField>
       ) : null}
-      <FormField label="Light or dark">
+      <FormField label="Mode">
         <SegmentedControl
           size="sm"
-          label="Light or dark"
+          label="Mode"
           value={frame.mode ?? 'light'}
           disabled={!writable}
           options={[
@@ -212,12 +208,12 @@ export function FrameInspector({ frame: id, ...slot }: StudioSlotProps & { frame
           }}
         />
       </FormField>
-      <Collapsible label="More ways to show it">
+      <Collapsible label="More">
         <Stack gap={4}>
-          <FormField label="Reading direction">
+          <FormField label="Direction">
             <SegmentedControl
               size="sm"
-              label="Reading direction"
+              label="Direction"
               value={frame.dir ?? 'ltr'}
               disabled={!writable}
               options={[
@@ -233,13 +229,13 @@ export function FrameInspector({ frame: id, ...slot }: StudioSlotProps & { frame
               }}
             />
           </FormField>
-          <FormField label="System" description="A frame can wear another system, to compare.">
+          <FormField label="System">
             <Select
               size="sm"
               value={
                 frame.theme === undefined ? '' : `${frame.theme.system}/${frame.theme.palette}`
               }
-              emptyOption="Same as the screen"
+              emptyOption="Same as screen"
               disabled={!writable}
               options={Object.values(project.systems).flatMap((system) =>
                 Object.keys(project.palettes).map((palette) => ({
@@ -264,7 +260,7 @@ export function FrameInspector({ frame: id, ...slot }: StudioSlotProps & { frame
             />
           </FormField>
           <Grid columns={2} gap={3}>
-            <FormField label="Across">
+            <FormField label="X">
               <NumberInput
                 size="sm"
                 value={frame.x}
@@ -275,7 +271,7 @@ export function FrameInspector({ frame: id, ...slot }: StudioSlotProps & { frame
                 }}
               />
             </FormField>
-            <FormField label="Down">
+            <FormField label="Y">
               <NumberInput
                 size="sm"
                 value={frame.y}
@@ -305,7 +301,7 @@ export function FrameInspector({ frame: id, ...slot }: StudioSlotProps & { frame
           tone="danger"
           size="sm"
           icon="remove"
-          label="Take off the canvas"
+          label="Remove from canvas"
           disabled={!writable}
           onClick={() => arrange(slot, removeFromCanvas(project, [frame.id]))}
         />

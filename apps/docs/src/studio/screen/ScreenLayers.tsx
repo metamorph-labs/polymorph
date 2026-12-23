@@ -18,7 +18,7 @@ import { screenTitle } from './names'
 
 /** A layer as a row of the tree. */
 function itemOf(layer: Layer): LayerTreeItem {
-  const notes = [layer.shown ? null : 'Not drawn in this state', layer.drawn].filter(
+  const notes = [layer.shown ? null : 'Not in this state', layer.drawn].filter(
     (note): note is string => note !== null,
   )
   return {

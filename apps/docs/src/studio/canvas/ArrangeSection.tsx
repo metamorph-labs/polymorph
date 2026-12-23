@@ -26,12 +26,12 @@ export const showsArrange = (selection: readonly string[], project: Project) =>
   selectedFrames(project, selection).length >= 2
 
 const ALIGNS: { id: Alignment; label: string }[] = [
-  { id: 'left', label: 'Left edges' },
-  { id: 'centre', label: 'Centres' },
-  { id: 'right', label: 'Right edges' },
-  { id: 'top', label: 'Top edges' },
-  { id: 'middle', label: 'Middles' },
-  { id: 'bottom', label: 'Bottom edges' },
+  { id: 'left', label: 'Align left' },
+  { id: 'centre', label: 'Align centre' },
+  { id: 'right', label: 'Align right' },
+  { id: 'top', label: 'Align top' },
+  { id: 'middle', label: 'Align middle' },
+  { id: 'bottom', label: 'Align bottom' },
 ]
 
 export function ArrangeSection({ selection, ...slot }: CanvasSectionProps) {
@@ -43,14 +43,11 @@ export function ArrangeSection({ selection, ...slot }: CanvasSectionProps) {
         <Heading level={3} size="md">
           {count(frames.length, 'frame')}
         </Heading>
-        <Text size="sm" tone="secondary">
-          Drag them, or move them with Option and the arrow keys.
-        </Text>
       </Stack>
       <Stack gap={2}>
-        <Text size="sm">Line up</Text>
+        <Text size="sm">Align</Text>
         <Toolbar
-          label="Line up"
+          label="Align"
           size="sm"
           items={ALIGNS.map(({ id, label }) => ({
             id: `align-${id}`,
@@ -62,20 +59,20 @@ export function ArrangeSection({ selection, ...slot }: CanvasSectionProps) {
       </Stack>
       {frames.length >= 3 ? (
         <Stack gap={2}>
-          <Text size="sm">Space evenly</Text>
+          <Text size="sm">Distribute</Text>
           <Toolbar
-            label="Space evenly"
+            label="Distribute"
             size="sm"
             items={[
               {
                 id: 'distribute-across',
-                label: 'Across',
+                label: 'Horizontally',
                 disabled: !writable,
                 onSelect: () => arrange(slot, distributeFrames(project, selection, 'across')),
               },
               {
                 id: 'distribute-down',
-                label: 'Down',
+                label: 'Vertically',
                 disabled: !writable,
                 onSelect: () => arrange(slot, distributeFrames(project, selection, 'down')),
               },
@@ -107,7 +104,7 @@ export function ArrangeSection({ selection, ...slot }: CanvasSectionProps) {
           tone="danger"
           size="sm"
           icon="remove"
-          label="Take off the canvas"
+          label="Remove from canvas"
           disabled={!writable}
           onClick={() => arrange(slot, removeFromCanvas(project, selection))}
         />

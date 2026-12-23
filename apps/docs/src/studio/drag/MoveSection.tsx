@@ -34,15 +34,9 @@ export function MoveSection(props: InspectorSectionProps) {
   return (
     <Stack gap={3}>
       <Heading level={4} size="md">
-        Place
+        Position
       </Heading>
       {where === null ? null : <Text size="sm">{where}</Text>}
-      {movable ? (
-        <Text size="sm" tone="secondary">
-          Drag it on the screen or in the layers, or move it with the keys: Space picks it up, the
-          arrow keys choose the place, Enter puts it there.
-        </Text>
-      ) : null}
       <Inline gap={2} wrap>
         {movable ? (
           <Button
@@ -72,7 +66,7 @@ export function MoveSection(props: InspectorSectionProps) {
             tone="neutral"
             size="sm"
             icon="delete"
-            label="Remove"
+            label="Delete"
             disabled={!writable}
             onClick={() => runSelectionCommand('remove', props)}
           />

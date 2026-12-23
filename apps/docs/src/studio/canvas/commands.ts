@@ -164,7 +164,7 @@ const framesSelected = (slot: StudioSlotProps, least = 1) =>
 export const REMOVE_USES: readonly KeyUse[] = [
   {
     id: 'canvas-remove',
-    label: 'Take what is selected off the canvas',
+    label: 'Remove from canvas',
     keys: [{ key: 'Delete' }, { key: 'Backspace' }],
     place: 'canvas',
     words: ['delete', 'remove', 'frames', 'arrows'],
@@ -175,7 +175,7 @@ export const REMOVE_USES: readonly KeyUse[] = [
 export const ARRANGE_USES: readonly KeyUse[] = [
   {
     id: 'canvas-duplicate',
-    label: 'Duplicate the selected frames',
+    label: 'Duplicate frames',
     keys: [{ key: 'd', mod: true }],
     place: 'canvas',
     words: ['copy', 'clone', 'frame'],
@@ -183,7 +183,7 @@ export const ARRANGE_USES: readonly KeyUse[] = [
   },
   {
     id: 'canvas-group',
-    label: 'Group the selected frames',
+    label: 'Group',
     keys: [{ key: 'g', mod: true }],
     place: 'canvas',
     words: ['frames', 'together', 'section'],
@@ -191,7 +191,7 @@ export const ARRANGE_USES: readonly KeyUse[] = [
   },
   {
     id: 'canvas-ungroup',
-    label: 'Ungroup the selected frames',
+    label: 'Ungroup',
     keys: [{ key: 'g', mod: true, shift: true }],
     place: 'canvas',
     words: ['frames', 'apart', 'section'],
@@ -204,7 +204,7 @@ export const ARRANGE_USES: readonly KeyUse[] = [
   },
   {
     id: 'canvas-all',
-    label: 'Select every frame',
+    label: 'Select all',
     keys: [{ key: 'a', mod: true }],
     place: 'canvas',
     words: ['all', 'everything'],
@@ -215,14 +215,14 @@ export const ARRANGE_USES: readonly KeyUse[] = [
 export const NUDGE_USES: readonly KeyUse[] = [
   {
     id: 'canvas-nudge',
-    label: 'Move the selected frames a grid step',
+    label: 'Move frames',
     keys: [{ key: 'arrows', alt: true }],
     place: 'canvas',
     words: ['nudge', 'position'],
   },
   {
     id: 'canvas-nudge-far',
-    label: 'Move them eight grid steps',
+    label: 'Move frames further',
     keys: [{ key: 'arrows', alt: true, shift: true }],
     place: 'canvas',
     words: ['nudge', 'position', 'further'],
@@ -232,7 +232,7 @@ export const NUDGE_USES: readonly KeyUse[] = [
 export const CLEAR_USES: readonly KeyUse[] = [
   {
     id: 'canvas-clear',
-    label: 'Select nothing',
+    label: 'Deselect',
     keys: [{ key: 'Escape' }],
     place: 'canvas',
     words: ['deselect', 'clear', 'none'],
@@ -243,7 +243,7 @@ export const CLEAR_USES: readonly KeyUse[] = [
 export const NOTE_USES: readonly KeyUse[] = [
   {
     id: 'note',
-    label: 'Add a note',
+    label: 'Add note',
     keys: [{ key: 'n' }],
     place: 'canvas',
     words: ['sticky', 'text', 'annotation'],
@@ -251,7 +251,7 @@ export const NOTE_USES: readonly KeyUse[] = [
   },
   {
     id: 'label',
-    label: 'Add a label',
+    label: 'Add label',
     keys: [{ key: 't' }],
     place: 'canvas',
     words: ['text', 'title', 'heading', 'name'],
@@ -262,7 +262,7 @@ export const NOTE_USES: readonly KeyUse[] = [
 export const COMMENT_USES: readonly KeyUse[] = [
   {
     id: 'comment',
-    label: 'Comment on what is selected',
+    label: 'Comment',
     keys: [{ key: 'c' }],
     place: 'canvas',
     words: ['feedback', 'note', 'review', 'thread'],
@@ -273,7 +273,7 @@ export const COMMENT_USES: readonly KeyUse[] = [
 export const PICTURE_USES: readonly KeyUse[] = [
   {
     id: 'pictures',
-    label: 'Save the selected frames as a picture, or several as a PDF',
+    label: 'Save as picture or PDF',
     keys: [{ key: 'e', mod: true, shift: true }],
     place: 'canvas',
     words: ['export', 'png', 'image', 'pdf', 'download'],
@@ -284,7 +284,7 @@ export const PICTURE_USES: readonly KeyUse[] = [
 export const FOLLOW_USES: readonly KeyUse[] = [
   {
     id: 'follow-leave',
-    label: 'List the arrows that leave the selected frame',
+    label: 'Show arrows out',
     keys: [{ key: 'f' }],
     place: 'canvas',
     words: ['flow', 'go to', 'next', 'prototype', 'link'],
@@ -292,7 +292,7 @@ export const FOLLOW_USES: readonly KeyUse[] = [
   },
   {
     id: 'follow-arrive',
-    label: 'List the arrows that arrive at the selected frame',
+    label: 'Show arrows in',
     keys: [{ key: 'f', shift: true }],
     place: 'canvas',
     words: ['flow', 'go to', 'back', 'prototype', 'link'],
@@ -326,54 +326,54 @@ export const CANVAS_COMMANDS: readonly DescribedCommand[] = [
 export const CANVAS_OWN_KEYS: readonly KeyUse[] = [
   {
     id: 'canvas-step',
-    label: 'Move between frames, in reading order',
+    label: 'Next frame',
     keys: [{ key: 'arrows' }],
     place: 'canvas',
     words: ['next', 'previous', 'select', 'frame'],
   },
   {
     id: 'canvas-step-more',
-    label: 'Select more frames',
+    label: 'Extend the selection',
     keys: [{ key: 'arrows', shift: true }],
     place: 'canvas',
     words: ['extend', 'several'],
   },
   {
     id: 'canvas-first',
-    label: 'Go to the first frame',
+    label: 'First frame',
     keys: [{ key: 'Home' }],
     place: 'canvas',
   },
   {
     id: 'canvas-last',
-    label: 'Go to the last frame',
+    label: 'Last frame',
     keys: [{ key: 'End' }],
     place: 'canvas',
   },
   {
     id: 'canvas-open',
-    label: 'Open the frame’s screen',
+    label: 'Open screen',
     keys: [{ key: 'Enter' }],
     place: 'canvas',
     words: ['edit', 'enter', 'go into'],
   },
   {
     id: 'canvas-fit',
-    label: 'See every frame',
+    label: 'Zoom to fit',
     keys: [{ key: '1', shift: true }],
     place: 'canvas',
     words: ['zoom', 'fit', 'everything', 'overview'],
   },
   {
     id: 'canvas-fit-selection',
-    label: 'Zoom to what is selected',
+    label: 'Zoom to selection',
     keys: [{ key: '2', shift: true }],
     place: 'canvas',
     words: ['zoom', 'fit', 'focus'],
   },
   {
     id: 'canvas-menu',
-    label: 'Open the frame’s menu',
+    label: 'Open the menu',
     keys: [{ key: 'ContextMenu' }, { key: 'F10', shift: true }],
     place: 'canvas',
     words: ['more', 'actions', 'right click'],

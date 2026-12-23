@@ -60,12 +60,10 @@ export function spotWords(
   const before = all.slice(0, spot.index).findLast(staying)
   const after = all.slice(spot.index).find(staying)
   if (before === undefined && after === undefined) {
-    return sentence(all.some(isNode) ? `${where}, on its own` : `${where}, which holds nothing yet`)
+    return sentence(all.some(isNode) ? `${where}, on its own` : `${where} (empty)`)
   }
-  if (before === undefined)
-    return sentence(`${where}, first, before ${nodeWords(after, project, data)}`)
-  if (after === undefined)
-    return sentence(`${where}, last, after ${nodeWords(before, project, data)}`)
+  if (before === undefined) return sentence(`${where}, before ${nodeWords(after, project, data)}`)
+  if (after === undefined) return sentence(`${where}, after ${nodeWords(before, project, data)}`)
   return sentence(`${where}, after ${nodeWords(before, project, data)}`)
 }
 

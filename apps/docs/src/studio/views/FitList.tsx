@@ -1,5 +1,5 @@
 import type { Project, Screen } from '@polymorph/project'
-import { Alert, Badge, List, Stack, Text } from '@polymorph/react-ui'
+import { Alert, Badge, List, Stack } from '@polymorph/react-ui'
 
 import type { FitMark } from '../../harness/studio/FitMarks'
 import type { FrameFit } from '../../screen/protocol'
@@ -23,11 +23,11 @@ export interface FitListProps {
 }
 
 const WRONG: Record<FrameFit['kind'], string> = {
-  cut: 'Its box cuts it off',
-  spills: 'It runs out of its box',
-  broken: 'A word breaks across lines',
-  sideways: 'The screen scrolls sideways',
-  shortened: 'An ellipsis shortens it',
+  cut: 'Cut off',
+  spills: 'Spills out',
+  broken: 'Breaks mid-word',
+  sideways: 'Page scrolls sideways',
+  shortened: 'Shortened with …',
 }
 
 const isFault = (fit: FrameFit) => fit.kind !== 'shortened'
@@ -45,13 +45,13 @@ export function FitList({ project, screen, fit, onSelect }: FitListProps) {
   const faults = fit.filter(isFault).length
   const shortened = fit.length - faults
   if (fit.length === 0) {
-    return <Alert tone="success" title="Every text fits" />
+    return <Alert tone="success" title="All text fits" />
   }
   const names = namesById(screen, project)
   // The member or block that draws the text, as the layers name it, and the text as it is drawn.
   // A member's name is in words (`AppShell.UserCard` is "User card"), a block's as it is written.
   const named = (each: FrameFit) => {
-    if (each.kind === 'sideways') return 'The whole screen'
+    if (each.kind === 'sideways') return 'Whole screen'
     const name = each.element === undefined ? undefined : names.get(each.element)
     const member =
       name === undefined ? 'Text' : /^[A-Z][A-Za-z.]*$/.test(name) ? memberWords(name) : name
@@ -59,14 +59,11 @@ export function FitList({ project, screen, fit, onSelect }: FitListProps) {
   }
   const title =
     faults === 0
-      ? `Every text fits, and ${shortened === 1 ? 'one is' : `${String(shortened)} are`} shortened`
-      : `${faults === 1 ? 'One text doesn’t' : `${String(faults)} texts don’t`} fit`
+      ? `All text fits, ${String(shortened)} shortened`
+      : `${faults === 1 ? '1 text doesn’t' : `${String(faults)} texts don’t`} fit`
   return (
     <Alert tone={faults === 0 ? 'info' : 'warning'} title={title}>
       <Stack gap={3}>
-        <Text size="sm">
-          Each is marked on the screen with its number. Choose one to select it.
-        </Text>
         <List label="Text that doesn’t fit">
           {fit.map((each, at) => {
             const element = each.element

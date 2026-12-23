@@ -191,8 +191,8 @@ export function rowShape(item: DataShape, rows: readonly Json[]): DataShape {
 
 /** What a row is, in a sentence: its type's name when it has one. */
 function rowWords(row: DataShape): string {
-  if (row.kind === 'object' && row.name !== undefined) return `Each row is one ${row.name}.`
-  return 'Each row is one item of the list.'
+  if (row.kind === 'object' && row.name !== undefined) return `One ${row.name} per row.`
+  return 'One item per row.'
 }
 
 /** The columns of a list of objects: its item type's fields, then any key a row holds besides. */
@@ -312,7 +312,7 @@ const moved = <T,>(list: readonly T[], index: number, by: -1 | 1): T[] => {
 /**
  * A list of objects as a grid: a row per item and a column per field, each cell the control its
  * field's type takes. Rows are added, moved and removed with the row's menu. A field a row may
- * leave out is a column once a row holds it, and "Add a column" shows one no row holds yet, empty
+ * leave out is a column once a row holds it, and "Add column" shows one no row holds yet, empty
  * in every row, so only the rows whose cell is filled hold it.
  */
 export function RowsGrid({
@@ -327,7 +327,7 @@ export function RowsGrid({
   onChange: (rows: Json[]) => void
 }) {
   const rowType = rowShape(item, rows)
-  // Columns added from "Add a column" show, empty, until a row holds them; nothing is written
+  // Columns added from "Add column" show, empty, until a row holds them; nothing is written
   // until a cell is filled, so a row that never takes the field leaves it out.
   const [added, setAdded] = useState<readonly string[]>([])
   const held = columnsOf(rowType, rows)
@@ -348,7 +348,7 @@ export function RowsGrid({
   return (
     <Stack gap={3}>
       {rows.length === 0 ? (
-        <Text tone="secondary">There are no rows yet.</Text>
+        <Text tone="secondary">No rows yet.</Text>
       ) : (
         <Table caption={label}>
           <Table.Head>
@@ -404,7 +404,7 @@ export function RowsGrid({
           tone="neutral"
           size="sm"
           icon="add"
-          label="Add a row"
+          label="Add row"
           onClick={() => onChange([...rows, newRow(rowType, rows, label)])}
         />
         {absent.length === 0 || rows.length === 0 ? null : (
@@ -415,8 +415,8 @@ export function RowsGrid({
                 tone="neutral"
                 size="sm"
                 icon="add"
-                label="Add a column"
-                aria-label={`Add a column to ${label}`}
+                label="Add column"
+                aria-label={`Add column to ${label}`}
               />
             }
             items={absent.map((field) => ({
@@ -470,7 +470,7 @@ function ItemsList({
           tone="neutral"
           size="sm"
           icon="add"
-          label={`Add an item to ${label}`}
+          label={`Add item to ${label}`}
           onClick={() => {
             const sample = sampleData(item, { name: label, index: items.length, depth: 1 })
             onChange([...items, sample ?? ''])
@@ -495,7 +495,7 @@ function JsonField({ label, description, value, onChange }: ValueEditorProps) {
   return (
     <FormField
       label={label}
-      description={description ?? 'Written as JSON.'}
+      description={description ?? 'JSON'}
       {...(error === undefined ? {} : { error })}
     >
       <Textarea
@@ -511,9 +511,7 @@ function JsonField({ label, description, value, onChange }: ValueEditorProps) {
           try {
             onChange(JSON.parse(text) as Json)
           } catch {
-            setError(
-              'Studio cannot read this. Check that each text is in double quotes and each bracket is closed.',
-            )
+            setError('Can’t read this. Check the quotes and brackets.')
           }
         }}
       />
@@ -575,8 +573,8 @@ function ObjectFields({
                   tone="neutral"
                   size="sm"
                   icon="add"
-                  label="Add a field"
-                  aria-label={`Add a field to ${label}`}
+                  label="Add field"
+                  aria-label={`Add field to ${label}`}
                 />
               }
               items={absent.map((field) => ({
@@ -650,7 +648,7 @@ export function ValueEditor(props: ValueEditorProps) {
               size="sm"
               icon="table"
               label="Edit rows"
-              aria-label={`Edit the rows of ${label}`}
+              aria-label={`Edit rows of ${label}`}
               onClick={() => setOpen(true)}
             />
           </Inline>
@@ -659,7 +657,7 @@ export function ValueEditor(props: ValueEditorProps) {
             onOpenChange={setOpen}
             size="lg"
             title={`Rows of ${label}`}
-            description={`${rowWords(rowShape(item, items))} Changes show on the canvas as you make them.`}
+            description={rowWords(rowShape(item, items))}
             footer={<Button label="Done" onClick={() => setOpen(false)} />}
           >
             <RowsGrid label={label} item={item} rows={items} onChange={onChange} />

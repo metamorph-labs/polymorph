@@ -25,7 +25,7 @@ export function accentChange(
     path: [field],
     value,
   })
-  const colour = `Accent colour: ${hueWords(hue)}`
+  const colour = `Hue: ${hueWords(hue)}`
   if (!raise) return { ops: [set('accentHue', hue)], label: colour }
   return {
     ops: [set('accentHue', hue), set('chromaBudget', COLOURED_STRENGTH)],

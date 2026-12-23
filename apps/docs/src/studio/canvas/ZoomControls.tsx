@@ -47,17 +47,17 @@ export function ZoomControls({ zoom, onStep, onFull, onAll, onSelection }: ZoomC
         }
         items={[
           {
-            label: 'Show every screen',
+            label: 'Zoom to fit',
             kbd: chordText({ key: '1', shift: true }),
             onSelect: onAll,
           },
           {
-            label: 'Show the selection',
+            label: 'Zoom to selection',
             kbd: chordText({ key: '2', shift: true }),
             disabled: onSelection === undefined,
             onSelect: () => onSelection?.(),
           },
-          { label: 'Actual size, 100%', kbd: '0', onSelect: onFull },
+          { label: 'Zoom to 100%', kbd: '0', onSelect: onFull },
         ]}
       />
       <Button

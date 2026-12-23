@@ -45,11 +45,11 @@ export const SPACING: Record<Density, Worded> = {
 }
 
 export const DEPTH: Record<Depth, Worded> = {
-  flat: { label: 'Flat', description: 'Areas part by colour alone, with no lines or shadows.' },
+  flat: { label: 'Flat', description: 'Colour only, no lines or shadows.' },
   borders: { label: 'Lines', description: 'Thin lines around cards and fields.' },
-  outlined: { label: 'Outlined', description: 'Heavy lines and a hard shadow, like print.' },
-  elevated: { label: 'Shadows', description: 'Soft shadows lift cards off the page.' },
-  glass: { label: 'Glass', description: 'Frosted panels you can half see through.' },
+  outlined: { label: 'Outlined', description: 'Heavy lines and hard shadows.' },
+  elevated: { label: 'Shadows', description: 'Soft shadows under cards.' },
+  glass: { label: 'Glass', description: 'Frosted, see-through panels.' },
 }
 
 export const CONTRAST: Record<ContrastTemperament, Worded> = {
@@ -66,47 +66,47 @@ export const MOTION: Record<MotionTemperament, Worded> = {
 }
 
 export const TYPE_STYLE: Record<TypePersonality, Worded> = {
-  grotesque: { label: 'Clean', description: 'A plain, neutral sans.' },
-  humanist: { label: 'Friendly', description: 'A warm, open sans.' },
-  mono: { label: 'Technical', description: 'Monospaced touches, like code.' },
+  grotesque: { label: 'Clean', description: 'Plain and neutral.' },
+  humanist: { label: 'Friendly', description: 'Warm and open.' },
+  mono: { label: 'Technical', description: 'Monospaced, like code.' },
   editorial: { label: 'Editorial', description: 'Bookish, with strong titles.' },
-  rounded: { label: 'Rounded', description: 'Soft letters with heavier titles.' },
+  rounded: { label: 'Rounded', description: 'Soft letters, heavier titles.' },
 }
 
 export const MODE: Record<ModePreference, Worded> = {
   light: { label: 'Light' },
   dark: { label: 'Dark' },
-  system: { label: 'Match the device' },
+  system: { label: 'Match device' },
 }
 
 export const STRATEGY: Record<ColorStrategy, Worded> = {
-  quiet: { label: 'Quiet', description: 'Colour only where something can be pressed.' },
-  tinted: { label: 'Tinted', description: 'Surfaces carry a hint of the accent.' },
+  quiet: { label: 'Quiet', description: 'Colour only on things you can click.' },
+  tinted: { label: 'Tinted', description: 'Hints of colour on backgrounds.' },
 }
 
 export const TEXTURE: Record<Ornament, Worded> = {
-  none: { label: 'None', description: 'No decoration at all.' },
-  minimal: { label: 'Minimal', description: 'Small touches, and no texture.' },
-  grain: { label: 'Paper grain', description: 'A fine grain over the page.' },
-  grid: { label: 'Grid', description: 'A faint grid over the page.' },
+  none: { label: 'None' },
+  minimal: { label: 'Minimal', description: 'Small touches only.' },
+  grain: { label: 'Paper grain', description: 'A fine grain.' },
+  grid: { label: 'Grid', description: 'A faint grid.' },
 }
 
 export const STRENGTH: Record<ChromaBudget, Worded> = {
-  none: { label: 'None', description: 'Greys only: the accent is near black or white.' },
-  ink: { label: 'Ink', description: 'A warm, near-neutral colour, like ink.' },
-  low: { label: 'Low', description: 'A muted colour.' },
-  medium: { label: 'Medium', description: 'A clear colour.' },
-  high: { label: 'High', description: 'The loudest colour the contrast rules allow.' },
+  none: { label: 'None', description: 'Greys only.' },
+  ink: { label: 'Ink', description: 'Warm and almost neutral.' },
+  low: { label: 'Low', description: 'Muted.' },
+  medium: { label: 'Medium', description: 'Clear.' },
+  high: { label: 'High', description: 'As bright as readable text allows.' },
 }
 
 export const FIELD_FOCUS: Record<FieldFocusStyle, Worded> = {
-  ring: { label: 'A ring around it' },
-  border: { label: 'Its own border' },
+  ring: { label: 'Ring' },
+  border: { label: 'Border' },
 }
 
 export const HOVER: Record<UnfilledHover, Worded> = {
-  wash: { label: 'A light fill' },
-  none: { label: 'Nothing' },
+  wash: { label: 'Light fill' },
+  none: { label: 'None' },
 }
 
 export const CHIP: Record<ChipOnFill, Worded> = {
@@ -123,45 +123,78 @@ export const NAV: Record<NavCurrentFill, Worded> = {
 export const RAIL: Record<ShellRail, Worded> = {
   subtle: { label: 'Subtle background' },
   surface: { label: 'Card background' },
-  inverse: { label: 'Inverse, dark on light' },
+  inverse: { label: 'Dark' },
 }
 
 export const NUMERIC: Record<NumericAlign, Worded> = {
-  end: { label: 'At the end' },
-  start: { label: 'At the start' },
+  end: { label: 'End' },
+  start: { label: 'Start' },
 }
 
 export const OVERLINE: Record<OverlineCase, Worded> = {
-  uppercase: { label: 'In capitals' },
-  none: { label: 'As written' },
+  uppercase: { label: 'CAPITALS' },
+  none: { label: 'As typed' },
 }
 
 /** Each colour a palette may pin, in a designer's words. */
 export const PIN_WORDS: Record<PinRole | 'accent.gradientTo', string> = {
   'accent.bg': 'Accent fill',
-  'accent.bgHover': 'Accent fill, pointed at',
+  'accent.bgHover': 'Accent fill, hover',
   'accent.bgActive': 'Accent fill, pressed',
   'accent.contrast': 'Text on the accent',
-  'border.focus': 'Focus ring',
+  'border.focus': 'Focus outline',
   'border.focusSolid': 'Focus line',
   'accent.text': 'Links',
   'bg.app': 'Page',
-  'bg.subtle': 'Quiet background',
+  'bg.subtle': 'Subtle background',
   'bg.surface': 'Cards and panels',
   'bg.raised': 'Raised surfaces',
   'bg.overlay': 'Menus and dialogs',
   'bg.inverse': 'Inverse background',
-  'neutral.subtle': 'Grey wash',
+  'neutral.subtle': 'Grey tint',
   'text.primary': 'Text',
   'text.secondary': 'Secondary text',
-  'text.muted': 'Quiet text',
-  'text.disabled': 'Text that is off',
+  'text.muted': 'Faint text',
+  'text.disabled': 'Disabled text',
   'text.inverse': 'Text on the inverse background',
   'border.subtle': 'Faint lines',
   'border.default': 'Lines',
   'border.strong': 'Strong lines',
-  'border.field': 'Field edges',
-  'accent.gradientTo': 'Where the accent gradient ends',
+  'border.field': 'Field borders',
+  'accent.gradientTo': 'Gradient end',
+}
+
+/** The other colours a contrast check reads, in a designer's words. */
+const SEEN_WORDS: Record<string, string> = {
+  'accent.underline': 'Link underline',
+  'accent.gradient': 'Accent gradient',
+  'bg.wash': 'Page gradient',
+  'selection.surface': 'Selected row',
+}
+
+/** The tones, as the names of their fills. */
+const TONE_WORDS: Record<string, string> = {
+  accent: 'accent',
+  neutral: 'grey',
+  info: 'info',
+  success: 'success',
+  warning: 'warning',
+  danger: 'danger',
+}
+
+/** A colour role in a designer's words: `warning.subtleHover` is "Soft warning fill". */
+export function colourWords(role: string): string {
+  const pinned = (PIN_WORDS as Record<string, string>)[role] ?? SEEN_WORDS[role]
+  if (pinned !== undefined) return pinned
+  const rest = role.replace(/(Hover|Active)$/, '')
+  if (rest !== role) return colourWords(rest)
+  const [group = '', part = ''] = role.split('.')
+  const tone = TONE_WORDS[group]
+  if (tone === undefined) return `${group} ${part}`.trim()
+  if (part === 'subtle') return `Soft ${tone} fill`
+  if (part === 'text') return `${tone.charAt(0).toUpperCase()}${tone.slice(1)} text`
+  if (part === 'contrast') return `Text on the ${tone} fill`
+  return `${tone.charAt(0).toUpperCase()}${tone.slice(1)} fill`
 }
 
 /**

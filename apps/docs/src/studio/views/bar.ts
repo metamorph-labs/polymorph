@@ -17,7 +17,7 @@ export function useViewsCommand(): ToolbarCommand | null {
   if (project === null || viewsOn(view.views).length === 0) return null
   return {
     id: 'views',
-    label: `Seen as: ${viewNames(view.views)}`,
+    label: `Previewing: ${viewNames(view.views)}`,
     pressed: true,
     onSelect: () => setView({ views: NO_VIEWS }),
   }

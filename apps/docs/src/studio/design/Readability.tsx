@@ -26,8 +26,8 @@ function whereShown(placed: Placed): string | undefined {
   if (spots.length === 0) return undefined
   const simple = spots.some(([id]) => SIMPLE_SPOTS.some((spot) => spot.id === id))
   return simple
-    ? 'Each one is also shown beside the setting that causes it.'
-    : 'Each one is also shown beside the setting that causes it, under More controls.'
+    ? 'You can also find each one next to its setting.'
+    : 'You can also find each one next to its setting, under Advanced.'
 }
 
 export function Readability({ verdict, placed }: { verdict: Verdict; placed: Placed }) {
@@ -49,12 +49,12 @@ export function Readability({ verdict, placed }: { verdict: Verdict; placed: Pla
     >
       {count === 0 ? (
         <Text size="sm">
-          {`Everything is readable: ${String(verdict.checked)} pairs of colours pass the contrast rules.`}
+          {`Text is easy to read on all ${String(verdict.checked)} colour pairs.`}
         </Text>
       ) : (
         <Stack gap={3}>
           <Heading level={3} size="md">
-            {count === 1 ? '1 thing to fix' : `${String(count)} things to fix`}
+            {count === 1 ? '1 to fix' : `${String(count)} to fix`}
           </Heading>
           <Stack as="ul" gap={2}>
             {readabilityLines(placed).map((line) => (

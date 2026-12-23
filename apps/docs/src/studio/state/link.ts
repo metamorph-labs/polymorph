@@ -57,7 +57,7 @@ export function clearLink(location: Location = window.location, history: History
 /** What a link carries, in words for the question Studio asks. */
 export function arrives(payload: LinkPayload): string {
   if (payload.kind === 'theme') {
-    return `the system “${payload.system.name}” and the palette “${payload.palette.name}”`
+    return `a look: “${payload.system.name}” with “${payload.palette.name}” colours`
   }
   const blocks = payload.blocks.length
   const placed =
@@ -203,4 +203,4 @@ export function linkOps(
 
 /** The label of the step that adds a link's theme or screen. */
 export const linkLabel = (payload: LinkPayload): string =>
-  payload.kind === 'theme' ? 'Add the look from a link' : 'Add the screen from a link'
+  payload.kind === 'theme' ? 'Add look from link' : 'Add screen from link'

@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 import type { InspectorSectionProps } from '../sections'
 import { propWords } from '../../screen/layers'
+import { memberWords } from '../../screen/names'
 import { selectedElement, stateOnShow, type Selected } from '../target'
 import { SourceField, useBinder } from './binding'
 import { SampleChoice } from './SampleChoice'
@@ -74,9 +75,7 @@ function ElementData({
         const type = typeForProp(screen, element, prop, registry)
         const sample = sampleData(readDataType(type, registry.dataTypes ?? []), { name: prop.name })
         if (sample === undefined) {
-          setError(
-            'This data is shaped for code, so the element cannot hold it. Use the screen’s data.',
-          )
+          setError('Can’t copy this data here. Use the screen’s data instead.')
           return
         }
         const result = dispatch(
@@ -89,7 +88,9 @@ function ElementData({
               value: toWritten(sample),
             },
           ],
-          { label: `Give ${element.component} its own ${propWords(prop.name).toLowerCase()}` },
+          {
+            label: `Give ${memberWords(element.component)} its own ${propWords(prop.name).toLowerCase()}`,
+          },
         )
         setError(result.ok ? undefined : result.faults[0]?.message)
       }}
@@ -104,12 +105,10 @@ function ElementData({
     const where =
       source.kind === 'prop' ? '' : everyState ? ' in every state' : ` in “${shownName ?? ''}”`
     const result = dispatch(ops, {
-      label: `Change “${source.label}”${where}`,
+      label: `Edit “${source.label}”${where}`,
       tag: `data:${element.id}:${source.key}:${source.kind === 'prop' ? '' : into.join(',')}`,
     })
-    setError(
-      result.ok ? undefined : (result.faults[0]?.message ?? 'Studio could not make this change.'),
-    )
+    setError(result.ok ? undefined : (result.faults[0]?.message ?? 'Couldn’t make this change.'))
   }
 
   const fromState = sources.some((source) => source.kind === 'state')
@@ -121,19 +120,18 @@ function ElementData({
       {first.map(from)}
       {fromState && states.length === 0 ? (
         <Text size="sm" tone="secondary">
-          This element shows the screen’s data, which Studio fills with samples. Add a state to the
-          screen to give it data of your own.
+          Showing sample data. Add a state to use your own.
         </Text>
       ) : null}
       {fromState && states.length > 1 && writable ? (
-        <Switch label="Change every state" checked={everyState} onCheckedChange={setEveryState} />
+        <Switch label="Edit all states" checked={everyState} onCheckedChange={setEveryState} />
       ) : null}
       {sources.map((source) => {
         if (source.kind === 'state' && shown === undefined) return null
         const value = sourceValue(screen, source, shown)
         const description =
           source.kind === 'prop'
-            ? 'The same in every state.'
+            ? 'Same in every state.'
             : everyState
               ? 'In every state.'
               : `In “${shownName ?? ''}”.`

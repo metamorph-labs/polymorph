@@ -117,7 +117,7 @@ export function resolvedState(screen: Screen, state: string | undefined): string
  */
 export function placeWords(project: Project, to: Arrow['to']): string {
   const screen = project.screens[to.screen]
-  if (screen === undefined) return 'a screen that is gone'
+  if (screen === undefined) return 'a deleted screen'
   const title = screenTitle(screen.name)
   const states = screen.states ?? []
   if (states.length < 2 || to.state === undefined) return title
@@ -128,7 +128,7 @@ export function placeWords(project: Project, to: Arrow['to']): string {
 /** Where an arrow starts, in words: `Button “Sign in” on Sign in`. */
 export function startWords(project: Project, from: Arrow['from']): string {
   const screen = project.screens[from.screen]
-  if (screen === undefined) return 'an element of a screen that is gone'
+  if (screen === undefined) return 'something on a deleted screen'
   const element = elementOf(screen, from.element)
   const what = element === undefined ? 'An element' : elementWords(element)
   return `${what} on ${screenTitle(screen.name)}`
@@ -188,11 +188,11 @@ export function pointElement(
     if (first === undefined) return null
     return {
       ops: [{ type: 'arrow.remove', id: first.id }, ...removeRest],
-      label: `${what} leads nowhere`,
+      label: `${what}: no link`,
     }
   }
   const target: Arrow['to'] = to.state === undefined ? { screen: to.screen } : to
-  const label = `${what} opens ${placeWords(project, target)}`
+  const label = `${what} goes to ${placeWords(project, target)}`
   if (first === undefined) {
     const id = idMaker(idsOf(project))('arrow')
     return { ops: [{ type: 'arrow.add', arrow: { id, from: { ...from }, to: target } }], label }
@@ -212,7 +212,7 @@ export function pointArrow(project: Project, id: string, to: Arrow['to']): FlowE
   if (sameTo(arrow.to, target)) return null
   return {
     ops: [{ type: 'arrow.set', id, to: target }],
-    label: `${startWords(project, arrow.from)} opens ${placeWords(project, target)}`,
+    label: `${startWords(project, arrow.from)} goes to ${placeWords(project, target)}`,
   }
 }
 

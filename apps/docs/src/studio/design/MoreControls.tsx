@@ -51,7 +51,7 @@ import { useState, type ReactNode } from 'react'
 
 import { REGISTRY } from '../../registry'
 import { useDesign } from './context'
-import { ChoiceField, engineName, OverrideChoice, OverrideSlider, SliderField } from './fields'
+import { ChoiceField, OverrideChoice, OverrideSlider, SliderField } from './fields'
 import { familyWords, fontOptions } from './SimpleControls'
 import {
   advancedSpots,
@@ -96,8 +96,8 @@ const CATEGORY_WORDS: Record<Category, string> = {
   type: 'Type',
   focus: 'Focus',
   details: 'Details',
-  exceptions: 'Component exceptions',
-  about: 'About this system',
+  exceptions: 'Component overrides',
+  about: 'About',
 }
 
 const px = (value: number) => `${String(value)}px`
@@ -135,7 +135,7 @@ export function MoreControls() {
   }
   return (
     <Collapsible
-      label={total === 0 ? 'More controls' : `More controls (${String(total)} to fix)`}
+      label={total === 0 ? 'Advanced' : `Advanced (${String(total)} to fix)`}
       open={open}
       onOpenChange={setOpen}
     >
@@ -177,7 +177,6 @@ function ColourMore() {
       <ChoiceField
         spot="strategy"
         label="Colour use"
-        description={engineName(['axes', 'colorStrategy'])}
         value={system.axes.colorStrategy}
         options={optionsOf(AXIS_VALUES.colorStrategy, STRATEGY)}
         onChoose={(value) =>
@@ -191,29 +190,26 @@ function ColourMore() {
       />
       <ChoiceField
         spot="strength"
-        label="Colour strength"
-        description={engineName(['chromaBudget'])}
+        label="Strength"
         value={palette.chromaBudget}
         options={optionsOf(CHROMA_BUDGETS, STRENGTH)}
         onChoose={(value) =>
           value !== undefined &&
-          set('strength', ['chromaBudget'], value, `Colour strength: ${STRENGTH[value].label}`)
+          set('strength', ['chromaBudget'], value, `Strength: ${STRENGTH[value].label}`)
         }
       />
       <HueSwitch
         spot="gradient-hue"
-        field="gradientHue"
-        label="A gradient on the accent"
-        sliderLabel="Gradient ends at"
+        label="Accent gradient"
+        sliderLabel="End colour"
         value={palette.gradientHue}
         start={(palette.accentHue + 40) % 360}
         onSet={(hue, label, tag) => set('gradient-hue', ['gradientHue'], hue, label, tag)}
       />
       <HueSwitch
         spot="neutral-hue"
-        field="neutralHue"
-        label="Greys with their own hue"
-        sliderLabel="Hue of the greys"
+        label="Coloured greys"
+        sliderLabel="Grey hue"
         value={palette.neutralHue}
         start={palette.accentHue}
         onSet={(hue, label, tag) => set('neutral-hue', ['neutralHue'], hue, label, tag)}
@@ -221,18 +217,13 @@ function ColourMore() {
       <Pins />
       <ChoiceField
         spot="more-contrast"
-        label="Palette for more contrast"
-        description={`Worn when a person asks their device for more contrast · ${engineName(['moreContrast'])}`}
+        label="High-contrast palette"
+        description="Used when someone turns on more contrast on their device."
         value={palette.moreContrast}
         options={others.map((name) => ({ value: name, label: name }))}
         empty="None"
         onChoose={(value) =>
-          set(
-            'more-contrast',
-            ['moreContrast'],
-            value,
-            `Palette for more contrast: ${value ?? 'none'}`,
-          )
+          set('more-contrast', ['moreContrast'], value, `High-contrast palette: ${value ?? 'none'}`)
         }
       />
     </Stack>
@@ -242,7 +233,6 @@ function ColourMore() {
 /** A hue the palette may leave out: a switch that sets it, and its slider while it is set. */
 function HueSwitch({
   spot,
-  field,
   label,
   sliderLabel,
   value,
@@ -250,7 +240,6 @@ function HueSwitch({
   onSet,
 }: {
   spot: string
-  field: string
   label: string
   sliderLabel: string
   value: number | undefined
@@ -275,7 +264,6 @@ function HueSwitch({
         <SliderField
           spot={spot}
           label={sliderLabel}
-          description={engineName([field])}
           value={value}
           min={0}
           max={359}
@@ -317,8 +305,7 @@ function Pins() {
   return (
     <Stack gap={4}>
       <Text size="sm" tone="secondary">
-        A pinned colour is used exactly as you set it, in one mode. The contrast rules still check
-        it.
+        Pinned colours stay exactly as you set them.
       </Text>
       {pinned.map(({ mode: each, role: name, value }) => {
         const spot = pinSpot(each, name)
@@ -340,13 +327,12 @@ function Pins() {
           <FormField
             key={spot}
             label={words}
-            description={engineName(['pins', each, name])}
             labelEnd={remove}
             {...(error === undefined ? {} : { error })}
           >
             {hex ? (
               <ColorInput
-                pickerLabel={`Choose the colour for ${words.toLowerCase()}`}
+                pickerLabel={`Colour for ${words.toLowerCase()}`}
                 value={value}
                 onChange={(next) =>
                   change(
@@ -376,7 +362,7 @@ function Pins() {
       })}
       <Stack gap={2}>
         <Inline gap={2} wrap align="end">
-          <FormField label="Colour to pin">
+          <FormField label="Pin a colour">
             <Select
               value={role}
               options={PINNABLE.map((value) => ({ value, label: PIN_WORDS[value] }))}
@@ -445,9 +431,6 @@ function SpacingMore() {
   const { system, token } = useDesign()
   return (
     <Stack gap={4}>
-      <Text size="sm" tone="secondary">
-        Steps are set at standard spacing. Compact and roomy spacing scale them.
-      </Text>
       {SPACE_STEPS.filter((step) => step > 0).map((step) => {
         const set = (system.overrides?.space as Readonly<Record<string, number>> | undefined)?.[
           String(step)
@@ -509,7 +492,7 @@ function DepthMore() {
     <Stack gap={4}>
       <OverrideSlider
         spot="shadow-throw"
-        label="Shadow reach"
+        label="Shadow size"
         path={['shadow', 'throw']}
         value={throwSet ?? 1}
         set={throwSet}
@@ -535,7 +518,6 @@ function DepthMore() {
       <ChoiceField
         spot="texture"
         label="Texture"
-        description={engineName(['axes', 'ornament'])}
         value={system.axes.ornament}
         options={optionsOf(AXIS_VALUES.ornament, TEXTURE)}
         onChoose={(value) =>
@@ -562,7 +544,6 @@ function TypeMore() {
       <ChoiceField
         spot="font-heading"
         label="Heading font"
-        description={engineName(['fonts', 'heading'])}
         value={heading?.family}
         options={fontOptions(project, heading?.family ?? system.fonts.body.family)}
         empty="Same as the body font"
@@ -582,7 +563,7 @@ function TypeMore() {
         }
       />
       <Switch
-        label="Italic display type"
+        label="Italic titles"
         checked={italic}
         onCheckedChange={(on) =>
           change(
@@ -595,7 +576,7 @@ function TypeMore() {
                 ...(on ? { value: 'italic' } : {}),
               },
             ],
-            `Italic display type: ${on ? 'on' : 'off'}`,
+            `Italic titles: ${on ? 'on' : 'off'}`,
           )
         }
       />
@@ -658,7 +639,7 @@ function TypeMore() {
       />
       <OverrideChoice
         spot="overline"
-        label="Overlines"
+        label="Small headings"
         path={['type', 'overline']}
         set={type?.overline}
         derived={
@@ -678,7 +659,7 @@ function FocusMore() {
     <Stack gap={4}>
       <OverrideSlider
         spot="focus-width"
-        label="Focus line width"
+        label="Focus outline width"
         path={['focus', 'width']}
         value={focus?.width ?? readPx(token('light', '--pm-focus-width') ?? '') ?? 2}
         set={focus?.width}
@@ -689,7 +670,7 @@ function FocusMore() {
       />
       <OverrideSlider
         spot="focus-offset"
-        label="Focus line offset"
+        label="Focus outline gap"
         path={['focus', 'offset']}
         value={focus?.offset ?? readPx(token('light', '--pm-focus-offset') ?? '') ?? 0}
         set={focus?.offset}
@@ -700,7 +681,7 @@ function FocusMore() {
       />
       <OverrideChoice
         spot="focus-field"
-        label="Focus on a field"
+        label="Focused field"
         path={['focus', 'field']}
         set={focus?.field}
         derived={
@@ -721,7 +702,7 @@ function DetailsMore() {
     <Stack gap={4}>
       <OverrideChoice
         spot="hover"
-        label="Pointing at a plain button"
+        label="Button hover"
         path={['hover', 'unfilled']}
         set={overrides?.hover?.unfilled}
         derived={derived('--pm-hover-unfilled', HOVER)}
@@ -729,7 +710,7 @@ function DetailsMore() {
       />
       <OverrideChoice
         spot="chip"
-        label="Chosen chips"
+        label="Selected chips"
         path={['chip', 'on']}
         set={overrides?.chip?.on}
         derived={derived('--pm-chip-on', CHIP)}
@@ -737,7 +718,7 @@ function DetailsMore() {
       />
       <OverrideChoice
         spot="nav"
-        label="Current page in navigation"
+        label="Current page"
         path={['nav', 'current']}
         set={overrides?.nav?.current}
         derived={derived('--pm-nav-current', NAV)}
@@ -745,7 +726,7 @@ function DetailsMore() {
       />
       <OverrideChoice
         spot="rail"
-        label="Side rail"
+        label="Sidebar"
         path={['shell', 'rail']}
         set={overrides?.shell?.rail}
         derived={derived(cssVarName('shell.rail'), RAIL)}
@@ -753,7 +734,7 @@ function DetailsMore() {
       />
       <OverrideChoice
         spot="numeric"
-        label="Numbers in tables"
+        label="Table numbers"
         path={['numeric', 'align']}
         set={overrides?.numeric?.align}
         derived={derived('--pm-numeric-align', NUMERIC)}
@@ -803,7 +784,7 @@ function exceptionWords(exception: ComponentException): string {
           (exception.family === 'radius' ? RADIUS_STEP_WORDS : SHADOW_STEP_WORDS)[exception.step] ??
           exception.step
         ).toLowerCase()
-  return `${member}: ${FAMILY_WORDS[exception.family].toLowerCase()} of ${decision.toLowerCase()} set to ${step}`
+  return `${member}: ${FAMILY_WORDS[exception.family].toLowerCase()} of ${decision.toLowerCase()}, ${step}`
 }
 
 /** The system's member exceptions: one member takes its own step for one decision, with a reason. */
@@ -831,7 +812,7 @@ function ExceptionsMore() {
     const refused = change(
       'exception-new',
       setMemberException(project, system.name, exception, REGISTRY),
-      `Exception: ${exceptionWords(exception)}`,
+      `Override: ${exceptionWords(exception)}`,
     )
     if (refused.length === 0) {
       setStep(null)
@@ -842,8 +823,7 @@ function ExceptionsMore() {
   return (
     <Stack gap={4}>
       <Text size="sm" tone="secondary">
-        Change how one component looks everywhere, and leave the rest of the system as it is. Say
-        why, so the next person knows it was meant.
+        Change one component everywhere.
       </Text>
       {list.map((exception, index) => {
         const spot = exceptionSpot(index)
@@ -856,18 +836,18 @@ function ExceptionsMore() {
                 variant="ghost"
                 size="sm"
                 label="Remove"
-                aria-label={`Remove the exception for ${exceptionWords(exception)}`}
+                aria-label={`Remove override: ${exceptionWords(exception)}`}
                 onClick={() =>
                   change(
                     spot,
                     removeMemberException(project, system.name, exception),
-                    `Removed exception: ${exceptionWords(exception)}`,
+                    `Remove override: ${exceptionWords(exception)}`,
                   )
                 }
               />
             </Inline>
             <Text size="sm" tone="secondary">
-              {fault ?? `Because: ${exception.because}`}
+              {fault ?? `${exception.because}`}
             </Text>
           </Stack>
         )
@@ -887,10 +867,10 @@ function ExceptionsMore() {
           }}
         />
       </FormField>
-      <FormField label="Decision">
+      <FormField label="Property">
         <Select
           value={decision}
-          placeholder="Choose what to change"
+          placeholder="Choose a property"
           disabled={wearer === undefined}
           options={decisions.map((candidate) => ({
             value: `${candidate.family}/${candidate.cls}`,
@@ -902,21 +882,21 @@ function ExceptionsMore() {
           }}
         />
       </FormField>
-      <FormField label="Its own step">
+      <FormField label="Value">
         <Select
           value={step}
-          placeholder="Choose a step"
+          placeholder="Choose a value"
           disabled={chosen === undefined}
           options={chosen === undefined ? [] : stepChoices(chosen.family)}
           onChange={setStep}
         />
       </FormField>
-      <FormField label="Why" {...(error === undefined ? {} : { error })}>
+      <FormField label="Reason" {...(error === undefined ? {} : { error })}>
         <Input value={because} onChange={(value) => setBecause(value)} />
       </FormField>
       <Inline>
         <Button
-          label="Add the exception"
+          label="Add override"
           variant="soft"
           disabled={chosen === undefined || step === null || because.trim() === ''}
           onClick={add}
@@ -931,8 +911,8 @@ function AboutMore() {
   const error = errorAt('register')
   return (
     <FormField
-      label="What this system is for"
-      description={`A paragraph that tells people, and agents, when to use this system · ${engineName(['register'])}`}
+      label="When to use it"
+      description="Your team and their agents read this."
       {...(error === undefined ? {} : { error })}
     >
       <Textarea
@@ -949,7 +929,7 @@ function AboutMore() {
                 ...(text.trim() === '' ? {} : { value: text }),
               },
             ],
-            'What this system is for',
+            'When to use it',
             'design:register',
           )
         }
@@ -969,7 +949,7 @@ function ResetOverrides() {
     <Stack gap={1}>
       <Inline>
         <Button
-          label="Remove every override"
+          label="Reset everything"
           variant="outline"
           onClick={() =>
             change(
@@ -982,14 +962,13 @@ function ResetOverrides() {
                   ...(exceptions === undefined ? {} : { value: { exceptions } }),
                 },
               ],
-              'Removed every override',
+              'Reset everything',
             )
           }
         />
       </Inline>
       <Text size="sm" tone="secondary">
-        {error ??
-          'Every setting returns to what the look derives. Exceptions for one component stay.'}
+        {error ?? 'Component overrides are kept.'}
       </Text>
     </Stack>
   )

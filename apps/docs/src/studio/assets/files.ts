@@ -156,7 +156,7 @@ export function readAsset(
     const allowed = Object.keys(EXTENSIONS[kind]).map((each) => `.${each}`)
     return {
       ok: false,
-      fault: `${picked.name} is not ${KIND_WORDS[kind]} file. Add a ${allowed.join(', ')} file.`,
+      fault: `${picked.name} isn’t ${KIND_WORDS[kind]} file. Use ${allowed.join(', ')}.`,
     }
   }
   const size = sizeFault(kind, picked.bytes.length)
@@ -168,19 +168,22 @@ export function readAsset(
   if (sniffed !== type) {
     return {
       ok: false,
-      fault: `${picked.name} is named .${extension}, and what is inside it is ${sniffed === null ? 'not a file Studio can use' : `a ${sniffed} file`}.`,
+      fault: `${picked.name} is named .${extension}, but it’s ${sniffed === null ? 'not a file we can read' : `a ${sniffed} file`}.`,
     }
   }
   let bytes = picked.bytes
   if (type === 'svg') {
     const text = svgText(bytes)
-    if (text === null) return { ok: false, fault: `${picked.name} is not text Studio can read.` }
+    if (text === null) return { ok: false, fault: `${picked.name} can’t be read.` }
     const clean = sanitiseSvg(text)
-    if (!clean.ok) return { ok: false, fault: `${picked.name} cannot be used: ${clean.fault}.` }
+    if (!clean.ok) return { ok: false, fault: `${picked.name} can’t be used: ${clean.fault}.` }
     if (kind === 'icon') {
       const drawn = normaliseSvg(clean.text)
       if (drawn.faults.length > 0) {
-        return { ok: false, fault: `${picked.name} cannot be an icon: ${drawn.faults.join(' ')}` }
+        return {
+          ok: false,
+          fault: `${picked.name} can’t be used as an icon: ${drawn.faults.join(' ')}`,
+        }
       }
     }
     bytes = new TextEncoder().encode(clean.text)
@@ -231,11 +234,11 @@ export function replaceEntry(project: Project, asset: Asset): Operation[] {
 /* -------------------------------------------------------------------------- */
 
 /** The font slots a person sets, each with its plain name. */
-export const FONT_SLOTS: readonly { role: FontRole; label: string; hint: string }[] = [
-  { role: 'body', label: 'Body text', hint: 'Paragraphs, labels and controls' },
-  { role: 'heading', label: 'Headings', hint: 'Page and section titles' },
-  { role: 'display', label: 'Display', hint: 'Large numbers and hero titles' },
-  { role: 'mono', label: 'Code and numbers', hint: 'Code and figures that line up' },
+export const FONT_SLOTS: readonly { role: FontRole; label: string }[] = [
+  { role: 'body', label: 'Body text' },
+  { role: 'heading', label: 'Headings' },
+  { role: 'display', label: 'Display' },
+  { role: 'mono', label: 'Code' },
 ]
 
 /** The family each font slot of a system names. */

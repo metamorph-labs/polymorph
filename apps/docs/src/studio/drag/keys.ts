@@ -19,7 +19,7 @@ import { movingIds, screenData, spotWords } from './words'
  */
 
 /** What the live region says after a pick-up, once. */
-export const HINT = 'Arrow keys choose the place, Enter puts it there, Escape cancels.'
+export const HINT = 'Arrow keys to choose, Enter to place, Escape to cancel.'
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
@@ -50,7 +50,7 @@ export function startKeyCarry(
     const reading = walk[index]
     if (reading === undefined) return ''
     const words = spotWords(slot.project, places, reading.spot, moving, data)
-    return reading.verdict === 'here' ? `${words}, where it is now` : words
+    return reading.verdict === 'here' ? `${words} (now)` : words
   }
   const show = (index: number) => {
     const current = store.carry.get()
@@ -71,20 +71,18 @@ export function startKeyCarry(
   const cancel = () => {
     end()
     store.say(
-      carry.carried.kind === 'move' ? `${name} stays where it was.` : `${name} isn’t added.`,
+      carry.carried.kind === 'move' ? `${name} stays where it was.` : `${name} wasn’t added.`,
     )
   }
   const move = (index: number) => {
     const next = Math.min(Math.max(index, 0), walk.length - 1)
     if (next === at) {
-      store.say(
-        `${where(at)}. ${next === 0 ? 'This is the first place.' : 'This is the last place.'}`,
-      )
+      store.say(`${where(at)}. ${next === 0 ? 'First place.' : 'Last place.'}`)
       return
     }
     at = next
     show(at)
-    store.say(`${where(at)}. Place ${String(at + 1)} of ${String(walk.length)}.`)
+    store.say(`${where(at)}. ${String(at + 1)} of ${String(walk.length)}.`)
   }
 
   const onKey = (event: KeyboardEvent) => {

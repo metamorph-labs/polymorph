@@ -103,8 +103,7 @@ async function clientPointOf(id: string, across = 0.5, down = 0.5) {
 async function insertRow(name: string): Promise<HTMLElement> {
   const search = await vi.waitFor(() =>
     found(
-      () =>
-        browser.getByRole('searchbox', { name: 'Find something to add' }).element() as HTMLElement,
+      () => browser.getByRole('searchbox', { name: 'Search components' }).element() as HTMLElement,
       'Insert’s search',
     ),
   )
@@ -225,7 +224,7 @@ describe('dragging onto a screen', () => {
     expect(document.querySelector(`[data-layer="place:${page}:footer"]`)).toBeNull()
     await userEvent.click(await row(page))
     const footer = await row(`place:${page}:footer`)
-    expect(footer.textContent).toContain('Nothing yet')
+    expect(footer.textContent).toContain('Empty')
     const source = await insertRow('Text')
     // Typing in Insert's search scrolls the panel, so the row is measured after it.
     footer.scrollIntoView({ block: 'center' })
@@ -237,7 +236,7 @@ describe('dragging onto a screen', () => {
     expect(held.get(added)?.parent?.id).toBe(page)
     expect(held.get(added)?.seat).toMatchObject({ kind: 'prop', slot: 'footer' })
     // Once the footer holds the Text, its row is a place like any other.
-    expect((await row(`place:${page}:footer`)).textContent).not.toContain('Nothing yet')
+    expect((await row(`place:${page}:footer`)).textContent).not.toContain('Empty')
   })
 
   it('moves a row of the layers to another place, as one step', async () => {
@@ -318,8 +317,8 @@ describe('moving by keys', () => {
     await userEvent.click(await row(SIGN_IN_BUTTON))
     await userEvent.keyboard(' ')
     await vi.waitFor(() => expect(said()).toContain('Picked up Button'))
-    expect(said()).toContain('where it is now')
-    expect(said()).toContain('Arrow keys choose the place')
+    expect(said()).toContain('(now)')
+    expect(said()).toContain('Arrow keys to choose')
     // The place is drawn on the stage and in the layers while it is carried.
     await mark('drop')
     expect(await accessibilityFaults(page)).toEqual([])

@@ -61,7 +61,7 @@ describe('the data section', () => {
     const rows = () => stateData(project())['tickets'] as Record<string, unknown>[]
     const count = rows().length
     await expect.element(page.getByText(`${count} rows`, { exact: false }).first()).toBeVisible()
-    await userEvent.click(page.getByRole('button', { name: 'Edit the rows of data' }))
+    await userEvent.click(page.getByRole('button', { name: 'Edit rows of data' }))
     const dialog = page.getByRole('dialog', { name: 'Rows of data' })
     const subject = dialog.getByRole('textbox', { name: 'subject, row 1' })
     await userEvent.fill(subject, 'Refund for order 1042')
@@ -69,9 +69,9 @@ describe('the data section', () => {
     // One typed edit is one step of undo: each keystroke's change carries the same tag.
     const tags = new Set(sent.map((each) => each.details.tag))
     expect(tags.size).toBe(1)
-    expect(sent.at(-1)?.details.label).toBe('Change “Data” in “Default”')
+    expect(sent.at(-1)?.details.label).toBe('Edit “Data” in “Default”')
 
-    await userEvent.click(dialog.getByRole('button', { name: 'Add a row' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'Add row' }))
     await vi.waitFor(() => expect(rows()).toHaveLength(count + 1))
     await userEvent.click(dialog.getByRole('button', { name: 'Actions for row 1' }))
     await userEvent.click(page.getByRole('menuitem', { name: 'Move down' }))
@@ -109,8 +109,8 @@ describe('the data section', () => {
       { $object: { label: 'Closed', value: 'closed' } },
     ]
     const { project, sent } = data('n_7nxp475r', own)
-    await expect.element(page.getByText('The same in every state.')).toBeVisible()
-    await userEvent.click(page.getByRole('button', { name: 'Edit the rows of options' }))
+    await expect.element(page.getByText('Same in every state.')).toBeVisible()
+    await userEvent.click(page.getByRole('button', { name: 'Edit rows of options' }))
     const dialog = page.getByRole('dialog', { name: 'Rows of options' })
     await expect.element(dialog.getByRole('columnheader', { name: 'label' })).toBeVisible()
     await expect
@@ -132,7 +132,7 @@ describe('the data section', () => {
   it('has no accessibility faults, with the grid open too', async () => {
     const { host } = data('n_tickettb')
     expect(await accessibilityFaults(host, { skip: SKIP })).toEqual([])
-    await userEvent.click(page.getByRole('button', { name: 'Edit the rows of data' }))
+    await userEvent.click(page.getByRole('button', { name: 'Edit rows of data' }))
     await expect.element(page.getByRole('dialog', { name: 'Rows of data' })).toBeVisible()
     expect(await accessibilityFaults(document.body, { skip: SKIP })).toEqual([])
   }, 60_000)

@@ -95,7 +95,7 @@ describe('the health report', () => {
     expect(section(sections, 'problems').lines).toEqual([])
     const oneoffs = section(sections, 'oneoffs').lines
     expect(oneoffs.map((line) => line.title)).toEqual(['Text: compact density'])
-    expect(oneoffs[0]?.detail).toBe('On “Welcome view”. Because: The list is long on a phone.')
+    expect(oneoffs[0]?.detail).toBe('Welcome view. The list is long on a phone.')
     expect(oneoffs[0]?.target).toEqual({
       kind: 'screen',
       screen: 'scr_welcome0',
@@ -103,7 +103,7 @@ describe('the health report', () => {
     })
     const ladder = section(sections, 'ladder').lines
     expect(ladder.map((line) => line.title)).toEqual(['Card: large corners'])
-    expect(ladder[0]?.detail).toContain('Because: The welcome card is softer than the rest.')
+    expect(ladder[0]?.detail).toContain('The welcome card is softer than the rest.')
   })
 
   it('names a screen with data and no state, and a state that leaves data out', () => {
@@ -122,11 +122,11 @@ describe('the health report', () => {
   it('names screens no arrow leads to or from, but not the first screen’s way in', () => {
     const project = busyProject()
     const lines = section(healthReport(project, REGISTRY), 'flows').lines
-    expect(lines.map((line) => line.title)).toEqual(['No arrow leads on from “Second”'])
+    expect(lines.map((line) => line.title)).toEqual(['“Second” doesn’t link anywhere'])
     project.canvas.arrows = []
     expect(
       section(healthReport(project, REGISTRY), 'flows').lines.map((line) => line.title),
-    ).toEqual(['No arrows yet'])
+    ).toEqual(['No links yet'])
   })
 
   it('lists a comment that lost its place, and opens it in Comments', () => {
@@ -143,8 +143,8 @@ describe('the health report', () => {
     expect(lines).toEqual([
       {
         key: 'lost thr_gone0000',
-        title: 'A comment on “Welcome view” lost its place',
-        detail: 'The element it was on is gone. Pin it again in Comments.',
+        title: 'A comment on “Welcome view” isn’t pinned to anything',
+        detail: 'Its element was deleted. Pin it again in Comments.',
         target: { kind: 'thread', thread: 'thr_gone0000' },
       },
     ])

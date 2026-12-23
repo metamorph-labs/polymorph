@@ -30,33 +30,33 @@ export function tourSteps(mac?: boolean): TourStep[] {
       target: TOUR_TARGETS.design,
       side: 'right',
       title: 'Your design system',
-      body: 'Choose your colours, type, corners and spacing here. Every screen follows them, so a change here reaches every screen.',
+      body: 'Pick your colours, type and spacing here. Every screen updates.',
     },
     {
       id: 'canvas',
       target: TOUR_TARGETS.canvas,
       side: 'top',
       title: 'The canvas',
-      body: 'Every screen of your project, side by side. Double-click one to work on it, or add a new one here.',
+      body: 'All your screens, side by side. Double-click one to edit it.',
     },
     {
       id: 'inspector',
       target: TOUR_TARGETS.inspector,
       side: 'left',
-      title: 'The inspector',
-      body: 'Whatever you select shows here, with what you can change on it, such as where a button leads.',
+      title: 'Inspector',
+      body: 'Click anything to change it here.',
     },
     {
       id: 'play',
       target: TOUR_TARGETS.commands,
-      title: 'Play your screens',
-      body: 'Play shows your screens as someone would use them, from one press to the next. Comments and Handoff are beside it.',
+      title: 'Play',
+      body: 'Click through your screens like a user would.',
     },
     {
       id: 'find',
       target: TOUR_TARGETS.help,
-      title: 'Find any command',
-      body: `Press ${find} to find any command by name, and ? to see every key. Help shows this tour again.`,
+      title: 'Search',
+      body: `Press ${find} to find any command.`,
     },
   ]
 }
@@ -66,7 +66,7 @@ export const TOUR_MESSAGES = {
   next: 'Next',
   previous: 'Back',
   done: 'Done',
-  close: 'Skip the tour',
+  close: 'Skip',
   position: (position: number, count: number) => `${String(position)} of ${String(count)}`,
 }
 

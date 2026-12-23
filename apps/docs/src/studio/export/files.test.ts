@@ -82,7 +82,9 @@ describe('exportFiles', () => {
         '',
       ].join('\n'),
     )
-    expect(text(result.files, 'README.md')).toContain('may not be shareable')
+    expect(text(result.files, 'README.md')).toContain(
+      'Check each font’s licence before you share this export.',
+    )
     const tokens = JSON.parse(text(result.files, 'tokens.json')) as {
       font: { body: { $value: string[] } }
     }
@@ -98,7 +100,7 @@ describe('exportFiles', () => {
     )
     expect(exportFiles(smallProject(), { system: 'gone', palette: 'neutral' }, REGISTRY)).toEqual({
       ok: false,
-      reason: 'The project no longer has this system and palette.',
+      reason: 'This look is no longer in the project.',
     })
   })
 })

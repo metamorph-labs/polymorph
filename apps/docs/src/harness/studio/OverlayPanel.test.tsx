@@ -51,7 +51,7 @@ function draw({
         title="Design"
         collapseLabel="Hide the design panel"
         expandLabel="Show the design panel"
-        resizeLabel="Resize the design panel"
+        resizeLabel="Resize design panel"
         {...props}
       >
         <p>What the panel holds.</p>
@@ -102,7 +102,7 @@ describe('the overlay panel', () => {
     const { separator, width } = draw()
     const handle = separator()!
     expect(handle.getAttribute('aria-orientation')).toBe('vertical')
-    expect(handle.getAttribute('aria-label')).toBe('Resize the design panel')
+    expect(handle.getAttribute('aria-label')).toBe('Resize design panel')
     expect(handle.tabIndex).toBe(0)
     const tenth = space(10)
     expect(width()).toBe(Math.round(tenth * 3.5))
@@ -204,7 +204,7 @@ describe('the overlay panel', () => {
           title="History"
           collapseLabel="Hide the history"
           expandLabel="Show the history"
-          resizeLabel="Resize the history"
+          resizeLabel="Resize history"
           collapsed={collapsed}
           onCollapsedChange={(next) => {
             heard.push(next)
@@ -256,7 +256,7 @@ describe('the overlay panel', () => {
           title="Design"
           collapseLabel="Hide the design panel"
           expandLabel="Show the design panel"
-          resizeLabel="Resize the design panel"
+          resizeLabel="Resize design panel"
         >
           <p>What the panel holds.</p>
         </OverlayPanel>,

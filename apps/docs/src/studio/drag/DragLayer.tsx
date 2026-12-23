@@ -40,8 +40,7 @@ export function DragLayer({
             movingIds(carry.carried),
             screenData(screen, state),
           )
-    const detail =
-      where ?? (carry.refusal === null ? 'Bring it over the screen or the layers' : null)
+    const detail = where ?? (carry.refusal === null ? 'Drag it onto the screen' : null)
     const note = carry.refusal === null ? null : refusalWords(carry.refusal)
     chip = (
       <DragChip

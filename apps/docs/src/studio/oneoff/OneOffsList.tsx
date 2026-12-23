@@ -73,8 +73,7 @@ export function OneOffsList({ project, writable, dispatch, setView }: StudioSlot
   if (places.length === 0) {
     return (
       <Text size="sm" tone="secondary">
-        Every screen follows your system. When you change one element in a way the system doesn’t
-        give, it is listed here with your reason.
+        None. Changes that don’t follow your system show here.
       </Text>
     )
   }
@@ -87,7 +86,7 @@ export function OneOffsList({ project, writable, dispatch, setView }: StudioSlot
       return
     }
     const result = dispatch(built.ops, {
-      label: `${memberWords(place.member)}: undo ${oneOffWords(place)}`,
+      label: `${memberWords(place.member)}: reset ${oneOffWords(place)}`,
     })
     if (!result.ok) setRefusal(faultWords(result.faults))
   }
@@ -108,18 +107,18 @@ export function OneOffsList({ project, writable, dispatch, setView }: StudioSlot
           <Alert
             key={group.key}
             tone="info"
-            title={`${memberWords(group.member)}: ${oneOffWords(group.places[0] as OneOffPlace)} in ${counted(group.places.length, 'place')}`}
+            title={`${memberWords(group.member)}: ${oneOffWords(group.places[0] as OneOffPlace)}, in ${counted(group.places.length, 'place')}`}
             action={
               <Button
                 variant="ghost"
                 size="sm"
-                label="Fold into the system"
+                label="Apply to system"
                 disabled={!writable}
                 onClick={() => setFolding(group)}
               />
             }
           >
-            {`The same one-off is made in ${counted(group.places.length, 'place')}. Fold it into the system so every ${memberWords(group.member).toLowerCase()} follows.`}
+            {'Make it part of your system instead?'}
           </Alert>
         ))}
 
@@ -140,14 +139,14 @@ export function OneOffsList({ project, writable, dispatch, setView }: StudioSlot
                 },
                 {
                   id: 'undo',
-                  label: 'Undo the one-off',
+                  label: 'Reset',
                   icon: 'undo',
                   disabled: !writable || place.component === 'ThirdParty',
                   onSelect: () => undo(place),
                 },
                 {
                   id: 'fold',
-                  label: 'Fold into the system',
+                  label: 'Apply to system',
                   disabled: !writable || !foldable(group),
                   onSelect: () => setFolding(group),
                 },
@@ -200,7 +199,7 @@ function FoldQuestion({ project, group, onClose, onFold }: FoldQuestionProps) {
         onOpenChange={(open) => {
           if (!open) onClose()
         }}
-        title="This can’t go into the system"
+        title="Can’t apply this to the system"
         description={faultWords(folded.faults)}
         confirmLabel="Close"
         cancelLabel="Cancel"
@@ -213,7 +212,7 @@ function FoldQuestion({ project, group, onClose, onFold }: FoldQuestionProps) {
   const stay =
     left === 0
       ? ''
-      : ` ${counted(left, 'one-off')} on screens in another system ${left === 1 ? 'stays' : 'stay'}.`
+      : ` ${counted(left, 'one-off')} on other systems ${left === 1 ? 'stays' : 'stay'}.`
   return (
     <ConfirmDialog
       open
@@ -221,12 +220,15 @@ function FoldQuestion({ project, group, onClose, onFold }: FoldQuestionProps) {
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
-      title={`Every ${group.member} in “${folded.system}” gets ${said}?`}
-      description={`${reach} ${capitalised(counted(folded.folded.length, 'one-off'))} ${folded.folded.length === 1 ? 'is' : 'are'} undone, since the system now says the same.${stay}`}
-      confirmLabel="Fold into the system"
+      title={`Every ${memberWords(group.member).toLowerCase()} in “${folded.system}” gets ${said}?`}
+      description={`${reach} ${capitalised(counted(folded.folded.length, 'one-off'))} ${folded.folded.length === 1 ? 'is' : 'are'} removed.${stay}`}
+      confirmLabel="Apply to system"
       cancelLabel="Cancel"
       onConfirm={() => {
-        onFold(folded.ops, `${capitalised(folded.system)}: every ${group.member} gets ${said}`)
+        onFold(
+          folded.ops,
+          `${capitalised(folded.system)}: every ${memberWords(group.member).toLowerCase()} gets ${said}`,
+        )
         onClose()
       }}
     />

@@ -148,7 +148,7 @@ const PLANTS: Screen = {
       {
         id: 'n_padd0000',
         component: 'Button',
-        props: { label: 'Add a plant', onClick: { $: 'onAdd' } },
+        props: { label: 'Add plant', onClick: { $: 'onAdd' } },
       },
       { $block: 'blk_footer00', id: 'n_pfoot000' },
     ],
@@ -291,7 +291,7 @@ function build() {
       },
     },
   ])
-  work.step('Add a note', [
+  work.step('Add note', [
     {
       type: 'note.add',
       note: { id: 'nte_first000', x: 0, y: 900, width: 320, text: 'First run only.', kind: 'note' },
@@ -319,7 +319,7 @@ function build() {
       value: 'Begin',
     },
   ])
-  work.step('Add a line under the title', [
+  work.step('Add line under the title', [
     {
       type: 'element.insert',
       screen: WELCOME.id,
@@ -395,7 +395,7 @@ describe('a project built through operations', () => {
     expect(work.history.past).toHaveLength(11)
     expect(work.history.future.map((entry) => entry.label)).toEqual([
       'Call the start button Begin',
-      'Add a line under the title',
+      'Add line under the title',
     ])
     const undone = work.project
     expect(sameContent(undone, done)).toBe(false)
@@ -435,7 +435,7 @@ describe('a project saved and reopened', () => {
       ])
 
       // One more step writes the manifest and the log's chunk, and nothing else.
-      work.step('Rename the project', [{ type: 'project.rename', name: 'Fernlight garden' }])
+      work.step('Rename project', [{ type: 'project.rename', name: 'Fernlight garden' }])
       expect(await save.save(toStore(work.project, work.log))).toEqual({
         added: [],
         changed: ['history/log/1.json', 'project.json'],

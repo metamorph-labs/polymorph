@@ -11,6 +11,7 @@ import {
 } from '@polymorph/project'
 
 import { REGISTRY } from '../../registry'
+import { colourWords } from './words'
 
 /**
  * How the design panel changes a project: it builds the operations for one edit, tries them on a
@@ -68,27 +69,55 @@ export function followed(pairing: Pairing, ops: readonly Operation[]): Pairing {
   return { system, palette }
 }
 
+/**
+ * A contrast fault in words. Its message names the two colour roles and the measures they missed;
+ * a designer needs the two colours and the mode, so the measures are left out.
+ */
+function contrastWords(fault: ReadabilityFault): string {
+  const mode = fault.mode === undefined ? '' : `, in ${fault.mode} mode`
+  const pair = /(?:^|\s)([a-zA-Z]+\.[a-zA-Z]+) on ([a-zA-Z]+\.[a-zA-Z]+)/.exec(fault.message)
+  if (pair === null) return `Hard to read${mode}: ${fault.message}`
+  const [, over = '', under = ''] = pair
+  const seen = /^border\.|\.underline$/.test(over) ? 'see' : 'read'
+  return `Hard to ${seen}${mode}: ${colourWords(over)} on ${colourWords(under)}.`
+}
+
+/** The laws a size scale is refused by, each with the words that say what to do instead. */
+const SCALES: readonly [RegExp, string][] = [
+  [/^radius must stay monotone/, 'Small corners can’t be rounder than medium or large ones.'],
+  [
+    /^control heights must stay monotone/,
+    'Small controls can’t be taller than medium or large ones.',
+  ],
+  [/^type steps must stay monotone/, 'Small text can’t be larger than body text.'],
+]
+
+/** A checker's reason in plain words, where it has a plain form. */
+function plainReason(message: string): string {
+  return SCALES.find(([law]) => law.test(message))?.[1] ?? message
+}
+
 /** A readability fault in the words the panel shows. */
 export function faultWords(fault: ReadabilityFault): string {
   switch (fault.kind) {
     case 'contrast':
     case 'gradient':
     case 'glass':
-      return `Hard to read in ${fault.mode ?? 'one'} mode: ${fault.message}`
+      return contrastWords(fault)
     case 'coherence':
-      return `These settings do not go together: ${fault.message}`
+      return `These settings don’t work together: ${fault.message}`
     case 'schema':
-      return `Not a value this setting takes: ${fault.message}`
+      return `That value doesn’t work: ${plainReason(fault.message)}`
     case 'exception':
-      return `This exception cannot apply: ${fault.message}`
+      return `This override can’t be used: ${fault.message}`
     case 'resolve':
-      return `The theme cannot be built from these settings: ${fault.message}`
+      return `These settings don’t work: ${fault.message}`
   }
 }
 
 /** A fault of the project's checker, in the words the panel shows. */
 export function operationWords(fault: OperationFault): string {
-  return `Not applied: ${fault.message}`
+  return `Not changed: ${plainReason(fault.message)}`
 }
 
 /**
@@ -132,5 +161,5 @@ export function builtReasons(built: Built): string[] {
 export function compact(reasons: readonly string[]): string {
   const [first = '', ...rest] = reasons
   if (rest.length === 0) return first
-  return `${first} And ${String(rest.length)} more like it.`
+  return `${first} And ${String(rest.length)} more.`
 }

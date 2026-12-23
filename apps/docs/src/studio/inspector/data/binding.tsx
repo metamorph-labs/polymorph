@@ -22,6 +22,7 @@ import { readDataType } from '@polymorph/spec/validate'
 import { useState, type ReactNode } from 'react'
 
 import type { Dispatch } from '../../state/context'
+import { memberWords } from '../../screen/names'
 import { boundTo } from '../fields'
 import { DataDialog, type Answer, type Asking } from './DataDialog'
 import { fromWritten, toWritten } from './sources'
@@ -119,15 +120,14 @@ export function useBinder({ screen, element, state, registry, dispatch }: Binder
   }
   const run = (ops: Operation[], label: string): string | undefined => {
     const result = dispatch(ops, { label })
-    const why = result.ok
-      ? undefined
-      : (result.faults[0]?.message ?? 'Studio could not make this change.')
+    const why = result.ok ? undefined : (result.faults[0]?.message ?? 'Couldn’t make this change.')
     setError(why)
     return why
   }
   const heldIn = (place: BindPlace): ScreenValue | undefined =>
     place.prop === null ? element.children?.[place.index ?? 0] : element.props?.[place.prop]
-  const called = (place: BindPlace) => `${element.component}: ${place.words.toLowerCase()}`
+  const called = (place: BindPlace) =>
+    `${memberWords(element.component)}: ${place.words.toLowerCase()}`
 
   const save = (place: BindPlace, answer: Answer): string | undefined => {
     const { name, type } = answer
@@ -138,7 +138,7 @@ export function useBinder({ screen, element, state, registry, dispatch }: Binder
           ...addData(screen, { name, type }, registry),
           write(place, { $: name, ...(id === null ? {} : { with: [id] }) } as ScreenValue),
         ],
-        `${called(place)} runs a new action, “${actionWords(name)}”`,
+        `${called(place)} runs “${actionWords(name)}”`,
       )
     }
     // The data starts with what the place showed, so the canvas stays as it was.
@@ -154,7 +154,7 @@ export function useBinder({ screen, element, state, registry, dispatch }: Binder
         ...addData(screen, { name, type, ...(value === undefined ? {} : { value }) }, registry),
         write(place, { $: name } as ScreenValue),
       ],
-      `${called(place)} shows new data, “${pathWords(name)}”`,
+      `${called(place)} shows “${pathWords(name)}”`,
     )
   }
 
@@ -168,7 +168,7 @@ export function useBinder({ screen, element, state, registry, dispatch }: Binder
       const words = place.prop === null && typeof value === 'number' ? String(value) : value
       run(
         [write(place, words === undefined || words === null ? undefined : toWritten(words))],
-        `${called(place)} shows a value of its own`,
+        `${called(place)} uses its own value`,
       )
     },
     clear: (place) => {
@@ -257,8 +257,8 @@ function groupsOf(paths: readonly DataPath[]) {
   const items = paths.filter((path) => path.from === 'item')
   const own = paths.filter((path) => path.from === 'screen')
   return [
-    ...(items.length > 0 ? [{ label: 'Of each item', options: items.map(option) }] : []),
-    ...(own.length > 0 ? [{ label: 'Of the screen', options: own.map(option) }] : []),
+    ...(items.length > 0 ? [{ label: 'This item', options: items.map(option) }] : []),
+    ...(own.length > 0 ? [{ label: 'This screen', options: own.map(option) }] : []),
   ]
 }
 
@@ -279,7 +279,7 @@ export function BindButton({ place, binder }: { place: BindPlace; binder: Binder
           size="sm"
           iconOnly
           icon="link"
-          label={`Show data in ${place.words}`}
+          label={`Use data for ${place.words}`}
         />
       }
       items={[
@@ -308,12 +308,12 @@ export function BoundField({
   // Data an older version or an agent bound, whose type cannot be read, is still named.
   const listed = paths.some((each) => each.path === path)
   return (
-    <FormField label={place.words} required={place.required} description="Shows the screen’s data.">
+    <FormField label={place.words} required={place.required} description="From data">
       <Select
         size="sm"
         value={path}
         disabled={disabled}
-        emptyOption="A value of its own"
+        emptyOption="Own value"
         options={[
           ...(listed ? [] : [{ value: path, label: pathWords(path) }]),
           ...groups,
@@ -359,9 +359,9 @@ export function SourceField({
         size="sm"
         value={path ?? (value === undefined ? null : OWN)}
         disabled={disabled}
-        {...(place.required ? { placeholder: 'Choose where from' } : { emptyOption: 'Not set' })}
+        {...(place.required ? { placeholder: 'Choose' } : { emptyOption: 'Not set' })}
         options={[
-          { value: OWN, label: 'This element’s own' },
+          { value: OWN, label: 'Own value' },
           ...(listed ? [] : [{ value: path, label: pathWords(path) }]),
           ...groupsOf(paths),
           { value: NEW, label: 'New data…' },
@@ -401,7 +401,7 @@ export function EventField({
           size="sm"
           value={action?.name ?? null}
           disabled={disabled}
-          {...(place.required ? { placeholder: 'Choose an action' } : { emptyOption: 'Nothing' })}
+          {...(place.required ? { placeholder: 'Choose an action' } : { emptyOption: 'None' })}
           options={[
             ...(action === null || chosen !== undefined
               ? []
@@ -420,12 +420,12 @@ export function EventField({
         />
       </FormField>
       {chosen !== undefined && chosen.tells.length > 0 ? (
-        <FormField label={`${words}, tell it`}>
+        <FormField label={`${words} sends`}>
           <Select
             size="sm"
             value={action?.tell ?? null}
             disabled={disabled}
-            emptyOption="Nothing about the item"
+            emptyOption="Nothing"
             options={chosen.tells.map((path) => ({ value: path, label: pathWords(path) }))}
             onChange={(tell) => binder.run(place, chosen.name, tell)}
           />

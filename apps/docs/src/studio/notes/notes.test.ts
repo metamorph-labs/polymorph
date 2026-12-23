@@ -63,7 +63,7 @@ describe('adding', () => {
     const project = smallProject()
     const note = newNote('note', { x: 10.4, y: 20.6 }, 'Hello')
     const step = addNote(note)
-    expect(step.label).toBe('Add a note')
+    expect(step.label).toBe('Add note')
     const next = after(project, step.ops)
     expect(next.canvas.notes.at(-1)).toEqual({ ...note, x: 10, y: 21 })
   })
@@ -72,7 +72,7 @@ describe('adding', () => {
     expect(newNote('label', { x: 0, y: 0 }).width).toBeGreaterThan(
       newNote('note', { x: 0, y: 0 }).width,
     )
-    expect(addNote(newNote('label', { x: 0, y: 0 })).label).toBe('Add a label')
+    expect(addNote(newNote('label', { x: 0, y: 0 })).label).toBe('Add label')
   })
 
   it('places a second note at the same spot a step down and along', () => {
@@ -118,7 +118,7 @@ describe('changing', () => {
     const project = smallProject()
     const step = moveNotes(project, [FIRST], 8.2, 0)
     expect(step.ops).toEqual([{ type: 'note.set', id: FIRST, field: 'x', value: 8 }])
-    expect(step.label).toBe('Move the note')
+    expect(step.label).toBe('Move note')
     expect(after(project, step.ops).canvas.notes[0]).toMatchObject({ x: 8, y: 900 })
     expect(moveNotes(project, ['nte_nothing0'], 8, 8).ops).toEqual([])
   })
@@ -155,7 +155,7 @@ describe('deleting and duplicating', () => {
     const pinned = after(project, [{ type: 'thread.add', thread }])
     const step = removeNotes(pinned, [FIRST])
     expect(step.threads).toBe(1)
-    expect(step.label).toBe('Delete the note')
+    expect(step.label).toBe('Delete note')
     const next = after(pinned, step.ops)
     expect(next.canvas.notes).toEqual([])
     expect(next.comments.map((each) => each.id)).toEqual(['thr_start000'])

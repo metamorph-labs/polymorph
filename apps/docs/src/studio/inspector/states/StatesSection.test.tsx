@@ -49,7 +49,7 @@ function states(project = starter): Drawn {
 
 /** Opens a state's row menu and picks an action. */
 async function act(state: string, action: string) {
-  await userEvent.click(page.getByRole('button', { name: `Actions for the state ${state}` }))
+  await userEvent.click(page.getByRole('button', { name: `Actions for ${state}` }))
   await userEvent.click(page.getByRole('menuitem', { name: action }))
 }
 
@@ -75,21 +75,19 @@ describe('the states section', () => {
 
   it('adds a state with the data of the state on show, and refuses a name another state has', async () => {
     const { project, view, sent } = states()
-    await userEvent.click(page.getByRole('button', { name: 'Add a state' }))
-    const dialog = page.getByRole('dialog', { name: 'Add a state' })
+    await userEvent.click(page.getByRole('button', { name: 'Add state' }))
+    const dialog = page.getByRole('dialog', { name: 'Add state' })
     const name = dialog.getByRole('textbox', { name: 'Name' })
     await expect.element(name).toHaveValue('New state')
     await userEvent.fill(name, 'empty')
     await userEvent.click(dialog.getByRole('button', { name: 'Add' }))
-    await expect
-      .element(dialog.getByText('“empty” reads the same as “Empty” in code', { exact: false }))
-      .toBeVisible()
+    await expect.element(dialog.getByText('Too similar to “Empty”', { exact: false })).toBeVisible()
     await userEvent.fill(name, 'Full')
     await userEvent.click(dialog.getByRole('button', { name: 'Add' }))
     await vi.waitFor(() =>
       expect(names(project())).toEqual(['Default', 'Empty', 'Loading', 'Full']),
     )
-    expect(sent.at(-1)?.details.label).toBe('Add the state “Full”')
+    expect(sent.at(-1)?.details.label).toBe('Add state “Full”')
     const added = inbox(project()).states!.at(-1)!
     expect(added.data).toEqual(inbox(starter).states![0]!.data)
     expect(view().state).toBe(added.id)
@@ -98,7 +96,7 @@ describe('the states section', () => {
   it('renames, duplicates and moves a state from its row’s menu', async () => {
     const { project } = states()
     await act('Empty', 'Rename')
-    const dialog = page.getByRole('dialog', { name: 'Rename the state' })
+    const dialog = page.getByRole('dialog', { name: 'Rename state' })
     await userEvent.fill(dialog.getByRole('textbox', { name: 'Name' }), 'No tickets')
     await userEvent.click(dialog.getByRole('button', { name: 'Rename' }))
     await vi.waitFor(() => expect(names(project())).toEqual(['Default', 'No tickets', 'Loading']))
@@ -123,16 +121,12 @@ describe('the states section', () => {
     const { project, sent } = states(shownOnlyInEmpty)
     await act('Loading', 'Delete')
     await vi.waitFor(() => expect(names(project())).toEqual(['Default', 'Empty']))
-    expect(sent.at(-1)?.details.label).toBe('Delete the state “Loading”')
+    expect(sent.at(-1)?.details.label).toBe('Delete state “Loading”')
 
     await act('Empty', 'Delete')
-    const confirm = page.getByRole('alertdialog', { name: 'Delete the state “Empty”?' })
+    const confirm = page.getByRole('alertdialog', { name: 'Delete “Empty”?' })
     await expect
-      .element(
-        confirm.getByText(
-          'One element shows only in this state and is deleted with it: DataTable.',
-        ),
-      )
+      .element(confirm.getByText('Also deletes Data table, which only shows in this state.'))
       .toBeVisible()
     await userEvent.click(confirm.getByRole('button', { name: 'Delete' }))
     await vi.waitFor(() => expect(names(project())).toEqual(['Default']))
@@ -145,10 +139,10 @@ describe('the states section', () => {
     await expect.element(empty).not.toBeChecked()
     await userEvent.click(empty)
     await vi.waitFor(() => expect(inbox(project()).states![0]!.data['isEmpty']).toBe(true))
-    expect(sent.at(-1)?.details).toMatchObject({ label: 'Change “Is empty” in “Default”' })
+    expect(sent.at(-1)?.details).toMatchObject({ label: 'Edit “Is empty” in “Default”' })
     expect(inbox(project()).states![2]!.data['isEmpty']).toBe(false)
 
-    await userEvent.click(page.getByRole('switch', { name: 'Change every state' }))
+    await userEvent.click(page.getByRole('switch', { name: 'Edit all states' }))
     await userEvent.click(page.getByRole('switch', { name: 'Is loading' }))
     await vi.waitFor(() =>
       expect(inbox(project()).states!.map((state) => state.data['isLoading'])).toEqual([
@@ -164,14 +158,14 @@ describe('the states section', () => {
     const left: Project = structuredClone(starter)
     delete inbox(left).states![0]!.data['tickets']
     const { project } = states(left)
-    await expect.element(page.getByText('Not set: the canvas shows sample data.')).toBeVisible()
-    await userEvent.click(page.getByRole('button', { name: 'Start Tickets from a sample' }))
+    await expect.element(page.getByText('Showing sample data.')).toBeVisible()
+    await userEvent.click(page.getByRole('button', { name: 'Edit the sample of Tickets' }))
     await vi.waitFor(() => {
       const tickets = inbox(project()).states![0]!.data['tickets']
       expect(Array.isArray(tickets) && tickets.length).toBe(3)
     })
     await expect
-      .element(page.getByRole('button', { name: 'Start Tickets from a sample' }))
+      .element(page.getByRole('button', { name: 'Edit the sample of Tickets' }))
       .not.toBeInTheDocument()
   })
 
@@ -179,9 +173,9 @@ describe('the states section', () => {
     const bare: Project = structuredClone(starter)
     bare.screens[INBOX] = { ...inbox(bare), states: [] }
     const { project } = states(bare)
-    await expect.element(page.getByText('One look so far')).toBeVisible()
-    await userEvent.click(page.getByRole('button', { name: 'Add a state' }))
-    const dialog = page.getByRole('dialog', { name: 'Add a state' })
+    await expect.element(page.getByText('No states yet')).toBeVisible()
+    await userEvent.click(page.getByRole('button', { name: 'Add state' }))
+    const dialog = page.getByRole('dialog', { name: 'Add state' })
     await expect.element(dialog.getByRole('textbox', { name: 'Name' })).toHaveValue('Default')
     await userEvent.click(dialog.getByRole('button', { name: 'Add' }))
     await vi.waitFor(() => expect(names(project())).toEqual(['Default']))
@@ -190,8 +184,8 @@ describe('the states section', () => {
   it('has no accessibility faults, with its dialog open too', async () => {
     const { host } = states()
     expect(await accessibilityFaults(host, { skip: SKIP })).toEqual([])
-    await userEvent.click(page.getByRole('button', { name: 'Add a state' }))
-    await expect.element(page.getByRole('dialog', { name: 'Add a state' })).toBeVisible()
+    await userEvent.click(page.getByRole('button', { name: 'Add state' }))
+    await expect.element(page.getByRole('dialog', { name: 'Add state' })).toBeVisible()
     expect(await accessibilityFaults(document.body, { skip: SKIP })).toEqual([])
   }, 60_000)
 })
@@ -216,7 +210,7 @@ describe('the show-in section', () => {
     await userEvent.click(page.getByRole('button', { name: 'Only in “Loading”' }))
     await vi.waitFor(() => expect(element().states).toEqual([LOADING]))
     await expect.element(page.getByRole('checkbox', { name: 'Loading' })).toBeDisabled()
-    expect(sent.at(-1)?.details.label).toBe('Show DataTable only in “Loading”')
+    expect(sent.at(-1)?.details.label).toBe('Show Data table only in “Loading”')
 
     await userEvent.click(page.getByRole('button', { name: 'Show in every state' }))
     await vi.waitFor(() => expect(element().states).toBeUndefined())

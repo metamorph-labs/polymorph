@@ -55,7 +55,7 @@ export const PLAIN_WORDS: Readonly<Record<PlainKind, string>> = {
   words: 'Words',
   number: 'Number',
   'yes-no': 'Yes or no',
-  'one-of': 'One of a set',
+  'one-of': 'One of several',
   'words-list': 'List of words',
 }
 
@@ -80,7 +80,7 @@ const partWords = (parts: readonly DataPart[]) =>
 
 /** A kind in a few words: "One of open, solved", "List: subject, status". */
 export function kindWords(kind: DataKind | null): string {
-  if (kind === null) return 'Shaped for an element'
+  if (kind === null) return 'For a component'
   switch (kind.kind) {
     case 'list':
       return `List: ${partWords(kind.fields)}`
@@ -89,9 +89,9 @@ export function kindWords(kind: DataKind | null): string {
     case 'member':
       return memberTypeWords(kind.type, kind.list)
     case 'action':
-      return kind.tells.length === 0 ? 'Action' : `Action, told ${partWords(kind.tells)}`
+      return kind.tells.length === 0 ? 'Action' : `Action, sends ${partWords(kind.tells)}`
     case 'one-of':
-      return `One of ${(kind.options ?? []).join(', ')}`
+      return `${(kind.options ?? []).join(', ')}`
     default:
       return PLAIN_WORDS[kind.kind]
   }
@@ -110,7 +110,7 @@ export function usesWords(uses: readonly DataUse[] | undefined, project: Project
       ),
     ),
   ]
-  if (names.length === 0) return 'Not used yet'
+  if (names.length === 0) return 'Not used'
   if (names.length <= 2) return `Used by ${names.join(' and ')}`
   return `Used by ${names.slice(0, 2).join(', ')} and ${String(names.length - 2)} more`
 }
@@ -145,10 +145,10 @@ export function dataNameFault(
   inputs: readonly { name: string }[],
   except?: string,
 ): string | null {
-  if (code === '') return 'Give it a name, with letters from A to Z.'
-  if (!/^[a-z]/.test(code)) return 'Start the name with a letter.'
+  if (code === '') return 'Use letters A to Z.'
+  if (!/^[a-z]/.test(code)) return 'Start with a letter.'
   if (code !== except && inputs.some((input) => input.name === code)) {
-    return 'This screen has something by this name already.'
+    return 'That name is taken.'
   }
   return null
 }

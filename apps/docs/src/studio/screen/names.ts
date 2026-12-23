@@ -61,11 +61,11 @@ export function codeName(title: string): string {
  */
 export function titleFault(title: string, project: Project, id: string): string | null {
   const code = codeName(title)
-  if (code === '') return 'Give the screen a name.'
-  if (!/^[A-Z]/.test(code)) return 'Start the name with a letter.'
+  if (code === '') return 'Enter a name.'
+  if (!/^[A-Z]/.test(code)) return 'Start with a letter.'
   const taken = Object.values(project.screens).find(
     (screen) => screen.id !== id && kebab(screen.name) === kebab(code),
   )
-  if (taken !== undefined) return `Another screen is called “${screenTitle(taken.name)}”.`
+  if (taken !== undefined) return `“${screenTitle(taken.name)}” already exists.`
   return null
 }

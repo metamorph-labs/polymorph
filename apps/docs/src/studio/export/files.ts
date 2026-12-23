@@ -76,12 +76,7 @@ function readme(
     ...(has.fonts
       ? [
           '- `fonts/` holds the font files, and `fonts.css` loads them.',
-          ...(has.shared
-            ? []
-            : [
-                '',
-                'Some of these fonts may not be shareable. Check each font’s licence before you share this export.',
-              ]),
+          ...(has.shared ? [] : ['', 'Check each font’s licence before you share this export.']),
         ]
       : []),
     '',
@@ -104,7 +99,7 @@ export function exportFiles(
     ? project.palettes[pairing.palette]
     : undefined
   if (system === undefined || palette === undefined) {
-    return { ok: false, reason: 'The project no longer has this system and palette.' }
+    return { ok: false, reason: 'This look is no longer in the project.' }
   }
   let css: string
   let tokens: object
@@ -115,7 +110,7 @@ export function exportFiles(
   } catch (error) {
     return {
       ok: false,
-      reason: `This system cannot be exported yet: ${error instanceof Error ? error.message : String(error)}`,
+      reason: `This system can’t be exported yet: ${error instanceof Error ? error.message : String(error)}`,
     }
   }
 

@@ -85,7 +85,7 @@ describe('Save as picture', () => {
       project.canvas.frames.find((each) => each.id === SIGN_IN)!,
     )
     savePicture(SIGN_IN)
-    const dialog = page.getByRole('dialog', { name: `Save “${name}” as a picture` })
+    const dialog = page.getByRole('dialog', { name: `Save “${name}” as picture` })
     await expect.element(dialog).toBeVisible()
     const save = page.getByRole('button', { name: 'Save picture' })
     await expect.element(save, { timeout: 30_000 }).toBeEnabled()
@@ -125,7 +125,7 @@ describe('Save as PDF', () => {
         ),
       )
       await expect
-        .element(page.getByRole('dialog', { name: 'Save 2 screens as a PDF' }))
+        .element(page.getByRole('dialog', { name: 'Save 2 screens as PDF' }))
         .toBeVisible()
       const pages = page.getByRole('list', { name: 'Pages' })
       await expect.element(pages.getByText(`1. ${names[0]!}`)).toBeVisible()
@@ -152,7 +152,7 @@ describe('Save as PDF', () => {
   it('names a group’s PDF after the group', { timeout: 30_000 }, async () => {
     draw()
     saveGroupPdf(project, 'grp_row00001')
-    await expect.element(page.getByRole('dialog', { name: 'Save “Meter” as a PDF' })).toBeVisible()
+    await expect.element(page.getByRole('dialog', { name: 'Save “Meter” as PDF' })).toBeVisible()
     await userEvent.click(page.getByRole('button', { name: 'Cancel' }))
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
   })

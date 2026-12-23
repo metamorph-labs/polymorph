@@ -46,8 +46,8 @@ export function DesignPlaceholder() {
     <EmptyState
       icon="droplet"
       headingLevel={3}
-      title="Your design system goes here"
-      description="This panel will hold your colours, type, corners and spacing, with the simple choices first. Every screen follows what you set here."
+      title="Your design system"
+      description="Colours, type, corners and spacing."
     />
   )
 }
@@ -57,7 +57,7 @@ export function PreviewPlaceholder() {
   return (
     <Canvas
       label="Screens"
-      description="Drag the canvas, scroll or use the arrow keys to move around. Scroll with Control or Command held, or press plus and minus, to zoom. Press zero to return to 100%."
+      description="Scroll to move around. Hold Command or Control and scroll to zoom."
       zoomLabel="Zoom"
     />
   )

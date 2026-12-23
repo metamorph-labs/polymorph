@@ -179,7 +179,7 @@ function pxEditor(
       ) {
         const each =
           range.step === 1 ? 'a whole number of px' : `px in steps of ${String(range.step)}`
-        return refuse(`${label} takes ${each} from ${String(range.min)} to ${String(range.max)}.`)
+        return refuse(`${label} must be ${each} from ${String(range.min)} to ${String(range.max)}.`)
       }
       return fromBuilt(
         setOverride(project, pairing.system, path, value),
@@ -198,16 +198,16 @@ function weightEditor(
   return {
     hint:
       shift === 0
-        ? `A weight in hundreds, from ${String(range.min)} to ${String(range.max)}`
-        : `A weight that ends in ${String(100 - shift)}`,
+        ? `${String(range.min)} to ${String(range.max)}, in hundreds`
+        : `Must end in ${String(100 - shift)}`,
     edit: (project, pairing, _mode, text) => {
       const typed = readNumber(text)
       const value = typed === undefined ? undefined : typed + shift
       if (value === undefined || value % 100 !== 0 || value < range.min || value > range.max) {
         return refuse(
           shift === 0
-            ? `${label} takes a weight in hundreds, from ${String(range.min)} to ${String(range.max)}.`
-            : `This step is drawn ${String(shift)} lighter than the ${label.toLowerCase()}, which is in hundreds, so type a weight that ends in ${String(100 - shift)}.`,
+            ? `${label} must be in hundreds, from ${String(range.min)} to ${String(range.max)}.`
+            : `Type a weight that ends in ${String(100 - shift)}.`,
         )
       }
       return fromBuilt(
@@ -223,7 +223,7 @@ function choiceEditor(path: string[], values: readonly string[], label: string):
     hint: `One of ${list(values)}`,
     edit: (project, pairing, _mode, text) => {
       const value = text.trim()
-      if (!values.includes(value)) return refuse(`${label} is one of ${list(values)}.`)
+      if (!values.includes(value)) return refuse(`${label} must be one of ${list(values)}.`)
       return fromBuilt(setOverride(project, pairing.system, path, value), `${label}: ${value}`)
     },
   }
@@ -240,7 +240,7 @@ function stepEditor(
     edit: (project, pairing, _mode, text) => {
       const step = readStep(text, family)
       const value = values.find((candidate) => String(candidate) === step)
-      if (value === undefined) return refuse(`${label} is one of ${list(values)}.`)
+      if (value === undefined) return refuse(`${label} must be one of ${list(values)}.`)
       return fromBuilt(setOverride(project, pairing.system, path, value), `${label}: ${step}`)
     },
   }
@@ -254,10 +254,7 @@ function pinEditor(role: string): TokenEditor {
     hint: 'A colour as #rrggbb',
     edit: (project, pairing, mode, text, table) => {
       const colour = readColour(text)
-      if (colour === undefined)
-        return refuse(
-          'Type a colour as # and six hex digits. A see-through line is written as the table shows it, with two decimals at most.',
-        )
+      if (colour === undefined) return refuse('Type a hex colour, such as # and six digits.')
       const ops: Operation[] = []
       const built = setPin(project, pairing.palette, mode, role, colour)
       if (!built.ok) return fromBuilt(built, '')
@@ -379,20 +376,20 @@ const FOLLOWS: readonly [RegExp, string][] = [
   [/^(space-|inset-)/, 'Spacing'],
   [/^(chart-|status-)/, 'the accent, its strength and Contrast'],
   [/^(accent-|selection-|gradient-|bg-|border-|neutral-|text-)/, 'the palette and Contrast'],
-  [/^(icon-|hit-|z-|texture-)/, 'the system as a whole'],
+  [/^(icon-|hit-|z-|texture-)/, 'your system'],
 ]
 
 /** Why a token cannot be edited in the table: the setting it follows. */
 export function tokenFollows(name: string): string {
   const token = bare(name)
-  const found = FOLLOWS.find(([pattern]) => pattern.test(token))?.[1] ?? 'the system as a whole'
-  return `Follows ${found}. No override sets it.`
+  const found = FOLLOWS.find(([pattern]) => pattern.test(token))?.[1] ?? 'your system'
+  return `Follows ${found}.`
 }
 
 /** Where a row's value comes from, in the panel's words. */
 export const SOURCE_WORDS: Record<TokenRow['source'], string> = {
-  derived: 'Derived',
-  override: 'Override',
+  derived: 'Auto',
+  override: 'Custom',
   pin: 'Pinned',
 }
 

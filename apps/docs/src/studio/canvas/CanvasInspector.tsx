@@ -44,7 +44,7 @@ export function CanvasInspector({
         icon="edit"
         headingLevel={3}
         title="Nothing selected"
-        description="Select a frame on the canvas to see its screen and how it shows it. Double-click a frame to open its screen."
+        description="Select a frame to edit it. Double-click to open its screen."
       />
     )
   }

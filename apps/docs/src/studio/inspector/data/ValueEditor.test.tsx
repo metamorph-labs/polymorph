@@ -93,7 +93,7 @@ describe('a value’s editor', () => {
 
   it('takes words in a list, each added, changed, moved and removed', async () => {
     const { values } = edit('string[]', ['Urgent'], 'tags')
-    await userEvent.click(page.getByRole('button', { name: 'Add an item to tags' }))
+    await userEvent.click(page.getByRole('button', { name: 'Add item to tags' }))
     expect(values.at(-1)).toEqual(['Urgent', 'Second'])
     await userEvent.fill(page.getByRole('textbox', { name: 'tags, item 2' }), 'Billing')
     expect(values.at(-1)).toEqual(['Urgent', 'Billing'])
@@ -110,7 +110,7 @@ describe('a value’s editor', () => {
     await expect.element(page.getByRole('textbox', { name: 'label' })).not.toBeInTheDocument()
     await userEvent.click(page.getByRole('button', { name: 'open', exact: true }))
     await expect.element(page.getByRole('textbox', { name: 'label' })).toHaveValue('Open')
-    await userEvent.click(page.getByRole('button', { name: 'Add a field to open' }))
+    await userEvent.click(page.getByRole('button', { name: 'Add field to open' }))
     const fields = page.getByRole('menuitem')
     await expect.element(fields.first()).toBeVisible()
     await userEvent.click(fields.first())
@@ -121,10 +121,10 @@ describe('a value’s editor', () => {
   it('takes a list of objects as rows in a grid, added from a sample of their type', async () => {
     const { values } = edit('SelectOption[]', [{ label: 'Open', value: 'open' }], 'options')
     await expect.element(page.getByText('1 row', { exact: false })).toBeVisible()
-    await userEvent.click(page.getByRole('button', { name: 'Edit the rows of options' }))
+    await userEvent.click(page.getByRole('button', { name: 'Edit rows of options' }))
     const dialog = page.getByRole('dialog', { name: 'Rows of options' })
-    await expect.element(dialog.getByText('Each row is one SelectOption.')).toBeVisible()
-    await userEvent.click(dialog.getByRole('button', { name: 'Add a row' }))
+    await expect.element(dialog.getByText('One SelectOption per row.')).toBeVisible()
+    await userEvent.click(dialog.getByRole('button', { name: 'Add row' }))
     expect(values.at(-1)).toEqual([
       { label: 'Open', value: 'open' },
       { label: 'Second', value: 'second' },
@@ -133,11 +133,11 @@ describe('a value’s editor', () => {
 
   it('adds a column no row holds yet, a field each row may leave out', async () => {
     const { values } = edit('Step[]', [{ label: 'Workspace' }], 'steps')
-    await userEvent.click(page.getByRole('button', { name: 'Edit the rows of steps' }))
+    await userEvent.click(page.getByRole('button', { name: 'Edit rows of steps' }))
     const dialog = page.getByRole('dialog', { name: 'Rows of steps' })
     await expect.element(dialog.getByRole('textbox', { name: 'label, row 1' })).toBeVisible()
     expect(dialog.getByRole('textbox', { name: 'description, row 1' }).query()).toBeNull()
-    await userEvent.click(dialog.getByRole('button', { name: 'Add a column to steps' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'Add column to steps' }))
     await userEvent.click(page.getByRole('menuitem', { name: 'description', exact: true }))
     const description = dialog.getByRole('textbox', { name: 'description, row 1' })
     await expect.element(description).toBeVisible()
@@ -153,7 +153,7 @@ describe('a value’s editor', () => {
     await userEvent.fill(field, '[{ "day": "Mon", "signups": 3 }]')
     await userEvent.keyboard('{Tab}')
     expect(values.at(-1)).toEqual([{ day: 'Mon', signups: 3 }])
-    await expect.element(page.getByRole('button', { name: 'Edit the rows of days' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Edit rows of days' })).toBeVisible()
   })
 
   it('takes a type it cannot read as JSON, and says when the text is not JSON', async () => {
@@ -161,7 +161,7 @@ describe('a value’s editor', () => {
     const field = page.getByRole('textbox', { name: 'weights' })
     await userEvent.fill(field, '{ "a": 2 ')
     await userEvent.keyboard('{Tab}')
-    await expect.element(page.getByText('Studio cannot read this.', { exact: false })).toBeVisible()
+    await expect.element(page.getByText('Can’t read this.', { exact: false })).toBeVisible()
     await userEvent.fill(field, '{ "a": 2 }')
     await userEvent.keyboard('{Tab}')
     expect(values.at(-1)).toEqual({ a: 2 })

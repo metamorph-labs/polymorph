@@ -33,7 +33,7 @@ export function HistoryPanel() {
   function named() {
     const trimmed = name.trim()
     if (trimmed === '') {
-      setNameError('Give this version a name.')
+      setNameError('Enter a name.')
       return
     }
     if (session.store.nameVersion(trimmed) !== null) setName('')
@@ -83,14 +83,14 @@ export function HistoryPanel() {
 
       <Stack gap={3}>
         <Heading level={3} size="md">
-          Steps
+          Changes
         </Heading>
         {past.length === 0 && history.future.length === 0 ? (
           <Text size="sm" tone="secondary">
-            Each change you make shows here, the latest first.
+            Your changes show here.
           </Text>
         ) : (
-          <List label="Steps">
+          <List label="Changes">
             {history.future
               .slice(0, SHOWN)
               .reverse()
@@ -119,8 +119,8 @@ export function HistoryPanel() {
           Versions
         </Heading>
         <FormField
-          label="Name this version"
-          description="Keeps your project as it is now, so you can come back to it."
+          label="Version name"
+          description="Save a version to come back to later."
           error={nameError}
         >
           <Input
@@ -138,7 +138,7 @@ export function HistoryPanel() {
             variant="outline"
             tone="neutral"
             size="sm"
-            label="Name it"
+            label="Save version"
             disabled={!writable}
             onClick={named}
           />
@@ -159,7 +159,7 @@ export function HistoryPanel() {
                   },
                   {
                     id: 'compare',
-                    label: 'Compare with now',
+                    label: 'Compare to now',
                     onSelect: () => compareWith(version),
                   },
                 ]}
@@ -177,10 +177,10 @@ export function HistoryPanel() {
           </Heading>
           {compared.lines.length === 0 ? (
             <Text size="sm" tone="secondary">
-              Nothing has changed since this version.
+              No changes since this version.
             </Text>
           ) : (
-            <List label={`What changed since ${compared.version.name}`}>
+            <List label={`Changes since ${compared.version.name}`}>
               {compared.lines.map((line, index) => (
                 <List.Item key={index} title={line} />
               ))}
@@ -191,7 +191,7 @@ export function HistoryPanel() {
               variant="ghost"
               tone="neutral"
               size="sm"
-              label="Close the comparison"
+              label="Close"
               onClick={() => setCompared(null)}
             />
           </Inline>

@@ -3,6 +3,7 @@ import type { Registry, RegistryComponent } from '@polymorph/registry'
 import { memberSlug } from '@polymorph/registry/exceptions'
 import { RADIUS_STEPS, SHADOW_STEPS, SPACE_STEPS, type ComponentException } from '@polymorph/theme'
 
+import { plainWords } from '../insert/plain'
 import { matchingEntries, type EntryMatch, type ForcedState } from '../../frame-look'
 
 /**
@@ -19,6 +20,8 @@ export interface SheetMember {
   slug: string
   tier: string
   purpose: string
+  /** What it is for, in a few everyday words. */
+  about: string
   /** The names of its states fixture's entries, in order. */
   entries: readonly string[]
   /** The selectors its stylesheet draws a state with that no prop sets: `:hover`. */
@@ -31,11 +34,11 @@ export interface SheetMember {
 export const CATEGORIES: readonly { tier: string; label: string }[] = [
   { tier: 'controls', label: 'Controls' },
   { tier: 'overlays', label: 'Overlays' },
-  { tier: 'structure', label: 'Content and structure' },
+  { tier: 'structure', label: 'Content' },
   { tier: 'layout', label: 'Layout' },
   { tier: 'charts', label: 'Charts' },
-  { tier: 'ai', label: 'Conversation' },
-  { tier: 'archetypes', label: 'Page layouts' },
+  { tier: 'ai', label: 'AI' },
+  { tier: 'archetypes', label: 'Pages' },
   { tier: 'icon', label: 'Icons' },
 ]
 
@@ -44,6 +47,7 @@ const toMember = (component: RegistryComponent): SheetMember => ({
   slug: memberSlug(component.name),
   tier: component.tier,
   purpose: component.purpose,
+  about: plainWords(component),
   entries: component.states,
   selectors: component.requiredSelectors,
   tokens: component.tokens,
@@ -76,7 +80,9 @@ export function filterMembers(
       (category === null || member.tier === category) &&
       words.every(
         (word) =>
-          member.name.toLowerCase().includes(word) || member.purpose.toLowerCase().includes(word),
+          member.name.toLowerCase().includes(word) ||
+          member.purpose.toLowerCase().includes(word) ||
+          member.about.toLowerCase().includes(word),
       ),
   )
 }
@@ -89,7 +95,7 @@ export type SheetState = 'rest' | ForcedState | 'disabled' | 'error'
 
 /** The states a person can ask the sheet to draw, in plain words. */
 export const SHEET_STATES: readonly { value: SheetState; label: string }[] = [
-  { value: 'rest', label: 'As drawn' },
+  { value: 'rest', label: 'Default' },
   { value: 'hover', label: 'Hover' },
   { value: 'focus', label: 'Focus' },
   { value: 'pressed', label: 'Pressed' },
@@ -284,9 +290,9 @@ export const familyLabel = (family: string): string =>
 
 /** Where a token's value comes from, in plain words. */
 export const SOURCE_WORDS: Record<TokenRow['source'], string> = {
-  derived: 'Your system',
-  override: 'Your setting',
-  pin: 'Your exact colour',
+  derived: 'From system',
+  override: 'Custom',
+  pin: 'Pinned',
 }
 
 /** One token a member reads, with its value in each mode. */
@@ -328,15 +334,10 @@ export function memberTokens(
   })
 }
 
-/** The words that say where a change reaches: "Card on 4 screens". */
-export function impactWords(
-  member: string,
-  screens: readonly { name: string }[],
-  wearing: number,
-): string {
-  if (wearing === 0) return 'No screen wears this system yet.'
-  if (screens.length === 0) return `No screen draws a ${member} yet.`
-  return `${member} on ${String(screens.length)} ${screens.length === 1 ? 'screen' : 'screens'}`
+/** The words that say where a change reaches: "4 screens". */
+export function impactWords(screens: readonly { name: string }[]): string {
+  if (screens.length === 0) return 'Not used on any screen yet.'
+  return `${String(screens.length)} ${screens.length === 1 ? 'screen' : 'screens'}`
 }
 
 /** The pairing the sheet draws: the one the design panel edits. */

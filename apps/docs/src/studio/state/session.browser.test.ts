@@ -29,7 +29,7 @@ const open = testSession
 
 const state = (session: Session) => session.store.getSnapshot()
 const rename = (session: Session, name: string) =>
-  session.store.dispatch([{ type: 'project.rename', name }], { label: 'Rename the project' })
+  session.store.dispatch([{ type: 'project.rename', name }], { label: 'Rename project' })
 
 describe('a new project', () => {
   it('starts from a look and is kept in the browser a moment after each change', async () => {
@@ -97,7 +97,7 @@ describe('a project kept in a folder', () => {
         palette: 'neutral',
       })
       expect(await session.save()).toBe(false)
-      expect(notes.at(-1)?.title).toBe(`${handle.name} already holds a project`)
+      expect(notes.at(-1)?.title).toBe(`${handle.name} already has a project`)
       expect(await nameIn(handle)).toBe('Relay')
     },
   )
@@ -118,7 +118,7 @@ describe('a project kept in a folder', () => {
     const handle = await scratch()
     const { session, notes } = open({ pickFolder: () => Promise.resolve(handle) })
     expect(await session.openFolder()).toBe(false)
-    expect(notes.at(-1)?.title).toBe(`There’s no project in ${handle.name}`)
+    expect(notes.at(-1)?.title).toBe(`No project in ${handle.name}`)
     expect(state(session).project).toBeNull()
   })
 
@@ -219,7 +219,7 @@ describe('a project kept in a project file', () => {
     const bad = new File(['not a project'], 'notes.polymorph')
     const { session, notes } = open({ chooseFile: () => Promise.resolve(bad) })
     expect(await session.openFile()).toBe(false)
-    expect(notes.at(-1)?.title).toBe('notes.polymorph doesn’t open')
+    expect(notes.at(-1)?.title).toBe('Can’t open notes.polymorph')
   })
 
   it.skipIf(NO_TEST_FOLDER)('downloads a copy of a folder project without moving it', async () => {
@@ -329,12 +329,12 @@ describe('a link', () => {
       expect(location.hash).toBe('')
       expect(state(session).offer).toEqual({
         kind: 'theme',
-        arrives: 'the system “brew” and the palette “crema”',
+        arrives: 'a look: “brew” with “crema” colours',
       })
       await session.acceptLink()
       expect(state(session).offer).toBeNull()
       expect(Object.keys(state(session).project?.systems ?? {}).sort()).toEqual(['brew', 'plain'])
-      expect(state(session).history.past.at(-1)?.label).toBe('Add the look from a link')
+      expect(state(session).history.past.at(-1)?.label).toBe('Add look from link')
     },
   )
 
@@ -391,7 +391,7 @@ describe('a link', () => {
       const added = Object.values(project.screens).find((screen) => screen.id !== 'scr_welcome0')!
       expect(added.theme).toEqual({ system: 'brew', palette: 'crema' })
       expect(Object.keys(project.systems).sort()).toEqual(['brew', 'plain'])
-      expect(state(session).history.past.at(-1)?.label).toBe('Add the screen from a link')
+      expect(state(session).history.past.at(-1)?.label).toBe('Add screen from link')
       session.store.undo()
       expect(Object.keys(state(session).project!.screens)).toEqual(['scr_welcome0'])
     },
@@ -414,7 +414,7 @@ describe('a link', () => {
     const { session, notes } = open()
     history.replaceState(history.state, '', '#open=v1.theme.broken')
     await session.start()
-    expect(notes.at(-1)?.title).toBe('This link doesn’t open')
+    expect(notes.at(-1)?.title).toBe('This link doesn’t work')
     expect(state(session).offer).toBeNull()
   })
 })

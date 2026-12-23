@@ -80,7 +80,7 @@ export function arrange(
     return false
   }
   if (!slot.writable) {
-    toast({ tone: 'info', title: 'This tab only reads the project' })
+    toast({ tone: 'info', title: 'This tab is read-only' })
     return false
   }
   const result = slot.dispatch(change.ops, {
@@ -90,7 +90,7 @@ export function arrange(
   if (!result.ok) {
     toast({
       tone: 'danger',
-      title: 'That change couldn’t be made',
+      title: 'Couldn’t make that change',
       description: result.faults.map((fault) => fault.message).join(' '),
     })
     return false

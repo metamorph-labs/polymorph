@@ -36,15 +36,15 @@ export function SampleChoice({
   return (
     <Stack gap={1}>
       <Text size="sm" tone="secondary">
-        {isBlank ? 'Empty on purpose in this state.' : 'Not set: the canvas shows sample data.'}
+        {isBlank ? 'Empty in this state.' : 'Showing sample data.'}
       </Text>
       <Inline gap={2} wrap>
-        {isBlank ? act('Show sample data', `Show sample data in ${source.label}`, undefined) : null}
+        {isBlank ? act('Use sample data', `Use sample data in ${source.label}`, undefined) : null}
         {value === undefined && sample !== undefined
-          ? act('Start from a sample', `Start ${source.label} from a sample`, sample)
+          ? act('Edit the sample', `Edit the sample of ${source.label}`, sample)
           : null}
         {value === undefined && blank !== undefined
-          ? act('Leave it empty', `Leave ${source.label} empty`, blank)
+          ? act('Make empty', `Make ${source.label} empty`, blank)
           : null}
       </Inline>
     </Stack>

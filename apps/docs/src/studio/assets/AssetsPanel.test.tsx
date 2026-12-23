@@ -91,15 +91,13 @@ const fileField = () => host!.querySelector<HTMLInputElement>('input[type="file"
 describe('AssetsPanel', () => {
   it('adds a font with its licence answer and puts it in a slot', async () => {
     const { sent, latest } = draw()
-    await userEvent.click(page.getByRole('radio', { name: 'No, or I’m not sure' }))
-    await expect
-      .element(page.getByText('Keep this project to people the licence covers'))
-      .toBeVisible()
+    await userEvent.click(page.getByRole('radio', { name: 'No, or not sure' }))
+    await expect.element(page.getByText('Share this project with care')).toBeVisible()
     await userEvent.upload(fileField(), new File([WOFF2], 'BrandSans-Regular.woff2'))
     await expect.poll(() => sent.length).toBe(1)
     const font = Object.values(latest.project.assets).find((asset) => asset.kind === 'font')!
     expect(font).toMatchObject({ family: 'Brand Sans', shareable: false })
-    await expect.element(page.getByText('Not for sharing')).toBeVisible()
+    await expect.element(page.getByText('Not shareable')).toBeVisible()
 
     await userEvent.click(page.getByRole('combobox', { name: 'Body text' }))
     await userEvent.click(page.getByRole('option', { name: 'Brand Sans' }))
@@ -120,8 +118,8 @@ describe('AssetsPanel', () => {
     ])
     await expect.poll(() => sent.length).toBe(1)
     await expect.element(page.getByRole('img', { name: 'delete' })).toBeVisible()
-    await expect.element(page.getByText('Replaces ours', { exact: true })).toBeVisible()
-    await expect.element(page.getByText(/wide\.svg cannot be an icon/).first()).toBeVisible()
+    await expect.element(page.getByText('Replaces built-in', { exact: true })).toBeVisible()
+    await expect.element(page.getByText(/wide\.svg can’t be used as an icon/).first()).toBeVisible()
   })
 
   it('shows an image, and says why one a screen shows cannot be removed', async () => {
@@ -131,7 +129,7 @@ describe('AssetsPanel', () => {
     await expect.poll(() => sent.length).toBe(1)
     await expect.element(page.getByRole('img', { name: 'Hero' })).toBeInTheDocument()
     await userEvent.click(page.getByRole('button', { name: /^Remove logo/i }))
-    await expect.element(page.getByText(/is on WelcomeView/)).toBeVisible()
+    await expect.element(page.getByText(/is used on /)).toBeVisible()
     expect(sent).toHaveLength(1)
   })
 

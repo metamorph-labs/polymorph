@@ -6,7 +6,7 @@ import { matchesQuery } from './words'
 
 /**
  * Every key Studio answers to, in one catalogue the Keys dialog, the command search and the keys
- * table of `docs/studio.md` all read: the project's keys (`shell/keys.ts`), the command search's
+ * table of `docs/studio-internals.md` all read: the project's keys (`shell/keys.ts`), the command search's
  * own, the page's lists (`shell/commands.ts` on a screen, `canvas/commands.ts` on the canvas), the
  * canvas's keys while it has focus, and each part's keys (`part-keys.ts`). A part that adds keys
  * adds them to one of those lists, and they reach all three.
@@ -16,14 +16,14 @@ import { matchesQuery } from './words'
 export const SEARCH_USES = {
   find: {
     id: 'find',
-    label: 'Find a command',
+    label: 'Search commands',
     keys: [{ key: 'k', mod: true }],
     place: 'anywhere',
     words: ['search', 'actions', 'palette', 'commands'],
   },
   keys: {
     id: 'keys',
-    label: 'See every key',
+    label: 'Keyboard shortcuts',
     keys: [{ key: '?', shift: 'either' }],
     place: 'anywhere',
     words: ['keyboard', 'shortcuts', 'hotkeys', 'help'],
@@ -37,8 +37,8 @@ export const KEY_PLACES: readonly { place: KeyPlace; title: string }[] = [
   { place: 'note', title: 'On a note' },
   { place: 'screen', title: 'On a screen' },
   { place: 'layers', title: 'In the layers' },
-  { place: 'moving', title: 'Moving something by keys' },
-  { place: 'text', title: 'Editing text on a screen' },
+  { place: 'moving', title: 'Moving with the keyboard' },
+  { place: 'text', title: 'Editing text' },
   { place: 'comment', title: 'Writing a comment' },
   { place: 'play', title: 'In Play' },
   { place: 'panel', title: 'On a panel’s edge' },
@@ -120,7 +120,7 @@ export function keysFor(query: string, groups: readonly KeyGroup[] = keyGroups()
 }
 
 /**
- * The keys table of `docs/studio.md` for one place, as Markdown, which a law holds the guide to:
+ * The keys table of `docs/studio-internals.md` for one place, as Markdown, which a law holds the guide to:
  * the keys in words that hold on every computer, and what they do.
  */
 export function keysTable(group: KeyGroup): string {

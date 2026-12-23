@@ -27,7 +27,7 @@ export function Inspector({ sections = INSPECTOR_SECTIONS, ...slot }: InspectorP
         icon="edit"
         headingLevel={3}
         title="No screen yet"
-        description="Add a screen, and what you select on it shows here."
+        description="Add a screen to get started."
       />
     )
   }

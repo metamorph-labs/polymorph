@@ -91,7 +91,7 @@ function commands(page: HTMLElement): Map<string, HTMLButtonElement> {
 /** The switch between Studio's areas: each area's word and its button. */
 function areas(page: HTMLElement): Map<string, HTMLElement> {
   const radios = page.querySelectorAll<HTMLElement>(
-    '[role="radiogroup"][aria-label="What Studio shows"] [role="radio"]',
+    '[role="radiogroup"][aria-label="View"] [role="radio"]',
   )
   return new Map([...radios].map((radio) => [radio.textContent ?? '', radio]))
 }
@@ -151,7 +151,7 @@ function DesignProbe({ project, dispatch, view, setView, writable }: StudioSlotP
       <Button
         label="Call it Courier"
         onClick={() =>
-          dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename the project' })
+          dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename project' })
         }
       />
       <Button
@@ -159,13 +159,13 @@ function DesignProbe({ project, dispatch, view, setView, writable }: StudioSlotP
         tone="neutral"
         label="Remove a screen that is not there"
         onClick={() =>
-          dispatch([{ type: 'screen.remove', id: 'scr_nothere0' }], { label: 'Delete the screen' })
+          dispatch([{ type: 'screen.remove', id: 'scr_nothere0' }], { label: 'Delete screen' })
         }
       />
       <Button
         variant="outline"
         tone="neutral"
-        label="Show it on a phone"
+        label="View on phone"
         onClick={() => setView({ device: 'phone' })}
       />
     </Stack>
@@ -219,7 +219,7 @@ describe('the Studio page', () => {
     expect(areas(page).size).toBe(0)
     expect(button('Project menu')).toBeUndefined()
     expect(button('Play')).toBeUndefined()
-    expect(page.querySelector('h2')?.textContent).toBe('Design screens that follow your system')
+    expect(page.querySelector('h2')?.textContent).toBe('Design your product')
     expect(button('New project')).toBeDefined()
     expect(button('Open')).toBeDefined()
     // No project is open, so there is nothing for a panel to hold.
@@ -233,9 +233,9 @@ describe('the Studio page', () => {
     const dialog = await vi.waitFor(() =>
       found(() => document.querySelector('[role="dialog"]'), 'dialog'),
     )
-    expect(dialog.querySelector('h2')?.textContent).toBe('Start a new project')
-    await userEvent.click(button('Start')!)
-    await vi.waitFor(() => expect(dialog.textContent).toContain('Give your product a name.'))
+    expect(dialog.querySelector('h2')?.textContent).toBe('New project')
+    await userEvent.click(button('Create')!)
+    await vi.waitFor(() => expect(dialog.textContent).toContain('Enter a name.'))
     await userEvent.type(dialog.querySelector('input')!, 'Brew & Co')
     expect(dialog.textContent).toContain('In code it’s “brew-co”.')
     // Enter in the field does what Start does.
@@ -245,7 +245,7 @@ describe('the Studio page', () => {
     expect(page.textContent).toContain('Designing Brew & Co')
     // A project opens on its canvas.
     expect(page.textContent).toContain('The canvas of Brew & Co')
-    await vi.waitFor(() => expect(page.textContent).toContain('Saved in this browser only'))
+    await vi.waitFor(() => expect(page.textContent).toContain('Saved in this browser'))
     // The start view that held the pressed control is gone, and focus is on the page that took its
     // place, not lost: on the canvas itself, where a canvas is drawn.
     await vi.waitFor(() => {
@@ -258,11 +258,11 @@ describe('the Studio page', () => {
     const { page, session } = await drawOpen()
     expect(page.textContent).toContain('Designing Relay')
     expect(page.textContent).toContain('On a desktop')
-    await userEvent.click(button('Show it on a phone')!)
+    await userEvent.click(button('View on phone')!)
     await vi.waitFor(() => expect(page.textContent).toContain('On a phone'))
     await userEvent.click(button('Call it Courier')!)
     await vi.waitFor(() => expect(page.textContent).toContain('Designing Courier'))
-    expect(state(session).history.past.map((entry) => entry.label)).toEqual(['Rename the project'])
+    expect(state(session).history.past.map((entry) => entry.label)).toEqual(['Rename project'])
   })
 
   it.skipIf(NO_TEST_FOLDER)(
@@ -270,7 +270,7 @@ describe('the Studio page', () => {
     async () => {
       const { page, handle, session } = await drawWithFolder()
       expect(page.textContent).toContain(`Saved to ${handle.name}`)
-      await userEvent.click(button('Rename the project')!)
+      await userEvent.click(button('Rename project')!)
       const field = await vi.waitFor(() =>
         found(() => page.querySelector<HTMLInputElement>('input'), 'name field'),
       )
@@ -311,15 +311,15 @@ describe('the Studio page', () => {
       expect(history.querySelector('[hidden]')).toBeNull()
       return history
     })
-    expect(panel.textContent).toContain('Rename the project')
+    expect(panel.textContent).toContain('Rename project')
     await userEvent.type(panel.querySelector('input')!, 'First look')
-    await userEvent.click(button('Name it')!)
+    await userEvent.click(button('Save version')!)
     await vi.waitFor(() => expect(state(session).log?.versions).toHaveLength(1))
     session.store.dispatch([{ type: 'project.rename', name: 'Atlas' }], {
-      label: 'Rename the project',
+      label: 'Rename project',
     })
     await userEvent.click(button('Actions for First look')!)
-    await userEvent.click(await menuItem('Compare with now'))
+    await userEvent.click(await menuItem('Compare to now'))
     await vi.waitFor(() => expect(panel.textContent).toContain('Since “First look”'))
     expect(panel.textContent).toContain('Renamed the project')
     // The menu has closed before it is opened again.
@@ -335,10 +335,8 @@ describe('the Studio page', () => {
     showSystem(session)
     const page = draw({ session, design: DesignProbe })
     await userEvent.click(button('Remove a screen that is not there')!)
-    await vi.waitFor(() =>
-      expect(document.body.textContent).toContain('Studio could not make that change'),
-    )
-    expect(document.body.textContent).toContain('Delete the screen:')
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Couldn’t make that change'))
+    expect(document.body.textContent).toContain('Delete screen:')
     expect(page.textContent).toContain('Designing Relay')
   })
 
@@ -355,15 +353,15 @@ describe('the Studio page', () => {
       await reader.session.openFolder()
       showSystem(reader.session)
       const page = draw({ session: reader.session, design: DesignProbe })
-      expect(page.textContent).toContain('this tab only reads it')
+      expect(page.textContent).toContain('This project is open in another tab. Edit it there.')
       expect(page.textContent).toContain('Read-only in this tab')
       expect(page.textContent).toContain('Designing Relay, read-only')
-      expect(button('Take over')).toBeUndefined()
+      expect(button('Edit here')).toBeUndefined()
       await writer.session.close()
-      const takeOver = await vi.waitFor(() => found(() => button('Take over'), 'Take over'))
+      const takeOver = await vi.waitFor(() => found(() => button('Edit here'), 'Edit here'))
       await userEvent.click(takeOver)
       await vi.waitFor(() => expect(page.textContent).not.toContain('Read-only in this tab'))
-      expect(page.textContent).not.toContain('Take over')
+      expect(page.textContent).not.toContain('Edit here')
       expect(page.textContent).toContain('Designing Relay')
       expect(page.textContent).not.toContain('read-only')
     },
@@ -383,9 +381,7 @@ describe('the Studio page', () => {
     const dialog = await vi.waitFor(() =>
       found(() => document.querySelector('[role="alertdialog"], [role="dialog"]'), 'dialog'),
     )
-    expect(dialog.textContent).toContain(
-      'This link brings the system “brew” and the palette “crema”.',
-    )
+    expect(dialog.textContent).toContain('The link has a look: “brew” with “crema” colours.')
     expect(location.hash).toBe('')
     await userEvent.click(button('Add the look')!)
     await vi.waitFor(() =>
@@ -398,7 +394,7 @@ describe('the Studio page', () => {
     const { session } = testSession({ pickFolder: () => Promise.resolve(handle) })
     await session.newProject({ kind: 'look', name: 'Relay', system: 'plain', palette: 'neutral' })
     const page = draw({ session, design: DesignProbe })
-    await userEvent.click(await projectItem('Save to your computer'))
+    await userEvent.click(await projectItem('Save to folder…'))
     await vi.waitFor(() => expect(page.textContent).toContain(`Saved to ${handle.name}`))
   })
 
@@ -490,7 +486,7 @@ describe('the Studio page', () => {
       )
       expect(commands(page).has('History')).toBe(false)
       const title = page.querySelector('h1')!
-      for (const part of [button('Rename the project')!, more, button('Help')!]) {
+      for (const part of [button('Rename project')!, more, button('Help')!]) {
         expect(Math.abs(middle(part) - middle(title)), part.textContent ?? '').toBeLessThan(4)
       }
       // The project's name is not broken over two lines.
@@ -601,18 +597,18 @@ describe('the Studio page', () => {
         />,
       )
     })
-    const result = dispatched([{ type: 'screen.add', screen: added }], { label: 'Add a screen' })
+    const result = dispatched([{ type: 'screen.add', screen: added }], { label: 'Add screen' })
     expect(result.ok).toBe(true)
     const after = state(session).project!
     const framed = after.canvas.frames.filter((frame) => frame.screen === added.id)
     expect(framed).toHaveLength(1)
     expect(session.view.getSnapshot().canvasSelection).toEqual([framed[0]!.id])
-    expect(state(session).history.past.at(-1)?.label).toBe('Add a screen')
+    expect(state(session).history.past.at(-1)?.label).toBe('Add screen')
   })
 
   it('opens the export of the system from the project menu', async () => {
     await drawOpen()
-    await userEvent.click(await projectItem('Export the design system'))
+    await userEvent.click(await projectItem('Export design system…'))
     await vi.waitFor(() =>
       expect(document.querySelector('[role="dialog"]')?.textContent ?? '').toContain('Download'),
     )
@@ -622,7 +618,7 @@ describe('the Studio page', () => {
     const made = await withProjectFile()
     showSystem(made.session)
     draw({ session: made.session, preview: PreviewProbe })
-    await userEvent.click(browser.getByRole('tab', { name: 'Brand files' }))
+    await userEvent.click(browser.getByRole('tab', { name: 'Assets' }))
     await vi.waitFor(() =>
       expect(browser.getByRole('tab', { name: 'Fonts' }).element()).toBeTruthy(),
     )

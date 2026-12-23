@@ -117,4 +117,4 @@ export function emitFor(
 
 /** The title a refusal is shown under: "This screen can’t be written in SwiftUI yet". */
 export const refusalTitle = (target: HandoffTarget): string =>
-  `This screen can’t be written in ${targetInfo(target).label} yet`
+  `Can’t write this screen in ${targetInfo(target).label} yet`

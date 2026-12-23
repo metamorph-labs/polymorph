@@ -1,5 +1,5 @@
 import type { Project, Screen } from '@polymorph/project'
-import { FormField, Heading, Input, Stack, Text, Textarea } from '@polymorph/react-ui'
+import { FormField, Heading, Input, Stack, Textarea } from '@polymorph/react-ui'
 import { useState } from 'react'
 
 import { codeName, screenTitle, titleFault } from '../screen/names'
@@ -33,7 +33,7 @@ export function ScreenFields({
     const name = codeName(text)
     if (name === screen.name) return
     dispatch([{ type: 'screen.set', id: screen.id, field: 'name', value: name }], {
-      label: `Rename the screen to “${screenTitle(name)}”`,
+      label: `Rename screen to “${screenTitle(name)}”`,
       tag: `inspector:${screen.id}:name`,
     })
   }
@@ -44,9 +44,6 @@ export function ScreenFields({
         <Heading level={3} size="md">
           {title}
         </Heading>
-        <Text size="sm" tone="secondary">
-          Select something on the screen or in its layers to change it.
-        </Text>
       </Stack>
       <FormField
         label="Name"
@@ -62,7 +59,7 @@ export function ScreenFields({
           onBlur={() => setDraft(null)}
         />
       </FormField>
-      <FormField label="What it’s for" description="A sentence on what a person does here.">
+      <FormField label="Description">
         <Textarea
           autosize
           rows={2}
@@ -70,7 +67,7 @@ export function ScreenFields({
           disabled={!writable}
           onChange={(purpose) =>
             dispatch([{ type: 'screen.set', id: screen.id, field: 'purpose', value: purpose }], {
-              label: 'Change what the screen is for',
+              label: 'Edit description',
               tag: `inspector:${screen.id}:purpose`,
             })
           }

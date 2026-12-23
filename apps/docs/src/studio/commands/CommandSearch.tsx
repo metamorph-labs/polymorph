@@ -28,7 +28,7 @@ export interface CommandSearchProps extends BarHandlers {
 }
 
 /** The search's name, which its dialog carries. */
-const LABEL = 'Find a command'
+const LABEL = 'Search commands'
 
 /** A dialog of the page or a member, open over it. */
 const DIALOG = '[role="dialog"], [role="alertdialog"]'
@@ -121,7 +121,7 @@ export function CommandSearch({
   const help: StudioCommand[] = [
     {
       id: 'help:keys',
-      label: 'Keyboard keys',
+      label: 'Keyboard shortcuts',
       group: GROUPS.help,
       words: ['shortcuts', 'hotkeys', 'see every key'],
       ...withHint(hintFor(SEARCH_USES.keys.id)),
@@ -129,7 +129,7 @@ export function CommandSearch({
     },
     {
       id: 'help:tour',
-      label: 'Show the tour',
+      label: 'Take the tour',
       group: GROUPS.help,
       words: ['introduction', 'onboarding', 'guide', 'learn', 'start'],
       run: showTour,
@@ -175,8 +175,8 @@ export function CommandSearch({
         open={open}
         onOpenChange={(next) => (next ? openSearch() : closeSearch())}
         label={LABEL}
-        placeholder="Find a command, a screen or a key"
-        emptyMessage="No command matches those words."
+        placeholder="Search commands, screens and shortcuts"
+        emptyMessage="Nothing found."
         filter={false}
         onQueryChange={setQuery}
         items={items}

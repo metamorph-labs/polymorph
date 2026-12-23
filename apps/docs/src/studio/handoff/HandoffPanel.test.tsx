@@ -119,11 +119,7 @@ describe('the Handoff panel’s code', () => {
     const { drawn, asked } = draw(withOneOff())
     await expect.element(page.getByText('// Written for react')).toBeVisible()
     await expect.element(page.getByText('WelcomeView.tsx', { exact: true }).first()).toBeVisible()
-    await expect
-      .element(
-        page.getByText('Drawn with the Plain system in the Neutral palette.', { exact: false }),
-      )
-      .toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Setup for developers' })).toBeVisible()
 
     await userEvent.click(page.getByRole('combobox', { name: 'Framework' }))
     await userEvent.click(page.getByRole('option', { name: /^Vue/ }))
@@ -140,14 +136,12 @@ describe('the Handoff panel’s code', () => {
     await expect.element(page.getByText('// Written for react')).toBeVisible()
     await userEvent.click(page.getByRole('combobox', { name: 'Framework' }))
     await userEvent.click(page.getByRole('option', { name: /^SwiftUI/ }))
-    await expect
-      .element(page.getByText('This screen can’t be written in SwiftUI yet'))
-      .toBeVisible()
+    await expect.element(page.getByText('Can’t write this screen in SwiftUI yet')).toBeVisible()
     await expect.element(page.getByText('page archetype', { exact: false }).first()).toBeVisible()
 
     await userEvent.click(page.getByRole('combobox', { name: 'Framework' }))
     await userEvent.click(page.getByRole('option', { name: /^HTML/ }))
-    await expect.element(page.getByText('A page is written from its design')).toBeVisible()
+    await expect.element(page.getByText('No code for this one')).toBeVisible()
     await expect
       .element(page.getByText('data-system="plain"', { exact: false }).first())
       .toBeVisible()
@@ -163,7 +157,7 @@ describe('the Handoff panel’s code', () => {
     await userEvent.click(page.getByRole('button', { name: 'More downloads' }))
     await userEvent.click(page.getByRole('menuitem', { name: 'React files (ZIP)' }))
     await userEvent.click(page.getByRole('button', { name: 'More downloads' }))
-    await userEvent.click(page.getByRole('menuitem', { name: 'Everything, every framework (ZIP)' }))
+    await userEvent.click(page.getByRole('menuitem', { name: 'All frameworks (ZIP)' }))
     await expect.poll(() => downloads.length).toBe(3)
     expect(downloads.map((each) => each.name)).toEqual([
       'WelcomeView.tsx',
@@ -193,8 +187,10 @@ describe('the Handoff panel’s code', () => {
         'npx -y @metamorph-labs/polymorph@1.0.30 validate',
       )
 
-      await userEvent.click(page.getByRole('button', { name: 'Save into a folder…' }))
-      await expect.element(page.getByText('files are in handoff/', { exact: false })).toBeVisible()
+      await userEvent.click(page.getByRole('button', { name: 'Save to folder…' }))
+      await expect
+        .element(page.getByText('files saved to handoff/', { exact: false }))
+        .toBeVisible()
       const saved = await folder.getDirectoryHandle('handoff')
       const readme = await (await saved.getFileHandle('README.md')).getFile()
       expect(await readme.text()).toContain('WelcomeView')
@@ -204,10 +200,10 @@ describe('the Handoff panel’s code', () => {
         .element(page.getByText('The design handoff is in `handoff/`.', { exact: false }))
         .toBeVisible()
 
-      await userEvent.click(page.getByRole('button', { name: 'Save into a folder…' }))
+      await userEvent.click(page.getByRole('button', { name: 'Save to folder…' }))
       const confirm = page.getByRole('dialog', { name: /^Replace \d+ files\?$/ })
       await expect.element(confirm).toBeVisible()
-      await userEvent.click(confirm.getByRole('button', { name: 'Replace them' }))
+      await userEvent.click(confirm.getByRole('button', { name: 'Replace' }))
       await expect.poll(() => confirm.query()).toBeNull()
     },
   )
@@ -216,7 +212,7 @@ describe('the Handoff panel’s code', () => {
 describe('the Handoff panel’s health report and guide', () => {
   it('lists a one-off, and its line shows the screen and the element', async () => {
     const { drawn } = draw(withOneOff())
-    await userEvent.click(page.getByRole('tab', { name: /^Health/ }))
+    await userEvent.click(page.getByRole('tab', { name: /^Checks/ }))
     const oneOffs = page.getByRole('list', { name: 'One-offs' })
     await expect.element(oneOffs).toBeVisible()
     await userEvent.click(oneOffs.getByRole('button'))
@@ -233,8 +229,8 @@ describe('the Handoff panel’s health report and guide', () => {
     await expect.element(preview.getByRole('heading', { name: 'Palettes' })).toBeVisible()
     await userEvent.click(preview.getByRole('button', { name: 'Close' }))
 
-    await userEvent.click(page.getByRole('button', { name: 'Download as HTML' }))
-    await userEvent.click(page.getByRole('button', { name: 'Download as Markdown' }))
+    await userEvent.click(page.getByRole('button', { name: 'Download HTML' }))
+    await userEvent.click(page.getByRole('button', { name: 'Download Markdown' }))
     expect(downloads.map((each) => each.name)).toEqual([
       'Relay system guide.html',
       'Relay system guide.md',
@@ -350,7 +346,6 @@ describe('the Handoff panel, placed in Studio', () => {
     session.view.set(selectOnCanvas(['frm_signin00', 'frm_inbox000']))
     const screen = page.getByRole('combobox', { name: 'Screen' })
     await expect.element(screen).toBeVisible()
-    await expect.element(page.getByText('2 screens are handed off.')).toBeVisible()
     await expect
       .element(page.getByText('Emitted from a screen spec', { exact: false }), { timeout: 90_000 })
       .toBeVisible()

@@ -49,7 +49,6 @@ import {
 import { promptFor } from './prompt'
 import { handedOff } from './subject'
 import { fileName as codeFile, isTarget, TARGETS, targetInfo, type HandoffTarget } from './targets'
-import { pairingWords } from '../state/pairing-words'
 import {
   chooseTarget,
   closeHandoff,
@@ -92,13 +91,11 @@ const TYPES = { zip: 'application/zip', md: 'text/markdown', html: 'text/html' }
 
 /** What the first emission for a target loads, in a person's words. */
 function loadWords(target: HandoffTarget): string {
-  const first = 'The first time, Studio loads the tools that write code, about 630 kB.'
-  if (target === 'angular')
-    return `${first} An Angular screen with inputs also loads TypeScript, about 1 MB.`
+  if (target === 'angular') return 'First time only: downloads up to 1.6 MB.'
   if (target === 'ios' || target === 'android') {
-    return `${first} ${targetInfo(target).label} loads the list of its members, about 110 kB, and TypeScript, about 1 MB, for a screen with inputs.`
+    return 'First time only: downloads up to 1.7 MB.'
   }
-  return first
+  return 'First time only: downloads about 630 kB.'
 }
 
 /** The framework choices, by where the code runs. */
@@ -168,7 +165,7 @@ export function HandoffPanel(props: HandoffPanelProps) {
 
   const tabs = [
     { value: 'code', label: 'Code' },
-    { value: 'health', label: 'Health', ...(count === 0 ? {} : { count }) },
+    { value: 'health', label: 'Checks', ...(count === 0 ? {} : { count }) },
     { value: 'guide', label: 'Guide' },
   ]
   return (
@@ -229,7 +226,7 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
   if (screen === undefined) {
     return (
       <Text size="sm" tone="secondary">
-        Add a screen to hand it off. Its code, in the framework a developer picks, shows here.
+        Add a screen to see its code here.
       </Text>
     )
   }
@@ -272,7 +269,7 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
     const made = bundle(under)
     if (made === null) return
     if (!made.ok) {
-      setNote({ tone: 'danger', title: 'Not downloaded', text: made.reason })
+      setNote({ tone: 'danger', title: 'Couldn’t download', text: made.reason })
       return
     }
     downloadZip(made.files, under, `${under}-${info.folder}.zip`)
@@ -290,7 +287,7 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
         version: REGISTRY.version,
         folder: under,
       })
-      if (!made.ok) setNote({ tone: 'danger', title: 'Not downloaded', text: made.reason })
+      if (!made.ok) setNote({ tone: 'danger', title: 'Couldn’t download', text: made.reason })
       else downloadZip(made.files, under, `${under}.zip`)
     } finally {
       setBusy(false)
@@ -312,13 +309,13 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
       setNote({
         tone: 'success',
         title: 'Saved',
-        text: `${String(files.length)} files are in ${SAVED_FOLDER}/ in “${chosen.name}”. The prompt now names that folder.`,
+        text: `${String(files.length)} files saved to ${SAVED_FOLDER}/ in “${chosen.name}”.`,
       })
     } catch (error) {
       setNote({
         tone: 'danger',
-        title: 'Not saved',
-        text: `Studio couldn’t write to the folder: ${error instanceof Error ? error.message : String(error)}`,
+        title: 'Couldn’t save',
+        text: `${error instanceof Error ? error.message : String(error)}`,
       })
     }
   }
@@ -328,7 +325,7 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
     const made = bundle(SAVED_FOLDER)
     if (made === null) return
     if (!made.ok) {
-      setNote({ tone: 'danger', title: 'Not saved', text: made.reason })
+      setNote({ tone: 'danger', title: 'Couldn’t save', text: made.reason })
       return
     }
     const chosen = await (props.pickFolder ?? (() => pickHandoffFolder(props.startIn)))()
@@ -345,7 +342,7 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
   return (
     <Stack gap={5}>
       {screens.length > 1 ? (
-        <FormField label="Screen" description={`${String(screens.length)} screens are handed off.`}>
+        <FormField label="Screen">
           <Select
             value={screen.id}
             options={screens.map((each) => ({ value: each.id, label: screenTitle(each.name) }))}
@@ -400,7 +397,7 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
             {
               label:
                 emission?.kind === 'code'
-                  ? `This file, ${codeFile(target, screen.name)}`
+                  ? `This file (${codeFile(target, screen.name)})`
                   : `${info.label} files (ZIP)`,
               onSelect: downloadShown,
             },
@@ -408,7 +405,7 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
               ? [{ label: `${info.label} files (ZIP)`, onSelect: downloadTarget }]
               : []),
             {
-              label: 'Everything, every framework (ZIP)',
+              label: 'All frameworks (ZIP)',
               onSelect: () => void downloadEverything(),
             },
           ]}
@@ -418,14 +415,14 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
           tone="neutral"
           size="sm"
           icon="folder"
-          label="Save into a folder…"
+          label="Save to folder…"
           disabled={current === null || !pickable}
           onClick={() => void save()}
         />
       </Inline>
       {pickable ? null : (
         <Text size="sm" tone="secondary">
-          This browser can’t save into a folder. Download the files instead.
+          Your browser can’t save to a folder. Download instead.
         </Text>
       )}
 
@@ -443,7 +440,7 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
             {prompt}
           </CodeBlock>
           <Text size="sm" tone="secondary">
-            {`It names the files in ${folder}/, the system and the commands that check the work. Give it to an agent in the developer’s repository with the files.`}
+            {'Give this to the developer’s coding agent, with the files.'}
           </Text>
         </Stack>
       )}
@@ -455,9 +452,9 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
         }}
         tone="accent"
         title={`Replace ${String(replacing?.there.length ?? 0)} files?`}
-        description={`“${replacing?.folder.name ?? ''}” already has a handoff in ${SAVED_FOLDER}/. Saving replaces the files of the same name and leaves the rest.`}
-        confirmLabel="Replace them"
-        cancelLabel="Keep them"
+        description={`“${replacing?.folder.name ?? ''}” already has a handoff. Files with the same name will be replaced.`}
+        confirmLabel="Replace"
+        cancelLabel="Cancel"
         onConfirm={async () => {
           if (replacing !== null) await write(replacing.folder, replacing.files)
           setReplacing(null)
@@ -471,29 +468,24 @@ function CodeView(props: HandoffPanelProps & { screens: Screen[] }) {
 function SystemSummary({ project, screen }: { project: Project; screen: Screen }) {
   const [{ pairing }] = pairingsOf(project, [screen]) as [ReturnType<typeof pairingsOf>[number]]
   return (
-    <Stack gap={2}>
-      <Text size="sm">
-        {`Drawn with ${pairingWords(pairing, project)}. The code names no colour, size or font: they come from the system.`}
-      </Text>
-      <Collapsible label="How a developer installs the system">
-        <DescriptionList
-          items={[
-            {
-              term: 'Web',
-              detail: `The engine’s Vite plugin compiles ${systemPath(pairing)} and ${palettePath(pairing)}. A page with no build links ${cssPath(pairing)}.`,
-            },
-            {
-              term: 'iOS',
-              detail: `The app reads ${iosThemePath(pairing)} with PMTheme(tokenDocument:) and installs it with .pmTheme(theme).`,
-            },
-            {
-              term: 'Android',
-              detail: `The app compiles ${androidThemePath(pairing)} and wraps its content in ProvidePMTheme(${androidThemeName(pairing)}.theme).`,
-            },
-          ]}
-        />
-      </Collapsible>
-    </Stack>
+    <Collapsible label="Setup for developers">
+      <DescriptionList
+        items={[
+          {
+            term: 'Web',
+            detail: `Compile ${systemPath(pairing)} and ${palettePath(pairing)} with the Vite plugin. Without a build, link ${cssPath(pairing)}.`,
+          },
+          {
+            term: 'iOS',
+            detail: `Load ${iosThemePath(pairing)} with PMTheme(tokenDocument:), then apply .pmTheme(theme).`,
+          },
+          {
+            term: 'Android',
+            detail: `Compile ${androidThemePath(pairing)}, then wrap your content in ProvidePMTheme(${androidThemeName(pairing)}.theme).`,
+          },
+        ]}
+      />
+    </Collapsible>
   )
 }
 
@@ -523,12 +515,11 @@ function CodeArea({
     const [{ pairing }] = pairingsOf(project, [screen]) as [ReturnType<typeof pairingsOf>[number]]
     return (
       <Stack gap={3}>
-        <Alert tone="info" title="A page is written from its design">
-          A page with no build sets a screen’s actions and lists from a script beside its markup, so
-          Studio writes no HTML for a screen. The prompt below asks the developer’s agent to write
-          each page with the system’s elements.
+        <Alert tone="info" title="No code for this one">
+          Plain HTML pages are built from the design. Give the prompt below to the developer’s
+          agent.
         </Alert>
-        <CodeBlock title="The page’s head" language="markup" copyable copyLabel="Copy the head">
+        <CodeBlock title="Page head" language="markup" copyable copyLabel="Copy">
           {[
             `<html lang="en" data-system="${pairing.system}" data-palette="${pairing.palette}">`,
             '  <head>',
@@ -544,7 +535,7 @@ function CodeArea({
   if (emission.kind === 'refused') {
     return (
       <Alert tone="warning" title={refusalTitle(target)}>
-        {`${emission.reasons.slice(0, 3).join(' ').replaceAll('`', '')} The prompt below asks the developer’s agent to build it from its design.`}
+        {`${emission.reasons.slice(0, 3).join(' ').replaceAll('`', '')} The prompt below asks an agent to build it instead.`}
       </Alert>
     )
   }
@@ -567,7 +558,7 @@ function States({ screen }: { screen: Screen }) {
   const states = screen.states ?? []
   if (states.length === 0) return null
   return (
-    <Collapsible label={`The data of each state (${String(states.length)})`}>
+    <Collapsible label={`Data for each state (${String(states.length)})`}>
       <Stack gap={3}>
         {states.map((state) => (
           <CodeBlock
@@ -575,7 +566,7 @@ function States({ screen }: { screen: Screen }) {
             title={state.name}
             language="json"
             copyable
-            copyLabel={`Copy the data of ${state.name}`}
+            copyLabel={`Copy data for ${state.name}`}
             maxLines={12}
           >
             {JSON.stringify(state.data, null, 2)}
@@ -610,9 +601,6 @@ function HealthView({
 
   return (
     <Stack gap={6}>
-      <Text size="sm" tone="secondary">
-        What a developer would trip over. Pick a line to see it.
-      </Text>
       {sections.map((section) => (
         <Stack key={section.id} gap={2}>
           <Heading level={3} size="md">
@@ -663,9 +651,7 @@ function GuideView({ project, download }: HandoffPanelProps) {
   return (
     <Stack gap={5}>
       <Text size="sm">
-        A page that says what your design system is: its choices and fonts, its colours, every
-        token’s value, the components your screens use and every one-off with its reason. Studio
-        writes it from the project when you download it, so it is never out of date.
+        One page with everything in your design system: colours, fonts, components and tokens.
       </Text>
       <DescriptionList
         orientation="horizontal"
@@ -674,9 +660,9 @@ function GuideView({ project, download }: HandoffPanelProps) {
           { term: 'Palettes', detail: String(guide.palettes.length) },
           {
             term: 'Tokens',
-            detail: `${String(tokens)} values, for ${String(guide.tokens.length)} ${guide.tokens.length === 1 ? 'look' : 'looks'} in use`,
+            detail: `${String(tokens)}`,
           },
-          { term: 'Components in use', detail: String(guide.members.length) },
+          { term: 'Components used', detail: String(guide.members.length) },
           { term: 'One-offs', detail: String(guide.oneOffs.length) },
           { term: 'Screens', detail: String(guide.screens.length) },
         ]}
@@ -694,7 +680,7 @@ function GuideView({ project, download }: HandoffPanelProps) {
           tone="neutral"
           size="sm"
           icon="download"
-          label="Download as HTML"
+          label="Download HTML"
           onClick={asHtml}
         />
         <Button
@@ -702,7 +688,7 @@ function GuideView({ project, download }: HandoffPanelProps) {
           tone="neutral"
           size="sm"
           icon="download"
-          label="Download as Markdown"
+          label="Download Markdown"
           onClick={asMarkdown}
         />
       </Inline>
@@ -721,10 +707,10 @@ function GuideView({ project, download }: HandoffPanelProps) {
               variant="outline"
               tone="neutral"
               icon="download"
-              label="Download as Markdown"
+              label="Download Markdown"
               onClick={asMarkdown}
             />
-            <Button variant="solid" icon="download" label="Download as HTML" onClick={asHtml} />
+            <Button variant="solid" icon="download" label="Download HTML" onClick={asHtml} />
           </>
         }
       >

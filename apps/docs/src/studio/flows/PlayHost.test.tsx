@@ -96,11 +96,9 @@ describe('Play and following arrows, placed in Studio', () => {
     flushSync(() => {
       expect(FOLLOW_KEYS.run(keys, document.body, slot)).toBe(true)
     })
-    await expect.element(page.getByRole('dialog', { name: 'Arrows that leave here' })).toBeVisible()
+    await expect.element(page.getByRole('dialog', { name: 'Arrows out' })).toBeVisible()
     await userEvent.keyboard('{Enter}')
     expect(canvasSelection(session.view.getSnapshot())).toEqual(['frm_ticket00'])
-    await expect
-      .poll(() => page.getByRole('dialog', { name: 'Arrows that leave here' }).query())
-      .toBeNull()
+    await expect.poll(() => page.getByRole('dialog', { name: 'Arrows out' }).query()).toBeNull()
   })
 })

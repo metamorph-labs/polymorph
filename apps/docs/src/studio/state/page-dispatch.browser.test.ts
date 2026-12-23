@@ -33,7 +33,7 @@ describe('the page dispatch', () => {
   it('gives a new screen a frame on the canvas in the same step, and selects it', () => {
     const { store, view, dispatch } = open()
     const result = dispatch([{ type: 'screen.add', screen: screen('scr_first000', 'First') }], {
-      label: 'Add a screen',
+      label: 'Add screen',
     })
     expect(result.ok).toBe(true)
     const project = store.getSnapshot().project

@@ -80,10 +80,10 @@ export interface PrototypePlayerProps {
 
 /** A width in words, as the device it is: "Phone", or "1100 wide". */
 function widthWords(width: number): string {
-  if (width === 390) return 'Phone, 390 wide'
-  if (width === 834) return 'Tablet, 834 wide'
-  if (width === 1280) return 'Desktop, 1280 wide'
-  return `${String(width)} wide`
+  if (width === 390) return 'Phone, 390'
+  if (width === 834) return 'Tablet, 834'
+  if (width === 1280) return 'Desktop, 1280'
+  return `${String(width)}`
 }
 
 /** A change that is under way: the steps it leads to, and how it moves. */
@@ -244,7 +244,7 @@ export function PrototypePlayer({
   function onDrawn() {
     arrive()
     if (toSay.current !== null) {
-      setSaid(`Now showing ${toSay.current}`)
+      setSaid(`Showing ${toSay.current}`)
       toSay.current = null
     }
   }
@@ -285,7 +285,7 @@ export function PrototypePlayer({
           Play
         </Badge>
         <Heading level={2} size="md">
-          {screen === undefined ? 'Nothing to play' : screenTitle(screen.name)}
+          {screen === undefined ? 'Deleted screen' : screenTitle(screen.name)}
         </Heading>
         {stateName === null ? null : (
           <Text size="sm" tone="secondary">
@@ -294,7 +294,7 @@ export function PrototypePlayer({
         )}
       </Inline>
       <Inline gap={3} align="center" wrap>
-        <Switch label="Show where you can go" checked={hints} onCheckedChange={setHints} />
+        <Switch label="Show clickable areas" checked={hints} onCheckedChange={setHints} />
         <Button
           variant="outline"
           tone="neutral"
@@ -309,7 +309,7 @@ export function PrototypePlayer({
           tone="neutral"
           size="sm"
           icon="refresh"
-          label="Start again"
+          label="Restart"
           disabled={steps.length < 2}
           onClick={restart}
         />
@@ -329,22 +329,21 @@ export function PrototypePlayer({
     <Stack gap={5}>
       <Stack gap={3}>
         <Heading level={3} size="md">
-          Where this screen leads
+          Links on this screen
         </Heading>
         {leads.length === 0 ? (
           <Text size="sm" tone="secondary">
-            Nothing on this screen leads anywhere yet. Select a button or a link in Studio and
-            choose where it goes under “When pressed”.
+            No links yet. Select a button in Studio and set “On click”.
           </Text>
         ) : (
-          <List label="Where this screen leads">
+          <List label="Links on this screen">
             {leads.map((lead) => {
               const element = screen === undefined ? undefined : elementOf(screen, lead.element)
               return (
                 <List.Item
                   key={lead.element}
                   title={element === undefined ? 'An element' : elementWords(element)}
-                  description={`Opens ${placeWords(project, lead.arrow.to)}`}
+                  description={`To ${placeWords(project, lead.arrow.to)}`}
                   onSelect={() => follow(lead)}
                 />
               )
@@ -355,7 +354,7 @@ export function PrototypePlayer({
       <Separator />
       <Stack gap={3}>
         <Heading level={3} size="md">
-          Keys
+          Shortcuts
         </Heading>
         <Stack gap={2}>
           <Inline gap={2} align="center">
@@ -364,18 +363,18 @@ export function PrototypePlayer({
           </Inline>
           <Inline gap={2} align="center">
             <Kbd>R</Kbd>
-            <Text size="sm">Start again</Text>
+            <Text size="sm">Restart</Text>
           </Inline>
           <Inline gap={2} align="center">
             <Kbd>H</Kbd>
-            <Text size="sm">Show where you can go</Text>
+            <Text size="sm">Show clickable areas</Text>
           </Inline>
           <Inline gap={2} align="center">
             <Kbd>Esc</Kbd>
             <Text size="sm">Close</Text>
           </Inline>
           <Text size="sm" tone="secondary">
-            These work while the player has focus. Inside the screen, keys go to the screen.
+            Click outside the screen to use these.
           </Text>
         </Stack>
       </Stack>
@@ -393,14 +392,14 @@ export function PrototypePlayer({
       onKeyDown={onKeyDown}
     >
       {step === undefined || screen === undefined ? (
-        <Alert tone="warning" title="There is nothing to play">
-          The screen this play started from is no longer in the project.
+        <Alert tone="warning" title="Nothing to play">
+          This screen was deleted.
         </Alert>
       ) : (
         <PlayStage change={change} onLeft={onLeft}>
           {request === null ? (
-            <Alert tone="danger" title={`${screenTitle(screen.name)} can’t be drawn`}>
-              {'fault' in sheet ? sheet.fault : 'Its look could not be made.'}
+            <Alert tone="danger" title={`Can’t show ${screenTitle(screen.name)}`}>
+              {'fault' in sheet ? sheet.fault : 'Something in its style is broken.'}
             </Alert>
           ) : (
             <ScreenFrame

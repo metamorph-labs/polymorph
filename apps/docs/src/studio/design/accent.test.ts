@@ -28,14 +28,14 @@ describe('the accent colour', () => {
   it('sets the hue alone, or the hue and the strength in one step whose label says both', () => {
     expect(accentChange({ name: 'brand' }, 250, false)).toEqual({
       ops: [{ type: 'palette.set', name: 'brand', path: ['accentHue'], value: 250 }],
-      label: 'Accent colour: Blue, 250°',
+      label: 'Hue: Blue, 250°',
     })
     expect(accentChange({ name: 'brand' }, 250, true)).toEqual({
       ops: [
         { type: 'palette.set', name: 'brand', path: ['accentHue'], value: 250 },
         { type: 'palette.set', name: 'brand', path: ['chromaBudget'], value: COLOURED_STRENGTH },
       ],
-      label: 'Accent colour: Blue, 250°, and colour strength: Medium',
+      label: 'Hue: Blue, 250°, and colour strength: Medium',
     })
   })
 })

@@ -80,9 +80,7 @@ export function RepeatSection({
 
   const run = (made: Made, label: string): string | undefined => {
     const result = made.ok ? dispatch(made.ops, { label }) : made
-    const why = result.ok
-      ? undefined
-      : (result.faults[0]?.message ?? 'Studio could not make this change.')
+    const why = result.ok ? undefined : (result.faults[0]?.message ?? 'Couldn’t make this change.')
     setError(why)
     return why
   }
@@ -97,7 +95,7 @@ export function RepeatSection({
           Repeat
         </Heading>
         <Text size="sm" tone="secondary">
-          {`One ${name} for each item of ${pathWords(form.$each)}. Its fields can show what each item holds.`}
+          {`Repeats for each item in ${name}.`}
         </Text>
         <ItemName
           key={form.as}
@@ -106,7 +104,7 @@ export function RepeatSection({
           onSave={(as) =>
             as === form.as
               ? undefined
-              : run(renameItem(screen, id, as), `Call each item “${screenTitle(as)}”`)
+              : run(renameItem(screen, id, as), `Name each item “${screenTitle(as)}”`)
           }
         />
         {writable ? (
@@ -124,7 +122,7 @@ export function RepeatSection({
         ) : null}
         {lists.length === 0 ? (
           <Text size="sm" tone="secondary">
-            Its list is no longer on this screen.
+            The list is no longer on this screen.
           </Text>
         ) : null}
         {refused}
@@ -148,9 +146,9 @@ export function RepeatSection({
           Show when
         </Heading>
         <Text size="sm" tone="secondary">
-          {`What shows depends on ${pathWords(form.$when)}.`}
+          {`Depends on ${pathWords(form.$when)}.`}
         </Text>
-        <List label={`What shows for each value of ${pathWords(form.$when)}`}>
+        <List label={`What shows for each ${pathWords(form.$when)}`}>
           {values.map((each) => {
             const held = Object.hasOwn(form.cases, each) ? nodesIn(form.cases[each]) : []
             const first = held[0]
@@ -160,9 +158,7 @@ export function RepeatSection({
                 title={valueWords(each)}
                 current={each === value}
                 description={
-                  first === undefined
-                    ? 'Shows nothing'
-                    : `${nodeName(first, project)}${described(first)}`
+                  first === undefined ? 'Hidden' : `${nodeName(first, project)}${described(first)}`
                 }
                 {...(first !== undefined
                   ? { onSelect: () => setView({ selection: [first.id as string] }) }
@@ -174,7 +170,7 @@ export function RepeatSection({
                           ? [
                               {
                                 id: 'copy',
-                                label: `Show a copy of this ${name}`,
+                                label: 'Show a copy',
                                 icon: 'duplicate' as const,
                                 onSelect: () => {
                                   const made = addCase(screen, id, each)
@@ -186,7 +182,7 @@ export function RepeatSection({
                               },
                               ...beside.map((other) => ({
                                 id: `use-${other.id as string}`,
-                                label: `Show the ${nodeName(other, project)} beside it${described(other)}`,
+                                label: `Show ${nodeName(other, project)}${described(other)}`,
                                 icon: 'add' as const,
                                 onSelect: () =>
                                   void run(
@@ -196,7 +192,7 @@ export function RepeatSection({
                               })),
                               {
                                 id: 'move',
-                                label: `Show this ${name} then instead`,
+                                label: 'Move this here',
                                 icon: 'forward' as const,
                                 onSelect: () =>
                                   void run(
@@ -208,12 +204,12 @@ export function RepeatSection({
                           : [
                               {
                                 id: 'remove',
-                                label: 'Show nothing then',
+                                label: 'Hide',
                                 icon: 'delete' as const,
                                 tone: 'danger' as const,
                                 disabled: Object.keys(form.cases).length < 2 || held.length > 1,
                                 onSelect: () => {
-                                  const label = `Show nothing when ${pathWords(form.$when)} is ${valueWords(each)}`
+                                  const label = `Hide when ${pathWords(form.$when)} is ${valueWords(each)}`
                                   const made = removeDrawn(project, screen, first.id as string)
                                   if (run(made, label) === undefined && each === value) {
                                     setView({ selection: [] })
@@ -234,7 +230,7 @@ export function RepeatSection({
               variant="outline"
               tone="neutral"
               size="sm"
-              label={`Always show this ${name}`}
+              label={'Always show'}
               onClick={() => run(stopChoosing(project, screen, id), `Always show ${name}`)}
             />
           </Inline>
@@ -249,20 +245,20 @@ export function RepeatSection({
   return (
     <Stack gap={3}>
       <Heading level={4} size="md">
-        Repeat and show
+        Repeat and visibility
       </Heading>
       <FormField label="Repeat for each">
         <Select
           size="sm"
           value={null}
           disabled={!writable}
-          emptyOption="Nothing: it shows once"
+          emptyOption="Don’t repeat"
           options={[
             ...lists.map((each) => ({
               value: each.path,
-              label: `Item of ${pathWords(each.path)}`,
+              label: `Item in ${pathWords(each.path)}`,
             })),
-            { value: NEW, label: 'Make a list from this…' },
+            { value: NEW, label: 'New list…' },
           ]}
           onChange={(list) => {
             setError(undefined)
@@ -272,7 +268,7 @@ export function RepeatSection({
             } else if (list !== null) {
               run(
                 repeatElement(screen, id, list, registry),
-                `Repeat ${name} for each item of ${pathWords(list)}`,
+                `Repeat ${name} for each item in ${pathWords(list)}`,
               )
             }
           }}
@@ -280,7 +276,7 @@ export function RepeatSection({
       </FormField>
       {by.length === 0 ? (
         <Text size="sm" tone="secondary">
-          Add a yes or no, or one of a set, to the screen’s data to show this only sometimes.
+          To show this only sometimes, add a yes/no to the screen’s data.
         </Text>
       ) : (
         <FormField label="Show when">
@@ -319,7 +315,7 @@ export function RepeatSection({
           onSave={(answer) =>
             run(
               repeatFromWords(screen, id, answer.name, registry),
-              `Make the list “${pathWords(answer.name)}” from ${name}`,
+              `Make list “${pathWords(answer.name)}” from ${name}`,
             )
           }
         />
@@ -355,10 +351,10 @@ function ItemName({
   const [error, setError] = useState<string | undefined>(undefined)
   const save = () => {
     const as = typed === screenTitle(value) ? value : dataName(typed)
-    setError(as === '' ? 'Give each item a name.' : onSave(as))
+    setError(as === '' ? 'Enter a name.' : onSave(as))
   }
   return (
-    <FormField label="Each item is called" {...(error === undefined ? {} : { error })}>
+    <FormField label="Item name" {...(error === undefined ? {} : { error })}>
       <Input
         size="sm"
         value={typed}

@@ -184,7 +184,7 @@ describe('the Canvas area', () => {
       { x: from.x + 5, y: from.y },
       { x: from.x + 101 * scale, y: from.y + 143 * scale },
     ])
-    await vi.waitFor(() => expect(labels(session)).toEqual(['Move the frame “Sign in”']))
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Move frame “Sign in”']))
     const moved = frameOf(session, SIGN_IN)
     expect(moved.x % 8).toBe(0)
     expect(moved.y % 8).toBe(0)
@@ -211,7 +211,7 @@ describe('the Canvas area', () => {
           ),
       },
     )
-    await vi.waitFor(() => expect(labels(session)).toEqual(['Move the frame “Sign in”']))
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Move frame “Sign in”']))
     expect(frameOf(session, SIGN_IN).x).toBe(550)
     expect(document.querySelectorAll('[data-axis]')).toHaveLength(0)
   })
@@ -255,9 +255,9 @@ describe('the Canvas area', () => {
   it('arranges a frame from its menu and the keys, each change one step', async () => {
     const { session } = await open()
     await press(centre(item(SIGN_IN)))
-    await userEvent.click(browser.getByRole('button', { name: 'More for “Sign in”' }))
-    await userEvent.click(browser.getByRole('menuitem', { name: 'Show beside it' }))
-    await userEvent.click(browser.getByRole('menuitem', { name: 'In dark' }))
+    await userEvent.click(browser.getByRole('button', { name: 'Actions for “Sign in”' }))
+    await userEvent.click(browser.getByRole('menuitem', { name: 'Compare with' }))
+    await userEvent.click(browser.getByRole('menuitem', { name: 'Dark' }))
     await vi.waitFor(() => expect(labels(session)).toEqual(['Show “Sign in” in dark']))
     const [added] = selected(session)
     expect(frameOf(session, added!)).toMatchObject({ screen: 'scr_signin00', mode: 'dark' })
@@ -277,7 +277,7 @@ describe('the Canvas area', () => {
     canvas().focus()
     await userEvent.keyboard('{Alt>}{ArrowRight}{ArrowRight}{/Alt}')
     await vi.waitFor(() => expect(labels(session)).toHaveLength(2))
-    expect(labels(session)[1]).toBe('Move the frame “Sign in · Dark”')
+    expect(labels(session)[1]).toBe('Move frame “Sign in · Dark”')
 
     await userEvent.keyboard('{Delete}')
     await vi.waitFor(() => expect(labels(session)).toHaveLength(3))

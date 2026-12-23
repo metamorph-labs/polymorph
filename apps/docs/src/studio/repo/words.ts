@@ -15,7 +15,7 @@ import {
   type Worded,
 } from '../design/words'
 import { contentOf, propWords } from '../screen/layers'
-import { screenTitle } from '../screen/names'
+import { memberWords, screenTitle } from '../screen/names'
 
 /**
  * The words a change made outside Studio is told in: what an element is called, what a value
@@ -59,7 +59,9 @@ export function nodeWords(node: unknown, project: Project | null): string {
   }
   if (!isElement(node)) return 'an element'
   const content = contentOf(node as Parameters<typeof contentOf>[0])
-  return content === null ? node.component : `${node.component} ${quoted(content)}`
+  return content === null
+    ? memberWords(node.component)
+    : `${memberWords(node.component)} ${quoted(content)}`
 }
 
 /** A screen's name as a designer reads it, in quotes. */

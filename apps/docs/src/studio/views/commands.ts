@@ -47,14 +47,14 @@ const after = <T>(values: readonly T[], value: T): T =>
 export const VIEW_COMMANDS: readonly ViewCommand[] = [
   {
     id: 'view-vision',
-    label: 'Step through colour vision',
+    label: 'Next colour vision',
     keys: 'Shift with V',
     pressed: (views) => views.vision !== 'typical',
     next: (views) => ({ ...views, vision: after(VISIONS, views.vision) }),
   },
   {
     id: 'view-language',
-    label: 'Step through longer text and Thai',
+    label: 'Next language',
     keys: 'Shift with L',
     pressed: (views) => views.language !== 'written',
     next: (views) => ({ ...views, language: after(LANGUAGES, views.language) }),
@@ -79,7 +79,7 @@ export const VIEW_COMMANDS: readonly ViewCommand[] = [
   },
   {
     id: 'view-off',
-    label: 'Turn every view off',
+    label: 'Turn off previews',
     pressed: () => false,
     next: () => NO_VIEWS,
   },
@@ -113,9 +113,7 @@ export const VIEW_KEYS: KeyCommand = {
       id: 'studio-views',
       tone: 'info',
       title: viewsSaid(kind, next),
-      ...(on === 0
-        ? {}
-        : { description: on === 1 ? 'One view is on.' : `${String(on)} views are on.` }),
+      ...(on === 0 ? {} : { description: on === 1 ? '1 preview on' : `${String(on)} previews on` }),
     })
     return true
   },

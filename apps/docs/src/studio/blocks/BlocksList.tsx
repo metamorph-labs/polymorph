@@ -103,7 +103,7 @@ export function BlocksList(slot: StudioSlotProps) {
       setRefusal(faultWords(placed.faults))
       return
     }
-    const result = dispatch(placed.ops, { label: `Place “${block.name}”` })
+    const result = dispatch(placed.ops, { label: `Add “${block.name}”` })
     if (!result.ok) {
       setRefusal(faultWords(result.faults))
       return
@@ -116,15 +116,14 @@ export function BlocksList(slot: StudioSlotProps) {
       await navigator.clipboard.writeText(memberRequest(block, copies))
       setCopied(block.id)
     } catch {
-      setRefusal('Studio could not reach your clipboard. Allow it for this page and try again.')
+      setRefusal('Couldn’t copy. Allow clipboard access and try again.')
     }
   }
 
   if (blocks.length === 0) {
     return (
       <Text size="sm" tone="secondary">
-        Select elements on a screen and save them as a block. A block is drawn the same wherever you
-        place it, and a change to it reaches every place.
+        Select something on a screen and save it as a block to reuse it.
       </Text>
     )
   }
@@ -167,9 +166,7 @@ export function BlocksList(slot: StudioSlotProps) {
                   {
                     id: 'place',
                     label:
-                      target === null
-                        ? 'Place on a screen'
-                        : `Place on “${screenWords(target.screen)}”`,
+                      target === null ? 'Add to screen' : `Add to “${screenWords(target.screen)}”`,
                     icon: 'add',
                     disabled: !writable || target === null,
                     onSelect: () => place(block),
@@ -207,7 +204,7 @@ export function BlocksList(slot: StudioSlotProps) {
       </DragSource>
 
       {refusal === null ? null : (
-        <Alert tone="warning" title="That block can’t go there" onDismiss={() => setRefusal(null)}>
+        <Alert tone="warning" title="The block can’t go there" onDismiss={() => setRefusal(null)}>
           {refusal}
         </Alert>
       )}
@@ -220,20 +217,20 @@ export function BlocksList(slot: StudioSlotProps) {
           <Alert
             key={block.id}
             tone="info"
-            title={`“${block.name}” is copied with other words`}
+            title={`“${block.name}” is copied with different text`}
             action={
               <Button
                 variant="ghost"
                 size="sm"
                 icon="copy"
-                label={copied === block.id ? 'Copied' : 'Copy the request'}
+                label={copied === block.id ? 'Copied' : 'Copy request'}
                 onClick={() => void copyRequest(block, copies)}
               />
             }
           >
-            {`This block differs only in its text (${listWords(differs)}) in ${
+            {`Only the text (${listWords(differs)}) differs in ${
               copies.length === 1 ? 'one other place' : `${copies.length} other places`
-            }: a developer could make it a component with these options.`}
+            }. A developer could make it one component.`}
           </Alert>
         )
       })}
@@ -280,14 +277,14 @@ function RenameBlockDialog({ block, project, onClose, onRename }: RenameBlockDia
   function save() {
     const trimmed = name.trim()
     if (trimmed === '') {
-      setError('Give the block a name.')
+      setError('Enter a name.')
       return
     }
     const taken = Object.values(project.blocks).some(
       (other) => other.id !== block.id && blockFile(other) === blockFile({ name: trimmed }),
     )
     if (taken) {
-      setError('Another block has this name.')
+      setError('That name is taken.')
       return
     }
     const refused = onRename(trimmed, purpose.trim())
@@ -329,7 +326,7 @@ function RenameBlockDialog({ block, project, onClose, onRename }: RenameBlockDia
             />
           </FormField>
         </form>
-        <FormField label="What it is for" description="Helps you and others pick the right block.">
+        <FormField label="Description">
           <Textarea value={purpose} rows={2} maxLength={200} onChange={setPurpose} />
         </FormField>
       </Stack>

@@ -67,9 +67,9 @@ describe('a screen’s name', () => {
     expect(codeName('  résumé  — draft ')).toBe('ResumeDraft')
     expect(titleFault('Sign in again', project, signIn.id)).toBeNull()
     expect(titleFault('sign in', project, signIn.id)).toBeNull()
-    expect(titleFault('Inbox', project, signIn.id)).toBe('Another screen is called “Inbox”.')
-    expect(titleFault('2 factor', project, signIn.id)).toBe('Start the name with a letter.')
-    expect(titleFault(' – ', project, signIn.id)).toBe('Give the screen a name.')
+    expect(titleFault('Inbox', project, signIn.id)).toBe('“Inbox” already exists.')
+    expect(titleFault('2 factor', project, signIn.id)).toBe('Start with a letter.')
+    expect(titleFault(' – ', project, signIn.id)).toBe('Enter a name.')
   })
 })
 
@@ -106,7 +106,7 @@ describe('the layers', () => {
     expect(top.slice(0, 3)).toEqual(['place Brand', 'place Card footer', 'place Footer'])
     expect(root!.children[2]).toMatchObject({
       id: placeId(signIn.root.id, 'footer'),
-      content: 'Nothing yet',
+      content: 'Empty',
       children: [],
     })
   })
@@ -126,7 +126,7 @@ describe('the layers', () => {
     expect(all.some((layer) => layer.kind === 'block' && layer.name === 'RelayAccount')).toBe(true)
     const repeated = Object.values(project.screens)
       .flatMap((screen) => rows(layersOf(screen, project, null)))
-      .find((layer) => layer.drawn?.startsWith('For each item of'))
+      .find((layer) => layer.drawn?.startsWith('For each '))
     expect(repeated).toBeDefined()
   })
 
@@ -227,13 +227,13 @@ describe('the layers’ keys', () => {
     const edit = removeSelection(project, signIn, ['n_mq60tj44'])
     expect(edit.ok).toBe(true)
     if (!edit.ok) return
-    expect(edit.label).toBe('Remove Form field')
+    expect(edit.label).toBe('Delete Form field')
     expect(edit.selection).toEqual(['n_qnzqz4z8'])
     const after = applied(edit.ops)
     expect(JSON.stringify(after.screens[signIn.id])).not.toContain('n_mq60tj44')
     expect(removeSelection(project, signIn, [signIn.root.id])).toEqual({
       ok: false,
-      reason: 'The screen’s outermost element can’t be removed.',
+      reason: 'The outermost element can’t be removed.',
     })
   })
 
@@ -275,7 +275,7 @@ describe('the layers’ keys', () => {
     expect((root.children?.[0] as { id: string }).id).toBe('n_qnzqz4z8')
     expect(up.label).toBe('Move Form field up')
     const first = moveSelection(project, signIn, ['n_mq60tj44'], 'up')
-    expect(first).toEqual({ ok: false, reason: 'It’s already first in its place.' })
+    expect(first).toEqual({ ok: false, reason: 'It’s already first.' })
     expect(parentOfSelection(signIn, ['n_umck6cv2'])).toBe('n_ms928xvo')
     expect(parentOfSelection(signIn, [signIn.root.id])).toBeNull()
   })
@@ -318,15 +318,15 @@ describe('the layers’ keys', () => {
   it('refuse to ungroup what would lose something, and say why', () => {
     expect(ungroupSelection(project, signIn, ['n_a1w00hfw'])).toEqual({
       ok: false,
-      reason: 'Badge holds words, so it can’t be ungrouped.',
+      reason: 'Badge only has text, so it can’t be ungrouped.',
     })
     expect(ungroupSelection(project, signIn, ['n_umck6cv2'])).toEqual({
       ok: false,
-      reason: 'Button holds nothing to ungroup.',
+      reason: 'There’s nothing to ungroup in Button.',
     })
     expect(ungroupSelection(project, signIn, [signIn.root.id])).toEqual({
       ok: false,
-      reason: 'Auth page holds elements in brand too, so it can’t be ungrouped.',
+      reason: 'Auth page also has content in brand, so it can’t be ungrouped.',
     })
     expect(ungroupSelection(project, signIn, ['n_mq60tj44', 'n_qnzqz4z8']).ok).toBe(false)
   })

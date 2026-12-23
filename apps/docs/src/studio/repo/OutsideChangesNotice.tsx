@@ -40,7 +40,7 @@ function ChangeLines({ arrivals, session }: { arrivals: OutsideArrival[]; sessio
   const rest = lines.length - shown.length
   return (
     <Stack gap={2}>
-      <List label="What changed outside Studio">
+      <List label="Changes">
         {shown.map((line, index) => (
           <List.Item
             key={`${line.key} ${String(index)}`}
@@ -52,7 +52,7 @@ function ChangeLines({ arrivals, session }: { arrivals: OutsideArrival[]; sessio
       </List>
       {rest > 0 ? (
         <Text size="sm" tone="secondary">
-          {`And ${String(rest)} more. Each change is a step in History.`}
+          {`And ${String(rest)} more`}
         </Text>
       ) : null}
     </Stack>
@@ -89,9 +89,9 @@ export function OutsideChangesNotice(): null {
       id: OUTSIDE_NOTICE,
       tone: 'info',
       title: shown.some((arrival) => arrival.answered)
-        ? 'Changed outside Studio, with your choices'
-        : 'Changed outside Studio',
-      description: `In ${where}, by an agent, git or another app.`,
+        ? 'Project updated with your choices'
+        : 'Project updated',
+      description: `Changed in ${where} by an agent, git or another app.`,
       content: <ChangeLines arrivals={shown} session={session} />,
       durationMs: Infinity,
       retained: true,

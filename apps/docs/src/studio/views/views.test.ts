@@ -37,7 +37,7 @@ describe('the views', () => {
     })
   })
 
-  it('says, for each view that is on, what it shows and what it cannot', () => {
+  it('says, for each view that is on, what it shows', () => {
     expect(viewsOn(NO_VIEWS)).toEqual([])
     const on = viewsOn(ALL)
     expect(on.map((view) => view.kind)).toEqual([
@@ -49,8 +49,7 @@ describe('the views', () => {
     ])
     for (const view of on) {
       expect(view.name).not.toBe('')
-      expect(view.shows.length).toBeGreaterThan(40)
-      expect(view.cannot.length).toBeGreaterThan(40)
+      expect(view.shows).not.toBe('')
     }
     expect(on[0]!.name).toBe('Green-blind (deuteranopia)')
   })

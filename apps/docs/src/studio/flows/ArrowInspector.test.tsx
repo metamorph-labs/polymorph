@@ -34,7 +34,7 @@ describe('an arrow’s inspector', () => {
     const drawn = draw()
     await expect.element(page.getByText('Data table “Tickets” on Inbox')).toBeVisible()
     expect(await accessibilityFaults(drawn.host)).toEqual([])
-    await userEvent.click(page.getByRole('combobox', { name: 'Opens', exact: true }))
+    await userEvent.click(page.getByRole('combobox', { name: 'To', exact: true }))
     await userEvent.click(page.getByRole('option', { name: 'Settings', exact: true }))
     expect(drawn.project().canvas.arrows[0]?.to).toEqual({ screen: 'scr_settings' })
     expect(drawn.sent).toHaveLength(1)
@@ -45,7 +45,7 @@ describe('an arrow’s inspector', () => {
 
   it('deletes the arrow and takes it out of the selection', async () => {
     const drawn = draw()
-    await userEvent.click(page.getByRole('button', { name: 'Delete arrow' }))
+    await userEvent.click(page.getByRole('button', { name: 'Delete' }))
     expect(drawn.project().canvas.arrows).toEqual([])
     expect(canvasSelection(drawn.views.getSnapshot())).toEqual([])
   })

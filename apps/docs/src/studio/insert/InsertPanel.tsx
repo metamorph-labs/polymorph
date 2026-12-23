@@ -52,7 +52,7 @@ export function InsertPanel(slot: StudioSlotProps) {
   if (screen === null) {
     return (
       <Text size="sm" tone="secondary">
-        Add a screen to put things on it.
+        Add a screen first.
       </Text>
     )
   }
@@ -64,7 +64,7 @@ export function InsertPanel(slot: StudioSlotProps) {
   // The parts of the nearest member are a press away; those of the members around it are in Browse.
   const [near, ...farther] = parts
   const inside = (group: { owner: string; offers: Offer[] }) => {
-    const label = `Inside ${memberWords(group.owner)}`
+    const label = `In ${memberWords(group.owner)}`
     return (
       <Collapsible key={group.owner} label={label}>
         {list(label, group.offers)}
@@ -75,8 +75,8 @@ export function InsertPanel(slot: StudioSlotProps) {
   return (
     <Stack gap={3}>
       <SearchInput
-        aria-label="Find something to add"
-        placeholder="Button, chart, sign-in form…"
+        aria-label="Search components"
+        placeholder="Search components"
         value={query}
         onChange={(words) => {
           setQuery(words)
@@ -86,7 +86,7 @@ export function InsertPanel(slot: StudioSlotProps) {
       {query.trim() !== '' ? (
         hits.length === 0 ? (
           <Text size="sm" tone="secondary">
-            {`Nothing is called “${query.trim()}”. Try what it’s for, such as “pick a date”.`}
+            {'Nothing found.'}
           </Text>
         ) : (
           <Stack gap={2}>
@@ -105,7 +105,7 @@ export function InsertPanel(slot: StudioSlotProps) {
       ) : (
         <Stack gap={2}>
           {near === undefined ? null : inside(near)}
-          <Collapsible label="Browse everything">
+          <Collapsible label="All components">
             <Stack gap={2}>
               {farther.map((group) => inside(group))}
               {kinds.map((kind) => (
@@ -137,7 +137,7 @@ function OfferList({ label, offers, slot, store, writable }: OfferListProps) {
     if (!picked.ok) {
       toast({
         tone: 'info',
-        title: `${offer.title} can’t go on this screen`,
+        title: `Can’t add ${offer.title} here`,
         description: picked.reason,
       })
       return
@@ -162,7 +162,7 @@ function OfferList({ label, offers, slot, store, writable }: OfferListProps) {
         if (!picked.ok) {
           toast({
             tone: 'info',
-            title: `${memberWords(member)} can’t go on this screen`,
+            title: `Can’t add ${memberWords(member)} here`,
             description: picked.reason,
           })
           return

@@ -1,4 +1,4 @@
-import { Button, Dialog, Heading, Inline, List, Stack, Text } from '@polymorph/react-ui'
+import { Button, Dialog, Heading, Inline, List, Stack } from '@polymorph/react-ui'
 import { useEffect } from 'react'
 
 import type { SavedProject } from '../storage/autosave'
@@ -22,18 +22,18 @@ export function savedWhen(savedAt: string | undefined): string | undefined {
 /** Where a remembered project is kept, and when the browser last saved it. */
 function whereAndWhen(saved: SavedProject): string {
   const where =
-    saved.folder === undefined
-      ? 'Kept in this browser only'
-      : `“${saved.name}”, in the folder ${saved.folder.name}`
+    saved.folder === undefined ? 'In this browser only' : `“${saved.name}”, in ${saved.folder.name}`
   const when = savedWhen(saved.savedAt)
-  return when === undefined ? where : `${where}. Saved ${when}`
+  return when === undefined ? where : `${where} · ${when}`
 }
 
 /** The words a remembered project is offered with. */
 export const reopenLabel = (saved: SavedProject): string =>
   saved.folder === undefined
-    ? `Restore ${saved.name === '' ? 'your project' : saved.name}`
-    : `Reopen ${saved.folder.name}`
+    ? saved.name === ''
+      ? 'Untitled project'
+      : saved.name
+    : saved.folder.name
 
 /** The projects this browser keeps a copy of, each a press away from opening again. */
 export function RecentProjects({ onOpened }: { onOpened?: () => void }) {
@@ -77,23 +77,14 @@ export function OpenDialog({ open, onOpenChange }: OpenDialogProps) {
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Open a project"
-      description={
-        folders
-          ? 'Open the folder your project lives in, or a project file someone sent you.'
-          : 'Open a project file (.polymorph) you downloaded or someone sent you.'
-      }
-    >
+    <Dialog open={open} onOpenChange={onOpenChange} title="Open project">
       <Stack gap={5}>
         <Inline gap={3} wrap>
           {folders ? (
             <Button
               variant="solid"
               icon="folder"
-              label="Open a folder"
+              label="Open folder"
               onClick={() => void session.openFolder().then(done)}
             />
           ) : null}
@@ -101,19 +92,16 @@ export function OpenDialog({ open, onOpenChange }: OpenDialogProps) {
           <Button
             {...(folders ? ({ variant: 'outline', tone: 'neutral' } as const) : {})}
             icon="upload"
-            label="Open a project file"
+            label="Open file"
             onClick={() => void session.openFile().then(done)}
           />
         </Inline>
         {recent.length === 0 ? null : (
           <Stack gap={3}>
             <Heading level={3} size="md">
-              In this browser
+              Recent
             </Heading>
-            <Text size="sm" tone="secondary">
-              Studio keeps a copy of each project you work on here, so you can pick up where you
-              left off.
-            </Text>
+
             <RecentProjects onOpened={() => onOpenChange(false)} />
           </Stack>
         )}

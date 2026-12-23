@@ -31,7 +31,7 @@ import { editNote, selectNotes, setNoteHeight, setShownCentre, useNotesView } fr
 
 /** What the keys on a note do, as its description says them. */
 const KEYS_SAID =
-  'Enter edits the text. The arrow keys move it, with Shift further. Alt or Option with the left and right arrows changes its width. Space selects it. Delete removes it.'
+  'Enter edits. Arrow keys move it. Option or Alt with left and right resizes it. Delete removes it.'
 
 export function NotesLayer(props: CanvasLayerProps) {
   const { project, writable, zoom, origin } = props
@@ -93,9 +93,7 @@ export function NotesLayer(props: CanvasLayerProps) {
       if (!selectedNotes.has(id)) selectNotes([id])
       if (nudgeNotes(props, ids, move[0], move[1], thisRun)) {
         setSaid(
-          ids.length === 1
-            ? `Moved the ${kindWord(note.kind)}`
-            : `Moved ${String(ids.length)} notes`,
+          ids.length === 1 ? `Moved ${kindWord(note.kind)}` : `Moved ${String(ids.length)} notes`,
         )
       }
     } else if ((event.key === 'Enter' || event.key === 'F2') && !modified) {

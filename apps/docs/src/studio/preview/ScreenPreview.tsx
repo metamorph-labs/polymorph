@@ -72,7 +72,7 @@ export function defaultPreviewView(project: Project): PreviewView {
 }
 
 /** The button that opens the other ways to look at the screen. */
-export const VIEW_MENU = 'See it as'
+export const VIEW_MENU = 'Preview as'
 
 export interface ScreenPreviewProps {
   project: Project
@@ -204,7 +204,7 @@ export function ScreenPreview({
       <EmptyState
         icon="document"
         title="No screens yet"
-        description="Add a screen to your project and it shows up here, drawn with your system."
+        description="Add your first screen to get started."
         {...(emptyAction === undefined ? {} : { action: emptyAction })}
       />
     )
@@ -260,26 +260,26 @@ export function ScreenPreview({
           options={DEVICE_OPTIONS}
         />
         <Popover
-          label="How the screen is shown"
+          label="Preview"
           align="end"
           trigger={
             <Button variant="ghost" tone="neutral" size="sm" icon="visible" label={VIEW_MENU} />
           }
         >
           <Stack gap={4}>
-            <FormField label="Light or dark">
+            <FormField label="Mode">
               <SegmentedControl
                 size="sm"
-                label="Light or dark"
+                label="Mode"
                 value={view.mode}
                 onChange={(next) => change({ mode: next === 'dark' ? 'dark' : 'light' })}
                 options={MODE_OPTIONS}
               />
             </FormField>
-            <FormField label="Reading direction">
+            <FormField label="Direction">
               <SegmentedControl
                 size="sm"
-                label="Reading direction"
+                label="Direction"
                 value={view.dir}
                 onChange={(next) => change({ dir: next === 'rtl' ? 'rtl' : 'ltr' })}
                 options={DIRECTION_OPTIONS}
@@ -296,15 +296,15 @@ export function ScreenPreview({
         <ViewsNotice views={views} onChange={(next) => change({ views: next })} />
       )}
       {'fault' in sheet ? (
-        <Alert tone="warning" title="This look can’t be drawn yet">
-          {`You’re seeing the last look that worked. ${sheet.fault}`}
+        <Alert tone="warning" title="Can’t show this style yet">
+          {`Showing the last one that worked. ${sheet.fault}`}
         </Alert>
       ) : null}
       {shown.length > 0 ? (
-        <Alert tone="warning" title="Some parts of this screen can’t be drawn">
+        <Alert tone="warning" title="Some parts can’t be shown">
           {shown.length === 1
-            ? `One part shows a note in its place: ${shown[0]?.message ?? ''}`
-            : `${String(shown.length)} parts show a note in their place. The first: ${shown[0]?.message ?? ''}`}
+            ? `${shown[0]?.message ?? ''}`
+            : `${String(shown.length)} parts. First: ${shown[0]?.message ?? ''}`}
         </Alert>
       ) : null}
       {measured === null ? null : (
@@ -322,7 +322,7 @@ export function ScreenPreview({
         fit={fitTo}
         {...(height === undefined ? {} : { height })}
         title={`${where}, on a ${device.toLowerCase()}`}
-        label={note ?? `${device}, ${String(DEVICES[view.device].width)} pixels wide`}
+        label={note ?? `${device}, ${String(DEVICES[view.device].width)} wide`}
         onDrawn={onDrawn}
         onLayout={(next) => {
           setFit(next.fit === undefined ? null : { screen: screen.id, fit: next.fit })

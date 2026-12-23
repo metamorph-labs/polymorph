@@ -40,9 +40,7 @@ export function ArrowInspector({ arrow: id, onShowStart, ...slot }: ArrowInspect
   const run = (edit: FlowEdit | null) => {
     if (edit === null) return false
     const result = dispatch(edit.ops, { label: edit.label })
-    setError(
-      result.ok ? undefined : (result.faults[0]?.message ?? 'Studio could not make this change.'),
-    )
+    setError(result.ok ? undefined : (result.faults[0]?.message ?? 'Couldn’t make this change.'))
     return result.ok
   }
 
@@ -51,9 +49,9 @@ export function ArrowInspector({ arrow: id, onShowStart, ...slot }: ArrowInspect
       <Heading level={3} size="md">
         Arrow
       </Heading>
-      <DescriptionList items={[{ term: 'Starts at', detail: startWords(project, arrow.from) }]} />
+      <DescriptionList items={[{ term: 'From', detail: startWords(project, arrow.from) }]} />
       <Stack gap={3}>
-        <FormField label="Opens">
+        <FormField label="To">
           <Select
             options={project.manifest.screens.flatMap((screen) => {
               const each = project.screens[screen]
@@ -67,7 +65,7 @@ export function ArrowInspector({ arrow: id, onShowStart, ...slot }: ArrowInspect
           />
         </FormField>
         {states.length > 1 ? (
-          <FormField label="In the state">
+          <FormField label="State">
             <Select
               options={states.map((state) => ({ value: state.id, label: state.name }))}
               value={arrow.to.state ?? (target === undefined ? null : (firstState(target) ?? null))}
@@ -86,7 +84,7 @@ export function ArrowInspector({ arrow: id, onShowStart, ...slot }: ArrowInspect
             variant="outline"
             tone="neutral"
             size="sm"
-            label="Show where it starts"
+            label="Show start"
             onClick={() => onShowStart(arrow.from.screen, arrow.from.element)}
           />
         )}
@@ -96,7 +94,7 @@ export function ArrowInspector({ arrow: id, onShowStart, ...slot }: ArrowInspect
             tone="neutral"
             size="sm"
             icon="run"
-            label="Play from its start"
+            label="Play from here"
             onClick={() => play({ screen: arrow.from.screen })}
           />
         )}
@@ -106,7 +104,7 @@ export function ArrowInspector({ arrow: id, onShowStart, ...slot }: ArrowInspect
             tone="danger"
             size="sm"
             icon="delete"
-            label="Delete arrow"
+            label="Delete"
             onClick={() => {
               if (run(removeArrows(project, [arrow.id]))) {
                 setView(selectOnCanvas(canvasSelection(view).filter((each) => each !== arrow.id)))

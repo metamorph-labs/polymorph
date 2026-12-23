@@ -93,7 +93,7 @@ export function NewScreenDialog({ open, onOpenChange, ...slot }: NewScreenDialog
       label: `Add the screen “${name.trim()}”`,
     })
     if (!result.ok) {
-      setError(result.faults[0]?.message ?? 'Studio could not add the screen.')
+      setError(result.faults[0]?.message ?? 'Couldn’t add the screen.')
       return
     }
     setView({ screen: screen.id, state: null, selection: [], hover: null })
@@ -108,7 +108,7 @@ export function NewScreenDialog({ open, onOpenChange, ...slot }: NewScreenDialog
       open={open}
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
       title="New screen"
-      description="Start from a kind of page, or from an empty screen. You can change everything later."
+
       size="lg"
       footer={
         <>
@@ -160,7 +160,7 @@ export function NewScreenDialog({ open, onOpenChange, ...slot }: NewScreenDialog
                     request={request}
                     device={DRAWN_WIDTH}
                     height={DRAWN_HEIGHT}
-                    title={`${each.title}, drawn small`}
+                    title={`${each.title} preview`}
                     label=""
                     still
                     onDrawn={() => setDone((count) => Math.max(count, index + 1))}

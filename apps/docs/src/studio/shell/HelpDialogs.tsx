@@ -26,32 +26,26 @@ export function BrowserSupportDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Browser support"
-      description="Studio works in every current browser. Where your project is kept depends on which one you use."
+      description="Studio works in every current browser. Only saving differs."
     >
       <Stack gap={4}>
         <DescriptionList
           items={[
             {
               term: 'Chrome and Edge',
-              detail:
-                'Your project lives in a folder you pick. Studio saves to it as you work, and notices when something else changes it.',
+              detail: 'Saves to a folder you choose, as you work.',
             },
             {
-              term: 'Firefox and Safari',
-              detail:
-                'Your project is one file (.polymorph). Save downloads it, and Open opens it again.',
+              term: 'Safari and Firefox',
+              detail: 'Saves as a file you download and open again.',
             },
             {
               term: 'Every browser',
               detail:
-                'Studio keeps a copy in this browser a moment after each change, so a closed tab loses nothing. Save to a folder or a file to keep your work beyond this browser.',
+                'Your last changes are also kept in the browser, so closing the tab loses nothing.',
             },
           ]}
         />
-        <Text size="sm" tone="secondary">
-          A project open in two tabs is changed in one of them. The other shows it read-only, and
-          can take over once the first lets it go.
-        </Text>
       </Stack>
     </Dialog>
   )
@@ -117,22 +111,17 @@ export function KeysDialog({
         onOpenChange(next)
       }}
       size="lg"
-      title="Keyboard keys"
-      description={
-        mac
-          ? 'Every key Studio answers to, by where it works. ⌘ is Command, ⌥ is Option and ⇧ is Shift.'
-          : 'Every key Studio answers to, by where it works.'
-      }
+      title="Keyboard shortcuts"
     >
       <Stack gap={5}>
         <SearchInput
-          aria-label="Find a key"
-          placeholder="Find a key"
+          aria-label="Search shortcuts"
+          placeholder="Search shortcuts"
           value={query}
           onChange={setQuery}
         />
         {groups.length === 0 ? (
-          <Text tone="secondary">{`No key matches “${query.trim()}”.`}</Text>
+          <Text tone="secondary">{`No shortcuts match “${query.trim()}”.`}</Text>
         ) : (
           groups.map((group) => (
             <Stack key={group.place} gap={2}>

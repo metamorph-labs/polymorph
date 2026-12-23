@@ -39,7 +39,7 @@ const sheet = emitThemeCSS(resolveTheme(composeTheme(parseSystem(plain), parsePa
 const SCREEN = {
   spec: 'polymorph-screen/1',
   id: 'scr_views000',
-  name: 'Views',
+  name: 'Previews',
   purpose: 'Shows a screen through views.',
   inputs: [],
   root: {
@@ -108,7 +108,7 @@ function draw(views?: FrameViews) {
           request={next}
           device="phone"
           title="Views, on a phone"
-          label="Phone, 390 pixels wide"
+          label="Phone, 390 wide"
           onDrawn={(message) => drawn.push(message)}
         />,
       )

@@ -99,10 +99,10 @@ describe('following arrows by keyboard', () => {
 
   it('lists the arrows that leave a frame, and follows one by keyboard', async () => {
     const { onFollow, onClose } = draw(INBOX_FRAME, 'leave')
-    const dialog = page.getByRole('dialog', { name: 'Arrows that leave here' })
+    const dialog = page.getByRole('dialog', { name: 'Arrows out' })
     await expect.element(dialog).toBeVisible()
     await expect
-      .element(page.getByRole('option', { name: 'Data table “Tickets” opens Ticket' }))
+      .element(page.getByRole('option', { name: 'Data table “Tickets” goes to Ticket' }))
       .toBeVisible()
     expect(await accessibilityFaults(dialog.element() as HTMLElement)).toEqual([])
     await userEvent.keyboard('{Enter}')
@@ -118,6 +118,6 @@ describe('following arrows by keyboard', () => {
     root?.unmount()
     host?.remove()
     draw(SETTINGS_FRAME, 'leave')
-    await expect.element(page.getByRole('status')).toHaveTextContent('No arrow leaves this frame.')
+    await expect.element(page.getByRole('status')).toHaveTextContent('No arrows out.')
   })
 })

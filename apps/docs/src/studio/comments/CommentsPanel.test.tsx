@@ -97,7 +97,7 @@ describe('the Comments panel', () => {
     const name = page.getByRole('textbox', { name: 'Name' })
     await expect.element(name).toHaveFocus()
     await userEvent.keyboard('Ana')
-    await userEvent.click(page.getByRole('button', { name: 'Keep this name' }))
+    await userEvent.click(page.getByRole('button', { name: 'Save' }))
     expect(localStorage.getItem(AUTHOR_KEY)).toBe('Ana')
     const thread = drawn.project().comments[0]!
     expect(thread).toMatchObject({
@@ -106,7 +106,7 @@ describe('the Comments panel', () => {
       comments: [{ author: 'Ana', text: 'The button reads too quiet.' }],
     })
     expect(commentsView().thread).toBe(thread.id)
-    await expect.element(page.getByText('You comment as Ana.')).toBeVisible()
+    await expect.element(page.getByText('Commenting as Ana')).toBeVisible()
 
     // A reply goes with Command or Control and Enter, and the name is not asked again.
     await userEvent.click(page.getByRole('textbox', { name: 'Reply' }))
@@ -122,15 +122,15 @@ describe('the Comments panel', () => {
     await userEvent.click(page.getByRole('button', { name: 'Reopen' }))
     expect(drawn.project().comments[0]!.resolved).toBe(false)
     expect(drawn.sent.map((each) => each.details.label)).toEqual([
-      'Add a comment',
-      'Reply to a comment',
-      'Resolve a comment',
-      'Reopen a comment',
+      'Add comment',
+      'Reply',
+      'Resolve comment',
+      'Reopen comment',
     ])
     expect(await accessibilityFaults(drawn.host)).toEqual([])
 
     // Back in the list, the thread is listed with its author and its place.
-    await userEvent.click(page.getByRole('button', { name: 'All comments' }))
+    await userEvent.click(page.getByRole('button', { name: 'Back' }))
     await expect
       .element(page.getByText('Ana · Button “Start” on Welcome view · 1 reply'))
       .toBeVisible()
@@ -138,7 +138,7 @@ describe('the Comments panel', () => {
 
     // A reply is deleted alone.
     await userEvent.click(page.getByRole('button', { name: /^The button reads too quiet/ }))
-    await userEvent.click(page.getByRole('button', { name: 'Delete the reply' }))
+    await userEvent.click(page.getByRole('button', { name: 'Delete reply' }))
     expect(drawn.project().comments[0]!.comments).toHaveLength(1)
   })
 
@@ -155,24 +155,24 @@ describe('the Comments panel', () => {
     })
     const drawn = drawPart((props) => <Panel {...props} />, project, { screen: null })
     openComments()
-    await expect.element(page.getByText('Lost its place')).toBeVisible()
+    await expect.element(page.getByText('Unpinned')).toBeVisible()
 
     await userEvent.click(page.getByRole('button', { name: /^Bigger\?/ }))
-    await userEvent.click(page.getByRole('button', { name: 'Show where it is' }))
+    await userEvent.click(page.getByRole('button', { name: 'Show on screen' }))
     expect(drawn.views.getSnapshot()).toMatchObject({ screen: SCREEN, selection: ['n_start000'] })
 
-    await userEvent.click(page.getByRole('button', { name: 'All comments' }))
+    await userEvent.click(page.getByRole('button', { name: 'Back' }))
     await userEvent.click(page.getByRole('button', { name: /^Lost/ }))
-    await expect.element(page.getByText('This comment lost its place')).toBeVisible()
-    await userEvent.click(page.getByRole('button', { name: 'Pin it to the screen' }))
+    await expect.element(page.getByText('Not pinned to anything')).toBeVisible()
+    await userEvent.click(page.getByRole('button', { name: 'Pin here' }))
     expect(drawn.project().comments.map((each) => [each.id, each.on])).toEqual([
       ['thr_start000', { screen: SCREEN, element: 'n_start000' }],
       ['thr_lost0000', { screen: SCREEN }],
     ])
-    await expect.element(page.getByText('This comment lost its place')).not.toBeInTheDocument()
+    await expect.element(page.getByText('Not pinned to anything')).not.toBeInTheDocument()
 
     // Deleting the thread's only comment deletes the thread and goes back to the list.
-    await userEvent.click(page.getByRole('button', { name: 'Delete the thread' }))
+    await userEvent.click(page.getByRole('button', { name: 'Delete thread' }))
     expect(drawn.project().comments.map((each) => each.id)).toEqual(['thr_start000'])
     expect(commentsView().thread).toBeNull()
   })
@@ -185,7 +185,7 @@ describe('the Comments panel', () => {
     await userEvent.keyboard('Is this still true?')
     await userEvent.click(page.getByRole('button', { name: 'Comment', exact: true }))
     expect(drawn.project().comments.at(-1)).toMatchObject({ on: { note: 'nte_first000' } })
-    await userEvent.click(page.getByRole('button', { name: 'Show the note' }))
+    await userEvent.click(page.getByRole('button', { name: 'Show note' }))
     expect(notesView().selected).toEqual(['nte_first000'])
   })
 
@@ -202,7 +202,7 @@ describe('the Comments panel', () => {
     await expect.element(page.getByRole('button', { name: 'Resolve' })).toBeDisabled()
     await expect.element(page.getByRole('textbox', { name: 'Reply' })).toBeDisabled()
     await expect
-      .element(page.getByRole('button', { name: 'Delete the thread' }))
+      .element(page.getByRole('button', { name: 'Delete thread' }))
       .not.toBeInTheDocument()
     expect(await accessibilityFaults(drawn.host)).toEqual([])
   })

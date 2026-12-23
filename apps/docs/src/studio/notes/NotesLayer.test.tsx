@@ -98,7 +98,7 @@ describe('a note on the canvas', () => {
     await expect.element(note('Note: Ask Ana about the empty state')).toHaveFocus()
     const added = drawn.project().canvas.notes.at(-1)!
     expect(added).toMatchObject({ kind: 'note', text: 'Ask Ana about the empty state' })
-    expect(drawn.sent.map((each) => each.details.label)).toEqual(['Add a note', 'Edit the note'])
+    expect(drawn.sent.map((each) => each.details.label)).toEqual(['Add note', 'Edit note'])
     expect(notesView()).toEqual({ selected: [added.id], editing: null })
 
     // T adds a label, which Enter ends.
@@ -144,10 +144,7 @@ describe('a note on the canvas', () => {
     const edge = face.parentElement!.querySelector('[aria-hidden="true"]')!
     drag(edge, 60, 0)
     await expect.poll(() => drawn.project().canvas.notes[0]!.width).toBe(380)
-    expect(drawn.sent.map((each) => each.details.label)).toEqual([
-      'Move the note',
-      'Resize the note',
-    ])
+    expect(drawn.sent.map((each) => each.details.label)).toEqual(['Move note', 'Resize note'])
   })
 
   it('is duplicated and deleted by keys, with the thread on it', async () => {
@@ -168,7 +165,7 @@ describe('a note on the canvas', () => {
     await userEvent.keyboard('{Delete}')
     expect(drawn.project().canvas.notes.map((each) => each.id)).not.toContain(FIRST)
     expect(drawn.project().comments.map((each) => each.id)).toEqual(['thr_start000'])
-    await expect.element(page.getByText('Its comment thread was deleted with it')).toBeVisible()
+    await expect.element(page.getByText('Its comments were deleted too')).toBeVisible()
   })
 })
 
@@ -198,7 +195,7 @@ describe('a note’s inspector', () => {
     await userEvent.clear(width)
     await userEvent.type(width, '400{Tab}')
     expect(drawn.project().canvas.notes[0]!.width).toBe(400)
-    await userEvent.click(page.getByRole('button', { name: 'Comment on it' }))
+    await userEvent.click(page.getByRole('button', { name: 'Comment' }))
     await expect.element(page.getByText(`Draft on {"note":"${FIRST}"}`)).toBeVisible()
     expect(await accessibilityFaults(drawn.host)).toEqual([])
     openComments({})

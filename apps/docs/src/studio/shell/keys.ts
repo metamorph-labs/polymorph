@@ -226,7 +226,7 @@ const keyWords = (chord: Chord) =>
   SAID[chord.key] ?? (chord.key.length === 1 ? chord.key.toUpperCase() : chord.key)
 
 /**
- * `chord` in words that hold on every computer, as `docs/studio.md` writes a key: "Command or
+ * `chord` in words that hold on every computer, as `docs/studio-internals.md` writes a key: "Command or
  * Control with Shift and Z", "Option or Alt with the up arrow", "Delete".
  */
 export function chordWords(chord: Chord): string {

@@ -1,4 +1,4 @@
-import { Button, FormField, Heading, Inline, Input, List, Stack, Text } from '@polymorph/react-ui'
+import { Button, FormField, Heading, Inline, Input, List, Stack } from '@polymorph/react-ui'
 import { saveGroupPdf } from '../pictures/store'
 import { useState } from 'react'
 
@@ -29,14 +29,11 @@ export function GroupInspector({ group: id, ...slot }: StudioSlotProps & { group
         <Heading level={3} size="md">
           {group.name}
         </Heading>
-        <Text size="sm" tone="secondary">
-          A group moves as one. Select a frame in it to change that frame.
-        </Text>
       </Stack>
       <FormField
         label="Name"
         required
-        {...(typed?.trim() === '' ? { error: 'A group has a name.' } : {})}
+        {...(typed?.trim() === '' ? { error: 'Enter a name.' } : {})}
       >
         <Input
           size="sm"
@@ -80,7 +77,7 @@ export function GroupInspector({ group: id, ...slot }: StudioSlotProps & { group
           tone="danger"
           size="sm"
           icon="remove"
-          label="Take off the canvas"
+          label="Remove from canvas"
           disabled={!writable}
           onClick={() => arrange(slot, removeFromCanvas(project, [group.id]))}
         />

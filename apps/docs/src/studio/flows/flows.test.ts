@@ -59,7 +59,7 @@ describe('pointing an element at a screen', () => {
 
   it('adds an arrow, points it elsewhere, and removes it, each as one step the core accepts', () => {
     const added = pointElement(starter, from, { screen: OVERVIEW })
-    expect(added?.label).toBe('Button “Sign in” opens Overview')
+    expect(added?.label).toBe('Button “Sign in” goes to Overview')
     expect(added?.ops).toHaveLength(1)
     const once = applied(starter, added?.ops ?? [])
     const arrow = once.canvas.arrows.find((each) => each.from.element === SIGN_IN_BUTTON)
@@ -69,14 +69,14 @@ describe('pointing an element at a screen', () => {
     expect(pointElement(once, from, { screen: OVERVIEW })).toBeNull()
 
     const moved = pointElement(once, from, { screen: SIGN_IN, state: 'st_signin02' })
-    expect(moved?.label).toBe('Button “Sign in” opens Sign in, One-time code')
+    expect(moved?.label).toBe('Button “Sign in” goes to Sign in, One-time code')
     expect(moved?.ops).toEqual([
       { type: 'arrow.set', id: arrow?.id, to: { screen: SIGN_IN, state: 'st_signin02' } },
     ])
     const twice = applied(once, moved?.ops ?? [])
 
     const removed = pointElement(twice, from, null)
-    expect(removed?.label).toBe('Button “Sign in” leads nowhere')
+    expect(removed?.label).toBe('Button “Sign in”: no link')
     const none = applied(twice, removed?.ops ?? [])
     expect(none.canvas.arrows).toEqual(starter.canvas.arrows)
     expect(pointElement(none, from, null)).toBeNull()

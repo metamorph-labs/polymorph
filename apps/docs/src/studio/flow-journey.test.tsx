@@ -78,14 +78,14 @@ describe('a flow from sign-in to settings', () => {
 
     // Sign in leads to the dashboard, chosen with the pointer.
     await userEvent.click(await row(SIGN_IN_BUTTON))
-    await userEvent.click(page.getByRole('combobox', { name: 'Opens', exact: true }))
+    await userEvent.click(page.getByRole('combobox', { name: 'Go to', exact: true }))
     await userEvent.click(page.getByRole('option', { name: 'Overview', exact: true }))
     await vi.waitFor(() => expect(leadsTo(session, SIGN_IN_BUTTON)).toBe(OVERVIEW))
 
     // The dashboard's Billing item leads to Billing, chosen with the keyboard.
     session.view.set({ screen: OVERVIEW, selection: [] })
     await userEvent.click(await row(BILLING_ITEM))
-    const opens = page.getByRole('combobox', { name: 'Opens', exact: true })
+    const opens = page.getByRole('combobox', { name: 'Go to', exact: true })
     await expect.element(opens).toBeVisible()
     opens.element().focus()
     await userEvent.keyboard('{Enter}')
@@ -107,7 +107,7 @@ describe('a flow from sign-in to settings', () => {
     session.view.set({ canvasSelection: ['frm_signin00'] })
     await userEvent.click(page.getByRole('button', { name: 'Play', exact: true }))
     await playing('Sign in')
-    const leads = page.getByRole('list', { name: 'Where this screen leads' })
+    const leads = page.getByRole('list', { name: 'Links on this screen' })
     await userEvent.click(leads.getByText('Button “Sign in”'))
     await playing('Overview')
     await vi.waitFor(() => expect(leads.element().textContent).toContain('Billing'))
@@ -132,7 +132,7 @@ describe('a flow from sign-in to settings', () => {
     await userEvent.click(page.getByRole('button', { name: 'Comment', exact: true }))
     await userEvent.click(page.getByRole('textbox', { name: 'Name' }))
     await userEvent.keyboard('Ana')
-    await userEvent.click(page.getByRole('button', { name: 'Keep this name' }))
+    await userEvent.click(page.getByRole('button', { name: 'Save' }))
     await vi.waitFor(() =>
       expect(
         project(session).comments.some(
@@ -147,7 +147,6 @@ describe('a flow from sign-in to settings', () => {
     await userEvent.keyboard('{Shift>}D{/Shift}')
     await expect.element(page.getByRole('heading', { name: 'Handoff' })).toBeVisible()
     await expect.element(page.getByRole('tab', { name: 'Code' })).toBeVisible()
-    await expect.element(page.getByText('3 screens are handed off.')).toBeVisible()
     // The code of the screen last on show, once the engine has loaded on first use.
     await expect
       .element(page.getByText('Overview.tsx', { exact: true }), { timeout: 30_000 })
@@ -156,9 +155,7 @@ describe('a flow from sign-in to settings', () => {
     // Command or Control with Shift and E saves them as one PDF.
     canvas().focus()
     await userEvent.keyboard('{Control>}{Shift>}E{/Shift}{/Control}')
-    await expect
-      .element(page.getByRole('dialog', { name: 'Save 3 screens as a PDF' }))
-      .toBeVisible()
+    await expect.element(page.getByRole('dialog', { name: 'Save 3 screens as PDF' })).toBeVisible()
     await userEvent.click(page.getByRole('button', { name: 'Cancel' }))
   }, 90_000)
 })

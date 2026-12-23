@@ -83,7 +83,7 @@ const changeable = (slot: StudioSlotProps) => selected(slot) && slot.writable
 export const SELECTION_USES: readonly KeyUse[] = [
   {
     id: 'remove',
-    label: 'Remove what is selected',
+    label: 'Delete',
     keys: [{ key: 'Delete' }, { key: 'Backspace' }],
     place: 'screen',
     words: ['delete', 'erase'],
@@ -91,7 +91,7 @@ export const SELECTION_USES: readonly KeyUse[] = [
   },
   {
     id: 'duplicate',
-    label: 'Duplicate what is selected',
+    label: 'Duplicate',
     keys: [{ key: 'd', mod: true }],
     place: 'screen',
     words: ['copy', 'clone', 'repeat'],
@@ -99,7 +99,7 @@ export const SELECTION_USES: readonly KeyUse[] = [
   },
   {
     id: 'ungroup',
-    label: 'Ungroup it, keeping what it holds in its place',
+    label: 'Ungroup',
     keys: [{ key: 'g', mod: true, shift: true }],
     place: 'screen',
     words: ['unwrap', 'take out', 'remove container', 'flatten'],
@@ -107,7 +107,7 @@ export const SELECTION_USES: readonly KeyUse[] = [
   },
   {
     id: 'move-up',
-    label: 'Move it up among what is beside it',
+    label: 'Move up',
     keys: [{ key: 'ArrowUp', alt: true }],
     place: 'screen',
     words: ['order', 'earlier', 'before', 'reorder'],
@@ -115,7 +115,7 @@ export const SELECTION_USES: readonly KeyUse[] = [
   },
   {
     id: 'move-down',
-    label: 'Move it down among what is beside it',
+    label: 'Move down',
     keys: [{ key: 'ArrowDown', alt: true }],
     place: 'screen',
     words: ['order', 'later', 'after', 'reorder'],
@@ -123,7 +123,7 @@ export const SELECTION_USES: readonly KeyUse[] = [
   },
   {
     id: 'parent',
-    label: 'Select what holds it',
+    label: 'Select parent',
     keys: [{ key: 'Escape' }],
     place: 'screen',
     words: ['parent', 'container', 'up'],
@@ -131,7 +131,7 @@ export const SELECTION_USES: readonly KeyUse[] = [
   },
   {
     id: 'edit-text',
-    label: 'Edit its text where it is',
+    label: 'Edit text',
     keys: [{ key: 'Enter' }],
     place: 'screen',
     words: ['type', 'write', 'words', 'rename', 'copy'],
@@ -143,7 +143,7 @@ export const SELECTION_USES: readonly KeyUse[] = [
 export const CARRY_USES: readonly KeyUse[] = [
   {
     id: 'pick-up',
-    label: 'Pick it up, to move it by keys',
+    label: 'Move with the keyboard',
     keys: [{ key: ' ' }],
     place: 'screen',
     words: ['move', 'drag', 'reorder', 'place'],
@@ -155,7 +155,7 @@ export const CARRY_USES: readonly KeyUse[] = [
 export const CLIPBOARD_USES: readonly KeyUse[] = [
   {
     id: 'copy',
-    label: 'Copy what is selected',
+    label: 'Copy',
     keys: [{ key: 'c', mod: true }],
     place: 'screen',
     words: ['clipboard'],
@@ -163,7 +163,7 @@ export const CLIPBOARD_USES: readonly KeyUse[] = [
   },
   {
     id: 'cut',
-    label: 'Cut what is selected',
+    label: 'Cut',
     keys: [{ key: 'x', mod: true }],
     place: 'screen',
     words: ['clipboard', 'move'],
@@ -171,7 +171,7 @@ export const CLIPBOARD_USES: readonly KeyUse[] = [
   },
   {
     id: 'paste',
-    label: 'Paste after what is selected',
+    label: 'Paste',
     keys: [{ key: 'v', mod: true }],
     place: 'screen',
     words: ['clipboard', 'insert'],
@@ -183,7 +183,7 @@ export const CLIPBOARD_USES: readonly KeyUse[] = [
 export const BLOCK_USES: readonly KeyUse[] = [
   {
     id: 'save-block',
-    label: 'Save what is selected as a block',
+    label: 'Save as block',
     keys: [{ key: 'k', mod: true, alt: true }],
     place: 'screen',
     words: ['component', 'reuse', 'symbol', 'make'],
@@ -195,7 +195,7 @@ export const BLOCK_USES: readonly KeyUse[] = [
 export const COMMENT_USES: readonly KeyUse[] = [
   {
     id: 'comment',
-    label: 'Comment on what is selected',
+    label: 'Comment',
     keys: [{ key: 'c' }],
     place: 'screen',
     words: ['feedback', 'note', 'review', 'thread'],
@@ -213,7 +213,7 @@ export const COMMENT_USES: readonly KeyUse[] = [
 export const HANDOFF_USES: readonly KeyUse[] = [
   {
     id: 'handoff',
-    label: 'Open or close the handoff',
+    label: 'Open or close Handoff',
     keys: [{ key: 'd', shift: true }],
     place: 'anywhere',
     words: ['code', 'developer', 'dev mode', 'export'],
@@ -228,14 +228,14 @@ export const HANDOFF_USES: readonly KeyUse[] = [
 export const VIEW_USES: readonly KeyUse[] = [
   {
     id: 'view-vision',
-    label: 'Show the screens with the next colour vision, and after the last as they are',
+    label: 'Next colour vision preview',
     keys: [{ key: 'v', shift: true }],
     place: 'anywhere',
     words: ['views', 'colour blind', 'color', 'protanopia', 'deuteranopia', 'tritanopia'],
   },
   {
     id: 'view-language',
-    label: 'Show the screens in longer text, then in Thai, then as written',
+    label: 'Next language preview',
     keys: [{ key: 'l', shift: true }],
     place: 'anywhere',
     words: ['views', 'translation', 'localisation', 'localization', 'long words'],

@@ -58,12 +58,12 @@ export function fontOptions(project: Project, current: string): Choice[] {
     options.push({
       value: family,
       label: familyWords(family),
-      description: loads ? description : `${description}. Shown here in a fallback face`,
+      description: loads ? description : `${description}. Shown here in a similar font`,
     })
   }
   for (const family of own) add(family, 'Your font')
   for (const font of FONT_CATALOGUE) add(font.family, FALLBACK_WORDS[font.fallback])
-  add(current, 'Named in the system')
+  add(current, 'Not uploaded')
   return options
 }
 
@@ -150,7 +150,7 @@ export function SimpleControls() {
         'brand',
         {
           ok: false,
-          faults: [{ path: 'pins', message: 'words on this grey would be hard to read.' }],
+          faults: [{ path: 'pins', message: 'text on this grey would be hard to read.' }],
         },
         'Brand colour',
       )
@@ -160,12 +160,12 @@ export function SimpleControls() {
   }
   const brandWords =
     pinned !== undefined && palette.pins?.dark?.['accent.bg'] !== undefined
-      ? 'Your main buttons use this exact colour.'
+      ? 'Used exactly on your main buttons.'
       : pinned !== undefined
-        ? 'Your main buttons use this exact colour in light mode. Dark mode takes a shade of it that stays readable.'
+        ? 'Used exactly in light mode. Dark mode uses a lighter or darker shade so text stays readable.'
         : nearest
-          ? 'Words on this colour would be hard to read, so your buttons take its nearest readable shade.'
-          : 'Pick it or paste its code. Main buttons, links and focus follow it.'
+          ? 'Text on this colour is hard to read, so buttons use the closest readable shade.'
+          : undefined
   const plain = palette.chromaBudget === 'none' && pinned === undefined
   const brandError = errorAt('brand')
 
@@ -179,10 +179,14 @@ export function SimpleControls() {
         </Heading>
         <FormField
           label="Brand colour"
-          {...(brandError === undefined ? { description: brandWords } : { error: brandError })}
+          {...(brandError !== undefined
+            ? { error: brandError }
+            : brandWords === undefined
+              ? {}
+              : { description: brandWords })}
         >
           <ColorInput
-            pickerLabel="Choose your brand colour"
+            pickerLabel="Choose brand colour"
             {...(brand === undefined ? {} : { value: brand })}
             onChange={setBrand}
           />
@@ -191,30 +195,25 @@ export function SimpleControls() {
         <SliderField
           spot="accent"
           label="Hue"
-          description="Or move along the rainbow until it feels right."
+
           value={palette.accentHue}
           min={0}
           max={359}
           step={1}
-          format={(hue) => (plain ? 'No colour yet' : hueWords(hue))}
+          format={(hue) => (plain ? 'None' : hueWords(hue))}
           onChange={(hue) => setHue(hue, 'design:accent')}
         />
         <SliderField
           spot="tint"
-          label="Tint in the greys"
-          description="How much of the colour the backgrounds, lines and grey text take."
+          label="Tinted greys"
+
           value={palette.neutralTint}
           min={0}
           max={MAX_NEUTRAL_TINT}
           step={0.001}
           format={(tint) => tintWords(tint, MAX_NEUTRAL_TINT)}
           onChange={(tint) =>
-            seed(
-              'tint',
-              'neutralTint',
-              tint,
-              `Tint in the greys: ${tintWords(tint, MAX_NEUTRAL_TINT)}`,
-            )
+            seed('tint', 'neutralTint', tint, `Tinted greys: ${tintWords(tint, MAX_NEUTRAL_TINT)}`)
           }
         />
       </Stack>
@@ -240,15 +239,15 @@ export function SimpleControls() {
         </Heading>
         <ChoiceField
           spot="type-style"
-          label="Type style"
+          label="Style"
           value={system.axes.typePersonality}
           options={optionsOf(AXIS_VALUES.typePersonality, TYPE_STYLE)}
-          onChoose={axis('type-style', 'typePersonality', 'Type style', TYPE_STYLE)}
+          onChoose={axis('type-style', 'typePersonality', 'Style', TYPE_STYLE)}
         />
         <SliderField
           spot="type-size"
           label="Text size"
-          description="The size of body text. Every other step of type follows it."
+
           value={base}
           min={TYPE_BASE_RANGE_PX.min}
           max={TYPE_BASE_RANGE_PX.max}
@@ -297,7 +296,7 @@ export function SimpleControls() {
       <ChoiceField
         spot="depth"
         label="Depth"
-        description="How cards and panels stand off the page."
+
         value={system.axes.depth}
         options={optionsOf(AXIS_VALUES.depth, DEPTH)}
         onChoose={axis('depth', 'depth', 'Depth', DEPTH)}
@@ -318,8 +317,8 @@ export function SimpleControls() {
       />
       <ChoiceField
         spot="mode"
-        label="Light or dark at first"
-        description="What a person sees before they choose. Both modes are always there."
+        label="Default mode"
+
         value={system.defaultMode}
         options={optionsOf(MODE_PREFERENCES, MODE)}
         onChoose={(mode) => {
@@ -327,7 +326,7 @@ export function SimpleControls() {
           change(
             'mode',
             [{ type: 'system.set', name: system.name, path: ['defaultMode'], value: mode }],
-            `Light or dark at first: ${MODE[mode].label}`,
+            `Default mode: ${MODE[mode].label}`,
           )
         }}
       />

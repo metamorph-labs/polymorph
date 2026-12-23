@@ -7,7 +7,7 @@ import {
   type Project,
   type Screen,
 } from '@polymorph/project'
-import { Alert, Button, FormField, Heading, Inline, Select, Stack, Text } from '@polymorph/react-ui'
+import { Alert, Button, FormField, Heading, Inline, Select, Stack } from '@polymorph/react-ui'
 import { useState } from 'react'
 
 import { faultWords, screenWords } from '../../blocks/words'
@@ -60,7 +60,7 @@ export function ScreenSystemSection({
   const own = screen.theme
   const systems = Object.keys(project.systems)
   const systemOptions = [
-    { value: PROJECT_SYSTEM, label: `Same as the project (${named(main.system)})` },
+    { value: PROJECT_SYSTEM, label: `Project default (${named(main.system)})` },
     ...systems.map((name) => ({ value: name, label: named(name) })),
   ]
   const paletteOptions = Object.keys(project.palettes).map((name) => ({
@@ -134,7 +134,7 @@ export function ScreenSystemSection({
         System
       </Heading>
       <Stack gap={3}>
-        <FormField label="System" description="The system this screen is drawn in.">
+        <FormField label="System">
           <Select
             options={systemOptions}
             value={own?.system ?? PROJECT_SYSTEM}
@@ -142,7 +142,7 @@ export function ScreenSystemSection({
             onChange={(value) => {
               if (value === null) return
               if (value === PROJECT_SYSTEM) {
-                setTheme(null, `${title}: the project’s system`)
+                setTheme(null, `${title}: project system`)
                 return
               }
               setTheme(
@@ -175,21 +175,14 @@ export function ScreenSystemSection({
             tone="neutral"
             size="sm"
             icon="duplicate"
-            label="Duplicate this screen"
+            label="Duplicate screen"
             disabled={!writable}
             onClick={duplicate}
           />
         </Inline>
-        {others.length === 0 ? (
-          <Text size="sm" tone="secondary">
-            Add another system to the project to try this screen in it.
-          </Text>
-        ) : (
+        {others.length === 0 ? null : (
           <Stack gap={2}>
-            <FormField
-              label="Copy into another system"
-              description="A copy of this screen drawn in another system, to compare them side by side."
-            >
+            <FormField label="Copy to another system">
               <Select
                 options={others.map((name) => ({ value: name, label: named(name) }))}
                 value={chosen}
@@ -201,7 +194,7 @@ export function ScreenSystemSection({
               variant="outline"
               tone="neutral"
               size="sm"
-              label="Make the copy"
+              label="Copy"
               disabled={!writable || chosen === null}
               onClick={() => {
                 if (chosen !== null) copyInto(chosen)
@@ -212,7 +205,7 @@ export function ScreenSystemSection({
       </Stack>
 
       {refusal === null ? null : (
-        <Alert tone="warning" title="That didn’t work" onDismiss={() => setRefusal(null)}>
+        <Alert tone="warning" title="Couldn’t do that" onDismiss={() => setRefusal(null)}>
           {refusal}
         </Alert>
       )}

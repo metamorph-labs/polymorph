@@ -57,7 +57,7 @@ describe('trying a change', () => {
       { type: 'system.set', name: 'plain', path: ['axes', 'geometry'], value: 'blob' },
     ])
     expect(tried.ok).toBe(false)
-    if (!tried.ok) expect(tried.reasons[0]).toMatch(/^Not applied: /)
+    if (!tried.ok) expect(tried.reasons[0]).toMatch(/^Not changed: /)
   })
 
   it('refuses a colour that makes text hard to read, and names the mode', () => {
@@ -69,9 +69,9 @@ describe('trying a change', () => {
     )
     expect(tried.ok).toBe(false)
     if (!tried.ok) {
-      expect(tried.reasons.some((reason) => reason.startsWith('Hard to read in light mode:'))).toBe(
-        true,
-      )
+      expect(
+        tried.reasons.some((reason) => reason.startsWith('Hard to read, in light mode:')),
+      ).toBe(true)
     }
   })
 
@@ -134,9 +134,9 @@ describe('a fault across two versions of a pairing', () => {
   })
 
   it('is said in the panel’s words, with the mode a contrast fault is in', () => {
-    expect(faultWords(fault('a reached b'))).toBe('Hard to read in light mode: a reached b')
+    expect(faultWords(fault('a reached b'))).toBe('Hard to read, in light mode: a reached b')
     expect(faultWords({ kind: 'coherence', message: 'm', controls: [] })).toBe(
-      'These settings do not go together: m',
+      'These settings don’t work together: m',
     )
   })
 })
@@ -144,6 +144,6 @@ describe('a fault across two versions of a pairing', () => {
 describe('reasons beside a control', () => {
   it('shows the first reason in full and counts the rest', () => {
     expect(compact(['One.'])).toBe('One.')
-    expect(compact(['One.', 'Two.', 'Three.'])).toBe('One. And 2 more like it.')
+    expect(compact(['One.', 'Two.', 'Three.'])).toBe('One. And 2 more.')
   })
 })

@@ -41,13 +41,13 @@ export const counted = (count: number, noun: string, plural = `${noun}s`): strin
 
 /** Where a block is drawn, in a designer's words. */
 export function reachWords(reach: BlockReach): string {
-  if (reach.count === 0) return 'Not placed on any screen yet'
+  if (reach.count === 0) return 'Not used yet'
   const times = reach.count === 1 ? 'once' : reach.count === 2 ? 'twice' : `${reach.count} times`
   if (reach.screens.length === 1) {
-    return `Placed ${times}, on “${screenWords({ name: reach.screens[0]?.name ?? '' })}”`
+    return `Used ${times}, on “${screenWords({ name: reach.screens[0]?.name ?? '' })}”`
   }
   const screens = reach.screens.length === 0 ? '' : ` on ${counted(reach.screens.length, 'screen')}`
-  return `Placed ${times}${screens}`
+  return `Used ${times}${screens}`
 }
 
 /**
@@ -55,7 +55,7 @@ export function reachWords(reach: BlockReach): string {
  * a capital, and a full stop at the end.
  */
 export function faultWords(faults: readonly OperationFault[]): string {
-  const message = faults[0]?.message ?? 'Studio could not make that change'
+  const message = faults[0]?.message ?? 'Couldn’t make that change'
   const plain = message.replaceAll('`', '').trim()
   const capital = plain.charAt(0).toUpperCase() + plain.slice(1)
   return /[.!?]$/.test(capital) ? capital : `${capital}.`

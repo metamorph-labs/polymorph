@@ -65,15 +65,13 @@ describe('the screen’s data and actions', () => {
     const name = dialog.getByRole('textbox', { name: 'Name', exact: true })
     await userEvent.fill(name, 'Tickets')
     await userEvent.click(dialog.getByRole('button', { name: 'Add', exact: true }))
-    await expect
-      .element(dialog.getByText('This screen has something by this name already.'))
-      .toBeVisible()
+    await expect.element(dialog.getByText('That name is taken.')).toBeVisible()
     await userEvent.fill(name, 'Saved views')
-    await userEvent.click(dialog.getByRole('combobox', { name: 'Kind' }))
-    await userEvent.click(page.getByRole('option', { name: 'List with fields' }))
-    await userEvent.click(dialog.getByRole('button', { name: 'Add a field' }))
+    await userEvent.click(dialog.getByRole('combobox', { name: 'Type' }))
+    await userEvent.click(page.getByRole('option', { name: 'List of items' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'Add field' }))
     await userEvent.fill(dialog.getByRole('textbox', { name: 'Name of field 2' }), 'Is shared')
-    await userEvent.click(dialog.getByRole('combobox', { name: 'Kind of field 2' }))
+    await userEvent.click(dialog.getByRole('combobox', { name: 'Type of field 2' }))
     await userEvent.click(page.getByRole('option', { name: 'Yes or no' }))
     expect(await accessibilityFaults(document.body, { skip: SKIP })).toEqual([])
     await userEvent.click(dialog.getByRole('button', { name: 'Add', exact: true }))
@@ -87,14 +85,14 @@ describe('the screen’s data and actions', () => {
 
   it('renames data where the screen reads it, and takes out only what nothing uses', async () => {
     const { project, host } = list()
-    await userEvent.click(page.getByRole('button', { name: /^Data \(/ }))
+    await userEvent.click(page.getByRole('button', { name: /^Content \(/ }))
     expect(await accessibilityFaults(host, { skip: SKIP })).toEqual([])
     await press('Actions for Is loading')
     await expect
-      .element(page.getByRole('menuitem', { name: 'Take out (in use)' }))
+      .element(page.getByRole('menuitem', { name: 'Remove (in use)' }))
       .toHaveAttribute('aria-disabled', 'true')
-    await pick('Change')
-    const dialog = page.getByRole('dialog', { name: 'Change “Is loading”' })
+    await pick('Edit')
+    const dialog = page.getByRole('dialog', { name: 'Edit “Is loading”' })
     await userEvent.fill(dialog.getByRole('textbox', { name: 'Name', exact: true }), 'Is busy')
     await userEvent.click(dialog.getByRole('button', { name: 'Save' }))
     await vi.waitFor(() => expect(names(project())).toContain('isBusy'))
@@ -106,7 +104,7 @@ describe('a field that shows data', () => {
   it('makes new data from what it shows, and keeps the words when it lets go', async () => {
     const { project } = inspector(BUTTON)
     const words = element(starter, BUTTON).props?.['label'] as string
-    await press('Show data in Label')
+    await press('Use data for Label')
     await pick('New data…')
     const dialog = page.getByRole('dialog', { name: 'Add data' })
     await userEvent.fill(dialog.getByRole('textbox', { name: 'Name' }), 'Main action')
@@ -117,7 +115,7 @@ describe('a field that shows data', () => {
     // Every state starts with the words the button had, so the screen looks as it did.
     expect(inbox(project()).states?.every((state) => state.data['mainAction'] === words)).toBe(true)
     await userEvent.click(page.getByRole('combobox', { name: 'Label' }))
-    await userEvent.click(page.getByRole('option', { name: 'A value of its own' }))
+    await userEvent.click(page.getByRole('option', { name: 'Own value' }))
     await vi.waitFor(() => expect(element(project(), BUTTON).props?.['label']).toBe(words))
   }, 60_000)
 
@@ -130,7 +128,7 @@ describe('a field that shows data', () => {
       expect(element(project(), BUTTON).props?.['onClick']).toEqual({ $: 'onClearFilters' }),
     )
     await userEvent.click(event)
-    await userEvent.click(page.getByRole('option', { name: 'Nothing' }))
+    await userEvent.click(page.getByRole('option', { name: 'None' }))
     await vi.waitFor(() => expect(element(project(), BUTTON).props).not.toHaveProperty('onClick'))
   })
 })
@@ -141,13 +139,13 @@ describe('how often an element is drawn', () => {
   it('is once for each item of a list made from its words, and once again', async () => {
     const { project } = repeat(BUTTON)
     await userEvent.click(page.getByRole('combobox', { name: 'Repeat for each' }))
-    await userEvent.click(page.getByRole('option', { name: 'Item of Status options' }))
+    await userEvent.click(page.getByRole('option', { name: 'Item in Status options' }))
     await vi.waitFor(() =>
       expect(formAround(inbox(project()).root, BUTTON)).toMatchObject({
         form: { $each: 'statusOptions', as: 'statusOption' },
       }),
     )
-    const name = page.getByRole('textbox', { name: 'Each item is called' })
+    const name = page.getByRole('textbox', { name: 'Item name' })
     await userEvent.fill(name, 'Choice')
     await userEvent.tab()
     await vi.waitFor(() =>
@@ -164,7 +162,7 @@ describe('how often an element is drawn', () => {
     const form = () => formAround(inbox(project()).root, STAT)
     await vi.waitFor(() => expect(form()).toMatchObject({ kind: 'choose', value: 'false' }))
     await press('Actions for Yes')
-    await pick('Show a copy of this Stat')
+    await pick('Show a copy')
     await vi.waitFor(() =>
       expect(Object.keys((form() as { form: { cases: object } }).form.cases)).toEqual([
         'false',
@@ -174,11 +172,11 @@ describe('how often an element is drawn', () => {
     expect(view().selection).toHaveLength(1)
     expect(await accessibilityFaults(host, { skip: SKIP })).toEqual([])
     await press('Actions for Yes')
-    await pick('Show nothing then')
+    await pick('Hide')
     await vi.waitFor(() =>
       expect(Object.keys((form() as { form: { cases: object } }).form.cases)).toEqual(['false']),
     )
-    await press('Always show this Stat')
+    await press('Always show')
     await vi.waitFor(() => expect(form()).toBeUndefined())
   }, 60_000)
 })

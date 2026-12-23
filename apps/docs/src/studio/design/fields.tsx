@@ -126,9 +126,6 @@ export function SliderField({
   )
 }
 
-/** The engine's name for a field, as the advanced controls show it under their label. */
-export const engineName = (path: DocumentPath) => path.join('.')
-
 /**
  * A number one of the system's overrides sets: the slider shows the value the system draws now,
  * and a Reset button while the override is set.
@@ -158,12 +155,10 @@ export function OverrideSlider({
   format: (value: number) => string
 }) {
   const { project, system, change } = useDesign()
-  const field = ['overrides', ...path]
   return (
     <SliderField
       spot={spot}
       label={label}
-      description={`${set === undefined ? 'Derived' : 'Your override'} · ${engineName(field)}`}
       value={value}
       min={min}
       max={max}
@@ -204,22 +199,20 @@ export function OverrideChoice<T extends string | number>({
   options: readonly { value: T; label: string; description?: string }[]
 }) {
   const { project, system, change } = useDesign()
-  const field = ['overrides', ...path]
   const words = options.map((option) => ({ ...option, value: String(option.value) }))
   return (
     <ChoiceField
       spot={spot}
       label={label}
-      description={engineName(field)}
       value={set === undefined ? undefined : String(set)}
       options={words}
-      empty={`Derived: ${derived}`}
+      empty={`Auto (${derived})`}
       onChoose={(next) => {
         const chosen = options.find((option) => String(option.value) === next)?.value
         change(
           spot,
           setOverride(project, system.name, path, chosen),
-          `${label}: ${chosen === undefined ? 'derived' : String(chosen)}`,
+          `${label}: ${chosen === undefined ? 'auto' : String(chosen)}`,
         )
       }}
     />

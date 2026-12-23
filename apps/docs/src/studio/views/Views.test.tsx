@@ -133,7 +133,7 @@ function preview(views: ScreenViews = NO_VIEWS) {
   return { drawn, answered, frame, filter, selected, view: () => shown }
 }
 
-const seeItAs = () => userEvent.click(browser.getByRole('button', { name: 'See it as' }))
+const seeItAs = () => userEvent.click(browser.getByRole('button', { name: 'Preview as' }))
 
 describe('the views in the preview', () => {
   it('turns a colour vision on from its switch, says so, and turns it off again', async () => {
@@ -147,18 +147,18 @@ describe('the views in the preview', () => {
     expect(seen.kind).toBe('patched')
     expect(await filter()).toContain('#pm-view-deuteranopia')
     expect(view().views).toEqual({ ...NO_VIEWS, vision: 'deuteranopia' })
-    const notice = browser.getByRole('status').filter({ hasText: 'Seen as: Green-blind' })
+    const notice = browser.getByRole('status').filter({ hasText: 'Previewing: Green-blind' })
     await expect.element(notice).toBeVisible()
-    expect(notice.element().textContent).toContain('most colour-blind people see more colour')
+    expect(notice.element().textContent).toContain('Red and green look alike.')
     expect(await accessibilityFaults(host!)).toEqual([])
 
     // The switches may lie over the notice, and Escape puts them away.
     await userEvent.keyboard('{Escape}')
-    await userEvent.click(browser.getByRole('button', { name: 'Turn the view off' }))
+    await userEvent.click(browser.getByRole('button', { name: 'Turn off' }))
     await answered(3)
     expect(await filter()).toBe('none')
     expect(view().views).toEqual(NO_VIEWS)
-    expect(host!.textContent).not.toContain('Seen as:')
+    expect(host!.textContent).not.toContain('Previewing:')
   })
 
   it('lists the text that no longer fits at 200%, marks it, and selects its element', async () => {
@@ -188,7 +188,7 @@ describe('the views in the preview', () => {
     await answered(1)
     // The one line an ellipsis holds is shortened, which is not a fault.
     await expect
-      .element(browser.getByText('Every text fits, and one is shortened'))
+      .element(browser.getByText('All text fits, 1 shortened'))
       .toBeVisible({ timeout: 20_000 })
   })
 })

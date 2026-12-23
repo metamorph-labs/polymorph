@@ -21,7 +21,7 @@ export function AuthorDialog({ open, onOpenChange, onNamed }: AuthorDialogProps)
   function keep() {
     const trimmed = name.trim()
     if (trimmed === '') {
-      setError('Write the name your comments show.')
+      setError('Enter a name.')
       return
     }
     keepAuthor(trimmed)
@@ -37,8 +37,8 @@ export function AuthorDialog({ open, onOpenChange, onNamed }: AuthorDialogProps)
         setError(undefined)
         onOpenChange(next)
       }}
-      title="What’s your name?"
-      description="Your comments show it, so others know who wrote them. It’s kept in this browser, not in the project."
+      title="Your name"
+      description="Shown on your comments. Saved in this browser."
       size="sm"
       footer={
         <>
@@ -48,7 +48,7 @@ export function AuthorDialog({ open, onOpenChange, onNamed }: AuthorDialogProps)
             label="Cancel"
             onClick={() => onOpenChange(false)}
           />
-          <Button variant="solid" label="Keep this name" onClick={keep} />
+          <Button variant="solid" label="Save" onClick={keep} />
         </>
       }
     >

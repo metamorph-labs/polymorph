@@ -15,7 +15,7 @@ import { firstWords, noteName } from '../notes/notes'
 import { frameState } from '../pictures/request'
 import { quoted } from '../screen/commands'
 import { textTarget } from '../screen/layers'
-import { screenTitle } from '../screen/names'
+import { memberWords, screenTitle } from '../screen/names'
 
 /**
  * Comment threads, as the core holds them (`comments.json`): each is pinned to a screen, to an
@@ -75,7 +75,7 @@ export function elementWords(project: Project, screen: string, id: string): stri
   const text = textTarget(element)
   return text === null || text.text.trim() === ''
     ? element.component
-    : `${element.component} ${quoted(text.text)}`
+    : `${memberWords(element.component)} ${quoted(text.text)}`
 }
 
 /**
@@ -85,17 +85,17 @@ export function elementWords(project: Project, screen: string, id: string): stri
 export function targetWords(project: Project, on: ThreadTarget): string {
   if (onNote(on)) {
     const note = project.canvas.notes.find((each) => each.id === on.note)
-    return note === undefined ? 'A note that is gone' : noteName(note)
+    return note === undefined ? 'Deleted note' : noteName(note)
   }
   const screen = project.screens[on.screen]
-  if (screen === undefined) return 'A screen that is gone'
+  if (screen === undefined) return 'Deleted screen'
   const title = screenTitle(screen.name)
   const state =
     on.state === undefined ? null : (screen.states ?? []).find((each) => each.id === on.state)
   const where = state === undefined ? title : state === null ? title : `${title}, in ${state.name}`
   if (on.element === undefined) return where
   const element = elementWords(project, on.screen, on.element)
-  return element === null ? `${where}: an element that is gone` : `${element} on ${where}`
+  return element === null ? `${where}: deleted element` : `${element} on ${where}`
 }
 
 /** A thread's first words: what its first comment says. */
@@ -132,7 +132,7 @@ export function startThread(
   comment: Comment,
 ): { ops: Operation[]; label: string; thread: CommentThread } {
   const thread: CommentThread = { id: newId('thread'), on, resolved: false, comments: [comment] }
-  return { ops: [{ type: 'thread.add', thread }], label: 'Add a comment', thread }
+  return { ops: [{ type: 'thread.add', thread }], label: 'Add comment', thread }
 }
 
 /** The step that answers a thread. An answer reopens a resolved thread, as a reply asks again. */
@@ -147,7 +147,7 @@ export function replyTo(
         ? [{ type: 'thread.resolve', id: thread.id, resolved: false } as Operation]
         : []),
     ],
-    label: 'Reply to a comment',
+    label: 'Reply',
   }
 }
 
@@ -158,7 +158,7 @@ export function resolveThread(
 ): { ops: Operation[]; label: string } {
   return {
     ops: [{ type: 'thread.resolve', id: thread.id, resolved }],
-    label: resolved ? 'Resolve a comment' : 'Reopen a comment',
+    label: resolved ? 'Resolve comment' : 'Reopen comment',
   }
 }
 
@@ -168,18 +168,18 @@ export function deleteComment(
   comment: string,
 ): { ops: Operation[]; label: string } {
   if (thread.comments.length <= 1) {
-    return { ops: [{ type: 'thread.remove', id: thread.id }], label: 'Delete a comment' }
+    return { ops: [{ type: 'thread.remove', id: thread.id }], label: 'Delete comment' }
   }
   return {
     ops: [{ type: 'comment.remove', thread: thread.id, id: comment }],
-    label: 'Delete a reply',
+    label: 'Delete reply',
   }
 }
 
 /** The step that deletes a thread and every comment in it. */
 export const deleteThread = (thread: CommentThread) => ({
   ops: [{ type: 'thread.remove', id: thread.id } as Operation],
-  label: 'Delete a comment thread',
+  label: 'Delete thread',
 })
 
 /**
@@ -197,7 +197,7 @@ export function repin(
       { type: 'thread.remove', id: thread.id },
       { type: 'thread.add', thread: { ...thread, on }, index: Math.max(0, index) },
     ],
-    label: 'Pin a comment again',
+    label: 'Pin comment',
   }
 }
 

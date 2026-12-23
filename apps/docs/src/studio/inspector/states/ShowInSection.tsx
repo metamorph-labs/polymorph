@@ -1,3 +1,4 @@
+import { memberWords } from '../../screen/names'
 import {
   Alert,
   Button,
@@ -33,9 +34,7 @@ export function ShowInSection({ writable, dispatch, view, selection }: Inspector
     const planned = showIn(screen, element, chosen)
     if (!planned.ok) return setError(planned.reason)
     const result = dispatch(planned.ops, { label })
-    setError(
-      result.ok ? undefined : (result.faults[0]?.message ?? 'Studio could not make this change.'),
-    )
+    setError(result.ok ? undefined : (result.faults[0]?.message ?? 'Couldn’t make this change.'))
   }
 
   const description =
@@ -48,7 +47,7 @@ export function ShowInSection({ writable, dispatch, view, selection }: Inspector
       <Heading level={4} size="md">
         States
       </Heading>
-      <FormField label="Shows in" description={description}>
+      <FormField label="Visible in" description={description}>
         <CheckboxGroup
           disabled={!writable}
           value={[...shownIn]}
@@ -59,7 +58,7 @@ export function ShowInSection({ writable, dispatch, view, selection }: Inspector
             ...(shownIn.length === 1 && shownIn[0] === state.id ? { disabled: true } : {}),
           }))}
           onChange={(values) =>
-            write(values, `Show ${element.component} in ${values.length} states`)
+            write(values, `Show ${memberWords(element.component)} in ${values.length} states`)
           }
         />
       </FormField>
@@ -71,7 +70,10 @@ export function ShowInSection({ writable, dispatch, view, selection }: Inspector
             size="sm"
             label={`Only in “${onShowName ?? ''}”`}
             onClick={() =>
-              write([onShow], `Show ${element.component} only in “${onShowName ?? ''}”`)
+              write(
+                [onShow],
+                `Show ${memberWords(element.component)} only in “${onShowName ?? ''}”`,
+              )
             }
           />
         </Inline>
@@ -83,7 +85,7 @@ export function ShowInSection({ writable, dispatch, view, selection }: Inspector
             tone="neutral"
             size="sm"
             label="Show in every state"
-            onClick={() => write(all, `Show ${element.component} in every state`)}
+            onClick={() => write(all, `Show ${memberWords(element.component)} in every state`)}
           />
         </Inline>
       ) : null}

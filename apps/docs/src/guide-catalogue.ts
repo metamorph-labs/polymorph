@@ -202,6 +202,13 @@ export const GUIDES: readonly Guide[] = [
       'Find your way around the repository, and follow a design decision from a JSON file to the screen.',
   },
   {
+    slug: 'studio-internals',
+    title: 'How Studio works',
+    group: 'internals',
+    description:
+      'How Studio stores a project, draws screens, connects an agent and hands off code, for people who change it or build on it.',
+  },
+  {
     slug: 'shells',
     title: 'Shells',
     group: 'internals',

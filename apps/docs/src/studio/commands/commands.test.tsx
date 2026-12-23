@@ -6,7 +6,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 
-import GUIDE from '../../../../../docs/studio.md?raw'
+import GUIDE from '../../../../../docs/studio-internals.md?raw'
 import { installThemes } from '../../themes'
 import { CANVAS_COMMANDS } from '../canvas/commands'
 import { screenTitle } from '../screen/names'
@@ -110,8 +110,8 @@ function dialogNamed(name: string): HTMLElement | undefined {
 const terms = (dialog: HTMLElement) =>
   [...dialog.querySelectorAll('tbody tr')].map((row) => row.firstElementChild?.textContent)
 
-const search = () => dialogNamed('Find a command')
-const keysDialog = () => dialogNamed('Keyboard keys')
+const search = () => dialogNamed('Search commands')
+const keysDialog = () => dialogNamed('Keyboard shortcuts')
 const tour = () => document.querySelector<HTMLElement>('[role="dialog"][data-step]')
 
 /** A button anywhere in the document, by its name. */
@@ -177,8 +177,8 @@ describe('the command search', () => {
     await vi.waitFor(() => expect(search()).toBeUndefined())
 
     await userEvent.click(button('Help')!)
-    const item = await menuItem('Find a command…')
-    expect(item.textContent).toBe(`Find a command…${hint(SEARCH_USES.find.keys[0])}`)
+    const item = await menuItem('Search commands…')
+    expect(item.textContent).toBe(`Search commands…${hint(SEARCH_USES.find.keys[0])}`)
     await userEvent.click(item)
     await vi.waitFor(() => found(search, 'command search'))
     // The key closes it again.
@@ -190,7 +190,7 @@ describe('the command search', () => {
   it('finds the bar’s commands, Play and the agent by everyday words, with their keys', async () => {
     await drawOpen()
     await find('tokens')
-    expect((await option('Export the design system…')).key).toBeNull()
+    expect((await option('Export design system…')).key).toBeNull()
     await find('back')
     expect((await option('Undo')).key).toBe(hint({ key: 'z', mod: true }))
     await find('keep')
@@ -202,33 +202,31 @@ describe('the command search', () => {
     await find('ai')
     await option('Connect an agent')
     await find('shortcuts')
-    expect((await option('Keyboard keys')).key).toBe(hint({ key: '?', shift: 'either' }))
+    expect((await option('Keyboard shortcuts')).key).toBe(hint({ key: '?', shift: 'either' }))
     await find('onboarding')
-    await option('Show the tour')
+    await option('Take the tour')
   })
 
   it('finds the canvas’s commands and a selected frame’s, and runs one once it has closed', async () => {
     const { session, page } = await drawOpen()
     session.view.set({ canvasSelection: ['frm_welcome0'] })
     await find('dup')
-    const duplicate = await option('Duplicate the selected frames')
+    const duplicate = await option('Duplicate frames')
     expect(duplicate.key).toBe(hint({ key: 'd', mod: true }))
     expect(duplicate.disabled).toBe(false)
     await find('flow next')
-    expect((await option('List the arrows that leave the selected frame')).key).toBe(
-      hint({ key: 'f' }),
-    )
+    expect((await option('Show arrows out')).key).toBe(hint({ key: 'f' }))
     await find('tablet')
-    await option('Show beside it on a tablet')
+    await option('Compare with: tablet')
     await find('picture')
     await option('Save as picture…')
     await find('play from')
     await option('Play from here')
     await find('align left')
-    expect((await option('Line up their left edges')).disabled).toBe(true)
+    expect((await option('Align left')).disabled).toBe(true)
 
     await find('dup')
-    await userEvent.click((await option('Duplicate the selected frames')).option)
+    await userEvent.click((await option('Duplicate frames')).option)
     await vi.waitFor(() => expect(search()).toBeUndefined())
     await vi.waitFor(() => expect(state(session).project?.canvas.frames).toHaveLength(2))
     expect(state(session).history.past.at(-1)?.label).toMatch(/^Duplicate/)
@@ -245,24 +243,22 @@ describe('the command search', () => {
     // Nothing typed: only what can be run here, the screen's first.
     const listed = options()
     expect(listed.every((each) => !each.disabled)).toBe(true)
-    expect(listed.map((each) => each.words)).toContain('Play from this screen')
-    expect(listed.map((each) => each.words)).not.toContain('Duplicate the selected frames')
+    expect(listed.map((each) => each.words)).toContain('Play from here')
+    expect(listed.map((each) => each.words)).not.toContain('Duplicate frames')
 
     await find('copy screen')
-    await option('Duplicate this screen')
+    await option('Duplicate screen')
     await find('dup')
-    expect((await option('Duplicate what is selected')).key).toBe(hint({ key: 'd', mod: true }))
+    expect((await option('Duplicate')).key).toBe(hint({ key: 'd', mod: true }))
     await find('ungroup')
-    expect((await option('Ungroup it, keeping what it holds in its place')).key).toBe(
-      hint({ key: 'g', mod: true, shift: true }),
-    )
+    expect((await option('Ungroup')).key).toBe(hint({ key: 'g', mod: true, shift: true }))
     await find('dark')
-    await option('Show it in dark')
+    await option('View in dark mode')
     await find('rtl')
-    await option('Show it right to left')
+    await option('View right to left')
     await find('dup frames')
     // The canvas's command is listed once a person looks for it, and cannot be chosen here.
-    expect((await option('Duplicate the selected frames')).disabled).toBe(true)
+    expect((await option('Duplicate frames')).disabled).toBe(true)
 
     // Every command that can be run here at once, the selection's and the screen's: each has a
     // name of its own.
@@ -272,7 +268,7 @@ describe('the command search', () => {
     errors.mockRestore()
 
     await find('dark')
-    await userEvent.click((await option('Show it in dark')).option)
+    await userEvent.click((await option('View in dark mode')).option)
     await vi.waitFor(() => expect(session.view.getSnapshot().mode).toBe('dark'))
     expect(page.textContent).toContain('Relay')
   })
@@ -281,7 +277,7 @@ describe('the command search', () => {
     const { session } = await drawOpen()
     const name = screenTitle('WelcomeView')
     await find(name.split(' ')[0]!)
-    await userEvent.click((await option(`Show “${name}”`)).option)
+    await userEvent.click((await option(`Go to ${name}`)).option)
     await vi.waitFor(() => expect(session.view.getSnapshot().area).toBe('screens'))
     expect(session.view.getSnapshot().screen).toBe('scr_welcome0')
   })
@@ -289,15 +285,13 @@ describe('the command search', () => {
   it('says when nothing matches, and is named and usable by keyboard alone', async () => {
     const { session } = await drawOpen()
     await find('zzzz')
-    await vi.waitFor(() =>
-      expect(search()?.textContent ?? '').toContain('No command matches those words.'),
-    )
+    await vi.waitFor(() => expect(search()?.textContent ?? '').toContain('Nothing found.'))
     await find('dark')
     expect(await accessibilityFaults(search()!)).toEqual([])
     // Down and Enter choose the first match, from the keyboard.
     session.view.set({ area: 'screens', screen: 'scr_welcome0' })
     await find('dark')
-    await option('Show it in dark')
+    await option('View in dark mode')
     await userEvent.keyboard('{ArrowDown}{Enter}')
     await vi.waitFor(() => expect(session.view.getSnapshot().mode).toBe('dark'))
   })
@@ -325,7 +319,7 @@ describe('the Keys dialog', () => {
     expect(redo.lastElementChild?.textContent).toContain(' or ')
     // A set of arrow keys is drawn one arrow to a cap.
     const move = [...dialog.querySelectorAll('tbody tr')].find(
-      (row) => row.firstElementChild?.textContent === 'Move between frames, in reading order',
+      (row) => row.firstElementChild?.textContent === 'Next frame',
     )!
     expect([...move.querySelectorAll('kbd')].map((cap) => cap.textContent)).toEqual([
       '↑',
@@ -337,7 +331,7 @@ describe('the Keys dialog', () => {
     await vi.waitFor(() => expect(keysDialog()).toBeUndefined())
 
     await userEvent.click(button('Help')!)
-    await userEvent.click(await menuItem('Keyboard keys'))
+    await userEvent.click(await menuItem('Keyboard shortcuts'))
     await vi.waitFor(() => found(keysDialog, 'Keys dialog'))
   })
 
@@ -349,8 +343,8 @@ describe('the Keys dialog', () => {
     await userEvent.type(field, 'zoom')
     await vi.waitFor(() => {
       expect(terms(dialog)).toEqual([
-        'See every frame',
-        'Zoom to what is selected',
+        'Zoom to fit',
+        'Zoom to selection',
         'Zoom in',
         'Zoom out',
         'Zoom to 100%',
@@ -365,13 +359,13 @@ describe('the Keys dialog', () => {
     )
     await userEvent.clear(field)
     await userEvent.type(field, 'xylophone')
-    await vi.waitFor(() => expect(dialog.textContent).toContain('No key matches “xylophone”.'))
+    await vi.waitFor(() => expect(dialog.textContent).toContain('No shortcuts match “xylophone”.'))
     expect(await accessibilityFaults(dialog)).toEqual([])
   })
 
   it('leaves ? to a field being typed in', async () => {
     await drawOpen()
-    await userEvent.click(button('Rename the project')!)
+    await userEvent.click(button('Rename project')!)
     const field = await vi.waitFor(() =>
       found(() => document.querySelector<HTMLInputElement>('main input'), 'name field'),
     )
@@ -387,7 +381,7 @@ describe('the first-time tour', () => {
     const shown = await vi.waitFor(() => found(tour, 'tour'), { timeout: 3000 })
     expect(shown.getAttribute('data-step')).toBe('design')
     expect(localStorage.getItem(TOUR_KEY)).toBe('seen')
-    await userEvent.click(button('Skip the tour')!)
+    await userEvent.click(button('Skip')!)
     await vi.waitFor(() => expect(tour()).toBeNull())
 
     // Studio opens again, as in a new tab of the same browser.
@@ -447,7 +441,7 @@ describe('the first-time tour', () => {
     // A page handed a session shows no tour by itself unless it says so.
     expect(tour()).toBeNull()
     await userEvent.click(button('Help')!)
-    await userEvent.click(await menuItem('Show the tour'))
+    await userEvent.click(await menuItem('Take the tour'))
     const shown = await vi.waitFor(() => found(tour, 'tour'))
     expect(shown.getAttribute('data-step')).toBe('design')
     for (let step = 1; step < tourSteps().length; step += 1) {

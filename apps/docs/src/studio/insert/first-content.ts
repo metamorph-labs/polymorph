@@ -30,11 +30,11 @@ const hoursFromNow = (hours: number) =>
 
 const FIRST: Record<string, () => Content> = {
   Alert: () => ({
-    props: { title: 'Something to know' },
-    children: ['Say what happened, and what to do next.'],
+    props: { title: 'Heads up' },
+    children: ['Add a short message.'],
   }),
   Badge: () => ({ children: ['New'] }),
-  Card: () => ({ children: [element('Text', { children: ['Put anything in this card.'] })] }),
+  Card: () => ({ children: [element('Text', { children: ['Add content here.'] })] }),
   Countdown: () => ({ props: { until: hoursFromNow(24) } }),
   CursorPagination: () => ({ props: { hasNext: true, hasPrevious: true } }),
   Diff: () => ({ props: { before: 'Draft', after: 'Published' } }),

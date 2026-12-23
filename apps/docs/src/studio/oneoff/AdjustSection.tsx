@@ -1,3 +1,4 @@
+import { memberWords } from '../screen/names'
 import {
   decide,
   DENSITIES,
@@ -8,7 +9,7 @@ import {
   type Project,
   type Wish,
 } from '@polymorph/project'
-import { Alert, Button, FormField, Heading, Inline, Select, Stack, Text } from '@polymorph/react-ui'
+import { Alert, Button, FormField, Heading, Inline, Select, Stack } from '@polymorph/react-ui'
 import { useState } from 'react'
 
 import { REGISTRY } from '../../registry'
@@ -88,7 +89,7 @@ export function AdjustSection({
     // A wish the member takes as its own prop is that prop: no question to ask.
     if (decision.oneOff.ok && decision.oneOff.rung === 1) {
       const result = dispatch(decision.oneOff.ops, {
-        label: `${target.member}: ${wishWords(wish)}`,
+        label: `${memberWords(target.member)}: ${wishWords(wish)}`,
       })
       if (!result.ok) setRefusal(faultWords(result.faults))
       return
@@ -105,9 +106,7 @@ export function AdjustSection({
       <Heading level={4} size="md">
         Adjust
       </Heading>
-      <Text size="sm" tone="secondary">
-        {`For a look your system doesn’t give this ${target.member}. Studio asks whether to change just this one or the system.`}
-      </Text>
+
       <Inline gap={3} wrap>
         <FormField label="Corners">
           <Select
@@ -150,13 +149,13 @@ export function AdjustSection({
           variant="outline"
           tone="neutral"
           size="sm"
-          label="Show in the opposite tone"
+          label="Invert colours"
           disabled={!writable}
           onClick={() => wished({ kind: 'tone', value: 'inverse' })}
         />
       </Inline>
       {refusal === null ? null : (
-        <Alert tone="warning" title="This can’t change here" onDismiss={() => setRefusal(null)}>
+        <Alert tone="warning" title="Can’t change this here" onDismiss={() => setRefusal(null)}>
           {refusal}
         </Alert>
       )}

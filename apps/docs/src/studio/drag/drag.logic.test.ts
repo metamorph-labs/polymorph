@@ -165,13 +165,13 @@ describe('what Studio says', () => {
       'In Stack, after Button “Sign in”',
     )
     expect(spotWords(project, places, { parent: ACTIONS, index: 0 })).toBe(
-      'In Stack, first, before Button “Sign in”',
+      'In Stack, before Button “Sign in”',
     )
     expect(spotWords(project, places, { parent: ACTIONS, index: 0 }, new Set([FIRST]))).toMatch(
-      /^In Stack, first, before Button “Use a one-time code”/,
+      /^In Stack, before Button “Use a one-time code”/,
     )
     expect(spotWords(project, places, { parent: PAGE, slot: 'footer', index: 0 })).toBe(
-      'In Auth page’s footer, which holds nothing yet',
+      'In Auth page’s footer (empty)',
     )
   })
 
@@ -183,7 +183,7 @@ describe('what Studio says', () => {
     )!
     const spot = { parent: stat.parent!.id, index: 1 }
     const words = spotWords(project, seats, spot, new Set(), screenData(inbox, null))
-    expect(words).toBe('In Card, last, after Stat “Open”')
+    expect(words).toBe('In Card, after Stat “Open”')
   })
 
   it('says a refusal as a sentence, without code marks or the file it cites', () => {

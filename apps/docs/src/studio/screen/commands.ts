@@ -40,9 +40,9 @@ function namesOf(found: readonly Place[], project: Project): string {
 
 /** Why a node cannot be taken from where it is, or `null`. */
 function seatReason(place: Place, what: string): string | null {
-  if (place.seat.kind === 'root') return `The screen’s outermost element can’t be ${what}.`
+  if (place.seat.kind === 'root') return `The outermost element can’t be ${what}.`
   if (place.seat.kind === 'nested') {
-    return `This element is drawn from the screen’s data, so it can’t be ${what} here.`
+    return `This comes from the screen’s data, so it can’t be ${what}.`
   }
   return null
 }
@@ -103,20 +103,20 @@ function after(place: Place, gone: ReadonlySet<string>): string[] {
  */
 export function removeSelection(project: Project, screen: Screen, ids: readonly string[]): Edit {
   const found = outermost(screen, ids)
-  if (found.length === 0) return refused('Select an element to remove.')
+  if (found.length === 0) return refused('Select something to delete.')
   // An element drawn from data goes with the list or the choice that draws it, one at a time.
   const [only] = found
   if (found.length === 1 && only !== undefined && only.seat.kind === 'nested') {
     const built = removeDrawn(project, screen, only.node.id as string)
-    if (!built.ok) return refused(built.faults[0]?.message ?? 'This element can’t be removed.')
-    return { ok: true, ops: built.ops, label: `Remove ${namesOf(found, project)}`, selection: [] }
+    if (!built.ok) return refused(built.faults[0]?.message ?? 'This can’t be deleted.')
+    return { ok: true, ops: built.ops, label: `Delete ${namesOf(found, project)}`, selection: [] }
   }
   const ops: Operation[] = []
   for (const place of found) {
     const reason = seatReason(place, 'removed')
     if (reason !== null) return refused(reason)
     const built = removeElement(project, screen.id, place.node.id as string)
-    if (!built.ok) return refused(built.faults[0]?.message ?? 'This element can’t be removed.')
+    if (!built.ok) return refused(built.faults[0]?.message ?? 'This can’t be deleted.')
     for (const op of built.ops) {
       if (
         op.type === 'arrow.remove' &&
@@ -152,7 +152,7 @@ export function removeSelection(project: Project, screen: Screen, ids: readonly 
   return {
     ok: true,
     ops,
-    label: `Remove ${namesOf(found, project)}`,
+    label: `Delete ${namesOf(found, project)}`,
     selection: after(found[0]!, gone),
   }
 }
@@ -168,14 +168,12 @@ export function duplicateSelection(
   make: (kind: IdKind) => string = newId,
 ): Edit {
   const found = outermost(screen, ids)
-  if (found.length === 0) return refused('Select an element to duplicate.')
+  if (found.length === 0) return refused('Select something to duplicate.')
   for (const place of found) {
     const reason = seatReason(place, 'duplicated')
     if (reason !== null) return refused(reason)
     if (siblings(place) === null) {
-      return refused(
-        `${nodeName(place.node, project)} is the one element its place holds, so a copy has nowhere to go.`,
-      )
+      return refused(`There’s only room for one ${nodeName(place.node, project)} here.`)
     }
   }
   // From the last to the first, so an earlier copy does not move a later one's index.
@@ -208,7 +206,7 @@ export function moveSelection(
   direction: 'up' | 'down',
 ): Edit {
   const found = outermost(screen, ids)
-  if (found.length === 0) return refused('Select an element to move.')
+  if (found.length === 0) return refused('Select something to move.')
   for (const place of found) {
     const reason = seatReason(place, 'moved')
     if (reason !== null) return refused(reason)
@@ -216,7 +214,7 @@ export function moveSelection(
   const first = found[0]!
   const list = siblings(first)
   if (list === null)
-    return refused(`${nodeName(first.node, project)} is the one element its place holds.`)
+    return refused(`There’s only room for one ${nodeName(first.node, project)} here.`)
   const seat = first.seat as Extract<Place['seat'], { kind: 'children' | 'prop' }>
   const indexes = found.map((place) => (place.seat as typeof seat).index)
   const together =
@@ -227,13 +225,11 @@ export function moveSelection(
       (place) => place.seat.kind !== 'prop' || place.seat.slot === (seat as { slot?: string }).slot,
     ) &&
     indexes.every((index, at) => index === indexes[0]! + at)
-  if (!together) return refused('Move elements that sit side by side, one group at a time.')
+  if (!together) return refused('Select elements that are next to each other.')
   const low = indexes[0]!
   const high = indexes.at(-1)!
   if (direction === 'up' ? low === 0 : high === list.length - 1) {
-    return refused(
-      direction === 'up' ? 'It’s already first in its place.' : 'It’s already last in its place.',
-    )
+    return refused(direction === 'up' ? 'It’s already first.' : 'It’s already last.')
   }
   const order = direction === 'up' ? found : [...found].reverse()
   const ops: Operation[] = order.map((place) => {
@@ -274,26 +270,26 @@ export function ungroupSelection(project: Project, screen: Screen, ids: readonly
   if (found.length !== 1 || ids.length !== 1) return refused('Select one element to ungroup.')
   const place = found[0]!
   if (place.seat.kind === 'nested') {
-    return refused('This element is drawn from the screen’s data, so it can’t be ungrouped here.')
+    return refused('This comes from the screen’s data, so it can’t be ungrouped.')
   }
-  if ('$block' in place.node) return refused('A block is ungrouped in the block itself.')
+  if ('$block' in place.node) return refused('Detach the block first, then ungroup it.')
   const element = place.node as ScreenElement
   const name = nodeName(element, project)
   const children = element.children ?? []
-  if (children.length === 0) return refused(`${name} holds nothing to ungroup.`)
+  if (children.length === 0) return refused(`There’s nothing to ungroup in ${name}.`)
   if (children.some((child) => idOf(child) === null)) {
-    return refused(`${name} holds words, so it can’t be ungrouped.`)
+    return refused(`${name} only has text, so it can’t be ungrouped.`)
   }
   const held = Object.entries(element.props ?? {}).find(([, value]) => holdsNode(value))
   if (held !== undefined) {
-    return refused(`${name} holds elements in ${held[0]} too, so it can’t be ungrouped.`)
+    return refused(`${name} also has content in ${held[0]}, so it can’t be ungrouped.`)
   }
   const single = place.seat.kind === 'root' || (place.seat.kind === 'prop' && !place.seat.list)
   if (single && children.length !== 1) {
-    return refused(`${name}’s place takes one element, and it holds several.`)
+    return refused('There’s only room for one element here.')
   }
   if (place.seat.kind === 'root' && '$block' in (children[0] as object)) {
-    return refused('A block can’t be the screen’s outermost element.')
+    return refused('The outermost element can’t be a block.')
   }
   return {
     ok: true,
@@ -344,7 +340,7 @@ export function textEdit(
           text: text === '' ? null : text,
         },
       ],
-      label: `${element.component}: text ${quoted(text)}`,
+      label: `${memberWords(element.component)}: text ${quoted(text)}`,
     }
   }
   return {
@@ -357,6 +353,6 @@ export function textEdit(
         value: text,
       },
     ],
-    label: `${element.component}: ${target.name} ${quoted(text)}`,
+    label: `${memberWords(element.component)}: ${target.name} ${quoted(text)}`,
   }
 }

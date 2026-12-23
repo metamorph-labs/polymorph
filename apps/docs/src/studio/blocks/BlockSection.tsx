@@ -60,8 +60,7 @@ export function BlockSection(props: InspectorSectionProps) {
           Block
         </Heading>
         <Text size="sm" tone="secondary">
-          Save what is selected as a block to place it on any screen. A change to a block reaches
-          every place it is placed.
+          Save this as a block to reuse it. Edit it once and every copy updates.
         </Text>
         <Inline gap={2}>
           <Button
@@ -108,10 +107,8 @@ export function BlockSection(props: InspectorSectionProps) {
         {reachWords(reach)}
       </Text>
       {selected.inside && others > 0 ? (
-        <Alert tone="info" title="A change here changes the block">
-          {`It reaches every place “${block.name}” is placed: ${
-            others === 1 ? 'one other place' : `${others} other places`
-          } as well as this one. To change only this place, detach it first.`}
+        <Alert tone="info" title="Editing the block">
+          {`This also changes ${others === 1 ? 'one other place' : `${others} other places`}.`}
         </Alert>
       ) : null}
       <Inline gap={2}>
@@ -124,16 +121,9 @@ export function BlockSection(props: InspectorSectionProps) {
           onClick={detach}
         />
       </Inline>
-      <Text size="sm" tone="secondary">
-        Detach turns this place into plain elements you can change on their own. The block and its
-        other places stay as they are.
-      </Text>
+
       {refusal === null ? null : (
-        <Alert
-          tone="warning"
-          title="This block can’t be detached"
-          onDismiss={() => setRefusal(null)}
-        >
+        <Alert tone="warning" title="Couldn’t detach this block" onDismiss={() => setRefusal(null)}>
           {refusal}
         </Alert>
       )}

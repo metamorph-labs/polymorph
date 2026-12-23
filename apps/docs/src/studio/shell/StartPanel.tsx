@@ -47,7 +47,7 @@ export function StartPanel({
     <Stack gap={4}>
       {sheet ? null : (
         <SegmentedControl
-          label="What the panel shows"
+          label="View"
           size="sm"
           value={shown}
           options={slot.view.area === 'canvas' ? CANVAS_VIEWS : VIEWS}

@@ -53,14 +53,14 @@ describe('the screen’s system', () => {
     await choose('System', 'Calm')
     expect(drawn.project().screens[WELCOME]?.theme).toEqual({ system: 'calm', palette: 'neutral' })
     expect(drawn.sent.at(-1)?.details.label).toBe('Welcome view: system Calm')
-    await choose('System', 'Same as the project (Plain)')
+    await choose('System', 'Project default (Plain)')
     expect(drawn.project().screens[WELCOME]?.theme).toBeUndefined()
     expect(await accessibilityFaults(drawn.host)).toEqual([])
   })
 
   it('duplicates the screen next to itself, and shows the copy', async () => {
     const drawn = draw()
-    await userEvent.click(page.getByRole('button', { name: 'Duplicate this screen' }))
+    await userEvent.click(page.getByRole('button', { name: 'Duplicate screen' }))
     const order = drawn.project().manifest.screens
     expect(order.indexOf(drawn.views.getSnapshot().screen!)).toBe(order.indexOf(WELCOME) + 1)
     expect(drawn.project().screens[drawn.views.getSnapshot().screen!]?.name).toBe('WelcomeViewCopy')
@@ -69,9 +69,9 @@ describe('the screen’s system', () => {
   it('copies the screen into another system, to compare them', async () => {
     const drawn = draw()
     await expect
-      .element(page.getByRole('combobox', { name: 'Copy into another system' }))
+      .element(page.getByRole('combobox', { name: 'Copy to another system' }))
       .toHaveTextContent('Calm')
-    await userEvent.click(page.getByRole('button', { name: 'Make the copy' }))
+    await userEvent.click(page.getByRole('button', { name: 'Copy' }))
     const shown = drawn.views.getSnapshot().screen!
     expect(shown).not.toBe(WELCOME)
     expect(drawn.project().screens[shown]).toMatchObject({

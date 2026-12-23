@@ -48,9 +48,9 @@ export function pairingSheet(
 ): Sheet {
   const system = systems[pairing.system]
   const palette = palettes[pairing.palette]
-  if (system === undefined) return { fault: `The project has no system called ${pairing.system}.` }
+  if (system === undefined) return { fault: `System ${pairing.system} is missing.` }
   if (palette === undefined) {
-    return { fault: `The project has no palette called ${pairing.palette}.` }
+    return { fault: `Palette ${pairing.palette} is missing.` }
   }
   try {
     return {

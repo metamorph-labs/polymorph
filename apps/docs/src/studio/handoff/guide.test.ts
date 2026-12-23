@@ -88,7 +88,7 @@ describe('the system guide', () => {
     expect(tokens?.fault).toBeUndefined()
     const accent = tokens?.families.find((family) => family.family === 'Accent')
     const fill = accent?.rows.find((row) => row.name === '--pm-accent-bg')
-    expect(fill).toMatchObject({ light: PIN, source: 'Pinned, dark: derived' })
+    expect(fill).toMatchObject({ light: PIN, source: 'Pinned, dark: auto' })
     expect(tokens?.families.map((family) => family.family)).toContain('Corners')
   })
 
@@ -102,7 +102,7 @@ describe('the system guide', () => {
       {
         member: 'Text',
         change: 'compact density',
-        where: 'On “Welcome view”',
+        where: 'Welcome view',
         because: 'A long list on a phone.',
         kind: 'A scope',
       },
@@ -126,7 +126,7 @@ describe('the system guide', () => {
       '## Systems',
       '## Palettes',
       '## Tokens',
-      '## Components in use',
+      '## Components used',
       '## One-offs',
       '## Screens',
     ]) {

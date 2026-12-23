@@ -62,13 +62,13 @@ describe('the project store', () => {
     store.subscribe(heard)
     expect(
       store.dispatch([{ type: 'project.rename', name: 'Courier' }], {
-        label: 'Rename the project',
+        label: 'Rename project',
       }),
     ).toEqual({ ok: true })
     const after = store.getSnapshot()
     expect(after.project?.manifest.name).toBe('Courier')
-    expect(after.history.past.map((entry) => entry.label)).toEqual(['Rename the project'])
-    expect(after.log?.entries.map((entry) => entry.label)).toEqual(['Rename the project'])
+    expect(after.history.past.map((entry) => entry.label)).toEqual(['Rename project'])
+    expect(after.log?.entries.map((entry) => entry.label)).toEqual(['Rename project'])
     expect(after.revision).toBe(before.revision + 1)
     expect(heard).toHaveBeenCalled()
     expect(changes).toHaveBeenLastCalledWith(after)
@@ -76,16 +76,16 @@ describe('the project store', () => {
 
   it('undoes and redoes, each as a step of the log', () => {
     const { store } = openStore()
-    store.dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename the project' })
+    store.dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename project' })
     expect(store.undo()).toEqual({ ok: true })
     expect(store.getSnapshot().project?.manifest.name).toBe('Relay')
     expect(store.getSnapshot().history.future).toHaveLength(1)
     expect(store.redo()).toEqual({ ok: true })
     expect(store.getSnapshot().project?.manifest.name).toBe('Courier')
     expect(store.getSnapshot().log?.entries.map((entry) => entry.label)).toEqual([
-      'Rename the project',
-      'Undo Rename the project',
-      'Redo Rename the project',
+      'Rename project',
+      'Undo Rename project',
+      'Redo Rename project',
     ])
   })
 
@@ -93,7 +93,7 @@ describe('the project store', () => {
     const { store } = openStore()
     for (const name of ['C', 'Co', 'Cou']) {
       store.dispatch([{ type: 'project.rename', name }], {
-        label: 'Rename the project',
+        label: 'Rename project',
         tag: 'name',
       })
     }
@@ -107,13 +107,13 @@ describe('the project store', () => {
     const before = store.getSnapshot()
     changes.mockClear()
     const result = store.dispatch([{ type: 'screen.remove', id: 'scr_nothere0' }], {
-      label: 'Delete the screen',
+      label: 'Delete screen',
     })
     expect(result.ok).toBe(false)
     expect(store.getSnapshot()).toBe(before)
     expect(changes).not.toHaveBeenCalled()
     expect(refused).toHaveLength(1)
-    expect(refused[0]?.label).toBe('Delete the screen')
+    expect(refused[0]?.label).toBe('Delete screen')
     expect(refused[0]?.faults.length).toBeGreaterThan(0)
   })
 
@@ -142,13 +142,13 @@ describe('the project store', () => {
       kind: 'place',
       place: { kind: 'folder', name: 'relay' },
     })
-    store.dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename the project' })
+    store.dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename project' })
     expect(saveMark(store.getSnapshot())).toEqual({ kind: 'unsaved' })
   })
 
   it('names a version of the project as it is now', () => {
     const { store } = openStore()
-    store.dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename the project' })
+    store.dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename project' })
     const version = store.nameVersion('First look')
     expect(version?.name).toBe('First look')
     expect(store.getSnapshot().log?.versions.map((held) => held.name)).toEqual(['First look'])
@@ -225,7 +225,7 @@ describe('a new project', () => {
     expect(themeName('Relay')).toBe('relay')
     expect(themeName('2 Fast 2 Furious')).toBe('fast-2-furious')
     expect(themeName('!!!')).toBe('product')
-    expect(productName('   ')).toEqual({ fault: 'Give your product a name.' })
+    expect(productName('   ')).toEqual({ fault: 'Enter a name.' })
     expect(productName(' Relay ')).toEqual({ name: 'Relay' })
   })
 
@@ -295,7 +295,7 @@ describe('a link', () => {
     if ('fault' in encoded) throw new Error(encoded.fault)
     const read = await readLink(encoded.text, REGISTRY)
     if ('faults' in read) throw new Error(read.faults[0]?.message)
-    expect(arrives(read.payload)).toBe('the system “plain” and the palette “neutral”')
+    expect(arrives(read.payload)).toBe('a look: “plain” with “neutral” colours')
     const applied = applyAll(project, linkOps(project, read.payload), ctx)
     if (!applied.ok) throw new Error(applied.faults[0]?.message)
     expect(Object.keys(applied.project.systems).sort()).toEqual(['plain', 'plain-2'])

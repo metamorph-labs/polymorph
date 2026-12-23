@@ -106,7 +106,7 @@ function DrawnFrame({
   const drawing = frameDrawing(project, frame)
   if (!drawing.ok) {
     return (
-      <Alert tone="warning" title={`${drawing.name} can’t be drawn`}>
+      <Alert tone="warning" title={`Can’t draw ${drawing.name}`}>
         {drawing.reason}
       </Alert>
     )
@@ -157,7 +157,7 @@ function PngDialog({
     } catch (error) {
       toast({
         tone: 'danger',
-        title: 'The picture couldn’t be made',
+        title: 'Couldn’t save the picture',
         description: error instanceof Error ? error.message : String(error),
       })
     } finally {
@@ -171,8 +171,8 @@ function PngDialog({
       onOpenChange={(open) => {
         if (!open) closePictures()
       }}
-      title={`Save “${name}” as a picture`}
-      description="A PNG of the frame as the canvas shows it, made in your browser."
+      title={`Save “${name}” as picture`}
+
       footer={
         <>
           <Button variant="outline" tone="neutral" label="Cancel" onClick={closePictures} />
@@ -190,7 +190,7 @@ function PngDialog({
       <Stack gap={4}>
         {frame === null ? (
           <Text size="sm" tone="secondary">
-            This frame is no longer on the canvas.
+            This frame was deleted.
           </Text>
         ) : (
           <>
@@ -271,7 +271,7 @@ function PdfDialog({
       setPage(null)
       toast({
         tone: 'danger',
-        title: 'The PDF couldn’t be made',
+        title: 'Couldn’t save the PDF',
         description: error instanceof Error ? error.message : String(error),
       })
     }
@@ -288,10 +288,10 @@ function PdfDialog({
       }}
       title={
         request.group === undefined
-          ? `Save ${String(frames.length)} screens as a PDF`
-          : `Save “${request.group}” as a PDF`
+          ? `Save ${String(frames.length)} screens as PDF`
+          : `Save “${request.group}” as PDF`
       }
-      description="One page for each frame, in reading order, each with its screen’s name. It’s made in your browser."
+      description="One screen per page."
       footer={
         <>
           <Button variant="outline" tone="neutral" label="Cancel" onClick={closePictures} />
@@ -309,9 +309,9 @@ function PdfDialog({
       <Stack gap={4}>
         {making && current !== undefined ? (
           <Stack gap={3}>
-            <Progress label="Making the PDF" value={(page / drawable.length) * 100} />
+            <Progress label="Making your PDF" value={(page / drawable.length) * 100} />
             <Text size="sm" tone="secondary">
-              {`Drawing ${frameName(project, current)}, page ${String(page + 1)} of ${String(drawable.length)}`}
+              {`${frameName(project, current)}, page ${String(page + 1)} of ${String(drawable.length)}`}
             </Text>
             <DrawnFrame
               key={`${current.id}:${String(page)}`}
@@ -335,9 +335,9 @@ function PdfDialog({
         {left === 0 ? null : (
           <Alert
             tone="warning"
-            title={left === 1 ? 'One frame is left out' : `${String(left)} frames are left out`}
+            title={left === 1 ? '1 frame left out' : `${String(left)} frames left out`}
           >
-            Their screens or looks can’t be drawn right now.
+            They can’t be drawn right now.
           </Alert>
         )}
       </Stack>

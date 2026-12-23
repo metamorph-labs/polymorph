@@ -92,7 +92,7 @@ const heading = (name: string) => page.getByRole('heading', { level: 2, name, ex
 /** Waits for the screen on show to be drawn and its presses placed, and for it to be said. */
 async function shows(place: string, element: string | null) {
   await expect.element(heading(place.split(',')[0] ?? place)).toBeVisible()
-  await vi.waitFor(() => expect(said()).toBe(`Now showing ${place}`), { timeout: 20_000 })
+  await vi.waitFor(() => expect(said()).toBe(`Showing ${place}`), { timeout: 20_000 })
   if (element !== null) await vi.waitFor(() => expect(spot(element)).not.toBeNull())
 }
 
@@ -130,20 +130,18 @@ describe('Play', () => {
     await shows('Sign in, One-time code', SIGN_IN_BUTTON)
     // The one-time code button is not shown in that state, so nothing there leads by it.
     expect(spot(CODE_BUTTON)).toBeNull()
-    await userEvent.click(page.getByRole('button', { name: 'Start again' }))
+    await userEvent.click(page.getByRole('button', { name: 'Restart' }))
     await shows('Sign in', CODE_BUTTON)
   })
 
   it('follows an arrow from the list by keyboard, and goes back with Backspace', async () => {
     play()
     await shows('Sign in', SIGN_IN_BUTTON)
-    const list = page.getByRole('list', { name: 'Where this screen leads' })
-    await expect.element(list).toHaveTextContent(/Button “Sign in”.*Opens Overview/)
+    const list = page.getByRole('list', { name: 'Links on this screen' })
+    await expect.element(list).toHaveTextContent(/Button “Sign in”.*Overview/)
     await userEvent.click(list.getByText('Button “Sign in”'))
     await shows('Overview', null)
-    await expect
-      .element(page.getByText('Nothing on this screen leads anywhere yet.', { exact: false }))
-      .toBeVisible()
+    await expect.element(page.getByText('No links yet.', { exact: false })).toBeVisible()
     document.querySelector<HTMLElement>('[data-player]')!.focus()
     await userEvent.keyboard('{Backspace}')
     await shows('Sign in', SIGN_IN_BUTTON)
@@ -153,7 +151,7 @@ describe('Play', () => {
     play()
     await shows('Sign in', SIGN_IN_BUTTON)
     expect(spot(SIGN_IN_BUTTON)?.hasAttribute('data-shown')).toBe(false)
-    await userEvent.click(page.getByRole('switch', { name: 'Show where you can go' }))
+    await userEvent.click(page.getByRole('switch', { name: 'Show clickable areas' }))
     expect(spot(SIGN_IN_BUTTON)?.hasAttribute('data-shown')).toBe(true)
     document.querySelector<HTMLElement>('[data-player]')!.focus()
     await userEvent.keyboard('h')
@@ -186,6 +184,6 @@ describe('Play', () => {
         />,
       ),
     )
-    await expect.element(page.getByText('There is nothing to play')).toBeVisible()
+    await expect.element(page.getByText('Nothing to play')).toBeVisible()
   })
 })

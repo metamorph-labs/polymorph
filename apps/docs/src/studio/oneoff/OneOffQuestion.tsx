@@ -69,18 +69,18 @@ export function OneOffQuestion({
   const options = [
     {
       value: 'here',
-      label: 'Just here',
+      label: 'Only this one',
       description: preview.oneOff.ok
         ? rungWords(preview.oneOff.rung, member)
-        : `Not possible here: ${faultWords(preview.oneOff.faults)}`,
+        : `Not possible: ${faultWords(preview.oneOff.faults)}`,
       disabled: !preview.oneOff.ok,
     },
     {
       value: 'system',
       label: 'Update the system',
       description: preview.update.ok
-        ? `Every ${member} in “${lookTitle(system, project)}” gets ${wished}. ${impactWords(project, preview.update.impact)}`
-        : `Not possible in the system: ${faultWords(preview.update.faults)}`,
+        ? `Every ${member.toLowerCase()} gets ${wished}. ${impactWords(project, preview.update.impact)}`
+        : `Not possible: ${faultWords(preview.update.faults)}`,
       disabled: !preview.update.ok,
     },
   ]
@@ -89,7 +89,7 @@ export function OneOffQuestion({
     setRefusal(null)
     if (way === null) return
     if (words(because) < 4) {
-      setReasonError('Say why in a few words, at least four.')
+      setReasonError('Write at least four words.')
       return
     }
     const decision = decide(project, screen, element, wish, because.trim(), { registry: REGISTRY })
@@ -100,8 +100,8 @@ export function OneOffQuestion({
     }
     const label =
       way === 'here'
-        ? `${member}: ${wished}, just here`
-        : `${lookTitle(system, project)}: every ${member} gets ${wished}`
+        ? `${member}: ${wished} (one-off)`
+        : `${lookTitle(system, project)}: every ${member.toLowerCase()} gets ${wished}`
     const result = dispatch(chosen.ops, { label })
     if (!result.ok) {
       setRefusal(faultWords(result.faults))
@@ -117,18 +117,18 @@ export function OneOffQuestion({
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
-      title={`${capitalised(wished)} for this ${member}?`}
-      description={`Your system doesn’t give a ${member} ${wished}. Change just this one, or change the system so every ${member} follows.`}
+      title={`${capitalised(wished)} for this ${member.toLowerCase()}?`}
+      description={'This isn’t in your design system.'}
       footer={
         <>
           <Button variant="outline" tone="neutral" label="Cancel" onClick={onClose} />
-          <Button variant="solid" label="Make the change" disabled={way === null} onClick={apply} />
+          <Button variant="solid" label="Apply" disabled={way === null} onClick={apply} />
         </>
       }
     >
       <Stack gap={4}>
         <ChoiceCard
-          label="Where the change goes"
+          label="Apply to"
           mode="single"
           columns={1}
           options={options}
@@ -136,9 +136,9 @@ export function OneOffQuestion({
           onChange={(value: string) => setWay(value === 'system' ? 'system' : 'here')}
         />
         <FormField
-          label="Why"
+          label="Reason"
           required
-          description="A few words on why, kept with the change so others know."
+
           error={reasonError}
         >
           <Textarea
@@ -152,7 +152,7 @@ export function OneOffQuestion({
           />
         </FormField>
         {refusal === null ? null : (
-          <Alert tone="warning" title="That change can’t be made">
+          <Alert tone="warning" title="Couldn’t make that change">
             {refusal}
           </Alert>
         )}

@@ -110,8 +110,8 @@ export function ElementFields({
         </Heading>
         <Text size="sm" tone="secondary">
           {one
-            ? 'This is a block. Change it where the block is defined, and every place it is used follows.'
-            : 'Some of these are blocks, which share no props with elements.'}
+            ? 'Edit this block to update every copy.'
+            : 'Blocks can’t be edited together with other elements.'}
         </Text>
       </Stack>
     )
@@ -304,11 +304,6 @@ function ElementProps({
         <FormField
           label="Text"
           labelEnd={writable ? <BindButton place={words} binder={binder} /> : null}
-          description={
-            wordless
-              ? 'The words it shows inside.'
-              : 'Double-click it on the screen to edit it there too.'
-          }
         >
           <Textarea
             rows={2}
@@ -414,7 +409,7 @@ function ElementProps({
       ) : null}
       {fields.length === 0 && places.length === 0 && !one ? (
         <Text size="sm" tone="secondary">
-          These elements share no props you can set together.
+          Nothing to edit together.
         </Text>
       ) : null}
       {one ? binder.dialog : null}
@@ -491,8 +486,8 @@ function Places({
     const nodes = nodesOf(value)
     if (nodes.length === 0) {
       return typeof value === 'object' && value !== null && !Array.isArray(value)
-        ? 'Drawn from the screen’s data'
-        : 'Nothing yet'
+        ? 'From data'
+        : 'Empty'
     }
     if (nodes.length === 1) return nodeName(nodes[0] as ScreenElement, project)
     return `${String(nodes.length)} elements`
@@ -504,14 +499,14 @@ function Places({
   const items = [
     ...(inside ? [{ term: 'Inside', detail: holds(element.children ?? []) }] : []),
     ...listed.map((place) => ({
-      term: place.required ? `${place.words} (needed)` : place.words,
+      term: place.required ? `${place.words} *` : place.words,
       detail: holds(element.props?.[place.name]),
     })),
   ]
   return (
     <Stack gap={3}>
       <Heading level={4} size="md">
-        Places for other elements
+        Content
       </Heading>
       {items.length === 0 ? null : <DescriptionList items={items} />}
       {places.map((place) => {
@@ -553,14 +548,14 @@ function Places({
                 tone="neutral"
                 size="sm"
                 icon="add"
-                label="Put words or data in a place"
+                label="Add text or data"
               />
             }
             items={empty.map((place) => ({
               kind: 'submenu' as const,
               label: place.words,
               items: [
-                { label: 'Words', onSelect: () => onWords(place, place.words) },
+                { label: 'Text', onSelect: () => onWords(place, place.words) },
                 ...binder.paths(placeFor(place)).map((path) => ({
                   label: pathWords(path.path),
                   onSelect: () => binder.bind(placeFor(place), path.path),
@@ -579,12 +574,10 @@ function Places({
   )
 }
 
-/** The words a default is shown with, for the field's description. */
+/** The words a default is shown with, where neither a placeholder nor the control shows it. */
 function defaultWords(field: PropField, fallback: string | undefined): string | undefined {
   // A spec's table writes "required" where a prop has no default; the field's mark says that.
   if (fallback === undefined || field.required || /^required$/i.test(fallback)) return undefined
-  if (field.control.kind === 'switch')
-    return `Off unless set${fallback === 'true' ? ', on by default' : ''}`
   return `Default: ${valueWords(field.control.kind === 'choice' && /^-?\d+$/.test(fallback) ? Number(fallback) : fallback)}`
 }
 
@@ -622,7 +615,7 @@ function PropControl({
       <FormField
         label={field.words}
         required={field.required}
-        description={bound !== null ? 'Shows the screen’s data.' : 'One of your brand files.'}
+        description={bound !== null ? 'From data' : 'Your asset'}
       >
         <Input size="sm" readOnly value={bound !== null ? `{${bound}}` : (asset ?? '')} />
       </FormField>
@@ -667,7 +660,7 @@ function PropControl({
     }
     case 'text':
       return (
-        <FormField label={field.words} required={field.required} description={note} labelEnd={link}>
+        <FormField label={field.words} required={field.required} labelEnd={link}>
           <Input
             size="sm"
             value={typeof explicit === 'string' ? explicit : ''}
@@ -683,7 +676,7 @@ function PropControl({
       )
     case 'number':
       return (
-        <FormField label={field.words} required={field.required} description={note} labelEnd={link}>
+        <FormField label={field.words} required={field.required} labelEnd={link}>
           <NumberInput
             size="sm"
             value={typeof explicit === 'number' ? explicit : null}
@@ -739,7 +732,7 @@ function PropControl({
           <FormField
             label={field.words}
             required={field.required}
-            description={note}
+            description={explicit === undefined ? undefined : note}
             labelEnd={link}
           >
             <SegmentedControl

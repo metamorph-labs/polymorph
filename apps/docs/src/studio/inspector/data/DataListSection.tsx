@@ -40,9 +40,7 @@ export function DataListSection({
 
   const run = (ops: Operation[], label: string): string | undefined => {
     const result = dispatch(ops, { label })
-    return result.ok
-      ? undefined
-      : (result.faults[0]?.message ?? 'Studio could not make this change.')
+    return result.ok ? undefined : (result.faults[0]?.message ?? 'Couldn’t make this change.')
   }
   const takeOut = (names: string[], label: string) => {
     const built: Built = removeData(project, screen, names, registry)
@@ -65,17 +63,17 @@ export function DataListSection({
                   trailingActions: [
                     {
                       id: 'change',
-                      label: 'Change',
+                      label: 'Edit',
                       icon: 'edit' as const,
                       onSelect: () => setAsking({ for: 'change', name: input.name }),
                     },
                     {
                       id: 'remove',
-                      label: used ? 'Take out (in use)' : 'Take out',
+                      label: used ? 'Remove (in use)' : 'Remove',
                       icon: 'delete' as const,
                       tone: 'danger' as const,
                       disabled: used,
-                      onSelect: () => takeOut([input.name], `Take out “${words}”`),
+                      onSelect: () => takeOut([input.name], `Remove “${words}”`),
                     },
                   ],
                   actionsLabel: (title: string) => `Actions for ${title}`,
@@ -91,19 +89,18 @@ export function DataListSection({
     <Stack gap={4}>
       <Stack gap={1}>
         <Heading level={4} size="md">
-          Data and actions
+          Data
         </Heading>
         <Text size="sm" tone="secondary">
-          What this screen shows that can differ, and what happens on a press. Select an element to
-          show data in it.
+          Content and actions on this screen.
         </Text>
       </Stack>
       {data.length === 0 ? null : (
         <Collapsible
-          label={`Data (${String(data.length)})`}
+          label={`Content (${String(data.length)})`}
           defaultOpen={screen.inputs.length <= SHORT}
         >
-          {list(`Data of ${screenTitle(screen.name)}`, data)}
+          {list(`Content of ${screenTitle(screen.name)}`, data)}
         </Collapsible>
       )}
       {actions.length === 0 ? null : (
@@ -129,7 +126,7 @@ export function DataListSection({
             tone="neutral"
             size="sm"
             icon="add"
-            label="Add an action"
+            label="Add action"
             onClick={() => setAsking({ for: 'action' })}
           />
           {unused.length > 1 ? (
@@ -137,11 +134,11 @@ export function DataListSection({
               variant="ghost"
               tone="neutral"
               size="sm"
-              label={`Take out ${String(unused.length)} not used`}
+              label={`Remove ${String(unused.length)} unused`}
               onClick={() =>
                 takeOut(
                   unused.map((input) => input.name),
-                  `Take out ${String(unused.length)} pieces of data nothing uses`,
+                  `Remove ${String(unused.length)} unused`,
                 )
               }
             />
@@ -165,7 +162,7 @@ export function DataListSection({
             }
             const built = changeData(project, screen, asking.name, { name, type, fields }, registry)
             return built.ok
-              ? run(built.ops, `Change “${inputWords({ name, type })}”`)
+              ? run(built.ops, `Edit “${inputWords({ name, type })}”`)
               : built.faults[0]?.message
           }}
         />

@@ -49,9 +49,7 @@ function useStep(dispatch: InspectorSectionProps['dispatch']) {
   const run = (edit: FlowEdit | null) => {
     if (edit === null) return
     const result = dispatch(edit.ops, { label: edit.label })
-    setError(
-      result.ok ? undefined : (result.faults[0]?.message ?? 'Studio could not make this change.'),
-    )
+    setError(result.ok ? undefined : (result.faults[0]?.message ?? 'Couldn’t make this change.'))
   }
   return { error, run }
 }
@@ -82,12 +80,12 @@ function WhenPressed({
   return (
     <Stack gap={4}>
       <Heading level={4} size="md">
-        When pressed
+        On click
       </Heading>
       <Stack gap={3}>
-        <FormField label="Opens">
+        <FormField label="Go to">
           <Select
-            emptyOption="Nothing"
+            emptyOption="None"
             options={screenOptions}
             value={lead?.screen ?? null}
             disabled={!writable}
@@ -97,7 +95,7 @@ function WhenPressed({
           />
         </FormField>
         {lead !== null && targetStates.length > 1 ? (
-          <FormField label="In the state">
+          <FormField label="State">
             <Select
               options={targetStates.map((state) => ({ value: state.id, label: state.name }))}
               value={lead.state ?? firstState(target as Screen) ?? null}
@@ -110,14 +108,9 @@ function WhenPressed({
           </FormField>
         ) : null}
       </Stack>
-      <Text size="sm" tone="secondary">
-        {lead === null
-          ? 'When you play, pressing it does what it does on its own.'
-          : `When you play, pressing it opens ${placeWords(project, lead)}.`}
-      </Text>
       {others > 0 ? (
         <Alert tone="info">
-          {`It has ${String(others)} more ${others === 1 ? 'arrow' : 'arrows'}, which Play does not follow. A new choice here keeps one.`}
+          {`${String(others)} more ${others === 1 ? 'arrow' : 'arrows'} can’t be played. Choose again to keep just one.`}
         </Alert>
       ) : null}
       {play === null ? null : (
@@ -127,7 +120,7 @@ function WhenPressed({
             tone="neutral"
             size="sm"
             icon="run"
-            label="Play from this screen"
+            label="Play from here"
             onClick={() => {
               const state = stateOnShow(screen, view.state)
               play({ screen: screen.id, ...(state === undefined ? {} : { state }) })
@@ -181,26 +174,25 @@ function ScreenFlow({
         </Inline>
       )}
       <Stack gap={2}>
-        <Text size="sm">Leads to</Text>
+        <Text size="sm">Goes to</Text>
         {leaving.length === 0 ? (
           <Text size="sm" tone="secondary">
-            Nothing on this screen leads anywhere yet. Select a button or a link and choose where it
-            goes under “When pressed”.
+            Nothing yet. Select a button and set “On click”.
           </Text>
         ) : (
-          <List label="Leads to">
+          <List label="Goes to">
             {leaving.map((arrow) => (
               <List.Item
                 key={arrow.id}
                 title={startOf(arrow, screen)}
-                description={`Opens ${placeWords(project, arrow.to)}`}
+                description={`To ${placeWords(project, arrow.to)}`}
                 onSelect={() => setView({ selection: [arrow.from.element] })}
                 {...(writable
                   ? {
                       trailingActions: [
                         {
                           id: 'remove',
-                          label: 'Remove the arrow',
+                          label: 'Remove arrow',
                           icon: 'delete' as const,
                           tone: 'danger' as const,
                           onSelect: () => run(removeArrows(project, [arrow.id])),
@@ -214,20 +206,20 @@ function ScreenFlow({
         )}
       </Stack>
       <Stack gap={2}>
-        <Text size="sm">Arrives from</Text>
+        <Text size="sm">Comes from</Text>
         {arriving.length === 0 ? (
           <Text size="sm" tone="secondary">
-            Nothing leads to this screen yet.
+            Nothing yet.
           </Text>
         ) : (
-          <List label="Arrives from">
+          <List label="Comes from">
             {arriving.map((arrow) => {
               const source = project.screens[arrow.from.screen]
               return (
                 <List.Item
                   key={arrow.id}
-                  title={source === undefined ? 'A screen that is gone' : screenTitle(source.name)}
-                  description={`From ${startOf(arrow, source)}`}
+                  title={source === undefined ? 'Deleted screen' : screenTitle(source.name)}
+                  description={`${startOf(arrow, source)}`}
                   onSelect={() =>
                     setView({
                       screen: arrow.from.screen,

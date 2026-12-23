@@ -253,7 +253,7 @@ so they use the same copy.
 ## Working live in Studio
 
 A designer can let an agent work in the project they have open in Studio while they watch
-([studio.md](studio.md#connecting-an-agent)). The agent does it through the MCP server's live
+([studio-internals.md](studio-internals.md#connecting-an-agent)). The agent does it through the MCP server's live
 tools, which every server over stdio offers, the plugin's `--read-only` one included, because they
 write no file:
 

@@ -10,7 +10,7 @@ describe('wordsOf', () => {
 })
 
 describe('matchesQuery', () => {
-  const duplicate = ['Duplicate the selected frames', 'On the canvas', 'copy']
+  const duplicate = ['Duplicate frames', 'On the canvas', 'copy']
 
   it('finds a command by the starts of its words, in any order', () => {
     expect(matchesQuery('dup', duplicate)).toBe(true)

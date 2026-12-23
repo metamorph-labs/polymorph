@@ -139,7 +139,7 @@ describe('a change made outside Studio, on the page', () => {
       await vi.waitFor(() =>
         expect(document.body.textContent).toContain('Button “Start” now reads “Go ahead”'),
       )
-      expect(document.body.textContent).toContain('Changed outside Studio')
+      expect(document.body.textContent).toContain('Project updated')
       expect(document.body.textContent).toContain('On “Welcome view”')
       expect(page.textContent).toContain(
         'The button reads “Go ahead”, the text “Welcome”, 0 selected',
@@ -181,7 +181,7 @@ describe('a change made outside Studio, on the page', () => {
       )
       // The designer's changes, not saved yet: the button's label and the text.
       const dispatch = (op: Parameters<Session['store']['dispatch']>[0][number]) =>
-        session.store.dispatch([op], { label: 'Change' })
+        session.store.dispatch([op], { label: 'Edit' })
       dispatch({
         type: 'element.setProp',
         screen: SCREEN,
@@ -212,7 +212,7 @@ describe('a change made outside Studio, on the page', () => {
         if (found === null) throw new Error('There is no question yet.')
         return found
       })
-      expect(dialog.textContent).toContain('Choose what to keep')
+      expect(dialog.textContent).toContain('Two versions to choose from')
       expect(dialog.textContent).toContain('Button “Begin” on “Welcome view”')
       expect(dialog.textContent).toContain('Before: “Start”')
       expect(dialog.textContent).toContain('Label: “Begin”')
@@ -226,10 +226,10 @@ describe('a change made outside Studio, on the page', () => {
       expect(await readBeside(handle, FILE)).toBe(theirs)
 
       await userEvent.click(await button('Apply'))
-      expect(dialog.textContent).toContain('Choose which version to keep.')
+      expect(dialog.textContent).toContain('Choose one.')
       expect(state(session).outside).not.toBeNull()
 
-      await userEvent.click(await choice('Take theirs'))
+      await userEvent.click(await choice('Use theirs'))
       await userEvent.click(await button('Apply'))
       await vi.waitFor(() => expect(state(session).outside).toBeNull())
       expect(document.body.textContent).toContain('The button reads “Go”, the text “Hi there”')
@@ -239,7 +239,7 @@ describe('a change made outside Studio, on the page', () => {
         'Changes made outside Studio, with your choices',
       )
       await vi.waitFor(() =>
-        expect(document.body.textContent).toContain('Changed outside Studio, with your choices'),
+        expect(document.body.textContent).toContain('Project updated with your choices'),
       )
 
       expect(await session.save()).toBe(true)
@@ -269,7 +269,7 @@ describe('a change that does not make a project yet', () => {
       const half = screenFile(label('Go ahead')).slice(0, 80)
       await writeBeside(handle, FILE, half)
       await vi.waitFor(() => expect(state(session).waiting).not.toBeNull())
-      expect(notes.at(-1)?.title).toBe(`The files in ${handle.name} don’t make a project yet`)
+      expect(notes.at(-1)?.title).toBe(`${handle.name} has an unfinished change`)
       session.store.dispatch([{ type: 'project.rename', name: 'Courier' }], { label: 'Rename' })
       await new Promise((settled) => setTimeout(settled, 200))
       expect(await readBeside(handle, FILE)).toBe(half)
@@ -316,7 +316,7 @@ describe('a project kept in a repository', () => {
       expect(await readBeside(repository, 'relay/project.json')).not.toBeNull()
       expect(await readBeside(repository, 'relay/history/.gitignore')).toBe('*\n')
       expect(state(session).place).toEqual({ kind: 'folder', name: 'relay' })
-      expect(notes.at(-1)?.title).toBe('Saved in a new folder, relay, inside ' + repository.name)
+      expect(notes.at(-1)?.title).toBe('Saved to a new folder, relay, in ' + repository.name)
     },
   )
 

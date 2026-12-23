@@ -13,13 +13,13 @@ import type { KeyUse } from '../shell/keys'
 export const LAYER_KEYS: readonly KeyUse[] = [
   {
     id: 'layers-step',
-    label: 'Move to the row above or below, and select it',
+    label: 'Select the row above or below',
     keys: [{ key: 'up-down' }],
     place: 'layers',
   },
   {
     id: 'layers-more',
-    label: 'Select the rows above or below as well',
+    label: 'Extend the selection',
     keys: [{ key: 'up-down', shift: true }],
     place: 'layers',
     words: ['extend', 'several'],
@@ -32,39 +32,39 @@ export const LAYER_KEYS: readonly KeyUse[] = [
   },
   {
     id: 'layers-select',
-    label: 'Select only this row, or pick up what is selected',
+    label: 'Select, or pick up to move',
     keys: [{ key: ' ' }],
     place: 'layers',
   },
   {
     id: 'layers-add',
-    label: 'Add the row to the selection, or take it out',
+    label: 'Add to or remove from the selection',
     keys: [{ key: ' ', mod: true }],
     place: 'layers',
   },
   {
     id: 'layers-ends',
-    label: 'Go to the first row, or the last',
+    label: 'First or last row',
     keys: [{ key: 'Home' }, { key: 'End' }],
     place: 'layers',
   },
   {
     id: 'layers-open',
-    label: 'Open a row’s branch or go into it, and close it or go to what holds it',
+    label: 'Open or close a row',
     keys: [{ key: 'left-right' }],
     place: 'layers',
     words: ['expand', 'collapse', 'children', 'parent'],
   },
   {
     id: 'layers-find',
-    label: 'Go to the row a name starts with, as you type it',
+    label: 'Jump to a row by typing its name',
     keys: [{ key: 'letters' }],
     place: 'layers',
     words: ['type', 'jump', 'search'],
   },
   {
     id: 'layers-edit',
-    label: 'Edit the row’s text where the screen draws it',
+    label: 'Edit text',
     keys: [{ key: 'Enter' }],
     place: 'layers',
     words: ['type', 'write'],
@@ -75,26 +75,26 @@ export const LAYER_KEYS: readonly KeyUse[] = [
 export const MOVING_KEYS: readonly KeyUse[] = [
   {
     id: 'moving-step',
-    label: 'Choose the place it goes',
+    label: 'Choose where it goes',
     keys: [{ key: 'arrows' }],
     place: 'moving',
   },
   {
     id: 'moving-ends',
-    label: 'Choose the first place, or the last',
+    label: 'First or last place',
     keys: [{ key: 'Home' }, { key: 'End' }],
     place: 'moving',
   },
   {
     id: 'moving-drop',
-    label: 'Put it there',
+    label: 'Drop it',
     keys: [{ key: 'Enter' }, { key: ' ' }],
     place: 'moving',
     words: ['drop', 'place'],
   },
   {
     id: 'moving-cancel',
-    label: 'Put it back where it was',
+    label: 'Cancel',
     keys: [{ key: 'Escape' }, { key: 'Tab' }],
     place: 'moving',
     words: ['cancel'],
@@ -105,20 +105,20 @@ export const MOVING_KEYS: readonly KeyUse[] = [
 export const TEXT_KEYS: readonly KeyUse[] = [
   {
     id: 'text-keep',
-    label: 'Keep the text',
+    label: 'Save',
     keys: [{ key: 'Enter' }],
     place: 'text',
     words: ['done', 'finish'],
   },
   {
     id: 'text-line',
-    label: 'Start a new line, where the member keeps line breaks',
+    label: 'New line',
     keys: [{ key: 'Enter', shift: true }],
     place: 'text',
   },
   {
     id: 'text-back',
-    label: 'Put the text back as it was',
+    label: 'Cancel',
     keys: [{ key: 'Escape' }],
     place: 'text',
     words: ['cancel'],
@@ -127,16 +127,16 @@ export const TEXT_KEYS: readonly KeyUse[] = [
 
 /** A note or a label on the canvas, with focus on it (`notes/NotesLayer.tsx`). */
 export const NOTE_KEYS: readonly KeyUse[] = [
-  { id: 'note-move', label: 'Move it', keys: [{ key: 'arrows' }], place: 'note' },
+  { id: 'note-move', label: 'Move', keys: [{ key: 'arrows' }], place: 'note' },
   {
     id: 'note-move-far',
-    label: 'Move it further',
+    label: 'Move further',
     keys: [{ key: 'arrows', shift: true }],
     place: 'note',
   },
   {
     id: 'note-width',
-    label: 'Change its width',
+    label: 'Change the width',
     keys: [
       { key: 'left-right', alt: true },
       { key: 'left-right', alt: true, shift: true },
@@ -146,35 +146,35 @@ export const NOTE_KEYS: readonly KeyUse[] = [
   },
   {
     id: 'note-edit',
-    label: 'Edit its text',
+    label: 'Edit text',
     keys: [{ key: 'Enter' }, { key: 'F2' }],
     place: 'note',
     words: ['type', 'write'],
   },
-  { id: 'note-select', label: 'Select it', keys: [{ key: ' ' }], place: 'note' },
+  { id: 'note-select', label: 'Select', keys: [{ key: ' ' }], place: 'note' },
   {
     id: 'note-select-more',
-    label: 'Add it to the selection, or take it out',
+    label: 'Add to or remove from the selection',
     keys: [{ key: ' ', shift: true }],
     place: 'note',
   },
   {
     id: 'note-duplicate',
-    label: 'Duplicate it',
+    label: 'Duplicate',
     keys: [{ key: 'd', mod: true }],
     place: 'note',
     words: ['copy'],
   },
   {
     id: 'note-delete',
-    label: 'Delete it, with the comments on it',
+    label: 'Delete',
     keys: [{ key: 'Delete' }, { key: 'Backspace' }],
     place: 'note',
     words: ['remove'],
   },
   {
     id: 'note-clear',
-    label: 'Select no note',
+    label: 'Deselect',
     keys: [{ key: 'Escape' }],
     place: 'note',
     words: ['deselect'],
@@ -185,7 +185,7 @@ export const NOTE_KEYS: readonly KeyUse[] = [
 export const COMMENT_KEYS: readonly KeyUse[] = [
   {
     id: 'comment-send',
-    label: 'Send it',
+    label: 'Send',
     keys: [{ key: 'Enter', mod: true }],
     place: 'comment',
     words: ['post', 'reply'],
@@ -199,28 +199,28 @@ export const COMMENT_KEYS: readonly KeyUse[] = [
 export const PLAY_KEYS: readonly KeyUse[] = [
   {
     id: 'play-back',
-    label: 'Go back a screen',
+    label: 'Back',
     keys: [{ key: 'Backspace' }],
     place: 'play',
     words: ['previous'],
   },
   {
     id: 'play-restart',
-    label: 'Start again',
+    label: 'Restart',
     keys: [{ key: 'r' }],
     place: 'play',
     words: ['restart', 'beginning'],
   },
   {
     id: 'play-hints',
-    label: 'Show where a press goes',
+    label: 'Show clickable areas',
     keys: [{ key: 'h' }],
     place: 'play',
     words: ['hotspots', 'hints', 'links'],
   },
   {
     id: 'play-close',
-    label: 'Close Play',
+    label: 'Close',
     keys: [{ key: 'Escape' }],
     place: 'play',
     words: ['exit', 'stop', 'end'],
@@ -231,28 +231,28 @@ export const PLAY_KEYS: readonly KeyUse[] = [
 export const PANEL_KEYS: readonly KeyUse[] = [
   {
     id: 'panel-width',
-    label: 'Make the panel wider or narrower',
+    label: 'Resize the panel',
     keys: [{ key: 'left-right' }],
     place: 'panel',
     words: ['resize', 'size'],
   },
   {
     id: 'panel-width-far',
-    label: 'Make it wider or narrower in larger steps',
+    label: 'Resize in larger steps',
     keys: [{ key: 'left-right', shift: true }],
     place: 'panel',
     words: ['resize', 'size'],
   },
   {
     id: 'panel-ends',
-    label: 'Give it the least width, or the most',
+    label: 'Smallest or largest width',
     keys: [{ key: 'Home' }, { key: 'End' }],
     place: 'panel',
     words: ['resize', 'size'],
   },
   {
     id: 'panel-fold',
-    label: 'Fold the panel to its header',
+    label: 'Collapse the panel',
     keys: [{ key: 'Enter' }],
     place: 'panel',
     words: ['collapse', 'hide'],

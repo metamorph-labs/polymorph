@@ -216,17 +216,17 @@ export function DataDialog({
   const kindFault = (): string | null => {
     if (!asksKind || chosen === 'kept') return null
     if (chosen === 'one-of' && choices(plain.options).length < 2) {
-      return 'Give it two choices or more, with commas between them.'
+      return 'Add at least two choices, separated by commas.'
     }
     if (!hasParts) return null
-    if (parts.length === 0) return chosen === 'action' ? null : 'Give it one field or more.'
+    if (parts.length === 0) return chosen === 'action' ? null : 'Add at least one field.'
     const names = parts.map((row) => dataName(row.words))
     if (names.some((each) => !/^[a-z]/.test(each))) {
-      return 'Give every field a name that starts with a letter from A to Z.'
+      return 'Field names must start with a letter.'
     }
     if (new Set(names).size < names.length) return 'Two fields have the same name.'
     if (parts.some((row) => row.data.kind === 'one-of' && choices(row.options).length < 2)) {
-      return 'A field that is one of a set needs two choices or more, with commas between them.'
+      return 'Add at least two choices, separated by commas.'
     }
     return null
   }
@@ -253,20 +253,20 @@ export function DataDialog({
 
   const title =
     changed !== undefined
-      ? `Change “${inputWords(changed)}”`
+      ? `Edit “${inputWords(changed)}”`
       : asking.for === 'words'
-        ? 'Make a list from this'
+        ? 'Repeat as a list'
         : isAction
-          ? 'Add an action'
+          ? 'Add action'
           : 'Add data'
   const description =
     asking.for === 'words'
-      ? 'The words it shows become the first item, with two more for you to write over.'
+      ? 'We’ll start your list with this item and add two more to edit.'
       : isAction
-        ? 'What happens on a press or a change. It gets its code when the screen is built.'
+        ? 'Something people can do, such as open a ticket.'
         : fixed !== undefined
-          ? 'The value it shows now goes into every state, where each can have its own.'
-          : 'Something this screen shows that can differ, such as a name, a count or a list.'
+          ? 'Each state can then show a different value.'
+          : 'Content that changes, such as a name or a list.'
 
   const setPart = (key: number, change: Partial<Row>) => {
     setError(null)
@@ -304,7 +304,7 @@ export function DataDialog({
             <Input
               value={name}
               autoComplete="off"
-              placeholder={isAction ? 'Such as Open ticket' : 'Such as Billing email'}
+              placeholder={isAction ? 'Open ticket' : 'Billing email'}
               onChange={(next) => {
                 setName(next)
                 setError(null)
@@ -312,11 +312,11 @@ export function DataDialog({
             />
           </FormField>
           {fixed !== undefined && !isAction ? (
-            <Text size="sm" tone="secondary">{`Kind: ${typeWords(fixed, registry)}.`}</Text>
+            <Text size="sm" tone="secondary">{`Type: ${typeWords(fixed, registry)}`}</Text>
           ) : null}
           {asksKind && !isAction ? (
             <FormField
-              label="Kind"
+              label="Type"
               {...(error?.at === 'kind' && !hasParts ? { error: error.words } : {})}
             >
               <Select
@@ -326,10 +326,10 @@ export function DataDialog({
                     ? [{ value: 'kept', label: typeWords(changed?.type ?? 'string', registry) }]
                     : []),
                   ...KIND_OPTIONS,
-                  { value: 'list', label: 'List with fields' },
-                  { value: 'group', label: 'Group of fields' },
+                  { value: 'list', label: 'List of items' },
+                  { value: 'group', label: 'Group' },
                   {
-                    label: 'Made for an element',
+                    label: 'For components',
                     options: types.map((each) => ({
                       value: `member:${each.type}${each.list ? '[]' : ''}`,
                       label: memberTypeWords(each.type, each.list),
@@ -344,7 +344,7 @@ export function DataDialog({
             </FormField>
           ) : null}
           {asksKind && chosen === 'one-of' ? (
-            <FormField label="Choices" description="With commas between them.">
+            <FormField label="Options" description="Separate with commas.">
               <Input
                 value={plain.options}
                 autoComplete="off"
@@ -358,7 +358,7 @@ export function DataDialog({
           ) : null}
           {asksKind && !isAction && chosen in PLAIN_WORDS ? (
             <Checkbox
-              label="It can be empty"
+              label="Can be empty"
               checked={plain.data.empty === true}
               onCheckedChange={(empty) =>
                 setPlain((held) => ({ ...held, data: { ...held.data, empty: empty === true } }))
@@ -369,14 +369,14 @@ export function DataDialog({
             <Stack gap={3}>
               <Stack gap={1}>
                 <Heading level={3} size="md">
-                  {chosen === 'action' ? 'What it is told' : 'Fields'}
+                  {chosen === 'action' ? 'Details passed along' : 'Fields'}
                 </Heading>
                 <Text size="sm" tone="secondary">
                   {chosen === 'action'
-                    ? 'Such as which item was pressed. Most actions need nothing.'
+                    ? 'Optional. For example, which item was clicked.'
                     : chosen === 'list'
-                      ? 'What each item of the list holds.'
-                      : 'What the group holds.'}
+                      ? 'What each item has.'
+                      : 'What it includes.'}
                 </Text>
               </Stack>
               {parts.map((row, index) => (
@@ -398,7 +398,7 @@ export function DataDialog({
                   tone="neutral"
                   size="sm"
                   icon="add"
-                  label="Add a field"
+                  label="Add field"
                   onClick={() => {
                     setParts((held) => [...held, rowOf(null)])
                     setError(null)
@@ -439,7 +439,7 @@ function PartRow({
           onChange={(words) => onChange({ words })}
         />
         <Select
-          aria-label={`Kind of ${at}`}
+          aria-label={`Type of ${at}`}
           size="sm"
           value={row.data.kind}
           options={KIND_OPTIONS}
@@ -459,7 +459,7 @@ function PartRow({
       </Inline>
       {row.data.kind === 'one-of' ? (
         <Input
-          aria-label={`Choices of ${at}, with commas between them`}
+          aria-label={`Options of ${at}, separated by commas`}
           size="sm"
           autoComplete="off"
           placeholder="open, waiting, solved"

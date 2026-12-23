@@ -226,7 +226,7 @@ export async function newFolderIn(
 
 /** The first fault's words, starting with a capital and ending with a full stop. */
 export function sentence(faults: readonly (Fault | OperationFault)[]): string {
-  const first = faults[0]?.message ?? 'Studio cannot say why.'
+  const first = faults[0]?.message ?? 'Something went wrong.'
   const text = `${first.charAt(0).toUpperCase()}${first.slice(1)}`
   const more = faults.length > 1 ? ` (and ${String(faults.length - 1)} more)` : ''
   return /[.!?]$/.test(text) ? `${text}${more}` : `${text}${more}.`
@@ -266,7 +266,7 @@ export function createSession(options: SessionOptions): Session {
     onRefused: (faults, label) =>
       notify({
         tone: 'danger',
-        title: 'Studio could not make that change',
+        title: 'Couldn’t make that change',
         description: label === '' ? sentence(faults) : `${label}: ${sentence(faults)}`,
       }),
     onChange: changed,
@@ -312,8 +312,8 @@ export function createSession(options: SessionOptions): Session {
       reported.copy = true
       notify({
         tone: 'warning',
-        title: 'Studio could not keep a copy in this browser',
-        description: `${String(error instanceof Error ? error.message : error)} Save your project to keep your work.`,
+        title: 'Couldn’t save a copy in this browser',
+        description: `${String(error instanceof Error ? error.message : error)} Save your project so you don’t lose work.`,
       })
     }
   }
@@ -336,9 +336,8 @@ export function createSession(options: SessionOptions): Session {
       reported.folder = true
       notify({
         tone: 'warning',
-        title: `Studio can’t write to ${held.place.name} right now`,
-        description:
-          'Your work is kept in this browser. Choose Save to try the folder again, or download the project file.',
+        title: `Can’t save to ${held.place.name}`,
+        description: 'Your work is safe in this browser. Try Save again, or download a copy.',
       })
     }
   }
@@ -435,8 +434,8 @@ export function createSession(options: SessionOptions): Session {
     if ('historyFaults' in project && project.historyFaults.length > 0) {
       notify({
         tone: 'info',
-        title: 'Your history starts again here',
-        description: `Studio could not read the history saved with this project. ${sentence(project.historyFaults)}`,
+        title: 'Earlier history is missing',
+        description: `Your project is fine, but its history couldn’t be read. ${sentence(project.historyFaults)}`,
       })
     }
   }
@@ -446,15 +445,14 @@ export function createSession(options: SessionOptions): Session {
     if (!files.has(MANIFEST_FILE)) {
       notify({
         tone: 'warning',
-        title: `There’s no project in ${where}`,
-        description:
-          'Pick the folder that holds project.json, or start a new project and save it there.',
+        title: `No project in ${where}`,
+        description: 'Choose the folder that has project.json.',
       })
       return null
     }
     const read = fromStore(files, registry)
     if ('faults' in read) {
-      notify({ tone: 'danger', title: `${where} doesn’t open`, description: sentence(read.faults) })
+      notify({ tone: 'danger', title: `Can’t open ${where}`, description: sentence(read.faults) })
       return null
     }
     return read
@@ -469,8 +467,8 @@ export function createSession(options: SessionOptions): Session {
         reported.watch = true
         notify({
           tone: 'warning',
-          title: `Studio can’t read ${handle.name} right now`,
-          description: 'Changes made to the folder outside Studio will show once it can again.',
+          title: `Can’t read ${handle.name}`,
+          description: 'Changes made outside Studio won’t show until this is fixed.',
         })
       },
     })
@@ -480,8 +478,8 @@ export function createSession(options: SessionOptions): Session {
     if (!(await platform.folderPermission(handle, true))) {
       notify({
         tone: 'warning',
-        title: `Studio needs your leave to use ${handle.name}`,
-        description: 'Your browser keeps the folder closed to Studio until you allow it.',
+        title: `Allow access to ${handle.name}`,
+        description: 'Your browser is blocking the folder.',
       })
       return false
     }
@@ -493,7 +491,7 @@ export function createSession(options: SessionOptions): Session {
       const faults = error instanceof UnreadableProject ? error.faults : []
       notify({
         tone: 'danger',
-        title: `${handle.name} doesn’t open`,
+        title: `Can’t open ${handle.name}`,
         description: sentence(faults),
       })
       return false
@@ -588,8 +586,8 @@ export function createSession(options: SessionOptions): Session {
     const where = held.place?.name ?? 'the folder'
     notify({
       tone: 'warning',
-      title: `The files in ${where} don’t make a project yet`,
-      description: `${reason} Studio keeps your version and waits for the next change. Choose Save to write your version to the folder.`,
+      title: `${where} has an unfinished change`,
+      description: `${reason} Your version is safe. Save to replace what’s in the folder.`,
     })
   }
 
@@ -613,7 +611,7 @@ export function createSession(options: SessionOptions): Session {
       const ops = linkOps(state.project, payload)
       // A look the project holds already, the same documents under the same names, adds nothing.
       if (ops.length === 0) {
-        notify({ tone: 'info', title: 'Your project has this look already' })
+        notify({ tone: 'info', title: 'You already have this look' })
         return
       }
       store.dispatch(ops, { label: linkLabel(payload) })
@@ -650,8 +648,8 @@ export function createSession(options: SessionOptions): Session {
     if (there?.has(MANIFEST_FILE) === true) {
       notify({
         tone: 'warning',
-        title: `${picked.name} already holds a project`,
-        description: 'Pick an empty folder, or open that project with Open.',
+        title: `${picked.name} already has a project`,
+        description: 'Choose an empty folder, or open that project.',
       })
       return false
     }
@@ -665,8 +663,8 @@ export function createSession(options: SessionOptions): Session {
     if (handle === null) {
       notify({
         tone: 'danger',
-        title: `Studio couldn’t make a folder in ${picked.name}`,
-        description: 'Pick an empty folder for the project.',
+        title: `Couldn’t create a folder in ${picked.name}`,
+        description: 'Choose an empty folder.',
       })
       return false
     }
@@ -678,7 +676,7 @@ export function createSession(options: SessionOptions): Session {
     } catch (error) {
       notify({
         tone: 'danger',
-        title: `Studio couldn’t write to ${handle.name}`,
+        title: `Couldn’t save to ${handle.name}`,
         description: String(error instanceof Error ? error.message : error),
       })
       return false
@@ -702,8 +700,8 @@ export function createSession(options: SessionOptions): Session {
     if (handle !== picked) {
       notify({
         tone: 'info',
-        title: `Saved in a new folder, ${handle.name}, inside ${picked.name}`,
-        description: `${picked.name} already holds files with the names a project uses, so Studio left them as they are.`,
+        title: `Saved to a new folder, ${handle.name}, in ${picked.name}`,
+        description: `So nothing already in ${picked.name} was changed.`,
       })
     }
     return true
@@ -745,7 +743,7 @@ export function createSession(options: SessionOptions): Session {
         if ('faults' in read) {
           notify({
             tone: 'danger',
-            title: 'This link doesn’t open',
+            title: 'This link doesn’t work',
             description: sentence(read.faults),
           })
         } else {
@@ -766,7 +764,7 @@ export function createSession(options: SessionOptions): Session {
       if ('fault' in made) {
         notify({
           tone: 'danger',
-          title: 'The starter project didn’t open',
+          title: 'Couldn’t open the sample screens',
           description: made.fault,
         })
         return false
@@ -791,7 +789,7 @@ export function createSession(options: SessionOptions): Session {
         const faults = error instanceof UnreadableProject ? error.faults : []
         notify({
           tone: 'danger',
-          title: `${file.name} doesn’t open`,
+          title: `Can’t open ${file.name}`,
           description: sentence(faults),
         })
         return false
@@ -822,8 +820,8 @@ export function createSession(options: SessionOptions): Session {
       if (!state.writable) {
         notify({
           tone: 'info',
-          title: 'This tab only reads the project',
-          description: 'Another tab is working on it, and saves it there.',
+          title: 'This tab is read-only',
+          description: 'The project is open in another tab. Save it there.',
         })
         return false
       }
@@ -875,7 +873,7 @@ export function createSession(options: SessionOptions): Session {
       if ('faults' in read) {
         notify({
           tone: 'danger',
-          title: 'The project doesn’t open',
+          title: 'Can’t open the project',
           description: sentence(read.faults),
         })
         return false

@@ -1,6 +1,6 @@
 /**
  * What this browser lets Studio do with a project, for the statement the page makes about where
- * the project is kept (`docs/studio.md`).
+ * the project is kept (`docs/studio-internals.md`).
  *
  * Chrome and Edge let a page write to a folder the person picks (`showDirectoryPicker`), so a
  * project there is a folder of plain files. Firefox and Safari do not, so a project there is one

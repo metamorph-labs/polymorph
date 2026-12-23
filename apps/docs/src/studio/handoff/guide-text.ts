@@ -34,7 +34,7 @@ export const GUIDE_SECTIONS = [
 ] as const
 
 function intro(guide: SystemGuide): string {
-  return `The design system of “${guide.project}”, written by Polymorph Studio with Polymorph ${guide.version}. A screen wears the system ${pairingWords(guide.main)} unless the guide says otherwise.`
+  return `${pairingWords(guide.main)} is the main system. Made with Polymorph Studio ${guide.version}.`
 }
 
 /** The guide as Markdown. */
@@ -49,7 +49,7 @@ export function guideMarkdown(guide: SystemGuide): string {
     lines.push(...table(['Font', 'Family'], system.fonts))
     if (system.exceptions.length > 0) {
       lines.push(
-        '**Component exceptions.** Each changes one component everywhere the system is worn.',
+        '**Component overrides**',
         '',
         ...table(
           ['Component', 'Change', 'Why'],
@@ -59,8 +59,8 @@ export function guideMarkdown(guide: SystemGuide): string {
     }
     lines.push(
       system.screens.length === 0
-        ? 'No screen wears it yet.'
-        : `Worn by: ${system.screens.join(', ')}.`,
+        ? 'Not used on any screen.'
+        : `Used on: ${system.screens.join(', ')}.`,
       '',
     )
   }
@@ -70,7 +70,7 @@ export function guideMarkdown(guide: SystemGuide): string {
     lines.push(`### ${palette.name}`, '', ...table(['Choice', 'Setting'], palette.choices))
     if (palette.pins.length > 0) {
       lines.push(
-        '**Pinned colours.** The palette sets these exactly; the system derives every other.',
+        '**Pinned colours**',
         '',
         ...table(
           ['Colour', 'Mode', 'Value'],
@@ -84,26 +84,21 @@ export function guideMarkdown(guide: SystemGuide): string {
     }
     lines.push(
       palette.screens.length === 0
-        ? 'No screen wears it yet.'
-        : `Worn by: ${palette.screens.join(', ')}.`,
+        ? 'Not used on any screen.'
+        : `Used on: ${palette.screens.join(', ')}.`,
       '',
     )
   }
 
-  lines.push(
-    '## Tokens',
-    '',
-    'Every value a component reads, as a CSS custom property, in light and dark mode. Code never writes these values: it names components, and the components read the tokens.',
-    '',
-  )
+  lines.push('## Tokens', '', 'Every value your components use, in light and dark mode.', '')
   for (const tokens of guide.tokens) lines.push(...tokenMarkdown(tokens))
 
-  lines.push('## Components in use', '')
+  lines.push('## Components used', '')
   lines.push(
     ...(guide.members.length === 0
-      ? ['No screen uses a component yet.', '']
+      ? ['None yet.', '']
       : table(
-          ['Component', 'Times drawn', 'Screens'],
+          ['Component', 'Used', 'Screens'],
           guide.members.map((member) => [
             member.name,
             String(member.count),
@@ -115,9 +110,9 @@ export function guideMarkdown(guide: SystemGuide): string {
   lines.push('## One-offs', '')
   lines.push(
     ...(guide.oneOffs.length === 0
-      ? ['Every screen follows the system: no one-offs.', '']
+      ? ['None. Every screen follows the system.', '']
       : [
-          'Where a screen changes a component in a way the system does not give, with the reason.',
+          'Places where a screen doesn’t follow the system, and why.',
           '',
           ...table(
             ['Component', 'Change', 'Kind', 'Where', 'Why'],
@@ -135,7 +130,7 @@ export function guideMarkdown(guide: SystemGuide): string {
   lines.push('## Screens', '')
   lines.push(
     ...table(
-      ['Screen', 'In code', 'Wears', 'States', 'What it is for'],
+      ['Screen', 'In code', 'System', 'States', 'Description'],
       guide.screens.map((screen) => [
         screen.title,
         code(screen.name),
@@ -150,8 +145,7 @@ export function guideMarkdown(guide: SystemGuide): string {
 
 function tokenMarkdown(tokens: GuideTokens): string[] {
   const lines = [`### ${tokens.pairing.system} with ${tokens.pairing.palette}`, '']
-  if (tokens.fault !== undefined)
-    return [...lines, `The tokens cannot be built: ${tokens.fault}`, '']
+  if (tokens.fault !== undefined) return [...lines, `Can’t show tokens: ${tokens.fault}`, '']
   for (const family of tokens.families) {
     lines.push(
       `#### ${family.family}`,
@@ -307,7 +301,7 @@ export function guideHtml(guide: SystemGuide, css: string): string {
     add(htmlTable(['Font', 'Family'], words(system.fonts)))
     if (system.exceptions.length > 0) {
       add(
-        '<p><strong>Component exceptions.</strong> Each changes one component everywhere the system is worn.</p>',
+        '<p><strong>Component overrides</strong></p>',
         htmlTable(
           ['Component', 'Change', 'Why'],
           words(system.exceptions.map((each) => [each.member, each.change, each.because])),
@@ -315,7 +309,7 @@ export function guideHtml(guide: SystemGuide, css: string): string {
       )
     }
     add(
-      `<p class="secondary">${escape(system.screens.length === 0 ? 'No screen wears it yet.' : `Worn by: ${system.screens.join(', ')}.`)}</p>`,
+      `<p class="secondary">${escape(system.screens.length === 0 ? 'Not used on any screen.' : `Used on: ${system.screens.join(', ')}.`)}</p>`,
     )
   }
 
@@ -327,7 +321,7 @@ export function guideHtml(guide: SystemGuide, css: string): string {
     )
     if (palette.pins.length > 0) {
       add(
-        '<p><strong>Pinned colours.</strong> The palette sets these exactly; the system derives every other.</p>',
+        '<p><strong>Pinned colours</strong></p>',
         htmlTable(
           ['Colour', 'Mode', 'Value'],
           palette.pins.map((pin) => [
@@ -339,18 +333,18 @@ export function guideHtml(guide: SystemGuide, css: string): string {
       )
     }
     add(
-      `<p class="secondary">${escape(palette.screens.length === 0 ? 'No screen wears it yet.' : `Worn by: ${palette.screens.join(', ')}.`)}</p>`,
+      `<p class="secondary">${escape(palette.screens.length === 0 ? 'Not used on any screen.' : `Used on: ${palette.screens.join(', ')}.`)}</p>`,
     )
   }
 
   add(
     '<h2 id="tokens">Tokens</h2>',
-    '<p>Every value a component reads, as a CSS custom property, in light and dark mode. Code never writes these values: it names components, and the components read the tokens.</p>',
+    '<p>Every value your components use, in light and dark mode.</p>',
   )
   for (const tokens of guide.tokens) {
     add(`<h3>${escape(`${tokens.pairing.system} with ${tokens.pairing.palette}`)}</h3>`)
     if (tokens.fault !== undefined) {
-      add(`<p>${escape(`The tokens cannot be built: ${tokens.fault}`)}</p>`)
+      add(`<p>${escape(`Can’t show tokens: ${tokens.fault}`)}</p>`)
       continue
     }
     for (const family of tokens.families) {
@@ -369,12 +363,12 @@ export function guideHtml(guide: SystemGuide, css: string): string {
     }
   }
 
-  add('<h2 id="members">Components in use</h2>')
+  add('<h2 id="members">Components used</h2>')
   add(
     guide.members.length === 0
-      ? '<p>No screen uses a component yet.</p>'
+      ? '<p>None yet.</p>'
       : htmlTable(
-          ['Component', 'Times drawn', 'Screens'],
+          ['Component', 'Used', 'Screens'],
           words(
             guide.members.map((member) => [
               member.name,
@@ -388,9 +382,9 @@ export function guideHtml(guide: SystemGuide, css: string): string {
   add('<h2 id="one-offs">One-offs</h2>')
   add(
     guide.oneOffs.length === 0
-      ? '<p>Every screen follows the system: no one-offs.</p>'
+      ? '<p>None. Every screen follows the system.</p>'
       : [
-          '<p>Where a screen changes a component in a way the system does not give, with the reason.</p>',
+          '<p>Places where a screen doesn’t follow the system, and why.</p>',
           htmlTable(
             ['Component', 'Change', 'Kind', 'Where', 'Why'],
             words(
@@ -409,7 +403,7 @@ export function guideHtml(guide: SystemGuide, css: string): string {
   add(
     '<h2 id="screens">Screens</h2>',
     htmlTable(
-      ['Screen', 'In code', 'Wears', 'States', 'What it is for'],
+      ['Screen', 'In code', 'System', 'States', 'Description'],
       guide.screens.map((screen) => [
         escape(screen.title),
         htmlCode(screen.name),

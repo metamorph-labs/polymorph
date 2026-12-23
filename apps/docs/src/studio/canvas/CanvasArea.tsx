@@ -100,7 +100,7 @@ const groupOutline = (box: Rect, zoom: number): Rect => {
 }
 
 const DESCRIPTION =
-  'Press a frame to select it, drag it to move it, or drag across the canvas to select several. Double-click a frame, or press Enter, to open its screen. The arrow keys move between frames, and Option or Alt with the arrow keys moves the selected ones. Hold Space and drag, or scroll, to move around. Scroll with Control or Command held, or press plus and minus, to zoom, and press Shift 1 to see every frame.'
+  'Arrow keys move between frames. Enter opens one. Option or Alt with the arrow keys moves it. Plus and minus zoom.'
 
 /** How near, in screen pixels, a dragged frame's edge or middle comes to another's to line up on it. */
 const LINE_UP_REACH = 6
@@ -483,7 +483,7 @@ export function CanvasArea(slot: StudioSlotProps) {
     if (frame !== undefined) return `${frameWords(project, frame)}, selected.`
     const group =
       ids.length === 1 ? project.canvas.groups.find((each) => each.id === first) : undefined
-    if (group !== undefined) return `The group ${group.name}, selected.`
+    if (group !== undefined) return `Group ${group.name} selected.`
     return `${count(ids.length, 'thing')} selected.`
   }
 
@@ -803,19 +803,15 @@ export function CanvasArea(slot: StudioSlotProps) {
         <EmptyState
           icon="device"
           headingLevel={3}
-          title={leftOff.length > 0 ? 'Your screens aren’t on the canvas yet' : 'No screens yet'}
+          title={leftOff.length > 0 ? 'Your canvas is empty' : 'No screens yet'}
           description={
             leftOff.length > 0
-              ? 'Put them on the canvas to see them side by side, at any size and in any state.'
-              : 'Each screen you add shows here, beside the others.'
+              ? 'Add your screens to see them side by side.'
+              : 'Add your first screen to get started.'
           }
           action={
             leftOff.length > 0 ? (
-              <Button
-                label="Put every screen on the canvas"
-                disabled={!writable}
-                onClick={putEveryScreen}
-              />
+              <Button label="Add all screens" disabled={!writable} onClick={putEveryScreen} />
             ) : (
               <NewScreenButton {...slot} main />
             )

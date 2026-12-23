@@ -187,7 +187,7 @@ describe('editing a token', () => {
           token.name.includes('border') &&
           readColour(token.value) === undefined
         ) {
-          expect(!edited.ok && edited.reason, token.name).toMatch(/two decimals at most/)
+          expect(!edited.ok && edited.reason, token.name).toMatch(/^Type a hex colour/)
           continue
         }
         if (!edited.ok)
@@ -203,7 +203,7 @@ describe('editing a token', () => {
 
   it('says which setting a token follows when no override sets it', () => {
     expect(tokenEditor('--pm-motion-duration-fast')).toBeUndefined()
-    expect(tokenFollows('--pm-motion-duration-fast')).toBe('Follows Motion. No override sets it.')
+    expect(tokenFollows('--pm-motion-duration-fast')).toBe('Follows Motion.')
     expect(tokenEditor('--pm-bg-scrim')).toBeUndefined()
     expect(tokenFollows('--pm-bg-scrim')).toMatch(/the palette/)
   })

@@ -1,9 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
 import { REGISTRY } from '../../registry'
-import { firstSentence, found, KINDS, membersOf } from './members'
+import { found, KINDS, membersOf } from './members'
+import { firstSentence, PLAIN_NAMES, plainWords } from './plain'
 
 /** What Insert offers, read from the registry. */
+
+describe('the plain words a component is described in', () => {
+  it('names only components there are, in a few words each', () => {
+    const names = new Set(REGISTRY.components.map((component) => component.name))
+    expect(PLAIN_NAMES.filter((name) => !names.has(name))).toEqual([])
+    const long = REGISTRY.components.filter(
+      (component) =>
+        PLAIN_NAMES.includes(component.name) && plainWords(component).split(' ').length > 7,
+    )
+    expect(long.map((component) => component.name)).toEqual([])
+  })
+})
 
 describe('Insert’s members', () => {
   it('lists every member of the vocabulary under one kind, once', () => {

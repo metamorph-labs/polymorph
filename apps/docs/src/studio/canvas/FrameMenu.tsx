@@ -28,6 +28,7 @@ import { frameName } from './words'
  */
 
 const DEVICE_WORDS = { phone: 'phone', tablet: 'tablet', desktop: 'desktop' } as const
+const DEVICE_LABELS = { phone: 'Phone', tablet: 'Tablet', desktop: 'Desktop' } as const
 
 /** The other ways a frame's screen can be shown beside it, as the menu lists them. */
 export function besideEntries(slot: StudioSlotProps, frame: Frame): MenuLeafEntry[] {
@@ -38,20 +39,20 @@ export function besideEntries(slot: StudioSlotProps, frame: Frame): MenuLeafEntr
   const sizes = (Object.keys(DEVICE_WIDTHS) as (keyof typeof DEVICE_WIDTHS)[])
     .filter((device) => DEVICE_WIDTHS[device] !== frame.width)
     .map((device): MenuLeafEntry => ({
-      label: `On a ${DEVICE_WORDS[device]}`,
+      label: DEVICE_LABELS[device],
       onSelect: show({ kind: 'size', ...DEVICES[device], words: DEVICE_WORDS[device] }),
     }))
   const shownState = frame.state ?? screen?.states?.[0]?.id
   const states = (screen?.states ?? [])
     .filter((state) => state.id !== shownState)
     .map((state): MenuLeafEntry => ({
-      label: `In “${state.name}”`,
+      label: state.name,
       onSelect: show({ kind: 'state', state: state.id }),
     }))
   const looks: MenuLeafEntry[] = [
     frame.mode === 'dark'
-      ? { label: 'In light', onSelect: show({ kind: 'mode', mode: 'light' }) }
-      : { label: 'In dark', onSelect: show({ kind: 'mode', mode: 'dark' }) },
+      ? { label: 'Light', onSelect: show({ kind: 'mode', mode: 'light' }) }
+      : { label: 'Dark', onSelect: show({ kind: 'mode', mode: 'dark' }) },
     frame.dir === 'rtl'
       ? { label: 'Left to right', onSelect: show({ kind: 'dir', dir: 'ltr' }) }
       : { label: 'Right to left', onSelect: show({ kind: 'dir', dir: 'rtl' }) },
@@ -91,11 +92,11 @@ export function otherPairings(
       system.defaultPalette !== undefined && project.palettes[system.defaultPalette] !== undefined
         ? system.defaultPalette
         : project.manifest.main.palette
-    return [{ label: `In ${system.name}`, theme: { system: system.name, palette } }]
+    return [{ label: system.name, theme: { system: system.name, palette } }]
   })
   return frame.theme === undefined
     ? others
-    : [{ label: 'In its screen’s own system', theme: null }, ...others]
+    : [{ label: 'Screen’s own system', theme: null }, ...others]
 }
 
 /** Every entry of a frame's menu. */
@@ -110,7 +111,7 @@ export function frameEntries(slot: StudioSlotProps, frame: Frame): MenuEntry[] {
     { label: 'Open', kbd: 'Enter', onSelect: () => openFrame(setView, frame) },
     ...(beside.length === 0
       ? []
-      : [{ kind: 'submenu' as const, label: 'Show beside it', items: beside }]),
+      : [{ kind: 'submenu' as const, label: 'Compare with', items: beside }]),
     {
       label: 'Duplicate',
       icon: 'duplicate',
@@ -138,7 +139,7 @@ export function frameEntries(slot: StudioSlotProps, frame: Frame): MenuEntry[] {
         ]),
     { kind: 'separator' },
     {
-      label: 'Take off the canvas',
+      label: 'Remove from canvas',
       icon: 'remove',
       tone: 'danger',
       kbd: 'Delete',
@@ -167,7 +168,7 @@ export function FrameMenu({ frame, open, onOpenChange, ...slot }: FrameMenuProps
           size="sm"
           iconOnly
           icon="overflow"
-          label={`More for “${frameName(slot.project, frame)}”`}
+          label={`Actions for “${frameName(slot.project, frame)}”`}
         />
       }
       items={frameEntries(slot, frame)}

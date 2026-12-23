@@ -16,7 +16,7 @@ describe('the native refusal', () => {
     expect(reasons[0]).toMatch(/^A native screen’s root is a page archetype/)
     expect(new Set(reasons).size).toBe(reasons.length)
     expect(reasons.some((reason) => reason.includes('`AppShell.NavGroup`'))).toBe(true)
-    expect(refusalTitle('ios')).toBe('This screen can’t be written in SwiftUI yet')
+    expect(refusalTitle('ios')).toBe('Can’t write this screen in SwiftUI yet')
   })
 
   it('lets a screen through that keeps the contract', async () => {

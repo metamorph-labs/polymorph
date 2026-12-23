@@ -3,6 +3,7 @@ import { searchRegistry } from '@polymorph/registry/search'
 import { placeOf, type Screen, type ScreenElement } from '@polymorph/project'
 
 import { memberWords } from '../screen/names'
+import { plainWords } from './plain'
 
 /**
  * What Insert offers: the vocabulary's members by kind, in a designer's words, the parts of the
@@ -28,23 +29,16 @@ export const KINDS: readonly { tier: string; title: string }[] = [
   { tier: 'layout', title: 'Layout' },
   { tier: 'structure', title: 'Content' },
   { tier: 'controls', title: 'Controls' },
-  { tier: 'overlays', title: 'Overlays and menus' },
+  { tier: 'overlays', title: 'Overlays' },
   { tier: 'charts', title: 'Charts' },
   { tier: 'ai', title: 'AI' },
   { tier: 'icon', title: 'Icons' },
 ]
 
-/** A purpose's first sentence, as a row's description. */
-export function firstSentence(purpose: string): string {
-  const end = purpose.search(/[.:;](\s|$)/)
-  const sentence = end === -1 ? purpose : purpose.slice(0, end)
-  return sentence.trim().replace(/\s+/g, ' ')
-}
-
 const offerOf = (component: RegistryComponent): Offer => ({
   member: component.name,
   title: memberWords(component.name),
-  description: firstSentence(component.purpose),
+  description: plainWords(component),
 })
 
 /** Every member of a kind, by name. */
@@ -90,7 +84,7 @@ function partsFound(registry: Registry, query: string): Offer[] {
 const partOffer = (owner: string, part: string): Offer => ({
   member: `${owner}.${part}`,
   title: memberWords(part),
-  description: `Goes inside ${memberWords(owner)}.`,
+  description: `Part of ${memberWords(owner)}`,
 })
 
 /**

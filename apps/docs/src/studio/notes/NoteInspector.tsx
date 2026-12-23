@@ -32,7 +32,7 @@ export function NoteInspector(props: NoteInspectorProps) {
   return (
     <Stack gap={4}>
       <SegmentedControl
-        label="Kind"
+        label="Type"
         value={note.kind}
         disabled={!writable}
         onChange={(value) => changeKind(props, note.id, value === 'label' ? 'label' : 'note')}
@@ -51,12 +51,12 @@ export function NoteInspector(props: NoteInspectorProps) {
           onChange={(text) => {
             const ops = setText(project, note.id, text)
             if (ops.length > 0) {
-              dispatch(ops, { label: `Edit the ${word}`, tag: `note-text:${note.id}` })
+              dispatch(ops, { label: `Edit ${word}`, tag: `note-text:${note.id}` })
             }
           }}
         />
       </FormField>
-      <FormField label="Width" description="In the canvas’s pixels, as the screens beside it.">
+      <FormField label="Width">
         <NumberInput
           value={note.width}
           min={WIDTH_LIMITS.min}
@@ -74,7 +74,7 @@ export function NoteInspector(props: NoteInspectorProps) {
           tone="neutral"
           size="sm"
           icon="comment"
-          label="Comment on it"
+          label="Comment"
           disabled={!writable}
           onClick={() => openComments({ draft: { note: note.id } })}
         />
@@ -92,7 +92,7 @@ export function NoteInspector(props: NoteInspectorProps) {
           tone="danger"
           size="sm"
           icon="delete"
-          label={`Delete the ${word}`}
+          label={`Delete ${word}`}
           disabled={!writable}
           onClick={() => deleteNotes(props, [note.id])}
         />

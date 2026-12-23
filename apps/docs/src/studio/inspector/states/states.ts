@@ -44,15 +44,15 @@ function elementsWithStates(screen: Screen): ScreenElement[] {
 /** Why a name cannot be a state's, or `undefined` when it can. */
 export function nameFault(screen: Screen, name: string, except?: string): string | undefined {
   const trimmed = name.trim()
-  if (trimmed === '') return 'Give the state a name.'
+  if (trimmed === '') return 'Enter a name.'
   const literal = stateLiteral({ id: except ?? '', name: trimmed })
   const twin = statesOf(screen).find(
     (state) => state.id !== except && stateLiteral(state) === literal,
   )
   if (twin === undefined) return undefined
   return twin.name === trimmed
-    ? `This screen already has a state called “${twin.name}”.`
-    : `“${trimmed}” reads the same as “${twin.name}” in code. Choose a name that differs by more than capitals or spaces.`
+    ? `“${twin.name}” already exists.`
+    : `Too similar to “${twin.name}”. Choose another name.`
 }
 
 /** The first of `base`, `base 2`, `base 3`… that is free on the screen. */
@@ -111,7 +111,7 @@ export function duplicateState(
   const states = statesOf(screen)
   const index = states.findIndex((state) => state.id === id)
   const original = states[index]
-  if (original === undefined) return { ok: false, reason: 'The screen has no such state.' }
+  if (original === undefined) return { ok: false, reason: 'That state is gone.' }
   const copy: ScreenState = {
     id: make('state'),
     name: freeName(screen, `${original.name} copy`),
@@ -138,7 +138,7 @@ export function moveState(screen: Screen, id: string, by: -1 | 1): Planned {
   const index = states.findIndex((state) => state.id === id)
   const to = index + by
   if (index === -1 || to < 0 || to >= states.length) {
-    return { ok: false, reason: 'The state cannot move further.' }
+    return { ok: false, reason: 'It can’t move further.' }
   }
   const [moved] = states.splice(index, 1)
   states.splice(to, 0, moved as ScreenState)
@@ -188,7 +188,7 @@ export function removalOf(project: Project, screen: Screen, id: string): Removal
 export function removeState(project: Project, screen: Screen, id: string): Planned {
   const states = statesOf(screen)
   if (!states.some((state) => state.id === id)) {
-    return { ok: false, reason: 'The screen has no such state.' }
+    return { ok: false, reason: 'That state is gone.' }
   }
   const ops: Operation[] = []
   const removal = removalOf(project, screen, id)
@@ -196,7 +196,7 @@ export function removeState(project: Project, screen: Screen, id: string): Plann
   for (const element of removal.elements) {
     const built = removeElement(project, screen.id, element.id)
     if (!built.ok)
-      return { ok: false, reason: 'An element shown only in this state cannot be removed.' }
+      return { ok: false, reason: 'Couldn’t remove an element that only shows in this state.' }
     ops.push(...built.ops)
     for (const place of places(element)) leaving.add(place.node.id)
   }
@@ -240,7 +240,7 @@ export function showIn(screen: Screen, element: ScreenElement, shown: readonly s
   if (kept.length === 0) {
     return {
       ok: false,
-      reason: 'An element shows in at least one state. To take it away, delete it.',
+      reason: 'It must show in at least one state. To remove it, delete it.',
     }
   }
   const every = kept.length === order.length

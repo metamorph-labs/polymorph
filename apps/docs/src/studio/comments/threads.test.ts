@@ -62,11 +62,11 @@ describe('where a thread is', () => {
   it('says when the place is gone, and holds such a thread out of place', () => {
     const project = withStates()
     const element = { screen: SCREEN, element: 'n_gone0000' }
-    expect(targetWords(project, element)).toBe('Welcome view: an element that is gone')
+    expect(targetWords(project, element)).toBe('Welcome view: deleted element')
     expect(inPlace(project, element)).toBe(false)
     expect(inPlace(project, { screen: SCREEN, state: 'st_gone0000' })).toBe(false)
     expect(inPlace(project, { screen: 'scr_gone0000' })).toBe(false)
-    expect(targetWords(project, { note: 'nte_gone0000' })).toBe('A note that is gone')
+    expect(targetWords(project, { note: 'nte_gone0000' })).toBe('Deleted note')
     expect(inPlace(project, { screen: SCREEN, element: 'n_start000' })).toBe(true)
   })
 })

@@ -4,7 +4,7 @@ import { NO_VIEWS, viewsOn, type ScreenViews } from './views'
 
 /**
  * What a designer sees while a view is on: which views the screen is seen through, what each
- * shows and what it cannot, and the way to turn them off. It says nothing while every view is off.
+ * shows, and the way to turn them off. It says nothing while every view is off.
  */
 export interface ViewsNoticeProps {
   views: ScreenViews
@@ -24,13 +24,13 @@ export function ViewsNotice({ views, onChange }: ViewsNoticeProps) {
   return (
     <Alert
       tone="info"
-      title={`Seen as: ${viewNames(views)}`}
+      title={`Previewing: ${viewNames(views)}`}
       action={
         <Button
           variant="soft"
           tone="accent"
           size="sm"
-          label={on.length === 1 ? 'Turn the view off' : 'Turn the views off'}
+          label={on.length === 1 ? 'Turn off' : 'Turn off'}
           onClick={() => onChange(NO_VIEWS)}
         />
       }
@@ -38,14 +38,9 @@ export function ViewsNotice({ views, onChange }: ViewsNoticeProps) {
       <Stack gap={2}>
         {on.map((view) => (
           <Text key={view.kind} size="sm">
-            {on.length === 1
-              ? `${view.shows} ${view.cannot}`
-              : `${view.name}: ${view.shows} ${view.cannot}`}
+            {on.length === 1 ? view.shows : `${view.name}: ${view.shows}`}
           </Text>
         ))}
-        <Text size="sm" tone="secondary">
-          A view changes only how Studio shows your screens, never your project.
-        </Text>
       </Stack>
     </Alert>
   )

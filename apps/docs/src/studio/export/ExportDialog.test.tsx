@@ -95,7 +95,7 @@ describe('ExportDialog', () => {
   it('lists the files and downloads them as one archive or one at a time', async () => {
     const downloads: Downloaded[] = []
     mount(null, downloads)
-    const dialog = page.getByRole('dialog', { name: 'Export your design' })
+    const dialog = page.getByRole('dialog', { name: 'Export design system' })
     await expect.element(dialog).toBeVisible()
     await expect.element(dialog.getByText('tokens.json', { exact: true })).toBeVisible()
     await expect.element(dialog.getByText(/^Design tokens for design tools · /)).toBeVisible()
@@ -120,9 +120,9 @@ describe('ExportDialog', () => {
     const exportFolder = await folder.getDirectoryHandle('export', { create: true })
     exportFolder.files.set('notes.txt', new Uint8Array([1]))
     mount(folder, [])
-    const dialog = page.getByRole('dialog', { name: 'Export your design' })
-    await userEvent.click(dialog.getByRole('button', { name: 'Write into export/' }))
-    await expect.element(dialog.getByText('Written to export/ in My product.')).toBeVisible()
+    const dialog = page.getByRole('dialog', { name: 'Export design system' })
+    await userEvent.click(dialog.getByRole('button', { name: 'Save to export/' }))
+    await expect.element(dialog.getByText('Saved to export/ in My product.')).toBeVisible()
     expect([...exportFolder.files.keys()].sort()).toEqual([
       'README.md',
       'notes.txt',
@@ -135,7 +135,7 @@ describe('ExportDialog', () => {
 
   it('has no accessibility faults', async () => {
     mount(new MemoryFolder('My product'), [])
-    const dialog = page.getByRole('dialog', { name: 'Export your design' })
+    const dialog = page.getByRole('dialog', { name: 'Export design system' })
     await expect.element(dialog).toBeVisible()
     expect(await accessibilityFaults(dialog.element() as HTMLElement)).toEqual([])
   })

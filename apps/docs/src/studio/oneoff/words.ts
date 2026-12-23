@@ -32,7 +32,7 @@ export function wishWords(wish: Wish): string {
     case 'density':
       return `${wish.value} density`
     case 'tone':
-      return 'the opposite tone'
+      return 'inverted colours'
   }
 }
 
@@ -47,25 +47,25 @@ export function oneOffWords(place: Pick<OneOffPlace, 'wish' | 'component'>): str
     case 'density':
       return `${value} density`
     case 'tone':
-      return value === 'inverse' ? 'the opposite tone' : `${value} tone`
+      return value === 'inverse' ? 'inverted colours' : `${value} tone`
     case 'bespoke':
-      return 'drawn its own way'
+      return 'custom'
     case 'thirdparty':
-      return 'drawn by another library'
+      return 'from another library'
     case 'patch': {
       let fields: unknown
       try {
         fields = JSON.parse(value)
       } catch {
-        return 'its own look'
+        return 'custom look'
       }
-      if (typeof fields !== 'object' || fields === null) return 'its own look'
+      if (typeof fields !== 'object' || fields === null) return 'custom look'
       const words = Object.entries(fields).map(([field, step]) =>
         field === 'radius'
           ? (RADIUS_WORDS[String(step)] ?? `${String(step)} corners`)
           : `${SIDE_WORDS[field] ?? field} ${String(step)}`,
       )
-      return words.length === 0 ? 'its own look' : listWords(words)
+      return words.length === 0 ? 'custom look' : listWords(words)
     }
     default:
       return place.wish
@@ -76,30 +76,29 @@ export function oneOffWords(place: Pick<OneOffPlace, 'wish' | 'component'>): str
 export function rungWords(rung: 1 | 2 | 3 | 4, member: string): string {
   switch (rung) {
     case 1:
-      return `Sets this ${member}’s own setting. Nothing else changes.`
+      return 'Nothing else changes.'
     case 2:
-      return `Wraps this ${member} so it is drawn that way. Other ${member}s keep the system’s look, and the list of one-offs keeps this one.`
+      return `Other ${member.toLowerCase()}s stay the same.`
     case 3:
-      return `Changes this ${member} only. Other ${member}s keep the system’s look, and the list of one-offs keeps this one.`
+      return `Other ${member.toLowerCase()}s stay the same.`
     case 4:
-      return `Draws this part its own way, outside the system. Use it when nothing else fits.`
+      return 'Drawn outside your system. A last resort.'
   }
 }
 
 /** Where a one-off is: on a screen, or in a block. */
 export function placeWords(project: Project, place: Pick<OneOffPlace, 'screen' | 'block'>): string {
   if (place.block !== undefined) {
-    return `In the block “${project.blocks[place.block]?.name ?? place.block}”`
+    return `Block “${project.blocks[place.block]?.name ?? place.block}”`
   }
   const screen = place.screen === undefined ? undefined : project.screens[place.screen]
-  return screen === undefined ? '' : `On “${screenWords(screen)}”`
+  return screen === undefined ? '' : `${screenWords(screen)}`
 }
 
 /** What a change to a system reaches, for “Update the system” and for folding. */
 export function impactWords(project: Project, impact: Impact): string {
-  const system = `“${impact.system}”`
   if (impact.screens.length === 0 && impact.blocks.length === 0) {
-    return `No screen in ${system} draws it yet, so nothing on your screens moves now.`
+    return 'Not used on any screen yet.'
   }
   const parts: string[] = []
   if (impact.screens.length > 0) {
@@ -114,5 +113,5 @@ export function impactWords(project: Project, impact: Impact): string {
     const names = impact.blocks.map((id) => `“${project.blocks[id]?.name ?? id}”`)
     parts.push(`${impact.blocks.length === 1 ? 'the block' : 'the blocks'} ${listWords(names)}`)
   }
-  return `Changes ${listWords(parts)} in ${system}.`
+  return `Changes ${listWords(parts)}.`
 }

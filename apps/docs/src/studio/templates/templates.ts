@@ -59,14 +59,14 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'empty',
     title: 'Empty',
-    description: 'A blank screen to build on.',
+    description: 'A blank screen.',
     member: null,
     root: { id: 'n_empty000', component: 'Stack', props: { gap: 4 } },
   },
   {
     id: 'app-shell',
     title: 'App with a sidebar',
-    description: 'A sidebar of places to go, with a page beside it.',
+    description: 'Navigation on the side.',
     member: 'AppShell',
     root: {
       id: 'n_shell000',
@@ -108,8 +108,8 @@ export const TEMPLATES: readonly Template[] = [
           id: 'n_shellemp',
           component: 'EmptyState',
           props: {
-            title: 'This page is empty',
-            description: 'Put a page here, such as a list or a form.',
+            title: 'Nothing here yet',
+            description: 'Add your content here.',
             icon: 'inbox',
           },
         },
@@ -119,7 +119,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'list-page',
     title: 'List',
-    description: 'Records in a table, with a way to filter them and an empty state.',
+    description: 'A table with search and filters.',
     member: 'ListPage',
     root: {
       id: 'n_list0000',
@@ -180,7 +180,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'detail-page',
     title: 'Detail',
-    description: 'One record: its title, its status and what it holds.',
+    description: 'One item in full.',
     member: 'DetailPage',
     root: {
       id: 'n_detail00',
@@ -197,20 +197,20 @@ export const TEMPLATES: readonly Template[] = [
         ],
         actions: button('n_detailbt', 'Edit', true),
       },
-      children: [text('n_detailtx', 'Describe the record here.')],
+      children: [text('n_detailtx', 'Add a description.')],
     },
   },
   {
     id: 'form-page',
     title: 'Form',
-    description: 'Fields to fill in, with the actions that save or cancel them.',
+    description: 'Fields to fill in and save.',
     member: 'FormPage',
     root: {
       id: 'n_form0000',
       component: 'FormPage',
       props: {
         title: 'New project',
-        description: 'Give the project a name. You can change it later.',
+        description: 'You can change this later.',
         actions: [button('n_formcncl', 'Cancel'), button('n_formsave', 'Create project', true)],
       },
       children: [
@@ -222,7 +222,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'settings-page',
     title: 'Settings',
-    description: 'Groups of settings, each a row with its control.',
+    description: 'Options in groups.',
     member: 'SettingsPage',
     root: {
       id: 'n_settin00',
@@ -239,7 +239,7 @@ export const TEMPLATES: readonly Template[] = [
               component: 'SettingsRow',
               props: {
                 label: 'Email me about replies',
-                description: 'One email for each reply to something you wrote.',
+                description: 'One email per reply.',
                 control: { id: 'n_settsw00', component: 'Switch', props: { checked: true } },
               },
             },
@@ -251,7 +251,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'dashboard',
     title: 'Dashboard',
-    description: 'Headline numbers, with panels for charts below them.',
+    description: 'Key numbers and charts.',
     member: 'Dashboard',
     root: {
       id: 'n_dash0000',
@@ -263,7 +263,7 @@ export const TEMPLATES: readonly Template[] = [
             id: 'n_dashpnl0',
             component: 'Dashboard.Panel',
             props: { title: 'Activity' },
-            children: [text('n_dashtx00', 'Put a chart here.')],
+            children: [text('n_dashtx00', 'Add a chart here.')],
           },
         ],
       },
@@ -272,7 +272,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'auth-page',
     title: 'Sign in',
-    description: 'A short form on its own, such as signing in or signing up.',
+    description: 'Sign in or sign up.',
     member: 'AuthPage',
     root: {
       id: 'n_auth0000',
@@ -296,7 +296,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'master-detail-page',
     title: 'List and detail',
-    description: 'A list beside the record chosen from it.',
+    description: 'A list with the item beside it.',
     member: 'MasterDetailPage',
     root: {
       id: 'n_mast0000',
@@ -306,14 +306,14 @@ export const TEMPLATES: readonly Template[] = [
         listLabel: 'Messages',
         backLabel: 'Messages',
         onBack: { $: 'onBack' },
-        emptyState: empty('Nothing chosen', 'Choose a message to read it here.'),
+        emptyState: empty('Nothing selected', 'Choose a message to read it.'),
         list: {
           id: 'n_mastlist',
           component: 'List',
           props: { label: 'Messages' },
           children: items('mastit', ['Welcome aboard', 'Your invoice', 'Team update']),
         },
-        detail: text('n_masttx00', 'The chosen message reads here.'),
+        detail: text('n_masttx00', 'The message shows here.'),
       },
     },
     inputs: [{ name: 'onBack', type: '() => void' }],
@@ -321,7 +321,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'search-page',
     title: 'Search',
-    description: 'A search field, with what it finds below it.',
+    description: 'Search and results.',
     member: 'SearchPage',
     root: {
       id: 'n_srch0000',
@@ -330,7 +330,7 @@ export const TEMPLATES: readonly Template[] = [
         title: 'Search',
         searchLabel: 'Search',
         search: { id: 'n_srchin00', component: 'SearchInput', props: { placeholder: 'Search…' } },
-        emptyState: empty('Nothing found', 'Try other words.'),
+        emptyState: empty('Nothing found', 'Try different words.'),
       },
       children: [
         {
@@ -345,7 +345,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'conversation-page',
     title: 'Conversation',
-    description: 'A thread of messages with an assistant, and where to write the next.',
+    description: 'Chat with an assistant.',
     member: 'ConversationPage',
     root: {
       id: 'n_conv0000',
@@ -362,7 +362,7 @@ export const TEMPLATES: readonly Template[] = [
               component: 'EmptyState',
               props: {
                 title: 'Ask anything',
-                description: 'The answers show here.',
+                description: 'Answers show here.',
                 icon: 'comment',
               },
             },

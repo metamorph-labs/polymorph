@@ -17,7 +17,6 @@ import { useMemo } from 'react'
 
 import { GalleryFrame } from '../../harness/studio/GalleryFrame'
 import { SheetLayout } from '../../harness/studio/SheetLayout'
-import { pairingWords } from '../state/pairing-words'
 import { REGISTRY } from '../../registry'
 import { memberWords } from '../screen/names'
 import type { StudioSlotProps } from '../shell/slots'
@@ -32,7 +31,6 @@ import {
   sheetMembers,
   sheetPairing,
   stateDrawing,
-  type SheetMember,
   type SheetState,
 } from './members'
 
@@ -55,9 +53,9 @@ const MODE_CHOICES = [
 const MEMBERS = sheetMembers(REGISTRY)
 
 /** The words for a member that has no state of the kind asked for. */
-function noState(member: SheetMember, state: SheetState): string {
+function noState(state: SheetState): string {
   const said = SHEET_STATES.find((choice) => choice.value === state)?.label.toLowerCase() ?? state
-  return `${memberWords(member.name)} has no ${said} state of its own.`
+  return `No ${said} state.`
 }
 
 export function SystemSheet({
@@ -88,14 +86,11 @@ export function SystemSheet({
     <Stack gap={4}>
       <Stack gap={1}>
         <Heading level={2} size="lg">
-          Your components
+          Components
         </Heading>
-        <Text size="sm" tone="secondary">
-          {`Everything your screens are built from, drawn in ${pairingWords(pairing, project)}. Open one to see what it is made of and to change how it alone looks.`}
-        </Text>
       </Stack>
       <Inline gap={4} wrap align="end">
-        <FormField label="Find a component">
+        <FormField label="Search">
           <SearchInput
             value={sheet.query}
             placeholder="Button, table, date…"
@@ -104,7 +99,7 @@ export function SystemSheet({
         </FormField>
         <FormField label="Category">
           <Select
-            emptyOption="Every category"
+            emptyOption="All"
             options={CATEGORIES.map((category) => ({
               value: category.tier,
               label: category.label,
@@ -113,7 +108,7 @@ export function SystemSheet({
             onChange={(category) => set({ category })}
           />
         </FormField>
-        <FormField label="Show">
+        <FormField label="Mode">
           <SegmentedControl
             label="Modes"
             options={MODE_CHOICES}
@@ -134,28 +129,26 @@ export function SystemSheet({
 
   return (
     <SheetLayout
-      label="Your components"
+      label="Components"
       head={head}
       startPanel={view.panels.design}
       endPanel={view.panels.history}
     >
       <Stack gap={5}>
         {look.ok ? null : (
-          <Alert tone="warning" title="Your system can’t be drawn right now">
+          <Alert tone="warning" title="Can’t draw your system right now">
             {look.reason}
           </Alert>
         )}
         {look.ok && look.iconFaults.length > 0 ? (
-          <Alert tone="warning" title="Some of your icons can’t be drawn">
+          <Alert tone="warning" title="Some icons can’t be drawn">
             {look.iconFaults.join(' ')}
           </Alert>
         ) : null}
         <Text size="sm" tone="secondary">
-          {shown.length === 1 ? 'One component' : `${String(shown.length)} components`}
+          {shown.length === 1 ? '1 component' : `${String(shown.length)} components`}
         </Text>
-        {shown.length === 0 ? (
-          <Text>No component matches those words. Try fewer words, or every category.</Text>
-        ) : null}
+        {shown.length === 0 ? <Text>Nothing found.</Text> : null}
         {shown.map((member) => {
           const drawing = stateDrawing(member, sheet.state)
           const changes = counts.get(member.slug) ?? 0
@@ -164,13 +157,13 @@ export function SystemSheet({
               key={member.name}
               as="section"
               title={memberWords(member.name)}
-              description={member.purpose}
+              description={member.about}
               headingLevel={3}
               trailing={
                 <Inline gap={2} align="center">
                   {changes > 0 ? (
                     <Badge tone="accent" variant="soft">
-                      {changes === 1 ? 'One change' : `${String(changes)} changes`}
+                      {changes === 1 ? '1 override' : `${String(changes)} overrides`}
                     </Badge>
                   ) : null}
                   <Button
@@ -185,7 +178,7 @@ export function SystemSheet({
             >
               {!look.ok ? null : drawing === null ? (
                 <Text size="sm" tone="secondary">
-                  {noState(member, sheet.state)}
+                  {noState(sheet.state)}
                 </Text>
               ) : (
                 <Grid columns={modes.length === 2 ? 2 : 1} minColumns={1} gap={4}>

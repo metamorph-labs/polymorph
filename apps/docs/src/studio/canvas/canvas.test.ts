@@ -332,9 +332,7 @@ describe('screens and their frames', () => {
     )
     expect(unframed(bare)).toHaveLength(starter.manifest.screens.length)
     const change = frameEveryScreen(bare, { width: 1280, height: 800 }, space, maker())
-    expect(change?.label).toBe(
-      `Put ${String(starter.manifest.screens.length)} screens on the canvas`,
-    )
+    expect(change?.label).toBe(`Add ${String(starter.manifest.screens.length)} screens to canvas`)
     expect(unframed(apply(change?.ops ?? [], bare))).toEqual([])
   })
 })

@@ -127,11 +127,11 @@ export function connectAgent(code: string): void {
         if (by !== 'studio') {
           toast({
             tone: 'info',
-            title: by === 'agent' ? `${agent} ended the connection` : `${agent} is disconnected`,
+            title: by === 'agent' ? `${agent} disconnected` : `${agent} disconnected`,
             description:
               by === 'agent'
-                ? 'Its changes stay in History, where you can undo them.'
-                : 'The window that connects Studio to your agent was closed.',
+                ? 'You can still undo its changes in History.'
+                : 'The pop-up was closed.',
           })
         }
       },

@@ -51,7 +51,7 @@ const ITEMS: LayerTreeItem[] = [
         label: 'FormField',
         detail: 'One-time code',
         muted: true,
-        note: 'Not drawn in this state',
+        note: 'Not in this state',
       },
       { id: 'button', label: 'Button', detail: 'Sign in' },
     ],

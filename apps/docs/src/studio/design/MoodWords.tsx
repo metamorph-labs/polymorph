@@ -29,9 +29,9 @@ import { LookSample } from './Samples'
  */
 
 const WORD_GROUPS = [
-  { reading: 'read', label: 'Words used', tone: 'success' },
-  { reading: 'unknown', label: 'Words not understood', tone: 'warning' },
-  { reading: 'unread', label: 'Words known that changed nothing', tone: 'neutral' },
+  { reading: 'read', label: 'Understood', tone: 'success' },
+  { reading: 'unknown', label: 'Not understood', tone: 'warning' },
+  { reading: 'unread', label: 'No effect', tone: 'neutral' },
 ] as const
 
 function WordsRead({ words }: { words: readonly ReadWord[] }) {
@@ -107,9 +107,7 @@ export function MoodWords({ engine }: { engine?: Proposer }) {
         })),
       )
     } catch (error) {
-      setFailure(
-        `The looks could not be made: ${error instanceof Error ? error.message : String(error)}`,
-      )
+      setFailure(`Couldn’t make looks: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
       setPending(false)
     }
@@ -119,7 +117,7 @@ export function MoodWords({ engine }: { engine?: Proposer }) {
     const refused = change(
       `look-${String(index)}`,
       lookOps(look, system, palette),
-      `Used a look: ${words.trim()}`,
+      `Use look: ${words.trim()}`,
     )
     if (refused.length === 0) setUsed(index)
   }
@@ -128,41 +126,37 @@ export function MoodWords({ engine }: { engine?: Proposer }) {
     <Stack gap={4}>
       <FormField
         label="Describe the look"
-        description="Use your own words: calm, warm and editorial; bold with round corners; quiet, for a bank."
+
         {...(failure === undefined ? {} : { error: failure })}
       >
         <Textarea rows={2} value={words} onChange={(text) => setWords(text)} />
       </FormField>
       {looks === null ? null : <WordsRead words={looks[0]?.answer.words ?? []} />}
       {pinned ? (
-        <Switch
-          label="Keep the colours you pinned"
-          checked={keepPins}
-          onCheckedChange={setKeepPins}
-        />
+        <Switch label="Keep pinned colours" checked={keepPins} onCheckedChange={setKeepPins} />
       ) : null}
       <Inline gap={3} wrap align="center">
         <Button
-          label="Show three looks"
+          label="Show 3 looks"
           disabled={words.trim() === ''}
           loading={pending}
           onClick={() => void show()}
         />
         {looks === null ? null : (
-          <Switch label="Show them in dark mode" checked={dark} onCheckedChange={setDark} />
+          <Switch label="Dark mode" checked={dark} onCheckedChange={setDark} />
         )}
       </Inline>
       {looks === null ? null : (
-        <Grid columns={3} minColumns={3} gap={3}>
+        <Grid columns={1} gap={3}>
           {looks.map((look, index) => {
             const spot = `look-${String(index)}`
             const error = errorAt(spot)
             return (
               <Stack key={`${look.answer.basedOn.system}-${String(index)}`} gap={3}>
                 <Stack gap={1}>
-                  <Heading level={3} size="md">{`Look ${String(index + 1)}`}</Heading>
+                  <Heading level={3} size="md">{`Option ${String(index + 1)}`}</Heading>
                   <Text size="sm" tone="secondary">
-                    {`Starts from ${look.answer.basedOn.system}`}
+                    {`Based on ${look.answer.basedOn.system}`}
                   </Text>
                 </Stack>
                 <Stack gap={3}>
@@ -176,15 +170,15 @@ export function MoodWords({ engine }: { engine?: Proposer }) {
                   </Text>
                   {look.answer.lawful ? null : (
                     <Text size="sm">
-                      {`This look breaks a rule: ${compact(look.answer.faults)}${pinned && keepPins ? ' Try it without the colours you pinned.' : ''}`}
+                      {`Can’t be used: ${compact(look.answer.faults)}${pinned && keepPins ? ' Try without pinned colours.' : ''}`}
                     </Text>
                   )}
                   {error === undefined ? null : <Text size="sm">{error}</Text>}
                   <Inline gap={2} align="center">
                     <Button
-                      label="Use this look"
+                      label="Use this"
                       variant="soft"
-                      aria-label={`Use this look, look ${String(index + 1)}`}
+                      aria-label={`Use option ${String(index + 1)}`}
                       disabled={!look.answer.lawful}
                       onClick={() => use(look, index)}
                     />

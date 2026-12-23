@@ -81,7 +81,7 @@ describe('a new screen', () => {
     await expect.element(name).toHaveValue('Untitled')
     await userEvent.fill(name, 'Sign in')
     await userEvent.click(dialog.getByRole('button', { name: 'Add screen' }))
-    await expect.element(dialog.getByText('Another screen is called “Sign in”.')).toBeVisible()
+    await expect.element(dialog.getByText('“Sign in” already exists.')).toBeVisible()
     await userEvent.fill(name, 'Projects')
     await userEvent.click(dialog.getByRole('button', { name: 'Add screen' }))
 

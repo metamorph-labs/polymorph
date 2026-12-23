@@ -40,9 +40,9 @@ export function followItems(
       const what = element === undefined ? 'An element' : elementWords(element)
       return {
         id: `${arrow.id}:${frame.id}`,
-        label: `${what} opens ${placeWords(project, arrow.to)}`,
+        label: `${what} goes to ${placeWords(project, arrow.to)}`,
         disabled: to === null,
-        ...(to === null ? { hint: 'Not on the canvas' } : {}),
+        ...(to === null ? { hint: 'Not on canvas' } : {}),
         onSelect: () => {
           if (to !== null) onFollow(to.id)
         },
@@ -87,11 +87,9 @@ export function FollowArrows({ project, frame, way, onClose, onFollow }: FollowA
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
-      label={way === 'arrive' ? 'Arrows that arrive here' : 'Arrows that leave here'}
+      label={way === 'arrive' ? 'Arrows in' : 'Arrows out'}
       placeholder={way === 'arrive' ? 'Go to where an arrow starts' : 'Follow an arrow'}
-      emptyMessage={
-        way === 'arrive' ? 'No arrow arrives at this frame.' : 'No arrow leaves this frame.'
-      }
+      emptyMessage={way === 'arrive' ? 'No arrows in.' : 'No arrows out.'}
       items={items}
     />
   )

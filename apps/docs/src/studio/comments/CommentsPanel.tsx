@@ -105,14 +105,16 @@ export function CommentsPanel(props: CommentsPanelProps) {
         <ThreadList {...props} target={target} />
       )}
       <Inline gap={2} align="center" wrap>
-        <Text size="sm" tone="secondary">
-          {author === '' ? 'You haven’t given your name yet.' : `You comment as ${author}.`}
-        </Text>
+        {author === '' ? null : (
+          <Text size="sm" tone="secondary">
+            {`Commenting as ${author}`}
+          </Text>
+        )}
         <Button
           variant="ghost"
           tone="neutral"
           size="sm"
-          label={author === '' ? 'Give your name' : 'Change your name'}
+          label={author === '' ? 'Add your name' : 'Change'}
           onClick={() => setNaming(() => () => {})}
         />
       </Inline>
@@ -159,12 +161,12 @@ function ThreadList({
         </Inline>
         <Text size="sm" tone="secondary">
           {target === null
-            ? 'Select a screen, an element or a note to comment on it.'
-            : `${sentence(`On ${targetWords(project, target)}`)} Press C to start one from anywhere.`}
+            ? 'Select something to comment on.'
+            : `${sentence(`On ${targetWords(project, target)}`)}`}
         </Text>
       </Stack>
       <SegmentedControl
-        label="Which comments"
+        label="Filter"
         size="sm"
         value={comments.show}
         onChange={(value) => showList(value === 'resolved' ? 'resolved' : 'open')}
@@ -175,9 +177,7 @@ function ThreadList({
       />
       {listed.length === 0 ? (
         <Text size="sm" tone="secondary">
-          {comments.show === 'open'
-            ? 'No open comments. Comments you and others leave on screens and notes show here.'
-            : 'No resolved comments yet.'}
+          {comments.show === 'open' ? 'No open comments.' : 'Nothing resolved yet.'}
         </Text>
       ) : (
         <List label={comments.show === 'open' ? 'Open comments' : 'Resolved comments'}>
@@ -187,7 +187,7 @@ function ThreadList({
             return (
               <List.Item
                 key={each.id}
-                title={threadWords(each) || 'An empty comment'}
+                title={threadWords(each) || 'Empty comment'}
                 description={`${first?.author || 'Someone'} · ${targetWords(project, each.on)}${
                   replies === 0
                     ? ''
@@ -200,7 +200,7 @@ function ThreadList({
                 trailing={
                   inPlace(project, each.on) ? undefined : (
                     <Badge tone="warning" variant="soft">
-                      Lost its place
+                      Unpinned
                     </Badge>
                   )
                 }
@@ -258,7 +258,7 @@ function Composer({
 
   return (
     <Stack gap={3}>
-      <FormField label={label} description="Command or Control with Enter sends it.">
+      <FormField label={label} description="Command or Control with Enter sends.">
         <Textarea
           controlRef={field}
           value={text}
@@ -301,7 +301,7 @@ function NewComment({
     signed(() => {
       const step = startThread(on, newComment(readAuthor(), text))
       if (!dispatch(step.ops, { label: step.label }).ok) {
-        toast({ tone: 'danger', title: 'The comment couldn’t be added' })
+        toast({ tone: 'danger', title: 'Couldn’t add the comment' })
         return
       }
       sent()
@@ -371,7 +371,7 @@ function ThreadView({
             tone="neutral"
             size="sm"
             icon="delete"
-            label="Delete the reply"
+            label="Delete reply"
             onClick={() => {
               run(deleteComment(thread, comment.id))
             }}
@@ -392,7 +392,7 @@ function ThreadView({
           tone="neutral"
           size="sm"
           icon="back"
-          label="All comments"
+          label="Back"
           onClick={() => showThread(null)}
         />
       </Inline>
@@ -405,7 +405,7 @@ function ThreadView({
             variant="outline"
             tone="neutral"
             size="sm"
-            label={onNote(thread.on) ? 'Show the note' : 'Show where it is'}
+            label={onNote(thread.on) ? 'Show note' : 'Show on screen'}
             disabled={!placed && onNote(thread.on)}
             onClick={() => show(thread.on)}
           />
@@ -421,7 +421,6 @@ function ThreadView({
                 toast({
                   tone: 'success',
                   title: 'Resolved',
-                  description: 'It’s listed under Resolved.',
                 })
               }
             }}
@@ -431,14 +430,14 @@ function ThreadView({
       {placed || onNote(thread.on) ? null : (
         <Alert
           tone="warning"
-          title="This comment lost its place"
+          title="Not pinned to anything"
           action={
             writable ? (
               <Button
                 variant="ghost"
                 tone="neutral"
                 size="sm"
-                label="Pin it to the screen"
+                label="Pin here"
                 onClick={() => {
                   if ('screen' in thread.on) {
                     run(repin(project, thread, { screen: thread.on.screen }))
@@ -448,8 +447,7 @@ function ThreadView({
             ) : undefined
           }
         >
-          What it was on is no longer on the screen. It stays here until you pin it again or delete
-          it.
+          What this was about has been deleted.
         </Alert>
       )}
       {first === undefined ? null : (
@@ -471,7 +469,7 @@ function ThreadView({
             tone="danger"
             size="sm"
             icon="delete"
-            label="Delete the thread"
+            label="Delete thread"
             onClick={() => {
               if (run(deleteThread(thread))) showThread(null)
             }}

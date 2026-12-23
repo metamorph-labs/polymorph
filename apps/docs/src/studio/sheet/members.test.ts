@@ -103,8 +103,7 @@ describe('member exceptions', () => {
   })
 
   it('says how far a change reaches', () => {
-    expect(impactWords('Card', [], 0)).toBe('No screen wears this system yet.')
-    expect(impactWords('Card', [], 2)).toBe('No screen draws a Card yet.')
-    expect(impactWords('Card', [{ name: 'A' }, { name: 'B' }], 2)).toBe('Card on 2 screens')
+    expect(impactWords([])).toBe('Not used on any screen yet.')
+    expect(impactWords([{ name: 'A' }, { name: 'B' }])).toBe('2 screens')
   })
 })

@@ -60,7 +60,7 @@ import { useLiveAgent } from './live/useLiveAgent'
 
 /**
  * Studio: where a designer makes their product's own design system and designs its screens with
- * it, in the browser (`docs/studio.md`). The page is reached at `/studio` and is a chunk of its
+ * it, in the browser (`docs/studio-internals.md`). The page is reached at `/studio` and is a chunk of its
  * own, so no other page of the site loads it (`pages.ts`).
  *
  * The page is composed from members. What no member can be, the canvas, the panels that float
@@ -107,8 +107,7 @@ export interface StudioPageProps {
 export function StudioPage({ design, canvas, preview, session: given, tour }: StudioPageProps) {
   useMeta({
     title: 'Studio',
-    description:
-      'Make your product’s own design system and design its screens with it, right in your browser. Every screen follows the system you set.',
+    description: 'Design your product’s screens in your own design system, in your browser.',
   })
 
   // The fonts of the system the page wears. The site loads the fonts of the system on `<html>`,

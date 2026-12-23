@@ -56,59 +56,52 @@ describe('the flow section', () => {
 
   it('points a button at a screen and a state, then at nothing, one step each', async () => {
     drawn = drawSection(FlowSection, starter, SIGN_IN, [SIGN_IN_BUTTON])
-    await expect.element(page.getByRole('heading', { name: 'When pressed' })).toBeVisible()
-    await expect
-      .element(page.getByText('When you play, pressing it does what it does on its own.'))
-      .toBeVisible()
+    await expect.element(page.getByRole('heading', { name: 'On click' })).toBeVisible()
 
-    await choose('Opens', 'Overview')
+    await choose('Go to', 'Overview')
     const [arrow] = arrowsFrom(drawn.project(), SIGN_IN_BUTTON)
     expect(arrow?.to).toEqual({ screen: 'scr_overvw00' })
-    expect(drawn.sent.at(-1)?.details.label).toBe('Button “Sign in” opens Overview')
-    await expect.element(page.getByText('When you play, pressing it opens Overview.')).toBeVisible()
+    expect(drawn.sent.at(-1)?.details.label).toBe('Button “Sign in” goes to Overview')
 
-    await choose('In the state', 'Loading')
+    await choose('State', 'Loading')
     expect(arrowsFrom(drawn.project(), SIGN_IN_BUTTON)[0]?.to.state).toBeDefined()
-    await expect
-      .element(page.getByText('When you play, pressing it opens Overview, Loading.'))
-      .toBeVisible()
     expect(await accessibilityFaults(drawn.host)).toEqual([])
 
-    await choose('Opens', 'Nothing')
+    await choose('Go to', 'None')
     expect(arrowsFrom(drawn.project(), SIGN_IN_BUTTON)).toEqual([])
-    expect(drawn.sent.at(-1)?.details.label).toBe('Button “Sign in” leads nowhere')
+    expect(drawn.sent.at(-1)?.details.label).toBe('Button “Sign in”: no link')
     expect(drawn.sent).toHaveLength(3)
   })
 
   it('names the screen it is on, and offers no state for a screen with one', async () => {
     drawn = drawSection(FlowSection, starter, SIGN_IN, [SIGN_IN_BUTTON])
-    await userEvent.click(page.getByRole('combobox', { name: 'Opens', exact: true }))
+    await userEvent.click(page.getByRole('combobox', { name: 'Go to', exact: true }))
     await expect
       .element(page.getByRole('option', { name: 'Sign in (this screen)', exact: true }))
       .toBeVisible()
     await userEvent.keyboard('{Escape}')
-    expect(page.getByRole('combobox', { name: 'In the state' }).query()).toBeNull()
+    expect(page.getByRole('combobox', { name: 'State' }).query()).toBeNull()
   })
 
   it('lists what leads from the screen and to it, and removes an arrow', async () => {
     drawn = drawSection(FlowSection, starter, INBOX)
     await expect.element(page.getByRole('heading', { name: 'Flow' })).toBeVisible()
-    const leaving = page.getByRole('list', { name: 'Leads to' })
-    await expect.element(leaving).toHaveTextContent(/Opens Ticket/)
+    const leaving = page.getByRole('list', { name: 'Goes to' })
+    await expect.element(leaving).toHaveTextContent(/To Ticket/)
     expect(await accessibilityFaults(drawn.host)).toEqual([])
 
     await userEvent.click(
       leaving.getByRole('button', { name: 'More actions for Data table “Tickets”' }),
     )
-    await userEvent.click(page.getByRole('menuitem', { name: 'Remove the arrow' }))
+    await userEvent.click(page.getByRole('menuitem', { name: 'Remove arrow' }))
     expect(drawn.project().canvas.arrows.some((arrow) => arrow.from.screen === INBOX)).toBe(false)
     await expect
-      .element(page.getByText('Nothing on this screen leads anywhere yet.', { exact: false }))
+      .element(page.getByText('Nothing yet. Select a button', { exact: false }))
       .toBeVisible()
 
     drawn.unmount()
     drawn = drawSection(FlowSection, starter, 'scr_ticket00')
-    const arriving = page.getByRole('list', { name: 'Arrives from' })
+    const arriving = page.getByRole('list', { name: 'Comes from' })
     await expect.element(arriving).toHaveTextContent(/Inbox/)
     await userEvent.click(arriving.getByText('Inbox'))
     expect(drawn.view()).toMatchObject({ screen: INBOX, selection: [TICKET_TABLE] })

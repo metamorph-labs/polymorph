@@ -20,7 +20,7 @@ import { useState, type FormEvent } from 'react'
 import { inputSources, sourceValue, writeSource } from '../data/sources'
 import { SampleChoice } from '../data/SampleChoice'
 import { ValueEditor } from '../data/ValueEditor'
-import { screenTitle } from '../../screen/names'
+import { memberWords, screenTitle } from '../../screen/names'
 import type { InspectorSectionProps } from '../sections'
 import { stateOnShow } from '../target'
 import {
@@ -70,7 +70,7 @@ export function StatesSection({
     }
     const result = dispatch(planned.ops, { label, ...(tag === undefined ? {} : { tag }) })
     if (!result.ok) {
-      setError(result.faults[0]?.message ?? 'Studio could not make this change.')
+      setError(result.faults[0]?.message ?? 'Couldn’t make this change.')
       return false
     }
     setError(undefined)
@@ -83,19 +83,19 @@ export function StatesSection({
   const duplicate = (id: string) => {
     const planned = duplicateState(screen, id)
     const name = states.find((state) => state.id === id)?.name ?? ''
-    if (run(planned, `Duplicate the state “${name}”`) && planned.ok && planned.id !== undefined) {
+    if (run(planned, `Duplicate state “${name}”`) && planned.ok && planned.id !== undefined) {
       show(planned.id)
     }
   }
 
   const move = (id: string, by: -1 | 1) => {
     const name = states.find((state) => state.id === id)?.name ?? ''
-    run(moveState(screen, id, by), `Move the state “${name}” ${by < 0 ? 'up' : 'down'}`)
+    run(moveState(screen, id, by), `Move state “${name}” ${by < 0 ? 'up' : 'down'}`)
   }
 
   const remove = (id: string) => {
     const name = states.find((state) => state.id === id)?.name ?? ''
-    if (run(removeState(project, screen, id), `Delete the state “${name}”`) && shown === id) {
+    if (run(removeState(project, screen, id), `Delete state “${name}”`) && shown === id) {
       setView({ state: null })
     }
     setDeleting(null)
@@ -120,13 +120,13 @@ export function StatesSection({
         <EmptyState
           icon="add"
           headingLevel={4}
-          title="One look so far"
-          description="Add a state to show this screen with other data, such as empty, loading or with an error."
+          title="No states yet"
+          description="Show this screen empty, loading or with an error."
           {...(writable
             ? {
                 action: (
                   <Button
-                    label="Add a state"
+                    label="Add state"
                     icon="add"
                     onClick={() => {
                       setOpened((count) => count + 1)
@@ -145,7 +145,7 @@ export function StatesSection({
                 key={state.id}
                 title={state.name}
                 current={state.id === shown}
-                {...(index === 0 ? { description: 'The screen opens in this state' } : {})}
+                {...(index === 0 && state.name !== 'Default' ? { description: 'Default' } : {})}
                 onSelect={() => show(state.id)}
                 {...(writable
                   ? {
@@ -187,7 +187,7 @@ export function StatesSection({
                           onSelect: () => askToRemove(state.id),
                         },
                       ],
-                      actionsLabel: (title: string) => `Actions for the state ${title}`,
+                      actionsLabel: (title: string) => `Actions for ${title}`,
                     }
                   : {})}
               />
@@ -200,7 +200,7 @@ export function StatesSection({
                 tone="neutral"
                 size="sm"
                 icon="add"
-                label="Add a state"
+                label="Add state"
                 onClick={() => {
                   setOpened((count) => count + 1)
                   setAdding(true)
@@ -214,17 +214,13 @@ export function StatesSection({
       {shownState === undefined || sources.length === 0 ? null : (
         <Stack gap={3}>
           <Stack gap={1}>
-            <Heading level={4} size="md">{`Data in “${shownState.name}”`}</Heading>
+            <Heading level={4} size="md">{`Data for “${shownState.name}”`}</Heading>
             <Text size="sm" tone="secondary">
-              What this screen shows in this state. A value left empty is filled with sample data.
+              Leave blank to use sample data.
             </Text>
           </Stack>
           {states.length > 1 && writable ? (
-            <Switch
-              label="Change every state"
-              checked={everyState}
-              onCheckedChange={setEveryState}
-            />
+            <Switch label="Edit all states" checked={everyState} onCheckedChange={setEveryState} />
           ) : null}
           {sources.map((source) => {
             const value = sourceValue(screen, source, shownState.id)
@@ -237,7 +233,7 @@ export function StatesSection({
                     states: everyState ? states.map((state) => state.id) : [shownState.id],
                   }),
                 },
-                `Change “${source.label}” in ${everyState ? 'every state' : `“${shownState.name}”`}`,
+                `Edit “${source.label}” in ${everyState ? 'every state' : `“${shownState.name}”`}`,
                 `state-data:${screen.id}:${source.key}:${everyState ? '*' : shownState.id}`,
               )
             return (
@@ -264,7 +260,7 @@ export function StatesSection({
         onAdd={(name, from) => {
           const planned = addState(screen, name, from)
           if (!planned.ok) return planned.reason
-          if (run(planned, `Add the state “${name.trim()}”`) && planned.id !== undefined) {
+          if (run(planned, `Add state “${name.trim()}”`) && planned.id !== undefined) {
             show(planned.id)
           }
           return undefined
@@ -280,7 +276,7 @@ export function StatesSection({
           if (renaming === null) return undefined
           const planned = renameState(screen, renaming, name)
           if (!planned.ok) return planned.reason
-          run(planned, `Rename the state to “${name.trim()}”`)
+          run(planned, `Rename state to “${name.trim()}”`)
           return undefined
         }}
       />
@@ -330,8 +326,8 @@ function AddStateDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
-      title="Add a state"
-      description="A state is the screen with one set of data, such as empty, loading or full."
+      title="Add state"
+      description="Such as empty, loading or full."
       footer={
         <>
           <Button variant="outline" tone="neutral" label="Cancel" onClick={close} />
@@ -357,10 +353,10 @@ function AddStateDialog({
             />
           </FormField>
           {states.length === 0 ? null : (
-            <FormField label="Start with the data of">
+            <FormField label="Copy data from">
               <Select
                 value={start === '' ? null : start}
-                emptyOption="No state: sample data"
+                emptyOption="Sample data"
                 options={states.map((state) => ({ value: state.id, label: state.name }))}
                 onChange={(value) => setStart(value ?? '')}
               />
@@ -402,7 +398,7 @@ function RenameStateDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
-      title="Rename the state"
+      title="Rename state"
       footer={
         <>
           <Button variant="outline" tone="neutral" label="Cancel" onClick={close} />
@@ -451,34 +447,34 @@ function DeleteStateDialog({
   if (removal !== undefined) {
     const { elements, frames, threads } = removal
     if (elements.length > 0) {
-      const names = elements.map((element) => element.component).join(', ')
+      const names = elements.map((element) => memberWords(element.component)).join(', ')
       sentences.push(
         elements.length === 1
-          ? `One element shows only in this state and is deleted with it: ${names}.`
-          : `${elements.length} elements show only in this state and are deleted with it: ${names}.`,
+          ? `Also deletes ${names}, which only shows in this state.`
+          : `Also deletes ${elements.length} elements that only show in this state: ${names}.`,
       )
     }
     if (frames > 0) {
       sentences.push(
         frames === 1
-          ? 'A frame on the canvas showing it shows the first state instead.'
-          : `${frames} frames on the canvas showing it show the first state instead.`,
+          ? 'A frame on the canvas will show the first state instead.'
+          : `${frames} frames on the canvas will show the first state instead.`,
       )
     }
     if (threads > 0) {
       sentences.push(
         threads === 1
-          ? 'A comment on it stays on the screen.'
-          : `${threads} comments on it stay on the screen.`,
+          ? 'Its comment stays on the screen.'
+          : `Its ${threads} comments stay on the screen.`,
       )
     }
   }
-  sentences.push('You can undo it.')
+  sentences.push('You can undo this.')
   return (
     <ConfirmDialog
       open={id !== null}
       onOpenChange={onOpenChange}
-      title={`Delete the state “${state?.name ?? ''}”?`}
+      title={`Delete “${state?.name ?? ''}”?`}
       description={sentences.join(' ')}
       confirmLabel="Delete"
       onConfirm={onConfirm}

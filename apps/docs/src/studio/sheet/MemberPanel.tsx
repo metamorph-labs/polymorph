@@ -119,11 +119,11 @@ export function MemberPanel({
   function add() {
     if (decision === undefined || system === undefined) return
     if (step === null) {
-      setFault('Choose how it looks.')
+      setFault('Choose a value.')
       return
     }
     if (because.trim() === '') {
-      setBecauseFault('Say why this part differs, so the reason stays with your system.')
+      setBecauseFault('Add a short reason.')
       return
     }
     const exception = exceptionFor(member, decision, step, because)
@@ -149,7 +149,7 @@ export function MemberPanel({
     const built = removeMemberException(project, system.name, exception)
     if (!built.ok || built.ops.length === 0) return
     dispatch(built.ops, {
-      label: `${name}: back to the system’s ${decisionLabel(exception).toLowerCase()}`,
+      label: `${name}: reset ${decisionLabel(exception).toLowerCase()}`,
     })
   }
 
@@ -162,21 +162,19 @@ export function MemberPanel({
       side="end"
       size="lg"
       title={name}
-      description={member.purpose}
+      description={member.about}
       closeLabel="Close"
     >
       <Stack gap={7}>
         <Stack gap={3}>
           <Heading level={3} size="md">
-            {`Changes for ${name}`}
+            {'Overrides'}
           </Heading>
-          <Text size="sm" tone="secondary">
-            {`A change here applies to ${name} alone, everywhere it appears. The rest of your system stays as it is.`}
-          </Text>
+
           {exceptions.length === 0 ? (
-            <Text size="sm">{`${name} follows your system in every way.`}</Text>
+            <Text size="sm">{'None yet.'}</Text>
           ) : (
-            <List label={`Changes for ${name}`}>
+            <List label={`Overrides for ${name}`}>
               {exceptions.map((exception) => (
                 <List.Item
                   key={decisionKey(exception)}
@@ -199,14 +197,14 @@ export function MemberPanel({
 
         {decisions.length === 0 ? (
           <Text size="sm" tone="secondary">
-            {`${name} has no corners, shadow or padding of its own to change. It follows your whole system.`}
+            {`${name} has no corners, shadow or padding to change.`}
           </Text>
         ) : (
           <Stack gap={4}>
             <Heading level={3} size="md">
-              Add a change
+              Add override
             </Heading>
-            <FormField label="What to change">
+            <FormField label="Property">
               <Select
                 options={decisions.map((each) => ({ value: decisionKey(each), label: each.label }))}
                 value={decision === undefined ? null : decisionKey(decision)}
@@ -218,10 +216,10 @@ export function MemberPanel({
                 }}
               />
             </FormField>
-            <FormField label="How it looks" error={fault}>
+            <FormField label="Value" error={fault}>
               <Select
                 options={steps}
-                placeholder="Choose one"
+                placeholder="Choose a value"
                 value={step}
                 disabled={!writable}
                 onChange={(value) => {
@@ -231,8 +229,8 @@ export function MemberPanel({
               />
             </FormField>
             <FormField
-              label="Why it differs"
-              description="A short reason, kept with your system, such as “Cards sit flush in the sidebar”."
+              label="Reason"
+
               error={becauseFault}
             >
               <Input
@@ -248,29 +246,31 @@ export function MemberPanel({
             {reach === null ? null : (
               <Text size="sm" tone="secondary">
                 {reach.screens.length === 0
-                  ? impactWords(name, reach.screens, reach.wearing.length)
-                  : `This changes ${impactWords(name, reach.screens, reach.wearing.length)}: ${reach.screens.map((screen) => screenTitle(screen.name)).join(', ')}.`}
+                  ? impactWords(reach.screens)
+                  : `Affects ${impactWords(reach.screens)}${
+                      reach.screens.length > 3
+                        ? ''
+                        : `: ${reach.screens.map((screen) => screenTitle(screen.name)).join(', ')}`
+                    }.`}
               </Text>
             )}
             <Inline>
-              <Button label="Make this change" disabled={!writable} onClick={add} />
+              <Button label="Add override" disabled={!writable} onClick={add} />
             </Inline>
           </Stack>
         )}
 
         <Stack gap={3}>
           <Heading level={3} size="md">
-            What it’s made of
+            Tokens
           </Heading>
-          <Text size="sm" tone="secondary">
-            {`Every token ${name} reads, with its value in light and in dark.`}
-          </Text>
+
           {!table.ok ? (
             <Text size="sm">{table.faults.map((each) => each.message).join(' ')}</Text>
           ) : tokens.length === 0 ? (
-            <Text size="sm">{`${name} reads no token of its own.`}</Text>
+            <Text size="sm">{'No tokens of its own.'}</Text>
           ) : (
-            <Table caption={`Tokens ${name} reads`} label={`Tokens ${name} reads`}>
+            <Table caption={`Tokens in ${name}`} label={`Tokens in ${name}`}>
               <Table.Head>
                 <Table.Row>
                   <Table.Header>Token</Table.Header>

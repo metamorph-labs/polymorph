@@ -12,20 +12,18 @@ export function LinkDialog() {
   if (offer === null) return null
   const into =
     project !== null && writable
-      ? `Studio adds it to “${project.manifest.name}” as one step you can undo.`
-      : 'Studio starts a new project with it.'
+      ? `It’s added to “${project.manifest.name}”. You can undo it.`
+      : 'It opens in a new project.'
   return (
     <ConfirmDialog
       open
       onOpenChange={(open) => {
         if (!open) session.declineLink()
       }}
-      title={
-        offer.kind === 'theme' ? 'Add the look from this link?' : 'Add the screen from this link?'
-      }
-      description={`This link brings ${offer.arrives}. ${into}`}
+      title={offer.kind === 'theme' ? 'Add this look?' : 'Add this screen?'}
+      description={`The link has ${offer.arrives}. ${into}`}
       confirmLabel={offer.kind === 'theme' ? 'Add the look' : 'Add the screen'}
-      cancelLabel="Not now"
+      cancelLabel="Cancel"
       onConfirm={() => void session.acceptLink()}
     />
   )

@@ -45,7 +45,7 @@ export function CanvasList(slot: StudioSlotProps) {
         </Heading>
         {project.manifest.screens.length === 0 ? (
           <Text size="sm" tone="secondary">
-            Each screen you add shows here and on the canvas.
+            Your screens show here.
           </Text>
         ) : (
           <List label="Screens">
@@ -76,7 +76,7 @@ export function CanvasList(slot: StudioSlotProps) {
                             size="sm"
                             icon="add"
                             iconOnly
-                            label={`Put “${title}” on the canvas`}
+                            label={`Add “${title}” to canvas`}
                             disabled={!writable}
                             onClick={() => addFor(id)}
                           />
@@ -100,7 +100,7 @@ export function CanvasList(slot: StudioSlotProps) {
             variant="outline"
             tone="neutral"
             size="sm"
-            label={`Put ${count(leftOff.length, 'screen')} on the canvas`}
+            label={`Add ${count(leftOff.length, 'screen')} to canvas`}
             onClick={() => {
               const found = frameEveryScreen(project, DEVICES.desktop, canvasSpace(project))
               if (found === null) return
@@ -122,7 +122,7 @@ export function CanvasList(slot: StudioSlotProps) {
                 title={group.name}
                 description={count(group.frames.length, 'screen')}
                 current={selection.length === 1 && selection[0] === group.id}
-                onSelect={() => pick([group.id], `The group ${group.name}`, group.frames)}
+                onSelect={() => pick([group.id], `Group ${group.name}`, group.frames)}
               />
             ))}
           </List>

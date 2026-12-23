@@ -51,7 +51,7 @@ article.
 | `/tokens` | Colour roles, the type ramp and the scales, painted with the live pairing | `src/pages/TokensPage.tsx` |
 | `/motion` | Every motion pattern, re-triggerable, at each temperament | `src/pages/MotionPage.tsx` |
 | `/principles` | The exception ladder and the red rules, from the registry | `src/pages/PrinciplesPage.tsx` |
-| `/studio` | Studio, the design tool, in beta: New, Open and Save, the preview, the design panel and the history panel ([studio.md](../../docs/studio.md)) | `src/studio/`, `src/harness/studio/` |
+| `/studio` | Studio, the design tool, in beta: New, Open and Save, the preview, the design panel and the history panel ([studio.md](../../docs/studio.md), [studio-internals.md](../../docs/studio-internals.md)) | `src/studio/`, `src/harness/studio/` |
 | any other address | A page that says the address has no page | `src/pages/NotFoundPage.tsx` |
 
 `src/router.ts` is the router: it reads the address, and it turns a click on a link to a page of
@@ -141,7 +141,7 @@ It reads:
 - `docs/*.md`: the guides, and each guide's markdown file among the files for agents.
 
 It writes nothing to the repository, and there are no save endpoints here. Studio writes a project
-to a folder or a file the person picks, through the browser ([studio.md](../../docs/studio.md)).
+to a folder or a file the person picks, through the browser ([studio-internals.md](../../docs/studio-internals.md)).
 
 ## Files for agents
 

@@ -163,9 +163,7 @@ describe('connecting', () => {
     draw()
     const opened = vi.spyOn(window, 'open')
     await typeCode('hello')
-    await vi.waitFor(() =>
-      expect(document.body.textContent).toContain('doesn’t look like a code from your agent'),
-    )
+    await vi.waitFor(() => expect(document.body.textContent).toContain('doesn’t look right'))
     expect(opened).not.toHaveBeenCalled()
     opened.mockRestore()
   })
@@ -179,7 +177,7 @@ describe('connecting', () => {
       () => expect(liveSnapshot().status).toEqual({ kind: 'failed', reason: 'unreachable' }),
       { timeout: 5_000 },
     )
-    expect(document.body.textContent).toContain('Studio couldn’t reach your agent')
+    expect(document.body.textContent).toContain('Couldn’t reach your agent')
     expect((await commands.liveBridgeStatus(port)).status).toBe('waiting')
   })
 
@@ -268,9 +266,7 @@ describe('ending', () => {
     await commands.liveBridgeClose(port)
     await vi.waitFor(() => expect(button('Claude connected')).toBeUndefined(), { timeout: 5_000 })
     expect(liveSnapshot().status).toMatchObject({ kind: 'ended', by: 'agent' })
-    await vi.waitFor(() =>
-      expect(document.body.textContent).toContain('Claude ended the connection'),
-    )
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Claude disconnected'))
   })
 
   it('ends when the designer disconnects, and the agent hears it', async () => {

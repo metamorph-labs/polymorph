@@ -63,14 +63,14 @@ export function useBarSections({ onNew, onOpen, onExport }: BarHandlers): readon
         },
         {
           id: 'open',
-          label: 'Open a project…',
+          label: 'Open project…',
           onSelect: onOpen,
           words: ['project', 'folder', 'file'],
         },
         {
           id: 'save',
           // With no place of its own yet, saving asks for one.
-          label: state.place.kind === 'none' ? 'Save to your computer…' : 'Save',
+          label: state.place.kind === 'none' ? 'Save to folder…' : 'Save',
           disabled: !editable,
           onSelect: () => void session.save(),
           words: ['project', 'keep', 'folder', 'file'],
@@ -84,7 +84,7 @@ export function useBarSections({ onNew, onOpen, onExport }: BarHandlers): readon
         },
         {
           id: 'export',
-          label: 'Export the design system…',
+          label: 'Export design system…',
           disabled: project === null,
           onSelect: onExport,
           words: ['tokens', 'css', 'json', 'theme', 'files', 'stylesheet', 'zip'],
@@ -158,7 +158,7 @@ export function useBarSections({ onNew, onOpen, onExport }: BarHandlers): readon
       ],
     },
     {
-      group: 'Review and hand off',
+      group: 'Handoff',
       // Comments, Handoff and History share the end edge: opening one closes the others.
       commands: [
         {

@@ -38,7 +38,7 @@ export function markText(state: ProjectState): string {
   if (!state.writable) return 'Read-only in this tab'
   const mark = saveMark(state)
   if (mark.kind === 'place') return `Saved to ${mark.place.name}`
-  if (mark.kind === 'browser') return 'Saved in this browser only'
+  if (mark.kind === 'browser') return 'Saved in this browser'
   return 'Unsaved changes'
 }
 
@@ -74,9 +74,9 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
                 <InlineEdit
                   label="Project name"
                   messages={{
-                    edit: () => 'Rename the project',
-                    save: 'Save the name',
-                    cancel: 'Keep the name',
+                    edit: () => 'Rename project',
+                    save: 'Save',
+                    cancel: 'Cancel',
                   }}
                   size="sm"
                   value={project.manifest.name}
@@ -84,7 +84,7 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
                   disabled={!editable}
                   onCommit={(name) =>
                     dispatch([{ type: 'project.rename', name: name.trim() }], {
-                      label: 'Rename the project',
+                      label: 'Rename project',
                     })
                   }
                 />
@@ -112,7 +112,7 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
               ),
               areas: (
                 <SegmentedControl
-                  label="What Studio shows"
+                  label="View"
                   size="sm"
                   value={view.area}
                   options={AREAS.map((id) => ({
@@ -160,16 +160,16 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
                 }
                 items={[
                   {
-                    label: 'Find a command…',
+                    label: 'Search commands…',
                     kbd: chordText(SEARCH_USES.find.keys[0]),
                     onSelect: openSearch,
                   },
                   {
-                    label: 'Keyboard keys',
+                    label: 'Keyboard shortcuts',
                     kbd: chordText(SEARCH_USES.keys.keys[0]),
                     onSelect: onKeys,
                   },
-                  { label: 'Show the tour', onSelect: showTour },
+                  { label: 'Take the tour', onSelect: showTour },
                   { label: 'Browser support', onSelect: onBrowserSupport },
                 ]}
               />
@@ -185,15 +185,15 @@ export function StudioBar({ onNew, onOpen, onExport, onBrowserSupport, onKeys }:
               <Button
                 variant="soft"
                 size="sm"
-                label="Take over"
+                label="Edit here"
                 onClick={() => void session.takeOver()}
               />
             ) : undefined
           }
         >
           {state.canTakeOver
-            ? 'The other tab has let this project go. Take over to work on it here.'
-            : 'This project is open in another tab, so this tab only reads it. You’ll see that tab’s changes here as it saves them.'}
+            ? 'This project was closed in the other tab. You can edit it here now.'
+            : 'This project is open in another tab. Edit it there.'}
         </Banner>
       ) : null}
     </Stack>

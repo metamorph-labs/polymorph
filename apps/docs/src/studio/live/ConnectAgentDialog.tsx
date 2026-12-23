@@ -45,40 +45,37 @@ const ASK = 'Connect to Polymorph Studio with connect_studio and give me the cod
 /** What each failure tells the designer, and whether it is about the code they typed. */
 const FAILURES: Record<ConnectFailure, { words: string; code: boolean }> = {
   format: {
-    words: 'That doesn’t look like a code from your agent. It looks like 52814-K7QM-3XRP.',
+    words: 'That code doesn’t look right. It should look like 52814-K7QM-3XRP.',
     code: true,
   },
   code: {
-    words: 'That code didn’t work. Check it against the one your agent gave you.',
+    words: 'That code didn’t work. Check it and try again.',
     code: true,
   },
   expired: { words: 'That code has expired. Ask your agent for a new one.', code: true },
-  spent: { words: 'That code can’t be used any more. Ask your agent for a new one.', code: true },
+  spent: { words: 'That code was already used. Ask your agent for a new one.', code: true },
   blocked: {
-    words:
-      'Your browser blocked the window Studio opens. Allow pop-ups for this site, then try again.',
+    words: 'Your browser blocked the pop-up. Allow pop-ups here and try again.',
     code: false,
   },
   unreachable: {
-    words:
-      'Studio couldn’t reach your agent. Check the code, and that your agent is still running.',
+    words: 'Couldn’t reach your agent. Check the code and that your agent is running.',
     code: false,
   },
   version: {
-    words:
-      'Your agent’s polymorph tools don’t match this Studio. Update them, then ask your agent for a new code.',
+    words: 'Your agent’s Polymorph tools are out of date. Update them and ask for a new code.',
     code: false,
   },
   closed: {
-    words: 'The window closed before Studio reached your agent. Try again, and keep it open.',
+    words: 'The pop-up closed too early. Try again and keep it open.',
     code: false,
   },
   connected: {
-    words: 'Your agent is already connected to Studio in another tab. Disconnect it there first.',
+    words: 'Your agent is connected in another tab. Disconnect it there first.',
     code: false,
   },
   origin: {
-    words: 'Your agent only connects to Studio at polymorph.dev.',
+    words: 'Your agent only connects at polymorph.dev.',
     code: false,
   },
 }
@@ -109,7 +106,7 @@ export function ConnectAgentDialog({ open, onOpenChange }: ConnectAgentDialogPro
         open={shown}
         onOpenChange={(next) => (next ? onOpenChange?.(true) : close())}
         title={`${status.agent} is connected`}
-        description="Your agent can see this project and what you select, and change it."
+        description="It can see and change this project."
         footer={
           <>
             <Button variant="outline" tone="neutral" label="Done" onClick={close} />
@@ -126,11 +123,9 @@ export function ConnectAgentDialog({ open, onOpenChange }: ConnectAgentDialogPro
         }
       >
         <Stack gap={3}>
-          <Text>
-            {`Each change ${status.agent} makes shows in History with its name, as one step you can undo.`}
-          </Text>
+          <Text>{'Its changes show in History. You can undo any of them.'}</Text>
           <Text tone="secondary">
-            Closing the small window that opened with the connection also ends it.
+            Keep the small pop-up open. Closing it disconnects your agent.
           </Text>
         </Stack>
       </Dialog>
@@ -156,7 +151,7 @@ export function ConnectAgentDialog({ open, onOpenChange }: ConnectAgentDialogPro
         }
       }}
       title="Connect an agent"
-      description="Let your coding agent work in this project while you watch. Each change it makes is a step you can undo."
+      description="Work on this project with Claude Code, Codex or another agent. You can undo anything it does."
       footer={
         <>
           <Button
@@ -180,10 +175,10 @@ export function ConnectAgentDialog({ open, onOpenChange }: ConnectAgentDialogPro
       }
     >
       <Stack gap={4}>
-        <Collapsible label="First time? Give your agent Polymorph’s tools">
+        <Collapsible label="First time? Set up your agent">
           <Stack gap={3}>
             <Text size="sm" tone="secondary">
-              Run this once in a terminal, then start your agent again.
+              Run this in a terminal, then restart your agent.
             </Text>
             <Tabs tabs={AGENTS} value={agent} onChange={setAgent}>
               {AGENTS.map(({ value }) => (
@@ -197,7 +192,7 @@ export function ConnectAgentDialog({ open, onOpenChange }: ConnectAgentDialogPro
           </Stack>
         </Collapsible>
         <Stack gap={2}>
-          <Text>Ask your agent for a code. You can paste this to it:</Text>
+          <Text>1. Send this to your agent</Text>
           <CodeBlock copyable wrap>
             {ASK}
           </CodeBlock>
@@ -210,8 +205,8 @@ export function ConnectAgentDialog({ open, onOpenChange }: ConnectAgentDialogPro
           }}
         >
           <FormField
-            label="Code from your agent"
-            description="It looks like 52814-K7QM-3XRP."
+            label="2. Paste the code it gives you"
+            description="Looks like 52814-K7QM-3XRP."
             {...(failure?.code === true ? { error: failure.words } : {})}
           >
             <Input
@@ -230,8 +225,8 @@ export function ConnectAgentDialog({ open, onOpenChange }: ConnectAgentDialogPro
         {failure !== null && !failure.code ? <Alert tone="danger">{failure.words}</Alert> : null}
         <Text tone="secondary">
           {connecting
-            ? 'Waiting for your agent. A small window has opened; keep it open while your agent works.'
-            : 'A small window opens and stays open while your agent works. Closing it ends the connection.'}
+            ? 'Connecting. Keep the pop-up open.'
+            : 'A small pop-up will open. Keep it open while your agent works.'}
         </Text>
       </Stack>
     </Dialog>

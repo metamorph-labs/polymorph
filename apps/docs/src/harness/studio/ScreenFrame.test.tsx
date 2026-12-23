@@ -125,7 +125,7 @@ function draw(props: Partial<ScreenFrameProps> = {}, width = 1400) {
           request={REQUEST}
           device="phone"
           title="Hello, on a phone"
-          label="Phone, 390 pixels wide"
+          label="Phone, 390 wide"
           onDrawn={(message) => drawn.push(message)}
           onFaults={(list) => faults.push(list)}
           onRefused={(reason) => refused.push(reason)}
@@ -256,7 +256,7 @@ describe('the screen frame', () => {
     expect(box.width).toBeGreaterThan(290)
     expect(box.width).toBeLessThanOrEqual(300)
     expect(box.height / box.width).toBeCloseTo(844 / 390, 1)
-    expect(host!.textContent).toContain('Phone, 390 pixels wide')
+    expect(host!.textContent).toContain('Phone, 390 wide')
   })
 
   it('draws at a given width, as tall as its page when asked', async () => {

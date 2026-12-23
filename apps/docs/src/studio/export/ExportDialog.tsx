@@ -5,7 +5,6 @@ import {
   type Project,
   type ProjectRegistry,
 } from '@polymorph/project'
-import { pairingWords } from '../state/pairing-words'
 import { Alert, Button, Dialog, List, Stack, Text } from '@polymorph/react-ui'
 import { useMemo, useState } from 'react'
 
@@ -54,11 +53,11 @@ function describe(file: ExportFile): string {
   if (file.path.endsWith('.css') && file.path !== 'fonts.css')
     return `Stylesheet for the web · ${size}`
   if (file.path === 'tokens.json') return `Design tokens for design tools · ${size}`
-  if (file.path === 'icons.json') return `Your icons, declared · ${size}`
+  if (file.path === 'icons.json') return `Your icons · ${size}`
   if (file.path.startsWith('icons/')) return `Icon · ${size}`
   if (file.path.startsWith('fonts/')) return `Font file · ${size}`
   if (file.path === 'fonts.css') return `Loads your fonts · ${size}`
-  return `What each file is · ${size}`
+  return `Read me · ${size}`
 }
 
 export function ExportDialog({
@@ -98,10 +97,10 @@ export function ExportDialog({
     setFault(null)
     try {
       await writeExport(folder, files)
-      setWritten(`Written to ${EXPORT_FOLDER}/ in ${folder.name}.`)
+      setWritten(`Saved to ${EXPORT_FOLDER}/ in ${folder.name}.`)
     } catch (error) {
       setFault(
-        `Studio couldn’t write to your folder: ${error instanceof Error ? error.message : String(error)}`,
+        `Couldn’t save to your folder: ${error instanceof Error ? error.message : String(error)}`,
       )
     }
   }
@@ -117,8 +116,8 @@ export function ExportDialog({
         onOpenChange(next)
       }}
       size="lg"
-      title="Export your design"
-      description={`The files a developer or an agent needs to build with ${pairingWords(pairing, project)}.`}
+      title="Export design system"
+      description={'Everything a developer needs to build with it.'}
       closeLabel="Close"
       footer={
         result?.ok === true ? (
@@ -127,7 +126,7 @@ export function ExportDialog({
               <Button
                 variant="outline"
                 tone="neutral"
-                label={`Write into ${EXPORT_FOLDER}/`}
+                label={`Save to ${EXPORT_FOLDER}/`}
                 onClick={() => void writeAll(result.files)}
               />
             )}
@@ -141,31 +140,31 @@ export function ExportDialog({
       }
     >
       {result === null ? null : !result.ok ? (
-        <Alert tone="warning" title="There is nothing to export yet">
+        <Alert tone="warning" title="Nothing to export yet">
           {result.reason}
         </Alert>
       ) : (
         <Stack gap={4}>
           {unshared ? (
-            <Alert tone="warning" title="Some fonts may not be shareable">
-              The export holds your font files. Share it only with people the fonts’ licences cover.
+            <Alert tone="warning" title="Check font licences before sharing">
+              Only share these fonts with people the licence covers.
             </Alert>
           ) : null}
           {written === null ? null : (
-            <Alert tone="success" title="Exported">
+            <Alert tone="success" title="Saved">
               {written}
             </Alert>
           )}
           {fault === null ? null : (
-            <Alert tone="danger" title="Not written">
+            <Alert tone="danger" title="Couldn’t save">
               {fault}
             </Alert>
           )}
-          <Text size="sm" tone="secondary">
-            {folder === null
-              ? `Download them all as ${archive}, or one at a time.`
-              : `Download them all as ${archive}, or write them into the ${EXPORT_FOLDER}/ folder beside your project, replacing files of the same name.`}
-          </Text>
+          {folder === null ? null : (
+            <Text size="sm" tone="secondary">
+              {`Saving replaces files with the same name in ${EXPORT_FOLDER}/.`}
+            </Text>
+          )}
           <List label="Files">
             {result.files.map((file) => (
               <List.Item

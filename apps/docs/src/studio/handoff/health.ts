@@ -115,11 +115,11 @@ function problems(project: Project, registry: SystemRegistry): HealthLine[] {
   if (!('faults' in checked)) {
     return checked.lost.map((lost) => ({
       key: `lost ${lost.thread}`,
-      title: `A comment on ${screenName(project, lost.screen)} lost its place`,
+      title: `A comment on ${screenName(project, lost.screen)} isn’t pinned to anything`,
       detail:
         lost.element === undefined
-          ? 'The state it was on is gone. Pin it again in Comments.'
-          : 'The element it was on is gone. Pin it again in Comments.',
+          ? 'Its state was deleted. Pin it again in Comments.'
+          : 'Its element was deleted. Pin it again in Comments.',
       target: { kind: 'thread', thread: lost.thread },
     }))
   }
@@ -151,12 +151,12 @@ function problems(project: Project, registry: SystemRegistry): HealthLine[] {
         wish: '',
       })
       target = fault.id === undefined && at.kind === 'screen' ? { ...at, selection: [] } : at
-      where = `The block “${project.blocks[block]?.name ?? block}”`
+      where = `Block “${project.blocks[block]?.name ?? block}”`
     } else if (system !== undefined && Object.hasOwn(project.systems, system)) {
       const pairing =
         pairingsInUse(project).find((each) => each.system === system) ?? project.manifest.main
       target = { kind: 'system', pairing }
-      where = `The system “${system}”`
+      where = `System “${system}”`
     }
     return {
       key: `fault ${String(index)} ${fault.file} ${fault.path}`,
@@ -172,7 +172,7 @@ function readable(project: Project, registry: SystemRegistry): HealthLine[] {
     readability(project, pairing, registry).faults.map((fault, index) => ({
       key: `readability ${pairing.system} ${pairing.palette} ${String(index)}`,
       title: faultWords(fault),
-      detail: `In the system “${pairing.system}” with the palette “${pairing.palette}”.`,
+      detail: `In “${pairing.system}”, palette “${pairing.palette}”.`,
       target: { kind: 'system' as const, pairing },
     })),
   )
@@ -185,7 +185,7 @@ function oneOffLines(project: Project, places: readonly OneOffPlace[]): HealthLi
     return {
       key: `oneoff ${place.screen ?? place.block ?? ''} ${place.element}`,
       title: `${memberWords(place.member)}: ${oneOffWords(place)}`,
-      detail: [where === '' ? '' : `${where}.`, `Because: ${place.because}`]
+      detail: [where === '' ? '' : `${where}.`, `${place.because}`]
         .filter((part) => part !== '')
         .join(' '),
       target: oneOffTarget(project, place),
@@ -209,8 +209,7 @@ function stateLines(project: Project): HealthLine[] {
       lines.push({
         key: `states ${id}`,
         title: `${screenName(project, id)} has no states`,
-        detail:
-          'Its code has no example data, and the preview makes some up. Add a state with the data a person sees.',
+        detail: 'Add a state with example data.',
         target: { kind: 'screen', screen: id },
       })
       continue
@@ -221,7 +220,6 @@ function stateLines(project: Project): HealthLine[] {
       lines.push({
         key: `state ${id} ${state.id}`,
         title: `${screenName(project, id)}, “${state.name}”: no data for ${listWords(missing)}`,
-        detail: 'The preview makes it up, and the code leaves it out of this state.',
         target: { kind: 'screen', screen: id, state: state.id },
       })
     }
@@ -238,9 +236,8 @@ function flowLines(project: Project): HealthLine[] {
     return [
       {
         key: 'flows none',
-        title: 'No arrows yet',
-        detail:
-          'Draw an arrow from a button to the screen it opens, so the prototype plays and a developer sees where each screen leads.',
+        title: 'No links yet',
+        detail: 'Link a button to a screen so people can click through.',
         target: { kind: 'none' },
       },
     ]
@@ -255,8 +252,8 @@ function flowLines(project: Project): HealthLine[] {
       return [
         {
           key: `flow ${id}`,
-          title: `${name} is not linked`,
-          detail: 'No arrow leads to it or from it.',
+          title: `${name} isn’t linked`,
+
           target,
         },
       ]
@@ -265,16 +262,16 @@ function flowLines(project: Project): HealthLine[] {
     if (!into.has(id) && id !== first) {
       lines.push({
         key: `flow in ${id}`,
-        title: `No arrow leads to ${name}`,
-        detail: 'A person has no way to reach it in the prototype.',
+        title: `Nothing links to ${name}`,
+
         target,
       })
     }
     if (!from.has(id)) {
       lines.push({
         key: `flow out ${id}`,
-        title: `No arrow leads on from ${name}`,
-        detail: 'The prototype ends here. A last screen may mean to.',
+        title: `${name} doesn’t link anywhere`,
+
         target,
       })
     }
@@ -289,22 +286,22 @@ export function healthReport(project: Project, registry: SystemRegistry): Health
     {
       id: 'problems',
       title: 'Problems',
-      about: 'What the project’s checker refuses, and comments that lost their place.',
-      empty: 'Nothing to fix: every screen, block and system checks.',
+      about: 'Things that need fixing.',
+      empty: 'None.',
       lines: problems(project, registry),
     },
     {
       id: 'readability',
       title: 'Readability',
-      about: 'Text and controls whose colours are too close to read, in each system in use.',
-      empty: 'Every system in use is readable.',
+      about: 'Text that’s hard to read.',
+      empty: 'All text is easy to read.',
       lines: readable(project, registry),
     },
     {
       id: 'oneoffs',
       title: 'One-offs',
-      about: 'Parts of a screen made denser, looser or quieter than the system, with your reason.',
-      empty: 'No one-offs: every screen follows the system’s density and tone.',
+      about: 'Places that don’t follow your system.',
+      empty: 'None.',
       lines: oneOffLines(
         project,
         places.filter((place) => place.rung === 2),
@@ -312,10 +309,9 @@ export function healthReport(project: Project, registry: SystemRegistry): Health
     },
     {
       id: 'ladder',
-      title: 'Outside the system',
-      about:
-        'Components given their own look or drawn by hand. A developer keeps each by hand, so each has a reason.',
-      empty: 'Nothing is drawn outside the system.',
+      title: 'Custom-drawn',
+      about: 'Drawn outside your system, so developers maintain them by hand.',
+      empty: 'None.',
       lines: oneOffLines(
         project,
         places.filter((place) => place.rung !== 2),
@@ -323,15 +319,15 @@ export function healthReport(project: Project, registry: SystemRegistry): Health
     },
     {
       id: 'states',
-      title: 'States with no data',
-      about: 'Data a screen shows that no state gives, which the preview makes up.',
-      empty: 'Every state gives the data its screen shows.',
+      title: 'Missing data',
+      about: 'Showing sample data for now.',
+      empty: 'None.',
       lines: stateLines(project),
     },
     {
       id: 'flows',
-      title: 'Flows',
-      about: 'Screens no arrow leads to or from.',
+      title: 'Links',
+      about: 'Screens people can’t reach or leave.',
       empty: 'Every screen is linked.',
       lines: flowLines(project),
     },

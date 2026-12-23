@@ -116,7 +116,7 @@ describe('the galleries the sheet draws', () => {
 describe('SystemSheet', () => {
   it('finds a member by its words and draws it in the project’s pairing, light and dark', async () => {
     const { views } = draw({ query: 'Button', category: 'controls' })
-    expect(host!.textContent).toContain('Your components')
+    expect(host!.textContent).toContain('Components')
     expect(host!.querySelector('h3')?.textContent).toBe('Button')
     await expect.poll(() => frames().has('Button, dark')).toBe(true)
     const light = frames().get('Button, light')!
@@ -137,7 +137,7 @@ describe('SystemSheet', () => {
 
   it('says when a member has no state of the kind asked for', () => {
     draw({ query: 'Button', category: 'controls', state: 'error' })
-    expect(host!.textContent).toContain('Button has no error state of its own.')
+    expect(host!.textContent).toContain('No error state.')
   })
 
   it('opens a member’s tokens and adds a change for it alone, with its reason', async () => {
@@ -145,19 +145,17 @@ describe('SystemSheet', () => {
     await userEvent.click(page.getByRole('button', { name: 'Details' }).first())
     const panel = page.getByRole('dialog', { name: 'Card' })
     await expect.element(panel).toBeVisible()
-    await expect.element(panel.getByRole('table', { name: 'Tokens Card reads' })).toBeVisible()
+    await expect.element(panel.getByRole('table', { name: 'Tokens in Card' })).toBeVisible()
     expect(panel.getByText('--pm-radius-surface', { exact: true }).elements()).toHaveLength(1)
 
-    await userEvent.click(panel.getByRole('combobox', { name: 'How it looks' }))
+    await userEvent.click(panel.getByRole('combobox', { name: 'Value' }))
     await userEvent.click(page.getByRole('option', { name: 'Fully round' }))
-    await userEvent.click(panel.getByRole('button', { name: 'Make this change' }))
-    await expect
-      .element(panel.getByText('Say why this part differs', { exact: false }))
-      .toBeVisible()
+    await userEvent.click(panel.getByRole('button', { name: 'Add override' }))
+    await expect.element(panel.getByText('Add a short reason.', { exact: false })).toBeVisible()
     expect(sent).toHaveLength(0)
 
-    await userEvent.fill(panel.getByRole('textbox', { name: 'Why it differs' }), 'Cards are soft.')
-    await userEvent.click(panel.getByRole('button', { name: 'Make this change' }))
+    await userEvent.fill(panel.getByRole('textbox', { name: 'Reason' }), 'Cards are soft.')
+    await userEvent.click(panel.getByRole('button', { name: 'Add override' }))
     expect(sent).toHaveLength(1)
     expect(sent[0]!.ops).toEqual([
       {

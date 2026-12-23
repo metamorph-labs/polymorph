@@ -23,6 +23,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { REGISTRY } from '../../registry'
 import { lookTitle } from '../state/pairing-words'
 import { useDesign } from './context'
+import { compact } from './edit'
 
 /**
  * The project's systems, as the top row of the design panel: the system the panel edits, picked
@@ -36,12 +37,8 @@ export function wornWords(project: Project, system: string): string {
   const count = wearing(project, system).length
   const main = project.manifest.main.system === system
   const screens =
-    count === 0
-      ? 'No screen wears it'
-      : count === 1
-        ? '1 screen wears it'
-        : `${String(count)} screens wear it`
-  return main ? `${screens}. It is the project’s main system` : screens
+    count === 0 ? 'Not used' : count === 1 ? 'Used on 1 screen' : `Used on ${String(count)} screens`
+  return main ? `${screens}. Main system` : screens
 }
 
 /** Why a system cannot be deleted, or `undefined` when it can. */
@@ -51,7 +48,7 @@ export function deleteRefusal(project: Project, system: string): string | undefi
   const users = tried.faults
     .map((fault) => fault.message.replace(/^the system is still worn by /, ''))
     .join(' ')
-  return `You can delete a system once nothing wears it. This one is worn by ${users}.`
+  return `Can’t delete: used by ${users}.`
 }
 
 /**
@@ -59,7 +56,7 @@ export function deleteRefusal(project: Project, system: string): string | undefi
  * system picker's options say which screens wear each system.
  */
 export function deleteBlock(project: Project, system: string): string | undefined {
-  if (Object.keys(project.systems).length < 2) return 'the only system'
+  if (Object.keys(project.systems).length < 2) return 'only system'
   return deleteRefusal(project, system) === undefined ? undefined : 'in use'
 }
 
@@ -105,21 +102,21 @@ export function SystemPicker({
       return
     }
     const added = built.ops[0] as Extract<Operation, { type: 'system.add' }>
-    if (change('systems', built.ops, `Duplicated ${system.name}`).length === 0) {
+    if (change('systems', built.ops, `Duplicate ${system.name}`).length === 0) {
       onPairingChange?.({ system: added.system.name, palette: pairing.palette })
     }
   }
   /** Renames the system, and says why when the name is refused. */
   const rename = (text: string): string | undefined => {
     const to = systemName(text)
-    if (to === '') return 'Give the system a name with a letter or a digit in it.'
+    if (to === '') return 'Use at least one letter or number.'
     if (to === system.name) return undefined
     const refused = change(
       'systems',
       [{ type: 'system.rename', from: system.name, to }],
-      `Renamed ${system.name} to ${to}`,
+      `Rename ${system.name} to ${to}`,
     )
-    if (refused.length > 0) return refused.join(' ')
+    if (refused.length > 0) return compact(refused)
     onPairingChange?.({ system: to, palette: pairing.palette })
     return undefined
   }
@@ -127,7 +124,7 @@ export function SystemPicker({
     const next = names.find((name) => name !== system.name)
     if (next === undefined) return
     if (
-      change('systems', [{ type: 'system.remove', name: system.name }], `Deleted ${system.name}`)
+      change('systems', [{ type: 'system.remove', name: system.name }], `Delete ${system.name}`)
         .length === 0
     ) {
       pick(next)
@@ -155,7 +152,7 @@ export function SystemPicker({
                 tone="neutral"
                 iconOnly
                 icon="overflow"
-                label={`Actions for the system ${lookTitle(system.name, project)}`}
+                label={`Actions for ${lookTitle(system.name, project)}`}
               />
             }
             items={[
@@ -193,7 +190,7 @@ export function SystemPicker({
         open={confirming}
         onOpenChange={setConfirming}
         title={`Delete ${lookTitle(system.name, project)}?`}
-        description="The system and its settings leave the project. You can undo it."
+        description="You can undo this."
         confirmLabel="Delete"
         onConfirm={remove}
       />
@@ -228,12 +225,11 @@ function RenameDialog({
     if (refused === undefined) close()
     else setError(refused)
   }
-  const written = systemName(text)
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
-      title="Rename the system"
+      title="Rename system"
       footer={
         <>
           <Button variant="outline" tone="neutral" label="Cancel" onClick={close} />
@@ -248,18 +244,7 @@ function RenameDialog({
           save()
         }}
       >
-        <FormField
-          label="Name"
-          required
-          {...(error === undefined
-            ? {
-                description:
-                  written === '' || written === text
-                    ? 'Lower-case words joined by hyphens.'
-                    : `Saved as “${written}”: lower-case words joined by hyphens.`,
-              }
-            : { error })}
-        >
+        <FormField label="Name" required {...(error === undefined ? {} : { error })}>
           <Input
             value={text}
             autoComplete="off"

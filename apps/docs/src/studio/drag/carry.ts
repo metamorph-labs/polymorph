@@ -1,3 +1,4 @@
+import { memberWords } from '../screen/names'
 import {
   dropOps,
   newElementWithData,
@@ -44,8 +45,8 @@ const picked = (
       ok: false,
       reason:
         reason === undefined
-          ? `${name} has nowhere to go on this screen.`
-          : `${name} has nowhere to go on this screen. ${refusalWords(reason)}`,
+          ? `${name} can’t go anywhere on this screen.`
+          : `${name} can’t go anywhere on this screen. ${refusalWords(reason)}`,
     }
   }
   return {
@@ -69,7 +70,10 @@ export function carryMember(slot: StudioSlotProps, member: string): Picked {
   if (screen === null) return { ok: false, reason: 'Add a screen first.' }
   const made = newElementWithData(slot.project, screen.id, member, slot.registry)
   if (!made.ok) {
-    return { ok: false, reason: refusalWords(made.faults[0]?.message ?? `${member} can’t be made`) }
+    return {
+      ok: false,
+      reason: refusalWords(made.faults[0]?.message ?? `Can’t add ${memberWords(member)}`),
+    }
   }
   return picked(
     slot.project,
@@ -85,7 +89,7 @@ export function carryBlock(slot: StudioSlotProps, block: string): Picked {
   const screen = shownScreen(slot.project, slot.view)
   if (screen === null) return { ok: false, reason: 'Add a screen first.' }
   const name = slot.project.blocks[block]?.name
-  if (name === undefined) return { ok: false, reason: 'The project has no such block.' }
+  if (name === undefined) return { ok: false, reason: 'That block is gone.' }
   return picked(
     slot.project,
     screen,
@@ -102,7 +106,7 @@ export function carryNodes(slot: StudioSlotProps, ids: readonly string[]): Picke
   if (ids.some((id) => id.includes('/'))) {
     return {
       ok: false,
-      reason: 'This is part of a block. Move the block, or change the block where it is defined.',
+      reason: 'This is part of a block. Move the whole block, or edit the block itself.',
     }
   }
   const held = placesById(screen)
@@ -111,12 +115,12 @@ export function carryNodes(slot: StudioSlotProps, ids: readonly string[]): Picke
     return place === undefined ? [] : [place]
   })
   if (nodes.some((place) => place.seat.kind === 'root')) {
-    return { ok: false, reason: 'The screen’s outermost element can’t be moved.' }
+    return { ok: false, reason: 'The outermost element can’t be moved.' }
   }
   if (nodes.some((place) => place.seat.kind === 'nested')) {
     return {
       ok: false,
-      reason: 'This element is drawn from the screen’s data, so it can’t be moved here.',
+      reason: 'This comes from the screen’s data, so it can’t be moved.',
     }
   }
   return picked(
@@ -215,7 +219,7 @@ function labelOf(carry: Carry): string {
  */
 export function dropCarry(slot: StudioSlotProps, carry: Carry): Dropped {
   const spot = carry.spot
-  if (spot === null) return { ok: false, reason: 'There is no place here.' }
+  if (spot === null) return { ok: false, reason: 'It can’t go here.' }
   const reading = readingOf(carry, spot)
   const selection =
     carry.carried.kind === 'move' ? [...carry.carried.ids] : [carry.carried.node.id as string]

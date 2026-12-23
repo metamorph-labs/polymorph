@@ -27,7 +27,7 @@ export function ScreenView({ inspector, parts = SCREEN_VIEW_PARTS, ...slot }: Sc
         icon="add"
         headingLevel={3}
         title="No screen yet"
-        description="Add a screen, and its layers show here."
+        description="Add a screen to get started."
         action={<NewScreenButton {...slot} main />}
       />
     )

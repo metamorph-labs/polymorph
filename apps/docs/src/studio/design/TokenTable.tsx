@@ -18,6 +18,7 @@ import type { Mode } from '@polymorph/theme'
 import { useEffect, useRef, useState } from 'react'
 
 import { useDesign } from './context'
+import { compact } from './edit'
 import {
   byFamily,
   familyPattern,
@@ -42,8 +43,8 @@ import { familyName } from './words'
 const SOURCE_TONE = { derived: 'neutral', override: 'accent', pin: 'info' } as const
 
 /** The list of families, which names it. */
-const FAMILIES = 'Token families'
-const BACK = 'All token families'
+const FAMILIES = 'Token groups'
+const BACK = 'All groups'
 
 export function TokenTable() {
   const { table } = useDesign()
@@ -69,7 +70,7 @@ export function TokenTable() {
   }, [open])
 
   if (table === null) {
-    return <Text>The tokens show again once the system and the palette resolve.</Text>
+    return <Text>No tokens to show right now.</Text>
   }
   const rows = matching(table[mode], search)
   const groups = byFamily(rows)
@@ -89,15 +90,15 @@ export function TokenTable() {
         />
       </FormField>
       <SearchInput
-        aria-label="Search the tokens"
-        placeholder="Search by name, value or family"
+        aria-label="Search tokens"
+        placeholder="Search tokens"
         value={search}
         onChange={setSearch}
       />
       <Text size="sm" tone="secondary">
         {searching
-          ? `${String(rows.length)} of ${String(table[mode].length)} tokens match.`
-          : `${String(table[mode].length)} tokens in ${String(groups.length)} families.`}
+          ? `${String(rows.length)} of ${String(table[mode].length)} tokens`
+          : `${String(table[mode].length)} tokens`}
       </Text>
       {searching ? (
         groups.map(([family, members]) => (
@@ -153,7 +154,7 @@ function Family({ family, rows, mode }: { family: string; rows: TokenRow[]; mode
 
 function FamilyTable({ family, rows, mode }: { family: string; rows: TokenRow[]; mode: Mode }) {
   return (
-    <Table caption={`The ${familyName(family).toLowerCase()} tokens in ${mode} mode`}>
+    <Table caption={`${familyName(family).toLowerCase()} tokens, ${mode} mode`}>
       <Table.Head>
         <Table.Row>
           <Table.Header>Token</Table.Header>
@@ -220,7 +221,7 @@ function TokenValue({ row, mode }: { row: TokenRow; mode: Mode }) {
           setEditing(false)
           setError(undefined)
         } else {
-          setError(refused.join(' '))
+          setError(compact(refused))
         }
       }}
     />

@@ -46,7 +46,7 @@ export const frameCommands: CommandSource = (slot) => {
     return [
       {
         id: `frame:beside:${part}:${entry.label}`,
-        label: `Show beside it ${lowered(entry.label)}`,
+        label: `Compare with: ${lowered(entry.label)}`,
         group: GROUPS.frame,
         words: ['variant', 'compare', 'copy', part],
         ...(slot.writable && entry.disabled !== true ? {} : { disabled: true }),
@@ -58,7 +58,7 @@ export const frameCommands: CommandSource = (slot) => {
   return [
     {
       id: 'frame:open',
-      label: 'Open its screen',
+      label: 'Open',
       group: GROUPS.frame,
       words: ['edit', 'go into', 'screen'],
       hint: 'Enter',
@@ -77,12 +77,12 @@ export const frameCommands: CommandSource = (slot) => {
 
 /** Lining up the frames selected on the canvas, as the inspector's Line up does. */
 const ALIGNMENTS: readonly { id: Alignment; label: string }[] = [
-  { id: 'left', label: 'Line up their left edges' },
-  { id: 'centre', label: 'Line up their centres' },
-  { id: 'right', label: 'Line up their right edges' },
-  { id: 'top', label: 'Line up their tops' },
-  { id: 'middle', label: 'Line up their middles' },
-  { id: 'bottom', label: 'Line up their bottoms' },
+  { id: 'left', label: 'Align left' },
+  { id: 'centre', label: 'Align centre' },
+  { id: 'right', label: 'Align right' },
+  { id: 'top', label: 'Align top' },
+  { id: 'middle', label: 'Align middle' },
+  { id: 'bottom', label: 'Align bottom' },
 ]
 
 /** Lining up and spacing evenly the frames selected on the canvas (`canvas/ArrangeSection.tsx`). */
@@ -102,7 +102,7 @@ export const arrangeCommands: CommandSource = (slot) => {
     })),
     ...(['across', 'down'] as const).map((way) => ({
       id: `canvas:distribute-${way}`,
-      label: `Space them evenly ${way}`,
+      label: `Space evenly ${way}`,
       group: GROUPS.canvas,
       words: ['distribute', 'arrange', 'gap', 'frames'],
       ...(writable && frames.length >= 3 ? {} : { disabled: true }),
@@ -128,7 +128,7 @@ export const screenCommands: CommandSource = (slot) => {
   return [
     {
       id: 'screen:play',
-      label: 'Play from this screen',
+      label: 'Play from here',
       group: GROUPS.screen,
       words: ['prototype', 'present', 'flow', 'try'],
       ...off,
@@ -140,7 +140,7 @@ export const screenCommands: CommandSource = (slot) => {
     },
     {
       id: 'screen:duplicate',
-      label: 'Duplicate this screen',
+      label: 'Duplicate screen',
       group: GROUPS.screen,
       words: ['copy', 'clone', 'page'],
       ...(writable ? off : { disabled: true }),
@@ -182,24 +182,15 @@ function switchTo<K extends 'device' | 'mode' | 'dir' | 'pointer'>(
 
 /** The preview's switches: the device, light or dark, the direction, and trying the screen. */
 export const previewCommands: CommandSource = (slot) => [
-  switchTo(slot, 'device', 'phone', 'Show it on a phone', ['device', 'mobile', 'small', 'size']),
-  switchTo(slot, 'device', 'tablet', 'Show it on a tablet', ['device', 'ipad', 'size']),
-  switchTo(slot, 'device', 'desktop', 'Show it on a desktop', ['device', 'wide', 'size']),
-  switchTo(slot, 'mode', 'light', 'Show it in light', ['mode', 'theme', 'day']),
-  switchTo(slot, 'mode', 'dark', 'Show it in dark', ['mode', 'theme', 'night']),
-  switchTo(slot, 'dir', 'rtl', 'Show it right to left', ['direction', 'rtl', 'arabic', 'hebrew']),
-  switchTo(slot, 'dir', 'ltr', 'Show it left to right', ['direction', 'ltr']),
-  switchTo(slot, 'pointer', 'try', 'Try it: use the screen as a person would', [
-    'use',
-    'interact',
-    'press',
-    'click',
-  ]),
-  switchTo(slot, 'pointer', 'select', 'Stop trying it, and select on the screen', [
-    'pick',
-    'choose',
-    'stop trying',
-  ]),
+  switchTo(slot, 'device', 'phone', 'View on phone', ['device', 'mobile', 'small', 'size']),
+  switchTo(slot, 'device', 'tablet', 'View on tablet', ['device', 'ipad', 'size']),
+  switchTo(slot, 'device', 'desktop', 'View on desktop', ['device', 'wide', 'size']),
+  switchTo(slot, 'mode', 'light', 'View in light mode', ['mode', 'theme', 'day']),
+  switchTo(slot, 'mode', 'dark', 'View in dark mode', ['mode', 'theme', 'night']),
+  switchTo(slot, 'dir', 'rtl', 'View right to left', ['direction', 'rtl', 'arabic', 'hebrew']),
+  switchTo(slot, 'dir', 'ltr', 'View left to right', ['direction', 'ltr']),
+  switchTo(slot, 'pointer', 'try', 'Try it', ['use', 'interact', 'press', 'click']),
+  switchTo(slot, 'pointer', 'select', 'Stop trying', ['pick', 'choose', 'stop trying']),
 ]
 
 /** Every screen of the project, shown in the Screen area. */
@@ -211,7 +202,7 @@ export const screenListCommands: CommandSource = ({ project, view, setView }) =>
     return [
       {
         id: `screens:${id}`,
-        label: `Show “${screenTitle(screen.name)}”`,
+        label: `Go to ${screenTitle(screen.name)}`,
         group: GROUPS.screens,
         words: ['screen', 'go to', 'open', 'page', screen.name],
         ...(shown ? { disabled: true } : {}),
@@ -227,14 +218,14 @@ export const panelCommands: CommandSource = ({ view, setView }) => {
   return [
     {
       id: 'panel:system',
-      label: 'Show the system in the design panel',
+      label: 'Show System',
       group: GROUPS.show,
       words: ['colours', 'colors', 'type', 'fonts', 'corners', 'spacing', 'theme', 'palette'],
       run: open('system'),
     },
     {
       id: 'panel:layers',
-      label: 'Show the layers in the design panel',
+      label: 'Show Layers',
       group: GROUPS.show,
       words: ['tree', 'elements', 'outline', 'insert', 'blocks'],
       run: open('screen'),

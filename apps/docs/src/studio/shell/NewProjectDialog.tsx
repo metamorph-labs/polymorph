@@ -87,12 +87,12 @@ export function NewProjectDialog({ open, onOpenChange }: NewProjectDialogProps) 
       open={open}
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
       size="lg"
-      title="Start a new project"
-      description="You can change all of this later."
+      title="New project"
+
       footer={
         <>
           <Button variant="outline" tone="neutral" label="Cancel" onClick={close} />
-          <Button variant="solid" label="Start" loading={busy} onClick={() => void start()} />
+          <Button variant="solid" label="Create" loading={busy} onClick={() => void start()} />
         </>
       }
     >
@@ -105,7 +105,7 @@ export function NewProjectDialog({ open, onOpenChange }: NewProjectDialogProps) 
           }}
         >
           <FormField
-            label="Your product’s name"
+            label="Product name"
             required
             error={error}
             description={
@@ -136,13 +136,12 @@ export function NewProjectDialog({ open, onOpenChange }: NewProjectDialogProps) 
               {
                 value: 'starter',
                 label: 'Sample screens',
-                description:
-                  'Ready-made screens to restyle, change or delete. Best for a first look.',
+                description: 'Ready-made screens to explore and restyle.',
               },
               {
                 value: 'look',
                 label: 'Empty project',
-                description: 'Choose a look, then add your own screens.',
+                description: 'Pick a style and add your own screens.',
               },
             ]}
           />
@@ -150,7 +149,7 @@ export function NewProjectDialog({ open, onOpenChange }: NewProjectDialogProps) 
         {from === 'look' ? (
           <Stack gap={4}>
             <Inline gap={4} wrap>
-              <FormField label="Style" description="Shape, type, spacing and motion.">
+              <FormField label="Style">
                 <Select
                   options={SYSTEM_OPTIONS}
                   value={system}
@@ -162,7 +161,7 @@ export function NewProjectDialog({ open, onOpenChange }: NewProjectDialogProps) 
                   }}
                 />
               </FormField>
-              <FormField label="Colours" description="Your own brand colour comes next.">
+              <FormField label="Colours">
                 <Select
                   options={PALETTE_OPTIONS}
                   value={palette}
@@ -177,7 +176,7 @@ export function NewProjectDialog({ open, onOpenChange }: NewProjectDialogProps) 
         ) : null}
         {project === null ? null : (
           <Text size="sm" tone="secondary">
-            {`“${project.manifest.name}” stays saved in this browser. You can reopen it with “Open a project”.`}
+            {`“${project.manifest.name}” stays in this browser, under Open.`}
           </Text>
         )}
       </Stack>

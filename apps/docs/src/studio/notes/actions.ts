@@ -80,7 +80,7 @@ export function commitText(slot: Slot, id: string, text: string): boolean {
   const ops = slot.writable ? setText(slot.project, id, text) : []
   if (ops.length === 0) return false
   const note = notesById(slot.project).get(id)
-  return slot.dispatch(ops, { label: `Edit the ${kindWord(note?.kind ?? 'note')}` }).ok
+  return slot.dispatch(ops, { label: `Edit ${kindWord(note?.kind ?? 'note')}` }).ok
 }
 
 /**
@@ -110,7 +110,7 @@ export function widenNote(slot: Slot, id: string, width: number, run?: string): 
   if (ops.length === 0) return false
   const note = notesById(slot.project).get(id)
   return slot.dispatch(ops, {
-    label: `Resize the ${kindWord(note?.kind ?? 'note')}`,
+    label: `Resize ${kindWord(note?.kind ?? 'note')}`,
     ...(run === undefined ? {} : { tag: `note-width:${id}:${run}` }),
   }).ok
 }
@@ -120,7 +120,7 @@ export function changeKind(slot: Slot, id: string, kind: NoteKind): boolean {
   if (!slot.writable) return false
   const ops = setKind(slot.project, id, kind)
   if (ops.length === 0) return false
-  return slot.dispatch(ops, { label: kind === 'label' ? 'Make it a label' : 'Make it a note' }).ok
+  return slot.dispatch(ops, { label: kind === 'label' ? 'Change to label' : 'Change to note' }).ok
 }
 
 /**
@@ -137,11 +137,8 @@ export function deleteNotes(slot: Slot, ids: readonly string[]): boolean {
   if (step.threads > 0) {
     toast({
       tone: 'info',
-      title:
-        step.threads === 1
-          ? 'Its comment thread was deleted with it'
-          : `Its ${String(step.threads)} comment threads were deleted with it`,
-      description: 'Undo brings them back.',
+      title: step.threads === 1 ? 'Its comments were deleted too' : 'Its comments were deleted too',
+      description: 'Undo to bring them back.',
     })
   }
   return true

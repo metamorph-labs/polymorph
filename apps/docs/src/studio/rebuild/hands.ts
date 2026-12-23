@@ -338,8 +338,8 @@ export function hasEditor(scope: HTMLElement, label: string): boolean {
   if (
     buttons.some(
       (each) =>
-        accessibleText(each) === `Add an item to ${label}` ||
-        accessibleText(each) === `Edit the rows of ${label}` ||
+        accessibleText(each) === `Add item to ${label}` ||
+        accessibleText(each) === `Edit rows of ${label}` ||
         (each.hasAttribute('aria-expanded') && accessibleText(each) === label),
     )
   ) {

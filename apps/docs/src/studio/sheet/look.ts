@@ -39,7 +39,7 @@ export function sheetLook(
 ): SheetLook {
   const project = { assets, files: bytes }
   if (system === undefined || palette === undefined) {
-    return { ok: false, reason: 'The project no longer has this system and palette.' }
+    return { ok: false, reason: 'This look is no longer in the project.' }
   }
   let themeCSS: string
   try {
@@ -54,7 +54,7 @@ export function sheetLook(
   } catch (error) {
     return {
       ok: false,
-      reason: `This system cannot be drawn yet: ${error instanceof Error ? error.message : String(error)}`,
+      reason: `This system can’t be drawn: ${error instanceof Error ? error.message : String(error)}`,
     }
   }
   const files = systemFontFiles(project, system)

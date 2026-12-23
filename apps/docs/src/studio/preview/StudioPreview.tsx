@@ -47,7 +47,7 @@ const startsEmpty = ({ root }: Screen): boolean =>
 
 /** Under the screen, while what is selected is not drawn on it. */
 const unseenWords = (name: string) =>
-  `${name} isn’t showing right now. A dialog or a menu shows once it opens, and some parts show only in another state or once they hold something.`
+  `${name} isn’t visible right now. It may be closed, or only show in another state.`
 
 /**
  * The screen on show, drawn whole in its frame, with Studio's marks over it: the stage a designer
@@ -162,8 +162,8 @@ export function StudioPreview(slot: StudioSlotProps) {
       if (element !== null && target === null) {
         toast({
           tone: 'info',
-          title: `${memberWords(element.component)} shows no text of its own`,
-          description: 'Change what it shows in the inspector.',
+          title: `${memberWords(element.component)} has no text to edit here`,
+          description: 'Use the inspector instead.',
         })
       }
       return
@@ -191,8 +191,8 @@ export function StudioPreview(slot: StudioSlotProps) {
         done(null)
         toast({
           tone: 'info',
-          title: 'This text isn’t on the screen right now',
-          description: 'Change it in the inspector.',
+          title: 'This text isn’t visible right now',
+          description: 'Edit it in the inspector.',
         })
       })
   }, [view.editing, screen, project, writable, dispatch, setView])
@@ -308,8 +308,8 @@ export function StudioPreview(slot: StudioSlotProps) {
                   <StageHint>
                     <EmptyState
                       icon="add"
-                      title="Start this screen"
-                      description="Find a component under Add. Press it to put it here, or drag it in."
+                      title="Start building"
+                      description="Drag in a component from Add."
                     />
                   </StageHint>
                 ) : null}

@@ -69,12 +69,10 @@ describe('readAsset', () => {
     const project = smallProject()
     expect(readAsset(project, 'font', { name: 'logo.png', bytes: PNG })).toEqual({
       ok: false,
-      fault: 'logo.png is not a font file. Add a .woff2, .woff, .ttf, .otf file.',
+      fault: 'logo.png isn’t a font file. Use .woff2, .woff, .ttf, .otf.',
     })
     const mismatch = readAsset(project, 'image', { name: 'photo.jpg', bytes: PNG })
-    expect(!mismatch.ok && mismatch.fault).toBe(
-      'photo.jpg is named .jpg, and what is inside it is a png file.',
-    )
+    expect(!mismatch.ok && mismatch.fault).toBe('photo.jpg is named .jpg, but it’s a png file.')
     const large = new Uint8Array(LIMITS.icon + 1)
     large.set(text('<svg'))
     const over = readAsset(project, 'icon', { name: 'big.svg', bytes: large })
@@ -93,7 +91,9 @@ describe('readAsset', () => {
 
     const wide = ICON.replace('0 0 24 24', '0 0 48 48')
     const refused = readAsset(project, 'icon', { name: 'wide.svg', bytes: text(wide) })
-    expect(!refused.ok && refused.fault).toMatch(/^wide\.svg cannot be an icon: .*24 by 24 grid/)
+    expect(!refused.ok && refused.fault).toMatch(
+      /^wide\.svg can’t be used as an icon: .*24 by 24 grid/,
+    )
   })
 
   it('names an icon freely, keeping an icon’s own name when it is renamed', () => {

@@ -34,12 +34,11 @@ function beforeWords(conflict: OutsideConflict): string | undefined {
 
 export function OutsideConflictDialog() {
   const session = useSession()
-  const { outside, place } = useProjectState()
+  const { outside } = useProjectState()
   const [answers, setAnswers] = useState<OutsideChoices>({})
   const [tried, setTried] = useState(false)
   if (outside === null) return null
   const conflicts = outside.conflicts
-  const where = place.kind === 'none' ? 'your project’s folder' : place.name
   const several = conflicts.length > 1
 
   const apply = (given: OutsideChoices) => {
@@ -56,8 +55,10 @@ export function OutsideConflictDialog() {
       open
       dismissible={false}
       size="lg"
-      title="Choose what to keep"
-      description={`While you worked, ${several ? 'the same things were' : 'the same thing was'} changed in ${where} outside Studio, by an agent, git or another app. For each, keep your version or take theirs. Everything else from both sides comes in as it is, and nothing is saved until you choose.`}
+      title="Two versions to choose from"
+      description={
+        'You and something else both changed this project. Choose which version to keep.'
+      }
       footer={
         <Inline gap={2} justify="end" wrap>
           {several ? (
@@ -65,7 +66,7 @@ export function OutsideConflictDialog() {
               <Button variant="outline" label="Keep all mine" onClick={() => apply(all('mine'))} />
               <Button
                 variant="outline"
-                label="Take all theirs"
+                label="Use all theirs"
                 onClick={() => apply(all('theirs'))}
               />
             </>
@@ -89,9 +90,7 @@ export function OutsideConflictDialog() {
               key={conflict.id}
               label={conflict.title}
               {...(before === undefined ? {} : { description: before })}
-              {...(tried && answers[conflict.id] === undefined
-                ? { error: 'Choose which version to keep.' }
-                : {})}
+              {...(tried && answers[conflict.id] === undefined ? { error: 'Choose one.' } : {})}
             >
               <ChoiceCard
                 mode="single"
@@ -106,7 +105,7 @@ export function OutsideConflictDialog() {
                   },
                   {
                     value: 'theirs',
-                    label: 'Take theirs',
+                    label: 'Use theirs',
                     description: sideWords(conflict.rows, 'theirs'),
                   },
                 ]}

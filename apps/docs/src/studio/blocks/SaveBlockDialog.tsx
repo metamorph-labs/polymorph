@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 
 import type { StudioSlotProps } from '../shell/slots'
 import type { StudioView } from '../state/view-store'
-import { counted, faultWords, selectionOnScreen } from './words'
+import { faultWords, selectionOnScreen } from './words'
 
 /**
  * Save as block: the selected element, or the selected siblings, become a block that any screen
@@ -78,7 +78,7 @@ function SaveBlockForm({
     if (target === null || count === 0) return
     const trimmed = name.trim()
     if (trimmed === '') {
-      setNameError('Give the block a name.')
+      setNameError('Enter a name.')
       return
     }
     const saved = saveAsBlock(project, target.screen.id, target.ids, {
@@ -109,18 +109,13 @@ function SaveBlockForm({
       title="Save as block"
       description={
         count === 0
-          ? 'Select an element on a screen first.'
-          : `The ${count === 1 ? 'element' : counted(count, 'element')} you selected become a block you can place on any screen. A change to the block reaches every place it is placed.`
+          ? 'Select something on a screen first.'
+          : 'Reuse it on any screen. Edit it once and every copy updates.'
       }
       footer={
         <>
           <Button variant="outline" tone="neutral" label="Cancel" onClick={onClose} />
-          <Button
-            variant="solid"
-            label="Save the block"
-            disabled={!writable || count === 0}
-            onClick={save}
-          />
+          <Button variant="solid" label="Save" disabled={!writable || count === 0} onClick={save} />
         </>
       }
     >
@@ -144,11 +139,11 @@ function SaveBlockForm({
             />
           </FormField>
         </form>
-        <FormField label="What it is for" description="Helps you and others pick the right block.">
+        <FormField label="Description">
           <Textarea value={purpose} rows={2} maxLength={200} onChange={setPurpose} />
         </FormField>
         {refusal === null ? null : (
-          <Alert tone="warning" title="This can’t be a block yet">
+          <Alert tone="warning" title="This can’t be a block">
             {refusal}
           </Alert>
         )}

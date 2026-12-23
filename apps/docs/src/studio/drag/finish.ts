@@ -55,5 +55,5 @@ export function cancelDrop(store: DragStore, carry: Carry): void {
     })
     return
   }
-  store.say(carry.carried.kind === 'move' ? `${name} stays where it was.` : `${name} isn’t added.`)
+  store.say(carry.carried.kind === 'move' ? `${name} stays where it was.` : `${name} wasn’t added.`)
 }

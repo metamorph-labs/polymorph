@@ -36,7 +36,7 @@ const none = (reason: string): Arranged => ({ ok: false, reason })
 function named(project: Project, frames: readonly Frame[]): string {
   const [first] = frames
   return frames.length === 1 && first !== undefined
-    ? `the frame ${quoted(frameName(project, first))}`
+    ? `frame ${quoted(frameName(project, first))}`
     : count(frames.length, 'frame')
 }
 
@@ -68,7 +68,7 @@ export function moveFrames(
     x: Math.round(frame.x + dx),
     y: Math.round(frame.y + dy),
   }))
-  if (ops.length === 0) return none('The frames are there already.')
+  if (ops.length === 0) return none('The frames are already there.')
   return { ok: true, ops, label: `Move ${named(project, frames)}` }
 }
 
@@ -101,12 +101,12 @@ export function nudgeFrames(
 export type Alignment = 'left' | 'centre' | 'right' | 'top' | 'middle' | 'bottom'
 
 const ALIGN_WORDS: Record<Alignment, string> = {
-  left: 'Align the left edges of',
-  centre: 'Align the centres across of',
-  right: 'Align the right edges of',
-  top: 'Align the top edges of',
-  middle: 'Align the middles down of',
-  bottom: 'Align the bottom edges of',
+  left: 'Align left:',
+  centre: 'Align centre:',
+  right: 'Align right:',
+  top: 'Align top:',
+  middle: 'Align middle:',
+  bottom: 'Align bottom:',
 }
 
 /** Lines the selected frames up along one edge or centre of the box that holds them all. */
@@ -117,7 +117,7 @@ export function alignFrames(
 ): Arranged {
   const frames = selectedFrames(project, selection)
   const box = bounds(frames.map(frameBox))
-  if (frames.length < 2 || box === null) return none('Select two frames or more to align them.')
+  if (frames.length < 2 || box === null) return none('Select two or more frames to align.')
   const at = (frame: Frame): Point => {
     switch (how) {
       case 'left':
@@ -135,7 +135,7 @@ export function alignFrames(
     }
   }
   const ops = placed(frames, at)
-  if (ops.length === 0) return none('The frames are lined up already.')
+  if (ops.length === 0) return none('These frames are already aligned.')
   return { ok: true, ops, label: `${ALIGN_WORDS[how]} ${count(frames.length, 'frame')}` }
 }
 
@@ -149,7 +149,7 @@ export function distributeFrames(
   axis: 'across' | 'down',
 ): Arranged {
   const frames = selectedFrames(project, selection)
-  if (frames.length < 3) return none('Select three frames or more to space them evenly.')
+  if (frames.length < 3) return none('Select three or more frames to distribute.')
   const start = (frame: Frame) => (axis === 'across' ? frame.x : frame.y)
   const length = (frame: Frame) => (axis === 'across' ? frame.width : frame.height)
   const sorted = [...frames].sort((a, b) => start(a) - start(b))
@@ -168,7 +168,7 @@ export function distributeFrames(
       ? { x: places.get(frame.id) ?? frame.x, y: frame.y }
       : { x: frame.x, y: places.get(frame.id) ?? frame.y },
   )
-  if (ops.length === 0) return none('The frames are evenly spaced already.')
+  if (ops.length === 0) return none('These frames are already evenly spaced.')
   return {
     ok: true,
     ops,
@@ -275,7 +275,7 @@ export function showBeside(
   make: Make = newId,
 ): Arranged {
   const frame = project.canvas.frames.find((each) => each.id === id)
-  if (frame === undefined) return none('The canvas holds no such frame.')
+  if (frame === undefined) return none('That frame is gone.')
   const shown = shownAnotherWay(frame, beside)
   const spot = freeSpot(
     project.canvas.frames.map(frameBox),
@@ -358,7 +358,7 @@ export function groupFrames(
   make: Make = newId,
 ): Arranged {
   const frames = selectedFrames(project, selection)
-  if (frames.length === 0) return none('Select frames to group them.')
+  if (frames.length === 0) return none('Select frames to group.')
   const ids = new Set(frames.map((frame) => frame.id))
   const order = readingOrder(frames.map((frame) => ({ id: frame.id, box: frameBox(frame) })))
   const group: Group = { id: make('group'), name: freeGroupName(project), frames: order }
@@ -374,7 +374,7 @@ export function groupFrames(
 export function ungroupFrames(project: Project, selection: readonly string[]): Arranged {
   const groups = selectedGroups(project, selection)
   const [first] = groups
-  if (first === undefined) return none('Select a group to ungroup it.')
+  if (first === undefined) return none('Select a group to ungroup.')
   return {
     ok: true,
     ops: groups.map((group) => ({ type: 'group.remove', id: group.id }) as const),
@@ -390,9 +390,9 @@ export function ungroupFrames(project: Project, selection: readonly string[]): A
 export function renameGroup(project: Project, id: string, name: string): Arranged {
   const group = project.canvas.groups.find((each) => each.id === id)
   const words = name.trim()
-  if (group === undefined) return none('The canvas holds no such group.')
-  if (words === '') return none('A group has a name.')
-  if (words === group.name) return none('The group has that name already.')
+  if (group === undefined) return none('That group is gone.')
+  if (words === '') return none('Enter a name.')
+  if (words === group.name) return none('The group already has that name.')
   return {
     ok: true,
     ops: [{ type: 'group.set', id, name: words }],
@@ -413,7 +413,7 @@ export function removeFromCanvas(project: Project, selection: readonly string[])
   const notes = removeNotes(project, selection)
   if (frames.length === 0 && groups.length === 0 && arrows.length === 0) {
     if (notes.ops.length > 0) return { ok: true, ops: notes.ops, label: notes.label, select: [] }
-    return none('Select a frame to take it off the canvas.')
+    return none('Select a frame to remove.')
   }
   const ids = new Set(frames.map((frame) => frame.id))
   const gone = new Set(groups.map((group) => group.id))
@@ -430,7 +430,7 @@ export function removeFromCanvas(project: Project, selection: readonly string[])
       : arrows.length > 0
         ? count(arrows.length, 'arrow')
         : count(groups.length, 'group')
-  return { ok: true, ops, label: `Take ${words} off the canvas`, select: [] }
+  return { ok: true, ops, label: `Remove ${words} from canvas`, select: [] }
 }
 
 /** The size a new frame of a screen takes: that of its first frame, or a desktop's. */
@@ -452,7 +452,7 @@ export function addFrame(
   space: CanvasSpace,
   make: Make = newId,
 ): Arranged {
-  if (project.screens[screen] === undefined) return none('The project has no such screen.')
+  if (project.screens[screen] === undefined) return none('That screen is gone.')
   const size = sizeFor(project, screen)
   const spot = freeSpot(
     project.canvas.frames.map(frameBox),
@@ -469,7 +469,7 @@ export function addFrame(
   return {
     ok: true,
     ops: [{ type: 'frame.add', frame }],
-    label: `Add a frame for ${quoted(screenWords(project, frame))}`,
+    label: `Add ${quoted(screenWords(project, frame))} to canvas`,
     select: [frame.id],
   }
 }

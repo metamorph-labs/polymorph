@@ -42,11 +42,9 @@ const names = (screen: Screen) => (screen.states ?? []).map((state) => state.nam
 
 describe('a state’s name', () => {
   it('is refused when it is empty or reads the same as another in code', () => {
-    expect(nameFault(inbox(), '  ')).toBe('Give the state a name.')
-    expect(nameFault(inbox(), 'Empty')).toBe('This screen already has a state called “Empty”.')
-    expect(nameFault(inbox(), 'EMPTY ')).toBe(
-      '“EMPTY” reads the same as “Empty” in code. Choose a name that differs by more than capitals or spaces.',
-    )
+    expect(nameFault(inbox(), '  ')).toBe('Enter a name.')
+    expect(nameFault(inbox(), 'Empty')).toBe('“Empty” already exists.')
+    expect(nameFault(inbox(), 'EMPTY ')).toBe('Too similar to “Empty”. Choose another name.')
     // A state keeps its own name when renamed to it.
     expect(nameFault(inbox(), 'Empty', 'st_f6xk1iqs')).toBeUndefined()
     expect(freeName(inbox(), 'Empty')).toBe('Empty 2')
@@ -68,8 +66,7 @@ describe('adding a state', () => {
   it('is refused with the name’s fault', () => {
     expect(addState(inbox(), 'loading', undefined)).toEqual({
       ok: false,
-      reason:
-        '“loading” reads the same as “Loading” in code. Choose a name that differs by more than capitals or spaces.',
+      reason: 'Too similar to “Loading”. Choose another name.',
     })
   })
 })
@@ -98,7 +95,7 @@ describe('renaming, duplicating and moving a state', () => {
     expect(names(inbox(project))).toEqual(['Default', 'Loading', 'Empty'])
     expect(moveState(inbox(), 'st_ic97vaku', -1)).toEqual({
       ok: false,
-      reason: 'The state cannot move further.',
+      reason: 'It can’t move further.',
     })
   })
 })

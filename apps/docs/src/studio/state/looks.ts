@@ -61,7 +61,7 @@ export function themeName(product: string): string {
 /** A product name with its leading and trailing spaces gone, or why it cannot be one. */
 export function productName(typed: string): { name: string } | { fault: string } {
   const name = typed.trim()
-  if (name === '') return { fault: 'Give your product a name.' }
+  if (name === '') return { fault: 'Enter a name.' }
   return { name }
 }
 

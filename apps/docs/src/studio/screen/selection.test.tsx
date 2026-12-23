@@ -165,7 +165,7 @@ describe('selecting on a screen', () => {
     expect(element(session, copy)?.component).toBe('FormField')
 
     await userEvent.keyboard('{Delete}')
-    await vi.waitFor(() => expect(labels(session).at(-1)).toBe('Remove Form field'))
+    await vi.waitFor(() => expect(labels(session).at(-1)).toBe('Delete Form field'))
     expect(element(session, copy)).toBeUndefined()
     // The next sibling is selected, and focus stays in the layers.
     expect(selection(session)).toEqual([OTP_FIELD])
@@ -174,7 +174,7 @@ describe('selecting on a screen', () => {
     )
   })
 
-  it('ungroups with the keys and from the Place section, and removes from the Place section', async () => {
+  it('ungroups with the keys and from the Position section, and deletes from the Position section', async () => {
     const { session } = await open()
     const held = () =>
       (element(session, ACTIONS)?.children ?? []).map((child) => (child as ScreenElement).id)
@@ -194,12 +194,12 @@ describe('selecting on a screen', () => {
     expect(element(session, ACTIONS)).toBeUndefined()
 
     await userEvent.click(await row(SIGN_IN_BUTTON))
-    await inspector.getByRole('button', { name: 'Remove', exact: true }).click()
-    await vi.waitFor(() => expect(labels(session).at(-1)).toBe('Remove Button'))
+    await inspector.getByRole('button', { name: 'Delete', exact: true }).click()
+    await vi.waitFor(() => expect(labels(session).at(-1)).toBe('Delete Button'))
     expect(element(session, SIGN_IN_BUTTON)).toBeUndefined()
   })
 
-  it('offers no Ungroup for what holds words, and no Remove for the outermost element', async () => {
+  it('offers no Ungroup for what holds words, and no Delete for the outermost element', async () => {
     await open()
     const inspector = browser.getByRole('region', { name: 'Inspector' })
     await userEvent.click(await row('n_a1w00hfw'))
@@ -209,7 +209,7 @@ describe('selecting on a screen', () => {
     await vi.waitFor(() =>
       expect(inspector.getByRole('button', { name: 'Move', exact: true }).query()).toBeNull(),
     )
-    expect(inspector.getByRole('button', { name: 'Remove', exact: true }).query()).toBeNull()
+    expect(inspector.getByRole('button', { name: 'Delete', exact: true }).query()).toBeNull()
   })
 
   it('takes first words in the Text field for an element that holds nothing', async () => {
@@ -232,9 +232,7 @@ describe('selecting on a screen', () => {
     await userEvent.click(await row('n_ppngxbqa'))
     await userEvent.keyboard('{Delete}')
     await vi.waitFor(() =>
-      expect(document.body.textContent).toContain(
-        'The screen’s outermost element can’t be removed.',
-      ),
+      expect(document.body.textContent).toContain('The outermost element can’t be removed.'),
     )
     expect(labels(session)).toEqual([])
   })
@@ -345,16 +343,14 @@ describe('selecting on a screen', () => {
     expect((name as HTMLInputElement).value).toBe('Sign in')
     expect(document.body.textContent).toContain('In code: SignIn')
     await userEvent.clear(name)
-    await vi.waitFor(() => expect(document.body.textContent).toContain('Give the screen a name.'))
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Enter a name.'))
     await userEvent.type(name, 'Log in')
     await vi.waitFor(() => expect(project(session).screens[SIGN_IN]!.name).toBe('LogIn'))
-    expect(labels(session)).toEqual(['Rename the screen to “Log in”'])
+    expect(labels(session)).toEqual(['Rename screen to “Log in”'])
     expect(document.body.textContent).toContain('In code: LogIn')
     await userEvent.clear(name)
     await userEvent.type(name, 'Billing')
-    await vi.waitFor(() =>
-      expect(document.body.textContent).toContain('Another screen is called “Billing”.'),
-    )
+    await vi.waitFor(() => expect(document.body.textContent).toContain('“Billing” already exists.'))
     expect(project(session).screens[SIGN_IN]!.name).not.toBe('Billing')
   })
 

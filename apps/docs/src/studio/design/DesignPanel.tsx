@@ -51,9 +51,9 @@ export interface DesignPanelProps {
 /** The panel's tabs. */
 const TABS = [
   { value: 'look', label: 'Look' },
-  { value: 'words', label: 'Mood words' },
+  { value: 'words', label: 'Describe' },
   { value: 'tokens', label: 'Tokens' },
-  { value: 'brand', label: 'Brand files' },
+  { value: 'brand', label: 'Assets' },
 ]
 
 export function DesignPanel({
@@ -84,8 +84,8 @@ export function DesignPanel({
 
   if (system === undefined || palette === undefined) {
     return (
-      <Alert tone="warning" title="This pairing is not in the project">
-        {`The project has no ${system === undefined ? `system “${pairing.system}”` : `palette “${pairing.palette}”`}.`}
+      <Alert tone="warning" title="This look is missing">
+        {`${system === undefined ? `system “${pairing.system}”` : `palette “${pairing.palette}”`} isn’t in the project.`}
       </Alert>
     )
   }
@@ -121,7 +121,7 @@ export function DesignPanel({
         ? []
         : [compact((placed.bySpot.get(spot) ?? []).map(faultWords))]),
     ]
-    return reasons.length === 0 ? undefined : reasons.join(' ')
+    return reasons.length === 0 ? undefined : compact(reasons)
   }
 
   const design: Design = {

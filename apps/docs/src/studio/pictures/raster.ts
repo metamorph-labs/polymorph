@@ -54,7 +54,7 @@ export async function rasterize(
   canvas.width = Math.max(1, Math.round(picture.width * scale))
   canvas.height = Math.max(1, Math.round(Math.min(height, picture.height) * scale))
   const context = canvas.getContext('2d')
-  if (context === null) throw new Error('This browser cannot draw a picture right now.')
+  if (context === null) throw new Error('Your browser can’t make pictures right now.')
   context.drawImage(image, 0, 0, picture.width * scale, picture.height * scale)
   return canvas
 }
@@ -63,7 +63,7 @@ export async function rasterize(
 export function pngOf(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
-      if (blob === null) reject(new Error('This browser could not make the picture.'))
+      if (blob === null) reject(new Error('Your browser couldn’t make the picture.'))
       else resolve(blob)
     }, 'image/png')
   })
@@ -75,7 +75,7 @@ export function pngOf(canvas: HTMLCanvasElement): Promise<Blob> {
  */
 export function rgbOf(canvas: HTMLCanvasElement): Uint8Array<ArrayBuffer> {
   const context = canvas.getContext('2d')
-  if (context === null) throw new Error('This browser cannot read a picture right now.')
+  if (context === null) throw new Error('Your browser can’t read pictures right now.')
   const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
   const rgb = new Uint8Array((data.length / 4) * 3)
   for (let from = 0, to = 0; from < data.length; from += 4, to += 3) {

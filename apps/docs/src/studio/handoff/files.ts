@@ -83,12 +83,12 @@ function themeOf(project: Project, pairing: Pairing): ResolvedTheme | string {
     ? project.palettes[pairing.palette]
     : undefined
   if (system === undefined || palette === undefined) {
-    return `The project no longer has the system “${pairing.system}” or the palette “${pairing.palette}”.`
+    return 'This look is no longer in the project.'
   }
   try {
     return resolveTheme(composeTheme(system, palette))
   } catch (error) {
-    return `The system “${pairing.system}” with “${pairing.palette}” cannot be built yet: ${error instanceof Error ? error.message : String(error)}`
+    return `This system can’t be built yet: ${error instanceof Error ? error.message : String(error)}`
   }
 }
 

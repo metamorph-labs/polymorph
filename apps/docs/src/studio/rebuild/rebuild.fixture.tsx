@@ -406,7 +406,7 @@ class Rebuild {
     const area = await vi.waitFor(
       () =>
         browser
-          .getByRole('radiogroup', { name: 'What Studio shows' })
+          .getByRole('radiogroup', { name: 'View' })
           .getByRole('radio', { name: 'Screen', exact: true })
           .element() as HTMLElement,
       { timeout: 15_000 },
@@ -456,7 +456,7 @@ class Rebuild {
     const field = await this.inInspector(
       (inspector) =>
         [...inspector.querySelectorAll<HTMLElement>('textarea')].find(
-          (each) => labelOf(each) === 'What it’s for',
+          (each) => labelOf(each) === 'Description',
         ) ?? null,
       'the screen’s purpose field',
     )
@@ -505,7 +505,7 @@ class Rebuild {
       }
       await this.selectScreen()
       const action = kind.kind === 'action'
-      await this.hands.press(await this.button(action ? 'Add an action' : 'Add data'))
+      await this.hands.press(await this.button(action ? 'Add action' : 'Add data'))
       const dialog = await vi.waitFor(() => found(modal, 'the data dialog'))
       await this.hands.write(
         found(() => labelled(dialog, 'Name', 'input'), 'the name'),
@@ -514,20 +514,20 @@ class Rebuild {
       if (kind.kind !== 'action' && kind.kind !== 'words') {
         const words =
           kind.kind === 'list'
-            ? 'List with fields'
+            ? 'List of items'
             : kind.kind === 'group'
-              ? 'Group of fields'
+              ? 'Group'
               : kind.kind === 'member'
                 ? memberTypeWords(kind.type, kind.list)
                 : PLAIN_WORDS[kind.kind]
         await this.hands.choose(
-          found(() => labelled(dialog, 'Kind', '[role="combobox"]'), 'the kind'),
+          found(() => labelled(dialog, 'Type', '[role="combobox"]'), 'the kind'),
           words,
         )
       }
       if (kind.kind === 'one-of') {
         await this.hands.write(
-          await vi.waitFor(() => found(() => labelled(dialog, 'Choices', 'input'), 'the choices')),
+          await vi.waitFor(() => found(() => labelled(dialog, 'Options', 'input'), 'the choices')),
           (kind.options ?? []).join(', '),
         )
       }
@@ -536,9 +536,9 @@ class Rebuild {
           found(
             () =>
               [...dialog.querySelectorAll<HTMLElement>('[role="checkbox"]')].find(
-                (each) => labelOf(each) === 'It can be empty',
+                (each) => labelOf(each) === 'Can be empty',
               ),
-            'It can be empty',
+            'Can be empty',
           ),
         )
       }
@@ -560,9 +560,9 @@ class Rebuild {
       const named = () => dialog.querySelector<HTMLElement>(`input[aria-label="Name of ${at}"]`)
       if (named() === null) {
         const add = [...dialog.querySelectorAll<HTMLElement>('button')].find(
-          (each) => accessibleText(each) === 'Add a field',
+          (each) => accessibleText(each) === 'Add field',
         )
-        await this.hands.press(found(() => add, 'Add a field'))
+        await this.hands.press(found(() => add, 'Add field'))
       }
       await this.hands.write(
         await vi.waitFor(() => found(named, `the name of ${at}`)),
@@ -571,7 +571,7 @@ class Rebuild {
       if (part.kind === 'words') continue
       await this.hands.choose(
         found(
-          () => dialog.querySelector<HTMLElement>(`[role="combobox"][aria-label="Kind of ${at}"]`),
+          () => dialog.querySelector<HTMLElement>(`[role="combobox"][aria-label="Type of ${at}"]`),
           `the kind of ${at}`,
         ),
         PLAIN_WORDS[part.kind],
@@ -580,7 +580,7 @@ class Rebuild {
       await this.hands.write(
         await vi.waitFor(() =>
           found(
-            () => dialog.querySelector<HTMLElement>(`input[aria-label^="Choices of ${at}"]`),
+            () => dialog.querySelector<HTMLElement>(`input[aria-label^="Options of ${at}"]`),
             `the choices of ${at}`,
           ),
         ),
@@ -597,18 +597,18 @@ class Rebuild {
       const add = await this.inInspector(
         (inspector) =>
           [...inspector.querySelectorAll<HTMLElement>('button')].find(
-            (each) => accessibleText(each) === 'Add a state',
+            (each) => accessibleText(each) === 'Add state',
           ) ?? null,
-        'Add a state',
+        'Add state',
       )
       await this.hands.press(add)
       const dialog = await vi.waitFor(
-        () => browser.getByRole('dialog', { name: 'Add a state' }).element() as HTMLElement,
+        () => browser.getByRole('dialog', { name: 'Add state' }).element() as HTMLElement,
       )
       const name = found(() => dialog.querySelector<HTMLInputElement>('input'), 'the state’s name')
       await this.hands.write(name, state.name)
       const start = dialog.querySelector<HTMLElement>('[role="combobox"]')
-      if (start !== null) await this.hands.choose(start, 'No state: sample data')
+      if (start !== null) await this.hands.choose(start, 'Sample data')
       const before = new Set((this.screen.states ?? []).map((each) => each.id))
       const button = [...dialog.querySelectorAll<HTMLElement>('button')].find(
         (each) => accessibleText(each) === 'Add',
@@ -678,9 +678,9 @@ class Rebuild {
     const toggle = await this.inInspector(
       (inspector) =>
         [...inspector.querySelectorAll<HTMLElement>('[role="switch"]')].find(
-          (each) => labelOf(each) === 'Change every state',
+          (each) => labelOf(each) === 'Edit all states',
         ) ?? null,
-      'Change every state',
+      'Edit all states',
     )
     if ((toggle.getAttribute('aria-checked') === 'true') !== on) await this.hands.toggle(toggle)
   }
@@ -699,7 +699,7 @@ class Rebuild {
   ): Promise<GapId | null> {
     if (want === null || want === '') {
       const empty = [...scope.querySelectorAll<HTMLElement>('button')].find(
-        (each) => accessibleText(each) === `Leave ${label} empty`,
+        (each) => accessibleText(each) === `Make ${label} empty`,
       )
       if (empty === undefined) return 'data-nothing'
       await this.hands.press(empty)
@@ -714,16 +714,16 @@ class Rebuild {
     }
     // An empty list on purpose: the sample the canvas shows is written, then its rows taken out.
     const start = [...scope.querySelectorAll<HTMLElement>('button')].find(
-      (each) => accessibleText(each) === `Start ${label} from a sample`,
+      (each) => accessibleText(each) === `Edit the sample of ${label}`,
     )
     if (Array.isArray(want) && want.length === 0 && read() === undefined && start !== undefined) {
       await this.hands.press(start)
       await vi.waitFor(() => expect(read()).toBeDefined())
     }
     const buttons = [...scope.querySelectorAll<HTMLElement>('button')]
-    const addItem = buttons.find((each) => accessibleText(each) === `Add an item to ${label}`)
+    const addItem = buttons.find((each) => accessibleText(each) === `Add item to ${label}`)
     if (addItem !== undefined) return this.enterItems(scope, label, want, read)
-    const rows = buttons.find((each) => accessibleText(each) === `Edit the rows of ${label}`)
+    const rows = buttons.find((each) => accessibleText(each) === `Edit rows of ${label}`)
     if (rows !== undefined) return this.enterRows(rows, label, want)
     const fields = buttons.find(
       (each) => each.hasAttribute('aria-expanded') && accessibleText(each) === label,
@@ -778,9 +778,9 @@ class Rebuild {
     while (count() < want.length) {
       const before = count()
       const add = [...scope.querySelectorAll<HTMLElement>('button')].find(
-        (each) => accessibleText(each) === `Add an item to ${label}`,
+        (each) => accessibleText(each) === `Add item to ${label}`,
       )
-      await this.hands.press(found(() => add, `Add an item to ${label}`))
+      await this.hands.press(found(() => add, `Add item to ${label}`))
       await vi.waitFor(() => expect(count()).toBe(before + 1))
     }
     while (count() > want.length) {
@@ -824,9 +824,9 @@ class Rebuild {
     while (rowCount() < want.length) {
       const before = rowCount()
       const add = [...dialog.querySelectorAll<HTMLElement>('button')].find(
-        (each) => accessibleText(each) === 'Add a row',
+        (each) => accessibleText(each) === 'Add row',
       )
-      await this.hands.press(found(() => add, 'Add a row'))
+      await this.hands.press(found(() => add, 'Add row'))
       await vi.waitFor(() => expect(rowCount()).toBe(before + 1))
     }
     while (rowCount() > want.length) {
@@ -842,11 +842,11 @@ class Rebuild {
     }
     const columns = () =>
       [...dialog.querySelectorAll('thead th')].map((cell) => cell.textContent?.trim() ?? '')
-    // A column no row holds yet is added from "Add a column".
+    // A column no row holds yet is added from "Add column".
     for (const column of new Set(want.flatMap((row) => (isRecord(row) ? Object.keys(row) : [])))) {
       if (columns().includes(column)) continue
       const add = [...dialog.querySelectorAll<HTMLElement>('button')].find(
-        (each) => accessibleText(each) === `Add a column to ${label}`,
+        (each) => accessibleText(each) === `Add column to ${label}`,
       )
       if (add === undefined) continue
       await this.hands.menu(add, column)
@@ -924,7 +924,7 @@ class Rebuild {
       if (isRecord(now) && same(now[field], value)) continue
       if (!isRecord(now) || !(field in now)) {
         const add = [...region.querySelectorAll<HTMLElement>('button')].find(
-          (each) => accessibleText(each) === `Add a field to ${label}`,
+          (each) => accessibleText(each) === `Add field to ${label}`,
         )
         if (add !== undefined) {
           await this.hands.menu(add, field)
@@ -1119,7 +1119,7 @@ class Rebuild {
     if (field !== undefined) {
       if (field.group === 'behaviour' || field.group === 'accessibility') await this.openMore()
       if (isBinding(held())) return select(words, pathWords(path))
-      await this.hands.menu(await this.button(`Show data in ${words}`), pathWords(path))
+      await this.hands.menu(await this.button(`Use data for ${words}`), pathWords(path))
       return null
     }
     if (data.some((each) => each.name === name)) {
@@ -1132,14 +1132,10 @@ class Rebuild {
     if (slots.some((each) => each.name === name)) {
       if (isBinding(held())) return select(words, pathWords(path))
       if (typeof held() === 'string') {
-        await this.hands.menu(await this.button(`Show data in ${words}`), pathWords(path))
+        await this.hands.menu(await this.button(`Use data for ${words}`), pathWords(path))
         return null
       }
-      await this.hands.menu(
-        await this.button('Put words or data in a place'),
-        words,
-        pathWords(path),
-      )
+      await this.hands.menu(await this.button('Add text or data'), words, pathWords(path))
       return null
     }
     return 'no control'
@@ -1152,7 +1148,7 @@ class Rebuild {
     const inspector = await this.inspector()
     const field = () => labelled(inspector, label, 'input')
     if (field() === null) {
-      await this.hands.menu(await this.button('Put words or data in a place'), label, 'Words')
+      await this.hands.menu(await this.button('Add text or data'), label, 'Text')
     }
     await this.hands.write(await vi.waitFor(() => found(field, `the words of ${label}`)), value)
   }
@@ -1180,7 +1176,7 @@ class Rebuild {
           (inspector) => labelled(inspector, from, '[role="combobox"]'),
           `the choice ${from}`,
         ),
-        'This element’s own',
+        'Own value',
       )
       await vi.waitFor(() =>
         expect(
@@ -1275,7 +1271,7 @@ class Rebuild {
       const held = () => this.built(target.id).children ?? []
       if (JSON.stringify(held()) === JSON.stringify([only])) return
       await this.select(id)
-      await this.hands.menu(await this.button('Show data in Text'), pathWords(only.$))
+      await this.hands.menu(await this.button('Use data for Text'), pathWords(only.$))
       await vi.waitFor(() => expect(held()).toEqual([only]))
       return
     }
@@ -1350,7 +1346,7 @@ class Rebuild {
       (inspector) => labelled(inspector, 'Repeat for each', '[role="combobox"]'),
       'Repeat for each',
     )
-    await this.hands.choose(list, `Item of ${pathWords(form.$each)}`)
+    await this.hands.choose(list, `Item in ${pathWords(form.$each)}`)
     const around = await vi.waitFor(() => {
       const now = formAround(this.screen.root, id)
       if (now?.kind !== 'repeat') throw new Error('It is not repeated yet.')
@@ -1358,8 +1354,8 @@ class Rebuild {
     })
     if (around.form.as !== form.as) {
       const name = await this.inInspector(
-        (inspector) => labelled(inspector, 'Each item is called', 'input'),
-        'Each item is called',
+        (inspector) => labelled(inspector, 'Item name', 'input'),
+        'Item name',
       )
       await this.hands.write(name, screenTitle(form.as))
       // The name is saved when the field is left.
@@ -1395,7 +1391,7 @@ class Rebuild {
       await this.select(id)
       const label = deciding(literal)
       const menu = await this.button(`Actions for ${label}`)
-      await this.hands.menu(menu, /^Show the .* beside it/)
+      await this.hands.menu(menu, /^Show (?!a copy)/)
       await vi.waitFor(() => expect(formAround(this.screen.root, next)?.kind).toBe('choose'))
     }
   }
@@ -1425,22 +1421,19 @@ class Rebuild {
       const button = await this.inInspector(
         (inspector) =>
           [...inspector.querySelectorAll<HTMLElement>('button')].find(
-            (each) => accessibleText(each) === 'Show in the opposite tone',
+            (each) => accessibleText(each) === 'Invert colours',
           ) ?? null,
-        'Show in the opposite tone',
+        'Invert colours',
       )
       await this.hands.press(button)
     }
     const dialog = await vi.waitFor(() => found(modal, 'the one-off question'))
-    const where = found(
-      () => dialog.querySelector<HTMLElement>('[role="radiogroup"]'),
-      'Where the change goes',
-    )
-    await this.hands.radio(where, 'Just here')
+    const where = found(() => dialog.querySelector<HTMLElement>('[role="radiogroup"]'), 'Apply to')
+    await this.hands.radio(where, 'Only this one')
     const why = found(
       () =>
         [...dialog.querySelectorAll<HTMLElement>('textarea')].find((each) =>
-          labelOf(each)?.startsWith('Why'),
+          labelOf(each)?.startsWith('Reason'),
         ),
       'the field Why',
     )
@@ -1448,9 +1441,9 @@ class Rebuild {
     const make = found(
       () =>
         [...dialog.querySelectorAll<HTMLElement>('button')].find(
-          (each) => accessibleText(each) === 'Make the change',
+          (each) => accessibleText(each) === 'Apply',
         ),
-      'Make the change',
+      'Apply',
     )
     await this.hands.press(make)
     await this.nextStep(mark)
@@ -1536,7 +1529,7 @@ class Rebuild {
     )
   }
 
-  /** Removes a built node: Delete in the keys run, the inspector's Remove with the pointer. */
+  /** Removes a built node: Delete in the keys run, the inspector's Delete with the pointer. */
   async remove(id: string) {
     await this.select(id)
     const mark = this.lastStep()
@@ -1544,9 +1537,9 @@ class Rebuild {
       const button = await this.inInspector(
         (inspector) =>
           [...inspector.querySelectorAll<HTMLElement>('button')].find(
-            (each) => accessibleText(each) === 'Remove',
+            (each) => accessibleText(each) === 'Delete',
           ) ?? null,
-        'Remove',
+        'Delete',
       )
       await userEvent.click(button)
     } else {
@@ -1594,9 +1587,7 @@ class Rebuild {
     const search = await vi.waitFor(() =>
       found(
         () =>
-          this.region('Design').querySelector<HTMLElement>(
-            'input[aria-label="Find something to add"]',
-          ),
+          this.region('Design').querySelector<HTMLElement>('input[aria-label="Search components"]'),
         'Insert’s search',
       ),
     )
@@ -1859,12 +1850,12 @@ class Rebuild {
     await this.selectScreen()
     // At once when nothing the screen keeps is unused, else each from its own menu.
     if (extra.length > 1 && unused.length === extra.length) {
-      await this.hands.press(await this.button(`Take out ${String(unused.length)} not used`))
+      await this.hands.press(await this.button(`Remove ${String(unused.length)} unused`))
     } else {
       for (const input of extra) {
-        const list = await this.button(`Data (${String(this.dataCount())})`)
+        const list = await this.button(`Content (${String(this.dataCount())})`)
         if (list.getAttribute('aria-expanded') !== 'true') await this.hands.press(list)
-        await this.hands.menu(await this.button(`Actions for ${inputWords(input)}`), 'Take out')
+        await this.hands.menu(await this.button(`Actions for ${inputWords(input)}`), 'Remove')
         await vi.waitFor(() =>
           expect(this.screen.inputs.some((each) => each.name === input.name)).toBe(false),
         )

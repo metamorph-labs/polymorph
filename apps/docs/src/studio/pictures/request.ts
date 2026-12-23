@@ -29,7 +29,7 @@ export function frameState(project: Project, frame: Frame): string | undefined {
 /** What a frame shows, in words: the screen's name, with the state's when it has states. */
 export function frameName(project: Project, frame: Frame): string {
   const screen = project.screens[frame.screen]
-  if (screen === undefined) return 'A screen that is gone'
+  if (screen === undefined) return 'Deleted screen'
   const title = screenTitle(screen.name)
   const state = screen.states?.find((each) => each.id === frameState(project, frame))
   return state === undefined || (screen.states?.length ?? 0) < 2 ? title : `${title}, ${state.name}`
@@ -39,7 +39,7 @@ export function frameDrawing(project: Project, frame: Frame): FrameDrawing {
   const name = frameName(project, frame)
   const screen = project.screens[frame.screen]
   if (screen === undefined) {
-    return { ok: false, name, reason: 'Its screen is no longer in the project.' }
+    return { ok: false, name, reason: 'Its screen was deleted.' }
   }
   const pairing = frame.theme ?? pairingOf(project, screen)
   const sheet = pairingSheet(project.systems, project.palettes, pairing)

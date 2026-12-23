@@ -86,7 +86,7 @@ export function frameEveryScreen(
   }
   return {
     ops,
-    label: `Put ${count(screens.length, 'screen')} on the canvas`,
+    label: `Add ${count(screens.length, 'screen')} to canvas`,
     select: ops.flatMap((op) => (op.type === 'frame.add' ? [op.frame.id] : [])),
   }
 }

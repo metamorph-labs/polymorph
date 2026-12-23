@@ -69,9 +69,9 @@ const PROP_WORDS: Record<string, string> = {
   py: 'Top and bottom padding',
   gap: 'Space between',
   justify: 'Spread',
-  href: 'Link address',
-  src: 'File or address',
-  alt: 'Description for a screen reader',
+  href: 'Link',
+  src: 'File or link',
+  alt: 'Alt text',
 }
 
 /** A prop name in words, in sentence case: `cardFooter` is "Card footer". */
@@ -189,7 +189,7 @@ function nodesWithin(
   }
   if (!isRecord(value)) return
   if (typeof value['$each'] === 'string') {
-    nodesWithin(value['element'], `For each item of ${value['$each']}`, out)
+    nodesWithin(value['element'], `For each ${value['$each']}`, out)
   } else if (typeof value['$when'] === 'string' && isRecord(value['cases'])) {
     for (const [literal, branch] of Object.entries(value['cases'])) {
       nodesWithin(branch, `When ${value['$when']} is ${literal}`, out)
@@ -263,7 +263,7 @@ export function layersOf(
         id: placeId(id, prop),
         kind: 'place',
         name: propWords(prop),
-        content: 'Nothing yet',
+        content: 'Empty',
         shown: here,
         drawn: null,
         children: [],

@@ -61,18 +61,18 @@ import {
 const KINDS: Record<AssetKind, { accept: string; title: string; hint: string }> = {
   font: {
     accept: '.woff2,.woff,.ttf,.otf',
-    title: 'Add font files',
-    hint: `WOFF2, WOFF, TTF or OTF, up to ${readableSize(LIMITS.font)} each`,
+    title: 'Add fonts',
+    hint: `WOFF2, WOFF, TTF or OTF, up to ${readableSize(LIMITS.font)}`,
   },
   icon: {
     accept: '.svg',
     title: 'Add icons',
-    hint: `SVG on a 24 by 24 grid, up to ${readableSize(LIMITS.icon)} each`,
+    hint: `24 × 24 SVG, up to ${readableSize(LIMITS.icon)}`,
   },
   image: {
     accept: '.png,.jpg,.jpeg,.gif,.webp,.avif,.svg',
     title: 'Add images',
-    hint: `PNG, JPEG, GIF, WebP, AVIF or SVG, up to ${readableSize(LIMITS.image)} each`,
+    hint: `PNG, JPEG, GIF, WebP, AVIF or SVG, up to ${readableSize(LIMITS.image)}`,
   },
 }
 
@@ -83,14 +83,14 @@ const KIND_NAMES: Record<AssetKind, [string, string]> = {
 }
 
 const REJECTED: Record<FileRejection['reason'], (name: string, kind: AssetKind) => string> = {
-  type: (name, kind) => `${name} is not a file this tab takes. ${KINDS[kind].hint}.`,
-  size: (name, kind) => `${name} is too large. ${KINDS[kind].hint}.`,
-  count: (name) => `${name} was one file too many.`,
+  type: (name, kind) => `${name} isn’t supported. Use ${KINDS[kind].hint}.`,
+  size: (name, kind) => `${name} is too large. Use ${KINDS[kind].hint}.`,
+  count: (name) => `${name} wasn’t added: too many files at once.`,
 }
 
 const SHARING = [
-  { value: 'yes', label: 'Yes, its licence lets me share the file' },
-  { value: 'no', label: 'No, or I’m not sure' },
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No, or not sure' },
 ]
 
 /** A row for a file Studio did not take, with the reason. Its id is new each time. */
@@ -213,7 +213,7 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
     const users = usersOf(project, asset.id)
     if (users.length > 0) {
       setFault(
-        `${asset.name} is on ${users.join(', ')}. Take it off ${users.length === 1 ? 'that screen' : 'those screens'} first.`,
+        `${asset.name} is used on ${users.join(', ')}. Remove it from ${users.length === 1 ? 'that screen' : 'those screens'} first.`,
       )
       return
     }
@@ -224,9 +224,7 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
         slotsUsing(each, family).map((slot) => `${slot.toLowerCase()} in ${each.name}`),
       )
       if (others.length === 0 && slots.length > 0) {
-        setFault(
-          `${family} is the font for ${slots.join(' and ')}. Choose another font there first.`,
-        )
+        setFault(`${family} is your ${slots.join(' and ')} font. Choose another first.`)
         return
       }
     }
@@ -240,9 +238,7 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
     const ops = replaceEntry(project, { ...asset, shareable })
     if (ops.length === 0) return
     dispatch(ops, {
-      label: shareable
-        ? `Mark ${asset.name} as shareable`
-        : `Mark ${asset.name} as not for sharing`,
+      label: shareable ? `Mark ${asset.name} as shareable` : `Mark ${asset.name} as not shareable`,
     })
   }
 
@@ -252,7 +248,7 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
     if (usersOf(project, asset.id).length > 0) {
       setRenameFault((before) => ({
         ...before,
-        [asset.id]: 'A screen shows this icon, so its name stays. Add it again under the new name.',
+        [asset.id]: 'This icon is in use, so it can’t be renamed.',
       }))
       return
     }
@@ -302,11 +298,11 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
         <Tabs.Content value="font">
           <Stack gap={5}>
             <Text size="sm" tone="secondary">
-              Add your brand’s font files, then choose where each is used.
+              Add your brand’s fonts.
             </Text>
             <FormField
-              label="Can these fonts be shared?"
-              description="A font’s licence says who may have the file. Studio keeps the file in your project, and it goes wherever your project or its export goes."
+              label="Does the licence let you share these fonts?"
+              description="Font files go wherever you send or export this project."
             >
               <RadioGroup
                 options={SHARING}
@@ -316,9 +312,8 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
               />
             </FormField>
             {sharing === 'no' ? (
-              <Alert tone="warning" title="Keep this project to people the licence covers">
-                Only share your project, or its export, with people the font’s licence allows to
-                have the file.
+              <Alert tone="warning" title="Share this project with care">
+                Only share it with people the font’s licence covers.
               </Alert>
             ) : null}
             {field('font')}
@@ -333,18 +328,16 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
                       description={`${font.file} · ${readableSize(project.files[font.id]?.length ?? 0)} · weight ${face.weight}${face.style === 'italic' ? ', italic' : ''}`}
                       meta={
                         font.shareable === true
-                          ? 'May be shared'
+                          ? 'Shareable'
                           : font.shareable === false
-                            ? 'Not for sharing'
-                            : 'Sharing not known'
+                            ? 'Not shareable'
+                            : 'Licence not checked'
                       }
                       trailingActions={[
                         {
                           id: 'share',
                           label:
-                            font.shareable === true
-                              ? 'Mark as not for sharing'
-                              : 'Mark as shareable',
+                            font.shareable === true ? 'Mark as not shareable' : 'Mark as shareable',
                           disabled: !writable,
                           onSelect: () => share(font, font.shareable !== true),
                         },
@@ -362,8 +355,8 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
               </List>
             )}
             {fonts.some((font) => font.shareable !== true) ? (
-              <Alert tone="warning" title="Some fonts may not be shareable">
-                Check each font’s licence before you share this project or its export.
+              <Alert tone="warning" title="Check font licences before sharing">
+                Some fonts may not be shareable.
               </Alert>
             ) : null}
             {system === undefined || families === null ? null : (
@@ -373,7 +366,7 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
                 </Heading>
                 <Grid columns={2} minColumns={1} gap={4}>
                   {FONT_SLOTS.map((slot) => (
-                    <FormField key={slot.role} label={slot.label} description={slot.hint}>
+                    <FormField key={slot.role} label={slot.label}>
                       <Select
                         options={[...new Set([families[slot.role], ...ownFamilies])].map(
                           (family) => ({
@@ -401,8 +394,7 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
         <Tabs.Content value="icon">
           <Stack gap={5}>
             <Text size="sm" tone="secondary">
-              Name an icon after one of ours, such as delete or search, and it replaces ours
-              everywhere. Any other name adds an icon of your own.
+              Add your own icons. Use one of our names, such as “search”, to replace that icon.
             </Text>
             {field('icon')}
             {icons.length === 0 ? null : (
@@ -427,7 +419,7 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
                         onCommit={(value) => rename(icon, value)}
                       />
                       <Badge tone={house.has(icon.name) ? 'accent' : 'neutral'} variant="soft">
-                        {house.has(icon.name) ? 'Replaces ours' : 'Your own'}
+                        {house.has(icon.name) ? 'Replaces built-in' : 'Custom'}
                       </Badge>
                       <Button
                         variant="ghost"
@@ -448,7 +440,7 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
         <Tabs.Content value="image">
           <Stack gap={5}>
             <Text size="sm" tone="secondary">
-              Logos, photos and pictures your screens show.
+              Add logos, photos and pictures.
             </Text>
             {field('image')}
             {images.length === 0 ? null : (

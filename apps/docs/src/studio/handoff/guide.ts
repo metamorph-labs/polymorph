@@ -122,7 +122,7 @@ export interface SystemGuide {
   screens: GuideScreen[]
 }
 
-const SOURCE_WORDS = { derived: 'Derived', override: 'Override', pin: 'Pinned' } as const
+const SOURCE_WORDS = { derived: 'Auto', override: 'Custom', pin: 'Pinned' } as const
 
 const SLOT_WORDS: Record<string, string> = {
   body: 'Body',
@@ -134,7 +134,7 @@ const SLOT_WORDS: Record<string, string> = {
 const RUNG_WORDS: Record<2 | 3 | 4, string> = {
   2: 'A scope',
   3: 'A patch',
-  4: 'Drawn by hand',
+  4: 'Custom-drawn',
 }
 
 const kebabToPascal = (slug: string) =>

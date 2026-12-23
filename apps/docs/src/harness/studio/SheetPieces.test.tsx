@@ -44,7 +44,7 @@ function draw(node: React.ReactNode): HTMLElement {
 describe('SheetLayout', () => {
   it('scrolls by itself, holds its controls at the top, and is reached by the keyboard', async () => {
     const page = draw(
-      <SheetLayout label="Your system" head={<Text>Controls</Text>}>
+      <SheetLayout label="From system" head={<Text>Controls</Text>}>
         {Array.from({ length: 80 }, (_, index) => (
           <Text key={index}>{`Row ${String(index)}`}</Text>
         ))}

@@ -122,7 +122,7 @@ describe('a handoff’s files', () => {
     const result = handoffFiles(input(broken, { ios: new Map() }))
     expect(result).toEqual({
       ok: false,
-      reason: 'The project no longer has the system “gone” or the palette “neutral”.',
+      reason: 'This look is no longer in the project.',
     })
   })
 })

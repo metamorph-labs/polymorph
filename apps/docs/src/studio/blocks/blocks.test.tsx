@@ -59,7 +59,7 @@ describe('a block, from saving it to detaching it', () => {
     await expect.element(name).toHaveValue('Card')
     await userEvent.clear(name)
     await userEvent.type(name, 'Offer card')
-    await userEvent.click(page.getByRole('button', { name: 'Save the block' }))
+    await userEvent.click(page.getByRole('button', { name: 'Save' }))
     const block = Object.values(drawn.project().blocks)[0]!
     expect(block).toMatchObject({
       name: 'Offer card',
@@ -69,7 +69,7 @@ describe('a block, from saving it to detaching it', () => {
     expect(drawn.views.getSnapshot().selection).toEqual([first])
     expect(drawn.sent.at(-1)?.details.label).toBe('Save as block “Offer card”')
     await expect
-      .element(page.getByLabelText('Blocks').getByText('Placed once, on “Welcome view”'))
+      .element(page.getByLabelText('Blocks').getByText('Used once, on “Welcome view”'))
       .toBeVisible()
 
     // Place it after the settings title, then after the welcome text, from the list.
@@ -87,14 +87,14 @@ describe('a block, from saving it to detaching it', () => {
     })
     expect(drawn.views.getSnapshot().selection).toEqual([welcome[0]])
     await expect
-      .element(page.getByLabelText('Blocks').getByText('Placed 3 times on 2 screens'))
+      .element(page.getByLabelText('Blocks').getByText('Used 3 times on 2 screens'))
       .toBeVisible()
 
     // Inside a placement, the inspector says first that a change reaches every place.
     const inside = `${settings[0]}/n_offer00t`
     drawn.views.set({ screen: SETTINGS, selection: [inside] })
-    await expect.element(page.getByText('A change here changes the block')).toBeVisible()
-    await expect.element(page.getByText(/2 other places as well as this one/)).toBeVisible()
+    await expect.element(page.getByText('Editing the block')).toBeVisible()
+    await expect.element(page.getByText(/This also changes 2 other places/)).toBeVisible()
 
     // One change, made where the block is placed on settings, is the block's.
     const through = dispatchThroughBlocks(drawn.project(), REGISTRY, drawn.dispatch)
@@ -137,7 +137,7 @@ describe('a block, from saving it to detaching it', () => {
       selection: ['n_offer000'],
     })
     await userEvent.click(page.getByRole('button', { name: 'Save as block' }))
-    await userEvent.click(page.getByRole('button', { name: 'Save the block' }))
+    await userEvent.click(page.getByRole('button', { name: 'Save' }))
     const block = Object.values(drawn.project().blocks)[0]!
     const [placement] = placements(drawn.project(), WELCOME, block.id)
     drawn.views.set({ selection: [placement!] })
@@ -157,11 +157,11 @@ describe('a block, from saving it to detaching it', () => {
       ],
       { label: 'Card: text' },
     )
-    await expect.element(page.getByText('“Card” is copied with other words')).toBeVisible()
+    await expect.element(page.getByText('“Card” is copied with different text')).toBeVisible()
     await expect
-      .element(page.getByText(/differs only in its text \(Text\) in one other place/))
+      .element(page.getByText(/Only the text \(Text\) differs in one other place/))
       .toBeVisible()
-    expect(page.getByRole('button', { name: 'Copy the request' })).toBeTruthy()
+    expect(page.getByRole('button', { name: 'Copy request' })).toBeTruthy()
     expect(
       memberRequest(block, [{ screen: WELCOME, element: copy.children[0]!.id, differs: ['Text'] }]),
     ).toContain('Please add a member for the block “Card” (blocks/card.json).')
@@ -173,8 +173,8 @@ describe('a block, from saving it to detaching it', () => {
       selection: ['n_hello000', 'n_offer00t'],
     })
     await userEvent.click(page.getByRole('button', { name: 'Save as block' }))
-    await userEvent.click(page.getByRole('button', { name: 'Save the block' }))
-    await expect.element(page.getByText('This can’t be a block yet')).toBeVisible()
+    await userEvent.click(page.getByRole('button', { name: 'Save' }))
+    await expect.element(page.getByText('This can’t be a block')).toBeVisible()
     expect(Object.keys(drawn.project().blocks)).toEqual([])
   })
 })
