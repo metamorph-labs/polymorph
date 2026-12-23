@@ -19,6 +19,7 @@ import { GalleryFrame } from '../../harness/studio/GalleryFrame'
 import { SheetLayout } from '../../harness/studio/SheetLayout'
 import { pairingWords } from '../state/pairing-words'
 import { REGISTRY } from '../../registry'
+import { memberWords } from '../screen/names'
 import type { StudioSlotProps } from '../shell/slots'
 import type { SheetView } from '../state/view-store'
 import { sheetLook } from './look'
@@ -56,7 +57,7 @@ const MEMBERS = sheetMembers(REGISTRY)
 /** The words for a member that has no state of the kind asked for. */
 function noState(member: SheetMember, state: SheetState): string {
   const said = SHEET_STATES.find((choice) => choice.value === state)?.label.toLowerCase() ?? state
-  return `${member.name} has no ${said} state of its own.`
+  return `${memberWords(member.name)} has no ${said} state of its own.`
 }
 
 export function SystemSheet({
@@ -87,14 +88,14 @@ export function SystemSheet({
     <Stack gap={4}>
       <Stack gap={1}>
         <Heading level={2} size="lg">
-          Your system
+          Your components
         </Heading>
         <Text size="sm" tone="secondary">
-          {`Every part of your interface, drawn in ${pairingWords(pairing)}. Open one to see what it is made of and to change how it alone looks.`}
+          {`Everything your screens are built from, drawn in ${pairingWords(pairing, project)}. Open one to see what it is made of and to change how it alone looks.`}
         </Text>
       </Stack>
       <Inline gap={4} wrap align="end">
-        <FormField label="Find a part">
+        <FormField label="Find a component">
           <SearchInput
             value={sheet.query}
             placeholder="Button, table, date…"
@@ -133,7 +134,7 @@ export function SystemSheet({
 
   return (
     <SheetLayout
-      label="Your system"
+      label="Your components"
       head={head}
       startPanel={view.panels.design}
       endPanel={view.panels.history}
@@ -150,10 +151,10 @@ export function SystemSheet({
           </Alert>
         ) : null}
         <Text size="sm" tone="secondary">
-          {shown.length === 1 ? 'One part' : `${String(shown.length)} parts`}
+          {shown.length === 1 ? 'One component' : `${String(shown.length)} components`}
         </Text>
         {shown.length === 0 ? (
-          <Text>No part matches those words. Try fewer words, or every category.</Text>
+          <Text>No component matches those words. Try fewer words, or every category.</Text>
         ) : null}
         {shown.map((member) => {
           const drawing = stateDrawing(member, sheet.state)
@@ -162,7 +163,7 @@ export function SystemSheet({
             <Card
               key={member.name}
               as="section"
-              title={member.name}
+              title={memberWords(member.name)}
               description={member.purpose}
               headingLevel={3}
               trailing={
@@ -176,7 +177,7 @@ export function SystemSheet({
                     variant="outline"
                     tone="neutral"
                     size="sm"
-                    label="What it’s made of"
+                    label="Details"
                     onClick={() => set({ member: member.name })}
                   />
                 </Inline>
@@ -195,7 +196,7 @@ export function SystemSheet({
                       </Text>
                       <GalleryFrame
                         component={member.name}
-                        title={`${member.name}, ${mode}`}
+                        title={`${memberWords(member.name)}, ${mode}`}
                         look={look.look}
                         mode={mode}
                         {...(drawing.match === undefined ? {} : { match: drawing.match })}

@@ -62,6 +62,7 @@ import {
   type Category,
 } from './spots'
 import { readColour, readPx, tokenEditor } from './tokens'
+import { memberWords } from '../screen/names'
 import {
   CHIP,
   CLASS_WORDS,
@@ -95,7 +96,7 @@ const CATEGORY_WORDS: Record<Category, string> = {
   type: 'Type',
   focus: 'Focus',
   details: 'Details',
-  exceptions: 'Member exceptions',
+  exceptions: 'Component exceptions',
   about: 'About this system',
 }
 
@@ -791,8 +792,9 @@ function stepChoices(family: ComponentException['family']) {
 }
 
 function exceptionWords(exception: ComponentException): string {
-  const member =
-    WEARERS.find((wearer) => wearer.slug === exception.component)?.name ?? exception.component
+  const member = memberWords(
+    WEARERS.find((wearer) => wearer.slug === exception.component)?.name ?? exception.component,
+  )
   const decision = CLASS_WORDS[`${exception.family}/${exception.class}`] ?? exception.class
   const step =
     exception.family === 'inset'
@@ -829,7 +831,7 @@ function ExceptionsMore() {
     const refused = change(
       'exception-new',
       setMemberException(project, system.name, exception, REGISTRY),
-      `Member exception: ${exceptionWords(exception)}`,
+      `Exception: ${exceptionWords(exception)}`,
     )
     if (refused.length === 0) {
       setStep(null)
@@ -840,7 +842,7 @@ function ExceptionsMore() {
   return (
     <Stack gap={4}>
       <Text size="sm" tone="secondary">
-        An exception gives one member its own step for one decision, across the whole system. Say
+        Change how one component looks everywhere, and leave the rest of the system as it is. Say
         why, so the next person knows it was meant.
       </Text>
       {list.map((exception, index) => {
@@ -859,7 +861,7 @@ function ExceptionsMore() {
                   change(
                     spot,
                     removeMemberException(project, system.name, exception),
-                    `Removed member exception: ${exceptionWords(exception)}`,
+                    `Removed exception: ${exceptionWords(exception)}`,
                   )
                 }
               />
@@ -870,11 +872,14 @@ function ExceptionsMore() {
           </Stack>
         )
       })}
-      <FormField label="Member">
+      <FormField label="Component">
         <Select
           value={member}
-          placeholder="Choose a member"
-          options={WEARERS.map((candidate) => ({ value: candidate.slug, label: candidate.name }))}
+          placeholder="Choose a component"
+          options={WEARERS.map((candidate) => ({
+            value: candidate.slug,
+            label: memberWords(candidate.name),
+          }))}
           onChange={(value) => {
             setMember(value)
             setDecision(null)
@@ -983,7 +988,8 @@ function ResetOverrides() {
         />
       </Inline>
       <Text size="sm" tone="secondary">
-        {error ?? 'Every setting returns to what the look derives. Member exceptions stay.'}
+        {error ??
+          'Every setting returns to what the look derives. Exceptions for one component stay.'}
       </Text>
     </Stack>
   )

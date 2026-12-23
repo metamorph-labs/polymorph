@@ -133,6 +133,7 @@ export function DesignPanel({
     token: (mode: Mode, name: string) => values?.[mode].get(name),
     placed,
     change,
+    passes: (ops) => tryChange(project, pairing, ops, verdict).ok,
     errorAt,
   }
 

@@ -28,7 +28,7 @@ export const GUIDE_SECTIONS = [
   ['systems', 'Systems'],
   ['palettes', 'Palettes'],
   ['tokens', 'Tokens'],
-  ['members', 'Members in use'],
+  ['members', 'Components in use'],
   ['one-offs', 'One-offs'],
   ['screens', 'Screens'],
 ] as const
@@ -49,10 +49,10 @@ export function guideMarkdown(guide: SystemGuide): string {
     lines.push(...table(['Font', 'Family'], system.fonts))
     if (system.exceptions.length > 0) {
       lines.push(
-        '**Member exceptions.** Each changes one member everywhere the system is worn.',
+        '**Component exceptions.** Each changes one component everywhere the system is worn.',
         '',
         ...table(
-          ['Member', 'Change', 'Why'],
+          ['Component', 'Change', 'Why'],
           system.exceptions.map((each) => [each.member, each.change, each.because]),
         ),
       )
@@ -93,17 +93,17 @@ export function guideMarkdown(guide: SystemGuide): string {
   lines.push(
     '## Tokens',
     '',
-    'Every value a member reads, as a CSS custom property, in light and dark mode. Code never writes these values: it names members, and the members read the tokens.',
+    'Every value a component reads, as a CSS custom property, in light and dark mode. Code never writes these values: it names components, and the components read the tokens.',
     '',
   )
   for (const tokens of guide.tokens) lines.push(...tokenMarkdown(tokens))
 
-  lines.push('## Members in use', '')
+  lines.push('## Components in use', '')
   lines.push(
     ...(guide.members.length === 0
-      ? ['No screen draws a member yet.', '']
+      ? ['No screen uses a component yet.', '']
       : table(
-          ['Member', 'Times drawn', 'Screens'],
+          ['Component', 'Times drawn', 'Screens'],
           guide.members.map((member) => [
             member.name,
             String(member.count),
@@ -117,10 +117,10 @@ export function guideMarkdown(guide: SystemGuide): string {
     ...(guide.oneOffs.length === 0
       ? ['Every screen follows the system: no one-offs.', '']
       : [
-          'Where a screen changes a member in a way the system does not give, with the reason.',
+          'Where a screen changes a component in a way the system does not give, with the reason.',
           '',
           ...table(
-            ['Member', 'Change', 'Kind', 'Where', 'Why'],
+            ['Component', 'Change', 'Kind', 'Where', 'Why'],
             guide.oneOffs.map((each) => [
               each.member,
               each.change,
@@ -307,9 +307,9 @@ export function guideHtml(guide: SystemGuide, css: string): string {
     add(htmlTable(['Font', 'Family'], words(system.fonts)))
     if (system.exceptions.length > 0) {
       add(
-        '<p><strong>Member exceptions.</strong> Each changes one member everywhere the system is worn.</p>',
+        '<p><strong>Component exceptions.</strong> Each changes one component everywhere the system is worn.</p>',
         htmlTable(
-          ['Member', 'Change', 'Why'],
+          ['Component', 'Change', 'Why'],
           words(system.exceptions.map((each) => [each.member, each.change, each.because])),
         ),
       )
@@ -345,7 +345,7 @@ export function guideHtml(guide: SystemGuide, css: string): string {
 
   add(
     '<h2 id="tokens">Tokens</h2>',
-    '<p>Every value a member reads, as a CSS custom property, in light and dark mode. Code never writes these values: it names members, and the members read the tokens.</p>',
+    '<p>Every value a component reads, as a CSS custom property, in light and dark mode. Code never writes these values: it names components, and the components read the tokens.</p>',
   )
   for (const tokens of guide.tokens) {
     add(`<h3>${escape(`${tokens.pairing.system} with ${tokens.pairing.palette}`)}</h3>`)
@@ -369,12 +369,12 @@ export function guideHtml(guide: SystemGuide, css: string): string {
     }
   }
 
-  add('<h2 id="members">Members in use</h2>')
+  add('<h2 id="members">Components in use</h2>')
   add(
     guide.members.length === 0
-      ? '<p>No screen draws a member yet.</p>'
+      ? '<p>No screen uses a component yet.</p>'
       : htmlTable(
-          ['Member', 'Times drawn', 'Screens'],
+          ['Component', 'Times drawn', 'Screens'],
           words(
             guide.members.map((member) => [
               member.name,
@@ -390,9 +390,9 @@ export function guideHtml(guide: SystemGuide, css: string): string {
     guide.oneOffs.length === 0
       ? '<p>Every screen follows the system: no one-offs.</p>'
       : [
-          '<p>Where a screen changes a member in a way the system does not give, with the reason.</p>',
+          '<p>Where a screen changes a component in a way the system does not give, with the reason.</p>',
           htmlTable(
-            ['Member', 'Change', 'Kind', 'Where', 'Why'],
+            ['Component', 'Change', 'Kind', 'Where', 'Why'],
             words(
               guide.oneOffs.map((each) => [
                 each.member,

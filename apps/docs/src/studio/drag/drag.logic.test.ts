@@ -10,13 +10,13 @@ import { describe, expect, it } from 'vitest'
 import { REGISTRY } from '../../registry'
 import type { Rect } from '../screen/hit'
 import { placesById } from '../screen/layers'
-import { loadStarter } from '../starter/starter'
+import { loadTestStarter } from '../starter/starter.fixture'
 import { firstSpotAfter, stops } from './carry'
 import { layerMarkOf, layerSpotAt, zoneOf } from './layers'
 import { stageModel } from './model'
 import { locate, markOf } from './stage'
 import type { Carry } from './store'
-import { carriedWords, refusalWords, spotWords } from './words'
+import { carriedWords, refusalWords, screenData, spotWords } from './words'
 
 /**
  * Where a drop goes, worked out without a browser: the stage's marks and the spot under a point,
@@ -24,7 +24,7 @@ import { carriedWords, refusalWords, spotWords } from './words'
  * words Studio says of each, on the starter's Sign in screen.
  */
 
-const project: Project = await loadStarter()
+const project: Project = await loadTestStarter()
 const signIn = Object.values(project.screens).find((screen) => screen.name === 'SignIn') as Screen
 
 const PAGE = 'n_ppngxbqa'
@@ -171,8 +171,19 @@ describe('what Studio says', () => {
       /^In Stack, first, before Button “Use a one-time code”/,
     )
     expect(spotWords(project, places, { parent: PAGE, slot: 'footer', index: 0 })).toBe(
-      'In AuthPage’s footer, which holds nothing yet',
+      'In Auth page’s footer, which holds nothing yet',
     )
+  })
+
+  it('names a neighbour drawn from data by the text the screen shows', () => {
+    const inbox = Object.values(project.screens).find((screen) => screen.name === 'Inbox') as Screen
+    const seats = placesById(inbox)
+    const stat = [...seats.values()].find(
+      ({ node }) => 'component' in node && node.component === 'Stat',
+    )!
+    const spot = { parent: stat.parent!.id, index: 1 }
+    const words = spotWords(project, seats, spot, new Set(), screenData(inbox, null))
+    expect(words).toBe('In Card, last, after Stat “Open”')
   })
 
   it('says a refusal as a sentence, without code marks or the file it cites', () => {
@@ -180,6 +191,9 @@ describe('what Studio says', () => {
       refusalWords('a `Card` inside a `Card` — cards do not nest (`card.md`): group inside it'),
     ).toBe('A Card inside a Card: cards do not nest.')
     expect(refusalWords('`Heading` takes no children')).toBe('Heading takes no children.')
+    expect(refusalWords('`AppShell.NavItem` goes only in the sidebar of `AppShell`')).toBe(
+      'Nav item goes only in the sidebar of App shell.',
+    )
   })
 
   it('names what is carried', () => {

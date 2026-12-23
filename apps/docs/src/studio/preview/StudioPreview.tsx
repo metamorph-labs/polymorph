@@ -1,10 +1,11 @@
-import type { ScreenElement } from '@polymorph/project'
-import { Switch, toast } from '@polymorph/react-ui'
+import type { Screen, ScreenElement } from '@polymorph/project'
+import { EmptyState, Switch, toast } from '@polymorph/react-ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { useOnePanelAtATime } from '../../harness/studio/StudioLayout'
 import { PreviewStage } from '../../harness/studio/PreviewStage'
 import type { FrameDrawn, ScreenFrameHandle } from '../../harness/studio/ScreenFrame'
+import { StageHint } from '../../harness/studio/StageHint'
 import { StageMarks, type StageDrop } from '../../harness/studio/StageMarks'
 import { BackToCanvas } from '../canvas/BackToCanvas'
 import { carryNodes } from '../drag/carry'
@@ -26,6 +27,7 @@ import {
   shownScreen,
   textTarget,
 } from '../screen/layers'
+import { memberWords } from '../screen/names'
 import { endOpen } from '../shell/panels'
 import type { StudioSlotProps } from '../shell/slots'
 import { ScreenPreview, type PreviewView } from './ScreenPreview'
@@ -37,11 +39,21 @@ function namedDevice(device: StudioSlotProps['view']['device']): PreviewView['de
   return device < 1100 ? 'tablet' : 'desktop'
 }
 
+/** Whether a screen is a layout with nothing in it, as an empty screen starts. */
+const startsEmpty = ({ root }: Screen): boolean =>
+  'component' in root &&
+  ['Stack', 'Inline', 'Grid'].includes((root as ScreenElement).component) &&
+  ((root as ScreenElement).children ?? []).length === 0
+
+/** Under the screen, while what is selected is not drawn on it. */
+const unseenWords = (name: string) =>
+  `${name} isn’t showing right now. A dialog or a menu shows once it opens, and some parts show only in another state or once they hold something.`
+
 /**
  * The screen on show, drawn whole in its frame, with Studio's marks over it: the stage a designer
  * selects on. A press selects the element under the pointer and Shift adds it or takes it out; a
  * press beside the screen selects the screen itself; a double press edits the element's text where
- * it is drawn. "Try the screen" lets presses reach the screen instead, to use it as a person would.
+ * it is drawn. "Try it" lets presses reach the screen instead, to use it as a person would.
  *
  * The screen, its state, the device, the mode and the direction are the view's, so looking at
  * another screen is no change to save or to undo. So are the selection and what is under the
@@ -150,7 +162,7 @@ export function StudioPreview(slot: StudioSlotProps) {
       if (element !== null && target === null) {
         toast({
           tone: 'info',
-          title: `${element.component} shows no text of its own`,
+          title: `${memberWords(element.component)} shows no text of its own`,
           description: 'Change what it shows in the inspector.',
         })
       }
@@ -190,6 +202,13 @@ export function StudioPreview(slot: StudioSlotProps) {
     const rect = boxes.get(id)
     return rect === undefined ? [] : [{ id, rect, name: names.get(id) ?? '' }]
   })
+  // Selected and drawn nowhere: a dialog that is closed, or a component with nothing to show yet.
+  const lone = view.selection.length === 1 ? view.selection[0] : undefined
+  const unseen =
+    lone !== undefined && drawn?.screen === screen?.id && names.has(lone) && !boxes.has(lone)
+      ? names.get(lone)
+      : undefined
+  const empty = screen !== null && startsEmpty(screen)
   const hovered =
     view.hover === null || view.selection.includes(view.hover)
       ? null
@@ -214,12 +233,13 @@ export function StudioPreview(slot: StudioSlotProps) {
             if (screen !== null) setDrawn({ screen: screen.id, layout: next.layout })
           }}
           leading={<BackToCanvas {...slot} />}
+          {...(unseen === undefined ? {} : { note: unseenWords(unseen) })}
           emptyAction={<NewScreenButton {...slot} main />}
-          screenAction={<NewScreenButton {...slot} />}
+          screenAction={<NewScreenButton {...slot} iconOnly />}
           onSelectElement={(id) => setView({ selection: [id], pointer: 'select' })}
           controls={
             <Switch
-              label="Try the screen"
+              label="Try it"
               checked={view.pointer === 'try'}
               onCheckedChange={(on) => setView({ pointer: on ? 'try' : 'select', hover: null })}
             />
@@ -284,6 +304,15 @@ export function StudioPreview(slot: StudioSlotProps) {
                     )
                   }}
                 />
+                {empty && carry === null ? (
+                  <StageHint>
+                    <EmptyState
+                      icon="add"
+                      title="Start this screen"
+                      description="Find a component under Add. Press it to put it here, or drag it in."
+                    />
+                  </StageHint>
+                ) : null}
                 {screen === null ? null : (
                   <CommentPinsOverlay
                     project={project}
@@ -299,7 +328,7 @@ export function StudioPreview(slot: StudioSlotProps) {
           }}
         />
       </PreviewStage>
-      <DragLayer store={store} project={project} />
+      <DragLayer store={store} project={project} state={view.state} />
     </>
   )
 }

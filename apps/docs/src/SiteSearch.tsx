@@ -88,7 +88,8 @@ export function SiteSearch({ open, onOpenChange, pages = SITE_PAGES }: SiteSearc
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.altKey) return
+      // A page with a search of its own, as Studio has for its commands, has taken the key.
+      if (event.defaultPrevented || event.altKey) return
       const command = isApple() ? event.metaKey : event.ctrlKey
       if (command && !event.shiftKey && event.key.toLowerCase() === 'k') {
         event.preventDefault()

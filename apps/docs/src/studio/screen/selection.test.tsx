@@ -150,7 +150,7 @@ describe('selecting on a screen', () => {
     const { session } = await open()
     await userEvent.click(await row(EMAIL_FIELD))
     await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}')
-    await vi.waitFor(() => expect(labels(session)).toEqual(['Move FormField down']))
+    await vi.waitFor(() => expect(labels(session)).toEqual(['Move Form field down']))
     const children = () =>
       (project(session).screens[SIGN_IN]!.root.children ?? []).map(
         (child) => (child as ScreenElement).id,
@@ -159,13 +159,13 @@ describe('selecting on a screen', () => {
     expect(selection(session)).toEqual([EMAIL_FIELD])
 
     await userEvent.keyboard('{Control>}d{/Control}')
-    await vi.waitFor(() => expect(labels(session).at(-1)).toBe('Duplicate FormField'))
+    await vi.waitFor(() => expect(labels(session).at(-1)).toBe('Duplicate Form field'))
     const copy = selection(session)[0]!
     expect(copy).not.toBe(EMAIL_FIELD)
     expect(element(session, copy)?.component).toBe('FormField')
 
     await userEvent.keyboard('{Delete}')
-    await vi.waitFor(() => expect(labels(session).at(-1)).toBe('Remove FormField'))
+    await vi.waitFor(() => expect(labels(session).at(-1)).toBe('Remove Form field'))
     expect(element(session, copy)).toBeUndefined()
     // The next sibling is selected, and focus stays in the layers.
     expect(selection(session)).toEqual([OTP_FIELD])
@@ -372,7 +372,7 @@ describe('selecting on a screen', () => {
     // In the layers, the block's elements are rows inside its placement, by their addresses.
     await userEvent.click(await row(inside))
     await vi.waitFor(() => expect(selection(session)).toEqual([inside]))
-    expect((await mark(inside)).textContent).toBe('AppShell.UserCard')
+    expect((await mark(inside)).textContent).toBe('User card')
     // The inspector reads it in the block.
     await vi.waitFor(() =>
       expect(
@@ -380,7 +380,7 @@ describe('selecting on a screen', () => {
           .getByRole('heading', { level: 3 })
           .elements()
           .map((each) => each.textContent),
-      ).toContain('AppShell.UserCard'),
+      ).toContain('User card'),
     )
 
     // On the stage, a press selects the placement, and once it is selected a press reaches inside.

@@ -121,7 +121,7 @@ describe('the Handoff panel’s code', () => {
     await expect.element(page.getByText('WelcomeView.tsx', { exact: true }).first()).toBeVisible()
     await expect
       .element(
-        page.getByText('Wears the system “plain” with the palette “neutral”.', { exact: false }),
+        page.getByText('Drawn with the Plain system in the Neutral palette.', { exact: false }),
       )
       .toBeVisible()
 

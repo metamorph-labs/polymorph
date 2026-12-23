@@ -126,7 +126,7 @@ describe('the system guide', () => {
       '## Systems',
       '## Palettes',
       '## Tokens',
-      '## Members in use',
+      '## Components in use',
       '## One-offs',
       '## Screens',
     ]) {

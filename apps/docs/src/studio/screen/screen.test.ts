@@ -1,4 +1,4 @@
-import { applyAll, type Project, type Screen } from '@polymorph/project'
+import { applyAll, type Project, type Screen, type ScreenElement } from '@polymorph/project'
 import { VOCABULARY } from '@polymorph/screen/vocabulary'
 import { describe, expect, it } from 'vitest'
 
@@ -76,17 +76,26 @@ describe('a screen’s name', () => {
 describe('the layers', () => {
   it('list each element by its member and its text, with its places before its children', () => {
     const [root] = layersOf(signIn, project, 'st_signin01')
-    expect(root?.name).toBe('AuthPage')
+    expect(root?.name).toBe('Auth page')
     expect(root?.content).toBe('Sign in')
     const top = root!.children.map((layer) => `${layer.kind} ${layer.name}`)
     expect(top.slice(0, 2)).toEqual(['place Brand', 'place Card footer'])
-    expect(top.slice(2)).toContain('element FormField')
+    expect(top.slice(2)).toContain('element Form field')
     expect(root!.children[0]!.id).toBe(placeId(root!.id, 'brand'))
     expect(isPlaceId(root!.children[0]!.id)).toBe(true)
     expect(root!.children[0]!.children[0]).toMatchObject({ name: 'Badge', content: 'Northbeam' })
     const email = rows([root!]).find((layer) => layer.content === 'Email')!
-    expect(email.name).toBe('FormField')
-    expect(email.children[0]).toMatchObject({ name: 'Input', content: '{email}' })
+    expect(email.name).toBe('Form field')
+    expect(email.children[0]).toMatchObject({ name: 'Input', content: 'priya@northbeam.example' })
+  })
+
+  it('show what bound text says in the state on show, else the data’s name in words', () => {
+    const text = (path: string) =>
+      ({ id: 'n_bound000', component: 'Text', children: [{ $: path }] }) as unknown as ScreenElement
+    expect(contentOf(text('ticket.subject'), { ticket: { subject: 'Late parcel' } })).toBe(
+      'Late parcel',
+    )
+    expect(contentOf(text('ticket.subject'))).toBe('Ticket › Subject')
   })
 
   it('show the empty places they are given after the places that hold something', () => {
@@ -218,7 +227,7 @@ describe('the layers’ keys', () => {
     const edit = removeSelection(project, signIn, ['n_mq60tj44'])
     expect(edit.ok).toBe(true)
     if (!edit.ok) return
-    expect(edit.label).toBe('Remove FormField')
+    expect(edit.label).toBe('Remove Form field')
     expect(edit.selection).toEqual(['n_qnzqz4z8'])
     const after = applied(edit.ops)
     expect(JSON.stringify(after.screens[signIn.id])).not.toContain('n_mq60tj44')
@@ -264,7 +273,7 @@ describe('the layers’ keys', () => {
     if (!up.ok) return
     const root = applied(up.ops).screens[signIn.id]!.root
     expect((root.children?.[0] as { id: string }).id).toBe('n_qnzqz4z8')
-    expect(up.label).toBe('Move FormField up')
+    expect(up.label).toBe('Move Form field up')
     const first = moveSelection(project, signIn, ['n_mq60tj44'], 'up')
     expect(first).toEqual({ ok: false, reason: 'It’s already first in its place.' })
     expect(parentOfSelection(signIn, ['n_umck6cv2'])).toBe('n_ms928xvo')
@@ -317,7 +326,7 @@ describe('the layers’ keys', () => {
     })
     expect(ungroupSelection(project, signIn, [signIn.root.id])).toEqual({
       ok: false,
-      reason: 'AuthPage holds elements in brand too, so it can’t be ungrouped.',
+      reason: 'Auth page holds elements in brand too, so it can’t be ungrouped.',
     })
     expect(ungroupSelection(project, signIn, ['n_mq60tj44', 'n_qnzqz4z8']).ok).toBe(false)
   })

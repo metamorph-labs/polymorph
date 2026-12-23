@@ -1,11 +1,13 @@
 import type { DropSpot } from '@polymorph/project'
 
+import { startEdgeScroll } from './edge-scroll'
 import type { Carry, DragStore, Found } from './store'
 
 /**
  * A drag with the pointer held: from Insert, the blocks, the layers or the stage. The pointer is
  * captured by the element it started on, so its moves keep coming over the screen's frame, and
- * each move asks the drop surfaces where it is (`DragStore.surfaces`). Release drops at the spot
+ * each move asks the drop surfaces where it is (`DragStore.surfaces`). Held near an edge of what
+ * scrolls, it scrolls it (`edge-scroll.ts`). Release drops at the spot
  * under the pointer; release over no spot, Escape, a cancelled pointer or the window losing focus
  * ends the drag with no change. The press that ends a drag is not a click on what is under it.
  */
@@ -81,6 +83,7 @@ export function startPointerDrag(
   const end = (drop: boolean) => {
     if (ended) return
     ended = true
+    stopScroll()
     window.removeEventListener('pointermove', onMove, true)
     window.removeEventListener('pointerup', onUp, true)
     window.removeEventListener('pointercancel', onCancel, true)
@@ -131,6 +134,13 @@ export function startPointerDrag(
   window.addEventListener('pointercancel', onCancel, true)
   window.addEventListener('keydown', onKey, true)
   window.addEventListener('blur', onBlur)
+  const stopScroll = startEdgeScroll(
+    () => store.pointer.get(),
+    () => {
+      const at = store.pointer.get()
+      if (at !== null) move(at.x, at.y)
+    },
+  )
   store.cancel = () => end(false)
   store.carry.set({ ...carry, by: 'pointer', spot: null, refusal: null, refusedAt: null })
   move(start.clientX, start.clientY)

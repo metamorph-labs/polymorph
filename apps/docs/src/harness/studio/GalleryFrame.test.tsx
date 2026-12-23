@@ -109,7 +109,7 @@ describe('GalleryFrame', () => {
     const inner = frame().contentDocument!
     const titles = () => [...inner.querySelectorAll('section h2')].map((title) => title.textContent)
     expect(titles().length).toBeGreaterThan(0)
-    expect(titles().every((title) => /disabled/.test(title ?? ''))).toBe(true)
+    expect(titles().every((title) => /disabled/i.test(title ?? ''))).toBe(true)
     rerender({ mode: 'dark', match: undefined })
     await settle(drawn, 2)
     await expect.poll(() => inner.documentElement.getAttribute('data-mode')).toBe('dark')

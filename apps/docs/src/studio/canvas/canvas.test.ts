@@ -2,7 +2,7 @@ import { applyAll, type Frame, type IdKind, type Operation, type Project } from 
 import { VOCABULARY } from '@polymorph/screen/vocabulary'
 import { describe, expect, it } from 'vitest'
 
-import { loadStarter } from '../starter/starter'
+import { loadTestStarter } from '../starter/starter.fixture'
 import { screenFrom, TEMPLATES } from '../templates/templates'
 import { START } from '../state/view-store'
 import {
@@ -22,6 +22,7 @@ import {
 } from './arrange'
 import { frameModes, letLoad, LIVE_MOST, LOADING_MOST, pictureOrder } from './budget'
 import { frameEveryScreen, unframed, withFrames } from './framing'
+import { ZOOM_MIN } from '../../harness/studio/view'
 import { fitView, frameBox, onCanvas, onScreen, revealView } from './geometry'
 import { canvasView, deviceOf, openedView } from './open'
 import { readingOrder, stepTo } from './order'
@@ -36,7 +37,7 @@ import { frameName, frameWords } from './words'
  * which frames are live, still or not drawn, and the move between the canvas and a screen.
  */
 
-const starter: Project = await loadStarter()
+const starter: Project = await loadTestStarter()
 const space = canvasSpace(starter)
 
 /** Ids made in order, as a test can name them. */
@@ -80,11 +81,22 @@ describe('the canvas’s geometry', () => {
 
   it('fits a box in the middle of the viewport, never above full size', () => {
     const fitted = fitView({ x: 0, y: 0, width: 2000, height: 1000 }, { width: 1000, height: 800 })
-    expect(fitted.zoom).toBeCloseTo(0.42)
+    expect(fitted.zoom).toBeCloseTo(0.46)
     expect(fitted.x + 1000 * fitted.zoom).toBeCloseTo(500)
     expect(
       fitView({ x: 0, y: 0, width: 100, height: 100 }, { width: 1000, height: 800 }).zoom,
     ).toBe(1)
+  })
+
+  it('starts at the top left of a box too large for the least zoom', () => {
+    const fitted = fitView(
+      { x: 500, y: 300, width: 40_000, height: 400 },
+      { width: 1000, height: 800 },
+    )
+    expect(fitted.zoom).toBe(ZOOM_MIN)
+    // The margin is a share of the shorter side.
+    expect(fitted.x + 500 * fitted.zoom).toBeCloseTo(800 * 0.04)
+    expect(fitted.y + 500 * fitted.zoom).toBeCloseTo(400)
   })
 
   it('brings a box into view with the least move, at the same zoom', () => {

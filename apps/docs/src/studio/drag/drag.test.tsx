@@ -103,7 +103,8 @@ async function clientPointOf(id: string, across = 0.5, down = 0.5) {
 async function insertRow(name: string): Promise<HTMLElement> {
   const search = await vi.waitFor(() =>
     found(
-      () => browser.getByRole('searchbox', { name: 'Find a member' }).element() as HTMLElement,
+      () =>
+        browser.getByRole('searchbox', { name: 'Find something to add' }).element() as HTMLElement,
       'Insert’s search',
     ),
   )
@@ -111,7 +112,7 @@ async function insertRow(name: string): Promise<HTMLElement> {
   return vi.waitFor(() =>
     found(
       () =>
-        [...document.querySelectorAll<HTMLElement>('[aria-label="Members found"] li')].find(
+        [...document.querySelectorAll<HTMLElement>('[aria-label="Found"] li')].find(
           (item) => item.querySelector('button')?.textContent?.startsWith(name) === true,
         ),
       `Insert’s row for ${name}`,
@@ -250,6 +251,39 @@ describe('dragging onto a screen', () => {
     })
     await vi.waitFor(() => expect(labels(session)).toEqual(['Move Button']))
     expect(childrenOf(session, ACTIONS).slice(0, 2)).toEqual([SECOND_BUTTON, SIGN_IN_BUTTON])
+  })
+
+  it('scrolls the layers while a drag is held at the panel’s edge, to a row that was out of view', async () => {
+    // A window too short for the layers, so the panel has more to show.
+    await browser.viewport(1440, 520)
+    try {
+      await open()
+      const held = await row(SIGN_IN_BUTTON)
+      held.scrollIntoView({ block: 'center' })
+      let panel: HTMLElement | null = held.parentElement
+      while (panel !== null && getComputedStyle(panel).overflowY !== 'auto') {
+        panel = panel.parentElement
+      }
+      const scroller = found(() => panel, 'panel that scrolls')
+      const before = scroller.scrollTop
+      expect(before).toBeGreaterThan(0)
+      const box = scroller.getBoundingClientRect()
+      const x = box.left + box.width / 2
+      await drag(
+        held,
+        [{ x, y: box.top + 4 }],
+        async () => {
+          await vi.waitFor(() => expect(scroller.scrollTop).toBeLessThan(before - 20))
+        },
+        'escape',
+      )
+      // The drag has ended, so nothing scrolls any more.
+      const after = scroller.scrollTop
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(scroller.scrollTop).toBe(after)
+    } finally {
+      await browser.viewport(1440, 900)
+    }
   })
 
   it('says why a place refuses what is dragged, and Escape ends the drag with no change', async () => {

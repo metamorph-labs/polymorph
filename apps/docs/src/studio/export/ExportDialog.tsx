@@ -118,7 +118,7 @@ export function ExportDialog({
       }}
       size="lg"
       title="Export your design"
-      description={`The files a developer or an agent needs to build with ${pairingWords(pairing)}.`}
+      description={`The files a developer or an agent needs to build with ${pairingWords(pairing, project)}.`}
       closeLabel="Close"
       footer={
         result?.ok === true ? (

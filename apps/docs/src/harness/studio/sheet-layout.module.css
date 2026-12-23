@@ -49,10 +49,17 @@
   );
 }
 
-/* Too narrow for a panel beside the sheet: a panel covers it, and the sheet keeps the width. */
+/* Too narrow for a panel beside the sheet: a panel covers it, and the sheet keeps the width. It
+   starts under the panel folded to its header. */
 @container (width < 48rem) {
   .sheet[data-start-panel] :is(.head, .body),
   .sheet[data-end-panel] :is(.head, .body) {
-    padding-inline: var(--pm-space-6);
+    padding-inline: var(--pm-space-5);
+  }
+
+  /* The controls stack there and are too tall to stay over the members, so they scroll with them. */
+  .head {
+    position: static;
+    padding-block-start: calc(var(--pm-space-8) + var(--pm-space-4) * 2);
   }
 }

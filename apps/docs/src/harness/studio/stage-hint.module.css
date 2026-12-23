@@ -1,0 +1,19 @@
+/* Words over an empty screen (`StageHint.tsx`). Harness CSS: a surface floating over another
+   document, which no member draws. Every design value is a token. */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--pm-space-4);
+  pointer-events: none;
+}
+
+.hint {
+  max-inline-size: 100%;
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-surface);
+  box-shadow: var(--pm-shadow-raised);
+}

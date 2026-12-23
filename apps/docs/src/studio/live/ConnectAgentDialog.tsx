@@ -1,5 +1,16 @@
-import { Alert, Button, Dialog, FormField, Input, Stack, Text } from '@polymorph/react-ui'
-import { useState } from 'react'
+import {
+  Alert,
+  Button,
+  CodeBlock,
+  Collapsible,
+  Dialog,
+  FormField,
+  Input,
+  Stack,
+  Tabs,
+  Text,
+} from '@polymorph/react-ui'
+import { useState, type FormEvent } from 'react'
 
 import type { ConnectFailure } from './connection'
 import { clearFailure, closeConnectDialog, connectAgent, disconnectAgent, useLive } from './store'
@@ -12,6 +23,24 @@ import { clearFailure, closeConnectDialog, connectAgent, disconnectAgent, useLiv
  * Nothing connects without this dialog: Studio opens the window only from the designer's press of
  * Connect, with the code they typed.
  */
+
+/** The agents the dialog says how to set up; any other takes the MCP server from its own settings. */
+const AGENTS = [
+  { value: 'claude', label: 'Claude Code' },
+  { value: 'codex', label: 'Codex' },
+]
+
+/** What gives each agent the tools, as `docs/harnesses.md` has it. */
+const SETUP: Record<string, string> = {
+  claude: [
+    'claude plugin marketplace add metamorph-labs/polymorph',
+    'claude plugin install polymorph@metamorph-labs',
+  ].join('\n'),
+  codex: 'codex mcp add polymorph -- npx -y @metamorph-labs/polymorph@latest mcp',
+}
+
+/** What the designer says to their agent. */
+const ASK = 'Connect to Polymorph Studio with connect_studio and give me the code to type there.'
 
 /** What each failure tells the designer, and whether it is about the code they typed. */
 const FAILURES: Record<ConnectFailure, { words: string; code: boolean }> = {
@@ -64,6 +93,7 @@ export interface ConnectAgentDialogProps {
 export function ConnectAgentDialog({ open, onOpenChange }: ConnectAgentDialogProps) {
   const live = useLive()
   const [code, setCode] = useState('')
+  const [agent, setAgent] = useState('claude')
   const shown = open ?? live.dialog
   const { status } = live
 
@@ -150,27 +180,53 @@ export function ConnectAgentDialog({ open, onOpenChange }: ConnectAgentDialogPro
       }
     >
       <Stack gap={4}>
-        <Text>
-          Ask your agent to connect to Studio. It needs polymorph’s tools, and gives you a code to
-          type here.
-        </Text>
-        <FormField
-          label="Code from your agent"
-          description="It looks like 52814-K7QM-3XRP."
-          {...(failure?.code === true ? { error: failure.words } : {})}
+        <Collapsible label="First time? Give your agent Polymorph’s tools">
+          <Stack gap={3}>
+            <Text size="sm" tone="secondary">
+              Run this once in a terminal, then start your agent again.
+            </Text>
+            <Tabs tabs={AGENTS} value={agent} onChange={setAgent}>
+              {AGENTS.map(({ value }) => (
+                <Tabs.Content key={value} value={value}>
+                  <CodeBlock language="sh" copyable wrap>
+                    {SETUP[value] ?? ''}
+                  </CodeBlock>
+                </Tabs.Content>
+              ))}
+            </Tabs>
+          </Stack>
+        </Collapsible>
+        <Stack gap={2}>
+          <Text>Ask your agent for a code. You can paste this to it:</Text>
+          <CodeBlock copyable wrap>
+            {ASK}
+          </CodeBlock>
+        </Stack>
+        {/* A form, so Enter in the field does what the button does. */}
+        <form
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault()
+            if (!connecting && code.trim() !== '') submit()
+          }}
         >
-          <Input
-            value={code}
-            autoComplete="off"
-            maxLength={32}
-            disabled={connecting}
-            onChange={(value) => {
-              setCode(value)
-              // Typing a new code clears the last failure.
-              if (status.kind === 'failed') clearFailure()
-            }}
-          />
-        </FormField>
+          <FormField
+            label="Code from your agent"
+            description="It looks like 52814-K7QM-3XRP."
+            {...(failure?.code === true ? { error: failure.words } : {})}
+          >
+            <Input
+              value={code}
+              autoComplete="off"
+              maxLength={32}
+              disabled={connecting}
+              onChange={(value) => {
+                setCode(value)
+                // Typing a new code clears the last failure.
+                if (status.kind === 'failed') clearFailure()
+              }}
+            />
+          </FormField>
+        </form>
         {failure !== null && !failure.code ? <Alert tone="danger">{failure.words}</Alert> : null}
         <Text tone="secondary">
           {connecting

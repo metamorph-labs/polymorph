@@ -1,9 +1,11 @@
 import type { Note, Project } from '@polymorph/project'
 import { toast } from '@polymorph/react-ui'
 
+import { selectedFrames } from '../canvas/selection'
 import type { StudioSlotProps } from '../shell/slots'
 import {
   addNote,
+  clearPlace,
   duplicateNotes,
   freePlace,
   kindWord,
@@ -26,17 +28,28 @@ import { editNote, notesView, selectNotes, shownCentre } from './view'
 
 type Slot = Pick<StudioSlotProps, 'project' | 'writable' | 'dispatch'>
 
+/** The view too, for a new note, which goes beside the selected frame. */
+type NoteSlot = Slot & { view?: Pick<StudioSlotProps['view'], 'canvasSelection'> }
+
 /** How far right of the right-most frame a note goes while no canvas has been on show. */
 const BESIDE = 96
 
 /** How far above the middle of the canvas a new note's top goes, so the note sits about mid-way. */
 const ABOVE_MIDDLE = 40
 
-/** Where a new note goes: the middle of the canvas on show, or beside the frames. */
-function placeFor(project: Project, kind: NoteKind) {
+/**
+ * Where a new note goes: beside the selected frame, else the middle of the canvas on show, clear of
+ * the frames there, else beside the frames.
+ */
+function placeFor(project: Project, kind: NoteKind, selection: readonly string[]) {
   const centre = shownCentre()
+  const about = selectedFrames(project, selection)[0] ?? null
+  if (about !== null) return clearPlace(project, kind, about, about)
   if (centre !== null) {
-    return freePlace(project, { x: centre.x - NEW_WIDTH[kind] / 2, y: centre.y - ABOVE_MIDDLE })
+    return clearPlace(project, kind, {
+      x: centre.x - NEW_WIDTH[kind] / 2,
+      y: centre.y - ABOVE_MIDDLE,
+    })
   }
   const frames = project.canvas.frames
   const right = frames.reduce((most, frame) => Math.max(most, frame.x + frame.width), 0)
@@ -48,12 +61,12 @@ function placeFor(project: Project, kind: NoteKind) {
 }
 
 /**
- * Adds a note or a label in the middle of the canvas on show, selects it and starts editing its
+ * Adds a note or a label beside the selected frame or in the middle of the canvas, selects it and starts editing its
  * text, as a sticky note starts on a design board. Returns the note.
  */
-export function startNote(slot: Slot, kind: NoteKind): Note | null {
+export function startNote(slot: NoteSlot, kind: NoteKind): Note | null {
   if (!slot.writable) return null
-  const note = newNote(kind, placeFor(slot.project, kind))
+  const note = newNote(kind, placeFor(slot.project, kind, slot.view?.canvasSelection ?? []))
   const step = addNote(note)
   const result = slot.dispatch(step.ops, { label: step.label })
   if (!result.ok) return null

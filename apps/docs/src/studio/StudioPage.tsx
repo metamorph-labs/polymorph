@@ -42,6 +42,7 @@ import { commandFor } from './shell/keys'
 import { LinkDialog } from './shell/LinkDialog'
 import { NewProjectDialog } from './shell/NewProjectDialog'
 import { OpenDialog } from './shell/OpenDialog'
+import { COVERED } from '../harness/studio/covered'
 import { designShown, inspectorShown, withPanel } from './shell/panels'
 import {
   type CanvasSlot,
@@ -51,7 +52,7 @@ import {
 } from './shell/slots'
 import { StartPanel } from './shell/StartPanel'
 import { StartView } from './shell/StartView'
-import { StudioBar } from './shell/StudioBar'
+import { PROJECT_MENU, StudioBar } from './shell/StudioBar'
 import { StudioProvider, useProjectState, useSession, useView } from './state/context'
 import { createSession, type Notice, type Session } from './state/session'
 import { ConnectAgentDialog } from './live/ConnectAgentDialog'
@@ -225,7 +226,7 @@ function Studio({
   }, [state.project, view, session])
 
   // A project that opens replaces the view the person was in, and the control they pressed may
-  // be gone with it. Focus then goes to the first project command, so the keyboard is not lost.
+  // be gone with it. Focus then goes to the project's menu, so the keyboard is not lost.
   const hadProject = useRef(false)
   const hasProject = state.project !== null
   useEffect(() => {
@@ -233,7 +234,7 @@ function Studio({
     hadProject.current = hasProject
     const timer = window.setTimeout(() => {
       if (document.activeElement !== document.body && document.activeElement !== null) return
-      shownCommands()[0]?.focus()
+      document.querySelector<HTMLElement>(`button[aria-label="${PROJECT_MENU}"]`)?.focus()
     }, 0)
     return () => window.clearTimeout(timer)
   }, [hasProject])
@@ -363,6 +364,14 @@ function Panels({ slot, design: Design }: { slot: StudioSlotProps; design: Desig
   const handoff = useHandoffView()
   // Comments and Handoff open in the inspector's place, as History does.
   const endTaken = comments.open || handoff.open
+
+  // In a window as narrow as a phone a panel covers the canvas, so a project opens there with the
+  // design panel folded to its header and its screens in view.
+  const opened = useProjectState().revision === 0
+  useEffect(() => {
+    if (!opened || !window.matchMedia(COVERED).matches) return
+    session.view.set({ panels: { ...session.view.getSnapshot().panels, design: false } })
+  }, [opened, session])
 
   // Closing the history from inside it hides the control that closed it, so focus goes to the
   // command that opens it again.

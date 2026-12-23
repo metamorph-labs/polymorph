@@ -55,6 +55,7 @@ const spot = (id: string, group: Spot['group'], ...targets: Target[]): Spot => (
 /** The simple controls, in the order the panel draws them. */
 export const SIMPLE_SPOTS: readonly Spot[] = [
   spot('accent', 'simple', palette('accentHue')),
+  spot('brand', 'simple', palette('pins', 'light', 'accent.bg')),
   spot('tint', 'simple', palette('neutralTint')),
   spot('corners', 'simple', system('axes', 'geometry')),
   spot('spacing', 'simple', system('axes', 'density')),

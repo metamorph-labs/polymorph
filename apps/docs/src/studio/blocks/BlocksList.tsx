@@ -18,7 +18,7 @@ import {
   Text,
   Textarea,
 } from '@polymorph/react-ui'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 
 import { DragSource } from '../../harness/studio/DragSource'
 import { REGISTRY } from '../../registry'
@@ -233,7 +233,7 @@ export function BlocksList(slot: StudioSlotProps) {
           >
             {`This block differs only in its text (${listWords(differs)}) in ${
               copies.length === 1 ? 'one other place' : `${copies.length} other places`
-            }: ask for a member with these options.`}
+            }: a developer could make it a component with these options.`}
           </Alert>
         )
       })}
@@ -310,17 +310,25 @@ function RenameBlockDialog({ block, project, onClose, onRename }: RenameBlockDia
       }
     >
       <Stack gap={4}>
-        <FormField label="Name" required error={error}>
-          <Input
-            value={name}
-            maxLength={80}
-            autoComplete="off"
-            onChange={(value) => {
-              setName(value)
-              setError(undefined)
-            }}
-          />
-        </FormField>
+        {/* A form, so Enter in the field does what the button does. */}
+        <form
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault()
+            save()
+          }}
+        >
+          <FormField label="Name" required error={error}>
+            <Input
+              value={name}
+              maxLength={80}
+              autoComplete="off"
+              onChange={(value) => {
+                setName(value)
+                setError(undefined)
+              }}
+            />
+          </FormField>
+        </form>
         <FormField label="What it is for" description="Helps you and others pick the right block.">
           <Textarea value={purpose} rows={2} maxLength={200} onChange={setPurpose} />
         </FormField>

@@ -165,7 +165,8 @@ describe('the screen preview', () => {
     // Another screen opens in its own first state.
     expect(iframe().title).toBe('Goodbye, Full, on a phone')
 
-    await userEvent.click(browser.getByRole('radio', { name: 'Tablet' }))
+    await userEvent.click(browser.getByRole('combobox', { name: 'Device' }))
+    await userEvent.click(browser.getByRole('option', { name: 'Tablet' }))
     await vi.waitFor(() => expect(parseFloat(iframe().style.width)).toBe(834))
     expect(host!.textContent).toContain('Tablet, 834 pixels wide')
     expect(views.at(-1)).toMatchObject({ screen: 'scr_bye00000', state: null, device: 'tablet' })
@@ -174,12 +175,12 @@ describe('the screen preview', () => {
   it('switches to dark and to right to left', async () => {
     const { answered, frame } = draw()
     await answered(1)
+    await userEvent.click(browser.getByRole('button', { name: 'See it as' }))
     await userEvent.click(browser.getByRole('radio', { name: 'Dark' }))
     const dark = await answered(2)
     expect(dark.message.kind).toBe('patched')
     expect((await frame.current!.read(['color-scheme']))['color-scheme']).toContain('dark')
 
-    await userEvent.click(browser.getByRole('button', { name: 'More ways to look' }))
     await userEvent.click(browser.getByRole('radio', { name: 'Right to left' }))
     const turned = await answered(3)
     expect(turned.message.kind).toBe('drawn')

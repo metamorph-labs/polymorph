@@ -15,6 +15,7 @@ export function BackToCanvas(slot: StudioSlotProps) {
       tone="neutral"
       size="sm"
       icon="back"
+      iconOnly
       label={BACK_TO_CANVAS}
       onClick={() => setView(canvasView(project, view))}
     />

@@ -1,6 +1,6 @@
 import type { Frame, Group, Project } from '@polymorph/project'
 
-import { clampZoom, ZOOM_MIN, type CanvasView } from '../../harness/studio/view'
+import { clampZoom, type CanvasView } from '../../harness/studio/view'
 import type { Rect } from '../screen/hit'
 
 /**
@@ -104,7 +104,7 @@ export const between = (a: Point, b: Point): Rect => ({
 })
 
 /** The fraction of the viewport a fitted view leaves around what it fits, on each side. */
-const FIT_MARGIN = 0.08
+const FIT_MARGIN = 0.04
 
 /**
  * The view that shows the whole of `box` in a viewport of `size`, centred, at most at full size,
@@ -120,11 +120,13 @@ export function fitView(box: Rect | null, size: Size): CanvasView {
       (size.height * room) / Math.max(box.height, 1),
     ),
   )
-  return {
-    x: size.width / 2 - (box.x + box.width / 2) * zoom,
-    y: size.height / 2 - (box.y + box.height / 2) * zoom,
-    zoom: Math.max(zoom, ZOOM_MIN),
-  }
+  // At the least zoom a large box is still larger than the viewport, and it is shown from its top
+  // left corner, where a person starts to read it.
+  const at = (start: number, length: number, room: number) =>
+    length * zoom > room
+      ? Math.min(size.width, size.height) * FIT_MARGIN - start * zoom
+      : room / 2 - (start + length / 2) * zoom
+  return { x: at(box.x, box.width, size.width), y: at(box.y, box.height, size.height), zoom }
 }
 
 /**

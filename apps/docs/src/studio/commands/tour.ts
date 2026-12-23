@@ -6,7 +6,7 @@ import { SEARCH_USES } from './catalogue'
 
 /**
  * The first-time tour: a few steps that point at the design panel, the canvas, the inspector,
- * the bar's commands with Play among them, and the Help menu. It shows the first time a project is
+ * the bar's Play, and the Help menu. It shows the first time a project is
  * on show in a browser, and the Help menu's "Show the tour" shows it again. Once it has been
  * shown, the browser remembers it under `TOUR_KEY` and it never shows by itself again, whether
  * the designer went through it, skipped it or left the page.
@@ -37,7 +37,7 @@ export function tourSteps(mac?: boolean): TourStep[] {
       target: TOUR_TARGETS.canvas,
       side: 'top',
       title: 'The canvas',
-      body: 'Every screen of your project, side by side. Select a frame to arrange it, double-click it to work on its screen, and add a screen here.',
+      body: 'Every screen of your project, side by side. Double-click one to work on it, or add a new one here.',
     },
     {
       id: 'inspector',
@@ -50,7 +50,7 @@ export function tourSteps(mac?: boolean): TourStep[] {
       id: 'play',
       target: TOUR_TARGETS.commands,
       title: 'Play your screens',
-      body: 'Play shows your screens as someone would use them, from one press to the next. Comments and Handoff are here too.',
+      body: 'Play shows your screens as someone would use them, from one press to the next. Comments and Handoff are beside it.',
     },
     {
       id: 'find',

@@ -80,7 +80,7 @@ export function faultWords(fault: ReadabilityFault): string {
     case 'schema':
       return `Not a value this setting takes: ${fault.message}`
     case 'exception':
-      return `This member exception cannot apply: ${fault.message}`
+      return `This exception cannot apply: ${fault.message}`
     case 'resolve':
       return `The theme cannot be built from these settings: ${fault.message}`
   }

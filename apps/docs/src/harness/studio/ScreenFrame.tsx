@@ -415,33 +415,35 @@ export function ScreenFrame({
   return (
     <div className={styles.frame} data-fit={fit}>
       <div ref={stage} className={styles.stage}>
-        <div
-          className={styles.box}
-          style={{ inlineSize: size.width * scale, blockSize: frameHeight * scale }}
-          data-still={still ? '' : undefined}
-        >
-          {live ? (
-            <iframe
-              ref={frame}
-              className={styles.page}
-              title={title}
-              src={src}
-              sandbox="allow-scripts"
-              style={{
-                width: size.width,
-                height: frameHeight,
-                transform: `scale(${String(scale)})`,
-              }}
-            />
-          ) : null}
-          {still && picture !== null ? (
-            <img
-              className={styles.picture}
-              src={picture.url}
-              alt={title}
-              style={{ transform: `scale(${String(scale)})` }}
-            />
-          ) : null}
+        <div className={styles.holder}>
+          <div
+            className={styles.box}
+            style={{ inlineSize: size.width * scale, blockSize: frameHeight * scale }}
+            data-still={still ? '' : undefined}
+          >
+            {live ? (
+              <iframe
+                ref={frame}
+                className={styles.page}
+                title={title}
+                src={src}
+                sandbox="allow-scripts"
+                style={{
+                  width: size.width,
+                  height: frameHeight,
+                  transform: `scale(${String(scale)})`,
+                }}
+              />
+            ) : null}
+            {still && picture !== null ? (
+              <img
+                className={styles.picture}
+                src={picture.url}
+                alt={title}
+                style={{ transform: `scale(${String(scale)})` }}
+              />
+            ) : null}
+          </div>
           {overlay === undefined ? null : (
             <div className={styles.overlay}>
               {overlay({ scale, width: size.width, height: frameHeight })}

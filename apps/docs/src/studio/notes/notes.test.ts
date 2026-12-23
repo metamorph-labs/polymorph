@@ -5,6 +5,7 @@ import { REGISTRY } from '../../registry'
 import { smallProject } from '../storage/project.fixture'
 import {
   addNote,
+  clearPlace,
   clampWidth,
   duplicateNotes,
   firstWords,
@@ -78,6 +79,37 @@ describe('adding', () => {
     const project = smallProject()
     expect(freePlace(project, { x: 0, y: 900 })).toEqual({ x: 24, y: 924 })
     expect(freePlace(project, { x: 5, y: 5 })).toEqual({ x: 5, y: 5 })
+  })
+})
+
+describe('a place that covers no screen', () => {
+  const frame = { x: 0, y: 0, width: 1000, height: 800 }
+  const board = (frames: object[]): Project => {
+    const project = smallProject()
+    const [first] = project.canvas.frames
+    return {
+      ...project,
+      canvas: {
+        ...project.canvas,
+        frames: frames.map((box, at) => ({ ...first!, id: `frm_board00${String(at)}`, ...box })),
+        notes: [],
+      },
+    }
+  }
+
+  it('is the middle of the canvas where no frame is', () => {
+    expect(clearPlace(board([frame]), 'note', { x: 3000, y: 40 })).toEqual({ x: 3000, y: 40 })
+  })
+
+  it('is beside the frame it would land on, or the selected one', () => {
+    const beside = { x: 1024, y: 0 }
+    expect(clearPlace(board([frame]), 'note', { x: 300, y: 300 })).toEqual(beside)
+    expect(clearPlace(board([frame]), 'note', { x: 9000, y: 0 }, frame)).toEqual(beside)
+  })
+
+  it('is under the frame where another frame is beside it', () => {
+    const next = { ...frame, x: 1100 }
+    expect(clearPlace(board([frame, next]), 'note', { x: 300, y: 300 })).toEqual({ x: 0, y: 824 })
   })
 })
 

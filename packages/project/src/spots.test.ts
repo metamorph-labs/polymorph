@@ -208,6 +208,91 @@ describe('lawfulSpots', () => {
     expect(into?.reason).toMatch(/cards do not nest/)
   })
 
+  it('offers a part only inside its component, and a table’s parts only in their order', () => {
+    const table = {
+      id: 'n_table000',
+      component: 'Table',
+      props: { label: 'Orders' },
+      children: [
+        {
+          id: 'n_tbody000',
+          component: 'Table.Body',
+          children: [
+            {
+              id: 'n_trow0000',
+              component: 'Table.Row',
+              children: [{ id: 'n_tcell000', component: 'Table.Cell', children: ['First'] }],
+            },
+          ],
+        },
+      ],
+    }
+    const root = (project.screens[welcome] as Screen).root.id
+    const added = applyAll(
+      project,
+      [
+        { type: 'element.insert', screen: welcome, parent: root, index: 0, node: table },
+        {
+          type: 'element.insert',
+          screen: welcome,
+          parent: root,
+          index: 0,
+          node: { id: 'n_list0000', component: 'List', props: { label: 'People' } },
+        },
+      ],
+      ctx,
+    )
+    if (!added.ok) throw new Error(added.faults[0]?.message)
+    const parents = (name: string) => [
+      ...new Set(lawfulSpots(added.project, welcome, member(name), ctx).map((spot) => spot.parent)),
+    ]
+    expect(parents('Table.Body')).toEqual(['n_table000'])
+    expect(parents('Table.Row')).toEqual(['n_tbody000'])
+    expect(parents('Table.Cell')).toEqual(['n_trow0000'])
+    expect(parents('List.Item')).toEqual(['n_list0000'])
+    expect(parents('AppShell.NavItem')).toEqual([])
+    // What a cell holds is ordinary content, and nothing else goes between a table's parts.
+    expect(parents('Badge')).toContain('n_tcell000')
+    for (const frame of ['n_table000', 'n_tbody000', 'n_trow0000']) {
+      expect(parents('Badge')).not.toContain(frame)
+    }
+    // A group of settings rows holds them, so it stands anywhere.
+    expect(parents('SettingsRow.Group')).toContain(root)
+    const stray = readSpots(added.project, welcome, member('List.Item'), ctx).find(
+      (reading) => reading.spot.parent === root,
+    )
+    expect(stray?.reason).toBe('`List.Item` goes only straight into `List`')
+    const row = readSpots(added.project, welcome, member('Table.Row'), ctx).find(
+      (reading) => reading.spot.parent === root,
+    )
+    expect(row?.reason).toBe(
+      '`Table.Row` goes only straight into `Table.Head`, `Table.Body` or `Table.Foot`',
+    )
+  })
+
+  it('offers an AppShell’s parts its sidebar, through layout, and not the page it frames', () => {
+    const shell: ScreenElement = {
+      id: 'n_shell000',
+      component: 'AppShell',
+      props: { sidebar: { id: 'n_navstack', component: 'Stack' } },
+      children: [
+        { id: 'n_pagecard', component: 'Card' },
+        (project.screens[welcome] as Screen).root,
+      ],
+    }
+    const framed: Project = {
+      ...project,
+      screens: {
+        ...project.screens,
+        [welcome]: { ...(project.screens[welcome] as Screen), root: shell },
+      },
+    }
+    const spots = lawfulSpots(framed, welcome, member('AppShell.NavItem'), ctx)
+    expect([...new Set(spots.map(({ parent, slot }) => `${parent} ${slot ?? ''}`.trim()))]).toEqual(
+      ['n_shell000 sidebar', 'n_navstack', 'n_shell000 sidebarFooter'],
+    )
+  })
+
   it('moves several nodes to one gap side by side, in the order the screen holds them', () => {
     const screen = project.screens[welcome] as Screen
     const ids = [...(screen.root.children ?? [])].slice(0, 2).map((child) => {

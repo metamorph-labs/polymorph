@@ -6,7 +6,7 @@ import { page, userEvent } from 'vitest/browser'
 
 import { installThemes } from '../../themes'
 import { clear, drawPart } from '../blocks/parts.fixture'
-import { loadStarter } from '../starter/starter'
+import { loadTestStarter } from '../starter/starter.fixture'
 import { ArrowInspector } from './ArrowInspector'
 import { canvasSelection, selectOnCanvas } from './canvas-selection'
 
@@ -15,7 +15,7 @@ import { canvasSelection, selectOnCanvas } from './canvas-selection'
  * arrow starts, points it at another screen as one step, and deletes it.
  */
 
-const starter: Project = await loadStarter()
+const starter: Project = await loadTestStarter()
 const ARROW = 'arw_inbox001'
 
 beforeAll(async () => {

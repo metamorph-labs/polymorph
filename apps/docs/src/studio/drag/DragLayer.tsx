@@ -5,14 +5,22 @@ import { Announcer } from '../../harness/studio/Announcer'
 import { DragChip } from '../../harness/studio/DragChip'
 import { placesById } from '../screen/layers'
 import { useCarry, usePointer, useSaying, type DragStore } from './store'
-import { movingIds, refusalWords, spotWords } from './words'
+import { movingIds, refusalWords, screenData, spotWords } from './words'
 
 /**
  * What a drag draws over the whole page, and what it says: the chip by the pointer with what is
  * dragged and where it would go, or why the place under it does not take it; and the live region
  * that says each pick-up, move and drop made by keyboard. The page draws one, beside the stage.
  */
-export function DragLayer({ store, project }: { store: DragStore; project: Project }) {
+export function DragLayer({
+  store,
+  project,
+  state,
+}: {
+  store: DragStore
+  project: Project
+  state: string | null
+}) {
   const carry = useCarry(store)
   const pointer = usePointer(store)
   const saying = useSaying(store)
@@ -23,9 +31,15 @@ export function DragLayer({ store, project }: { store: DragStore; project: Proje
   if (carry !== null && carry.by === 'pointer' && pointer !== null) {
     const capital = carry.name.charAt(0).toUpperCase() + carry.name.slice(1)
     const where =
-      carry.spot === null || places === null
+      carry.spot === null || places === null || screen === undefined
         ? null
-        : spotWords(project, places, carry.spot, movingIds(carry.carried))
+        : spotWords(
+            project,
+            places,
+            carry.spot,
+            movingIds(carry.carried),
+            screenData(screen, state),
+          )
     const detail =
       where ?? (carry.refusal === null ? 'Bring it over the screen or the layers' : null)
     const note = carry.refusal === null ? null : refusalWords(carry.refusal)

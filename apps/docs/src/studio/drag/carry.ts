@@ -14,6 +14,7 @@ import {
   type SpotReading,
 } from '@polymorph/project'
 
+import { withFirstContent } from '../insert/first-content'
 import { placesById, shownScreen } from '../screen/layers'
 import type { StudioSlotProps } from '../shell/slots'
 import type { Carry } from './store'
@@ -73,7 +74,7 @@ export function carryMember(slot: StudioSlotProps, member: string): Picked {
   return picked(
     slot.project,
     screen,
-    { kind: 'new', node: made.element, ops: made.ops },
+    { kind: 'new', node: withFirstContent(made.element), ops: made.ops },
     member,
     slot,
   )

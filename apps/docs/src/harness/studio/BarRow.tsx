@@ -3,16 +3,18 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import styles from './bar-row.module.css'
 
 /**
- * Studio's bar as one row: the page's `<h1>` at the bar's size and the badge beside it, the open
- * project's name and its save mark, the commands, and what follows them. Harness, because no
- * member draws an `<h1>` at any size but a page's (PageHeader's title has one size, by law), and
- * no member lays out a row whose commands give way before the project's name does.
+ * Studio's bar: the page's `<h1>` at the bar's size and the badge beside it, the open project's
+ * name with its menu and its save mark, the switch between the areas, the commands, and what
+ * follows them. Harness, because no member draws an `<h1>` at any size but a page's (PageHeader's
+ * title has one size, by law), and no member lays out a row whose commands give way before the
+ * project's name does.
  *
- * The row never wraps. The title, the badge, the name and what follows the commands keep their
- * width, and the name takes at most half the row. The commands, a Toolbar, are at the end of the
- * row and as wide as all of them need, or as wide as the row leaves: the Toolbar measures that
- * room and keeps what does not fit behind its more control. The save mark has what room is left
- * and is cut with an ellipsis.
+ * It is one row, and on a narrow bar the switch has a row of its own under it, so a person on a
+ * phone still sees where they are. The title, the switch and what follows the commands keep their
+ * width. The commands, a Toolbar, are as wide as all of them need, or as wide as the row leaves:
+ * the Toolbar measures that room and keeps what does not fit behind its more control. The save
+ * mark is drawn whole or not at all: a bar too narrow for it leaves it to the project's menu, which
+ * says the same words, because a mark cut to its first letters says nothing.
  *
  * The width all the commands need is measured here from the Toolbar's items, which keep their
  * width while the Toolbar folds them away, as `toolbarFit` reads them. So the commands' width
@@ -22,15 +24,19 @@ import styles from './bar-row.module.css'
 export interface BarRowProps {
   /** The page's `<h1>`. */
   title: string
-  /** Beside the title: a Badge. */
+  /** Beside the title: a Badge. A narrow bar leaves it out. */
   beside?: ReactNode
   /** The open project's name, an InlineEdit. */
   name?: ReactNode
+  /** The project's menu, after its name. */
+  menu?: ReactNode
   /** The save mark: Text kept to one line. */
   status?: ReactNode
+  /** The switch between the areas: a SegmentedControl. */
+  areas?: ReactNode
   /** The commands: a Toolbar. */
-  commands: ReactNode
-  /** After the commands: a Menu. */
+  commands?: ReactNode
+  /** After the commands: a Button, a Menu. */
   end?: ReactNode
 }
 
@@ -53,9 +59,10 @@ function wholeWidth(toolbar: HTMLElement): number {
   )
 }
 
-export function BarRow({ title, beside, name, status, commands, end }: BarRowProps) {
+export function BarRow({ title, beside, name, menu, status, areas, commands, end }: BarRowProps) {
   const box = useRef<HTMLDivElement>(null)
   const [whole, setWhole] = useState<number | null>(null)
+  const hasCommands = commands !== undefined
 
   // Measured before the first paint, and again a frame after an item changes size or the items
   // change, so the new width is laid out after the Toolbar has read the old one.
@@ -86,25 +93,32 @@ export function BarRow({ title, beside, name, status, commands, end }: BarRowPro
       sizes.disconnect()
       children.disconnect()
     }
-  }, [])
+  }, [hasCommands])
 
   return (
-    <div className={styles.row}>
-      <div className={styles.identity}>
-        <h1 className={styles.title}>{title}</h1>
-        {beside}
+    <div className={styles.bar}>
+      <div className={styles.row}>
+        <div className={styles.lead}>
+          <h1 className={styles.title}>{title}</h1>
+          {beside === undefined ? null : <div className={styles.beside}>{beside}</div>}
+          {name === undefined ? null : <div className={styles.name}>{name}</div>}
+          {menu === undefined ? null : <div className={styles.fixed}>{menu}</div>}
+          {status === undefined ? null : <div className={styles.status}>{status}</div>}
+        </div>
+        {areas === undefined ? null : <div className={styles.areas}>{areas}</div>}
+        <div className={styles.rest}>
+          {hasCommands ? (
+            <div
+              ref={box}
+              className={styles.commands}
+              style={whole === null ? undefined : { inlineSize: whole }}
+            >
+              {commands}
+            </div>
+          ) : null}
+          {end === undefined ? null : <div className={styles.end}>{end}</div>}
+        </div>
       </div>
-      {name === undefined ? null : <div className={styles.name}>{name}</div>}
-      {/* Drawn when empty too: it takes the room the others leave, so the commands are at the end. */}
-      <div className={styles.status}>{status}</div>
-      <div
-        ref={box}
-        className={styles.commands}
-        style={whole === null ? undefined : { flexBasis: whole }}
-      >
-        {commands}
-      </div>
-      {end === undefined ? null : <div className={styles.end}>{end}</div>}
     </div>
   )
 }

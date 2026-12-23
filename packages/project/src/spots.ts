@@ -12,8 +12,11 @@
  * order, with its node-typed props first (those it holds, in the order they are written, then the
  * empty ones in the vocabulary's order) and its children after them. The verdict on each is the
  * project's own check, run on the project the drop would make (`applyAll`), so a spot listed
- * lawful takes the drop, and a seat listed refused refuses it with the check's reason. Nothing
- * here decides what may go where by a table of its own.
+ * lawful takes the drop, and a seat listed refused refuses it with the check's reason.
+ *
+ * One rule here is stricter than the check: a component's part is offered only in its component
+ * (`strayReason`). The check takes a Table's row in a Card, because a document may be
+ * put together in any order. A person who drops one there sees something broken.
  *
  * The check is run once for each list, not once for each gap, where the gap cannot change the
  * answer: the usage rules read the order of Buttons and Separators among their siblings, and
@@ -60,16 +63,81 @@ export interface DropSpot {
 export interface SpotReading {
   spot: DropSpot
   /**
-   * `lawful`: the carried nodes may go here. `refused`: the check refuses them here, for
-   * `reason`. `here`: where moved nodes are now, so a drop here changes nothing.
+   * `lawful`: the carried nodes may go here. `refused`: the check refuses them here, or a part is
+   * out of its component, for `reason`. `here`: where moved nodes are now, so a drop here changes nothing.
    */
   verdict: 'lawful' | 'refused' | 'here'
-  /** The check's reason, for a refused seat. */
+  /** Why, for a refused seat. */
   reason?: string
 }
 
 /** The members whose place among their siblings the usage rules read (`checkUsage`). */
 const ORDERED_MEMBERS = new Set(['Button', 'Separator'])
+
+/** The parts of a Table, each with what it goes straight into. */
+const TABLE_PARTS: Readonly<Record<string, readonly string[]>> = {
+  'Table.Head': ['Table'],
+  'Table.Body': ['Table'],
+  'Table.Foot': ['Table'],
+  'Table.Row': ['Table.Head', 'Table.Body', 'Table.Foot'],
+  'Table.Header': ['Table.Row'],
+  'Table.Cell': ['Table.Row'],
+}
+
+/** What only a Table's parts go straight into. */
+const TABLE_FRAME = new Set(Object.values(TABLE_PARTS).flat())
+
+/**
+ * The parts that go anywhere, because each holds elements and is not held by its component: a
+ * group of avatars, a group of settings rows, and what a tour points at.
+ */
+const FREE_PARTS = new Set(['Avatar.Group', 'SettingsRow.Group', 'Tour.Target'])
+
+/** What may stand between a part and its component: a component that only lays out. */
+const LAYOUT = new Set(['Stack', 'Inline', 'Grid'])
+
+/** The places of an AppShell its parts go in. The page it frames, its children, is not one. */
+const SHELL_PLACES = new Set(['sidebar', 'sidebarFooter'])
+
+/** An element that holds a spot, and which of its places the spot is in or under. */
+interface Holder {
+  member: string
+  /** The prop; the children, or a place no operation reaches, when absent. */
+  slot: string | undefined
+}
+
+/**
+ * Why a node would be out of its place at a spot, or `null`. A Table's parts go in their order and
+ * nothing else goes between them. Another component's part goes in its component, straight or
+ * through layout and the component's other parts. `within` is what holds the spot, nearest first.
+ * A placed block is not judged, because what it holds is the block's.
+ */
+function strayReason(node: TreeNode, within: readonly Holder[]): string | null {
+  if (!isElementValue(node)) return null
+  const member = node.component
+  const parent = (within[0] as Holder).member
+  const [owner, part] = member.split('.') as [string, string | undefined]
+  const homes = TABLE_PARTS[member]
+  if (homes !== undefined) {
+    if (homes.includes(parent)) return null
+    const names = homes.map((home) => `\`${home}\``)
+    const last = names.pop() as string
+    const either = names.length === 0 ? last : `${names.join(', ')} or ${last}`
+    return `\`${member}\` goes only straight into ${either}`
+  }
+  if (TABLE_FRAME.has(parent)) {
+    return `\`${member}\` goes in a cell of the table, not straight into \`${parent}\``
+  }
+  if (part === undefined || FREE_PARTS.has(member)) return null
+  const home = within.find(
+    (each) => !LAYOUT.has(each.member) && !each.member.startsWith(`${owner}.`),
+  )
+  if (owner === 'AppShell') {
+    if (home?.member === owner && SHELL_PLACES.has(home.slot ?? '')) return null
+    return `\`${member}\` goes only in the sidebar of \`${owner}\``
+  }
+  return home?.member === owner ? null : `\`${member}\` goes only straight into \`${owner}\``
+}
 
 /** Whether two spots are the same gap. */
 export const sameSpot = (a: DropSpot, b: DropSpot): boolean =>
@@ -369,7 +437,29 @@ export function readSpots(
   const byOrder = ordered(screen, carried)
   // The verdict of a list, by the gap first checked in it, where the gap cannot change it.
   const lists = new Map<string, { ok: true } | { ok: false; reason: string }>()
+  const nodes: TreeNode[] =
+    carried.kind === 'new'
+      ? [carried.node]
+      : outermostPlaces(screen, carried.ids).map((place) => place.node)
+  const held = new Map(places(screen.root).map((place) => [place.node.id, place]))
+  /** What holds a spot, nearest first. */
+  const holders = (spot: DropSpot): Holder[] => {
+    const around: Holder[] = []
+    let place = held.get(spot.parent)
+    let slot = spot.slot
+    while (place !== undefined) {
+      if (isElementValue(place.node)) around.push({ member: place.node.component, slot })
+      slot = place.seat.kind === 'prop' ? place.seat.slot : undefined
+      place = place.parent === null ? undefined : held.get(place.parent.id)
+    }
+    return around
+  }
   const judge = (spot: DropSpot): { ok: true } | { ok: false; reason: string } => {
+    const within = holders(spot)
+    for (const node of nodes) {
+      const stray = strayReason(node, within)
+      if (stray !== null) return { ok: false, reason: stray }
+    }
     const built = dropOps(project, screenId, carried, spot, ctx)
     if (!built.ok) return { ok: false, reason: reasonOf(built.faults) }
     const applied = applyAll(project, built.ops, ctx)

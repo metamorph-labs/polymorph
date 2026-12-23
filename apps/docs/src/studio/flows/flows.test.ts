@@ -2,7 +2,7 @@ import { applyAll, type Project } from '@polymorph/project'
 import { describe, expect, it } from 'vitest'
 
 import { REGISTRY } from '../../registry'
-import { loadStarter } from '../starter/starter'
+import { loadTestStarter } from '../starter/starter.fixture'
 import {
   arrowsFromFrame,
   arrowsIntoFrame,
@@ -17,7 +17,7 @@ import {
 } from './flows'
 import { arrowhead, arrowPath, exitSide, roundedPath, routeBetween, simplify } from './route'
 
-const starter: Project = await loadStarter()
+const starter: Project = await loadTestStarter()
 
 const SIGN_IN = 'scr_signin00'
 const SIGN_IN_BUTTON = 'n_umck6cv2'

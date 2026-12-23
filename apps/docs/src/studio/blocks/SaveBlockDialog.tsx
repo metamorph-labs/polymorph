@@ -1,6 +1,6 @@
 import { freeBlockName, nodesOf, saveAsBlock, type Project } from '@polymorph/project'
 import { Alert, Button, Dialog, FormField, Input, Stack, Textarea } from '@polymorph/react-ui'
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 
 import type { StudioSlotProps } from '../shell/slots'
 import type { StudioView } from '../state/view-store'
@@ -125,17 +125,25 @@ function SaveBlockForm({
       }
     >
       <Stack gap={4}>
-        <FormField label="Name" required error={nameError}>
-          <Input
-            value={name}
-            maxLength={80}
-            autoComplete="off"
-            onChange={(value) => {
-              setName(value)
-              setNameError(undefined)
-            }}
-          />
-        </FormField>
+        {/* A form, so Enter in the field does what the button does. */}
+        <form
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault()
+            if (writable && count > 0) save()
+          }}
+        >
+          <FormField label="Name" required error={nameError}>
+            <Input
+              value={name}
+              maxLength={80}
+              autoComplete="off"
+              onChange={(value) => {
+                setName(value)
+                setNameError(undefined)
+              }}
+            />
+          </FormField>
+        </form>
         <FormField label="What it is for" description="Helps you and others pick the right block.">
           <Textarea value={purpose} rows={2} maxLength={200} onChange={setPurpose} />
         </FormField>

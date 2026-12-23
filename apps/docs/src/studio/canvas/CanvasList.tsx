@@ -59,7 +59,13 @@ export function CanvasList(slot: StudioSlotProps) {
                 <List.Item
                   key={id}
                   title={title}
-                  description={own.length === 0 ? 'Not on the canvas' : count(own.length, 'frame')}
+                  // One frame is the usual case, so only what differs is said.
+                  {...(own.length === 1
+                    ? {}
+                    : {
+                        description:
+                          own.length === 0 ? 'Not on the canvas' : count(own.length, 'frame'),
+                      })}
                   current={ids.length > 0 && ids.every((frame) => shown.has(frame))}
                   {...(own.length === 0
                     ? {
@@ -114,7 +120,7 @@ export function CanvasList(slot: StudioSlotProps) {
               <List.Item
                 key={group.id}
                 title={group.name}
-                description={count(group.frames.length, 'frame')}
+                description={count(group.frames.length, 'screen')}
                 current={selection.length === 1 && selection[0] === group.id}
                 onSelect={() => pick([group.id], `The group ${group.name}`, group.frames)}
               />

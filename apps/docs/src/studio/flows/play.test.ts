@@ -3,14 +3,14 @@ import { MOTION_VALUES } from '@polymorph/react/motion'
 import { describe, expect, it } from 'vitest'
 
 import { REGISTRY } from '../../registry'
-import { loadStarter } from '../starter/starter'
+import { loadTestStarter } from '../starter/starter.fixture'
 import { START, type StudioView } from '../state/view-store'
 import { canvasSelection, selectOnCanvas, selectedArrows } from './canvas-selection'
 import { pointElement } from './flows'
 import { motionOf, screenMotion, temperamentOf } from './motion'
 import { firstStep, leadsOf, nextStep, playStartOf, viewLook } from './play'
 
-const starter: Project = await loadStarter()
+const starter: Project = await loadTestStarter()
 
 const SIGN_IN = 'scr_signin00'
 const SIGN_IN_FRAME = 'frm_signin00'

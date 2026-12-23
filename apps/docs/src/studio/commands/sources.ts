@@ -189,8 +189,17 @@ export const previewCommands: CommandSource = (slot) => [
   switchTo(slot, 'mode', 'dark', 'Show it in dark', ['mode', 'theme', 'night']),
   switchTo(slot, 'dir', 'rtl', 'Show it right to left', ['direction', 'rtl', 'arabic', 'hebrew']),
   switchTo(slot, 'dir', 'ltr', 'Show it left to right', ['direction', 'ltr']),
-  switchTo(slot, 'pointer', 'try', 'Try the screen', ['use', 'interact', 'press', 'click']),
-  switchTo(slot, 'pointer', 'select', 'Select on the screen', ['pick', 'choose', 'stop trying']),
+  switchTo(slot, 'pointer', 'try', 'Try it: use the screen as a person would', [
+    'use',
+    'interact',
+    'press',
+    'click',
+  ]),
+  switchTo(slot, 'pointer', 'select', 'Stop trying it, and select on the screen', [
+    'pick',
+    'choose',
+    'stop trying',
+  ]),
 ]
 
 /** Every screen of the project, shown in the Screen area. */

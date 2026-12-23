@@ -19,7 +19,7 @@ import { CanvasFrame, FrameList } from '../../harness/studio/CanvasFrame'
 import { CanvasMarks } from '../../harness/studio/CanvasMarks'
 import { Darkroom, type DarkroomJob, type DarkroomPicture } from '../../harness/studio/Darkroom'
 import { DEVICES, type FrameDrawn, type FrameRequest } from '../../harness/studio/ScreenFrame'
-import type { CanvasView, ViewPoint } from '../../harness/studio/view'
+import { stepZoom, zoomAt, type CanvasView, type ViewPoint } from '../../harness/studio/view'
 import type { Rect } from '../screen/hit'
 import type { StudioSlotProps } from '../shell/slots'
 import { NewScreenButton } from '../templates/NewScreenButton'
@@ -50,6 +50,7 @@ import { liveCanvasSelection, selectedFrames } from './selection'
 import { lineUp, type Guide } from './snap'
 import { canvasSpace, snapped } from './space'
 import { count, frameName, frameWords } from './words'
+import { ZoomControls } from './ZoomControls'
 import { TOUR_TARGETS } from '../commands/tour'
 
 /**
@@ -80,6 +81,12 @@ const groupPad = (zoom: number) => Math.min(24, Math.max(4, 32 * zoom))
 
 /** The room a frame's name takes over its frame, in screen pixels, which a group's outline clears. */
 const NAME_ROOM = 20
+
+/** The room over the top frames for a group's name and a frame's, in screen pixels. */
+const LABEL_ROOM = 44
+
+/** The room under the frames for the canvas's controls, in screen pixels. */
+const CONTROLS_ROOM = 56
 
 /** A group's outline on screen, round the box of its frames on screen. */
 const groupOutline = (box: Rect, zoom: number): Rect => {
@@ -205,17 +212,29 @@ export function CanvasArea(slot: StudioSlotProps) {
     const box = viewport.getBoundingClientRect()
     let start = 0
     let end = box.width
-    const panels = host.current?.parentElement?.querySelectorAll<HTMLElement>(':scope > section')
+    let top = LABEL_ROOM
+    // A panel is beside the canvas, or in the element the tour points at round it.
+    const panels = host.current?.parentElement?.querySelectorAll<HTMLElement>(
+      ':scope > section, :scope > span > section',
+    )
     for (const panel of panels ?? []) {
       if (panel.hidden) continue
       const covered = panel.getBoundingClientRect()
-      if (covered.width === 0 || covered.width > box.width / 2) continue
+      if (covered.width === 0) continue
+      // Folded to its header, a panel covers a strip at the top and nothing beside it.
+      if (covered.height < box.height / 4) {
+        top = Math.max(top, covered.bottom - box.top + LABEL_ROOM)
+        continue
+      }
+      if (covered.width > box.width / 2) continue
       if (panel.dataset.edge === 'end') end = Math.min(end, covered.left - box.left)
       else start = Math.max(start, covered.right - box.left)
     }
+    // Over the frames are their names and their group's, and under them the canvas's controls.
+    const down = { y: top, height: Math.max(0, box.height - top - CONTROLS_ROOM) }
     return end - start < box.width / 3
-      ? { x: 0, y: 0, width: box.width, height: box.height }
-      : { x: start, y: 0, width: end - start, height: box.height }
+      ? { x: 0, width: box.width, ...down }
+      : { x: start, width: end - start, ...down }
   }
 
   /** The view that shows the whole of a box in the room. */
@@ -242,11 +261,20 @@ export function CanvasArea(slot: StudioSlotProps) {
     setView({ canvas: next })
   }
 
-  // A canvas with no place yet shows every frame, once its size is known.
-  const onResize = (measured: Size) => {
-    setSize(measured)
-    if (place === null) goTo(fitTo(bounds(frames.map(frameBox)), measured))
-  }
+  // A canvas with no place yet shows every frame, once its size is known. The canvas measures
+  // itself before the panels beside it can be read, and the frames would then open under them, so
+  // it is placed once the page has committed, still before it is painted.
+  const unplaced = place === null && size !== null
+  useLayoutEffect(() => {
+    if (!unplaced) return undefined
+    let live = true
+    queueMicrotask(() => {
+      if (live) goTo(fitTo(bounds(frames.map(frameBox))))
+    })
+    return () => {
+      live = false
+    }
+  })
 
   // The view rests once it has not moved for a while: then frames load, pictures are made, and
   // the place is written to the view.
@@ -259,7 +287,8 @@ export function CanvasArea(slot: StudioSlotProps) {
     return () => window.clearTimeout(timer)
   }, [place, rest, setView])
 
-  const busy = place !== rest || drag !== null || marquee !== null
+  // Until it is placed, no frame is in view, so none has asked for its picture yet.
+  const busy = place === null || place !== rest || drag !== null || marquee !== null
 
   // What the rest of the page asks: words to say, frames to bring into view.
   const showBoxes = useRef((_boxes: Rect[]) => {})
@@ -814,7 +843,7 @@ export function CanvasArea(slot: StudioSlotProps) {
         onViewChange={setPlace}
         onPress={onPress}
         onKey={onKey}
-        onResize={onResize}
+        onResize={setSize}
         {...(focusFrame === null ? {} : { activeDescendant: itemId(focusFrame) })}
         {...(notice === undefined ? {} : { notice })}
         // An empty canvas offers New screen in its notice; one with frames, below them.
@@ -822,9 +851,33 @@ export function CanvasArea(slot: StudioSlotProps) {
         {...(frames.length > 0
           ? {
               controls: (
-                <Tour.Target name={TOUR_TARGETS.canvas}>
-                  <NewScreenButton {...slot} />
-                </Tour.Target>
+                <>
+                  <Tour.Target name={TOUR_TARGETS.canvas}>
+                    <NewScreenButton {...slot} />
+                  </Tour.Target>
+                  <ZoomControls
+                    zoom={place?.zoom ?? 1}
+                    onStep={(direction) => {
+                      if (place === null) return
+                      const shown = room()
+                      const middle = { x: shown.x + shown.width / 2, y: shown.y + shown.height / 2 }
+                      goTo(zoomAt(place, stepZoom(place.zoom, direction), middle))
+                    }}
+                    onFull={() => {
+                      if (place === null) return
+                      const shown = room()
+                      const middle = { x: shown.x + shown.width / 2, y: shown.y + shown.height / 2 }
+                      goTo(zoomAt(place, 1, middle))
+                    }}
+                    onAll={() => goTo(fitTo(bounds(frames.map(frameBox))))}
+                    {...(selectedFrames(project, selection).length === 0
+                      ? {}
+                      : {
+                          onSelection: () =>
+                            goTo(fitTo(bounds(selectedFrames(project, selection).map(frameBox)))),
+                        })}
+                  />
+                </>
               ),
             }
           : {})}

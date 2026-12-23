@@ -1,5 +1,7 @@
 import { newId, type Note, type Operation, type Project } from '@polymorph/project'
 
+import type { Rect } from '../screen/hit'
+
 /**
  * Notes and labels on the canvas, as the core holds them (`Note` in `canvas.json`): a note is a
  * card of text a designer leaves beside the screens, and a label is larger text with no card,
@@ -65,6 +67,44 @@ export function freePlace(project: Project, at: { x: number; y: number }) {
     place = { x: place.x + CASCADE, y: place.y + CASCADE }
   }
   return place
+}
+
+/** How far from a frame a note about it goes, in canvas units. */
+const BESIDE_FRAME = 24
+
+/** About how tall a new note is drawn, in canvas units, for finding it room. */
+export const NOTE_HEIGHT = 120
+
+const overlaps = (a: Rect, b: Rect) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+
+/**
+ * Where a new note goes so that it covers no screen: beside `about`, the selected frame, at the
+ * first of its sides with room, else at `at`. A note that would land on a frame there goes beside
+ * that frame instead. Where every side is taken, it goes under the frame all the same.
+ */
+export function clearPlace(
+  project: Project,
+  kind: NoteKind,
+  at: { x: number; y: number },
+  about: Rect | null = null,
+): { x: number; y: number } {
+  const size = { width: NEW_WIDTH[kind], height: NOTE_HEIGHT }
+  const taken: Rect[] = [
+    ...project.canvas.frames,
+    ...project.canvas.notes.map((note) => ({ ...note, height: NOTE_HEIGHT })),
+  ]
+  const frame =
+    about ?? project.canvas.frames.find((each) => overlaps({ ...at, ...size }, each)) ?? null
+  if (frame === null) return freePlace(project, at)
+  const below = { x: frame.x, y: frame.y + frame.height + BESIDE_FRAME }
+  const sides = [
+    { x: frame.x + frame.width + BESIDE_FRAME, y: frame.y },
+    below,
+    { x: frame.x - size.width - BESIDE_FRAME, y: frame.y },
+  ]
+  const clear = sides.find((side) => !taken.some((box) => overlaps({ ...side, ...size }, box)))
+  return freePlace(project, clear ?? below)
 }
 
 /** A new note or label, with its top start corner at `at`, holding `text`. */

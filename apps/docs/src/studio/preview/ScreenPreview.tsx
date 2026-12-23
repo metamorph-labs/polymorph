@@ -1,11 +1,12 @@
 import type { Project } from '@polymorph/project'
 import {
   Alert,
-  Collapsible,
+  Button,
   EmptyState,
   FormField,
   Inline,
   SegmentedControl,
+  Popover,
   Select,
   Stack,
 } from '@polymorph/react-ui'
@@ -70,6 +71,9 @@ export function defaultPreviewView(project: Project): PreviewView {
   }
 }
 
+/** The button that opens the other ways to look at the screen. */
+export const VIEW_MENU = 'See it as'
+
 export interface ScreenPreviewProps {
   project: Project
   view: PreviewView
@@ -82,6 +86,8 @@ export interface ScreenPreviewProps {
   onFaults?: (faults: FrameFault[]) => void
   /** The frame, for a caller that reads a computed value from it or takes a picture of it. */
   frameRef?: Ref<ScreenFrameHandle>
+  /** Said under the screen in place of its device and width. */
+  note?: string
   /** How tall the frame is: the device's window when absent, or as tall as the page (`page`). */
   height?: ScreenFrameProps['height']
   /** Where each element is, each time the frame says. */
@@ -130,6 +136,7 @@ export function ScreenPreview({
   fit: fitTo = 'width',
   onDrawn,
   onFaults,
+  note,
   frameRef,
   height,
   onLayout,
@@ -221,66 +228,70 @@ export function ScreenPreview({
   const where = state === null ? title : `${title}, ${state.name}`
 
   return (
-    <Stack gap={4}>
-      <Inline gap={4} align="end" wrap>
+    <Stack gap={6}>
+      {/* One row, so the screen has the height. Under it is room for a selected element's name. Each control's value says what it is; its name is
+          for a screen reader. */}
+      <Inline gap={2} align="center" wrap>
         {leading}
-        <FormField label="Screen">
-          <Select
-            size="sm"
-            value={screen.id}
-            onChange={(next) => change({ screen: next, state: null })}
-            options={screens.map((each) => ({ value: each.id, label: screenTitle(each.name) }))}
-          />
-        </FormField>
+        <Select
+          size="sm"
+          aria-label="Screen"
+          value={screen.id}
+          onChange={(next) => change({ screen: next, state: null })}
+          options={screens.map((each) => ({ value: each.id, label: screenTitle(each.name) }))}
+        />
         {screenAction}
         {states.length > 0 && state !== null ? (
-          <FormField label="State">
-            <Select
-              size="sm"
-              value={state.id}
-              onChange={(next) => change({ state: next })}
-              options={states.map((each) => ({ value: each.id, label: each.name }))}
-            />
-          </FormField>
+          <Select
+            size="sm"
+            aria-label="State"
+            value={state.id}
+            onChange={(next) => change({ state: next })}
+            options={states.map((each) => ({ value: each.id, label: each.name }))}
+          />
         ) : null}
-        <FormField label="Device">
-          <SegmentedControl
-            size="sm"
-            label="Device"
-            value={view.device}
-            onChange={(next) => {
-              if (isDevice(next)) change({ device: next })
-            }}
-            options={DEVICE_OPTIONS}
-          />
-        </FormField>
-        <FormField label="Light or dark">
-          <SegmentedControl
-            size="sm"
-            label="Light or dark"
-            value={view.mode}
-            onChange={(next) => change({ mode: next === 'dark' ? 'dark' : 'light' })}
-            options={MODE_OPTIONS}
-          />
-        </FormField>
+        <Select
+          size="sm"
+          aria-label="Device"
+          value={view.device}
+          onChange={(next) => {
+            if (next !== null && isDevice(next)) change({ device: next })
+          }}
+          options={DEVICE_OPTIONS}
+        />
+        <Popover
+          label="How the screen is shown"
+          align="end"
+          trigger={
+            <Button variant="ghost" tone="neutral" size="sm" icon="visible" label={VIEW_MENU} />
+          }
+        >
+          <Stack gap={4}>
+            <FormField label="Light or dark">
+              <SegmentedControl
+                size="sm"
+                label="Light or dark"
+                value={view.mode}
+                onChange={(next) => change({ mode: next === 'dark' ? 'dark' : 'light' })}
+                options={MODE_OPTIONS}
+              />
+            </FormField>
+            <FormField label="Reading direction">
+              <SegmentedControl
+                size="sm"
+                label="Reading direction"
+                value={view.dir}
+                onChange={(next) => change({ dir: next === 'rtl' ? 'rtl' : 'ltr' })}
+                options={DIRECTION_OPTIONS}
+              />
+            </FormField>
+            {views === undefined ? null : (
+              <ViewSwitches views={views} onChange={(next) => change({ views: next })} />
+            )}
+          </Stack>
+        </Popover>
         {controls}
       </Inline>
-      <Collapsible label="More ways to look">
-        <Inline gap={4} align="end" wrap>
-          <FormField label="Reading direction">
-            <SegmentedControl
-              size="sm"
-              label="Reading direction"
-              value={view.dir}
-              onChange={(next) => change({ dir: next === 'rtl' ? 'rtl' : 'ltr' })}
-              options={DIRECTION_OPTIONS}
-            />
-          </FormField>
-          {views === undefined ? null : (
-            <ViewSwitches views={views} onChange={(next) => change({ views: next })} />
-          )}
-        </Inline>
-      </Collapsible>
       {views === undefined ? null : (
         <ViewsNotice views={views} onChange={(next) => change({ views: next })} />
       )}
@@ -311,7 +322,7 @@ export function ScreenPreview({
         fit={fitTo}
         {...(height === undefined ? {} : { height })}
         title={`${where}, on a ${device.toLowerCase()}`}
-        label={`${device}, ${String(DEVICES[view.device].width)} pixels wide`}
+        label={note ?? `${device}, ${String(DEVICES[view.device].width)} pixels wide`}
         onDrawn={onDrawn}
         onLayout={(next) => {
           setFit(next.fit === undefined ? null : { screen: screen.id, fit: next.fit })

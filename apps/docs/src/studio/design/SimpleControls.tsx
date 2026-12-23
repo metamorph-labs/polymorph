@@ -14,7 +14,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 
 import { FAMILY_LOADERS } from '../../fonts'
-import { accentChange, COLOURED_STRENGTH } from './accent'
+import { accentChange, brandChange, COLOURED_STRENGTH, unpinBrand } from './accent'
 import { useDesign } from './context'
 import { ChoiceField, SliderField, type Choice } from './fields'
 import { AccentSample } from './Samples'
@@ -84,7 +84,7 @@ const FONT_SLOTS = [
 ] as const
 
 export function SimpleControls() {
-  const { project, system, palette, token, change } = useDesign()
+  const { project, system, palette, token, change, passes, errorAt } = useDesign()
 
   const axis =
     <K extends keyof typeof AXIS_VALUES>(
@@ -126,41 +126,48 @@ export function SimpleControls() {
       palette.chromaBudget === 'none' ||
       (raisedTo.current === project && palette.chromaBudget === COLOURED_STRENGTH)
     const { ops, label } = accentChange(palette, hue, raise)
-    const refused = change('accent', ops, label, tag)
+    // A hue set by hand takes the place of a brand colour kept exactly, or it would change nothing.
+    const refused = change('accent', [...unpinBrand(palette), ...ops], label, tag)
     raised.current = raise && refused.length === 0
     if (!raised.current) raisedTo.current = null
   }
 
-  // The field shows the colour the designer typed while the accent is the hue it gave, and the
-  // accent's fill otherwise, so it opens on the accent and follows the slider and undo.
+  // The field shows the brand colour while the accent keeps it: exactly, where it is pinned, or by
+  // its hue. Otherwise it shows the accent's fill, so it opens on the accent and follows the slider
+  // and undo.
   const [typed, setTyped] = useState<{ hex: string; accentHue: number } | null>(null)
-  const matched =
-    typed !== null && typed.accentHue === palette.accentHue
-      ? typed.hex
-      : readColour(token('light', '--pm-accent-bg') ?? '')
-  const match = (hex: string) => {
-    const hue = oklchOf(hex)?.h ?? null
-    setTyped({ hex, accentHue: hue === null ? palette.accentHue : Math.round(hue) % 360 })
-    if (hue === null) {
+  const pinned = palette.pins?.light?.['accent.bg']
+  const nearest = typed !== null && typed.accentHue === palette.accentHue
+  const brand = pinned ?? (nearest ? typed.hex : readColour(token('light', '--pm-accent-bg') ?? ''))
+  const setBrand = (hex: string) => {
+    const read = oklchOf(hex)?.h ?? null
+    const hue = read === null ? null : Math.round(read) % 360
+    const made = brandChange(palette, hex, hue, passes)
+    setTyped({ hex, accentHue: hue ?? palette.accentHue })
+    raisedTo.current = null
+    if (made === null) {
       change(
-        'accent',
+        'brand',
         {
           ok: false,
-          faults: [
-            {
-              path: 'accentHue',
-              message:
-                'that colour is a grey, so it has no hue to match. For grey buttons, set the colour strength to None under More controls.',
-            },
-          ],
+          faults: [{ path: 'pins', message: 'words on this grey would be hard to read.' }],
         },
-        'Accent colour',
+        'Brand colour',
       )
       return
     }
-    raisedTo.current = null
-    setHue(Math.round(hue) % 360)
+    change('brand', made.ops, `Brand colour: ${hex}`, 'design:brand')
   }
+  const brandWords =
+    pinned !== undefined && palette.pins?.dark?.['accent.bg'] !== undefined
+      ? 'Your main buttons use this exact colour.'
+      : pinned !== undefined
+        ? 'Your main buttons use this exact colour in light mode. Dark mode takes a shade of it that stays readable.'
+        : nearest
+          ? 'Words on this colour would be hard to read, so your buttons take its nearest readable shade.'
+          : 'Pick it or paste its code. Main buttons, links and focus follow it.'
+  const plain = palette.chromaBudget === 'none' && pinned === undefined
+  const brandError = errorAt('brand')
 
   const base = system.overrides?.type?.base ?? TYPE_BASE_PX
 
@@ -170,28 +177,28 @@ export function SimpleControls() {
         <Heading level={3} size="md">
           Colour
         </Heading>
+        <FormField
+          label="Brand colour"
+          {...(brandError === undefined ? { description: brandWords } : { error: brandError })}
+        >
+          <ColorInput
+            pickerLabel="Choose your brand colour"
+            {...(brand === undefined ? {} : { value: brand })}
+            onChange={setBrand}
+          />
+        </FormField>
+        <AccentSample system={system} palette={palette} />
         <SliderField
           spot="accent"
-          label="Accent colour"
-          description="The colour of the main buttons, links and focus."
+          label="Hue"
+          description="Or move along the rainbow until it feels right."
           value={palette.accentHue}
           min={0}
           max={359}
           step={1}
-          format={hueWords}
+          format={(hue) => (plain ? 'No colour yet' : hueWords(hue))}
           onChange={(hue) => setHue(hue, 'design:accent')}
         />
-        <AccentSample system={system} palette={palette} />
-        <FormField
-          label="Match a colour you have"
-          description="Pick or paste your brand colour, and its hue becomes the accent. To use the exact colour, pin it under More controls."
-        >
-          <ColorInput
-            pickerLabel="Choose a colour to match"
-            {...(matched === undefined ? {} : { value: matched })}
-            onChange={match}
-          />
-        </FormField>
         <SliderField
           spot="tint"
           label="Tint in the greys"

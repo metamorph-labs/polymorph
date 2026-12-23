@@ -190,7 +190,7 @@ describe('the command search', () => {
   it('finds the bar’s commands, Play and the agent by everyday words, with their keys', async () => {
     await drawOpen()
     await find('tokens')
-    expect((await option('Export')).key).toBeNull()
+    expect((await option('Export the design system…')).key).toBeNull()
     await find('back')
     expect((await option('Undo')).key).toBe(hint({ key: 'z', mod: true }))
     await find('keep')

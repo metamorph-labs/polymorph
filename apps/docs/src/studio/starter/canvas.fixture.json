@@ -1,0 +1,124 @@
+{
+  "frames": [
+    {
+      "id": "frm_inbox000",
+      "screen": "scr_inbox000",
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "frm_ticket00",
+      "screen": "scr_ticket00",
+      "x": 1440,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "frm_settings",
+      "screen": "scr_settings",
+      "x": 2880,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "frm_overvw00",
+      "screen": "scr_overvw00",
+      "x": 0,
+      "y": 1280,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "frm_billing0",
+      "screen": "scr_billing0",
+      "x": 1440,
+      "y": 1280,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "frm_issue000",
+      "screen": "scr_issue000",
+      "x": 0,
+      "y": 2560,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "frm_accounts",
+      "screen": "scr_accounts",
+      "x": 1440,
+      "y": 2560,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "frm_signin00",
+      "screen": "scr_signin00",
+      "x": 0,
+      "y": 3840,
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frm_onboard0",
+      "screen": "scr_onboard0",
+      "x": 550,
+      "y": 3840,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "id": "frm_assist00",
+      "screen": "scr_assist00",
+      "x": 0,
+      "y": 5120,
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "groups": [
+    {
+      "id": "grp_row00000",
+      "name": "Relay",
+      "frames": ["frm_inbox000", "frm_ticket00", "frm_settings"]
+    },
+    {
+      "id": "grp_row00001",
+      "name": "Meter",
+      "frames": ["frm_overvw00", "frm_billing0"]
+    },
+    {
+      "id": "grp_row00002",
+      "name": "Sprintline and Ledger",
+      "frames": ["frm_issue000", "frm_accounts"]
+    },
+    {
+      "id": "grp_row00003",
+      "name": "Northbeam",
+      "frames": ["frm_signin00", "frm_onboard0"]
+    },
+    {
+      "id": "grp_row00004",
+      "name": "Pilot",
+      "frames": ["frm_assist00"]
+    }
+  ],
+  "arrows": [
+    {
+      "id": "arw_inbox001",
+      "from": {
+        "screen": "scr_inbox000",
+        "element": "n_tickettb"
+      },
+      "to": {
+        "screen": "scr_ticket00"
+      }
+    }
+  ],
+  "notes": []
+}

@@ -16,12 +16,12 @@ export function startViewOf(view: Pick<StudioView, 'start'>, project: Project): 
 }
 
 const VIEWS = [
-  { value: 'screen', label: 'Screen' },
+  { value: 'screen', label: 'Layers' },
   { value: 'system', label: 'System' },
 ]
 
 const CANVAS_VIEWS = [
-  { value: 'screen', label: 'Canvas' },
+  { value: 'screen', label: 'Screens' },
   { value: 'system', label: 'System' },
 ]
 
@@ -29,7 +29,8 @@ const CANVAS_VIEWS = [
  * What the design panel holds: a switch between the system every screen wears (its controls) and,
  * on the canvas, the screens and groups on it, or, on one screen, that screen (its layers, and
  * what is inserted into it). Where one panel fits at a time, the canvas's inspector follows its
- * list, as a screen's follows its layers.
+ * list, as a screen's follows its layers. Beside the components it holds the system alone, because
+ * the components are what the system draws and no screen is on show.
  */
 export function StartPanel({
   design: Design,
@@ -40,16 +41,19 @@ export function StartPanel({
   /** Whether the Screen view holds the inspector, where one panel fits at a time. */
   inspector: boolean
 }) {
-  const shown = startViewOf(slot.view, slot.project)
+  const sheet = slot.view.area === 'sheet'
+  const shown = sheet ? 'system' : startViewOf(slot.view, slot.project)
   return (
     <Stack gap={4}>
-      <SegmentedControl
-        label="What the panel shows"
-        size="sm"
-        value={shown}
-        options={slot.view.area === 'canvas' ? CANVAS_VIEWS : VIEWS}
-        onChange={(value) => slot.setView({ start: value === 'screen' ? 'screen' : 'system' })}
-      />
+      {sheet ? null : (
+        <SegmentedControl
+          label="What the panel shows"
+          size="sm"
+          value={shown}
+          options={slot.view.area === 'canvas' ? CANVAS_VIEWS : VIEWS}
+          onChange={(value) => slot.setView({ start: value === 'screen' ? 'screen' : 'system' })}
+        />
+      )}
       {shown === 'screen' && slot.view.area === 'canvas' ? (
         <Stack gap={5}>
           <CanvasList {...slot} />

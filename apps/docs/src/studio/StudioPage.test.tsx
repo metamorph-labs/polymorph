@@ -5,10 +5,11 @@ import { DATA_ATTRS, setMode } from '@polymorph/theme'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import { NO_TEST_FOLDER } from '@polymorph/conformance/engines'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 
 import { findSystem, installThemes, SYSTEMS } from '../themes'
+import { TOUR_KEY } from './commands/tour'
 import type { StudioSlotProps } from './shell/slots'
 import type { Session } from './state/session'
 import {
@@ -46,6 +47,9 @@ beforeAll(async () => {
   setMode('light')
 })
 
+// The tour has tests of its own (`commands/commands.test.tsx`), and here it would take the focus.
+beforeEach(() => localStorage.setItem(TOUR_KEY, 'seen'))
+
 afterEach(async () => {
   root?.unmount()
   host?.remove()
@@ -75,13 +79,35 @@ function draw(props: StudioPageProps = {}): HTMLElement {
 /** The page's theme scope: the element that names Studio's pairing. */
 const scope = (page: HTMLElement) => page.querySelector<HTMLElement>(`[${DATA_ATTRS.system}]`)!
 
-/** The project toolbar's commands that fit in the row, by their words. */
+/** The toolbar's commands that fit in the row, by their words. */
 function commands(page: HTMLElement): Map<string, HTMLButtonElement> {
   const toolbar = page.querySelector('[role="toolbar"][aria-label="Project"]')!
   const buttons = [...toolbar.querySelectorAll('button')].filter(
     (button) => button.closest('[data-overflowed]') === null,
   )
   return new Map(buttons.map((button) => [button.textContent ?? '', button]))
+}
+
+/** The switch between Studio's areas: each area's word and its button. */
+function areas(page: HTMLElement): Map<string, HTMLElement> {
+  const radios = page.querySelectorAll<HTMLElement>(
+    '[role="radiogroup"][aria-label="What Studio shows"] [role="radio"]',
+  )
+  return new Map([...radios].map((radio) => [radio.textContent ?? '', radio]))
+}
+
+/** Opens the project menu and gives the item whose words start with `name`. */
+async function projectItem(name: string): Promise<HTMLElement> {
+  await userEvent.click(button('Project menu')!)
+  return vi.waitFor(() =>
+    found(
+      () =>
+        [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((item) =>
+          item.textContent?.startsWith(name),
+        ),
+      `“${name}” in the project menu`,
+    ),
+  )
 }
 
 /** A button anywhere in the document, by its name. */
@@ -188,45 +214,14 @@ describe('the Studio page', () => {
     const page = draw({ session })
     expect(page.querySelector('h1')?.textContent).toBe('Studio')
     expect(page.textContent).toContain('Beta')
-    const shown = commands(page)
-    expect([...shown.keys()]).toEqual([
-      'New',
-      'Open',
-      'Save',
-      'Download',
-      'Export',
-      'Canvas',
-      'Screen',
-      'System sheet',
-      'Undo',
-      'Redo',
-      'History',
-      'Comments',
-      'Play',
-      'Handoff',
-      'Connect an agent',
-    ])
-    expect(shown.get('New')?.disabled).toBe(false)
-    expect(shown.get('Open')?.disabled).toBe(false)
-    for (const name of [
-      'Save',
-      'Download',
-      'Export',
-      'Canvas',
-      'Screen',
-      'System sheet',
-      'Undo',
-      'Redo',
-      'History',
-      'Comments',
-      'Play',
-      'Handoff',
-      'Connect an agent',
-    ]) {
-      expect(shown.get(name)?.disabled, name).toBe(true)
-    }
-    expect(page.querySelector('h2')?.textContent).toBe('Make your own design system')
+    // The bar holds no command that would do nothing yet.
+    expect(page.querySelector('[role="toolbar"]')).toBeNull()
+    expect(areas(page).size).toBe(0)
+    expect(button('Project menu')).toBeUndefined()
+    expect(button('Play')).toBeUndefined()
+    expect(page.querySelector('h2')?.textContent).toBe('Design screens that follow your system')
     expect(button('New project')).toBeDefined()
+    expect(button('Open')).toBeDefined()
     // No project is open, so there is nothing for a panel to hold.
     expect(page.querySelector('section[aria-labelledby]')).toBeNull()
   })
@@ -234,7 +229,7 @@ describe('the Studio page', () => {
   it('starts a project through New, under the product’s own name', async () => {
     const { session } = testSession()
     const page = draw({ session, design: DesignProbe, preview: PreviewProbe })
-    await userEvent.click(commands(page).get('New')!)
+    await userEvent.click(button('New project')!)
     const dialog = await vi.waitFor(() =>
       found(() => document.querySelector('[role="dialog"]'), 'dialog'),
     )
@@ -242,16 +237,21 @@ describe('the Studio page', () => {
     await userEvent.click(button('Start')!)
     await vi.waitFor(() => expect(dialog.textContent).toContain('Give your product a name.'))
     await userEvent.type(dialog.querySelector('input')!, 'Brew & Co')
-    expect(dialog.textContent).toContain('Your system and palette will be called “brew-co”.')
-    await userEvent.click(button('Start')!)
+    expect(dialog.textContent).toContain('In code it’s “brew-co”.')
+    // Enter in the field does what Start does.
+    await userEvent.keyboard('{Enter}')
     await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull())
     expect(state(session).project?.manifest.main).toEqual({ system: 'brew-co', palette: 'brew-co' })
     expect(page.textContent).toContain('Designing Brew & Co')
     // A project opens on its canvas.
     expect(page.textContent).toContain('The canvas of Brew & Co')
     await vi.waitFor(() => expect(page.textContent).toContain('Saved in this browser only'))
-    // The start view that held the pressed control is gone, and focus is on the project commands.
-    await vi.waitFor(() => expect(document.activeElement).toBe(commands(page).get('New')))
+    // The start view that held the pressed control is gone, and focus is on the page that took its
+    // place, not lost: on the canvas itself, where a canvas is drawn.
+    await vi.waitFor(() => {
+      expect(document.activeElement).not.toBe(document.body)
+      expect(page.contains(document.activeElement)).toBe(true)
+    })
   })
 
   it('hands the slots the project, the view and the means to change them', async () => {
@@ -274,10 +274,11 @@ describe('the Studio page', () => {
       const field = await vi.waitFor(() =>
         found(() => page.querySelector<HTMLInputElement>('input'), 'name field'),
       )
+      // A long folder name in the save mark leaves the field room to type in.
+      expect(field.getBoundingClientRect().width).toBeGreaterThan(100)
       await userEvent.clear(field)
       await userEvent.type(field, 'Atlas{Enter}')
       await vi.waitFor(() => expect(state(session).project?.manifest.name).toBe('Atlas'))
-      expect(page.textContent).toContain('Unsaved changes')
       await vi.waitFor(() => expect(page.textContent).toContain(`Saved to ${handle.name}`))
     },
   )
@@ -397,7 +398,7 @@ describe('the Studio page', () => {
     const { session } = testSession({ pickFolder: () => Promise.resolve(handle) })
     await session.newProject({ kind: 'look', name: 'Relay', system: 'plain', palette: 'neutral' })
     const page = draw({ session, design: DesignProbe })
-    await userEvent.click(commands(page).get('Save')!)
+    await userEvent.click(await projectItem('Save to your computer'))
     await vi.waitFor(() => expect(page.textContent).toContain(`Saved to ${handle.name}`))
   })
 
@@ -571,17 +572,17 @@ describe('the Studio page', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(commands(page).get('History')))
   })
 
-  it('switches the space under the bar between the canvas, a screen and the system sheet', async () => {
+  it('switches the space under the bar between the canvas, a screen and the components', async () => {
     const { page, session } = await drawOpen()
     expect(session.view.getSnapshot().area).toBe('canvas')
-    expect(commands(page).get('Canvas')?.getAttribute('aria-pressed')).toBe('true')
+    expect(areas(page).get('Canvas')?.getAttribute('aria-checked')).toBe('true')
     expect(page.textContent).toContain('The canvas of Relay')
-    await userEvent.click(commands(page).get('System sheet')!)
+    await userEvent.click(areas(page).get('Components')!)
     await vi.waitFor(() => expect(session.view.getSnapshot().area).toBe('sheet'))
     expect(page.textContent).not.toContain('The canvas of Relay')
-    await userEvent.click(commands(page).get('Screen')!)
+    await userEvent.click(areas(page).get('Screen')!)
     await vi.waitFor(() => expect(page.textContent).toContain('Previewing Relay'))
-    await userEvent.click(commands(page).get('Canvas')!)
+    await userEvent.click(areas(page).get('Canvas')!)
     await vi.waitFor(() => expect(page.textContent).toContain('The canvas of Relay'))
   })
 
@@ -609,9 +610,9 @@ describe('the Studio page', () => {
     expect(state(session).history.past.at(-1)?.label).toBe('Add a screen')
   })
 
-  it('opens the export of the system from the bar', async () => {
-    const { page } = await drawOpen()
-    await userEvent.click(commands(page).get('Export')!)
+  it('opens the export of the system from the project menu', async () => {
+    await drawOpen()
+    await userEvent.click(await projectItem('Export the design system'))
     await vi.waitFor(() =>
       expect(document.querySelector('[role="dialog"]')?.textContent ?? '').toContain('Download'),
     )

@@ -32,6 +32,15 @@ export function screenTitle(name: string): string {
 }
 
 /**
+ * A member's name as a designer reads it: `DataTable` is "Data table", and a part is named without
+ * its owner, which the layers show above it, so `AppShell.NavItem` is "Nav item". The name code
+ * writes is shown beside it in the inspector, for the person who builds the screen.
+ */
+export function memberWords(member: string): string {
+  return screenTitle(member.split('.').at(-1) ?? member)
+}
+
+/**
  * The code name a designer's words make: each word with a capital first letter, run together.
  * "Sign in" is `SignIn`, "OTP setup" is `OTPSetup`. Accents are dropped, and anything that is
  * neither a letter nor a digit parts two words.

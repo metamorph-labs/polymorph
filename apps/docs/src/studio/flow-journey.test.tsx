@@ -7,7 +7,7 @@ import { page, userEvent } from 'vitest/browser'
 import { installThemes } from '../themes'
 import type { Session } from './state/session'
 import { cleanUp, testSession } from './state/session.fixture'
-import { loadStarter } from './state/starter'
+import { loadTestStarterFiles } from './starter/starter.fixture'
 import { StudioPage } from './StudioPage'
 
 /**
@@ -43,7 +43,7 @@ afterEach(async () => {
 })
 
 async function open(): Promise<Session> {
-  const { session } = testSession({ loadStarter })
+  const { session } = testSession({ loadStarter: loadTestStarterFiles })
   expect(await session.newProject({ kind: 'starter', name: 'Northbeam' })).toBe(true)
   session.view.set({ area: 'screens', screen: SIGN_IN })
   host = document.createElement('main')

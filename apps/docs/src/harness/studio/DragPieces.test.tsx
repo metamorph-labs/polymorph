@@ -65,6 +65,34 @@ describe('DragChip and Announcer', () => {
     await vi.waitFor(() => expect(region.textContent).toBe('Picked up Card.'))
     expect(await accessibilityFaults(page)).toEqual([])
   })
+
+  it.each([
+    ['the middle', 0.5, 0.5],
+    ['the bottom edge', 0.5, 1],
+    ['the end edge', 1, 0.5],
+    ['a place near the end edge', 0.75, 0.5],
+    ['the far corner', 1, 1],
+  ])('keep the whole chip in the window with the pointer at %s', (_, across, down) => {
+    const x = Math.floor((window.innerWidth - 1) * across)
+    const y = Math.floor((window.innerHeight - 1) * down)
+    const page = draw(
+      <DragChip
+        x={x}
+        y={y}
+        name="Card"
+        detail="In List page’s summary, after Grid"
+        note="A Card inside a Card: cards do not nest."
+        place="refused"
+      />,
+    )
+    const box = page.querySelector('[data-drag-chip]')!.getBoundingClientRect()
+    expect(box.left).toBeGreaterThanOrEqual(0)
+    expect(box.top).toBeGreaterThanOrEqual(0)
+    expect(box.right).toBeLessThanOrEqual(window.innerWidth)
+    expect(box.bottom).toBeLessThanOrEqual(window.innerHeight)
+    // It never covers what the pointer is over.
+    expect(box.left > x || box.right < x || box.top > y || box.bottom < y).toBe(true)
+  })
 })
 
 describe('DragSource', () => {

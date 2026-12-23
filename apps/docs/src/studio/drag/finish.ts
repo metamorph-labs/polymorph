@@ -4,7 +4,7 @@ import { placesById } from '../screen/layers'
 import type { StudioSlotProps } from '../shell/slots'
 import { dropCarry } from './carry'
 import type { Carry, DragStore } from './store'
-import { movingIds, refusalWords, spotWords } from './words'
+import { movingIds, refusalWords, screenData, spotWords } from './words'
 
 /**
  * How a drag or a move ends, for the person: the drop made as one step and said in the live
@@ -19,7 +19,13 @@ export function finishDrop(slot: StudioSlotProps, store: DragStore, carry: Carry
   const where =
     screen === undefined || carry.spot === null
       ? null
-      : spotWords(slot.project, placesById(screen), carry.spot, movingIds(carry.carried))
+      : spotWords(
+          slot.project,
+          placesById(screen),
+          carry.spot,
+          movingIds(carry.carried),
+          screenData(screen, slot.view.state),
+        )
   const dropped = dropCarry(slot, carry)
   const name = capital(carry.name)
   if (!dropped.ok) {

@@ -8,7 +8,7 @@ import { page, userEvent } from 'vitest/browser'
 
 import { REGISTRY } from '../../registry'
 import { installThemes } from '../../themes'
-import { loadStarter } from '../starter/starter'
+import { loadTestStarter } from '../starter/starter.fixture'
 import { STUDIO_PAIRING } from '../StudioPage'
 import { pointElement } from './flows'
 import { PrototypePlayer } from './PrototypePlayer'
@@ -33,7 +33,7 @@ function applied(project: Project, ops: readonly Operation[]): Project {
 }
 
 const wired: Project = await (async () => {
-  const starter = await loadStarter()
+  const starter = await loadTestStarter()
   const once = applied(
     starter,
     pointElement(starter, { screen: SIGN_IN, element: SIGN_IN_BUTTON }, { screen: OVERVIEW })!.ops,

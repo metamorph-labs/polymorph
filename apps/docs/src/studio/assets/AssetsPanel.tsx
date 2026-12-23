@@ -29,6 +29,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { IconTile } from '../../harness/studio/IconTile'
 import { sheetPairing } from '../sheet/members'
 import type { StudioSlotProps } from '../shell/slots'
+import { lookTitle } from '../state/pairing-words'
 import {
   faceOf,
   FONT_SLOTS,
@@ -368,7 +369,7 @@ export function AssetsPanel({ project, writable, dispatch, view, registry }: Stu
             {system === undefined || families === null ? null : (
               <Stack gap={3}>
                 <Heading level={3} size="md">
-                  {`Fonts in ${system.name}`}
+                  {`Fonts in ${lookTitle(system.name, project)}`}
                 </Heading>
                 <Grid columns={2} minColumns={1} gap={4}>
                   {FONT_SLOTS.map((slot) => (

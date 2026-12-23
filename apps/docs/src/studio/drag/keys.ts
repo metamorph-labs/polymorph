@@ -5,7 +5,7 @@ import type { StudioSlotProps } from '../shell/slots'
 import { stops } from './carry'
 import { finishDrop } from './finish'
 import type { Carry, DragStore } from './store'
-import { movingIds, spotWords } from './words'
+import { movingIds, screenData, spotWords } from './words'
 
 /**
  * The keyboard's way to drag. What is picked up (with Space on the selection, Enter on a member in
@@ -44,11 +44,12 @@ export function startKeyCarry(
   let at = Math.max(found, 0)
   const name = capital(carry.name)
   const moving = movingIds(carry.carried)
+  const data = screen === undefined ? {} : screenData(screen, slot.view.state)
 
   const where = (index: number) => {
     const reading = walk[index]
     if (reading === undefined) return ''
-    const words = spotWords(slot.project, places, reading.spot, moving)
+    const words = spotWords(slot.project, places, reading.spot, moving, data)
     return reading.verdict === 'here' ? `${words}, where it is now` : words
   }
   const show = (index: number) => {

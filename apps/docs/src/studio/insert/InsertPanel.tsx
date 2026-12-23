@@ -1,4 +1,4 @@
-import { Collapsible, List, SearchInput, Stack, Text, toast } from '@polymorph/react-ui'
+import { Button, Collapsible, List, SearchInput, Stack, Text, toast } from '@polymorph/react-ui'
 import { useEffect, useMemo, useState } from 'react'
 
 import { DragSource } from '../../harness/studio/DragSource'
@@ -10,13 +10,18 @@ import { startKeyCarry } from '../drag/keys'
 import { startPointerDrag } from '../drag/pointer'
 import { slotDragStore, type DragStore } from '../drag/store'
 import { shownScreen } from '../screen/layers'
+import { memberWords } from '../screen/names'
 import type { StudioSlotProps } from '../shell/slots'
 import { KINDS, found, membersOf, partsAround, type Offer } from './members'
 
+/** How many finds the list shows before it asks: the layers, which take a drag, stay in reach. */
+const FOUND_FIRST = 6
+
 /**
- * Insert: every member a designer can put on a screen, by kind, and the parts of the members
- * around the selection first. A search finds a member by its name, what it is for, or another
- * system's word for it.
+ * Insert: everything a designer can put on a screen, at the top of the design panel, above the
+ * layers. A search is always on show. It finds a member by its name, what it is for, or another
+ * system's word for it. The parts that go inside the selected member are under it, and every
+ * member by kind is behind "Browse everything", so the layers stay in view, where what is dragged can be let go.
  *
  * A member is dragged onto the screen or the layers, and goes where it is let go. Pressed with a
  * pointer, it goes in at once, at the first place after the selection that takes it. Chosen with
@@ -26,6 +31,7 @@ import { KINDS, found, membersOf, partsAround, type Offer } from './members'
 export function InsertPanel(slot: StudioSlotProps) {
   const { project, view, writable } = slot
   const [query, setQuery] = useState('')
+  const [all, setAll] = useState(false)
   const store = slotDragStore(slot)
   const screen = shownScreen(project, view)
   useEffect(watchInput, [])
@@ -46,7 +52,7 @@ export function InsertPanel(slot: StudioSlotProps) {
   if (screen === null) {
     return (
       <Text size="sm" tone="secondary">
-        Add a screen to put members on it.
+        Add a screen to put things on it.
       </Text>
     )
   }
@@ -55,13 +61,27 @@ export function InsertPanel(slot: StudioSlotProps) {
     <OfferList label={label} offers={offers} slot={slot} store={store} writable={writable} />
   )
 
+  // The parts of the nearest member are a press away; those of the members around it are in Browse.
+  const [near, ...farther] = parts
+  const inside = (group: { owner: string; offers: Offer[] }) => {
+    const label = `Inside ${memberWords(group.owner)}`
+    return (
+      <Collapsible key={group.owner} label={label}>
+        {list(label, group.offers)}
+      </Collapsible>
+    )
+  }
+
   return (
     <Stack gap={3}>
       <SearchInput
-        aria-label="Find a member"
-        placeholder="Button, modal, sidebar…"
+        aria-label="Find something to add"
+        placeholder="Button, chart, sign-in form…"
         value={query}
-        onChange={setQuery}
+        onChange={(words) => {
+          setQuery(words)
+          setAll(false)
+        }}
       />
       {query.trim() !== '' ? (
         hits.length === 0 ? (
@@ -69,20 +89,32 @@ export function InsertPanel(slot: StudioSlotProps) {
             {`Nothing is called “${query.trim()}”. Try what it’s for, such as “pick a date”.`}
           </Text>
         ) : (
-          list('Members found', hits)
+          <Stack gap={2}>
+            {list('Found', all ? hits : hits.slice(0, FOUND_FIRST))}
+            {all || hits.length <= FOUND_FIRST ? null : (
+              <Button
+                variant="ghost"
+                tone="neutral"
+                size="sm"
+                label={`Show ${String(hits.length - FOUND_FIRST)} more`}
+                onClick={() => setAll(true)}
+              />
+            )}
+          </Stack>
         )
       ) : (
         <Stack gap={2}>
-          {parts.map((group) => (
-            <Collapsible key={group.owner} label={`Parts of ${group.owner}`} defaultOpen>
-              {list(`Parts of ${group.owner}`, group.offers)}
-            </Collapsible>
-          ))}
-          {kinds.map((kind) => (
-            <Collapsible key={kind.tier} label={kind.title}>
-              {list(kind.title, kind.offers)}
-            </Collapsible>
-          ))}
+          {near === undefined ? null : inside(near)}
+          <Collapsible label="Browse everything">
+            <Stack gap={2}>
+              {farther.map((group) => inside(group))}
+              {kinds.map((kind) => (
+                <Collapsible key={kind.tier} label={kind.title}>
+                  {list(kind.title, kind.offers)}
+                </Collapsible>
+              ))}
+            </Stack>
+          </Collapsible>
         </Stack>
       )}
     </Stack>
@@ -130,7 +162,7 @@ function OfferList({ label, offers, slot, store, writable }: OfferListProps) {
         if (!picked.ok) {
           toast({
             tone: 'info',
-            title: `${member} can’t go on this screen`,
+            title: `${memberWords(member)} can’t go on this screen`,
             description: picked.reason,
           })
           return

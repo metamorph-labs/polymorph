@@ -33,12 +33,17 @@
   min-block-size: 0;
 }
 
+/* The screen and what the caller draws over it, which the screen's own edge does not cut. */
+.holder {
+  position: relative;
+  flex: none;
+}
+
 /* The device's screen at its scaled size, inside its border. The page inside is drawn at the
    device's own size from the top left corner, in every direction of text, and scaled from there. */
 .box {
   position: relative;
   box-sizing: content-box;
-  flex: none;
   overflow: hidden;
   background: var(--pm-bg-surface);
   border: 1px solid var(--pm-border-subtle);
@@ -82,10 +87,16 @@
   transform-origin: 0 0;
 }
 
-/* What the caller draws over the frame, at the frame's scaled size. It takes presses only where
-   what it draws takes them. */
+/* What the caller draws over the frame, at the frame's scaled size, inside the box's border. It is
+   cut at the frame's sides and foot, and has room over its top for the name of a selected element.
+   It takes presses only where what it draws takes them. */
 .overlay {
   position: absolute;
-  inset: 0;
+  inset: 1px;
+  clip-path: inset(calc(var(--pm-space-6) * -1) 0 0);
   pointer-events: none;
+}
+
+.frame[data-fit='none'] .overlay {
+  inset: 0;
 }

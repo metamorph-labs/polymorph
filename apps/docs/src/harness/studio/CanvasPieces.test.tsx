@@ -209,4 +209,13 @@ describe('the darkroom', () => {
     expect(Object.keys(picture?.layout ?? {})).toContain('n_head0000')
     picture?.bitmap.close()
   })
+
+  it('hears of size changes while out of sight, which a chart needs to draw', async () => {
+    const page = draw(<Darkroom job={null} onPicture={() => {}} />)
+    const box = page.firstElementChild!.getBoundingClientRect()
+    // A browser tells no size change to a frame wholly outside the window.
+    expect(box.left).toBeLessThan(window.innerWidth)
+    expect(box.top).toBeLessThan(window.innerHeight)
+    expect(getComputedStyle(page.firstElementChild!).visibility).toBe('hidden')
+  })
 })

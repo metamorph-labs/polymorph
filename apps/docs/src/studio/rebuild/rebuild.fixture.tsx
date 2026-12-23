@@ -32,6 +32,7 @@ import { carryBlock, carryMember, firstSpotAfter, stops } from '../drag/carry'
 import { holdsContent, stageModel } from '../drag/model'
 import { layerSpotAt, zoneOf } from '../drag/layers'
 import { slotDragStore, type Carry } from '../drag/store'
+import { WITH_CONTENT } from '../insert/first-content'
 import { dataProps, fromWritten } from '../inspector/data/sources'
 import {
   actionWords,
@@ -45,7 +46,7 @@ import { specDefaults } from '../inspector/defaults'
 import { memberFields, memberOf, valueWords, type PropField } from '../inspector/fields'
 import { isPlaceId, placeId, placesById, propWords } from '../screen/layers'
 import { capitalised } from '../oneoff/words'
-import { screenTitle } from '../screen/names'
+import { memberWords, screenTitle } from '../screen/names'
 import type { StudioSlotProps } from '../shell/slots'
 import type { Session } from '../state/session'
 import { cleanUp, testSession } from '../state/session.fixture'
@@ -57,7 +58,6 @@ import { KNOWN_GAPS, type GapId, type Run } from './known-gaps'
 import {
   accessibleText,
   cellValue,
-  described,
   firstLine,
   found,
   Hands,
@@ -404,7 +404,11 @@ class Rebuild {
     // pointer by the bar's Screen, with the keys by opening a frame of the canvas. The page's
     // first draw waits for the parts it loads on demand.
     const area = await vi.waitFor(
-      () => browser.getByRole('button', { name: 'Screen', exact: true }).element() as HTMLElement,
+      () =>
+        browser
+          .getByRole('radiogroup', { name: 'What Studio shows' })
+          .getByRole('radio', { name: 'Screen', exact: true })
+          .element() as HTMLElement,
       { timeout: 15_000 },
     )
     if (this.hands.run === 'mouse') {
@@ -995,6 +999,10 @@ class Rebuild {
     const id = found(() => this.ids.get(target.id), `copy of ${target.id}`)
     await this.props(target)
     await this.text(target)
+    // A designer who builds a table of their own clears the rows it starts with first.
+    if (WITH_CONTENT.includes(target.component)) {
+      for (const seed of nodeIds(this.built(target.id).children ?? [])) await this.remove(seed)
+    }
     for (const slot of this.slotsOf(target)) {
       await this.place(target, slot)
     }
@@ -1585,7 +1593,10 @@ class Rebuild {
   async insertRow(member: string): Promise<HTMLElement> {
     const search = await vi.waitFor(() =>
       found(
-        () => this.region('Design').querySelector<HTMLElement>('input[aria-label="Find a member"]'),
+        () =>
+          this.region('Design').querySelector<HTMLElement>(
+            'input[aria-label="Find something to add"]',
+          ),
         'Insert’s search',
       ),
     )
@@ -1593,12 +1604,10 @@ class Rebuild {
     return vi.waitFor(() =>
       found(
         () =>
-          [...document.querySelectorAll<HTMLElement>('[aria-label="Members found"] li')].find(
-            (item) => {
-              const button = item.querySelector('button')
-              return button !== null && firstLine(button) === member
-            },
-          ),
+          [...document.querySelectorAll<HTMLElement>('[aria-label="Found"] li')].find((item) => {
+            const button = item.querySelector('button')
+            return button !== null && firstLine(button) === memberWords(member)
+          }),
         `Insert’s row for ${member}`,
       ),
     )
@@ -1736,7 +1745,8 @@ class Rebuild {
     for (const end of [button, row]) {
       const box = end.getBoundingClientRect()
       if (box.top < seen.top || box.bottom > seen.bottom) {
-        throw new Error(`${described(end)} is off screen for the drag.`)
+        await this.heldDrag(button, row, share)
+        return
       }
     }
     const from = button.getBoundingClientRect()
@@ -1753,6 +1763,58 @@ class Rebuild {
       // A person's pointer moves a little at a time: the first move starts the drag on the row.
       steps: Math.max(2, Math.ceil(distance / 6)),
     } as Parameters<typeof userEvent.dragAndDrop>[2])
+  }
+
+  /**
+   * A drag to a row too far away to be on screen with the row it starts from: held at the panel's
+   * edge until the list has scrolled the row into view, then let go on it.
+   */
+  async heldDrag(button: HTMLElement, row: HTMLElement, share: number) {
+    button.scrollIntoView({ block: 'nearest' })
+    await settle()
+    const scroller = found(() => {
+      let each: HTMLElement | null = row
+      while (each !== null && getComputedStyle(each).overflowY !== 'auto') each = each.parentElement
+      return each
+    }, 'the box the layers scroll in')
+    const seen = scroller.getBoundingClientRect()
+    const from = button.getBoundingClientRect()
+    const x = from.left + 12
+    const point = (type: string, y: number, buttons = 1) =>
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        pointerId: 7,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: 0,
+        buttons,
+        clientX: x,
+        clientY: y,
+      })
+    button.dispatchEvent(point('pointerdown', from.top + from.height / 2))
+    button.dispatchEvent(point('pointermove', from.top + from.height / 2 + 10))
+    const middle = seen.top + seen.height / 2
+    const below = row.getBoundingClientRect().top > middle
+    window.dispatchEvent(point('pointermove', below ? seen.bottom - 6 : seen.top + 6))
+    // Clear of the edges by more than the part that scrolls, or at the end of the list.
+    await vi.waitFor(
+      () => {
+        const box = row.getBoundingClientRect()
+        const end = below
+          ? scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1
+          : scroller.scrollTop <= 0
+        const clear = below ? box.bottom < seen.bottom - 60 : box.top > seen.top + 60
+        expect(clear || end).toBe(true)
+      },
+      { timeout: 10_000, interval: 16 },
+    )
+    const box = row.getBoundingClientRect()
+    const y = box.top + box.height * share
+    window.dispatchEvent(point('pointermove', y))
+    await settle()
+    window.dispatchEvent(point('pointerup', y, 0))
   }
 
   /* ------------------------------ shows in --------------------------------- */

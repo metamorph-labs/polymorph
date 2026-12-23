@@ -90,8 +90,17 @@
   pointer-events: none;
 }
 
-.controls > * {
+/* One surface under all of them, so they read apart from the frames they float over. */
+.dock {
+  display: flex;
+  gap: var(--pm-space-1);
+  align-items: center;
+  padding: var(--pm-space-1);
   pointer-events: auto;
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-lg);
+  box-shadow: var(--pm-shadow-raised);
 }
 
 /* The zoom, at the canvas's bottom end. It takes no press, so a drag that starts on it pans. */

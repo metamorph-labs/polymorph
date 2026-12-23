@@ -37,6 +37,8 @@ export interface Design {
     label: string,
     tag?: string,
   ) => readonly string[]
+  /** Whether a group of changes passes, tried on the project and not made. */
+  passes: (ops: readonly Operation[]) => boolean
   /** What to show beside a control: why its last change was refused, then the faults it causes. */
   errorAt: (spot: string) => string | undefined
 }

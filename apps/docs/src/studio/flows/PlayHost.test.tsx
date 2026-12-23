@@ -8,7 +8,7 @@ import { page, userEvent } from 'vitest/browser'
 
 import { REGISTRY } from '../../registry'
 import { installThemes } from '../../themes'
-import { loadStarter } from '../starter/starter'
+import { loadTestStarter } from '../starter/starter.fixture'
 import { StudioProvider } from '../state/context'
 import { cleanUp, testSession } from '../state/session.fixture'
 import { STUDIO_PAIRING } from '../StudioPage'
@@ -47,7 +47,7 @@ function PlayButton() {
 }
 
 async function open() {
-  const starter = await loadStarter()
+  const starter = await loadTestStarter()
   const { session } = testSession({ loadStarter: () => Promise.resolve(toFiles(starter)) })
   expect(await session.newProject({ kind: 'starter', name: 'Northbeam' })).toBe(true)
   host = document.createElement('main')

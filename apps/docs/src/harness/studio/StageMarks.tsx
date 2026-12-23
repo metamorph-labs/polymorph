@@ -76,13 +76,6 @@ export interface StageMarksProps {
 const DRAG_DISTANCE = 4
 
 /**
- * How far from the frame's top a mark's name fits above the mark, in pixels here: a line of the
- * extra-small text and its padding. A mark nearer the top shows its name inside its top edge, as
- * the frame cuts what is drawn above it.
- */
-const NAME_ROOM = 24
-
-/**
  * A box's place and size here, from the page's pixels. The frame reports boxes from the page's
  * left, whichever way its text reads, so they are placed from the left here too.
  */
@@ -92,6 +85,16 @@ const placed = (rect: MarkRect, scale: number) => ({
   width: rect.width * scale,
   height: rect.height * scale,
 })
+
+/**
+ * The part of a mark below the frame's top, or `null` when none is. An element scrolled partly out
+ * of view is marked from the frame's top edge, where its name stays in sight.
+ */
+const inFrame = (rect: MarkRect): MarkRect | null => {
+  if (rect.y >= 0) return rect
+  const height = rect.height + rect.y
+  return height <= 0 ? null : { ...rect, y: 0, height }
+}
 
 export function StageMarks({
   scale,
@@ -115,6 +118,7 @@ export function StageMarks({
     return { x: (event.clientX - box.left) / scale, y: (event.clientY - box.top) / scale }
   }
 
+  const over = hovered === null ? null : inFrame(hovered)
   return (
     <div
       className={styles.marks}
@@ -181,20 +185,23 @@ export function StageMarks({
           style={placed(drop.mark.rect, scale)}
         />
       )}
-      {hovered === null || drop !== null ? null : (
-        <div className={styles.hover} data-mark="hover" style={placed(hovered, scale)} />
+      {over === null || drop !== null ? null : (
+        <div className={styles.hover} data-mark="hover" style={placed(over, scale)} />
       )}
-      {selected.map((mark) => (
-        <div
-          key={mark.id}
-          className={styles.selected}
-          data-mark={mark.id}
-          data-near-top={mark.rect.y * scale < NAME_ROOM ? '' : undefined}
-          style={placed(mark.rect, scale)}
-        >
-          <span className={styles.name}>{mark.name}</span>
-        </div>
-      ))}
+      {selected.map((mark) => {
+        const rect = inFrame(mark.rect)
+        return rect === null ? null : (
+          <div
+            key={mark.id}
+            className={styles.selected}
+            data-mark={mark.id}
+            data-flat={rect.height < 1 ? '' : undefined}
+            style={placed(rect, scale)}
+          >
+            <span className={styles.name}>{mark.name}</span>
+          </div>
+        )
+      })}
       {children}
     </div>
   )

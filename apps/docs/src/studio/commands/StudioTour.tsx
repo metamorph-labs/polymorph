@@ -1,7 +1,8 @@
 import { Tour } from '@polymorph/react-ui'
 import { useEffect, useMemo } from 'react'
 
-import { useProject } from '../state/context'
+import { COVERED } from '../../harness/studio/covered'
+import { useProject, useSession } from '../state/context'
 import {
   endTour,
   showTour,
@@ -34,6 +35,25 @@ export function StudioTour({ firstOpen }: StudioTourProps) {
   const opened = useProject() !== null
   const { open, step } = useTourState()
   const steps = useMemo(() => tourSteps(), [])
+
+  // The design panel's step speaks of the system, so the panel shows it while that step does, and
+  // then what it showed before.
+  const session = useSession()
+  const onSystem = open && steps[step]?.id === 'design'
+  useEffect(() => {
+    if (!onSystem) return
+    const { start, panels } = session.view.getSnapshot()
+    session.view.set({ start: 'system', panels: { ...panels, design: true } })
+    return () =>
+      session.view.set({
+        start,
+        panels: {
+          ...session.view.getSnapshot().panels,
+          // Where the panel covers the canvas, it folds again, so the next step's part is in view.
+          design: panels.design && !window.matchMedia(COVERED).matches,
+        },
+      })
+  }, [onSystem, session])
 
   // The tour belongs to the page: it ends when the page goes.
   useEffect(() => endTour, [])

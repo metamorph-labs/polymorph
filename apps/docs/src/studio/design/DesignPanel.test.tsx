@@ -98,6 +98,9 @@ function draw(
 
 const last = (sent: Sent[]) => sent.at(-1)
 
+/** A brand colour a person types, as its code. */
+const hex = (digits: string) => `#${digits}`
+
 /** A token's value in light mode for the project's main pairing. */
 function light(project: Project, name: string): string {
   const table = tokenTable(project, { system: 'plain', palette: 'neutral' }, REGISTRY)
@@ -146,7 +149,7 @@ function twoSystems(): Project {
 describe('the simple controls', () => {
   it('draws one labelled control for each first decision', () => {
     draw()
-    for (const name of ['Accent colour', 'Tint in the greys', 'Text size']) {
+    for (const name of ['Hue', 'Tint in the greys', 'Text size']) {
       expect(page.getByRole('slider', { name }).elements()).toHaveLength(1)
     }
     for (const name of [
@@ -189,7 +192,7 @@ describe('the simple controls', () => {
 
   it('dispatches a slider’s steps under one tag, so a drag is one step of the history', async () => {
     const { sent } = draw(coloured())
-    const accent = page.getByRole('slider', { name: 'Accent colour' }).element() as HTMLElement
+    const accent = page.getByRole('slider', { name: 'Hue' }).element() as HTMLElement
     const hue = Number(accent.getAttribute('aria-valuenow'))
     accent.focus()
     await userEvent.keyboard('{ArrowRight}')
@@ -204,9 +207,9 @@ describe('the simple controls', () => {
 
   it('raises a colour strength of None with the accent’s hue, in the same step, and says both', async () => {
     const { sent } = draw()
-    const accent = page.getByRole('slider', { name: 'Accent colour' }).element() as HTMLElement
+    const accent = page.getByRole('slider', { name: 'Hue' }).element() as HTMLElement
     const hue = Number(accent.getAttribute('aria-valuenow'))
-    expect(under(accent)).toBe('The colour of the main buttons, links and focus.')
+    expect(under(accent)).toBe('Or move along the rainbow until it feels right.')
     accent.focus()
     await userEvent.keyboard('{ArrowRight}')
     await userEvent.keyboard('{ArrowRight}')
@@ -232,22 +235,55 @@ describe('the simple controls', () => {
     ])
   })
 
-  it('shows the colour to match as the accent, and the colour typed while the accent is its hue', async () => {
-    const { sent } = draw(coloured())
-    const field = page.getByRole('textbox', { name: 'Match a colour you have' })
+  it('keeps a brand colour exactly where its words stay readable, until the hue is moved', async () => {
+    const { sent } = draw()
+    const field = page.getByRole('textbox', { name: 'Brand colour' })
+    await userEvent.fill(field, '0a7c66')
+    await userEvent.keyboard('{Enter}')
+    const fill = { 'accent.bg': hex('0a7c66') }
+    await vi.waitFor(() =>
+      expect(last(sent)).toMatchObject({
+        ops: expect.arrayContaining([
+          expect.objectContaining({
+            path: ['pins'],
+            value: { light: expect.objectContaining(fill), dark: expect.objectContaining(fill) },
+          }),
+        ]),
+        options: { label: `Brand colour: ${hex('0a7c66')}` },
+      }),
+    )
     const input = field.element() as HTMLInputElement
-    const before = input.value
-    const accent = page.getByRole('slider', { name: 'Accent colour' }).element() as HTMLElement
-    accent.focus()
-    for (let step = 0; step < 30; step += 1) await userEvent.keyboard('{ArrowRight}')
-    await vi.waitFor(() => expect(input.value).not.toBe(before))
+    expect(under(input)).toContain('Your main buttons use this exact colour.')
 
-    await userEvent.fill(field, '3366cc')
+    // The slider takes the exact colour off, or moving it would change nothing.
+    const hue = page.getByRole('slider', { name: 'Hue' }).element() as HTMLElement
+    hue.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(last(sent)?.ops).toContainEqual({
+      type: 'palette.set',
+      name: 'neutral',
+      path: ['pins'],
+    })
+    await vi.waitFor(() => expect(input.value.toLowerCase()).not.toContain('0a7c66'))
+  })
+
+  it('says why it takes the nearest shade of a brand colour, and why it refuses a grey', async () => {
+    const { sent } = draw(coloured())
+    const field = page.getByRole('textbox', { name: 'Brand colour' })
+    await userEvent.fill(field, 'ff5a5f')
     await userEvent.keyboard('{Enter}')
     await vi.waitFor(() =>
       expect(last(sent)?.ops[0]).toMatchObject({ type: 'palette.set', path: ['accentHue'] }),
     )
-    expect(input.value.toLowerCase()).toContain('3366cc')
+    const input = field.element() as HTMLInputElement
+    expect(input.value.toLowerCase()).toContain('ff5a5f')
+    expect(under(input)).toContain('its nearest readable shade')
+
+    const count = sent.length
+    await userEvent.fill(field, '808080')
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() => expect(under(input)).toMatch(/words on this grey/))
+    expect(sent).toHaveLength(count)
   })
 
   it('sets the text size as the type base, and a font with its fallback class', async () => {
@@ -341,7 +377,7 @@ describe('more controls', () => {
       'Type',
       'Focus',
       'Details',
-      'Member exceptions',
+      'Component exceptions',
       'About this system',
     ]) {
       expect(page.getByRole('button', { name: category, exact: true }).elements()).toHaveLength(1)
@@ -361,11 +397,11 @@ describe('more controls', () => {
     expect(last(sent)?.ops).toEqual([{ type: 'system.set', name: 'plain', path: ['overrides'] }])
   })
 
-  it('adds a member exception with its reason, and removes it', async () => {
+  it('adds a component exception with its reason, and removes it', async () => {
     const { sent } = draw()
     await userEvent.click(page.getByRole('button', { name: 'More controls' }))
-    await userEvent.click(page.getByRole('button', { name: 'Member exceptions' }))
-    await choose('Member', 'Button')
+    await userEvent.click(page.getByRole('button', { name: 'Component exceptions' }))
+    await choose('Component', 'Button')
     await choose('Decision', 'Corners of buttons and fields')
     await choose('Its own step', 'Fully round')
     await userEvent.fill(page.getByRole('textbox', { name: 'Why' }), 'Our buttons are pills.')
@@ -539,17 +575,17 @@ describe('the systems', () => {
     await userEvent.keyboard('{Escape}')
 
     // Delete is off, and its words say why.
-    await menu('plain')
+    await menu('Plain')
     const off = await item(/^Delete/)
     expect(off.textContent).toBe('Delete (the only system)')
     expect(off.getAttribute('aria-disabled') ?? off.getAttribute('data-disabled')).not.toBeNull()
 
     await userEvent.click(await item('Duplicate'))
     expect(last(sent)?.ops[0]).toMatchObject({ type: 'system.add', system: { name: 'plain-copy' } })
-    await vi.waitFor(() => expect(system.textContent).toMatch(/plain-copy/))
+    await vi.waitFor(() => expect(system.textContent).toMatch(/Plain copy/))
     await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull())
 
-    await menu('plain-copy')
+    await menu('Plain copy')
     await userEvent.click(await item('Rename'))
     const name = page.getByRole('textbox', { name: 'Name' })
     await vi.waitFor(() => expect((name.element() as HTMLInputElement).value).toBe('plain-copy'))
@@ -557,21 +593,21 @@ describe('the systems', () => {
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Saved as “my-brand”')
     await userEvent.keyboard('{Enter}')
     expect(last(sent)?.ops).toEqual([{ type: 'system.rename', from: 'plain-copy', to: 'my-brand' }])
-    await vi.waitFor(() => expect(system.textContent).toMatch(/my-brand/))
+    await vi.waitFor(() => expect(system.textContent).toMatch(/My brand/))
     await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull())
 
-    await menu('my-brand')
+    await menu('My brand')
     await userEvent.click(await item('Delete'))
     await userEvent.click(page.getByRole('button', { name: 'Delete' }).last())
     await vi.waitFor(() =>
       expect(last(sent)?.ops).toEqual([{ type: 'system.remove', name: 'my-brand' }]),
     )
-    await vi.waitFor(() => expect(system.textContent).toMatch(/plain/))
+    await vi.waitFor(() => expect(system.textContent).toMatch(/Plain/))
   })
 
   it('says in the menu that a system a screen wears is kept', async () => {
     draw(twoSystems())
-    await menu('plain')
+    await menu('Plain')
     expect((await item(/^Delete/)).textContent).toBe('Delete (in use)')
   })
 })
@@ -658,7 +694,7 @@ describe('accessibility', () => {
     for (const category of ['Colour', 'Corners', 'Spacing', 'Depth', 'Type', 'Focus', 'Details']) {
       await userEvent.click(page.getByRole('button', { name: category, exact: true }))
     }
-    await userEvent.click(page.getByRole('button', { name: 'Member exceptions' }))
+    await userEvent.click(page.getByRole('button', { name: 'Component exceptions' }))
     await userEvent.click(page.getByRole('button', { name: 'About this system' }))
     expect(await accessibilityFaults(host!, { skip: SKIP })).toEqual([])
     await userEvent.click(page.getByRole('tab', { name: 'Tokens' }))

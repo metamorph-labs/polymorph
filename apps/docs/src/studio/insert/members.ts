@@ -2,6 +2,8 @@ import type { Registry, RegistryComponent } from '@polymorph/registry'
 import { searchRegistry } from '@polymorph/registry/search'
 import { placeOf, type Screen, type ScreenElement } from '@polymorph/project'
 
+import { memberWords } from '../screen/names'
+
 /**
  * What Insert offers: the vocabulary's members by kind, in a designer's words, the parts of the
  * members around the selection, and what a search finds. The search is the registry's own
@@ -14,7 +16,7 @@ import { placeOf, type Screen, type ScreenElement } from '@polymorph/project'
 export interface Offer {
   /** The name a screen writes: `Button`, `AppShell.NavItem`. */
   member: string
-  /** What the row says. */
+  /** What the row says: the name in words. */
   title: string
   /** What it is for, in one line. */
   description: string
@@ -41,7 +43,7 @@ export function firstSentence(purpose: string): string {
 
 const offerOf = (component: RegistryComponent): Offer => ({
   member: component.name,
-  title: component.name,
+  title: memberWords(component.name),
   description: firstSentence(component.purpose),
 })
 
@@ -60,7 +62,7 @@ export function found(registry: Registry, query: string, limit = 30): Offer[] {
   const hits = searchRegistry(registry, { query: trimmed, limit })
   const parts = partsFound(registry, trimmed)
   // A part named in full, as the layers name it (`SettingsRow.Group`), comes first.
-  const named = (offer: Offer) => offer.title.toLowerCase() === trimmed.toLowerCase()
+  const named = (offer: Offer) => offer.member.toLowerCase() === trimmed.toLowerCase()
   return [
     ...parts.filter(named),
     ...hits.flatMap((hit) => {
@@ -87,8 +89,8 @@ function partsFound(registry: Registry, query: string): Offer[] {
 
 const partOffer = (owner: string, part: string): Offer => ({
   member: `${owner}.${part}`,
-  title: `${owner}.${part}`,
-  description: `A part of ${owner}, which goes inside it.`,
+  title: memberWords(part),
+  description: `Goes inside ${memberWords(owner)}.`,
 })
 
 /**

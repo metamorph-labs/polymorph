@@ -1,8 +1,6 @@
 import { EmptyState, Heading, Separator, Stack } from '@polymorph/react-ui'
 import { Fragment } from 'react'
 
-import { DragLayer } from '../drag/DragLayer'
-import { slotDragStore } from '../drag/store'
 import { Inspector } from '../inspector/Inspector'
 import type { StudioSlotProps } from '../shell/slots'
 import { SCREEN_VIEW_PARTS, type StartPart } from '../shell/start-parts'
@@ -13,14 +11,13 @@ import { ScreenLayers } from './ScreenLayers'
 export interface ScreenViewProps extends StudioSlotProps {
   /** Whether the inspector is drawn here, under the layers: where one panel fits at a time. */
   inspector: boolean
-  /** The parts after the layers; `SCREEN_VIEW_PARTS` when absent. */
+  /** The parts around the layers; `SCREEN_VIEW_PARTS` when absent. */
   parts?: readonly StartPart[]
 }
 
 /**
- * The design panel's Screen view: the layers of the screen on show, and the parts after them.
- * While the system sheet covers the preview, it draws what a drag shows and says itself, which the
- * preview draws otherwise (`drag/DragLayer.tsx`).
+ * The design panel's Screen view: what can be added, the layers of the screen on show, and the
+ * project's blocks.
  */
 export function ScreenView({ inspector, parts = SCREEN_VIEW_PARTS, ...slot }: ScreenViewProps) {
   const screen = shownScreen(slot.project, slot.view)
@@ -35,33 +32,36 @@ export function ScreenView({ inspector, parts = SCREEN_VIEW_PARTS, ...slot }: Sc
       />
     )
   }
+  const part = ({ id, title, Part }: StartPart) => (
+    <Stack key={id} gap={2}>
+      <Heading level={3} size="md">
+        {title}
+      </Heading>
+      <Part {...slot} />
+    </Stack>
+  )
   return (
     <Stack gap={5}>
+      {parts.filter((each) => each.above === true).map(part)}
       <Stack gap={2}>
         <Heading level={3} size="md">
           Layers
         </Heading>
         <ScreenLayers key={screen.id} {...slot} />
       </Stack>
-      {parts.map(({ id, title, Part }) => (
-        <Fragment key={id}>
-          <Separator />
-          <Stack gap={2}>
-            <Heading level={3} size="md">
-              {title}
-            </Heading>
-            <Part {...slot} />
-          </Stack>
-        </Fragment>
-      ))}
+      {parts
+        .filter((each) => each.above !== true)
+        .map((each) => (
+          <Fragment key={each.id}>
+            <Separator />
+            {part(each)}
+          </Fragment>
+        ))}
       {inspector ? (
         <>
           <Separator />
           <Inspector {...slot} />
         </>
-      ) : null}
-      {slot.view.area === 'sheet' ? (
-        <DragLayer store={slotDragStore(slot)} project={slot.project} />
       ) : null}
     </Stack>
   )

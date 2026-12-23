@@ -21,6 +21,7 @@ import {
 import { useState, type FormEvent, type ReactNode } from 'react'
 
 import { REGISTRY } from '../../registry'
+import { lookTitle } from '../state/pairing-words'
 import { useDesign } from './context'
 
 /**
@@ -142,7 +143,7 @@ export function SystemPicker({
             value={system.name}
             options={names.map((name) => ({
               value: name,
-              label: name,
+              label: lookTitle(name, project),
               description: wornWords(project, name),
             }))}
             onChange={(name) => name !== null && pick(name)}
@@ -154,7 +155,7 @@ export function SystemPicker({
                 tone="neutral"
                 iconOnly
                 icon="overflow"
-                label={`Actions for the system ${system.name}`}
+                label={`Actions for the system ${lookTitle(system.name, project)}`}
               />
             }
             items={[
@@ -191,7 +192,7 @@ export function SystemPicker({
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title={`Delete ${system.name}?`}
+        title={`Delete ${lookTitle(system.name, project)}?`}
         description="The system and its settings leave the project. You can undo it."
         confirmLabel="Delete"
         onConfirm={remove}

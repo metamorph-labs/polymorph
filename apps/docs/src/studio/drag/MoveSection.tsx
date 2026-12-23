@@ -6,7 +6,7 @@ import { removeSelection, ungroupSelection } from '../screen/commands'
 import { runSelectionCommand } from '../screen/keys'
 import { placesById } from '../screen/layers'
 import { pickUpSelection } from './pickup'
-import { spotWords } from './words'
+import { screenData, spotWords } from './words'
 
 /**
  * Where the selection is on its screen, in words, and what can be done to it there: Move picks it
@@ -16,13 +16,19 @@ import { spotWords } from './words'
  * way to do them with the pointer alone.
  */
 export function MoveSection(props: InspectorSectionProps) {
-  const { selection, project, writable } = props
+  const { selection, project, writable, view } = props
   const spot = spotOfNodes(selection.screen, selection.ids)
   const movable = moves(selection)
   const where =
     spot === null || !movable
       ? null
-      : spotWords(project, placesById(selection.screen), spot, new Set(selection.ids))
+      : spotWords(
+          project,
+          placesById(selection.screen),
+          spot,
+          new Set(selection.ids),
+          screenData(selection.screen, view.state),
+        )
   const ungroups = ungroupSelection(project, selection.screen, selection.ids).ok
   const removes = removeSelection(project, selection.screen, selection.ids).ok
   return (

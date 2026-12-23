@@ -62,7 +62,7 @@ export function openFrame(setView: (change: Partial<StudioView>) => void, frame:
     if (document.activeElement !== document.body && document.activeElement !== null) return
     const buttons = document.querySelectorAll<HTMLButtonElement>('button')
     ;[...buttons]
-      .find((button) => button.textContent === BACK_TO_CANVAS)
+      .find((button) => button.getAttribute('aria-label') === BACK_TO_CANVAS)
       ?.focus({ preventScroll: true })
   }, 0)
 }

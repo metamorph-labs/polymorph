@@ -59,24 +59,24 @@
     {
       "id": "frm_signin00",
       "screen": "scr_signin00",
-      "x": 0,
-      "y": 3840,
+      "x": 3040,
+      "y": 2560,
       "width": 390,
       "height": 844
     },
     {
       "id": "frm_onboard0",
       "screen": "scr_onboard0",
-      "x": 550,
-      "y": 3840,
+      "x": 3590,
+      "y": 2560,
       "width": 1280,
       "height": 800
     },
     {
       "id": "frm_assist00",
       "screen": "scr_assist00",
-      "x": 0,
-      "y": 5120,
+      "x": 3040,
+      "y": 1280,
       "width": 1280,
       "height": 800
     }
@@ -132,6 +132,98 @@
       },
       "to": {
         "screen": "scr_ticket00"
+      }
+    },
+    {
+      "id": "arw_inbox002",
+      "from": {
+        "screen": "scr_inbox000",
+        "element": "n_fm0vhtu1"
+      },
+      "to": {
+        "screen": "scr_settings"
+      }
+    },
+    {
+      "id": "arw_ticket01",
+      "from": {
+        "screen": "scr_ticket00",
+        "element": "n_mv5q99l1"
+      },
+      "to": {
+        "screen": "scr_inbox000"
+      }
+    },
+    {
+      "id": "arw_ticket02",
+      "from": {
+        "screen": "scr_ticket00",
+        "element": "n_xdnkyv1h"
+      },
+      "to": {
+        "screen": "scr_settings"
+      }
+    },
+    {
+      "id": "arw_setting1",
+      "from": {
+        "screen": "scr_settings",
+        "element": "n_8am2n26k"
+      },
+      "to": {
+        "screen": "scr_inbox000"
+      }
+    },
+    {
+      "id": "arw_overvw01",
+      "from": {
+        "screen": "scr_overvw00",
+        "element": "n_p0a1c4bk"
+      },
+      "to": {
+        "screen": "scr_billing0"
+      }
+    },
+    {
+      "id": "arw_billing1",
+      "from": {
+        "screen": "scr_billing0",
+        "element": "n_7o17lksb"
+      },
+      "to": {
+        "screen": "scr_overvw00"
+      }
+    },
+    {
+      "id": "arw_signin01",
+      "from": {
+        "screen": "scr_signin00",
+        "element": "n_umck6cv2"
+      },
+      "to": {
+        "screen": "scr_onboard0"
+      }
+    },
+    {
+      "id": "arw_signin02",
+      "from": {
+        "screen": "scr_signin00",
+        "element": "n_yb02l9fy"
+      },
+      "to": {
+        "screen": "scr_signin00",
+        "state": "st_signin02"
+      }
+    },
+    {
+      "id": "arw_signin03",
+      "from": {
+        "screen": "scr_signin00",
+        "element": "n_q66iipip"
+      },
+      "to": {
+        "screen": "scr_signin00",
+        "state": "st_signin01"
       }
     }
   ],

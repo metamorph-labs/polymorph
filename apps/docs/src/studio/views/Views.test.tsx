@@ -133,13 +133,13 @@ function preview(views: ScreenViews = NO_VIEWS) {
   return { drawn, answered, frame, filter, selected, view: () => shown }
 }
 
-const moreWays = () => userEvent.click(browser.getByRole('button', { name: 'More ways to look' }))
+const seeItAs = () => userEvent.click(browser.getByRole('button', { name: 'See it as' }))
 
 describe('the views in the preview', () => {
   it('turns a colour vision on from its switch, says so, and turns it off again', async () => {
     const { answered, filter, view } = preview()
     await answered(1)
-    await moreWays()
+    await seeItAs()
     await userEvent.click(browser.getByRole('combobox', { name: 'Colour vision' }))
     await userEvent.click(browser.getByRole('option', { name: 'Green-blind (deuteranopia)' }))
     const seen = await answered(2)
@@ -152,6 +152,8 @@ describe('the views in the preview', () => {
     expect(notice.element().textContent).toContain('most colour-blind people see more colour')
     expect(await accessibilityFaults(host!)).toEqual([])
 
+    // The switches may lie over the notice, and Escape puts them away.
+    await userEvent.keyboard('{Escape}')
     await userEvent.click(browser.getByRole('button', { name: 'Turn the view off' }))
     await answered(3)
     expect(await filter()).toBe('none')
@@ -162,7 +164,7 @@ describe('the views in the preview', () => {
   it('lists the text that no longer fits at 200%, marks it, and selects its element', async () => {
     const { answered, selected } = preview()
     await answered(1)
-    await moreWays()
+    await seeItAs()
     await userEvent.click(browser.getByRole('radio', { name: '200%' }))
     const list = browser.getByRole('list', { name: 'Text that doesn’t fit' })
     await expect.element(list).toBeVisible({ timeout: 20_000 })
@@ -174,6 +176,9 @@ describe('the views in the preview', () => {
     await userEvent.click(entry)
     expect(selected).toEqual(['n_viewline'])
 
+    // The press on the list closed the switches.
+    await vi.waitFor(() => expect(browser.getByRole('radio', { name: '100%' }).query()).toBeNull())
+    await seeItAs()
     await userEvent.click(browser.getByRole('radio', { name: '100%' }))
     await vi.waitFor(() => expect(host!.textContent).not.toContain('doesn’t fit'))
   })

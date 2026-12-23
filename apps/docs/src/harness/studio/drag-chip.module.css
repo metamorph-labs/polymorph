@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--pm-space-1);
-  max-inline-size: calc(var(--pm-space-10) * 5);
+  max-inline-size: calc(var(--pm-space-10) * 3);
   padding-block: var(--pm-space-1);
   padding-inline: var(--pm-space-2);
   margin-top: var(--pm-space-4);
@@ -18,6 +18,19 @@
   border: 1px solid var(--pm-info-solid);
   border-radius: var(--pm-radius-sm);
   box-shadow: var(--pm-shadow-overlay);
+}
+
+/* Past the pointer by the chip's own size and both of its gaps, so the gap is the same on each side. */
+.chip[data-above] {
+  translate: 0 calc(-100% - 2 * var(--pm-space-4));
+}
+
+.chip[data-before] {
+  translate: calc(-100% - 2 * var(--pm-space-4)) 0;
+}
+
+.chip[data-above][data-before] {
+  translate: calc(-100% - 2 * var(--pm-space-4)) calc(-100% - 2 * var(--pm-space-4));
 }
 
 .chip[data-place='refused'] {

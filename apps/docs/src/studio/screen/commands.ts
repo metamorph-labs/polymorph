@@ -13,6 +13,7 @@ import {
 } from '@polymorph/project'
 
 import { placesById, type TextTarget } from './layers'
+import { memberWords } from './names'
 
 /**
  * What the layers' keys and the page's keys do to the selection: remove it, duplicate it, and
@@ -28,7 +29,7 @@ const refused = (reason: string): Edit => ({ ok: false, reason })
 /** What a node is called in a step's label: its member's name, or its block's. */
 export function nodeName(node: TreeNode, project: Project): string {
   if ('$block' in node) return project.blocks[node.$block]?.name ?? 'Block'
-  return (node as ScreenElement).component
+  return memberWords((node as ScreenElement).component)
 }
 
 /** What several nodes are called in a step's label. */

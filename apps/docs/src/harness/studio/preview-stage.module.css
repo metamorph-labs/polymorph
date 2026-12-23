@@ -28,8 +28,13 @@
   );
 }
 
-/* Too narrow for a panel beside the screen: a panel covers it, and the screen keeps the width. */
+/* Too narrow for a panel beside the screen: a panel covers it, and the screen keeps the width. It
+   starts under the panel folded to its header. */
 @container (width < 48rem) {
+  .stage {
+    padding-block-start: calc(var(--pm-space-8) + var(--pm-space-4) * 2);
+  }
+
   .stage[data-start-panel],
   .stage[data-end-panel] {
     padding-inline: var(--pm-space-4);

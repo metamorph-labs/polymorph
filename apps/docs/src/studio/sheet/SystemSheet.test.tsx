@@ -116,7 +116,7 @@ describe('the galleries the sheet draws', () => {
 describe('SystemSheet', () => {
   it('finds a member by its words and draws it in the project’s pairing, light and dark', async () => {
     const { views } = draw({ query: 'Button', category: 'controls' })
-    expect(host!.textContent).toContain('Your system')
+    expect(host!.textContent).toContain('Your components')
     expect(host!.querySelector('h3')?.textContent).toBe('Button')
     await expect.poll(() => frames().has('Button, dark')).toBe(true)
     const light = frames().get('Button, light')!
@@ -142,7 +142,7 @@ describe('SystemSheet', () => {
 
   it('opens a member’s tokens and adds a change for it alone, with its reason', async () => {
     const { sent, views } = draw({ query: 'Card', category: 'structure' })
-    await userEvent.click(page.getByRole('button', { name: 'What it’s made of' }).first())
+    await userEvent.click(page.getByRole('button', { name: 'Details' }).first())
     const panel = page.getByRole('dialog', { name: 'Card' })
     await expect.element(panel).toBeVisible()
     await expect.element(panel.getByRole('table', { name: 'Tokens Card reads' })).toBeVisible()

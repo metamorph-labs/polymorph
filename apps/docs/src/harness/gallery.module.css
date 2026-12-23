@@ -37,6 +37,36 @@
   box-shadow: var(--pm-shadow-raised);
 }
 
+/* In Studio's sheet the frame is one card of many, so the entries sit close, with a line between
+   them and no card of their own. */
+.sheet {
+  gap: 0;
+  padding: var(--pm-space-2) var(--pm-space-4);
+}
+
+.sheet .section {
+  gap: var(--pm-space-2);
+  padding: var(--pm-space-4) 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.sheet .section + .section {
+  border-block-start: 1px solid var(--pm-border-subtle);
+}
+
+.caption {
+  margin: 0;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+}
+
 /* An entry lays out as page content, not as a flex item of the section: without this block a
    control would be stretched to the section's width. `min-width: 0` makes a wide fixture scroll
    instead of stretching the section. */

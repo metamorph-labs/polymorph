@@ -1,6 +1,6 @@
 import type { Project, Screen } from '@polymorph/project'
 import { Button, Dialog, FormField, Input, Skeleton, Stack } from '@polymorph/react-ui'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 
 import { PictureChoice } from '../../harness/studio/PictureChoice'
 import { ScreenFrame, type FrameRequest } from '../../harness/studio/ScreenFrame'
@@ -125,17 +125,25 @@ export function NewScreenDialog({ open, onOpenChange, ...slot }: NewScreenDialog
       }
     >
       <Stack gap={4}>
-        <FormField label="Name" required error={error}>
-          <Input
-            value={name}
-            maxLength={80}
-            autoComplete="off"
-            onChange={(next) => {
-              setName(next)
-              setError(undefined)
-            }}
-          />
-        </FormField>
+        {/* A form, so Enter in the field does what the button does. */}
+        <form
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault()
+            if (writable && template !== undefined) add(template)
+          }}
+        >
+          <FormField label="Name" required error={error}>
+            <Input
+              value={name}
+              maxLength={80}
+              autoComplete="off"
+              onChange={(next) => {
+                setName(next)
+                setError(undefined)
+              }}
+            />
+          </FormField>
+        </form>
         <PictureChoice
           label="Start from"
           value={chosen}

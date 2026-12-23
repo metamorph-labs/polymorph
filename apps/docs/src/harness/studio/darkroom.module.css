@@ -1,11 +1,13 @@
 /* Where a canvas's still pictures are made (`Darkroom.tsx`). Harness CSS: a frame drawn out of
    sight, which no member holds. It keeps its size, so the screen in it lays out at the frame's
-   width, and it sits past the window's bottom right corner, where nobody sees it or presses it. */
+   width. One pixel of it is inside the window's bottom right corner: a browser draws no frames and
+   tells no size changes to a frame wholly outside the window, and a chart that has not been told
+   its size draws nothing. It is hidden, so nobody sees that pixel or presses it. */
 
 .darkroom {
   position: fixed;
-  top: 100%;
-  left: 100%;
+  top: calc(100% - 1px);
+  left: calc(100% - 1px);
   pointer-events: none;
   visibility: hidden;
 }

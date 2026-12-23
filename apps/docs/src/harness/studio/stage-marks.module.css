@@ -38,6 +38,13 @@
   box-shadow: 0 0 0 1px var(--pm-bg-surface);
 }
 
+/* An element with no height of its own, such as a stack with nothing in it: a dashed box where its
+   content goes, so a designer sees where it is. */
+.selected[data-flat] {
+  min-block-size: var(--pm-space-7);
+  border-style: dashed;
+}
+
 /* The member's name, over the mark's top left corner: the marks are placed from the page's left,
    whichever way its text reads. */
 .name {
@@ -54,14 +61,6 @@
   white-space: nowrap;
   background: var(--pm-info-solid);
   border-radius: var(--pm-radius-sm) var(--pm-radius-sm) 0 0;
-}
-
-/* Near the frame's top there is no room above the mark, so the name sits inside its top edge. */
-.selected[data-near-top] .name {
-  top: 0;
-  bottom: auto;
-  left: 0;
-  border-radius: 0 0 var(--pm-radius-sm) 0;
 }
 
 /* While something is dragged: the element it goes into, a thin line on its edge. */

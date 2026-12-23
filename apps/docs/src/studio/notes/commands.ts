@@ -2,11 +2,11 @@ import type { KeyCommand } from '../shell/commands'
 import { typingIn } from '../shell/keys'
 import { readOnCanvas } from '../canvas/run'
 import { startNote } from './actions'
-import { NEW_WIDTH } from './notes'
+import { NEW_WIDTH, NOTE_HEIGHT } from './notes'
 
 /**
- * The keys that add a note or a label to the canvas: N adds a note, T a label, each in the middle
- * of the canvas on show with its text ready to type. They work while the canvas is on show and
+ * The keys that add a note or a label to the canvas: N adds a note, T a label, each beside the
+ * selected frame, or in the middle of the canvas, with its text ready to type. They work while the canvas is on show and
  * the person is not typing, with no modifier held, so the browser's own keys stay its own.
  */
 
@@ -35,6 +35,3 @@ export const NOTE_KEYS: KeyCommand = {
 
 /** The zoom a new note is written at, at the least: its text at three quarters of its size. */
 const READ_ZOOM = 0.75
-
-/** About how tall a new note is drawn, in canvas units, for bringing it into view. */
-const NOTE_HEIGHT = 120

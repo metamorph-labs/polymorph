@@ -17,27 +17,32 @@ Studio is in beta, and the page carries a "Beta" badge.
 While no project is open, the page offers to start one or open one, and lists the projects the
 browser keeps a copy of. Once a project is open, the page has four parts.
 
-- **The bar** across the top is one row: Studio's name and the "Beta" badge, the project's name,
-  which the person edits in place, the save mark, which says where the project is saved, the
-  project commands (New, Open, Save, Download, Undo, Redo and History), the three areas (Canvas,
-  Screen and System sheet) and the Help menu, which holds "Find a command…", "Keyboard keys",
-  "Show the tour" and "Browser support". The row never wraps. Where it is too narrow for
-  every command, the commands that do not fit are in the menu of the toolbar's more control, and
-  the save mark gives up its room before the commands do.
+- **The bar** across the top is one row. At its start are Studio's name and the "Beta" badge, the
+  project's name, which the person edits in place, the project menu and the save mark, which says
+  where the project is saved. The project menu holds what is done to the project as a whole: New
+  project, Open a project, Save, Download a copy and Export the design system. In the middle is
+  the switch between the three areas (Canvas, Screen and Components). At its end are Undo and
+  Redo, the panels (History, Comments and Handoff), Connect an agent, Play and the Help menu,
+  which holds "Find a command…", "Keyboard keys", "Show the tour" and "Browser support". Where the
+  bar is narrow, the save mark gives up its room first, then the commands that do not fit go into
+  the menu of the toolbar's more control. In a window as narrow as a phone the switch takes a row
+  of its own.
 - **The area** fills the space under the bar. A project opens on the Canvas, every screen of the
   project side by side as frames ([The canvas of screens](#the-canvas-of-screens)). The Screen
   area is the preview: one of the project's screens under the project's system, as tall as its
-  page, with marks over it for what is selected. The System sheet draws every member in the
-  project's pairing ([The system sheet](#the-system-sheet)).
+  page, with marks over it for what is selected. The Components
+  area is the system sheet: every member in the project's pairing
+  ([The system sheet](#the-system-sheet)).
 - **The design panel** floats over the area at the start edge, which is the left in a
-  left-to-right language. A switch at its top shows the screen or the system; on the Canvas it
-  shows the canvas or the system. The Screen view holds the layers of the screen on show; the
-  Canvas view lists the project's screens and groups; the System view holds the project's design
-  system: its colours, type, corners and spacing, with the simple choices first.
+  left-to-right language. A switch at its top shows the layers or the system in the Screen area,
+  and the screens or the system on the Canvas. Layers holds Add and the layers of the screen on
+  show; Screens lists the project's screens and groups; System holds the project's design system:
+  its colours, type, corners and spacing, with the simple choices first. Components shows the
+  system alone, with no switch.
 - **The inspector** floats at the end edge. It shows what is selected and what can be set on it:
   on the Canvas, what is selected there; in the Screen area, what is selected on the screen. The
-  two selections are kept apart. It folds to its header as the design panel does, and the System
-  sheet has none.
+  two selections are kept apart. It folds to its header as the design panel does, and
+  Components has none.
 - **The history panel** opens in the inspector's place while it is open. The History command
   opens and closes it, and so does the fold control in its header. Closed, it draws nothing, and
   focus goes to the History command, or to the more control while History is in its menu.
@@ -49,12 +54,11 @@ Shift for larger steps. Home and End give the least and the most width, and Ente
 In a window too narrow for a panel beside the preview, the panel spans it and its width is not
 set. In a window too narrow for both panels side by side at their first width, one panel is shown
 at a time: opening the history closes the design panel and hides it, and opening the design panel
-closes the history. There the inspector is drawn in the design panel's Screen view, under the
-layers.
+closes the history. There the inspector is drawn in the design panel under
+the layers. In a window as narrow as a phone a project opens with the design panel folded.
 
 The first time a project is open in a browser, a short tour points at the design panel, the
-canvas, the inspector, the bar's commands with Play among them, and the Help menu, one step at a
-time. Next and Back move between the steps, and "Skip the tour" and Escape end it from any step.
+canvas, the inspector, Play and the Help menu, one step at a time. Next and Back move between the steps, and "Skip the tour" and Escape end it from any step.
 The browser remembers that the tour was shown, under `polymorph-studio:tour` in its local
 storage, as soon as it shows, so it does not show again by itself, whether it was finished,
 skipped or left open when the tab closed. "Show the tour" in the Help menu shows it again from its
@@ -72,12 +76,16 @@ Rename asks for the name in a dialog and shows the name as a system file takes i
 while a screen wears the system or while it is the only one, and its words say which. Beside them,
 a word says whether every pair of colours can be read: "Readable", or how many things there are to
 fix. It opens the list of what to fix, and each one is also shown beside the setting that causes
-it. The tabs follow: Look, Mood words and Tokens.
+it. The tabs follow: Look, Mood words, Tokens and Brand files.
 
-**The accent colour** is the first control. A palette whose colour strength is None draws its
-accent as ink, so moving the accent's hue there also raises the strength to Medium, the strength
-most of the house palettes with colour have. It is one step of the history, and the step's name
-says both changes.
+**The brand colour** is the first control. A designer picks it or pastes its code, and Studio keeps
+it as near to that colour as stays readable (`brandChange` in
+`apps/docs/src/studio/design/accent.ts`): the exact colour in light and dark, else the exact colour
+in light with a derived one in dark, else the nearest shade the engine derives from its hue. The
+line under the field says which. An exact colour is a pin of the palette. The hue slider is under
+it, and moving it takes the pin off. A palette whose colour strength is None draws its accent as
+ink, so a brand colour or a new hue there also raises the strength to Medium, the strength most of
+the house palettes with colour have. Each is one step of the history.
 
 **The Tokens tab** lists the token families by name in words, such as Background, Corners and
 Spacing, with the custom properties each holds under it, such as `--pm-bg-*`, and how many tokens
@@ -93,10 +101,14 @@ screen on show, by lasting id. It is the view's, so it is no change to save or u
   on a placed block selects the placement; once it or an element inside it is selected, a press
   reaches the elements inside it. Shift and a press adds an element or takes it out. A press beside the screen selects the screen
   itself. What the pointer is over is outlined, and each selected element is outlined with its
-  member's name. "Try the screen" lets presses reach the screen instead, to use it as a person
-  would. The marks are drawn over the frame, at its scale; nothing enters the frame, which says
+  member's name. "Try it" lets presses reach the screen instead, to use it as a person
+  would. A selected element with no height, such as a stack that
+  holds nothing, is marked by a dashed box. While what is selected is not drawn, as a closed dialog
+  is not, the line under the screen says so. The marks are drawn over the frame, at its scale; nothing enters the frame, which says
   where each element is each time it draws and each time its drawing moves.
-- **The layers** list the screen's elements as a tree: each member's name and the text it shows,
+- **The layers** list the screen's elements as a tree: each member's name in words
+  ("Nav item" for `AppShell.NavItem`) and the text it shows with the state's data where the text
+  comes from data,
   a block by the block's name with its elements inside it, and a prop that holds other elements, such as a card's footer, as
   a place among its rows. The selected element's empty places are listed too, as "Nothing yet",
   so a drop can reach one. What the state on show does not draw is named so. The tree follows the
@@ -127,14 +139,17 @@ another screen's file.
 
 ## Insert, drag and drop
 
-**Insert**, in the design panel's Screen view after the layers, lists every member a screen can
-hold, by kind: pages, layout, content, controls, overlays and menus, charts, AI and icons. While an
-element is selected, the parts of the members around it come first, such as `AppShell.NavItem`
+**Insert**, titled "Add" in the design panel above the layers, finds every member a screen can hold.
+Its search shows the best matches, and "Browse everything" lists the members by kind: pages, layout,
+content, controls, overlays and menus, charts, AI and icons. While an element is selected, the parts
+of the member around it are listed first, under "Inside" and its name, such as `AppShell.NavItem`
 inside an AppShell. A search finds a member by its name, what it is for, or another system's word
 for it ("modal" finds Dialog), with the registry's own search (`@polymorph/registry/search`). A
 part is found by its own name or by the name the layers show (`NavItem`, `AppShell.NavItem`).
 Exception primitives are not listed. A new element is made with sample data where it needs data,
-and that data and the insert are one step.
+and that data and the insert are one step. A member that would draw nothing starts with a little
+content: a table with three rows, an alert with a title
+(`apps/docs/src/studio/insert/first-content.ts`). An empty screen says how to start it.
 
 **Where things go.** The project core lists every place on a screen that takes a given element,
 block or selection: each gap between the children of an element, and each gap of a prop that holds
@@ -158,6 +173,10 @@ is dragged:
 - A chip by the pointer names what is dragged and where it would go ("In Stack, after Button
   “Sign in”"). An element under the pointer that refuses it is outlined in red, and the chip says
   why: "A Card inside a Card: cards do not nest."
+- Held for a moment near the top or bottom edge of a list that has more to show, such as the
+  layers, the list scrolls, faster the nearer the edge, so a row out of view can be reached.
+- A component's part goes only in its component: a table's row in its body, a Nav item in the
+  App shell's sidebar. Another component goes in a table's cell and not between its rows.
 - Letting go drops it, as one step, and selects it. Letting go where nothing takes it, Escape, or
   the window losing focus ends the drag with no change. An element inside a placed block does not
   move on its own: Studio says to move the block, or to change the block where it is defined.
@@ -189,19 +208,20 @@ Screen area the new screen is shown; on the canvas its frame is selected and bro
 
 ## Starting, opening and saving a project
 
-**New** asks for the product's name and where its look starts.
+**New project** asks for the product's name, whether to start with the sample screens or with an empty
+project, and the style and colours its look starts from, drawn as they are chosen.
 
-- **One of the house looks**: a house system and a house palette, copied into the project under
+- **The style and colours**: a house system and a house palette, copied into the project under
   the product's name in kebab case ("Brew & Co" makes the system and the palette `brew-co`). The
   copy is the product's own from the first change, and the house files are never changed. A name
   that starts with no letter loses what comes before its first letter, and a name with no letter
   gives `product`.
-- **The starter project**: a few ready-made screens to try a system on, with its system and
-  palette renamed to the product's name. New offers it once the page has a starter project.
+- **The sample screens**: the starter project, a few ready-made screens to try a system on, with its
+  system and palette renamed to the product's name.
 
 A new project has no place yet. The browser keeps it until the person saves it.
 
-**Open** opens a folder, in Chrome and Edge, or a project file, in every browser. It also lists the
+**Open a project** opens a folder, in Chrome and Edge, or a project file, in every browser. It also lists the
 projects the browser keeps a copy of: "Reopen" with the folder's name for a project kept in a
 folder, and "Restore" with the project's name for one that had no folder. A folder that holds no
 `project.json`, or a file that is not a project, is refused with the reason.
@@ -212,7 +232,7 @@ must not already hold a project, and is downloaded as a project file in Firefox 
 picked folder that already holds files with the names a project uses, such as a repository's
 `assets/` or `screens/`, gets a new folder inside it named for the project in kebab case (`relay`,
 or `relay-2` where `relay` is taken), and a toast says so, so no file of the repository is written
-over or removed. From then on the folder or the file is where it is kept. **Download** downloads a
+over or removed. From then on the folder or the file is where it is kept. **Download a copy** downloads a
 project file of the project, history included, and leaves it where it is kept.
 
 The save mark says one of these:
@@ -325,7 +345,7 @@ is listed first, as the sign to fold it.
 
 ## Views of a screen
 
-Under "More ways to look", above the preview, a designer sees the project's screens as other people
+Under "See it as", above the preview, a designer sees the project's screens as other people
 see them: with colour blindness, with larger text, with less motion, in a high-contrast theme, and
 in a longer language or another script. A view changes only how Studio shows the screens. The
 project, its files and its history stay as they are, in a project open to read only as in any
@@ -556,7 +576,9 @@ at the middle of the canvas's bottom edge, where the side panels leave room, or 
 an empty canvas. A project whose screens have no frame, such as one opened from an older
 folder, offers to put every screen on the canvas.
 
-The canvas opens showing every frame, in the room the panels leave. It is a labelled region named
+The canvas opens showing every frame, in the room the panels leave. Beside New screen, at the
+bottom edge, are the zoom controls: out, how far it is zoomed, and in. The percentage opens a menu
+that shows every screen, shows the selection or goes to the screens' own size. The canvas is a labelled region named
 "Canvas", reachable with Tab, and it holds a list named "Frames" with one item per frame, named by
 its screen, state, mode and device, and "selected" when it is.
 
@@ -611,7 +633,7 @@ back:
 The inspector shows what is selected: for one frame, its screen, its device or size, its state,
 light or dark, and under "More ways to show it" its direction, its system and its place. For a
 group, its name and its frames. For several, how many and the arrangements. With nothing
-selected, it says so. The Canvas view of the design panel lists every screen with how many frames
+selected, it says so. Screens, in the design panel, lists every screen with how many frames
 it has, or "Not on the canvas" with a button that adds one, and every group; choosing one selects
 it and brings it into view.
 
@@ -620,7 +642,7 @@ it and brings it into view.
 Opening a frame shows its screen in the Screen area, at the frame's device, state, mode and
 direction. "Back to canvas", at the start of the switches above the preview, returns to the
 Canvas at the zoom and place it was left, with the frame still selected and focus on the canvas.
-The Canvas command in the bar does the same.
+Canvas in the bar does the same.
 
 ### Flows and Play
 
@@ -643,7 +665,8 @@ and Escape closes Play. "Play from here" in a frame's menu starts from that fram
 ### Notes, labels and comments
 
 A note is a short text on a card on the Canvas. A label is larger text with no card, to name a part
-of the Canvas. N adds a note and T adds a label in the middle of the Canvas, ready to type. Escape
+of the Canvas. N adds a note and T adds a label, ready to type, beside the selected frame or in the middle
+of the Canvas, where it covers no screen. Escape
 or a press elsewhere ends the edit; on a label, Enter ends it too. A note moves with a drag or the
 arrow keys, and its end edge sets its width. Delete removes it with the comments on it, and undo
 brings them back.
@@ -785,7 +808,8 @@ the engine emits for the pairing, and its own styles read only the theme's token
 
 A designer can let their coding agent work in the open project while they watch
 (`apps/docs/src/studio/live/`). The agent needs polymorph's MCP server, which the plugin for
-Claude Code and Codex starts, or `polymorph mcp`. Studio is the only writer: the agent reads the
+Claude Code and Codex starts, or `polymorph mcp`. The dialog gives the command that adds it to each,
+and the words to ask the agent with. Studio is the only writer: the agent reads the
 project and what the designer selects, and sends changes, which Studio checks and applies as it
 applies the designer's own.
 

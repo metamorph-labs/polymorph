@@ -11,7 +11,9 @@ import {
   type TreeNode,
 } from '@polymorph/project'
 
+import { drawnData } from '../../screen/expand'
 import type { StudioView } from '../state/view-store'
+import { memberWords, screenTitle } from './names'
 
 /**
  * A screen's tree as Studio's layers show it, and the selection read against it.
@@ -28,7 +30,7 @@ export interface Layer {
   /** The node's lasting id, or a place's own id. */
   id: string
   kind: 'element' | 'block' | 'place'
-  /** The member's name, the block's name or the place's name in words. */
+  /** The member's name in words, the block's name or the place's name in words. */
   name: string
   /** What the node shows, in a few words: its text or label, or the input it is bound to. */
   content: string | null
@@ -60,8 +62,22 @@ const isPlacement = (value: unknown): value is { $block: string; id: string } =>
 const isBinding = (value: unknown): value is { $: string } =>
   isRecord(value) && typeof value['$'] === 'string' && Object.keys(value).length === 1
 
+/** The props whose names are short for something a designer calls by its whole name. */
+const PROP_WORDS: Record<string, string> = {
+  p: 'Padding',
+  px: 'Side padding',
+  py: 'Top and bottom padding',
+  gap: 'Space between',
+  justify: 'Spread',
+  href: 'Link address',
+  src: 'File or address',
+  alt: 'Description for a screen reader',
+}
+
 /** A prop name in words, in sentence case: `cardFooter` is "Card footer". */
 export function propWords(name: string): string {
+  const known = Object.hasOwn(PROP_WORDS, name) ? PROP_WORDS[name] : undefined
+  if (known !== undefined) return known
   const words = name
     .replace(/^aria-/, 'aria ')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -95,22 +111,41 @@ const CONTENT_LENGTH = 40
 const clipped = (text: string) =>
   text.length > CONTENT_LENGTH ? `${text.slice(0, CONTENT_LENGTH - 1).trimEnd()}…` : text
 
-/** A value as content, when it is text or bound to an input. */
-function textOf(value: ScreenValue | undefined): string | null {
+/** What the data holds at a binding's path, or `undefined`. */
+const readPath = (data: Readonly<Record<string, unknown>>, path: string): unknown =>
+  path.split('.').reduce<unknown>((held, key) => (isRecord(held) ? held[key] : undefined), data)
+
+/**
+ * A value as content, when it is text or bound to data: what the data holds there, else the
+ * data's name in words, "Ticket › Subject".
+ */
+function textOf(
+  value: ScreenValue | undefined,
+  data: Readonly<Record<string, unknown>>,
+): string | null {
   if (typeof value === 'string') return value.trim() === '' ? null : clipped(value.trim())
   if (typeof value === 'number') return String(value)
-  if (isBinding(value)) return `{${value.$}}`
+  if (isBinding(value)) {
+    const held = readPath(data, value.$)
+    if (typeof held === 'number' || (typeof held === 'string' && held.trim() !== '')) {
+      return clipped(String(held).trim())
+    }
+    return value.$.split('.').map(screenTitle).join(' › ')
+  }
   return null
 }
 
-/** What an element shows, in a few words, or `null`. */
-export function contentOf(element: ScreenElement): string | null {
+/** What an element shows, in a few words, or `null`. `data` is what its screen is drawn with. */
+export function contentOf(
+  element: ScreenElement,
+  data: Readonly<Record<string, unknown>> = {},
+): string | null {
   for (const child of element.children ?? []) {
-    const text = textOf(child)
+    const text = textOf(child, data)
     if (text !== null) return text
   }
   for (const prop of TEXT_PROPS) {
-    const text = textOf(element.props?.[prop])
+    const text = textOf(element.props?.[prop], data)
     if (text !== null) return text
   }
   return null
@@ -176,6 +211,7 @@ export function layersOf(
   state: string | null,
   empty: ReadonlyMap<string, readonly string[]> = new Map(),
 ): Layer[] {
+  const data = drawnData(screen as unknown as Record<string, unknown>, state ?? undefined)
   // `prefix` addresses the rows inside a placed block: `<placement>/`, so each row's id is the
   // address the selection, the stage and the inspector name its element by. `within` holds the
   // blocks being walked, so a block that places itself is not walked again.
@@ -241,8 +277,8 @@ export function layersOf(
     return {
       id,
       kind: 'element',
-      name: element.component,
-      content: contentOf(element),
+      name: memberWords(element.component),
+      content: contentOf(element, data),
       shown: here,
       drawn,
       children,
@@ -388,12 +424,12 @@ function blockElements<T>(
   return out
 }
 
-/** The member's or block's name of each node of a screen, by id, for the stage's marks. */
+/** The member's name in words, or the block's, of each node of a screen, by id, for the stage's marks. */
 export function namesById(screen: Screen, project: Project): Map<string, string> {
   const name = (node: TreeNode) =>
     isPlacement(node)
       ? (project.blocks[node.$block]?.name ?? 'Block')
-      : (node as ScreenElement).component
+      : memberWords((node as ScreenElement).component)
   const names = new Map(
     places(screen.root).map((place) => [place.node.id as string, name(place.node)]),
   )

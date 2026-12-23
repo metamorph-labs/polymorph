@@ -19,6 +19,7 @@ import { listWords } from '../blocks/words'
 import { faultWords } from '../design/edit'
 import { selectOnCanvas } from '../flows/canvas-selection'
 import { oneOffWords, placeWords } from '../oneoff/words'
+import { memberWords } from '../screen/names'
 import { screenTitle } from '../screen/names'
 import type { StudioView } from '../state/view-store'
 import { sentence } from './emit'
@@ -183,7 +184,7 @@ function oneOffLines(project: Project, places: readonly OneOffPlace[]): HealthLi
     const where = placeWords(project, place)
     return {
       key: `oneoff ${place.screen ?? place.block ?? ''} ${place.element}`,
-      title: `${place.member}: ${oneOffWords(place)}`,
+      title: `${memberWords(place.member)}: ${oneOffWords(place)}`,
       detail: [where === '' ? '' : `${where}.`, `Because: ${place.because}`]
         .filter((part) => part !== '')
         .join(' '),
@@ -313,7 +314,7 @@ export function healthReport(project: Project, registry: SystemRegistry): Health
       id: 'ladder',
       title: 'Outside the system',
       about:
-        'Members given their own look or drawn by hand. A developer keeps each by hand, so each has a reason.',
+        'Components given their own look or drawn by hand. A developer keeps each by hand, so each has a reason.',
       empty: 'Nothing is drawn outside the system.',
       lines: oneOffLines(
         project,

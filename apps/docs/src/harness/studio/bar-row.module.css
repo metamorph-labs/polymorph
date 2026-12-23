@@ -1,23 +1,32 @@
-/* Studio's bar as one row (`BarRow.tsx`). Harness CSS: a row whose parts give way in an order, and
-   an `<h1>` at the bar's size, which no member draws. Every design value is a token. */
+/* Studio's bar (`BarRow.tsx`). Harness CSS: a row whose parts give way in an order, and an `<h1>`
+   at the bar's size, which no member draws. Every design value is a token. */
 
+/* The row reads the bar's own width, not the window's. */
+.bar {
+  container-type: inline-size;
+}
+
+/* What names the project takes the room the others leave. It is never narrower than its words, so
+   the commands give way first. */
 .row {
+  display: grid;
+  grid-template-areas: 'lead areas rest';
+  grid-template-columns: minmax(min-content, 1fr) auto minmax(0, max-content);
+  gap: var(--pm-space-3) var(--pm-space-4);
+  align-items: center;
+}
+
+.lead {
   display: flex;
-  gap: var(--pm-space-4);
+  grid-area: lead;
+  gap: var(--pm-space-2);
   align-items: center;
   min-inline-size: 0;
 }
 
-/* The title and the badge beside it keep their width. */
-.identity {
-  display: flex;
-  flex: none;
-  gap: var(--pm-space-3);
-  align-items: center;
-}
-
 /* The page's `<h1>`, drawn as Heading's `lg` size draws its step, the bar's largest text. */
 .title {
+  flex: none;
   margin: 0;
   font-family: var(--pm-text-lg-family);
   font-size: var(--pm-text-lg-size);
@@ -28,19 +37,47 @@
   white-space: nowrap;
 }
 
-/* The project's name keeps its width, up to half the row. */
-.name {
+.beside,
+.fixed {
   flex: none;
-  max-inline-size: 50%;
 }
 
-/* The save mark has the room the other parts leave, and none when they leave none. */
+/* The project's name gives way only on a narrow bar, where it is cut. */
+.name {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 20rem;
+  margin-inline-start: var(--pm-space-2);
+}
+
+/* While the name is edited its field is wide enough to type in. */
+.name:has(input) {
+  flex: none;
+  inline-size: 14rem;
+}
+
+/* The save mark names a folder, which may be long, so it is cut before it takes the name's room. The
+   project's menu says it whole. */
 .status {
-  flex: 1 1 0;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 14rem;
+}
+
+.areas {
+  grid-area: areas;
+}
+
+.rest {
+  display: flex;
+  grid-area: rest;
+  gap: var(--pm-space-3);
+  align-items: center;
+  justify-content: flex-end;
   min-inline-size: 0;
 }
 
-/* The commands are as wide as all of them need (`BarRow.tsx` sets the basis it measures), and
+/* The commands are as wide as all of them need (`BarRow.tsx` sets the width it measures), and
    they are the one part with width to give, so a squeeze narrows them and the Toolbar folds a
    command away. */
 .commands {
@@ -49,5 +86,31 @@
 }
 
 .end {
+  display: flex;
   flex: none;
+  gap: var(--pm-space-2);
+  align-items: center;
+}
+
+/* The save mark goes first: the project's menu says it too. */
+@container (width < 72rem) {
+  .status {
+    display: none;
+  }
+}
+
+/* The switch has a row of its own, as wide as the bar. */
+@container (width < 48rem) {
+  .row {
+    grid-template-areas: 'lead rest' 'areas areas';
+    grid-template-columns: minmax(11rem, 1fr) minmax(0, auto);
+  }
+
+  .beside {
+    display: none;
+  }
+
+  .name {
+    margin-inline-start: 0;
+  }
 }

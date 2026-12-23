@@ -7,7 +7,7 @@ import { installThemes } from '../../themes'
 import { clear, drawPart, type Drawn } from '../blocks/parts.fixture'
 import { CANVAS_LAYERS, type Rect } from '../canvas/layers'
 import type { StudioSlotProps } from '../shell/slots'
-import { loadStarter } from '../starter/starter'
+import { loadTestStarter } from '../starter/starter.fixture'
 import { ARROW_KEYS, ArrowsLayer } from './ArrowsLayer'
 import { canvasSelection, selectOnCanvas } from './canvas-selection'
 import { frameBox } from './flows'
@@ -19,7 +19,7 @@ import { frameBox } from './flows'
  * selected arrow as one step.
  */
 
-const starter: Project = await loadStarter()
+const starter: Project = await loadTestStarter()
 
 const ARROW = 'arw_inbox001'
 const INBOX_FRAME = 'frm_inbox000'

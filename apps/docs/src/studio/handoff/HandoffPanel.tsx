@@ -49,6 +49,7 @@ import {
 import { promptFor } from './prompt'
 import { handedOff } from './subject'
 import { fileName as codeFile, isTarget, TARGETS, targetInfo, type HandoffTarget } from './targets'
+import { pairingWords } from '../state/pairing-words'
 import {
   chooseTarget,
   closeHandoff,
@@ -472,7 +473,7 @@ function SystemSummary({ project, screen }: { project: Project; screen: Screen }
   return (
     <Stack gap={2}>
       <Text size="sm">
-        {`Wears the system “${pairing.system}” with the palette “${pairing.palette}”. The code names no colour, size or font: they come from the system.`}
+        {`Drawn with ${pairingWords(pairing, project)}. The code names no colour, size or font: they come from the system.`}
       </Text>
       <Collapsible label="How a developer installs the system">
         <DescriptionList
@@ -663,8 +664,8 @@ function GuideView({ project, download }: HandoffPanelProps) {
     <Stack gap={5}>
       <Text size="sm">
         A page that says what your design system is: its choices and fonts, its colours, every
-        token’s value, the members your screens use and every one-off with its reason. Studio writes
-        it from the project when you download it, so it is never out of date.
+        token’s value, the components your screens use and every one-off with its reason. Studio
+        writes it from the project when you download it, so it is never out of date.
       </Text>
       <DescriptionList
         orientation="horizontal"
@@ -673,9 +674,9 @@ function GuideView({ project, download }: HandoffPanelProps) {
           { term: 'Palettes', detail: String(guide.palettes.length) },
           {
             term: 'Tokens',
-            detail: `${String(tokens)} values, for ${String(guide.tokens.length)} ${guide.tokens.length === 1 ? 'pairing' : 'pairings'} in use`,
+            detail: `${String(tokens)} values, for ${String(guide.tokens.length)} ${guide.tokens.length === 1 ? 'look' : 'looks'} in use`,
           },
-          { term: 'Members in use', detail: String(guide.members.length) },
+          { term: 'Components in use', detail: String(guide.members.length) },
           { term: 'One-offs', detail: String(guide.oneOffs.length) },
           { term: 'Screens', detail: String(guide.screens.length) },
         ]}

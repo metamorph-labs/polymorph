@@ -4,7 +4,9 @@ import { useMemo, useState } from 'react'
 
 import { REGISTRY } from '../../registry'
 import { faultWords } from '../blocks/words'
+import { memberWords } from '../screen/names'
 import type { Dispatch } from '../state/context'
+import { lookTitle } from '../state/pairing-words'
 import { capitalised, impactWords, rungWords, wishWords } from './words'
 
 /**
@@ -50,7 +52,8 @@ export function OneOffQuestion({
   const [refusal, setRefusal] = useState<string | null>(null)
   const held = project.screens[screen]
   const node = held === undefined ? undefined : placeOf(held.root, element)?.node
-  const member = node !== undefined && 'component' in node ? memberOf(node.component) : 'element'
+  const member =
+    node !== undefined && 'component' in node ? memberWords(memberOf(node.component)) : 'element'
   const wished = wishWords(wish)
 
   // What each way would do, read with a sample reason until the designer writes theirs.
@@ -76,7 +79,7 @@ export function OneOffQuestion({
       value: 'system',
       label: 'Update the system',
       description: preview.update.ok
-        ? `Every ${member} in “${system}” gets ${wished}. ${impactWords(project, preview.update.impact)}`
+        ? `Every ${member} in “${lookTitle(system, project)}” gets ${wished}. ${impactWords(project, preview.update.impact)}`
         : `Not possible in the system: ${faultWords(preview.update.faults)}`,
       disabled: !preview.update.ok,
     },
@@ -98,7 +101,7 @@ export function OneOffQuestion({
     const label =
       way === 'here'
         ? `${member}: ${wished}, just here`
-        : `${capitalised(system)}: every ${member} gets ${wished}`
+        : `${lookTitle(system, project)}: every ${member} gets ${wished}`
     const result = dispatch(chosen.ops, { label })
     if (!result.ok) {
       setRefusal(faultWords(result.faults))

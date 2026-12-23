@@ -9,7 +9,7 @@ import { installThemes } from '../../themes'
 import type { StudioSlotProps } from '../shell/slots'
 import type { Session } from '../state/session'
 import { cleanUp, testSession } from '../state/session.fixture'
-import { loadStarter } from '../state/starter'
+import { loadTestStarterFiles } from '../starter/starter.fixture'
 import { StudioPage } from '../StudioPage'
 import { CANVAS_LAYERS, type CanvasLayerProps } from './layers'
 import { TOUR_TARGETS } from '../commands/tour'
@@ -48,7 +48,7 @@ function PreviewProbe({ project, view }: StudioSlotProps) {
 }
 
 async function open(): Promise<{ session: Session; page: HTMLElement }> {
-  const { session } = testSession({ loadStarter })
+  const { session } = testSession({ loadStarter: loadTestStarterFiles })
   expect(await session.newProject({ kind: 'starter', name: 'Northbeam' })).toBe(true)
   host = document.createElement('main')
   document.body.append(host)
@@ -287,7 +287,7 @@ describe('the Canvas area', () => {
   })
 
   it('offers a new screen on an empty canvas, and shows the new screen’s frame selected', async () => {
-    const { session } = testSession({ loadStarter })
+    const { session } = testSession({ loadStarter: loadTestStarterFiles })
     await session.newProject({ kind: 'look', name: 'Fresh', system: 'plain', palette: 'neutral' })
     host = document.createElement('main')
     document.body.append(host)

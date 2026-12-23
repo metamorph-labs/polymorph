@@ -126,6 +126,15 @@ export function inViewport(text: string, width: number, height: number): string 
     .join('')
 }
 
+/**
+ * Every element in its settled state. An SVG shown as an image starts each entrance animation at its
+ * beginning, and the picture is read at once, so a chart that fades in would not be in it. This is
+ * what a member draws where a person asks for reduced motion. A scrollbar is left out too: a picture
+ * does not scroll.
+ */
+const SETTLED =
+  '*,*::before,*::after{animation:none!important;transition:none!important;scrollbar-width:none!important}'
+
 /** The type of a font file, by its first bytes. */
 function fontType(bytes: Uint8Array): string {
   const tag = String.fromCharCode(...bytes.subarray(0, 4))
@@ -227,7 +236,7 @@ export async function snapshot(faces: readonly SentFace[] = []): Promise<Snapsho
   for (const attribute of page.attributes) html.setAttribute(attribute.name, attribute.value)
   const head = document.createElementNS(XHTML, 'head')
   const style = document.createElementNS(XHTML, 'style')
-  style.textContent = `${sentFacesText(faces)}\n${inViewport(await sheetsText(), width, page.clientHeight)}`
+  style.textContent = `${sentFacesText(faces)}\n${inViewport(await sheetsText(), width, page.clientHeight)}\n${SETTLED}`
   head.append(style)
   html.append(head, body)
 

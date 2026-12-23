@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { installThemes } from '../../../themes'
-import { loadStarter } from '../../starter/starter'
+import { loadTestStarter } from '../../starter/starter.fixture'
 import { drawSection, inspect, type Drawn } from '../section.fixture'
 import { INSPECTOR_SECTIONS } from '../sections'
 import { FlowSection } from './FlowSection'
@@ -16,7 +16,7 @@ import { FlowSection } from './FlowSection'
  * the screen lists what leads from it and to it, and removes an arrow.
  */
 
-const starter: Project = await loadStarter()
+const starter: Project = await loadTestStarter()
 
 const SIGN_IN = 'scr_signin00'
 const SIGN_IN_BUTTON = 'n_umck6cv2'

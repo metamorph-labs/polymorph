@@ -59,7 +59,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'empty',
     title: 'Empty',
-    description: 'A blank screen to build from members.',
+    description: 'A blank screen to build on.',
     member: null,
     root: { id: 'n_empty000', component: 'Stack', props: { gap: 4 } },
   },

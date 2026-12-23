@@ -25,7 +25,7 @@ import { useMemo, useState } from 'react'
 
 import { Swatch } from '../../harness/studio/Swatch'
 import { REGISTRY } from '../../registry'
-import { screenTitle } from '../screen/names'
+import { screenTitle, memberWords } from '../screen/names'
 import type { Dispatch } from '../state/context'
 import {
   decisionKey,
@@ -60,12 +60,17 @@ export interface MemberPanelProps {
 /** Whether a value is a colour a swatch can show. */
 const isColour = (value: string) => /^(#|rgb|hsl|oklch|oklab|color\()/i.test(value)
 
-/** A token's value, with a swatch when it is a colour. */
-function Value({ value }: { value: string }) {
+/** A token's value, with a swatch when it is a colour, and the mode when the other's differs. */
+function Value({ value, mode }: { value: string; mode?: 'Light' | 'Dark' }) {
   return (
     <Inline gap={2} align="center">
       {isColour(value) ? <Swatch color={value} /> : null}
       <Text size="sm">{value}</Text>
+      {mode === undefined ? null : (
+        <Text size="sm" tone="secondary">
+          {mode}
+        </Text>
+      )}
     </Inline>
   )
 }
@@ -78,6 +83,7 @@ export function MemberPanel({
   dispatch,
   onClose,
 }: MemberPanelProps) {
+  const name = memberWords(member.name)
   const system = project.systems[pairing.system]
   const decisions = memberDecisions(member)
   const exceptions = exceptionsOf(system, member)
@@ -127,7 +133,7 @@ export function MemberPanel({
       return
     }
     const done = dispatch(built.ops, {
-      label: `${member.name}: ${decisionLabel(exception).toLowerCase()}, ${stepLabel(exception, rows).toLowerCase()}`,
+      label: `${name}: ${decisionLabel(exception).toLowerCase()}, ${stepLabel(exception, rows).toLowerCase()}`,
     })
     if (!done.ok) {
       setFault(done.faults.map((each) => each.message).join(' '))
@@ -143,7 +149,7 @@ export function MemberPanel({
     const built = removeMemberException(project, system.name, exception)
     if (!built.ok || built.ops.length === 0) return
     dispatch(built.ops, {
-      label: `${member.name}: back to the system’s ${decisionLabel(exception).toLowerCase()}`,
+      label: `${name}: back to the system’s ${decisionLabel(exception).toLowerCase()}`,
     })
   }
 
@@ -155,22 +161,22 @@ export function MemberPanel({
       }}
       side="end"
       size="lg"
-      title={member.name}
+      title={name}
       description={member.purpose}
       closeLabel="Close"
     >
       <Stack gap={7}>
         <Stack gap={3}>
           <Heading level={3} size="md">
-            {`Changes for ${member.name}`}
+            {`Changes for ${name}`}
           </Heading>
           <Text size="sm" tone="secondary">
-            {`A change here applies to ${member.name} alone, everywhere it appears. The rest of your system stays as it is.`}
+            {`A change here applies to ${name} alone, everywhere it appears. The rest of your system stays as it is.`}
           </Text>
           {exceptions.length === 0 ? (
-            <Text size="sm">{`${member.name} follows your system in every way.`}</Text>
+            <Text size="sm">{`${name} follows your system in every way.`}</Text>
           ) : (
-            <List label={`Changes for ${member.name}`}>
+            <List label={`Changes for ${name}`}>
               {exceptions.map((exception) => (
                 <List.Item
                   key={decisionKey(exception)}
@@ -193,7 +199,7 @@ export function MemberPanel({
 
         {decisions.length === 0 ? (
           <Text size="sm" tone="secondary">
-            {`${member.name} has no corners, shadow or padding of its own to change. It follows your whole system.`}
+            {`${name} has no corners, shadow or padding of its own to change. It follows your whole system.`}
           </Text>
         ) : (
           <Stack gap={4}>
@@ -242,8 +248,8 @@ export function MemberPanel({
             {reach === null ? null : (
               <Text size="sm" tone="secondary">
                 {reach.screens.length === 0
-                  ? impactWords(member.name, reach.screens, reach.wearing.length)
-                  : `This changes ${impactWords(member.name, reach.screens, reach.wearing.length)}: ${reach.screens.map((screen) => screenTitle(screen.name)).join(', ')}.`}
+                  ? impactWords(name, reach.screens, reach.wearing.length)
+                  : `This changes ${impactWords(name, reach.screens, reach.wearing.length)}: ${reach.screens.map((screen) => screenTitle(screen.name)).join(', ')}.`}
               </Text>
             )}
             <Inline>
@@ -257,26 +263,25 @@ export function MemberPanel({
             What it’s made of
           </Heading>
           <Text size="sm" tone="secondary">
-            {`Every token ${member.name} reads, with its value in light and in dark.`}
+            {`Every token ${name} reads, with its value in light and in dark.`}
           </Text>
           {!table.ok ? (
             <Text size="sm">{table.faults.map((each) => each.message).join(' ')}</Text>
           ) : tokens.length === 0 ? (
-            <Text size="sm">{`${member.name} reads no token of its own.`}</Text>
+            <Text size="sm">{`${name} reads no token of its own.`}</Text>
           ) : (
-            <Table caption={`Tokens ${member.name} reads`} label={`Tokens ${member.name} reads`}>
+            <Table caption={`Tokens ${name} reads`} label={`Tokens ${name} reads`}>
               <Table.Head>
                 <Table.Row>
                   <Table.Header>Token</Table.Header>
-                  <Table.Header>Light</Table.Header>
-                  <Table.Header>Dark</Table.Header>
+                  <Table.Header>Value</Table.Header>
                 </Table.Row>
               </Table.Head>
               <Table.Body>
                 {tokens.map((token) => (
                   <Table.Row key={token.name}>
                     <Table.Cell>
-                      <Stack gap={1}>
+                      <Stack gap={1} align="start">
                         <Inline gap={2} align="center">
                           <Text size="sm">{familyLabel(token.family)}</Text>
                           {token.source === 'derived' ? null : (
@@ -289,10 +294,14 @@ export function MemberPanel({
                       </Stack>
                     </Table.Cell>
                     <Table.Cell>
-                      <Value value={token.light} />
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Value value={token.dark} />
+                      {token.light === token.dark ? (
+                        <Value value={token.light} />
+                      ) : (
+                        <Stack gap={1}>
+                          <Value value={token.light} mode="Light" />
+                          <Value value={token.dark} mode="Dark" />
+                        </Stack>
+                      )}
                     </Table.Cell>
                   </Table.Row>
                 ))}

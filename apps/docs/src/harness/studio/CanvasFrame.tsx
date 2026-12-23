@@ -11,7 +11,7 @@ import { ScreenFrame, type FrameDrawn, type FrameRequest } from './ScreenFrame'
  *
  * A frame shows what its owner gives it: the screen drawn live in a screen frame, a still picture
  * of it as a bitmap, both while the live frame loads over its picture, or neither, for a frame
- * the canvas does not draw. The screen inside is inert: a press on a frame is the canvas's, to
+ * the canvas has not drawn yet, which is a plain sheet a step darker than a drawn one. The screen inside is inert: a press on a frame is the canvas's, to
  * select and move it, and no control of the screen is a stop of the page's tab order.
  *
  * The list is the canvas's list of frames for assistive technology: each frame is an item named
@@ -75,6 +75,7 @@ export function CanvasFrame({
       id={id}
       className={styles.frame}
       aria-label={label}
+      data-waiting={picture === null && !drawn ? '' : undefined}
       style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
     >
       {request === null ? null : (

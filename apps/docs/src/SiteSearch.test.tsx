@@ -97,6 +97,15 @@ describe('the shortcut', () => {
     expect(onOpenChange).toHaveBeenCalledWith(true)
   })
 
+  it('leaves a key that the page has taken for a search of its own', () => {
+    const take = (event: KeyboardEvent) => event.preventDefault()
+    document.body.addEventListener('keydown', take)
+    press({ key: 'k', metaKey: true })
+    press({ key: 'k', ctrlKey: true })
+    document.body.removeEventListener('keydown', take)
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
   it('opens the palette on / outside a text field, and leaves / to a field', () => {
     press({ key: '/' })
     expect(onOpenChange).toHaveBeenCalledTimes(1)

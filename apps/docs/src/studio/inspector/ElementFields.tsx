@@ -26,6 +26,7 @@ import {
   Textarea,
 } from '@polymorph/react-ui'
 
+import { drawnData } from '../../screen/expand'
 import { nodeName, quoted } from '../screen/commands'
 import { contentOf, textTarget } from '../screen/layers'
 import type { Dispatch } from '../state/context'
@@ -66,7 +67,7 @@ type Shown = ScreenValue | undefined | typeof MIXED
 
 /** The words the groups are headed with. */
 const GROUP_WORDS: Record<FieldGroup, string> = {
-  content: 'Text',
+  content: 'Labels',
   look: 'Look',
   behaviour: 'Behaviour',
   accessibility: 'Accessibility',
@@ -212,7 +213,9 @@ function ElementProps({
   // An element that draws words it holds and holds nothing yet takes its first words here, beside
   // a prop it draws as text, such as an Alert's title, which has a field of its own.
   const wordless = one && takesWords(member) && (first.children ?? []).length === 0
-  const content = one ? contentOf(first) : null
+  const content = one
+    ? contentOf(first, drawnData(screen as unknown as Record<string, unknown>, state))
+    : null
   const groups = (['content', 'look', 'behaviour', 'accessibility'] as const).map((group) => ({
     group,
     fields: fields.filter((field) => field.group === group),
@@ -668,7 +671,9 @@ function PropControl({
           <Input
             size="sm"
             value={typeof explicit === 'string' ? explicit : ''}
-            placeholder={value === MIXED ? 'Mixed' : (fallback ?? '')}
+            placeholder={
+              value === MIXED ? 'Mixed' : fallback === undefined ? '' : valueWords(fallback)
+            }
             disabled={disabled}
             onChange={(next) =>
               onSet(field, next === '' && !field.required ? undefined : next, quoted(next))

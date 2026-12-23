@@ -8,7 +8,7 @@ import { page, userEvent } from 'vitest/browser'
 
 import { REGISTRY } from '../../registry'
 import { installThemes } from '../../themes'
-import { loadStarter } from '../starter/starter'
+import { loadTestStarter } from '../starter/starter.fixture'
 import { START, type StudioView } from '../state/view-store'
 import { STUDIO_PAIRING } from '../StudioPage'
 import { selectOnCanvas } from './canvas-selection'
@@ -20,7 +20,7 @@ import { FOLLOW_KEYS, FollowArrows, followedFrame, followKeyOf } from './FollowA
  * arrive at it, and choosing one by keyboard follows it to the frame at its other end.
  */
 
-const starter: Project = await loadStarter()
+const starter: Project = await loadTestStarter()
 
 const INBOX_FRAME = 'frm_inbox000'
 const TICKET_FRAME = 'frm_ticket00'

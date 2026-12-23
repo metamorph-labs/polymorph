@@ -23,6 +23,12 @@
   box-shadow: var(--pm-shadow-raised);
 }
 
+/* Not drawn yet: darker than the screens beside it, so it reads as on its way and not as an empty
+   screen. The canvas has no motion of its own, because dozens of frames may wait at once. */
+.frame[data-waiting] {
+  background: var(--pm-bg-hover);
+}
+
 /* The screen drawn live, from the frame's top left corner, in every direction of text. */
 .live {
   position: absolute;

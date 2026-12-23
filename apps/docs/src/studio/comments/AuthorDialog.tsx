@@ -1,5 +1,5 @@
-import { Button, Dialog, FormField, Input, Stack } from '@polymorph/react-ui'
-import { useState } from 'react'
+import { Button, Dialog, FormField, Input } from '@polymorph/react-ui'
+import { useState, type FormEvent } from 'react'
 
 import { AUTHOR_LIMIT, keepAuthor, readAuthor } from './author'
 
@@ -52,7 +52,13 @@ export function AuthorDialog({ open, onOpenChange, onNamed }: AuthorDialogProps)
         </>
       }
     >
-      <Stack gap={4}>
+      {/* A form, so Enter in the field keeps the name as the button does. */}
+      <form
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault()
+          keep()
+        }}
+      >
         <FormField label="Name" error={error}>
           <Input
             value={name}
@@ -65,7 +71,7 @@ export function AuthorDialog({ open, onOpenChange, onNamed }: AuthorDialogProps)
             }}
           />
         </FormField>
-      </Stack>
+      </form>
     </Dialog>
   )
 }

@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { REGISTRY } from '../../registry'
 import type { StudioSlotProps } from '../shell/slots'
 import { counted, faultWords, listWords } from '../blocks/words'
+import { memberWords } from '../screen/names'
 import { capitalised, impactWords, oneOffWords, placeWords, wishWords } from './words'
 
 /**
@@ -86,7 +87,7 @@ export function OneOffsList({ project, writable, dispatch, setView }: StudioSlot
       return
     }
     const result = dispatch(built.ops, {
-      label: `${place.member}: undo ${oneOffWords(place)}`,
+      label: `${memberWords(place.member)}: undo ${oneOffWords(place)}`,
     })
     if (!result.ok) setRefusal(faultWords(result.faults))
   }
@@ -107,7 +108,7 @@ export function OneOffsList({ project, writable, dispatch, setView }: StudioSlot
           <Alert
             key={group.key}
             tone="info"
-            title={`${group.member}: ${oneOffWords(group.places[0] as OneOffPlace)} in ${counted(group.places.length, 'place')}`}
+            title={`${memberWords(group.member)}: ${oneOffWords(group.places[0] as OneOffPlace)} in ${counted(group.places.length, 'place')}`}
             action={
               <Button
                 variant="ghost"
@@ -118,7 +119,7 @@ export function OneOffsList({ project, writable, dispatch, setView }: StudioSlot
               />
             }
           >
-            {`The same one-off is made in ${counted(group.places.length, 'place')}. Fold it into the system so every ${group.member} follows.`}
+            {`The same one-off is made in ${counted(group.places.length, 'place')}. Fold it into the system so every ${memberWords(group.member).toLowerCase()} follows.`}
           </Alert>
         ))}
 
@@ -127,7 +128,7 @@ export function OneOffsList({ project, writable, dispatch, setView }: StudioSlot
           group.places.map((place) => (
             <List.Item
               key={`${place.screen ?? place.block ?? ''}/${place.element}`}
-              title={`${place.member}: ${oneOffWords(place)}`}
+              title={`${memberWords(place.member)}: ${oneOffWords(place)}`}
               description={`${placeWords(project, place)}. ${capitalised(place.because)}`}
               onSelect={() => show(place)}
               trailingActions={[

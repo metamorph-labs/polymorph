@@ -45,7 +45,8 @@ import {
  *
  * The canvas is a focusable `application`, as ImageEditor's stage is, because a screen reader in
  * its reading mode keeps the arrow keys for itself. Its description says what the keys do. Its
- * zoom is shown at its bottom end and said once it has stopped changing, and `onViewChange`
+ * zoom is shown at its bottom end, unless the owner's controls show it, and said once it has stopped
+ * changing, and `onViewChange`
  * reports every view after the first.
  */
 export interface CanvasProps {
@@ -342,14 +343,21 @@ export function Canvas({
         )}
       </div>
       {notice === undefined ? null : <div className={styles.notice}>{notice}</div>}
-      {controls === undefined ? null : <div className={styles.controls}>{controls}</div>}
+      {controls === undefined ? null : (
+        <div className={styles.controls}>
+          <div className={styles.dock}>{controls}</div>
+        </div>
+      )}
       <p id={descriptionId} hidden>
         {description}
       </p>
-      {/* Drawn for the eye. A screen reader hears the zoom from the status below, once it rests. */}
-      <p className={styles.zoom} aria-hidden="true">
-        {percent}%
-      </p>
+      {/* Drawn for the eye, where the owner's controls do not show it. A screen reader hears the
+          zoom from the status below, once it rests. */}
+      {controls === undefined ? (
+        <p className={styles.zoom} aria-hidden="true">
+          {percent}%
+        </p>
+      ) : null}
       <p className={styles.said} role="status">
         {said}
       </p>
