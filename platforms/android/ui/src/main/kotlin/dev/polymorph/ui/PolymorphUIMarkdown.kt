@@ -12,6 +12,11 @@
 // links, images, autolinks, hard breaks), with `[n]` a citation mark when the
 // reply has `n` sources. Setext headings are read for `===` only; a line of
 // `---` is always a rule. `MarkdownSyntaxTest` holds it to the web's tests.
+//
+// The source may be hostile, because a reply can repeat text another person
+// wrote. So the time a parse takes grows with the length of the source, and
+// nesting and the cells a table adds have the web's limits (`NESTED_MOST`,
+// `PADDED_MOST`).
 
 package dev.polymorph.ui
 
@@ -48,14 +53,17 @@ sealed interface PMMarkdownBlock {
 }
 
 object PMMarkdownSyntax {
-    private val FENCE = Regex("""^ {0,3}(`{3,}|~{3,})[ \t]*([^`\s]*)[^`]*$""")
+    // Each expression has one way to divide a run of characters among its parts, as the web's
+    // have. A possessive quantifier (`*+`) gives nothing back, so a line that fails to match is
+    // not tried at every division, and a repeated group does not deepen the stack.
+    private val FENCE = Regex("""^ {0,3}(`{3,}+|~{3,}+)[ \t]*+([^`\s]*+)[^`]*+$""")
     private val FENCE_CLOSE = Regex("""^ {0,3}(`{3,}|~{3,})[ \t]*$""")
-    private val HEADING = Regex("""^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*#*[ \t]*$""")
-    private val RULE = Regex("""^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$""")
+    private val HEADING = Regex("""^ {0,3}(#{1,6})(?:[ \t]++((?:.*?(?:[^ \t#\n\r\u0085\u2028\u2029]|#(?!#)))??))?(?:[ \t]*+#++)?[ \t]*+$""")
+    private val RULE = Regex("""^ {0,3}(?:(?:-[ \t]*+){3,}+|(?:\*[ \t]*+){3,}+|(?:_[ \t]*+){3,}+)$""")
     private val SETEXT_H1 = Regex("""^ {0,3}=+[ \t]*$""")
     private val QUOTE = Regex("""^ {0,3}>[ ]?(.*)$""")
     private val LIST_ITEM = Regex("""^( {0,3})([-*+]|\d{1,9}[.)])([ \t]+|$)(.*)$""")
-    private val TABLE_DELIMITER = Regex("""^[ \t]*\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$""")
+    private val TABLE_DELIMITER = Regex("""^[ \t]*+(?:\|[ \t]*+)?:?-++:?[ \t]*+(?:\|[ \t]*+:?-++:?[ \t]*+)*+(?:\|[ \t]*+)?$""")
     private val BLANK = Regex("""^[ \t]*$""")
     private val DIGIT = Regex("""^\d""")
     private val LINE_ENDS = Regex("""\r\n?""")
@@ -64,7 +72,7 @@ object PMMarkdownSyntax {
     fun parse(source: String, citations: Int = 0): List<PMMarkdownBlock> =
         blocks(source.replace(LINE_ENDS, NEWLINE).split(NEWLINE), citations)
 
-    private fun blocks(lines: List<String>, citations: Int): List<PMMarkdownBlock> {
+    private fun blocks(lines: List<String>, citations: Int, depth: Int = 0): List<PMMarkdownBlock> {
         val blocks = mutableListOf<PMMarkdownBlock>()
         val paragraph = mutableListOf<String>()
         fun flush() {
@@ -130,7 +138,7 @@ object PMMarkdownSyntax {
                 continue
             }
 
-            if (QUOTE.containsMatchIn(line)) {
+            if (depth < NESTED_MOST && QUOTE.containsMatchIn(line)) {
                 flush()
                 val inner = mutableListOf<String>()
                 while (at < lines.size) {
@@ -138,14 +146,14 @@ object PMMarkdownSyntax {
                     inner += quoted.groupValues[1]
                     at += 1
                 }
-                blocks += PMMarkdownBlock.Quote(blocks(inner, citations))
+                blocks += PMMarkdownBlock.Quote(blocks(inner, citations, depth + 1))
                 continue
             }
 
-            val item = LIST_ITEM.find(line)
+            val item = if (depth < NESTED_MOST) LIST_ITEM.find(line) else null
             if (item != null && !(paragraph.isNotEmpty() && DIGIT.containsMatchIn(item.groupValues[2]) && item.groupValues[2] != FIRST_ORDERED)) {
                 flush()
-                val (list, next) = list(lines, at, citations)
+                val (list, next) = list(lines, at, citations, depth + 1)
                 blocks += list
                 at = next
                 continue
@@ -157,9 +165,12 @@ object PMMarkdownSyntax {
                 if (header.size == align.size) {
                     flush()
                     val rows = mutableListOf<List<List<PMMarkdownInline>>>()
+                    var padded = 0
                     at += 2
                     while (at < lines.size && PIPE in lines[at] && !BLANK.matches(lines[at])) {
                         val cells = splitRow(lines[at])
+                        padded += maxOf(0, header.size - cells.size)
+                        if (padded > PADDED_MOST) break
                         // A short row is padded and a long one trimmed: a table still
                         // being written has an unfinished last row.
                         rows += List(header.size) { column -> inlines(cells.getOrElse(column) { EMPTY }, citations) }
@@ -219,7 +230,7 @@ object PMMarkdownSyntax {
      * a nested list, a fence or a second paragraph; each item is parsed again
      * as blocks.
      */
-    private fun list(lines: List<String>, start: Int, citations: Int): Pair<PMMarkdownBlock, Int> {
+    private fun list(lines: List<String>, start: Int, citations: Int, depth: Int): Pair<PMMarkdownBlock, Int> {
         val first = LIST_ITEM.find(lines[start])!!
         val ordered = DIGIT.containsMatchIn(first.groupValues[2])
         val startNumber = if (ordered) first.groupValues[2].takeWhile { it.isDigit() }.toInt() else 1
@@ -264,7 +275,7 @@ object PMMarkdownSyntax {
                 break
             }
 
-            items += blocks(body, citations)
+            items += blocks(body, citations, depth)
 
             // Blank lines between items belong to the list and do not end it.
             while (at < lines.size && BLANK.matches(lines[at])) {
@@ -289,15 +300,12 @@ object PMMarkdownSyntax {
         "nbsp" to " ",
     )
 
-    private val BARE_URL = Regex("""^https?://[^\s<>()]+(?:\([^\s<>()]*\)[^\s<>()]*)*""")
+    private val BARE_URL = Regex("""https?://[^\s<>()]++(?:\([^\s<>()]*+\)[^\s<>()]*+)*+""")
     private val ESCAPABLE = Regex("""[\\`*_{}\[\]()#+\-.!~<>|]""")
-    private val CITE = Regex("""^\[(\d{1,3})]""")
-    private val AUTOLINK = Regex("""^<(https?://[^\s<>]+|mailto:[^\s<>]+)>""")
-    private val ENTITY = Regex("""^&(#\d{1,6}|#x[0-9a-f]{1,5}|[a-z]+);""", RegexOption.IGNORE_CASE)
+    private val CITE = Regex("""\[(\d{1,3})]""")
+    private val AUTOLINK = Regex("""<(https?://[^\s<>]+|mailto:[^\s<>]+)>""")
+    private val ENTITY = Regex("""&(#\d{1,6}|#x[0-9a-f]{1,5}|[a-z]+);""", RegexOption.IGNORE_CASE)
     private val BEFORE_URL = Regex("""[\s(]""")
-    private val TRAILING = Regex("""[.,;:!?'"]+$""")
-    private val TRAILING_SPACES = Regex(""" +$""")
-    private val TITLE = Regex("""\s+("[^"]*"|'[^']*')$""")
     private val SPACE = Regex("""\s""")
     private val WORD = Regex("""\w""")
 
@@ -308,7 +316,16 @@ object PMMarkdownSyntax {
      */
     fun safeHref(raw: String): String? = PMContentAddress.check(raw)
 
-    fun inlines(text: String, citations: Int = 0): List<PMMarkdownInline> {
+    fun inlines(text: String, citations: Int = 0): List<PMMarkdownInline> = inlines(text, citations, 0)
+
+    /** The inline run of `text`, `depth` being how many emphases and links it is inside. */
+    private fun inlines(text: String, citations: Int, depth: Int): List<PMMarkdownInline> {
+        // Read once for the whole text, so an opener that never closes does not scan to the end again.
+        val pairs by lazy(LazyThreadSafetyMode.NONE) { Pairs(text) }
+        val unclosed = mutableSetOf<String>()
+        fun inside(inner: String): List<PMMarkdownInline> =
+            if (depth < NESTED_MOST) inlines(inner, citations, depth + 1) else listOf(PMMarkdownInline.Text(inner))
+
         val nodes = mutableListOf<PMMarkdownInline>()
         val buffer = StringBuilder()
         fun flush() {
@@ -340,7 +357,7 @@ object PMMarkdownSyntax {
             // A line break inside a paragraph: hard after two spaces, soft otherwise.
             if (character == '\n') {
                 if (buffer.endsWith(TWO_SPACES)) {
-                    val kept = buffer.toString().replace(TRAILING_SPACES, EMPTY)
+                    val kept = buffer.trimEnd(' ')
                     buffer.clear()
                     buffer.append(kept)
                     flush()
@@ -369,7 +386,7 @@ object PMMarkdownSyntax {
             }
 
             if (character == '!' && text.getOrNull(at + 1) == '[') {
-                val image = bracketed(text, at + 1)
+                val image = bracketed(text, at + 1, pairs)
                 if (image != null) {
                     val src = safeHref(image.target)
                     if (src != null) {
@@ -384,7 +401,7 @@ object PMMarkdownSyntax {
             }
 
             if (character == '[') {
-                val cite = CITE.find(text.substring(at))
+                val cite = CITE.matchAt(text, at)
                 if (cite != null && text.getOrNull(at + cite.value.length) != '(') {
                     val index = cite.groupValues[1].toInt()
                     if (index in 1..citations) {
@@ -394,14 +411,14 @@ object PMMarkdownSyntax {
                         continue
                     }
                 }
-                val link = bracketed(text, at)
+                val link = bracketed(text, at, pairs)
                 if (link != null) {
                     val href = safeHref(link.target)
                     flush()
                     if (href != null) {
-                        nodes += PMMarkdownInline.Link(href, inlines(link.label, citations))
+                        nodes += PMMarkdownInline.Link(href, inside(link.label))
                     } else {
-                        nodes += inlines(link.label, citations)
+                        nodes += inside(link.label)
                     }
                     at = link.end
                     continue
@@ -409,7 +426,7 @@ object PMMarkdownSyntax {
             }
 
             if (character == '<') {
-                val auto = AUTOLINK.find(text.substring(at))
+                val auto = AUTOLINK.matchAt(text, at)
                 if (auto != null) {
                     val target = auto.groupValues[1]
                     val href = safeHref(target)
@@ -421,7 +438,7 @@ object PMMarkdownSyntax {
             }
 
             if (character == '&') {
-                val entity = ENTITY.find(text.substring(at))
+                val entity = ENTITY.matchAt(text, at)
                 if (entity != null) {
                     val name = entity.groupValues[1]
                     val decoded = when {
@@ -438,11 +455,10 @@ object PMMarkdownSyntax {
             }
 
             if (character == 'h' && (at == 0 || BEFORE_URL.matches(text[at - 1].toString()))) {
-                val url = BARE_URL.find(text.substring(at))
+                val url = BARE_URL.matchAt(text, at)
                 if (url != null) {
-                    var raw = url.value
                     // Trailing prose punctuation belongs to the sentence, not the address.
-                    TRAILING.find(raw)?.let { raw = raw.dropLast(it.value.length) }
+                    val raw = url.value.trimEnd { it in PROSE_END }
                     val href = safeHref(raw)
                     if (href != null) {
                         flush()
@@ -453,10 +469,10 @@ object PMMarkdownSyntax {
                 }
             }
 
-            val emphasis = emphasis(text, at)
+            val emphasis = emphasis(text, at, unclosed)
             if (emphasis != null) {
                 flush()
-                val inner = inlines(text.substring(at + emphasis.marker.length, emphasis.close), citations)
+                val inner = inside(text.substring(at + emphasis.marker.length, emphasis.close))
                 nodes += when (emphasis.kind) {
                     Kind.Strong -> PMMarkdownInline.Strong(inner)
                     Kind.Em -> PMMarkdownInline.Em(inner)
@@ -486,56 +502,47 @@ object PMMarkdownSyntax {
     private class Bracketed(val label: String, val target: String, val end: Int)
 
     /**
+     * Where each `[` and `(` of a text closes, by its index: 0 where it never
+     * does. Brackets and parentheses are each balanced by themselves, escapes skipped.
+     */
+    private class Pairs(text: String) {
+        val brackets = IntArray(text.length)
+        val parens = IntArray(text.length)
+
+        init {
+            val openBrackets = ArrayDeque<Int>()
+            val openParens = ArrayDeque<Int>()
+            var index = 0
+            while (index < text.length) {
+                when (text[index]) {
+                    '\\' -> index += 1
+                    '[' -> openBrackets.addLast(index)
+                    '(' -> openParens.addLast(index)
+                    ']' -> openBrackets.removeLastOrNull()?.let { brackets[it] = index }
+                    ')' -> openParens.removeLastOrNull()?.let { parens[it] = index }
+                }
+                index += 1
+            }
+        }
+    }
+
+    /**
      * `[label](target "title")`, with balanced brackets, so a nested image or a
      * bracketed word in the label does not end it early. Null when it is
      * unfinished, as it is while streaming: its characters draw as text until
      * the closing parenthesis arrives.
      */
-    private fun bracketed(text: String, open: Int): Bracketed? {
-        var depth = 0
-        var close = -1
-        var index = open
-        while (index < text.length) {
-            val character = text[index]
-            if (character == '\\') {
-                index += 2
-                continue
-            }
-            if (character == '[') {
-                depth += 1
-            } else if (character == ']') {
-                depth -= 1
-                if (depth == 0) {
-                    close = index
-                    break
-                }
-            }
-            index += 1
-        }
-        if (close == -1 || text.getOrNull(close + 1) != '(') return null
-
-        var parens = 0
-        index = close + 1
-        while (index < text.length) {
-            val character = text[index]
-            if (character == '\\') {
-                index += 2
-                continue
-            }
-            if (character == '(') {
-                parens += 1
-            } else if (character == ')') {
-                parens -= 1
-                if (parens == 0) {
-                    val inside = text.substring(close + 2, index).trim()
-                    // An optional quoted title is dropped: the vocabulary has no tooltip for it.
-                    val target = inside.replace(TITLE, EMPTY).trim()
-                    return Bracketed(text.substring(open + 1, close), target, index + 1)
-                }
-            }
-            index += 1
-        }
-        return null
+    private fun bracketed(text: String, open: Int, pairs: Pairs): Bracketed? {
+        val close = pairs.brackets[open]
+        if (close == 0 || text.getOrNull(close + 1) != '(') return null
+        val end = pairs.parens[close + 1]
+        if (end == 0) return null
+        val inside = text.substring(close + 2, end).trim()
+        // An optional quoted title is dropped: the vocabulary has no tooltip for it.
+        val quote = inside.lastOrNull()
+        val title = if (quote == '"' || quote == '\'') inside.lastIndexOf(quote, inside.length - 2) else -1
+        val titled = title > 0 && SPACE.matches(inside[title - 1].toString())
+        return Bracketed(text.substring(open + 1, close), if (titled) inside.substring(0, title).trim() else inside, end + 1)
     }
 
     private enum class Kind { Strong, Em, Strike }
@@ -556,10 +563,14 @@ object PMMarkdownSyntax {
      * preceded by it, and the underscore forms neither open nor close inside a
      * word, so `snake_case_name` is three words. An unclosed run is null and
      * draws as text, which is the streaming case.
+     *
+     * Whether a marker can close at a place does not depend on where it opened,
+     * so once one opener finds no close no later one has one, and `unclosed`
+     * keeps the marker so the rest of the text is not searched again.
      */
-    private fun emphasis(text: String, at: Int): Emphasis? {
+    private fun emphasis(text: String, at: Int, unclosed: MutableSet<String>): Emphasis? {
         for ((marker, kind) in MARKERS) {
-            if (!text.startsWith(marker, at)) continue
+            if (marker in unclosed || !text.startsWith(marker, at)) continue
             val after = text.getOrNull(at + marker.length)
             if (after == null || SPACE.matches(after.toString()) || after == marker[0]) continue
             if (marker[0] == '_' && at > 0 && WORD.matches(text[at - 1].toString())) continue
@@ -576,6 +587,7 @@ object PMMarkdownSyntax {
                 if (flanks && wordBound && following != marker[0]) return Emphasis(marker, kind, close)
                 search = close + marker.length
             }
+            unclosed += marker
         }
         return null
     }
@@ -632,6 +644,19 @@ object PMMarkdownSyntax {
         is PMMarkdownBlock.Items -> endsInProse(last.items.lastOrNull() ?: emptyList())
         else -> false
     }
+
+    /**
+     * The most levels of quotes and lists inside each other, and of emphasis and
+     * links inside each other. Each level is a call of the parser and of the
+     * member that draws the tree. Past the limit the markers are text.
+     */
+    private const val NESTED_MOST = 32
+
+    /** The most empty cells a table adds to its short rows; it ends at the row that would pass it. */
+    private const val PADDED_MOST = 10_000
+
+    /** The punctuation that ends a sentence and not an address. */
+    private const val PROSE_END = ".,;:!?'\""
 
     private const val NEWLINE = "\n"
     private const val EMPTY = ""

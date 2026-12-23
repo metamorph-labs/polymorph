@@ -98,7 +98,10 @@ a source as its title or number with no link. A source's domain is shown only wh
 with where its link goes. Heading levels are relative to the reply's shallowest heading, never to
 the page's levels. The supported syntax is the CommonMark core that models actually write
 (`design/components/markdown.md` has the table), plus one addition of this tier's own: `[n]` is a
-`Citation` to the nth item of the `sources` the member receives.
+`Citation` to the nth item of the `sources` the member receives. The time a parse takes
+grows with the length of the reply, and nesting has a limit, so a reply that repeats hostile text
+does not hold up the page or the server that renders it. A product still limits the length of
+text people send it.
 
 **Pictures are the product's decision.** A model's reply is shaped by what it read: a web page, a
 document, a tool's result. Text written there can make the reply hold a link or a picture its

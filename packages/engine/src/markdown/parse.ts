@@ -20,6 +20,11 @@
  * `[n]` is a citation mark when the member has `n` sources. Setext headings
  * are recognised for `===` only. A line of `---` is always a rule, because
  * that is what models mean by it.
+ *
+ * The source may be hostile, because a reply can repeat text another person
+ * wrote, and the parse blocks the page or the server that runs it. So its time
+ * grows with the length of the source, and nesting and the cells a table adds
+ * have limits (`NESTED_MOST`, `PADDED_MOST`). `limits.test.ts` holds it to both.
  */
 
 import { contentAddress } from '../address'
@@ -69,14 +74,39 @@ export interface MarkdownParseOptions {
 /* Blocks                                                                      */
 /* -------------------------------------------------------------------------- */
 
-const FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*([^`\s]*)[^`]*$/
-const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*#*[ \t]*$/
+/*
+ * Each expression has one way to divide a run of characters among its parts.
+ * Where two neighbouring parts could both take the same character, a line that
+ * fails to match is tried at every division, and the time grows with the square
+ * or the cube of its length. A lookahead after a quantifier stops it from giving
+ * characters back to the part after it.
+ */
+const FENCE = /^ {0,3}(`{3,}(?!`)|~{3,}(?!~))[ \t]*(?![ \t])([^`\s]*)(?![^`\s])[^`]*$/
+/** The text ends where the closing spaces and `#`s begin: at a character that is neither, or at a `#` before no other. */
+const HEADING =
+  /^ {0,3}(#{1,6})(?:[ \t]+(?![ \t])((?:.*?(?:[^ \t#\n\r\u2028\u2029]|#(?!#)))??))?(?:[ \t]*#+)?[ \t]*$/
 const RULE = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/
 const SETEXT_H1 = /^ {0,3}=+[ \t]*$/
 const QUOTE = /^ {0,3}>[ ]?(.*)$/
 const LIST_ITEM = /^( {0,3})([-*+]|\d{1,9}[.)])([ \t]+|$)(.*)$/
-const TABLE_DELIMITER = /^[ \t]*\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/
+const TABLE_DELIMITER = /^[ \t]*(?:\|[ \t]*)?:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*(?:\|[ \t]*)?$/
 const BLANK = /^[ \t]*$/
+
+/**
+ * The most levels of quotes and lists inside each other, and of emphasis and
+ * links inside each other. Each level is a call of the parser and of the
+ * member that draws the tree, so a line of thousands of `>` would end the
+ * stack. Past the limit the markers are text.
+ */
+const NESTED_MOST = 32
+
+/**
+ * The most empty cells a table adds to its short rows. A row of one character
+ * under a wide header would otherwise add a cell for each column, so a small
+ * source could fill the memory. The table ends at the row that would pass the
+ * limit, and the lines from there are text.
+ */
+const PADDED_MOST = 10_000
 
 export function parseMarkdown(source: string, options: MarkdownParseOptions = {}): MarkdownBlock[] {
   const text = source.replace(/\r\n?/g, '\n')
@@ -156,12 +186,14 @@ function parseExtending(text: string, options: MarkdownParseOptions): MarkdownBl
 
 /**
  * The blocks of `lines`. With `starts`, records each line that begins a block
- * while no paragraph is open, with the number of blocks before it.
+ * while no paragraph is open, with the number of blocks before it. `depth` is
+ * how many quotes and lists the lines are inside.
  */
 function parseBlocks(
   lines: string[],
   options: MarkdownParseOptions,
   starts?: Map<number, number>,
+  depth = 0,
 ): MarkdownBlock[] {
   const blocks: MarkdownBlock[] = []
   let paragraph: string[] = []
@@ -236,7 +268,7 @@ function parseBlocks(
       continue
     }
 
-    if (QUOTE.test(line)) {
+    if (depth < NESTED_MOST && QUOTE.test(line)) {
       flushParagraph()
       const inner: string[] = []
       while (at < lines.length) {
@@ -245,14 +277,14 @@ function parseBlocks(
         inner.push(quoted[1] ?? '')
         at += 1
       }
-      blocks.push({ kind: 'quote', children: parseBlocks(inner, options) })
+      blocks.push({ kind: 'quote', children: parseBlocks(inner, options, undefined, depth + 1) })
       continue
     }
 
-    const item = LIST_ITEM.exec(line)
+    const item = depth < NESTED_MOST ? LIST_ITEM.exec(line) : null
     if (item && !(paragraph.length > 0 && /^\d/.test(item[2] as string) && item[2] !== '1.')) {
       flushParagraph()
-      const result = readList(lines, at, options)
+      const result = readList(lines, at, options, depth + 1)
       blocks.push(result.list)
       at = result.next
       continue
@@ -268,6 +300,7 @@ function parseBlocks(
       if (header.length === align.length) {
         flushParagraph()
         const rows: MarkdownInline[][][] = []
+        let padded = 0
         at += 2
         while (
           at < lines.length &&
@@ -275,6 +308,8 @@ function parseBlocks(
           !BLANK.test(lines[at] as string)
         ) {
           const cells = splitRow(lines[at] as string)
+          padded += Math.max(0, header.length - cells.length)
+          if (padded > PADDED_MOST) break
           // A short row is padded and a long one trimmed. A table still being
           // written has an incomplete last row, and it must still render as a
           // table.
@@ -342,6 +377,7 @@ function readList(
   lines: string[],
   start: number,
   options: MarkdownParseOptions,
+  depth: number,
 ): { list: MarkdownBlock; next: number } {
   const first = LIST_ITEM.exec(lines[start] as string) as RegExpExecArray
   const ordered = /^\d/.test(first[2] as string)
@@ -388,7 +424,7 @@ function readList(
       break
     }
 
-    items.push(parseBlocks(body, options))
+    items.push(parseBlocks(body, options, undefined, depth))
 
     // Blank lines between items belong to the list and do not end it.
     while (at < lines.length && BLANK.test(lines[at] as string)) {
@@ -422,6 +458,15 @@ const ENTITIES: Record<string, string> = {
 
 const BARE_URL = /^https?:\/\/[^\s<>()]+(?:\([^\s<>()]*\)[^\s<>()]*)*/
 
+const PROSE_END = '.,;:!?\'"'
+
+/** `text` without the characters of `set` at its end. An expression for it would start again at each of them. */
+function withoutEnd(text: string, set: string): string {
+  let end = text.length
+  while (end > 0 && set.includes(text[end - 1] as string)) end -= 1
+  return text.slice(0, end)
+}
+
 /**
  * Returns the target if a link or a picture may point at it, or `null`: the
  * engine's rule for an address from content (`contentAddress`,
@@ -434,7 +479,18 @@ export function safeHref(raw: string): string | null {
 }
 
 export function parseInlines(text: string, options: MarkdownParseOptions = {}): MarkdownInline[] {
+  return inlinesAt(text, options, 0)
+}
+
+/** The inline run of `text`, `depth` being how many emphases and links it is inside. */
+function inlinesAt(text: string, options: MarkdownParseOptions, depth: number): MarkdownInline[] {
   const citations = options.citations ?? 0
+  // Read once for the whole text, so an opener that never closes does not scan to the end again.
+  let pairs: Pairs | undefined
+  const bracketed = (open: number) => readBracketed(text, open, (pairs ??= pairsOf(text)))
+  const unclosed = new Set<string>()
+  const inside = (inner: string): MarkdownInline[] =>
+    depth < NESTED_MOST ? inlinesAt(inner, options, depth + 1) : [{ kind: 'text', text: inner }]
   const nodes: MarkdownInline[] = []
   let buffer = ''
 
@@ -467,7 +523,7 @@ export function parseInlines(text: string, options: MarkdownParseOptions = {}): 
     // A line break inside a paragraph: hard after two spaces, soft otherwise.
     if (character === '\n') {
       if (buffer.endsWith('  ')) {
-        buffer = buffer.replace(/ +$/, '')
+        buffer = withoutEnd(buffer, ' ')
         flush()
         nodes.push({ kind: 'break' })
       } else {
@@ -500,7 +556,7 @@ export function parseInlines(text: string, options: MarkdownParseOptions = {}): 
     }
 
     if (character === '!' && text[at + 1] === '[') {
-      const image = readBracketed(text, at + 1)
+      const image = bracketed(at + 1)
       if (image) {
         const src = safeHref(image.target)
         // A picture whose address content may not hold is its alternative text, as a refused
@@ -525,14 +581,14 @@ export function parseInlines(text: string, options: MarkdownParseOptions = {}): 
           continue
         }
       }
-      const link = readBracketed(text, at)
+      const link = bracketed(at)
       if (link) {
         const href = safeHref(link.target)
         flush()
         if (href !== null) {
-          nodes.push({ kind: 'link', href, children: parseInlines(link.label, options) })
+          nodes.push({ kind: 'link', href, children: inside(link.label) })
         } else {
-          nodes.push(...parseInlines(link.label, options))
+          nodes.push(...inside(link.label))
         }
         at = link.end
         continue
@@ -572,10 +628,8 @@ export function parseInlines(text: string, options: MarkdownParseOptions = {}): 
     if (character === 'h' && (at === 0 || /[\s(]/.test(text[at - 1] as string))) {
       const url = BARE_URL.exec(text.slice(at))
       if (url) {
-        let raw = url[0] as string
         // Trailing prose punctuation belongs to the sentence, not the address.
-        const trailing = /[.,;:!?'"]+$/.exec(raw)
-        if (trailing) raw = raw.slice(0, -(trailing[0] as string).length)
+        const raw = withoutEnd(url[0] as string, PROSE_END)
         const href = safeHref(raw)
         if (href !== null) {
           flush()
@@ -586,12 +640,12 @@ export function parseInlines(text: string, options: MarkdownParseOptions = {}): 
       }
     }
 
-    const emphasis = readEmphasis(text, at)
+    const emphasis = readEmphasis(text, at, unclosed)
     if (emphasis) {
       flush()
       nodes.push({
         kind: emphasis.kind,
-        children: parseInlines(text.slice(at + emphasis.marker.length, emphasis.close), options),
+        children: inside(text.slice(at + emphasis.marker.length, emphasis.close)),
       })
       at = emphasis.close + emphasis.marker.length
       continue
@@ -605,6 +659,36 @@ export function parseInlines(text: string, options: MarkdownParseOptions = {}): 
   return mergeText(nodes)
 }
 
+/** Where each `[` and `(` of a text closes, by its index: 0 where it never does. */
+interface Pairs {
+  brackets: Uint32Array
+  parens: Uint32Array
+}
+
+/** The pairs of `text`, brackets and parentheses each balanced by themselves, escapes skipped. */
+function pairsOf(text: string): Pairs {
+  const pairs = {
+    brackets: new Uint32Array(text.length),
+    parens: new Uint32Array(text.length),
+  }
+  const brackets: number[] = []
+  const parens: number[] = []
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index]
+    if (character === '\\') index += 1
+    else if (character === '[') brackets.push(index)
+    else if (character === '(') parens.push(index)
+    else if (character === ']') {
+      const open = brackets.pop()
+      if (open !== undefined) pairs.brackets[open] = index
+    } else if (character === ')') {
+      const open = parens.pop()
+      if (open !== undefined) pairs.parens[open] = index
+    }
+  }
+  return pairs
+}
+
 /**
  * `[label](target "title")`, with balanced brackets so a nested image or a
  * bracketed word inside the label does not end it early. Returns `null` when
@@ -614,47 +698,21 @@ export function parseInlines(text: string, options: MarkdownParseOptions = {}): 
 function readBracketed(
   text: string,
   open: number,
+  pairs: Pairs,
 ): { label: string; target: string; end: number } | null {
-  let depth = 0
-  let close = -1
-  for (let index = open; index < text.length; index += 1) {
-    const character = text[index]
-    if (character === '\\') {
-      index += 1
-      continue
-    }
-    if (character === '[') depth += 1
-    else if (character === ']') {
-      depth -= 1
-      if (depth === 0) {
-        close = index
-        break
-      }
-    }
-  }
-  if (close === -1 || text[close + 1] !== '(') return null
-
-  let parenDepth = 0
-  for (let index = close + 1; index < text.length; index += 1) {
-    const character = text[index]
-    if (character === '\\') {
-      index += 1
-      continue
-    }
-    if (character === '(') parenDepth += 1
-    else if (character === ')') {
-      parenDepth -= 1
-      if (parenDepth === 0) {
-        const inside = text.slice(close + 2, index).trim()
-        // An optional quoted title after the target is parsed and dropped. The
-        // vocabulary has no tooltip for it, and text that only hover can
-        // reveal does not count as content.
-        const target = inside.replace(/\s+("[^"]*"|'[^']*')$/, '').trim()
-        return { label: text.slice(open + 1, close), target, end: index + 1 }
-      }
-    }
-  }
-  return null
+  const close = pairs.brackets[open] as number
+  if (close === 0 || text[close + 1] !== '(') return null
+  const end = pairs.parens[close + 1] as number
+  if (end === 0) return null
+  const inside = text.slice(close + 2, end).trim()
+  // An optional quoted title after the target is parsed and dropped. The
+  // vocabulary has no tooltip for it, and text that only hover can
+  // reveal does not count as content.
+  const quote = inside.at(-1)
+  const title = quote === '"' || quote === "'" ? inside.lastIndexOf(quote, inside.length - 2) : -1
+  const titled = title > 0 && /\s/.test(inside[title - 1] as string)
+  const target = titled ? inside.slice(0, title).trim() : inside
+  return { label: text.slice(open + 1, close), target, end: end + 1 }
 }
 
 const EMPHASIS_MARKERS: { marker: string; kind: 'strong' | 'em' | 'strike' }[] = [
@@ -672,13 +730,18 @@ const EMPHASIS_MARKERS: { marker: string; kind: 'strong' | 'em' | 'strike' }[] =
  * closer is not preceded by it, and the underscore forms cannot open or close
  * inside a word, so `snake_case_name` is three words and not emphasis. An
  * unclosed run returns `null` and renders as text, which is the streaming case.
+ *
+ * Whether a marker can close at a place does not depend on where it opened. So
+ * once one opener finds no close, no later opener of that marker has one, and
+ * `unclosed` keeps the marker so the rest of the text is not searched again.
  */
 function readEmphasis(
   text: string,
   at: number,
+  unclosed: Set<string>,
 ): { marker: string; kind: 'strong' | 'em' | 'strike'; close: number } | null {
   for (const { marker, kind } of EMPHASIS_MARKERS) {
-    if (!text.startsWith(marker, at)) continue
+    if (unclosed.has(marker) || !text.startsWith(marker, at)) continue
     const after = text[at + marker.length]
     if (after === undefined || /\s/.test(after) || after === marker[0]) continue
     if (marker[0] === '_' && at > 0 && /\w/.test(text[at - 1] as string)) continue
@@ -696,6 +759,7 @@ function readEmphasis(
       if (flanks && wordBound && following !== marker[0]) return { marker, kind, close }
       search = close + marker.length
     }
+    unclosed.add(marker)
   }
   return null
 }

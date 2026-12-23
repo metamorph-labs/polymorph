@@ -191,7 +191,7 @@ private struct PMMarkdownDocument {
           root.children.append(node)
         }
       }
-      for component in path {
+      for component in Self.shallow(path) {
         if let last = node.children.last, last.identity == component.identity {
           node = last
         } else {
@@ -207,6 +207,28 @@ private struct PMMarkdownDocument {
     let open = Self.endsInOpenFence(prepared) ? lastCode : nil
     blocks = root.children.flatMap { Self.blocks($0, openCode: open) }
     shallowest = Self.shallowest(blocks) ?? 1
+  }
+
+  /// The most levels of quotes and lists inside each other, the web parser's
+  /// limit. Each level is a call of these functions and a view inside a view, so
+  /// a line of thousands of `>` would end the stack.
+  private static let nestedMost = 32
+
+  /// A run's blocks from the outermost in, without the quotes and the lists past
+  /// the limit, so what they hold is drawn at the deepest level kept.
+  private static func shallow(_ path: some Sequence<PresentationIntent.IntentType>)
+    -> [PresentationIntent.IntentType]
+  {
+    var nested = 0
+    return path.filter { component in
+      switch component.kind {
+      case .blockQuote, .orderedList, .unorderedList:
+        nested += 1
+        return nested <= nestedMost
+      case .listItem: return nested <= nestedMost
+      default: return true
+      }
+    }
   }
 
   private static func blocks(_ node: PMMarkdownNode, openCode: Int?) -> [PMMarkdownBlock] {
@@ -232,10 +254,20 @@ private struct PMMarkdownDocument {
       return [.list(ordered: ordered, items: items)]
     case .table(let columns)?:
       let numeric = columns.map { $0.alignment == .right }
+      // The cells a row's text reaches, each at its own column: an empty cell has
+      // no run, so it has no node. One empty cell follows them in a short row, so
+      // the grid does not stretch the last. A row is not filled to the header's
+      // width, because a small source with a wide header would then draw a cell
+      // for every row and column.
       let cells = { (row: PMMarkdownNode) in
-        (0..<columns.count).map { column in
-          row.children.indices.contains(column) ? row.children[column].text : AttributedString()
+        var found: [AttributedString] = []
+        for cell in row.children {
+          guard case .tableCell(let column)? = cell.kind, column < columns.count else { continue }
+          while found.count < column { found.append(AttributedString()) }
+          found.append(cell.text)
         }
+        if found.count < columns.count { found.append(AttributedString()) }
+        return found
       }
       let header = node.children.first { $0.kind == .tableHeaderRow }.map(cells) ?? []
       let rows = node.children.filter { $0.kind != .tableHeaderRow }.map(cells)
@@ -735,7 +767,7 @@ private struct PMMarkdownList: View {
     let space = theme.defaultDensity.space
     VStack(alignment: .leading, spacing: space.s2) {
       ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-        HStack(alignment: .firstTextBaseline, spacing: space.s2) {
+        PMMarkdownItemRow(marker: space.s6 - space.s2, gap: space.s2) {
           Text(verbatim: marker(item.ordinal))
             .pmTextStyle(context.step)
             .foregroundStyle(theme.colors.textSecondary.color)
@@ -760,6 +792,63 @@ private struct PMMarkdownList: View {
     case 1: return "\u{25E6}"
     default: return "\u{25AA}"
     }
+  }
+}
+
+/// An item's marker beside its blocks, on one first baseline: the marker in a
+/// column `marker` wide, and the blocks in the width left of it.
+///
+/// It is a stack's arrangement with the blocks measured once for each width. An
+/// `HStack` measures a child at several widths to share the space, so a list
+/// inside a list is measured several times at every level, and the time to draw
+/// a reply is multiplied by each level it nests.
+private struct PMMarkdownItemRow: Layout {
+  let marker: CGFloat
+  let gap: CGFloat
+
+  private func blocks(_ proposal: ProposedViewSize) -> ProposedViewSize {
+    ProposedViewSize(width: proposal.width.map { max(0, $0 - marker - gap) }, height: nil)
+  }
+
+  /// How far below the row's top each of the two starts, and the row's height.
+  private func rows(_ subviews: Subviews, _ proposal: ProposedViewSize)
+    -> (marker: CGFloat, blocks: CGFloat, size: CGSize)
+  {
+    let mark = subviews[0].dimensions(in: ProposedViewSize(width: marker, height: nil))
+    let body = subviews[1].dimensions(in: blocks(proposal))
+    let baseline = max(mark[.firstTextBaseline], body[.firstTextBaseline])
+    let top = (
+      marker: baseline - mark[.firstTextBaseline], blocks: baseline - body[.firstTextBaseline]
+    )
+    let height = max(top.marker + mark.height, top.blocks + body.height)
+    return (top.marker, top.blocks, CGSize(width: marker + gap + body.width, height: height))
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    rows(subviews, proposal).size
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    let width = ProposedViewSize(width: bounds.width, height: nil)
+    let top = rows(subviews, width)
+    subviews[0].place(
+      at: CGPoint(x: bounds.minX, y: bounds.minY + top.marker),
+      proposal: ProposedViewSize(width: marker, height: nil))
+    subviews[1].place(
+      at: CGPoint(x: bounds.minX + marker + gap, y: bounds.minY + top.blocks),
+      proposal: blocks(width))
+  }
+
+  func explicitAlignment(
+    of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews,
+    cache: inout ()
+  ) -> CGFloat? {
+    guard guide == .firstTextBaseline else { return nil }
+    let width = ProposedViewSize(width: bounds.width, height: nil)
+    return bounds.minY + rows(subviews, width).marker
+      + subviews[0].dimensions(in: ProposedViewSize(width: marker, height: nil))[.firstTextBaseline]
   }
 }
 

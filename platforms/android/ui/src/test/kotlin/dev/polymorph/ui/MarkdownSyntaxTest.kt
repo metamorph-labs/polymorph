@@ -104,4 +104,67 @@ class MarkdownSyntaxTest {
         assertEquals(4, PMMarkdownSyntax.headingLevel(6, 1))
         assertTrue(PMMarkdownSyntax.endsInProse(blocks))
     }
+
+    /** What a hostile source can cost, held to the web's `limits.test.ts`, source for source. */
+    private val hostile: Map<String, (Int) -> String> = mapOf(
+        "spaces inside a heading" to { n -> "# a" + " ".repeat(n) + "x" },
+        "hashes inside a heading" to { n -> "# a" + "#".repeat(n) + "x" },
+        "a tilde fence that a backtick ends" to { n -> "~".repeat(n) + "`" },
+        "spaces after a fence that a backtick ends" to { n -> "```" + " ".repeat(n) + "a`" },
+        "spaces around a table delimiter" to { n -> "a|b\n" + " ".repeat(n / 2) + "-" + " ".repeat(n / 2) + "x" },
+        "a table delimiter of many columns" to { n -> "a|b\n" + "- | ".repeat(n / 4) + "x" },
+        "a rule that a letter ends" to { n -> "- ".repeat(n / 2) + "x" },
+        "quotes inside each other" to { n -> ">".repeat(n) + "x" },
+        "a wide table with short rows" to { n -> "a|".repeat(n / 6) + "\n" + "-|".repeat(n / 6) + "\n" + "|\n".repeat(n / 6) },
+        "brackets that never close" to { n -> "[".repeat(n) },
+        "brackets with no target" to { n -> "[".repeat(n / 2) + "]".repeat(n / 2) + "(" },
+        "links whose target never closes" to { n -> "[a](".repeat(n / 4) },
+        "links inside each other" to { n -> "[".repeat(n / 6) + "a" + "](/b)".repeat(n / 6) },
+        "emphasis that never closes" to { n -> "*a _b **c __d ~~e ".repeat(n / 18) },
+        "emphasis inside each other" to { n -> "*a _b ".repeat(n / 12) + "x" + " b_ a*".repeat(n / 12) },
+        "spaces inside a link's target" to { n -> "[a](b" + " ".repeat(n) + "x)" },
+        "punctuation after an address" to { n -> "http://a" + "!".repeat(n) + "a" },
+        "parentheses in an address" to { n -> "http://a" + "(a)".repeat(n / 3) + "(" },
+        "spaces before a line break" to { n -> " x   ".repeat(n / 5) + " ".repeat(n) + "\nb" },
+    )
+
+    @Test
+    fun parsesAHostileSourceInTimeThatGrowsWithItsLength() {
+        for ((name, source) in hostile) {
+            // Lengths that double, so a parse that grows faster fails at the first slow one.
+            var length = 1_562
+            while (length <= 100_000) {
+                val text = source(length)
+                val start = System.nanoTime()
+                PMMarkdownSyntax.parse(text, citations = 3)
+                val took = (System.nanoTime() - start) / 1_000_000
+                assertTrue(took < 2_000, "$name took $took ms at ${text.length} characters")
+                length *= 2
+            }
+        }
+    }
+
+    @Test
+    fun keepsTheTextOfQuotesAndListsPastTheDeepestLevel() {
+        fun depth(blocks: List<PMMarkdownBlock>): Int = blocks.maxOfOrNull { block ->
+            when (block) {
+                is PMMarkdownBlock.Quote -> 1 + depth(block.children)
+                is PMMarkdownBlock.Items -> 1 + (block.items.maxOfOrNull { depth(it) } ?: 0)
+                else -> 0
+            }
+        } ?: 0
+        for (marker in listOf(">", "- ")) {
+            assertEquals(32, depth(PMMarkdownSyntax.parse(marker.repeat(32) + "deep")))
+            assertEquals(32, depth(PMMarkdownSyntax.parse(marker.repeat(5_000) + "deep")))
+            assertTrue(marker.repeat(8) + "deep" in PMMarkdownSyntax.parse(marker.repeat(40) + "deep").toString())
+        }
+    }
+
+    @Test
+    fun endsATableWhereItsShortRowsWouldAddTooManyCells() {
+        val wide = "a|".repeat(1_000) + "b\n" + "-|".repeat(1_000) + "-\n"
+        val blocks = PMMarkdownSyntax.parse(wide + "x|y\n".repeat(20))
+        assertEquals(10, assertIs<PMMarkdownBlock.Table>(blocks[0]).rows.size)
+        assertEquals(List(10) { "x|y" }.joinToString(" "), PMMarkdownSyntax.plain(assertIs<PMMarkdownBlock.Paragraph>(blocks[1]).children))
+    }
 }
