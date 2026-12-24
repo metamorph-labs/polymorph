@@ -50,7 +50,7 @@ describe('SheetLayout', () => {
         ))}
       </SheetLayout>,
     )
-    const region = page.querySelector<HTMLElement>('section[aria-label="Your system"]')!
+    const region = page.querySelector<HTMLElement>('section[aria-label="From system"]')!
     expect(region.scrollHeight).toBeGreaterThan(region.clientHeight)
     await userEvent.tab()
     expect(document.activeElement).toBe(region)

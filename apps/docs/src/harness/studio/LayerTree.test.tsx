@@ -149,7 +149,7 @@ describe('the layers tree', () => {
     expect(row('password').hasAttribute('aria-expanded')).toBe(false)
     expect(row('place:page:brand').hasAttribute('aria-selected')).toBe(false)
     expect(row('otp').getAttribute('aria-label')).toBe(
-      'FormField, One-time code, Not drawn in this state',
+      'FormField, One-time code, Not in this state',
     )
     // One row is the tab stop.
     expect(host!.querySelectorAll('[tabindex="0"]')).toHaveLength(1)

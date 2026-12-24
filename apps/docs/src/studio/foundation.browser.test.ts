@@ -405,10 +405,10 @@ describe('a project built through operations', () => {
     expect(sameContent(work.project, done)).toBe(true)
     // The log keeps every step, the undos and redos with them.
     expect(work.log.entries.map((entry) => entry.label).slice(-4)).toEqual([
-      'Undo Add a line under the title',
+      'Undo Add line under the title',
       'Undo Call the start button Begin',
       'Redo Call the start button Begin',
-      'Redo Add a line under the title',
+      'Redo Add line under the title',
     ])
   })
 })
