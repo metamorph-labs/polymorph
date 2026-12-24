@@ -99,6 +99,16 @@ describe('each kind renders as a vocabulary member', () => {
   })
 })
 
+describe('a hostile reply', () => {
+  it.each(['>', '- ', '- > '])('is drawn when %j is nested thousands deep', (marker) => {
+    const start = performance.now()
+    render(<Markdown>{`${marker.repeat(5_000)}deep`}</Markdown>)
+    expect(root().getBoundingClientRect().height).toBeGreaterThan(0)
+    expect(root().textContent).toContain('deep')
+    expect(performance.now() - start).toBeLessThan(5_000)
+  })
+})
+
 describe('pictures', () => {
   const ALT = 'Five attempts, each wait twice the one before'
 

@@ -787,4 +787,18 @@ class ContentBehaviourTest {
             }
         }
     }
+
+    /** A reply can repeat text another person wrote; nesting has a limit, so any depth is drawn and in time. */
+    @Test
+    fun markdownNestedToAnyDepthIsDrawn() {
+        for (marker in listOf(">", "- ", "- > ")) {
+            runComposeUiTest {
+                val start = System.nanoTime()
+                setContent { ProvidePMTheme(PMThemes.default) { PMMarkdown(children = marker.repeat(5_000) + "deep") } }
+                onNode(hasText("deep", substring = true)).assertExists()
+                val took = (System.nanoTime() - start) / 1_000_000
+                assertTrue(took < 10_000, "$marker took $took ms")
+            }
+        }
+    }
 }

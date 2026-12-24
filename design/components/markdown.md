@@ -101,6 +101,13 @@ The parser reads the part of CommonMark that models actually write, and nothing 
 | `&amp;` and the common entities | decoded |
 | any `<tag>` | text |
 
+A reply can repeat text another person wrote, so the parser treats its source as hostile. Its time
+grows with the length of the source. Quotes and lists nest at most 32 levels inside each other, as
+do emphasis and links, and markers past that are text. A table ends at the row where the empty
+cells added to its short rows would pass 10,000, and the lines from there are text. The system's
+parser reads the source on iOS: quotes and lists there keep the same 32 levels with what is deeper
+drawn at the last, and a short row is not filled.
+
 ## Recipes (exact tokens)
 
 | Part | Tokens |
