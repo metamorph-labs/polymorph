@@ -195,7 +195,7 @@ export class Hands {
     }
     await tabTo(trigger)
     await userEvent.keyboard('{Enter}')
-    const list = await vi.waitFor(() => found(openList, 'an open list of options'))
+    const list = await vi.waitFor(() => found(() => listOf(trigger), 'an open list of options'))
     const options = () => [...list.querySelectorAll<HTMLElement>('[role="option"]')]
     const to = options().findIndex((each) => accessibleText(each) === option)
     if (to === -1) throw new Error(`The list has no option “${option}”.`)
@@ -363,10 +363,12 @@ export function accessibleText(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent ?? '').trim()
 }
 
-const openList = () =>
-  [...document.querySelectorAll<HTMLElement>('[role="listbox"]')].find((each) =>
-    each.checkVisibility(),
-  ) ?? null
+/** The open list of a select, by its trigger: another select's list may still be on its way out. */
+const listOf = (trigger: HTMLElement) => {
+  const id = trigger.getAttribute('aria-controls')
+  const list = id === null ? null : document.getElementById(id)
+  return list !== null && list.checkVisibility() ? list : null
+}
 
 const menuItem = (name: string | RegExp) =>
   [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
