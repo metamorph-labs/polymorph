@@ -231,10 +231,17 @@ function Studio({
   useEffect(() => {
     if (hasProject === hadProject.current) return
     hadProject.current = hasProject
-    const timer = window.setTimeout(() => {
-      if (document.activeElement !== document.body && document.activeElement !== null) return
-      document.querySelector<HTMLElement>(`button[aria-label="${PROJECT_MENU}"]`)?.focus()
-    }, 0)
+    let timer = 0
+    const place = () => {
+      const at = document.activeElement
+      if (at === null || at === document.body) {
+        document.querySelector<HTMLElement>(`button[aria-label="${PROJECT_MENU}"]`)?.focus()
+      } else if (at.closest('[role="dialog"], [role="alertdialog"]') !== null) {
+        // A dialog that is closing holds focus until it is gone, and takes it with it.
+        timer = window.setTimeout(place, 50)
+      }
+    }
+    timer = window.setTimeout(place, 0)
     return () => window.clearTimeout(timer)
   }, [hasProject])
 

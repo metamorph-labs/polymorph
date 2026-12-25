@@ -58,6 +58,7 @@ import { KNOWN_GAPS, type GapId, type Run } from './known-gaps'
 import {
   accessibleText,
   cellValue,
+  click,
   firstLine,
   found,
   Hands,
@@ -354,7 +355,7 @@ class Rebuild {
     if (selected().length === 1 && selected()[0] === id) return
     const row = await this.row(id)
     if (this.hands.run === 'mouse') {
-      await userEvent.click(row)
+      await click(row)
     } else {
       const tree = found(() => row.closest<HTMLElement>('[role="tree"]'), 'the layers')
       if (!tree.contains(document.activeElement)) {
@@ -388,7 +389,7 @@ class Rebuild {
     await this.select(root)
     // Escape at the outermost element selects the screen.
     if (this.hands.run === 'mouse') {
-      await userEvent.click(await this.row(root))
+      await click(await this.row(root))
       await userEvent.keyboard('{Escape}')
     } else {
       await userEvent.keyboard('{Escape}')
@@ -735,7 +736,7 @@ class Rebuild {
     if (json !== undefined) {
       await this.hands.write(json, JSON.stringify(want))
       // It is read when the field loses focus.
-      if (this.hands.run === 'mouse') await userEvent.click(this.region('Inspector'))
+      if (this.hands.run === 'mouse') await click(this.region('Inspector'))
       else await userEvent.keyboard('{Tab}')
       return null
     }
@@ -987,7 +988,7 @@ class Rebuild {
           ) ?? null,
         'Ungroup',
       )
-      await userEvent.click(button)
+      await click(button)
     } else {
       await userEvent.keyboard('{ControlOrMeta>}{Shift>}g{/Shift}{/ControlOrMeta}')
     }
@@ -1541,7 +1542,7 @@ class Rebuild {
           ) ?? null,
         'Delete',
       )
-      await userEvent.click(button)
+      await click(button)
     } else {
       await userEvent.keyboard('{Delete}')
     }
@@ -1672,7 +1673,7 @@ class Rebuild {
     const before = this.beforeInList(spot)
     if (before !== null && lands([before])) {
       await this.select(before)
-      await userEvent.click(button)
+      await click(button)
       return
     }
     // Else a drag onto the layers; the element it goes in is selected first, so the layers show
@@ -1691,7 +1692,7 @@ class Rebuild {
     const other = [...placesById(screen).keys()].find((id) => lands([id]))
     if (other !== undefined) {
       await this.select(other)
-      await userEvent.click(button)
+      await click(button)
       return
     }
     throw new Error(`No way with the pointer puts it at ${JSON.stringify(spot)}.`)

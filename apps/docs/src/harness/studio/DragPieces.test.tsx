@@ -1,5 +1,5 @@
 import { accessibilityFaults, installTestTheme } from '@polymorph/engine/testing'
-import { List, Text } from '@polymorph/react-ui'
+import { Button, List, Text } from '@polymorph/react-ui'
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
@@ -142,11 +142,18 @@ function Choice() {
 
 describe('PictureChoice', () => {
   it('is one tab stop, and the arrow keys, Home and End move and choose', async () => {
-    const page = draw(<Choice />)
+    const page = draw(
+      <>
+        <Button label="Before" />
+        <Choice />
+      </>,
+    )
     const radio = (name: string) =>
       page.querySelector<HTMLElement>(`[role="radio"][data-value="${name}"]`)!
     const checked = () =>
       page.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.dataset['value']
+    // Tab starts from an element of the page, so it does not depend on where focus was before.
+    page.querySelector('button')!.focus()
     await userEvent.tab()
     expect(document.activeElement).toBe(radio('empty'))
     await userEvent.keyboard('{ArrowRight}')
