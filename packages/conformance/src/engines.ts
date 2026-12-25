@@ -29,12 +29,13 @@ const ENGINE = typeof __PM_ENGINE__ === 'string' ? __PM_ENGINE__ : 'chromium'
 export const TAB_PASSES_BUTTONS = ENGINE === 'webkit'
 
 /**
- * A script cannot read the data of a paste it dispatches.
+ * A script cannot read the data of a copy or a paste it dispatches.
  *
  * Gecko returns `""` from `getData()` on a `ClipboardEvent` a script creates,
- * though the `DataTransfer` is attached, and Playwright's Firefox grants no
- * clipboard permission that a real paste could use. A test that pastes skips
- * on Firefox.
+ * though the `DataTransfer` is attached, and what a listener sets on the event
+ * does not reach the script's `DataTransfer`. Playwright's Firefox grants no
+ * clipboard permission that a real copy or paste could use. A test that reads
+ * what either carried skips on Firefox.
  */
 export const PASTE_IS_UNREADABLE = ENGINE === 'firefox'
 

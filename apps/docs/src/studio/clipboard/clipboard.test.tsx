@@ -1,3 +1,4 @@
+import { PASTE_IS_UNREADABLE } from '@polymorph/conformance/engines'
 import { nodesOf } from '@polymorph/project'
 import { Text } from '@polymorph/react-ui'
 import { setMode } from '@polymorph/theme'
@@ -73,25 +74,28 @@ function draw(selection: string[], screen = WELCOME) {
 }
 
 describe('copy and paste', () => {
-  it('copies a card onto the clipboard and pastes it on another screen with ids of its own', () => {
-    const drawn = draw(['n_offer000'])
-    const copied = raise('copy').getData('text/plain')
-    expect(decodeClip(copied)?.nodes.map((node) => node.id)).toEqual(['n_offer000'])
-    expect(heldClip()).toBe(copied)
+  it.skipIf(PASTE_IS_UNREADABLE)(
+    'copies a card onto the clipboard and pastes it on another screen with ids of its own',
+    () => {
+      const drawn = draw(['n_offer000'])
+      const copied = raise('copy').getData('text/plain')
+      expect(decodeClip(copied)?.nodes.map((node) => node.id)).toEqual(['n_offer000'])
+      expect(heldClip()).toBe(copied)
 
-    drawn.show({ screen: SETTINGS, selection: ['n_settitle'] })
-    raise('paste', copied)
-    const settings = drawn.project().screens[SETTINGS]!
-    const pasted = settings.root.children?.[1] as { id: string; component: string }
-    expect(pasted.component).toBe('Card')
-    const before = new Set(
-      nodesOf(drawn.project().screens[WELCOME]!.root).map(({ node }) => node.id),
-    )
-    for (const { node } of nodesOf(pasted as never)) expect(before.has(node.id)).toBe(false)
-    expect(drawn.views.getSnapshot()).toMatchObject({ screen: SETTINGS, selection: [pasted.id] })
-    expect(drawn.sent.at(-1)?.details.label).toBe('Paste 1 element on “Settings view”')
-    expect(drawn.notify).not.toHaveBeenCalled()
-  })
+      drawn.show({ screen: SETTINGS, selection: ['n_settitle'] })
+      raise('paste', copied)
+      const settings = drawn.project().screens[SETTINGS]!
+      const pasted = settings.root.children?.[1] as { id: string; component: string }
+      expect(pasted.component).toBe('Card')
+      const before = new Set(
+        nodesOf(drawn.project().screens[WELCOME]!.root).map(({ node }) => node.id),
+      )
+      for (const { node } of nodesOf(pasted as never)) expect(before.has(node.id)).toBe(false)
+      expect(drawn.views.getSnapshot()).toMatchObject({ screen: SETTINGS, selection: [pasted.id] })
+      expect(drawn.sent.at(-1)?.details.label).toBe('Paste 1 element on “Settings view”')
+      expect(drawn.notify).not.toHaveBeenCalled()
+    },
+  )
 
   it('cuts, and pastes the last copy made here when the clipboard holds nothing', () => {
     const drawn = draw(['n_hello000'])
@@ -121,22 +125,25 @@ describe('copy and paste', () => {
     expect(notice.description).not.toContain('`')
   })
 
-  it('refuses text that is not a copy from Studio, and leaves a text field’s own paste alone', () => {
-    const drawn = draw([])
-    raise('paste', 'Welcome back')
-    expect(drawn.notify.mock.calls[0]?.[0].description).toMatch(/isn’t elements from Studio/)
-    const field = document.createElement('input')
-    document.body.append(field)
-    field.dispatchEvent(
-      new ClipboardEvent('paste', {
-        clipboardData: new DataTransfer(),
-        bubbles: true,
-        cancelable: true,
-      }),
-    )
-    field.remove()
-    expect(drawn.notify).toHaveBeenCalledOnce()
-  })
+  it.skipIf(PASTE_IS_UNREADABLE)(
+    'refuses text that is not a copy from Studio, and leaves a text field’s own paste alone',
+    () => {
+      const drawn = draw([])
+      raise('paste', 'Welcome back')
+      expect(drawn.notify.mock.calls[0]?.[0].description).toMatch(/isn’t elements from Studio/)
+      const field = document.createElement('input')
+      document.body.append(field)
+      field.dispatchEvent(
+        new ClipboardEvent('paste', {
+          clipboardData: new DataTransfer(),
+          bubbles: true,
+          cancelable: true,
+        }),
+      )
+      field.remove()
+      expect(drawn.notify).toHaveBeenCalledOnce()
+    },
+  )
 })
 
 describe('the clipboard’s keys', () => {
@@ -173,22 +180,25 @@ describe('the clipboard’s keys', () => {
     registry: REGISTRY,
   })
 
-  it('carry copy and paste on the browser’s events that follow them, as one step', () => {
-    const drawn = draw(['n_offer000'])
-    const [command] = clipboardKeys(drawn.notify)
-    // The key keeps its own meaning, so the browser raises its event.
-    expect(command!.run(keys('c'), document.body, slotOf(drawn))).toBe(false)
-    const copied = raise('copy').getData('text/plain')
-    expect(decodeClip(copied)?.nodes.map((node) => node.id)).toEqual(['n_offer000'])
+  it.skipIf(PASTE_IS_UNREADABLE)(
+    'carry copy and paste on the browser’s events that follow them, as one step',
+    () => {
+      const drawn = draw(['n_offer000'])
+      const [command] = clipboardKeys(drawn.notify)
+      // The key keeps its own meaning, so the browser raises its event.
+      expect(command!.run(keys('c'), document.body, slotOf(drawn))).toBe(false)
+      const copied = raise('copy').getData('text/plain')
+      expect(decodeClip(copied)?.nodes.map((node) => node.id)).toEqual(['n_offer000'])
 
-    drawn.show({ screen: SETTINGS, selection: ['n_settitle'] })
-    const steps = drawn.sent.length
-    command!.run(keys('v'), document.body, slotOf(drawn))
-    raise('paste', copied)
-    expect(drawn.sent.length).toBe(steps + 1)
-    expect(drawn.sent.at(-1)?.details.label).toBe('Paste 1 element on “Settings view”')
-    expect(drawn.notify).not.toHaveBeenCalled()
-  })
+      drawn.show({ screen: SETTINGS, selection: ['n_settitle'] })
+      const steps = drawn.sent.length
+      command!.run(keys('v'), document.body, slotOf(drawn))
+      raise('paste', copied)
+      expect(drawn.sent.length).toBe(steps + 1)
+      expect(drawn.sent.at(-1)?.details.label).toBe('Paste 1 element on “Settings view”')
+      expect(drawn.notify).not.toHaveBeenCalled()
+    },
+  )
 
   it('copy when the browser raises no event, once the key’s own action is over', async () => {
     const drawn = draw(['n_hello000'])

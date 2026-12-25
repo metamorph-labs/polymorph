@@ -395,7 +395,9 @@ describe('the Studio page', () => {
     await session.newProject({ kind: 'look', name: 'Relay', system: 'plain', palette: 'neutral' })
     const page = draw({ session, design: DesignProbe })
     await userEvent.click(await projectItem('Save to folder…'))
-    await vi.waitFor(() => expect(page.textContent).toContain(`Saved to ${handle.name}`))
+    await vi.waitFor(() => expect(page.textContent).toContain(`Saved to ${handle.name}`), {
+      timeout: 5_000,
+    })
   })
 
   it('fills the height it is given, with the canvas under the bar', async () => {

@@ -21,6 +21,27 @@ export function found<T>(find: () => T | null | undefined, what: string): T {
 export const settle = () =>
   new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
 
+/**
+ * Clicks an element once the last menu or list has left the page and the page has drawn the
+ * element in view. In the few milliseconds a closed menu is taken out, Firefox finds what is under
+ * the pointer as if the panels were not scrolled, so a click then presses another element. A
+ * person's press comes after the menu has gone.
+ */
+export async function click(element: HTMLElement) {
+  const lists = '[role="menu"], [role="listbox"]'
+  // An item of a menu is pressed while the menu is open.
+  if (element.closest(lists) === null) {
+    await vi.waitFor(() => {
+      const left = [...document.querySelectorAll(lists)].filter((each) => each.checkVisibility())
+      expect(left.map(described)).toEqual([])
+    })
+  }
+  element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  await settle()
+  await settle()
+  await userEvent.click(element)
+}
+
 /* -------------------------------------------------------------------------- */
 /* Focus by the keys                                                          */
 /* -------------------------------------------------------------------------- */
@@ -145,7 +166,7 @@ export class Hands {
 
   /** Puts focus on a control: a press, or Tab to it. */
   async reach(element: HTMLElement) {
-    if (this.run === 'mouse') await userEvent.click(element)
+    if (this.run === 'mouse') await click(element)
     else await tabTo(element)
   }
 
@@ -156,7 +177,7 @@ export class Hands {
   async press(element: HTMLElement) {
     await settle()
     if (this.run === 'mouse') {
-      await userEvent.click(element)
+      await click(element)
       return
     }
     await tabTo(element)
@@ -166,7 +187,7 @@ export class Hands {
   /** Turns a switch or a checkbox: a click, or Tab to it and Space. */
   async toggle(element: HTMLElement) {
     if (this.run === 'mouse') {
-      await userEvent.click(element)
+      await click(element)
       return
     }
     await tabTo(element)
@@ -186,11 +207,11 @@ export class Hands {
   /** Chooses an option of a select by its name. */
   async choose(trigger: HTMLElement, option: string) {
     if (this.run === 'mouse') {
-      await userEvent.click(trigger)
+      await click(trigger)
       const item = await vi.waitFor(() =>
         found(() => optionNamed(option), `an option “${option}” in the list`),
       )
-      await userEvent.click(item)
+      await click(item)
       return
     }
     await tabTo(trigger)
@@ -225,7 +246,7 @@ export class Hands {
       const item = await vi.waitFor(() =>
         found(() => optionNamed(option), `an option “${option}” in the list`),
       )
-      await userEvent.click(item)
+      await click(item)
       return
     }
     // Focus stays in the field; the arrows move the option it points at.
@@ -252,10 +273,10 @@ export class Hands {
     await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull())
     await settle()
     if (this.run === 'mouse') {
-      await userEvent.click(trigger)
+      await click(trigger)
       for (const each of inner === undefined ? [item] : [item, inner]) {
         const entry = await vi.waitFor(() => found(() => menuItem(each), `the menu item ${each}`))
-        await userEvent.click(entry)
+        await click(entry)
       }
       return
     }
@@ -296,7 +317,7 @@ export class Hands {
       // A choice card draws its words over its radio, so the words are what a person clicks.
       const words = target.getAttribute('aria-labelledby')?.split(/\s+/)[0]
       const label = words === undefined ? null : document.getElementById(words)
-      await userEvent.click(label !== null && target.contains(label) === false ? label : target)
+      await click(label !== null && target.contains(label) === false ? label : target)
       await vi.waitFor(() => expect(target.getAttribute('aria-checked')).toBe('true'))
       return
     }

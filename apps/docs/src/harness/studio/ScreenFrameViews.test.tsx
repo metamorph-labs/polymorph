@@ -191,7 +191,10 @@ describe('a screen seen through views', () => {
     // Each rule for reduced motion now always applies, and each for motion never does.
     const reduced = await picture()
     expect(reduced).not.toContain('prefers-reduced-motion')
-    expect(reduced).toMatch(/@media \(grid: 0\) \{\s*\.[\w-]*spin[^{]*\{ animation: [^;]*\bnone\b/)
+    // An engine writes `animation: none` back as `none` or as `auto`, the shorthand's first value.
+    expect(reduced).toMatch(
+      /@media \(grid: 0\) \{\s*\.[\w-]*spin[^{]*\{ animation: [^;]*\b(none|auto)\b/,
+    )
     see()
     await answered(3)
     const back = await picture()
