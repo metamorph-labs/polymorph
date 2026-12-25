@@ -1,5 +1,114 @@
 # @polymorph/cli
 
+## 1.0.31
+
+### Patch Changes
+
+- 1f146a9: An agent that edits a design project's folder, the JSON files Studio keeps a project in, can check
+  its own work.
+
+  - `polymorph project check <folder>` and the MCP tool `check_project` read the folder as Studio
+    reads it and print each fault as `<file> <JSON path>: <sentence>`, with the element's id where
+    the file holds one. The command exits 1 on a fault, and `--json` prints the tool's answer. The
+    answer also counts the parts that have no id, and `--previous <folder>` (`previous`), the folder
+    of the version before, gives a screen or block whose ids were lost its ids back. A comment thread
+    whose element is gone is a warning, and an older format, a screen in a file its name does not
+    give and a screen `project.json` does not list are notes. Only the files the layout names are
+    read.
+  - `polymorph project new <folder> [--system <name>] [--name <name>]` and the MCP tool `new_project`
+    write an empty project: `project.json`, one system and its palette, the folder's own or a house
+    pairing (default `plain`), and no screens. A file the folder holds is kept, a folder that holds a
+    `project.json` is refused, and nothing is written that the check would refuse. It writes into a
+    git repository as well as into a project the other write tools take.
+  - The `polymorph-screen` skill has a section on a design project's folder: its layout, editing it
+    as code, keeping the ids it holds, and running `polymorph project check` after each edit. Run
+    `polymorph agents` to update a project's copy.
+  - `@polymorph/project` exports the layout's file names (`MANIFEST_FILE`, `CANVAS_FILE`,
+    `COMMENTS_FILE`, `ASSETS_FILE`, `ASSET_FOLDERS`), the folders a project's files are in
+    (`PROJECT_FOLDERS`) and `isProjectPath`, which says whether a path is one of its files.
+
+- 31ea7d4: `@polymorph/project` builds the operations for a screen's data as a designer gives it.
+
+  - `addData`, `changeData` and `removeData` add an input or an action to a screen, rename it or
+    give it another type wherever the screen reads it, and take out what nothing uses.
+    `readDataKind` and `writeDataKind` turn a type into a kind a person picks (words, a number, one
+    of a set, a list with fields) and back. `dataUses` says what uses each input.
+  - `dataForProp`, `actionsForProp` and `typeForProp` say which data a prop takes where its element
+    is, which actions an event can run, and the type new data for a prop is given.
+  - `repeatElement`, `repeatFromWords` and `stopRepeating` draw an element for each item of a list,
+    and `chooseElement`, `addCase`, `addCaseFrom` and `stopChoosing` draw one for a value of the
+    screen's data. `removeDrawn` removes an element drawn either way.
+  - A new operation, `element.setChildren`, writes an element's children whole, value forms included.
+  - `@polymorph/spec/validate` exports `isTakenWord`, whether a language some screen is emitted in
+    has taken a word, so no input is given it as a name.
+
+- 234d245: A designer can let their coding agent work in the project they have open in Studio while they
+  watch. Studio is the only writer: the agent reads the project and what the designer selects, and
+  sends operations, which Studio checks as it checks the designer's own edits and applies as one
+  step of its history under the agent's name, which the designer can undo.
+
+  - The MCP server has four live tools, which a server over stdio offers with a project or without,
+    `--read-only` and the plugin's server included, because they write no file. `connect_studio`
+    starts a bridge on `127.0.0.1` and answers a code, such as `52814-K7QM-3XRP`, that the designer
+    types into Studio's Connect an agent; Studio then opens a small window the bridge serves, which
+    joins the two. `get_studio_selection` reads the screen on show and what is selected, by lasting
+    id, and with `wait: true` waits for the designer's next selection. `get_studio_project` reads the
+    project's files. `apply_in_studio` sends a group of operations and answers the step it made, or
+    every fault and no change.
+  - The bridge takes only Studio's window, from Studio's own origins, and only with the code it gave,
+    compared in constant time. A code lasts ten minutes, works once, and five wrong tries spend it.
+    The connection ends when the designer closes the window or disconnects, when the agent ends it
+    with `connect_studio` and `end: true`, and when the server stops.
+  - The tool list a client reads grows by about 2,700 characters on a server over stdio.
+  - No CLI verb does the live tools' job, because a verb runs once and a connection lasts.
+    `@polymorph/cli` exports their names as `LIVE_TOOLS`, and `@polymorph/mcp` exports the tools
+    (`LIVE_TOOLS`, `LIVE_TOOL_NAMES`) and `closeLive`, which ends a server's connection.
+  - The `polymorph-screen` skill tells an agent when to connect, and its new reference
+    `references/studio-live.md` lists every operation with its fields. Run `polymorph agents` to
+    update a project's copy.
+  - `@polymorph/project` exports what the two sides say (`LIVE_PROTOCOL`, the message types and
+    their guards), the origins Studio is served from (`STUDIO_ORIGINS`), the code's format
+    (`connectionCode`, `readConnectionCode`, `newSecret`), `bridgeOrigin`, `agentName` and the
+    connection's limits (`LIVE_LIMITS`).
+
+- a3de044: An agent can hand a designer one screen as a link that opens it in Studio, in the theme it is
+  drawn in.
+
+  - The MCP tool `open_in_studio` takes `screen`: a screen spec, its JSON text, or its file's path.
+    A screen of a design project brings the blocks it places and, when no pair is named, the
+    pairing it wears there. Another spec names its blocks in `blocks` and wears the pair named, or
+    the project's own. The answer is `https://polymorph.dev/studio#open=v1.screen.<payload>`, with
+    `screen` and `blocks` beside the pair. The tool reads the screen back as Studio reads it before
+    it answers, and refuses a screen Studio would refuse, one that names an image or an icon, an
+    unlawful pair and a link over 32 KB.
+  - `polymorph screen link <spec.json>` prints the same link. `--system` and `--palette` name the
+    pair as `render` takes them, `--proposal <file>` takes what `theme propose --json` printed, and
+    `--blocks <file>` names the blocks of a spec outside a design project.
+  - A screen's link payload may carry `theme`, the system and palette the screen wears
+    (`encodeLink`, `decodeLink`).
+  - The `polymorph-screen` skill says how to hand a screen to a designer. Run `polymorph agents` to
+    update a project's copy.
+
+- eff73ef: An agent can hand a designer a theme as a link that opens it in Studio, polymorph's design tool.
+
+  - The MCP tool `open_in_studio` takes a `propose_theme` answer as `proposal`, or `system` and
+    `palette`, each a shipped one by name or a document, and answers with
+    `https://polymorph.dev/studio#open=v1.theme.<payload>`. The theme engine admits the pair first.
+    The theme is in the link's fragment, which a browser never sends to the site. An unlawful pair, a
+    name the catalogue lacks and a payload over 32 KB are refused. A palette's more-contrast partner
+    is left out, with a note, because Studio opens a linked palette without it.
+  - `polymorph theme link <system> [<palette>]` prints the same link, each argument a shipped name or
+    the path of a JSON document, and `--proposal <file>` takes what `theme propose --json` printed.
+    `--json` prints the tool's answer.
+  - The `polymorph-theme` skill says how to hand a theme to a designer. Run `polymorph agents` to
+    update a project's copy.
+
+- Updated dependencies [305f2d5]
+  - @polymorph/engine@1.0.31
+  - @polymorph/rules@1.0.31
+  - @polymorph/registry@1.0.31
+  - @polymorph/theme@1.0.31
+
 ## 1.0.30
 
 ### Patch Changes

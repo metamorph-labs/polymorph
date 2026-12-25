@@ -1,5 +1,12 @@
 # @polymorph/svelte-ui
 
+## 1.0.31
+
+### Patch Changes
+
+- @polymorph/svelte@1.0.31
+- @polymorph/recipes@1.0.31
+
 ## 1.0.30
 
 ### Patch Changes

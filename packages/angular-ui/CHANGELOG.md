@@ -1,5 +1,13 @@
 # @polymorph/angular-ui
 
+## 1.0.31
+
+### Patch Changes
+
+- Updated dependencies [305f2d5]
+  - @polymorph/engine@1.0.31
+  - @polymorph/angular@1.0.31
+
 ## 1.0.30
 
 ### Patch Changes

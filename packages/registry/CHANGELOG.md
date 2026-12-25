@@ -1,5 +1,12 @@
 # @polymorph/registry
 
+## 1.0.31
+
+### Patch Changes
+
+- @polymorph/rules@1.0.31
+- @polymorph/theme@1.0.31
+
 ## 1.0.30
 
 ### Patch Changes

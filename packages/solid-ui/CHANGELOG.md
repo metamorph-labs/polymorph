@@ -1,5 +1,12 @@
 # @polymorph/solid-ui
 
+## 1.0.31
+
+### Patch Changes
+
+- @polymorph/solid@1.0.31
+- @polymorph/recipes@1.0.31
+
 ## 1.0.30
 
 ### Patch Changes

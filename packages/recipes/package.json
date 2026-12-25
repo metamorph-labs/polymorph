@@ -1,6 +1,6 @@
 {
   "name": "@polymorph/recipes",
-  "version": "1.0.30",
+  "version": "1.0.31",
   "description": "The Polymorph UI library's styles, the recipes: every component's styling as a token-only CSS Module, with no framework in it, and the base layer.",
   "homepage": "https://polymorph.dev",
   "keywords": [

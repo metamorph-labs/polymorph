@@ -1,5 +1,65 @@
 # @polymorph/spec
 
+## 1.0.31
+
+### Patch Changes
+
+- 31ea7d4: `@polymorph/project` builds the operations for a screen's data as a designer gives it.
+
+  - `addData`, `changeData` and `removeData` add an input or an action to a screen, rename it or
+    give it another type wherever the screen reads it, and take out what nothing uses.
+    `readDataKind` and `writeDataKind` turn a type into a kind a person picks (words, a number, one
+    of a set, a list with fields) and back. `dataUses` says what uses each input.
+  - `dataForProp`, `actionsForProp` and `typeForProp` say which data a prop takes where its element
+    is, which actions an event can run, and the type new data for a prop is given.
+  - `repeatElement`, `repeatFromWords` and `stopRepeating` draw an element for each item of a list,
+    and `chooseElement`, `addCase`, `addCaseFrom` and `stopChoosing` draw one for a value of the
+    screen's data. `removeDrawn` removes an element drawn either way.
+  - A new operation, `element.setChildren`, writes an element's children whole, value forms included.
+  - `@polymorph/spec/validate` exports `isTakenWord`, whether a language some screen is emitted in
+    has taken a word, so no input is given it as a name.
+
+- c5c5a81: A screen spec may hold what a design project adds, all optional: a lasting `id` on the screen,
+  each element and each state (`^[a-z]+_[a-z0-9]{8}$`), the pairing it wears
+  (`theme: { system, palette }`), the states it is designed in (`states: [{ id, name, data }]`, and
+  an element's `states`, which shows it only in those), a placed block (`{ "$block": "<id>" }`)
+  where an element goes and an asset (`{ "$asset": "<id>" }`) where a prop takes text. A spec valid
+  before is valid still. The check holds an element's states to the declared states, a state's data
+  to the declared data inputs, a block to a place where elements are drawn and an asset to a prop
+  that takes text, and refuses one lasting id on two things.
+
+  `lowerScreen(spec, { blocks, assets, state })`, on the new browser-safe `@polymorph/spec/lower`
+  subpath, turns such a screen into the plain spec: blocks inlined, assets written as the text
+  given, ids dropped, and each element shown by state drawn inside a `$when` on a `screenState`
+  input. `lower` returns the same with each drawn element's lasting id and each path's place in the
+  spec as written.
+
+  Every emitter lowers first. `emitScreen` and `emitCheckedScreen` take `blocks` and `assets`, the
+  emitted file's doc comment names the pairing, and a React, Solid, Vue, Svelte or Angular screen
+  with states exports `<Name>States`, each state's data typed by the screen's props. A SwiftUI or
+  Compose screen names the pairing and has no states constant.
+
+- dbd6998: The check reads a screen's states' data against the types it fills: each state's value for an
+  input against the input's type, and the value each prop is bound to against the prop's type,
+  through an `$each`'s items. A `null` where an input or a field that may be left out takes no
+  `null` is read as left out, and the emitted `<Name>States` constant leaves it out, so the constant
+  satisfies the props it is typed by. Named data types are read from the vocabulary's optional
+  `dataTypes`, which `SpecVocabulary` gains; the registry and the run-time vocabulary carry them.
+
+  A structured object (`$object`) written where a prop takes something drawn, such as ChatThread's
+  `empty`, is refused with the element to write in its place.
+
+  The root entry's `validateSpec` and `checkSpec` read state data. `validateSpec` from
+  `@polymorph/spec/validate` reads it when the caller passes `checkStateData` as the `stateData`
+  judge, so a page that checks only what a model writes does not load the type reader.
+
+  `@polymorph/spec/validate` exports the reader the check uses: `readDataType(type, dataTypes)`
+  reads a printed type as the JSON values it takes (`DataShape`), `dataMisfit` says where a value
+  does not fit one, `absentNulls` leaves out the nulls that stand for a field left out, and
+  `admitsNull`, `typeAdmitsNull` and `describeShape` answer the rest.
+  - @polymorph/rules@1.0.31
+  - @polymorph/registry@1.0.31
+
 ## 1.0.30
 
 ### Patch Changes

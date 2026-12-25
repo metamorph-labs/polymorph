@@ -1,5 +1,16 @@
 # @polymorph/elements-ui
 
+## 1.0.31
+
+### Patch Changes
+
+- Updated dependencies [c5c5a81]
+- Updated dependencies [dbd6998]
+  - @polymorph/screen@1.0.31
+  - @polymorph/elements@1.0.31
+  - @polymorph/solid@1.0.31
+  - @polymorph/solid-ui@1.0.31
+
 ## 1.0.30
 
 ### Patch Changes

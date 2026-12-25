@@ -1,5 +1,22 @@
 # @polymorph/screen
 
+## 1.0.31
+
+### Patch Changes
+
+- c5c5a81: `createScreen` and `checkScreen` draw and check a screen a design project wrote. They take the
+  design project's `blocks` and `assets` by id, and `state`, the id of the state to draw, which is
+  the first the screen declares when absent; `update` takes all three. A placed block is drawn from
+  its tree, an asset as the text given, and what another state shows as nothing in its place, so
+  every path outside a placed block is the document's own. The state's data fills each input the
+  host's data leaves out. A block or an asset the host does not give is a fault, and a fault inside
+  a placed block is at the placement. Each `ScreenNode` carries its element's lasting `id`.
+  `checkScreen` checks each state the screen declares, or `state` alone.
+- dbd6998: A `null` in the host's data or a state's data, bound to an optional prop or an optional field of a
+  structured object whose type takes no `null`, is drawn as no value, so the member draws its
+  default rather than reading the null. A `null` the type takes, or one bound to a required prop, is
+  handed on as before.
+
 ## 1.0.30
 
 ### Patch Changes

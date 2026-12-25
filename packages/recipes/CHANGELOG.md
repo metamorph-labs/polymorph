@@ -1,5 +1,7 @@
 # @polymorph/recipes
 
+## 1.0.31
+
 ## 1.0.30
 
 ### Patch Changes

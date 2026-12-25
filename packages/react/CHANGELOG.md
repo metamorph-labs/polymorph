@@ -1,5 +1,18 @@
 # @polymorph/react
 
+## 1.0.31
+
+### Patch Changes
+
+- c5c5a81: `ScreenView` and `useScreen` take `blocks`, `assets` and `state` for a screen a design project
+  wrote, and pass them to the run-time walk. `decorate` is handed each node with its element's
+  lasting `id`, which a design tool maps its selection to.
+- Updated dependencies [305f2d5]
+- Updated dependencies [c5c5a81]
+- Updated dependencies [dbd6998]
+  - @polymorph/engine@1.0.31
+  - @polymorph/screen@1.0.31
+
 ## 1.0.30
 
 ### Patch Changes

@@ -7,7 +7,7 @@
       "args": [
         "-y",
         "--package",
-        "@metamorph-labs/polymorph@1.0.30",
+        "@metamorph-labs/polymorph@1.0.31",
         "polymorph-mcp",
         "--read-only"
       ]
